@@ -329,7 +329,9 @@ Jedes Gelände ist eine feste, wiederholbar erzeugte Welt mit eigener Adresse im
   - Phase 2 läuft in den Paketen 2.1 bis 2.5 aus [Phase-2.md](Phase-2.md).
 - [ ] Phase 2 – Simulationskern
   - [x] Paket 2.1 – Durchstich „Sprengplatz" (28.11.2026). Läuft unter `/?engineV2=sprengplatz`. S hält „kein Schritt über 16,7 ms" in allen 24 Browserläufen. M im Browser: schlechteste Sekunde 3,1–4,9 ms, längster Schritt 40–54 ms (fällig in 2.2). SIMD senkt das Mittel bei M um 20–34 %, den Änderungsschritt kaum. Voxel-Form gegen Quaderverbund ohne klaren Sieger; D2 unverändert. Licht ungedrosselt p95 ≤ 2,5 ms auf der RTX. [Bericht](phase-2/2.1/BERICHT.md).
-  - [ ] Paket 2.2 – Gestaffelte Freigabe und Überlastregel
+    - Abgenommen vom Eigentümer am 28.11.2026.
+    - **D2 geändert (28.11.2026, Eigentümer):** Bruchstücke verwenden standardmäßig die Voxel-Form. Die frühere Vorgabe „zunächst Quaderverbund" ist **abgelöst**. Der Schalter `shape=compound|voxels` bleibt, bis der Haufen mit SIMD in beiden Formen gemessen ist (Paket 2.2).
+  - [ ] Paket 2.2 – Gestaffelte Freigabe und Überlastregel (Branch `feature/hestia-engine-v2-phase-2-2`, ab 28.11.2026). Ergänzungen des Eigentümers zu [Phase-2.md](Phase-2.md): kugelförmiges Entfernen mit radialem Impuls ohne Auffüllen auf eine Sollzahl (feste Lastklasse M bleibt eigener Messfall); Testgelände „Haufen" im Browser mit Darstellung, beide Formen mit SIMD; Klärung der vier 20-Bilder/s-Ausreißer aus 2.1; begründete Regel Nachholen oder Verlangsamen nach überlangem Schritt; Test für den Parry-Absturz beim Leeren eines Voxel-Teilblocks (Neuaufbau bleibt); Abnahmefälle auch auf der Arc Pro 140T. Abnahme zusätzlich: Kugelexplosion ohne Schritt über 16,7 ms, Änderung auch bei 20 Bildern/s nach höchstens 2 Bildern sichtbar, Entscheidung Voxel-Form oder Quaderverbund mit Zahlen.
   - [ ] Paket 2.3 – Aufprallschäden und Einsturz
   - [ ] Paket 2.4 – Große Welt
   - [ ] Paket 2.5 – Abschluss Phase 2
