@@ -122,7 +122,8 @@ test("Sprengplatz · Terrain und fallende Körper", async ({ page, browser }, te
     }
     expect(measurement.adapter?.isFallbackAdapter).toBe(false);
     if (measurement.adapter?.timestampQuery) {
-      expect(measurement.frames.some(({ step, gpu }) => movingSteps.has(step) && gpu &&
+      // A short single-body fall can end between two throttled GPU-timed frames, so any frame from the edit on counts.
+      expect(measurement.frames.some(({ step, gpu }) => step >= edit.report.step && gpu &&
         gpu.rasterMs > 0 && gpu.halfLightMs > 0 && gpu.composeMs > 0)).toBe(true);
     }
     const after = await page.screenshot({ path: testInfo.outputPath(`${scenario.kind}-after.png`) });
