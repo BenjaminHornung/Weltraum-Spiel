@@ -15,11 +15,13 @@ Wie in 2.1, Dokumente unter `docs/hestia/engine-v2/phase-2/2.2/kern/` bzw. `.../
 5. **Überlastregel.** Gemessen wird, wie viele gleichzeitig bewegte Körper das Budget trägt. Darüber läuft die Simulation kurz langsamer als Echtzeit, mit Untergrenze (Zeitlupenfaktor dokumentiert). Die Bildrate der Darstellung bleibt stabil.
 6. **Haufen.** Testgelände `TerrainKind::Haufen`, Adresse `/?engineV2=haufen`: 200 unregelmäßige Bruchstücke (aus dem Bruchmuster, 50–500 Zellen, wie V2) fallen in eine geschlossene Mulde, deren Wände deutlich höher sind als der fertige Haufen. Kein Körper darf die Mulde verlassen; der Kern zählt Austritte über Wand und durch Wand getrennt.
 
-## Erweiterungen der Schnittstelle (vom Kern zu konkretisieren)
+## Erweiterungen der Schnittstelle (28.11.2026)
 
-- `StepReport` zusätzlich: freigegebene Körper in diesem Schritt, Länge der Freigabewarteschlange, offene Zusammenhangsarbeit, aktive (wache) Körper, Partikel, zu Gelände zurückgeführte Körper, Teilzeiten der verteilten Arbeit.
-- `WorldChanges` zusätzlich: Partikel (Startlage, Geschwindigkeit, Zellzahl) für die Darstellung; zu Gelände zurückgeführte Körper erscheinen als `removed_ids` plus geänderte Blöcke.
-- Kern-Konfiguration: Zeitbudget je Schritt für verteilte Arbeit, Partikelschwelle, Obergrenze aktiver Körper.
+- WASM-Konstruktor `new World(seed: bigint, shape = 1, terrain = 0)`. `shape` bleibt 0 für Compound und 1 für Voxels. `terrain` ist 0 für Sprengplatz und 1 für Haufen. Der Haufen beginnt selbstständig mit der Folge der Freigaben.
+- `submit(kind,x,y,z)` bleibt für Cut und Grenade. Neu `submit_sphere(x,y,z,radius,impulse)`. Das Zentrum liegt im Mittelpunkt der angegebenen Zelle. `radius` ist eine ganze Zahl von 1 bis 16 in Zellen. `impulse` ist der maximale Geschwindigkeitszuwachs in m/s eines freien Fragments am Zentrum (Rapier-Impuls = Masse × Geschwindigkeitszuwachs). Messfall (28.11.2026) `submit_sphere(112,31,80,14,2)` trifft dieselbe sichtbare Zelle wie M.
+- `StepReport` zusätzlich (JSON, Zahlen): `releasedBodies`, `releaseQueueLength`, `connectivityPending` (0 oder 1), `generationPending` (0 oder 1), `activeBodies`, `particles`, `returnedBodies`, `releaseMs`, `returnMs`, `spawnedHaufenBodies` (kumulativ), `escapedOverWall`, `escapedThroughWall`, `escapedThroughFloor` (alle drei kumulativ) und `haufenHeightM` (aktuelle Höhe über dem Boden einschließlich fallender Körper). `newBodies` meldet wie in 2.1 die in diesem Schritt angelegten Körper. `removedCells` zählt direkt entfernte Zellen.
+- `changes.particle_positions(): Float32Array` (xyz in Metern, je Partikel), `changes.particle_velocities(): Float32Array` (xyz in m/s), `changes.particle_cell_counts(): Uint32Array`. Ein zurückgeführter Körper erscheint in derselben Änderung unter `removed_ids()` und in den geänderten Gelände-Blöcken.
+- `world.configure_work(workBudgetMs: number, particleThreshold: number, activeLimit: number)` überschreibt die Vorgaben für die Kalibrierung. Aufruf vor dem ersten Schritt. Zulässig sind 0,25 bis 8 ms, Zellschwelle 1 bis 501 und Körperlimit 1 bis 200. Unterhalb `particleThreshold` Zellen entsteht ein Partikel. Die Obergrenze zählt alle existierenden Rapier-Körper. `activeBodies` zählt alle wachen Körper einschließlich Aufweckungen.
 
 ## Browser
 

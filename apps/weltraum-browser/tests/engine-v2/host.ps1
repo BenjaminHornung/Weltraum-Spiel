@@ -72,6 +72,14 @@ $background = @(Get-CimInstance Win32_PerfFormattedData_PerfProc_Process |
 $top = @($background | Sort-Object PercentProcessorTime -Descending | Select-Object -First 8 |
     ForEach-Object { @{ name = $_.Name; pid = $_.IDProcess; percent = $_.PercentProcessorTime / $logical } })
 
+$gpuRows = foreach ($proc in $all) {
+    if ($owned.Contains([int]$proc.ProcessId) -and $proc.Name -eq 'chrome.exe' -and
+        $proc.CommandLine -match '(?:^|\s)--type=gpu-process(?:\s|$)') {
+        Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUProcessMemory -Filter "Name LIKE 'pid_$($proc.ProcessId)_%'" |
+            Select-Object Name,DedicatedUsage,SharedUsage
+    }
+}
+
 @{
     utc = [DateTime]::UtcNow.ToString('o')
     power = Read-Power
@@ -80,6 +88,7 @@ $top = @($background | Sort-Object PercentProcessorTime -Descending | Select-Obj
     backgroundCpuPercent = ($background | Measure-Object -Property PercentProcessorTime -Sum).Sum / $logical
     topBackground = $top
     processes = @($processes)
+    gpuRows = @($gpuRows)
     displays = @(Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion,CurrentRefreshRate,
         CurrentHorizontalResolution,CurrentVerticalResolution)
 } | ConvertTo-Json -Depth 5 -Compress

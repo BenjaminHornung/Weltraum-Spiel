@@ -1,61 +1,88 @@
 import { createCamera } from "./camera";
-import { clockMs, type Cell, type Changes, type EditKind, type WorkerCommand, type WorkerUpdate } from "./protocol";
+import { clockMs, plannedMinimumTimeScale, type Cell, type Changes, type EditKind, type TerrainKind, type TimeScaleSample,
+  type WorkerCommand, type WorkerUpdate } from "./protocol";
 import { createRenderer, type GpuTimes } from "./renderer";
 import { TerrainProjection } from "./terrain";
+import { createParticles } from "./particles";
 import "./sprengplatz.css";
 
-type StepSample = Pick<Extract<WorkerUpdate, { type: "step" }>, "report" | "startedAt" | "endedAt" | "edits">;
+type StepSample = Pick<Extract<WorkerUpdate, { type: "step" }>, "report" | "startedAt" | "endedAt" | "edits"> &
+  { receivedAt: number; changes: { blocks: number; createdBodies: number; removedBodies: number; particles: number } };
 
 export interface FrameSample {
   frame: number;
   step: number;
   editSteps: number[];
+  changedSteps: number[];
   animationAt: number;
+  renderStartedAt: number;
   submittedAt: number;
   cpuIntervalMs: number | null;
   cpuWorkMs: number;
   completedAt?: number;
   gpu?: GpuTimes;
-  shown: { step: number; toSubmitMs: number; toDoneMs?: number }[];
+  gpuReadAt?: number;
+  skipped: { throttle: number; gpuBusy: number; longestRafGapMs: number };
+  shown: { step: number; toSubmitMs: number; toDoneMs?: number; framesToSubmit: number; targetSlotsToSubmit?: number }[];
 }
 
 export interface EngineV2Measurement {
   adapter?: Awaited<ReturnType<typeof createRenderer>>["adapterInfo"];
   steps: StepSample[];
   frames: FrameSample[];
+  timeScale: TimeScaleSample[];
+  plannedMinimumTimeScale: number;
+  repeatedPresents?: { submittedAt: number; completedAt?: number }[];
   inputs: { kind: EditKind; cell: Cell; at: number }[];
   fatal?: string;
 }
 
 declare global {
-  interface Window { __engineV2?: EngineV2Measurement }
+  interface Window {
+    __engineV2?: EngineV2Measurement;
+    __engineV2Diagnostic?: { timerThrottle?: boolean; omitDynamicProjection?: boolean };
+  }
 }
 
-export async function startSprengplatz(params: URLSearchParams) {
+export async function startEngineV2(params: URLSearchParams) {
+  const terrain: TerrainKind = params.get("engineV2") === "haufen" ? "haufen" : "sprengplatz";
+  const name = terrain === "haufen" ? "Haufen" : "Sprengplatz";
   const root = document.createElement("main");
   root.className = "sprengplatz";
   const canvas = document.createElement("canvas");
   canvas.tabIndex = 0;
-  canvas.setAttribute("aria-label", "Sprengplatz");
+  canvas.setAttribute("aria-label", name);
+  const particleCanvas = document.createElement("canvas");
+  particleCanvas.className = "sprengplatz-particles";
+  particleCanvas.setAttribute("aria-hidden", "true");
+  const particles = createParticles(particleCanvas);
   const panel = document.createElement("section");
   panel.className = "sprengplatz-controls";
   const title = document.createElement("h1");
-  title.textContent = "Sprengplatz";
+  title.textContent = name;
   const help = document.createElement("p");
-  help.textContent = "WASD bewegen · Leertaste / Umschalt Höhe · Rechts ziehen dreht · X wechselt Modus · Linksklick ändert Gelände";
+  help.textContent = "WASD bewegen · Leertaste / Umschalt Höhe · Rechts ziehen dreht" +
+    (terrain === "sprengplatz" ? " · X wechselt Modus · Linksklick ändert Gelände" : "");
   const mode = document.createElement("button");
   mode.type = "button";
   const status = document.createElement("output");
   status.setAttribute("role", "status");
   status.textContent = "Lade WebGPU und Simulationskern …";
-  panel.append(title, mode, help, status);
-  root.append(canvas, panel);
+  panel.append(title);
+  if (terrain === "sprengplatz") panel.append(mode);
+  panel.append(help, status);
+  root.append(canvas, particleCanvas, panel);
   document.body.replaceChildren(root);
   canvas.focus();
 
   const measurement: EngineV2Measurement | undefined = params.get("measure") === "1"
-    ? { steps: [], frames: [], inputs: [] } : undefined;
+    ? { steps: [], frames: [], inputs: [], timeScale: [], plannedMinimumTimeScale } : undefined;
   if (measurement) window.__engineV2 = measurement;
+  const diagnostic = measurement ? window.__engineV2Diagnostic : undefined;
+  // Explicit diagnosis URL. Scene scheduling and ordinary measurements keep their existing path.
+  const repeatedPresents: EngineV2Measurement["repeatedPresents"] =
+    measurement && params.get("fps") === "20" && params.get("present") === "every-vsync"
+    ? measurement.repeatedPresents = [] : undefined;
 
   let failed = false;
   let worker: Worker | undefined;
@@ -69,19 +96,19 @@ export async function startSprengplatz(params: URLSearchParams) {
   const projection = new TerrainProjection();
   let selected: EditKind = "grenade";
   const setMode = () => {
-    mode.textContent = selected === "grenade" ? "Granate (M)" : "Einzelschnitt (S)";
-    mode.setAttribute("aria-pressed", String(selected === "cut"));
+    mode.textContent = { grenade: "Granate (M)", cut: "Einzelschnitt (S)", sphere: "Kugelexplosion" }[selected];
   };
   setMode();
   mode.onclick = () => {
-    selected = selected === "grenade" ? "cut" : "grenade";
+    selected = selected === "grenade" ? "cut" : selected === "cut" ? "sphere" : "grenade";
     setMode();
     canvas.focus();
   };
   window.addEventListener("keydown", event => {
-    if (event.code === "KeyX" && !event.repeat) mode.click();
+    if (terrain === "sprengplatz" && event.code === "KeyX" && !event.repeat) mode.click();
   });
-  const camera = createCamera(canvas, (origin, ray) => {
+  const camera = createCamera(canvas, terrain, (origin, ray) => {
+    if (terrain === "haufen") return;
     const cell = projection.pick(origin, ray);
     if (!cell || root.dataset.state !== "ready") return;
     const edit: WorkerCommand = { type: "edit", kind: selected, cell };
@@ -90,57 +117,93 @@ export async function startSprengplatz(params: URLSearchParams) {
   });
 
   try {
-    const renderer = await createRenderer(canvas, Boolean(measurement), fail);
+    const renderer = await createRenderer(canvas, Boolean(measurement), fail,
+      params.get("gpu") === "arc" ? undefined : "high-performance", Boolean(repeatedPresents));
     if (measurement) measurement.adapter = renderer.adapterInfo;
     worker = new Worker(new URL("./simulation.worker.ts", import.meta.url), { type: "module" });
     const wasmVariant = params.get("simd") === "0" ? "scalar" : "simd";
     const options: WorkerCommand = {
       type: "start",
       wasmUrl: new URL(`${import.meta.env.BASE_URL}engine-v2/${wasmVariant}/hestia_core.js`, location.href).href,
-      shape: params.get("shape") === "voxels" ? 1 : 0,
+      shape: params.get("shape") === "compound" ? 0 : 1,
+      terrain, measure: Boolean(measurement),
     };
     worker.onerror = event => fail(event.message);
     const targetFps = Number(params.get("fps"));
     const frameInterval = Number.isFinite(targetFps) && targetFps > 0 ? 1000 / targetFps : 0;
     const bodyChanges: Changes[] = [];
     const editsForNextFrame: StepSample[] = [];
+    const changesForNextFrame: StepSample[] = [];
     let latest: Extract<WorkerUpdate, { type: "step" }> | undefined;
+    let latestSample: StepSample | undefined;
     let loaded = false;
     let frameNumber = 0, lastPresentedStep = 0, previousFrameAt = 0;
     let previousAnimation: number | undefined;
     let nextFrameAt = 0;
+    const skipped = { throttle: 0, gpuBusy: 0, longestRafGapMs: 0 };
 
     worker.onmessage = ({ data }: MessageEvent<WorkerUpdate>) => {
+      const receivedAt = measurement ? clockMs() : 0;
       if (data.type === "error") {
         fail(data.message);
         return;
       }
       projection.apply(data.changes);
-      if (data.changes.bodyIds.length || data.changes.removedIds.length) bodyChanges.push(data.changes);
+      if (!diagnostic?.omitDynamicProjection && (data.changes.bodyIds.length || data.changes.removedIds.length)) {
+        bodyChanges.push(data.changes);
+      }
       if (data.type === "ready") {
         loaded = true;
         return;
       }
+      if (!diagnostic?.omitDynamicProjection && data.changes.particleCellCounts.length) {
+        particles.add(data.changes, data.report.step);
+      }
       latest = data;
       if (measurement) {
         const { report, startedAt, endedAt, edits } = data;
-        const sample = { report, startedAt, endedAt, edits };
+        const { blockKeys, bodyIds, removedIds, particleCellCounts } = data.changes;
+        const sample = { report, startedAt, endedAt, edits, receivedAt, changes: {
+          blocks: blockKeys.length / 3, createdBodies: bodyIds.length,
+          removedBodies: removedIds.length, particles: particleCellCounts.length,
+        } };
+        latestSample = sample;
         measurement.steps.push(sample);
+        measurement.timeScale.push(...data.timeScale);
         if (edits.length) editsForNextFrame.push(sample);
+        if (blockKeys.length || (!diagnostic?.omitDynamicProjection &&
+          (bodyIds.length || removedIds.length || particleCellCounts.length))) changesForNextFrame.push(sample);
       }
     };
     worker.postMessage(options);
 
-    function animate(now: number) {
-      if (failed) return;
-      requestAnimationFrame(animate);
-      camera.move((now - (previousAnimation ?? now)) / 1000);
+    function renderFrame(now: number) {
+      const rafGap = now - (previousAnimation ?? now);
+      camera.move(rafGap / 1000);
       previousAnimation = now;
-      if (!loaded || !renderer.canRender() || now + 0.5 < nextFrameAt) return;
+      if (!loaded) return;
+      skipped.longestRafGapMs = Math.max(skipped.longestRafGapMs, rafGap);
+      if (now + 0.5 < nextFrameAt) {
+        skipped.throttle++;
+        const repeat = repeatedPresents && renderer.repeatPresent();
+        if (repeat) {
+          const sample: NonNullable<EngineV2Measurement["repeatedPresents"]>[number] = { submittedAt: repeat.submittedAt };
+          repeatedPresents.push(sample);
+          void repeat.done.then(completedAt => { sample.completedAt = completedAt; }).catch(error => fail(String(error)));
+        }
+        return;
+      }
+      if (!renderer.canRender()) {
+        skipped.gpuBusy++;
+        return;
+      }
       const startedAt = clockMs();
       renderer.updateTerrain(projection);
       for (const changes of bodyChanges.splice(0)) renderer.updateBodies(changes);
-      if (latest && latest.report.step !== lastPresentedStep) renderer.updatePoses(latest.states);
+      if (!diagnostic?.omitDynamicProjection) {
+        if (latest && latest.report.step !== lastPresentedStep) renderer.updatePoses(latest.states);
+        particles.render(camera.view, latest?.report.step ?? 0);
+      }
       const frame = renderer.render(camera.view);
       nextFrameAt = nextFrameAt > 0 && now - nextFrameAt < frameInterval
         ? nextFrameAt + frameInterval
@@ -148,25 +211,38 @@ export async function startSprengplatz(params: URLSearchParams) {
       const step = latest?.report.step ?? 0;
       if (measurement) {
         const edits = editsForNextFrame.splice(0);
-        const shown = step !== lastPresentedStep && latest && !edits.some(edit => edit.report.step === step)
-          ? [...edits, latest] : edits;
+        const changed = changesForNextFrame.splice(0);
+        const shown = new Map([...edits, ...changed].map(update => [update.report.step, update]));
+        if (step !== lastPresentedStep && latestSample && !shown.has(step)) shown.set(step, latestSample);
         const sample: FrameSample = {
           frame: ++frameNumber, step, editSteps: edits.map(edit => edit.report.step), submittedAt: frame.submittedAt,
-          animationAt: performance.timeOrigin + now,
+          changedSteps: changed.map(update => update.report.step), animationAt: performance.timeOrigin + now,
+          renderStartedAt: startedAt, skipped: { ...skipped },
           cpuIntervalMs: previousFrameAt ? frame.submittedAt - previousFrameAt : null,
           cpuWorkMs: frame.submittedAt - startedAt,
-          shown: shown.map(update => ({ step: update.report.step, toSubmitMs: frame.submittedAt - update.endedAt })),
+          shown: [...shown.values()].map(update => {
+            const toSubmitMs = frame.submittedAt - update.endedAt;
+            let framesToSubmit = 1;
+            for (let index = measurement.frames.length - 1; index >= 0 &&
+              measurement.frames[index].submittedAt > update.endedAt; index--) framesToSubmit++;
+            return { step: update.report.step, toSubmitMs, framesToSubmit,
+              targetSlotsToSubmit: frameInterval ? Math.ceil(toSubmitMs / frameInterval) : undefined };
+          }),
         };
         previousFrameAt = frame.submittedAt;
         measurement.frames.push(sample);
         void frame.done.then(completedAt => {
           sample.completedAt = completedAt;
-          sample.shown.forEach((timing, index) => timing.toDoneMs = completedAt - shown[index].endedAt);
+          sample.shown.forEach(timing => timing.toDoneMs = completedAt - shown.get(timing.step)!.endedAt);
         }).catch(error => fail(String(error)));
-        void frame.gpu?.then(gpu => sample.gpu = gpu).catch(error => fail(String(error)));
+        void frame.gpu?.then(gpu => {
+          sample.gpu = gpu;
+          sample.gpuReadAt = clockMs();
+        }).catch(error => fail(String(error)));
       } else {
         void frame.done.catch(error => fail(String(error)));
       }
+      skipped.throttle = skipped.gpuBusy = skipped.longestRafGapMs = 0;
       lastPresentedStep = step;
       if (root.dataset.state !== "ready") {
         void frame.done.then(() => {
@@ -175,6 +251,17 @@ export async function startSprengplatz(params: URLSearchParams) {
             status.textContent = "";
           }
         }).catch(error => fail(String(error)));
+      }
+    }
+    function animate(now: number) {
+      if (failed) return;
+      if (diagnostic?.timerThrottle && frameInterval) {
+        renderFrame(now);
+        // Leave half a 60 Hz display interval for the requested RAF.
+        setTimeout(() => requestAnimationFrame(animate), Math.max(0, nextFrameAt - performance.now() - 8));
+      } else {
+        requestAnimationFrame(animate);
+        renderFrame(now);
       }
     }
     requestAnimationFrame(animate);

@@ -1,11 +1,17 @@
-use crate::physics::Edit;
-use crate::structure::{Cell, Changes, Face, Terrain, Voxel, cells};
+use crate::physics::{Edit, MAX_SPHERE_RADIUS};
+#[cfg(test)]
+use crate::structure::Changes;
+use crate::structure::{Cell, Face, Terrain, Voxel, cells};
 
 pub const SIZE_CELLS: [i32; 3] = [512, 128, 512];
 pub const DEFAULT_SEED: u64 = 17845293;
 pub const CUT_CELL: [i32; 3] = [34, 12, 34];
 pub const GRENADE_CELL: [i32; 3] = [112, 31, 80];
 pub const FLOOR_GRENADE_CELL: [i32; 3] = [256, 11, 256];
+pub const SPHERE_CENTER: [i32; 3] = [112, 31, 80];
+pub const SPHERE_RADIUS: u32 = 14;
+pub const SPHERE_IMPULSE: f32 = 2.0;
+pub(crate) const SPHERE_FRACTURE_MARGIN: u32 = 4;
 
 const STONE: u8 = 1;
 const TILE_SIZE: [i32; 3] = [10, 7, 10];
@@ -54,6 +60,20 @@ impl RegionBox {
         cells(self.min, self.size)
     }
 
+    fn volume(self) -> usize {
+        self.size.0.into_iter().map(|size| size as usize).product()
+    }
+
+    fn cell_at(self, index: usize) -> Cell {
+        let [sx, sy, _] = self.size.0;
+        let index = index as i32;
+        Cell([
+            self.min.0[0] + index % sx,
+            self.min.0[1] + index / sx % sy,
+            self.min.0[2] + index / (sx * sy),
+        ])
+    }
+
     fn index(self, cell: Cell) -> Option<usize> {
         let [x, y, z] = std::array::from_fn(|axis| cell.0[axis] - self.min.0[axis]);
         let [sx, sy, sz] = self.size.0;
@@ -70,12 +90,13 @@ impl RegionBox {
     }
 }
 
-pub fn changes(terrain: &Terrain, seed: u64, edit: Edit) -> Changes {
+pub(crate) fn plan(terrain: &Terrain, seed: u64, edit: Edit) -> Option<FracturePlan> {
     let hit = Cell(match edit {
         Edit::Cut { cell } | Edit::Grenade { cell } => cell,
+        Edit::Sphere { center, .. } => center,
     });
-    if !terrain.contains(hit) {
-        return Changes::default();
+    if !matches!(edit, Edit::Sphere { .. }) && !terrain.contains(hit) {
+        return None;
     }
     let (cut, mut damage, release_border) = match edit {
         Edit::Cut { cell } => (
@@ -93,76 +114,182 @@ pub fn changes(terrain: &Terrain, seed: u64, edit: Edit) -> Changes {
             ];
             (cut, RegionBox::new(min, [43, 12, 43]), true)
         }
+        Edit::Sphere { radius, .. } => {
+            if !(1..=MAX_SPHERE_RADIUS).contains(&radius)
+                || hit
+                    .0
+                    .into_iter()
+                    .zip(SIZE_CELLS)
+                    .any(|(v, size)| !(-16..size + 16).contains(&v))
+            {
+                return None;
+            }
+            let box_around = |r: i32| RegionBox::new(hit.0.map(|v| v - r), [2 * r + 1; 3]);
+            (
+                box_around(radius as i32),
+                box_around(radius as i32 + SPHERE_FRACTURE_MARGIN as i32),
+                true,
+            )
+        }
     };
-    let mut removed: Vec<_> = cut.cells().filter(|&cell| terrain.contains(cell)).collect();
-    if release_border && removed.len() < GRENADE_CELLS {
+    let mut removed: Vec<_> = cut
+        .cells()
+        .filter(|&cell| {
+            if let Edit::Sphere { radius, .. } = edit
+                && distance_squared(cell, hit) > (radius as i32).pow(2)
+            {
+                return false;
+            }
+            terrain.contains(cell)
+        })
+        .collect();
+    if matches!(edit, Edit::Grenade { .. }) && removed.len() < GRENADE_CELLS {
         for cell in fill_sparse_cut(terrain, cut, hit, GRENADE_CELLS - removed.len()) {
             damage.include_with_margin(cell);
             removed.push(cell);
         }
     }
-    let mut cut_mask = vec![false; damage.cells().count()];
+    if removed.is_empty() {
+        return None;
+    }
+    let mut cut_mask = vec![false; damage.volume()];
     for &cell in &removed {
         if let Some(index) = damage.index(cell) {
             cut_mask[index] = true;
         }
     }
-    let removed_at = |cell| damage.index(cell).is_some_and(|index| cut_mask[index]);
-    let pattern = Voronoi::new(seed, damage);
-    let mut regions = vec![NO_REGION; cut_mask.len()];
-    let mut rim = Vec::new();
-    for (index, cell) in damage.cells().enumerate() {
-        if cell.0[1] == 0 || cut_mask[index] || !terrain.contains(cell) {
-            continue;
+    Some(FracturePlan {
+        damage,
+        removed,
+        cut_mask,
+        release_border,
+        sphere_limit: match edit {
+            Edit::Sphere { center, radius, .. } => Some((
+                Cell(center),
+                ((radius + SPHERE_FRACTURE_MARGIN) as i32).pow(2),
+            )),
+            _ => None,
+        },
+        seed,
+        pattern: Voronoi::new(seed, damage),
+        regions: vec![NO_REGION; damage.volume()],
+        rim: Vec::new(),
+        cursor: 0,
+        faces: Vec::new(),
+    })
+}
+
+pub(crate) struct FracturePlan {
+    damage: RegionBox,
+    pub(crate) removed: Vec<Cell>,
+    cut_mask: Vec<bool>,
+    release_border: bool,
+    sphere_limit: Option<(Cell, i32)>,
+    seed: u64,
+    pattern: Voronoi,
+    regions: Vec<usize>,
+    rim: Vec<(u64, usize)>,
+    cursor: usize,
+    faces: Vec<Face>,
+}
+
+impl FracturePlan {
+    fn removed_at(&self, cell: Cell) -> bool {
+        self.damage.index(cell).is_some_and(|i| self.cut_mask[i])
+    }
+
+    fn region_at(&self, cell: Cell) -> usize {
+        self.damage
+            .index(cell)
+            .map_or(NO_REGION, |i| self.regions[i])
+    }
+
+    pub(crate) fn advance(&mut self, terrain: &Terrain, deadline: f64) -> Option<Vec<Face>> {
+        let volume = self.regions.len();
+        while self.cursor < 2 * volume {
+            if self.cursor % 128 == 0 && crate::physics::now_ms() >= deadline {
+                return None;
+            }
+            if self.cursor == volume {
+                self.rim.sort_unstable();
+                for &(_, index) in self.rim.iter().take(RIM_CHIPS) {
+                    self.regions[index] = self.pattern.seeds.len() + index;
+                }
+            }
+            let index = self.cursor % volume;
+            let cell = self.damage.cell_at(index);
+            if self.cursor < volume {
+                self.assign_region(terrain, cell, index);
+            } else {
+                self.release_faces(terrain, cell, index);
+            }
+            self.cursor += 1;
         }
-        regions[index] = pattern.region(cell);
-        if release_border
+        Some(std::mem::take(&mut self.faces))
+    }
+
+    fn assign_region(&mut self, terrain: &Terrain, cell: Cell, index: usize) {
+        if cell.0[1] == 0
+            || self.cut_mask[index]
+            || self
+                .sphere_limit
+                .is_some_and(|(center, limit)| distance_squared(cell, center) > limit)
+            || !terrain.contains(cell)
+        {
+            return;
+        }
+        self.regions[index] = self.pattern.region(cell);
+        if self.release_border
             && (0..3).any(|axis| {
                 [-1, 1]
                     .into_iter()
-                    .any(|sign| removed_at(cell.offset(axis, sign)))
+                    .any(|sign| self.removed_at(cell.offset(axis, sign)))
             })
         {
-            rim.push((spatial_hash(seed ^ 0x0dce_ba5e, cell), index));
+            self.rim
+                .push((spatial_hash(self.seed ^ 0x0dce_ba5e, cell), index));
         }
     }
-    rim.sort_unstable();
-    for (_, index) in rim.into_iter().take(RIM_CHIPS) {
-        regions[index] = pattern.seeds.len() + index;
-    }
-    let region_at = |cell| damage.index(cell).map_or(NO_REGION, |index| regions[index]);
-    let mut released_faces = Vec::new();
-    for (index, cell) in damage.cells().enumerate() {
-        let region = regions[index];
+
+    fn release_faces(&mut self, terrain: &Terrain, cell: Cell, index: usize) {
+        let region = self.regions[index];
         if region == NO_REGION {
-            continue;
+            return;
         }
         for axis in 0..3 {
             let next = cell.offset(axis, 1);
-            let next_region = region_at(next);
+            let next_region = self.region_at(next);
             if (next_region != NO_REGION && next_region != region)
                 || (next_region == NO_REGION
-                    && release_border
-                    && !removed_at(next)
+                    && self.release_border
+                    && !self.removed_at(next)
                     && terrain.contains(next))
             {
-                released_faces.push(Face { lower: cell, axis });
+                self.faces.push(Face { lower: cell, axis });
             }
             let previous = cell.offset(axis, -1);
-            if release_border
-                && region_at(previous) == NO_REGION
-                && !removed_at(previous)
+            if self.release_border
+                && self.region_at(previous) == NO_REGION
+                && !self.removed_at(previous)
                 && terrain.contains(previous)
             {
-                released_faces.push(Face {
+                self.faces.push(Face {
                     lower: previous,
                     axis,
                 });
             }
         }
     }
+}
+
+#[cfg(test)]
+fn changes(terrain: &Terrain, seed: u64, edit: Edit) -> Changes {
+    let Some(mut plan) = plan(terrain, seed, edit) else {
+        return Changes::default();
+    };
+    let released_faces = plan.advance(terrain, f64::INFINITY).unwrap();
     Changes {
-        removed,
+        removed: plan.removed,
         released_faces,
     }
 }
@@ -255,7 +382,7 @@ fn tile_at(cell: Cell) -> Cell {
     }))
 }
 
-fn spatial_hash(seed: u64, cell: Cell) -> u64 {
+pub(crate) fn spatial_hash(seed: u64, cell: Cell) -> u64 {
     let mut hash = seed;
     for (value, multiplier) in cell.0.into_iter().zip([
         0x9e37_79b9_7f4a_7c15,
@@ -267,6 +394,56 @@ fn spatial_hash(seed: u64, cell: Cell) -> u64 {
     hash = (hash ^ (hash >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
     hash = (hash ^ (hash >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
     hash ^ (hash >> 31)
+}
+
+pub(crate) fn rubble(seed: u64) -> Vec<Vec<Voxel>> {
+    use std::collections::HashSet;
+    let block = RegionBox::new([0; 3], [28, 14, 28]);
+    let pattern = Voronoi::new(seed, block);
+    let mut regions = vec![Vec::new(); pattern.seeds.len()];
+    for cell in block.cells() {
+        regions[pattern.region(cell)].push(cell);
+    }
+    let mut pieces = Vec::new();
+    for region in regions {
+        let mut remaining: HashSet<_> = region.iter().copied().collect();
+        for start in region {
+            if !remaining.remove(&start) {
+                continue;
+            }
+            let mut component = vec![Voxel {
+                cell: start,
+                material_id: STONE,
+            }];
+            let mut cursor = 0;
+            while let Some(voxel) = component.get(cursor).copied() {
+                cursor += 1;
+                for axis in 0..3 {
+                    for direction in [-1, 1] {
+                        let other = voxel.cell.offset(axis, direction);
+                        if remaining.remove(&other) {
+                            component.push(Voxel {
+                                cell: other,
+                                material_id: STONE,
+                            });
+                        }
+                    }
+                }
+            }
+            if !(50..=500).contains(&component.len()) {
+                continue;
+            }
+            let bounds = crate::fragment::bounds(&component);
+            let volume = crate::fragment::extent(bounds.min, bounds.max)
+                .0
+                .into_iter()
+                .product::<i32>();
+            if volume as usize != component.len() {
+                pieces.push(component);
+            }
+        }
+    }
+    pieces
 }
 
 #[cfg(test)]

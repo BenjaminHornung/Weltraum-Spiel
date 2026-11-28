@@ -17,7 +17,8 @@ export default defineConfig({
     launchOptions: {
       executablePath: process.env.WELTRAUM_PLAYWRIGHT_EXECUTABLE_PATH
         ?? "C:/Program Files/Google/Chrome/Application/chrome.exe",
-      args: ["--enable-webgpu-developer-features", "--force-high-performance-gpu", "--window-size=2000,1200"],
+      args: ["--enable-webgpu-developer-features", "--window-size=2000,1200",
+        ...(process.env.HESTIA_V2_GPU === "arc" ? [] : ["--force-high-performance-gpu"])],
       ignoreDefaultArgs: ["--enable-unsafe-swiftshader"],
       chromiumSandbox: true,
     },

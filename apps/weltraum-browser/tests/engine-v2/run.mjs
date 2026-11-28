@@ -15,12 +15,15 @@ const repeats = Number(values.repeats);
 assert(/^[1-9]\d*$/.test(values.repeats) && Number.isSafeInteger(repeats), "repeats must be a positive integer");
 const app = fileURLToPath(new URL("../../", import.meta.url));
 const root = path.resolve(app, "../..");
-const output = path.join(root, "docs/hestia/engine-v2/phase-2/2.1", tag);
+const output = path.join(root, "docs/hestia/engine-v2/phase-2/2.2", tag);
 const pwsh = "C:/IFI_SourceCode/Utils/PowerShell/pwsh.exe";
 const git = "C:/Program Files/Git/cmd/git.exe";
 const host = fileURLToPath(new URL("host.ps1", import.meta.url));
+const dxgiProbe = path.join(root, "spikes/engine-v2-v3b-licht/adapter-luids.ps1");
+const deviceIds = { rtx: "0x2db9", arc: "0x7d51" };
 const gitRead = (...args) => execFileSync(git, args, { cwd: root, encoding: "utf8", windowsHide: true }).trim();
 const commonGitDir = gitRead("rev-parse", "--path-format=absolute", "--git-common-dir");
+// Use the 2.1 lock too, so both versions exclude each other.
 const lockFile = path.resolve(commonGitDir, "../.hestia-engine-v2-2.1-measure.lock");
 const hostArgs = ["-NoProfile", "-NonInteractive", "-File", host, "-RunnerPid", String(process.pid)];
 const cli = path.join(app, "node_modules/@playwright/test/cli.js");
@@ -29,14 +32,12 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const record = { tag, repeats, startedUtc: new Date().toISOString(), commit: gitRead("rev-parse", "HEAD"),
   status: gitRead("status", "--short"), node: process.version, wasm: {}, cases: [], throttlePairs: [] };
 
-for (const variant of ["scalar", "simd"]) {
-  record.wasm[variant] = {};
-  for (const name of ["hestia_core.js", "hestia_core_bg.wasm"]) {
-    const relative = path.join("engine-v2", variant, name);
-    const digest = await sha256(path.join(app, "dist", relative));
-    assert.equal(digest, await sha256(path.join(app, "public", relative)), `Rebuild before measuring: ${relative}`);
-    record.wasm[variant][name] = digest;
-  }
+record.wasm.simd = {};
+for (const name of ["hestia_core.js", "hestia_core_bg.wasm"]) {
+  const relative = path.join("engine-v2", "simd", name);
+  const digest = await sha256(path.join(app, "dist", relative));
+  assert.equal(digest, await sha256(path.join(app, "public", relative)), `Rebuild before measuring: ${relative}`);
+  record.wasm.simd[name] = digest;
 }
 const assetDirectory = path.join(app, "dist/assets");
 record.browserAssets = Object.fromEntries(await Promise.all(
@@ -94,11 +95,10 @@ function percentile(values, fraction) {
   return sorted[Math.ceil(sorted.length * fraction) - 1];
 }
 
-function evaluate({ kind, measurements, stationaryRefreshMs, changedPixels }) {
-  const edit = measurements.steps.find(step => step.edits.includes(kind));
-  const steps = measurements.steps.filter(({ report }) => report.step >= edit.report.step && report.step < edit.report.step + 180);
-  assert.equal(steps.length, 180);
-  assert(steps.every(({ report }, index) => report.step === edit.report.step + index && Number.isFinite(report.totalMs)));
+function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshMs, changedPixels }, fps) {
+  const steps = measurements.steps.filter(({ report }) => report.step >= firstStep && report.step < firstStep + stepCount);
+  assert.equal(steps.length, stepCount);
+  assert(steps.every(({ report }, index) => report.step === firstStep + index && Number.isFinite(report.totalMs)));
   const values = steps.map(({ report }) => report.totalMs);
   let worst;
   for (let start = 0; start + 60 <= values.length; start++) {
@@ -107,25 +107,50 @@ function evaluate({ kind, measurements, stationaryRefreshMs, changedPixels }) {
     if (!worst || meanMs > worst.meanMs) worst = { firstStep: steps[start].report.step, meanMs,
       above16_7: window.filter(value => value > 16.7).length, longestMs: Math.max(...window) };
   }
-  const frames = measurements.frames.filter(frame => frame.submittedAt >= edit.endedAt &&
+  const frames = measurements.frames.filter(frame => frame.submittedAt >= steps[0].endedAt &&
     frame.submittedAt <= steps.at(-1).endedAt);
-  const editFrame = measurements.frames.find(frame => frame.editSteps.includes(edit.report.step));
+  const firstVisibleChange = steps.find(({ report, changes }) => kind === "haufen"
+    ? changes.createdBodies > 0 : report.removedCells > 0);
+  const changeFrame = measurements.frames.find(frame => frame.changedSteps.includes(firstVisibleChange?.report.step));
   const allShown = frames.flatMap(frame => frame.shown);
   const gpu = frames.flatMap(frame => frame.gpu ? [frame.gpu] : []);
   const refreshMedian = percentile(stationaryRefreshMs, 0.5);
+  const intervals = frames.slice(1).map((frame, index) => frame.submittedAt - frames[index].submittedAt);
+  const targetSceneIntervalMs = fps ? 1000 / Number(fps) : refreshMedian;
+  const scale = measurements.timeScale.filter(sample => sample.startAt >= steps[0].startedAt &&
+    sample.startAt + 1000 <= steps.at(-1).endedAt).map(sample => sample.factor);
+  const peak = key => Math.max(...steps.map(({ report }) => report[key]));
+  const sum = key => steps.reduce((total, { report }) => total + report[key], 0);
   return {
     kind, changedPixels, adapter: measurements.adapter, steps: steps.length, worst60: worst,
     meanMs: values.reduce((sum, value) => sum + value, 0) / values.length,
     above16_7: values.filter(value => value > 16.7).length, longestMs: Math.max(...values),
-    movingBodiesPeak: Math.max(...steps.map(step => step.report.movingBodies)),
+    movingBodiesPeak: peak("movingBodies"),
+    activeBodiesPeak: peak("activeBodies"),
+    spawnedHaufenBodies: peak("spawnedHaufenBodies"),
+    escapedOverWall: peak("escapedOverWall"),
+    escapedThroughWall: peak("escapedThroughWall"),
+    escapedThroughFloor: peak("escapedThroughFloor"),
+    haufenHeightPeakM: peak("haufenHeightM"),
+    particles: sum("particles"),
+    returnedBodies: sum("returnedBodies"),
     observedStepsPerSecond: 1000 * (steps.length - 1) / (steps.at(-1).startedAt - steps[0].startedAt),
     idleRafHz: refreshMedian ? 1000 / refreshMedian : null,
-    cpuFrameIntervalP50Ms: percentile(frames.flatMap(f => f.cpuIntervalMs === null ? [] : [f.cpuIntervalMs]), 0.5),
+    displayFps: intervals.length ? 1000 * intervals.length / intervals.reduce((a, b) => a + b, 0) : null,
+    cpuFrameIntervalP50Ms: percentile(intervals, 0.5),
+    cpuFrameIntervalP95Ms: percentile(intervals, 0.95),
+    cpuFrameIntervalMaxMs: intervals.length ? Math.max(...intervals) : null,
+    targetSceneIntervalMs,
+    sceneGapsOverTwoIntervals: targetSceneIntervalMs && intervals.length
+      ? intervals.filter(interval => interval > 2 * targetSceneIntervalMs).length : null,
+    timeScaleMin: scale.length ? Math.min(...scale) : null,
+    timeScaleMean: scale.length ? scale.reduce((total, factor) => total + factor, 0) / scale.length : null,
+    belowTimeScaleFloorSeconds: scale.filter(factor => factor < measurements.plannedMinimumTimeScale).length,
     gpuFrameP95Ms: percentile(gpu.map(frame => frame.frameMs), 0.95),
     gpuRasterP95Ms: percentile(gpu.map(frame => frame.rasterMs), 0.95),
     gpuLightP95Ms: percentile(gpu.map(frame => frame.halfLightMs), 0.95),
     gpuComposeP95Ms: percentile(gpu.map(frame => frame.composeMs), 0.95),
-    editStepToImage: editFrame.shown.find(sample => sample.step === edit.report.step),
+    editStepToImage: changeFrame?.shown.find(sample => sample.step === firstVisibleChange.report.step),
     shownSteps: { count: allShown.length, submitP95Ms: percentile(allShown.map(step => step.toSubmitMs), 0.95),
       doneP95Ms: percentile(allShown.flatMap(step => step.toDoneMs === undefined ? [] : [step.toDoneMs]), 0.95) },
   };
@@ -137,10 +162,11 @@ async function stopTestTree(child) {
   await execChild(path.join(process.env.SystemRoot, "System32/taskkill.exe"), ["/PID", String(child.pid), "/T", "/F"]).result;
 }
 
-async function runCase({ label, simd, shape, fps }, repeat, position) {
+async function runCase({ label, gpu, kind, shape, simd, fps, present }, repeat, position) {
   const relativeDir = path.join(`repeat-${String(repeat).padStart(2, "0")}`, label);
   const directory = path.join(output, relativeDir);
-  const item = { label, simd, shape, fps, repeat, position, host: [] };
+  const dxgi = record.dxgi.find(adapter => adapter.Device === deviceIds[gpu]);
+  const item = { label, gpu, kind, simd, shape, fps, present, repeat, position, dxgi, host: [] };
   record.cases.push(item);
   const sample = async phase => {
     const measurement = await hostSample(phase);
@@ -149,9 +175,11 @@ async function runCase({ label, simd, shape, fps }, repeat, position) {
   };
   await sample("before");
   await mkdir(directory, { recursive: true });
-  const { child, result } = execChild(process.execPath, [cli, "test", "--config", "playwright.engine-v2.config.ts"], {
+  const { child, result } = execChild(process.execPath,
+    [cli, "test", "--config", "playwright.engine-v2.config.ts", "--grep", `^.*Messfall ${kind}$`], {
     env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: "C:/IFI_SourceCode/Utils/ms-playwright",
-      HESTIA_V2_SERIES: "1", HESTIA_V2_SIMD: String(simd), HESTIA_V2_SHAPE: shape, HESTIA_V2_FPS: fps,
+      HESTIA_V2_SERIES: "1", HESTIA_V2_SIMD: String(simd), HESTIA_V2_GPU: gpu, HESTIA_V2_SHAPE: shape, HESTIA_V2_FPS: fps,
+      HESTIA_V2_PRESENT: present,
       HESTIA_V2_CASE_DIR: directory },
     stdio: "inherit",
   });
@@ -184,13 +212,19 @@ async function runCase({ label, simd, shape, fps }, repeat, position) {
   if (adapterEvidence) {
     item.adapters = JSON.parse(await readFile(path.join(directory, adapterEvidence.name, "adapter.json"), "utf8"));
   }
-  assert.equal(testResult.code, 0, `Playwright failed for repeat ${repeat}, ${label}: ${testResult.signal ?? testResult.code}`);
   const raw = files.find(folder => folder.files.includes("browser.json"));
+  if (raw) item.browserPath = path.join(relativeDir, raw.name, "browser.json");
+  assert.equal(testResult.code, 0, `Playwright failed for repeat ${repeat}, ${label}: ${testResult.signal ?? testResult.code}`);
   assert(raw, `Missing browser.json for ${label}`);
-  item.browserPath = path.join(relativeDir, raw.name, "browser.json");
   const browser = JSON.parse(await readFile(path.join(output, item.browserPath), "utf8"));
   item.browserVersion = browser.browser;
-  item.results = browser.runs.map(evaluate);
+  assert.equal(browser.present, present);
+  assert.equal(browser.runs.length, 1);
+  assert.equal(browser.runs[0].kind, kind);
+  assert.equal(browser.runs[0].measurements.adapter?.device.toLowerCase(), dxgi.Device, "WebGPU does not match the expected DXGI adapter");
+  item.luidObservedInWddm = item.host.some(sample => sample.gpuRows.some(row =>
+    row?.Name.toLowerCase().includes(dxgi.Luid.toLowerCase())));
+  item.result = evaluate(browser.runs[0], fps);
 }
 
 let opened = false;
@@ -202,10 +236,19 @@ try {
   clearTimeout(timeout);
   await mkdir(output);
   opened = true;
+  const adapters = await execChild(pwsh, ["-NoProfile", "-NonInteractive", "-File", dxgiProbe]).result;
+  assert.equal(adapters.code, 0, `DXGI adapter lookup failed: ${adapters.error ?? adapters.stderr}`);
+  record.dxgi = JSON.parse(adapters.stdout);
+  for (const device of Object.values(deviceIds)) {
+    assert.equal(record.dxgi.filter(adapter => adapter.Device === device).length, 1, `DXGI adapter must match once: ${device}`);
+  }
   for (let repeat = 1; repeat <= repeats; repeat++) {
     for (const [index, variant] of casesInRound(repeat).entries()) {
       try {
         await runCase(variant, repeat, index + 1);
+      } catch (error) {
+        record.cases.at(-1).invalid = error.message;
+        throw error;
       } finally {
         await writeFile(path.join(output, "raw.json"), JSON.stringify(record, null, 2));
       }

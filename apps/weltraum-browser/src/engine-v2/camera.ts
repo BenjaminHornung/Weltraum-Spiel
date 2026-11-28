@@ -1,18 +1,20 @@
 import { Vector3 } from "three";
 import type { View } from "./renderer";
+import type { TerrainKind } from "./protocol";
 
 const vertical = new Vector3(0, 1, 0);
 
-export function initialView(): View {
-  const eye = new Vector3(-5, 10, 5);
-  const forward = new Vector3(0.836193, -0.467588, 0.286606).normalize();
+export function initialView(terrain: TerrainKind = "sprengplatz"): View {
+  const eye = terrain === "haufen" ? new Vector3(16, 25, 17) : new Vector3(-5, 10, 5);
+  const forward = terrain === "haufen" ? new Vector3(6, 3, 6).sub(eye).normalize()
+    : new Vector3(0.836193, -0.467588, 0.286606).normalize();
   const right = new Vector3().crossVectors(forward, vertical).normalize();
   const up = new Vector3().crossVectors(right, forward);
   return { eye, forward, right, up, tangent: Math.tan(50 * Math.PI / 360) };
 }
 
-export function createCamera(canvas: HTMLCanvasElement, click: (origin: Vector3, ray: Vector3) => void) {
-  const view = initialView();
+export function createCamera(canvas: HTMLCanvasElement, terrain: TerrainKind, click: (origin: Vector3, ray: Vector3) => void) {
+  const view = initialView(terrain);
   let yaw = Math.atan2(view.forward.x, -view.forward.z);
   let pitch = Math.asin(view.forward.y);
   const updateVectors = () => {

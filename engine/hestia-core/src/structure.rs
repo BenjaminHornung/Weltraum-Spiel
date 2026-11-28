@@ -179,6 +179,21 @@ impl Terrain {
         self.labels.remove(&key);
     }
 
+    pub fn weld_insert(&mut self, voxel: Voxel) {
+        self.insert(voxel);
+        for (_, face) in neighbors(voxel.cell) {
+            let key = face.lower.block();
+            if let Some(flags) = self
+                .blocks
+                .get_mut(&key)
+                .and_then(|block| block.released_faces.as_mut())
+            {
+                flags[face.lower.index()] &= !(1 << face.axis);
+                self.labels.remove(&key);
+            }
+        }
+    }
+
     pub fn block_keys(&self) -> Vec<Cell> {
         let mut keys: Vec<_> = self.blocks.keys().copied().collect();
         keys.sort_unstable_by_key(|key| key.order_zyx());
@@ -331,96 +346,154 @@ impl Terrain {
         &self.labels[&vertex.block].components[vertex.label as usize - 1]
     }
 
+    #[cfg(test)]
     pub fn connected_fragments(&mut self, changes: &AppliedChanges) -> Connectivity {
-        if changes.removed.is_empty() && changes.released_faces.is_empty() {
-            return Connectivity {
-                status: Status::NoChange,
-                fragments: Vec::new(),
-            };
-        }
-        let mut seeds: Vec<_> = changes
-            .removed
-            .iter()
-            .flat_map(|&cell| neighbors(cell).map(|(cell, _)| cell))
-            .chain(
-                changes
-                    .released_faces
-                    .iter()
-                    .flat_map(|face| [face.lower, face.upper()]),
-            )
-            .collect();
+        ConnectivitySearch::new(changes, Vec::new())
+            .advance(self, f64::INFINITY)
+            .unwrap()
+    }
+
+    #[cfg(test)]
+    pub fn occupied(&self) -> usize {
+        self.blocks.values().map(|block| block.occupied).sum()
+    }
+}
+
+pub struct ConnectivitySearch {
+    seeds: Vec<Cell>,
+    cursor: usize,
+    walk: Option<Walk>,
+    anchored: HashSet<Vertex>,
+    detached: HashSet<Vertex>,
+    fragments: Vec<Vec<Voxel>>,
+}
+
+struct Walk {
+    queue: Vec<Vertex>,
+    seen: HashSet<Vertex>,
+    cursor: usize,
+    boundary: usize,
+    unknown: bool,
+}
+
+impl ConnectivitySearch {
+    pub fn new(changes: &AppliedChanges, mut seeds: Vec<Cell>) -> Self {
+        seeds.extend(
+            changes
+                .removed
+                .iter()
+                .flat_map(|&cell| neighbors(cell).map(|(cell, _)| cell)),
+        );
+        seeds.extend(
+            changes
+                .released_faces
+                .iter()
+                .flat_map(|face| [face.lower, face.upper()]),
+        );
         seeds.sort_unstable_by_key(|cell| cell.order_zyx());
         seeds.dedup();
-        if self
-            .grid_size
-            .is_some_and(|size| seeds.iter().any(|seed| !seed.in_grid(size)))
+        Self {
+            seeds,
+            cursor: 0,
+            walk: None,
+            anchored: HashSet::new(),
+            detached: HashSet::new(),
+            fragments: Vec::new(),
+        }
+    }
+
+    pub fn advance(&mut self, terrain: &mut Terrain, deadline: f64) -> Option<Connectivity> {
+        if self.seeds.is_empty() {
+            return Some(Connectivity {
+                status: Status::NoChange,
+                fragments: Vec::new(),
+            });
+        }
+        if self.cursor == 0
+            && terrain
+                .grid_size
+                .is_some_and(|size| self.seeds.iter().any(|seed| !seed.in_grid(size)))
         {
-            return Connectivity {
+            return Some(Connectivity {
                 status: Status::UnknownBoundary,
                 fragments: Vec::new(),
-            };
+            });
         }
-
-        let mut anchored = HashSet::new();
-        let mut detached = HashSet::new();
-        let mut fragments = Vec::new();
-        for seed in seeds {
-            let Some(start) = self.vertex(seed) else {
+        let mut operations = 0;
+        loop {
+            if operations % 64 == 0 && crate::physics::now_ms() >= deadline {
+                return None;
+            }
+            operations += 1;
+            let Some(walk) = &mut self.walk else {
+                let Some(&seed) = self.seeds.get(self.cursor) else {
+                    return Some(Connectivity {
+                        status: Status::Ready,
+                        fragments: std::mem::take(&mut self.fragments),
+                    });
+                };
+                self.cursor += 1;
+                if !terrain.contains(seed) {
+                    continue;
+                }
+                if let Some(start) = terrain.vertex(seed)
+                    && !self.anchored.contains(&start)
+                    && !self.detached.contains(&start)
+                {
+                    self.walk = Some(Walk {
+                        queue: vec![start],
+                        seen: HashSet::from([start]),
+                        cursor: 0,
+                        boundary: 0,
+                        unknown: false,
+                    });
+                }
                 continue;
             };
-            if anchored.contains(&start) || detached.contains(&start) {
-                continue;
-            }
-            let mut queue = vec![start];
-            let mut visited = HashSet::from([start]);
-            let mut cursor = 0;
-            let mut supported = false;
-            let mut unknown = false;
-            while cursor < queue.len() {
-                let vertex = queue[cursor];
-                cursor += 1;
-                let component = self.component(vertex);
-                if component.anchored || anchored.contains(&vertex) {
-                    supported = true;
-                    break;
+            let Some(&vertex) = walk.queue.get(walk.cursor) else {
+                let walk = self.walk.take().unwrap();
+                if walk.unknown {
+                    return Some(Connectivity {
+                        status: Status::UnknownBoundary,
+                        fragments: Vec::new(),
+                    });
                 }
-                let boundary_count = component.boundary.len();
-                for index in 0..boundary_count {
-                    let (neighbor, face) = self.component(vertex).boundary[index];
-                    if self.face_released(face) {
-                        continue;
-                    }
-                    if self.grid_size.is_some_and(|size| !neighbor.in_grid(size)) {
-                        unknown = true;
-                        continue;
-                    }
-                    if let Some(next) = self.vertex(neighbor) {
-                        if visited.insert(next) {
-                            queue.push(next);
-                        }
-                    }
-                }
-            }
-            if supported {
-                anchored.extend(visited);
-            } else if unknown {
-                return Connectivity {
-                    status: Status::UnknownBoundary,
-                    fragments: Vec::new(),
-                };
-            } else {
-                detached.extend(visited);
-                let mut members: Vec<_> = queue
+                self.detached.extend(walk.seen);
+                let mut members: Vec<_> = walk
+                    .queue
                     .into_iter()
-                    .flat_map(|vertex| self.component(vertex).members.iter().copied())
+                    .flat_map(|vertex| terrain.component(vertex).members.iter().copied())
                     .collect();
                 members.sort_unstable_by_key(|voxel| voxel.cell.order_zyx());
-                fragments.push(members);
+                self.fragments.push(members);
+                continue;
+            };
+            let component = terrain.component(vertex);
+            if component.anchored || self.anchored.contains(&vertex) {
+                self.anchored.extend(self.walk.take().unwrap().seen);
+                continue;
             }
-        }
-        Connectivity {
-            status: Status::Ready,
-            fragments,
+            let Some(&(neighbor, face)) = component.boundary.get(walk.boundary) else {
+                walk.cursor += 1;
+                walk.boundary = 0;
+                continue;
+            };
+            walk.boundary += 1;
+            if terrain.face_released(face) {
+                continue;
+            }
+            if terrain
+                .grid_size
+                .is_some_and(|size| !neighbor.in_grid(size))
+            {
+                walk.unknown = true;
+                continue;
+            }
+            if let Some(next) = terrain.vertex(neighbor)
+                && walk.seen.insert(next)
+            {
+                walk.queue.push(next);
+            }
         }
     }
 }

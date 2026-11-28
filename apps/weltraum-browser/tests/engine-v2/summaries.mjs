@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
 
-const cases = ["compound", "voxels"].flatMap(shape => [0, 1].flatMap(simd => ["", "20"].map(fps => ({
-  label: `simd-${simd}-${shape}-${fps || "uncapped"}`, shape, simd, fps,
-}))));
-const kinds = ["cut", "grenade"];
+const cases = ["rtx", "arc"].flatMap(gpu => ["sphere", "grenade", "haufen"].flatMap(kind => {
+  const standard = ["compound", "voxels"].flatMap(shape => ["", "20"].map(fps => ({
+    label: `${gpu}-${kind}-${shape}-${fps || "uncapped"}`, gpu, kind, shape, simd: 1, fps, present: "standard",
+  })));
+  return [...standard, {
+    label: `${gpu}-${kind}-voxels-20-every-vsync`, gpu, kind, shape: "voxels", simd: 1, fps: "20", present: "every-vsync",
+  }];
+}));
 
 export function casesInRound(repeat) {
   // As in the core spike, use a coprime stride and shift the starting case each round.
-  return cases.map((_, position) => cases[(5 * position + repeat - 1) % cases.length]);
+  return cases.map((_, position) => cases[(7 * position + repeat - 1) % cases.length]);
 }
 
 function metrics({ worst60, editStepToImage, shownSteps, ...result }) {
@@ -27,8 +31,26 @@ function metrics({ worst60, editStepToImage, shownSteps, ...result }) {
     gpuRasterP95Ms: result.gpuRasterP95Ms,
     gpuLightP95Ms: result.gpuLightP95Ms,
     gpuComposeP95Ms: result.gpuComposeP95Ms,
-    editToSubmitMs: editStepToImage.toSubmitMs,
-    editToDoneMs: editStepToImage.toDoneMs,
+    editToSubmitMs: editStepToImage?.toSubmitMs,
+    editToDoneMs: editStepToImage?.toDoneMs,
+    framesToSubmit: editStepToImage?.framesToSubmit,
+    targetSlotsToSubmit: editStepToImage?.targetSlotsToSubmit,
+    displayFps: result.displayFps,
+    cpuFrameIntervalP95Ms: result.cpuFrameIntervalP95Ms,
+    cpuFrameIntervalMaxMs: result.cpuFrameIntervalMaxMs,
+    targetSceneIntervalMs: result.targetSceneIntervalMs,
+    sceneGapsOverTwoIntervals: result.sceneGapsOverTwoIntervals,
+    timeScaleMin: result.timeScaleMin,
+    timeScaleMean: result.timeScaleMean,
+    belowTimeScaleFloorSeconds: result.belowTimeScaleFloorSeconds,
+    activeBodiesPeak: result.activeBodiesPeak,
+    spawnedHaufenBodies: result.spawnedHaufenBodies,
+    particles: result.particles,
+    returnedBodies: result.returnedBodies,
+    escapedOverWall: result.escapedOverWall,
+    escapedThroughWall: result.escapedThroughWall,
+    escapedThroughFloor: result.escapedThroughFloor,
+    haufenHeightPeakM: result.haufenHeightPeakM,
     shownStepCount: shownSteps.count,
     shownStepToSubmitP95Ms: shownSteps.submitP95Ms,
     shownStepToDoneP95Ms: shownSteps.doneP95Ms,
@@ -44,14 +66,14 @@ function range(values) {
 }
 
 export function summarizeCases(runs, repeats) {
-  return cases.flatMap(metadata => kinds.map(kind => {
+  return cases.map(metadata => {
     const group = runs.filter(item => item.label === metadata.label);
     assert.equal(new Set(group.map(item => item.repeat)).size, repeats, `Missing repeats: ${metadata.label}`);
     assert.equal(group.length, repeats, `Duplicate repeats: ${metadata.label}`);
-    const all = group.map(item => metrics(item.results.find(result => result.kind === kind)));
-    return { ...metadata, kind,
+    const all = group.map(item => metrics(item.result));
+    return { ...metadata,
       metrics: Object.fromEntries(Object.keys(all[0]).map(key => [key, range(all.map(item => item[key]))])) };
-  }));
+  });
 }
 
 function describeChanges(baseline, comparison) {
@@ -65,26 +87,22 @@ function describeChanges(baseline, comparison) {
   };
 }
 
-function compare(rows, key) {
-  const baseline = key === "fps" ? "" : 0;
-  const candidate = key === "fps" ? "20" : 1;
-  return rows.filter(row => row[key] === baseline).map(row => {
-    const { shape, simd, fps, kind } = row;
-    const other = rows.find(item => item.kind === kind && item.shape === shape && item[key] === candidate &&
-      (key === "fps" ? item.simd === simd : item.fps === fps));
-    assert(other, `Missing comparison for ${kind}, ${shape}, ${simd}, ${fps}`);
-    return { shape, kind, ...(key === "fps" ? { simd } : { fps }), ...describeChanges(row.metrics, other.metrics) };
+function compare(rows) {
+  return rows.filter(row => row.fps === "" && row.present === "standard").map(row => {
+    const { gpu, kind, shape } = row;
+    const other = rows.find(item => item.gpu === gpu && item.kind === kind && item.shape === shape &&
+      item.fps === "20" && item.present === "standard");
+    assert(other, `Missing comparison for ${gpu}, ${kind}, ${shape}`);
+    return { gpu, kind, shape, ...describeChanges(row.metrics, other.metrics) };
   });
 }
 
 export function throttlePairs(round) {
-  const rows = round.flatMap(({ shape, simd, fps, results }) =>
-    results.map(result => ({ shape, simd, fps, kind: result.kind, metrics: metrics(result) })));
-  return compare(rows, "fps");
+  return compare(round.map(item => ({ ...item, metrics: metrics(item.result) })));
 }
 
 export function compareMedians(summaries) {
   const rows = summaries.map(row => ({ ...row,
     metrics: Object.fromEntries(Object.entries(row.metrics).map(([key, stats]) => [key, stats.median])) }));
-  return { throttle: compare(rows, "fps"), simd: compare(rows, "simd") };
+  return { throttle: compare(rows) };
 }

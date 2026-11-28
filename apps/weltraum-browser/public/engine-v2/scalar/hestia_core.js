@@ -119,6 +119,33 @@ export class ChangeSnapshot {
     /**
      * @returns {Uint32Array}
      */
+    particle_cell_counts() {
+        const ret = wasm.changesnapshot_particle_cell_counts(this.__wbg_ptr);
+        var v1 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * @returns {Float32Array}
+     */
+    particle_positions() {
+        const ret = wasm.changesnapshot_particle_positions(this.__wbg_ptr);
+        var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * @returns {Float32Array}
+     */
+    particle_velocities() {
+        const ret = wasm.changesnapshot_particle_velocities(this.__wbg_ptr);
+        var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * @returns {Uint32Array}
+     */
     removed_ids() {
         const ret = wasm.changesnapshot_removed_ids(this.__wbg_ptr);
         var v1 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
@@ -147,11 +174,23 @@ export class World {
         return BodySnapshot.__wrap(ret);
     }
     /**
-     * @param {bigint} seed
-     * @param {number} shape
+     * @param {number} work_budget_ms
+     * @param {number} particle_threshold
+     * @param {number} active_limit
      */
-    constructor(seed, shape) {
-        const ret = wasm.world_new(seed, shape);
+    configure_work(work_budget_ms, particle_threshold, active_limit) {
+        const ret = wasm.world_configure_work(this.__wbg_ptr, work_budget_ms, particle_threshold, active_limit);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * @param {bigint} seed
+     * @param {number | null} [shape]
+     * @param {number | null} [terrain]
+     */
+    constructor(seed, shape, terrain) {
+        const ret = wasm.world_new(seed, isLikeNone(shape) ? Number.MAX_SAFE_INTEGER : (shape) >>> 0, isLikeNone(terrain) ? Number.MAX_SAFE_INTEGER : (terrain) >>> 0);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }
@@ -182,6 +221,19 @@ export class World {
      */
     submit(kind, x, y, z) {
         const ret = wasm.world_submit(this.__wbg_ptr, kind, x, y, z);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * @param {number} x
+     * @param {number} y
+     * @param {number} z
+     * @param {number} radius
+     * @param {number} impulse
+     */
+    submit_sphere(x, y, z, radius, impulse) {
+        const ret = wasm.world_submit_sphere(this.__wbg_ptr, x, y, z, radius, impulse);
         if (ret[1]) {
             throw takeFromExternrefTable0(ret[0]);
         }
@@ -289,6 +341,10 @@ function getUint8ArrayMemory0() {
         cachedUint8ArrayMemory0 = new Uint8Array(wasm.memory.buffer);
     }
     return cachedUint8ArrayMemory0;
+}
+
+function isLikeNone(x) {
+    return x === undefined || x === null;
 }
 
 function takeFromExternrefTable0(idx) {

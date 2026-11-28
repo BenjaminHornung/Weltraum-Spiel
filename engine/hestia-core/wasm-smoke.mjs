@@ -21,94 +21,93 @@ function cellCount(bits) {
   return count;
 }
 
-for (const shape of [0, 1]) {
-  const initialMemory = memory.buffer.byteLength;
-  const start = performance.now();
+const shape = (process.argv[3] ?? "voxels") === "compound" ? 0 : 1;
+for (const kind of ["M", "sphere"]) {
   const world = new World(17845293n, shape);
-  const setupMs = performance.now() - start;
-  const worldMemory = memory.buffer.byteLength;
   try {
+    const blocks = new Map();
+    const owners = new Map();
     const initial = world.take_changes();
-    const keys = initial.block_keys();
-    const bits = initial.block_bits();
+    const initialKeys = initial.block_keys();
+    const initialBits = initial.block_bits();
     initial.free();
-    assert.ok(keys instanceof Int32Array && keys.length > 0);
-    assert.ok(bits instanceof Uint8Array && bits.length === (keys.length / 3) * 512);
-
-    world.submit(1, 112, 31, 80);
-    const report = JSON.parse(world.step());
-    assert.equal(report.step, 1);
-    assert.equal(report.removedCells, 5000);
-    assert.ok(report.newBodies > 24);
-    assert.ok(report.movingBodies >= report.newBodies / 2);
-
-    const changes = world.take_changes();
-    const changedKeys = changes.block_keys();
-    const changedBits = changes.block_bits();
-    const ids = changes.body_ids();
-    const origins = changes.body_origins();
-    const offsets = changes.body_offsets();
-    const cells = changes.body_cells();
-    assert.equal(changes.removed_ids().length, 0);
-    changes.free();
-    assert.ok(changedKeys.length > 0 && changedBits.length === (changedKeys.length / 3) * 512);
-    assert.ok(ids instanceof Uint32Array && ids.length === report.newBodies);
-    assert.ok(origins instanceof Int32Array && origins.length === ids.length * 3);
-    assert.ok(offsets instanceof Uint32Array && offsets.length === ids.length + 1);
-    assert.ok(cells instanceof Int32Array && cells.length === offsets.at(-1) * 3);
-
-    const initialBlockIndex = new Map();
-    for (let i = 0; i < keys.length / 3; i++) {
-      initialBlockIndex.set(keys.subarray(i * 3, i * 3 + 3).join(","), i);
+    assert.ok(initialKeys instanceof Int32Array);
+    assert.ok(initialBits instanceof Uint8Array && initialBits.length === initialKeys.length / 3 * 512);
+    for (let i = 0; i < initialKeys.length / 3; i++) {
+      blocks.set(initialKeys.subarray(3 * i, 3 * i + 3).join(","), cellCount(initialBits.subarray(512 * i, 512 * i + 512)));
     }
-    let occupiedBefore = 0;
-    for (let i = 0; i < changedKeys.length; i += 3) {
-      const index = initialBlockIndex.get(changedKeys.subarray(i, i + 3).join(","));
-      assert.notEqual(index, undefined);
-      occupiedBefore += cellCount(bits.subarray(index * 512, index * 512 + 512));
-    }
-    assert.equal(occupiedBefore - cellCount(changedBits), report.removedCells + offsets.at(-1));
 
-    const bodyStates = world.bodies();
-    assert.deepEqual(bodyStates.ids(), ids);
-    const poses = bodyStates.poses();
-    assert.ok(poses instanceof Float32Array && poses.length === 7 * ids.length);
-    assert.ok(poses.every(Number.isFinite));
-    const sleeping = bodyStates.sleeping();
-    assert.ok(sleeping instanceof Uint8Array && sleeping.length === ids.length);
-    bodyStates.free();
+    if (kind === "M") world.submit(1, 112, 31, 80);
+    else world.submit_sphere(112, 31, 80, 14, 2);
 
-    // A 25 cm drop rules out contact jitter or motion from a shallow floor sink.
-    for (let step = 2; step <= 15; step++) world.step();
-    const falling = world.bodies();
-    const fallingPoses = falling.poses();
-    falling.free();
-    const dropped = Array.from(ids, (_, i) => origins[3 * i + 1] * 0.125 - fallingPoses[7 * i + 1])
-      .filter(drop => drop > 0.25).length;
-    assert.ok(dropped >= ids.length / 2, `${dropped}/${ids.length} bodies fell 25 cm`);
-
-    let settledAt = 0;
-    for (let step = 16; step <= 540; step++) {
-      const current = JSON.parse(world.step());
-      if (current.movingBodies !== 0) continue;
-      const states = world.bodies();
-      const sleeping = states.sleeping().every(value => value === 1);
-      states.free();
-      if (sleeping) {
-        settledAt = step;
+    let removed = 0;
+    let released = 0;
+    let particleGroups = 0;
+    let particleCells = 0;
+    let moving = 0;
+    let returned = 0;
+    let done = false;
+    for (let i = 0; i < 180; i++) {
+      const report = JSON.parse(world.step());
+      if (i === 0) {
+        assert.equal(report.newBodies, 0);
+        assert.equal(report.removedCells, kind === "M" ? 5000 : 4992);
+      }
+      assert.ok(report.releasedBodies <= 1);
+      moving = Math.max(moving, report.movingBodies);
+      removed += report.removedCells;
+      const changes = world.take_changes();
+      const keys = changes.block_keys();
+      const bits = changes.block_bits();
+      const ids = changes.body_ids();
+      const local = changes.body_cells();
+      const offsets = changes.body_offsets();
+      const removedIds = changes.removed_ids();
+      const counts = changes.particle_cell_counts();
+      const positions = changes.particle_positions();
+      const velocities = changes.particle_velocities();
+      changes.free();
+      assert.ok(local instanceof Int32Array && local.length === offsets.at(-1) * 3);
+      assert.ok(counts instanceof Uint32Array);
+      assert.ok(positions instanceof Float32Array && positions.length === counts.length * 3);
+      assert.ok(velocities instanceof Float32Array && velocities.length === positions.length);
+      const discardedCells = counts.reduce((sum, count) => sum + count, 0);
+      let returnedCells = 0;
+      for (const id of removedIds) {
+        assert.ok(owners.has(id));
+        returnedCells += owners.get(id);
+        owners.delete(id);
+      }
+      for (let j = 0; j < ids.length; j++) {
+        assert.ok(!owners.has(ids[j]));
+        owners.set(ids[j], offsets[j + 1] - offsets[j]);
+      }
+      let terrainLoss = 0;
+      for (let j = 0; j < keys.length / 3; j++) {
+        const key = keys.subarray(j * 3, j * 3 + 3).join(",");
+        const occupied = cellCount(bits.subarray(j * 512, j * 512 + 512));
+        terrainLoss += (blocks.get(key) ?? 0) - occupied;
+        blocks.set(key, occupied);
+      }
+      assert.equal(terrainLoss, report.removedCells + local.length / 3 + discardedCells - returnedCells);
+      assert.equal(ids.length, report.newBodies);
+      assert.equal(counts.length, report.particles);
+      released += ids.length;
+      returned += removedIds.length;
+      particleGroups += counts.length;
+      particleCells += discardedCells;
+      if (report.releaseQueueLength === 0 && report.generationPending === 0 && report.connectivityPending === 0
+          && released > 0 && moving > 0) {
+        const snapshot = world.bodies();
+        assert.ok(snapshot.poses().every(Number.isFinite));
+        snapshot.free();
+        done = true;
         break;
       }
     }
-    assert.ok(settledAt > 0, "all bodies must settle within nine simulated seconds");
-
-    const sizes = Array.from(ids, (_, i) => offsets[i + 1] - offsets[i]);
-    const chips = sizes.filter(size => size === 1).length;
-    console.log(JSON.stringify({
-      variant, shape: shape === 0 ? "compound" : "voxels", dropped, settledAt,
-      setupMs, initialMemory, worldMemory, initialBlocks: keys.length / 3,
-      changedBlocks: changedKeys.length / 3, report,
-      fragments: ids.length - chips, chips, transferredCells: offsets.at(-1),
-    }));
+    assert.ok(done, `${kind} must complete the release queue and move bodies`);
+    assert.ok(particleGroups > 0);
+    console.log(JSON.stringify({ variant, shape, kind, removed, released, particleGroups, particleCells, moving, returned, wasmMemoryBytes: memory.buffer.byteLength }));
   } finally {
     world.free();
   }

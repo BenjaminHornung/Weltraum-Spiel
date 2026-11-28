@@ -1,6 +1,7 @@
 use wasm_bindgen::prelude::*;
 
-use crate::{Edit, FragmentShape, TerrainKind, World, WorldChanges, WorldConfig};
+use crate::physics::MAX_SPHERE_RADIUS;
+use crate::{Edit, FragmentShape, TerrainKind, WorkLimits, World, WorldChanges, WorldConfig};
 
 #[wasm_bindgen]
 extern "C" {
@@ -14,14 +15,23 @@ pub struct WasmWorld(World);
 #[wasm_bindgen(js_class = World)]
 impl WasmWorld {
     #[wasm_bindgen(constructor)]
-    pub fn new(seed: u64, shape: u32) -> Result<WasmWorld, JsError> {
-        let fragment_shape = match shape {
+    pub fn new(seed: u64, shape: Option<u32>, terrain: Option<u32>) -> Result<WasmWorld, JsError> {
+        let fragment_shape = match shape.unwrap_or(1) {
             0 => FragmentShape::Compound,
             1 => FragmentShape::Voxels,
             _ => return Err(JsError::new("shape must be 0 (Compound) or 1 (Voxels)")),
         };
+        let terrain = match terrain.unwrap_or(0) {
+            0 => TerrainKind::Sprengplatz,
+            1 => TerrainKind::Haufen,
+            _ => {
+                return Err(JsError::new(
+                    "terrain must be 0 (Sprengplatz) or 1 (Haufen)",
+                ));
+            }
+        };
         Ok(Self(World::new(WorldConfig {
-            terrain: TerrainKind::Sprengplatz,
+            terrain,
             seed,
             fragment_shape,
         })))
@@ -35,6 +45,43 @@ impl WasmWorld {
             _ => return Err(JsError::new("kind must be 0 (Cut) or 1 (Grenade)")),
         };
         self.0.submit(edit);
+        Ok(())
+    }
+
+    pub fn submit_sphere(
+        &mut self,
+        x: i32,
+        y: i32,
+        z: i32,
+        radius: u32,
+        impulse: f32,
+    ) -> Result<(), JsError> {
+        if !(1..=MAX_SPHERE_RADIUS).contains(&radius) || !impulse.is_finite() || impulse < 0.0 {
+            return Err(JsError::new(
+                "expected radius in 1..=16 cells and a finite nonnegative impulse",
+            ));
+        }
+        self.0.submit(Edit::Sphere {
+            center: [x, y, z],
+            radius,
+            impulse,
+        });
+        Ok(())
+    }
+
+    pub fn configure_work(
+        &mut self,
+        work_budget_ms: f64,
+        particle_threshold: u32,
+        active_limit: u32,
+    ) -> Result<(), JsError> {
+        if !self.0.configure_work(WorkLimits {
+            work_budget_ms,
+            particle_threshold: particle_threshold as usize,
+            active_limit: active_limit as usize,
+        }) {
+            return Err(JsError::new("invalid work limits or world already stepped"));
+        }
         Ok(())
     }
 
@@ -94,6 +141,9 @@ pub struct ChangeSnapshot {
     body_offsets: Vec<u32>,
     body_cells: Vec<i32>,
     removed_ids: Vec<u32>,
+    particle_positions: Vec<f32>,
+    particle_velocities: Vec<f32>,
+    particle_cell_counts: Vec<u32>,
 }
 
 impl From<WorldChanges> for ChangeSnapshot {
@@ -107,6 +157,9 @@ impl From<WorldChanges> for ChangeSnapshot {
             body_offsets: Vec::with_capacity(body_count + 1),
             body_cells: Vec::new(),
             removed_ids: changes.removed_ids,
+            particle_positions: Vec::with_capacity(3 * changes.particles.len()),
+            particle_velocities: Vec::with_capacity(3 * changes.particles.len()),
+            particle_cell_counts: Vec::with_capacity(changes.particles.len()),
         };
         snapshot.body_offsets.push(0);
         for block in changes.blocks {
@@ -120,6 +173,11 @@ impl From<WorldChanges> for ChangeSnapshot {
             snapshot
                 .body_offsets
                 .push((snapshot.body_cells.len() / 3) as u32);
+        }
+        for particle in changes.particles {
+            snapshot.particle_positions.extend(particle.position);
+            snapshot.particle_velocities.extend(particle.velocity);
+            snapshot.particle_cell_counts.push(particle.cell_count);
         }
         snapshot
     }
@@ -153,5 +211,17 @@ impl ChangeSnapshot {
 
     pub fn removed_ids(&mut self) -> Vec<u32> {
         std::mem::take(&mut self.removed_ids)
+    }
+
+    pub fn particle_positions(&mut self) -> Vec<f32> {
+        std::mem::take(&mut self.particle_positions)
+    }
+
+    pub fn particle_velocities(&mut self) -> Vec<f32> {
+        std::mem::take(&mut self.particle_velocities)
+    }
+
+    pub fn particle_cell_counts(&mut self) -> Vec<u32> {
+        std::mem::take(&mut self.particle_cell_counts)
     }
 }

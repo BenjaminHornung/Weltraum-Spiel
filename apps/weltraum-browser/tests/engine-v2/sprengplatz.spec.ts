@@ -2,26 +2,24 @@ import { expect, test, type Page } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 import { Vector3 } from "three";
 import { initialView } from "../../src/engine-v2/camera";
-import { cellMeters } from "../../src/engine-v2/protocol";
-import type { EngineV2Measurement } from "../../src/engine-v2";
+import { cellMeters, type TerrainKind } from "../../src/engine-v2/protocol";
+import { installGpuTrace, readGpuTrace } from "./gpu-trace";
+import { startChromeTrace } from "./chrome-trace";
 
 const smoke = process.env.HESTIA_V2_SERIES !== "1";
 const simd = process.env.HESTIA_V2_SIMD === "0" ? "0" : "1";
-const shape = process.env.HESTIA_V2_SHAPE === "voxels" ? "voxels" : "compound";
+const shape = process.env.HESTIA_V2_SHAPE === "compound" ? "compound" : "voxels";
 const fps = process.env.HESTIA_V2_FPS === "20" ? "20" : "";
-const settings = new URLSearchParams({ engineV2: "sprengplatz", simd, shape, measure: "1" });
-if (fps) settings.set("fps", fps);
+const gpu = process.env.HESTIA_V2_GPU === "arc" ? "arc" : "rtx";
+const gpuTrace = smoke && process.env.HESTIA_V2_GPU_TRACE === "1";
+const pauseVariant = smoke ? process.env.HESTIA_V2_PAUSE_VARIANT : undefined;
+const present = process.env.HESTIA_V2_PRESENT === "every-vsync" || pauseVariant === "every-vsync"
+  ? "every-vsync" : "standard";
 
-// Reference cells from docs/hestia/engine-v2/phase-2/2.1/kern/STATUS.md.
-// Aim at the center of the exposed face, so an updated reference needs only its cell and face here.
-const scenarios = [
-  { kind: "cut", cell: [34, 12, 34], face: [0, 0.5, 0.5], removed: 64 },
-  { kind: "grenade", cell: [112, 31, 80], face: [0.5, 1, 0.5], removed: 5000 },
-] as const;
-
-function clickPosition({ cell, face }: typeof scenarios[number], width: number, height: number) {
+function clickPosition(width: number, height: number) {
   const view = initialView();
-  const point = new Vector3(...cell).add(new Vector3(...face)).multiplyScalar(cellMeters).sub(view.eye);
+  // Both reference edits click the upper face at [112,31,80].
+  const point = new Vector3(112.5, 32, 80.5).multiplyScalar(cellMeters).sub(view.eye);
   const depth = point.dot(view.forward) * view.tangent;
   return {
     x: Math.round(width / 2 + height / 2 * point.dot(view.right) / depth),
@@ -29,7 +27,10 @@ function clickPosition({ cell, face }: typeof scenarios[number], width: number, 
   };
 }
 
-async function ready(page: Page) {
+async function ready(page: Page, terrain: TerrainKind) {
+  const settings = new URLSearchParams({ engineV2: terrain, simd, shape, gpu, measure: "1" });
+  if (fps) settings.set("fps", fps);
+  if (present === "every-vsync") settings.set("present", present);
   await page.goto(`/?${settings}`);
   await page.waitForFunction(() => document.querySelector(".sprengplatz[data-state=ready], .sprengplatz[data-state=error]"),
     undefined, { timeout: 35_000 });
@@ -63,76 +64,114 @@ async function changedPixels(page: Page, before: Buffer, after: Buffer, position
   }, { images: [before.toString("base64"), after.toString("base64")], position });
 }
 
-test("Sprengplatz · Terrain und fallende Körper", async ({ page, browser }, testInfo) => {
+for (const kind of ["sphere", "grenade", "haufen"] as const) {
+test(`Messfall ${kind}`, async ({ page, browser }, testInfo) => {
+  if (pauseVariant === "direct-off") {
+    await page.goto("chrome://version/");
+    const flagPresent = await page.locator("#command_line").evaluate(node =>
+      node.textContent?.split(/\s+/).includes("--disable-direct-composition") ?? false);
+    expect(flagPresent).toBe(true);
+    await page.goto("about:blank");
+  }
+  if (gpuTrace || pauseVariant) {
+    await installGpuTrace(page, process.env.HESTIA_V2_NO_TIMESTAMPS === "1", pauseVariant === "pool");
+  }
+  if (pauseVariant === "timer" || pauseVariant === "static") {
+    await page.addInitScript(variant => {
+      window.__engineV2Diagnostic = { timerThrottle: variant === "timer", omitDynamicProjection: variant === "static" };
+    }, pauseVariant);
+  }
   const refresh = await page.evaluate(async count => {
     if (document.hidden) throw new Error("Chrome page is not visible.");
     const stamps: number[] = [];
     while (stamps.length < count + 1) stamps.push(await new Promise(requestAnimationFrame));
     return stamps.slice(1).map((stamp, index) => stamp - stamps[index]);
   }, smoke ? 6 : 60);
-  const runs: { kind: string; stationaryRefreshMs: number[]; measurements: EngineV2Measurement; changedPixels: number }[] = [];
-  const adapters: { kind: string; adapter?: EngineV2Measurement["adapter"] }[] = [];
-  for (const scenario of scenarios) {
-    await ready(page);
-    if (!smoke) {
-      const adapter = await page.evaluate(() => window.__engineV2?.adapter);
-      adapters.push({ kind: scenario.kind, adapter });
-      await writeFile(testInfo.outputPath("adapter.json"), JSON.stringify(adapters, null, 2));
-      expect(adapter?.vendor.toLowerCase()).toMatch(/^(nvidia|0x10de)$/);
-      expect(adapter?.device.toLowerCase()).toBe("0x2db9");
-      expect(adapter?.description).toMatch(/\bRTX PRO 500\b/i);
-      expect(adapter?.isFallbackAdapter).toBe(false);
-      expect(adapter?.timestampQuery).toBe(true);
-    }
-    const { width, height } = page.viewportSize()!;
-    const position = clickPosition(scenario, width, height);
-    const canvas = page.getByLabel("Sprengplatz", { exact: true });
-    if (scenario.kind === "cut") {
+  const pile = kind === "haufen";
+  await ready(page, pile ? "haufen" : "sprengplatz");
+  const adapter = await page.evaluate(() => window.__engineV2?.adapter);
+  await writeFile(testInfo.outputPath("adapter.json"), JSON.stringify([{ kind, adapter }], null, 2));
+  const expectedAdapter = gpu === "arc" ? { device: "0x7d51", vendor: /^(intel|0x8086)$/i, name: /Arc.*Pro 140T/i }
+    : { device: "0x2db9", vendor: /^(nvidia|0x10de)$/i, name: /RTX PRO 500/i };
+  expect(adapter?.isFallbackAdapter).toBe(false);
+  if (!smoke) {
+    expect(adapter?.vendor).toMatch(expectedAdapter.vendor);
+    expect(adapter?.device.toLowerCase()).toBe(expectedAdapter.device);
+    expect(adapter?.description).toMatch(expectedAdapter.name);
+    expect(adapter?.timestampQuery).toBe(true);
+  }
+
+  const { width, height } = page.viewportSize()!;
+  const position = clickPosition(width, height);
+  let before: Buffer | undefined;
+  if (!pile) {
+    if (kind === "sphere") {
       await page.keyboard.press("x");
-      await expect(page.getByRole("button", { name: "Einzelschnitt (S)" })).toBeVisible();
+      await page.keyboard.press("x");
+      await expect(page.getByRole("button", { name: "Kugelexplosion" })).toBeVisible();
     }
-    const before = await page.screenshot({ path: testInfo.outputPath(`${scenario.kind}-before.png`) });
+    before = await page.screenshot({ path: testInfo.outputPath(`${kind}-before.png`) });
     const capturedAt = await page.evaluate(() => window.__engineV2!.frames.length);
     await page.waitForFunction(count => (window.__engineV2?.frames.length ?? 0) >= count, capturedAt + (smoke ? 3 : 30));
-    await canvas.click({ position });
-    const warmTail = smoke ? 12 : 180;
-    await page.waitForFunction(({ kind, warmTail }) => {
-      const probe = window.__engineV2!;
-      const edit = probe.steps.find(sample => sample.edits.includes(kind));
-      if (probe.fatal) throw new Error(probe.fatal);
-      return edit && probe.steps.at(-1)!.report.step >= edit.report.step + warmTail &&
-        probe.frames.some(frame => frame.step >= edit.report.step + warmTail && frame.completedAt !== undefined);
-    }, { kind: scenario.kind, warmTail });
-    const measurement = await page.evaluate(() => window.__engineV2!);
-    const edit = measurement.steps.find(sample => sample.edits.includes(scenario.kind))!;
-    const frame = measurement.frames.find(item => item.editSteps.includes(edit.report.step))!;
-    expect(measurement.inputs).toHaveLength(1);
-    expect(measurement.inputs[0]).toMatchObject({ kind: scenario.kind, cell: scenario.cell });
-    expect(edit.report.removedCells).toBe(scenario.removed);
-    expect(edit.report.newBodies).toBeGreaterThan(0);
-    const movingSteps = new Set(measurement.steps.filter(({ report }) =>
-      report.step >= edit.report.step && report.movingBodies > 0).map(({ report }) => report.step));
-    expect(movingSteps.size).toBeGreaterThan(0);
-    expect(frame.shown.find(sample => sample.step === edit.report.step)?.toDoneMs).toBeGreaterThanOrEqual(0);
-    expect(frame.cpuIntervalMs).toBeGreaterThan(0);
-    if (fps) {
-      const frames = measurement.frames.slice(capturedAt);
-      expect(frames.length).toBeGreaterThan(2);
-      expect((frames.at(-1)!.animationAt - frames[0].animationAt) / (frames.length - 1)).toBeGreaterThanOrEqual(45);
-    }
-    expect(measurement.adapter?.isFallbackAdapter).toBe(false);
-    if (measurement.adapter?.timestampQuery) {
-      // A short single-body fall can end between two throttled GPU-timed frames, so any frame from the edit on counts.
-      expect(measurement.frames.some(({ step, gpu }) => step >= edit.report.step && gpu &&
-        gpu.rasterMs > 0 && gpu.halfLightMs > 0 && gpu.composeMs > 0)).toBe(true);
-    }
-    const after = await page.screenshot({ path: testInfo.outputPath(`${scenario.kind}-after.png`) });
-    const pixels = await changedPixels(page, before, after, position);
-    expect(pixels).toBeGreaterThan(scenario.kind === "cut" ? 5 : 100);
-    runs.push({ kind: scenario.kind, stationaryRefreshMs: refresh, measurements: measurement, changedPixels: pixels });
   }
-  await writeFile(testInfo.outputPath("browser.json"), JSON.stringify({ browser: browser.version(), simd, shape, fps, runs }, null, 2));
+
+  // M's smoke observes the first quiet debris long enough to include the return delay.
+  const stepCount = smoke ? (kind === "grenade" ? 240 : 90) : pile ? 1800 : 300;
+  const stopTrace = smoke && process.env.HESTIA_V2_CHROME_TRACE === "1" ? await startChromeTrace(browser) : undefined;
+  try {
+    if (stopTrace) await page.evaluate(() => performance.mark(`hestia-epoch-${performance.timeOrigin + performance.now()}`));
+    if (!pile) await page.getByLabel("Sprengplatz", { exact: true }).click({ position });
+    await page.waitForFunction(({ kind, stepCount }) => {
+      const probe = window.__engineV2!;
+      if (probe.fatal) throw new Error(probe.fatal);
+      const start = kind === "haufen" ? 1 : probe.steps.find(sample => sample.edits.includes(kind))?.report.step;
+      return start !== undefined && probe.timeScale.length > 0 &&
+        probe.frames.some(frame => frame.step >= start + stepCount - 1 && frame.completedAt !== undefined);
+    }, { kind, stepCount }, { timeout: smoke ? 20_000 : 100_000 });
+  } finally {
+    if (stopTrace) await stopTrace(testInfo.outputPath("chrome-trace.json.gz"));
+  }
+  const measurements = await page.evaluate(() => window.__engineV2!);
+  if (present === "every-vsync") expect(measurements.repeatedPresents?.length).toBeGreaterThan(0);
+  if (gpuTrace || pauseVariant) await writeFile(testInfo.outputPath("gpu-trace.json"), JSON.stringify(await readGpuTrace(page), null, 2));
+  const firstStep = pile ? 1 : measurements.steps.find(sample => sample.edits.includes(kind))!.report.step;
+  const steps = measurements.steps.filter(({ report }) => report.step >= firstStep && report.step < firstStep + stepCount);
+  const after = await page.screenshot({ path: testInfo.outputPath(pile ? "haufen.png" : `${kind}-after.png`) });
+  const pixels = before ? await changedPixels(page, before, after, position) : null;
+  // Save evidence before assertions so an acceptance miss retains its trace.
+  await writeFile(testInfo.outputPath("browser.json"), JSON.stringify({ browser: browser.version(), simd, shape, fps, gpu, present, pauseVariant,
+    runs: [{ kind, firstStep, stepCount, stationaryRefreshMs: refresh, measurements, changedPixels: pixels }] }, null, 2));
+
+  expect(steps).toHaveLength(stepCount);
+  expect(steps.some(({ report }) => report.movingBodies > 0)).toBe(true);
+  expect(steps.every(({ report, changes }) => report.returnedBodies === changes.removedBodies &&
+    (!changes.removedBodies || changes.blocks > 0))).toBe(true);
+  if (pile) {
+    const spawned = Math.max(...steps.map(({ report }) => report.spawnedHaufenBodies));
+    expect(spawned).toBeGreaterThan(0);
+    if (!smoke) expect(spawned).toBe(200);
+    expect(Math.max(...steps.map(({ report }) => report.escapedOverWall))).toBe(0);
+    expect(Math.max(...steps.map(({ report }) => report.escapedThroughWall))).toBe(0);
+    expect(Math.max(...steps.map(({ report }) => report.escapedThroughFloor))).toBe(0);
+  } else {
+    expect(measurements.inputs).toHaveLength(1);
+    expect(measurements.inputs[0]).toMatchObject({ kind, cell: [112, 31, 80] });
+    const removed = steps.reduce((count, { report }) => count + report.removedCells, 0);
+    if (kind === "grenade") expect(removed).toBe(5000);
+    else expect(removed).toBeGreaterThan(0);
+    expect(pixels).toBeGreaterThan(100);
+  }
+  const changed = steps.find(({ changes, report }) => pile ? changes.createdBodies > 0 : report.removedCells > 0)!;
+  const frame = measurements.frames.find(item => item.changedSteps.includes(changed.report.step))!;
+  const visibility = frame.shown.find(sample => sample.step === changed.report.step)!;
+  expect(visibility.framesToSubmit).toBeLessThanOrEqual(2);
+  expect(visibility.toDoneMs).toBeGreaterThanOrEqual(0);
+  if (adapter?.timestampQuery) {
+    expect(measurements.frames.some(({ step, gpu: timings }) => step >= firstStep && timings &&
+      timings.rasterMs > 0 && timings.halfLightMs > 0 && timings.composeMs > 0)).toBe(true);
+  }
 });
+}
 
 test("Bisherige Startpfade und Messschalter", async ({ page }, testInfo) => {
   test.skip(!smoke, "Bestehende Routen gehören zum Funktions-Smoke.");

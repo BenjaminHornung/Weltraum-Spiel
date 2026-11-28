@@ -66,8 +66,9 @@ function createBuffers(device: GPUDevice, width: number, height: number) {
   };
 }
 
-export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean, fail: (message: string) => void) {
-  const adapter = await navigator.gpu?.requestAdapter({ powerPreference: "high-performance" });
+export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean, fail: (message: string) => void,
+  powerPreference?: GPUPowerPreference, presentEveryVsync = false) {
+  const adapter = await navigator.gpu?.requestAdapter(powerPreference ? { powerPreference } : undefined);
   if (!adapter) throw new Error("WebGPU-Adapter fehlt.");
   const timed = measure && adapter.features.has("timestamp-query");
   const device = await adapter.requestDevice({ requiredFeatures: timed ? ["timestamp-query"] : [] });
@@ -76,7 +77,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   const context = canvas.getContext("webgpu");
   if (!context) throw new Error("WebGPU-Canvas fehlt.");
   const format = navigator.gpu.getPreferredCanvasFormat();
-  context.configure({ device, format, alphaMode: "opaque" });
+  context.configure({ device, format, alphaMode: "opaque",
+    ...(presentEveryVsync ? { usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST } : {}) });
   device.addEventListener("uncapturederror", event => fail(event.error.message));
   void device.lost.then(info => { if (info.reason !== "destroyed") fail(info.message); });
 
@@ -135,6 +137,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   let bodyMembershipChanged = false;
   let bindingRevision = -1;
   let buffers: ReturnType<typeof createBuffers> | undefined;
+  let composedImage: GPUTexture | undefined;
+  let composedView: GPUTextureView | undefined;
   let halfGroups: GPUBindGroup[], composeGroups: GPUBindGroup[];
   let frameIndex = 0, inFlight = 0;
   let historyValid = false;
@@ -250,6 +254,12 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     canvas.height = height;
     buffers?.destroy();
     buffers = createBuffers(device, width, height);
+    if (presentEveryVsync) {
+      composedImage?.destroy();
+      composedImage = device.createTexture({ label: "Cached scene for Present diagnosis",
+        size: [width, height], format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC });
+      composedView = composedImage.createView();
+    }
     historyValid = false;
     bindingRevision = -1;
   }
@@ -276,6 +286,25 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   function setBounds(offset: number, bounds: Box3) {
     if (bounds.isEmpty()) frameData.fill(0, offset, offset + 8);
     else frameData.set([...bounds.min, 0, ...bounds.max, 0], offset);
+  }
+
+  function blit(encoder: GPUCommandEncoder, texture: GPUTexture) {
+    encoder.copyTextureToTexture({ texture }, { texture: context!.getCurrentTexture() }, [canvas.width, canvas.height]);
+  }
+
+  function submit(encoder: GPUCommandEncoder) {
+    device.queue.submit([encoder.finish()]);
+    const submittedAt = clockMs();
+    inFlight++;
+    const done = device.queue.onSubmittedWorkDone().then(() => clockMs()).finally(() => inFlight--);
+    return { submittedAt, done };
+  }
+
+  function repeatPresent() {
+    if (!composedImage || inFlight >= 2) return;
+    const encoder = device.createCommandEncoder({ label: "Repeat cached scene" });
+    blit(encoder, composedImage);
+    return submit(encoder);
   }
 
   function render(view: View) {
@@ -319,21 +348,19 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     lightPass.draw(3);
     lightPass.end();
     const composePass = encoder.beginRenderPass({
-      colorAttachments: [attachment(context!.getCurrentTexture().createView())], ...timestamps(4),
+      colorAttachments: [attachment(composedView ?? context!.getCurrentTexture().createView())], ...timestamps(4),
     });
     composePass.setPipeline(compose);
     composePass.setBindGroup(0, composeGroups[index]);
     composePass.draw(3);
     composePass.end();
+    if (composedImage) blit(encoder, composedImage);
     if (readback && queries && resolved) {
       readback.busy = true;
       encoder.resolveQuerySet(queries, 0, 6, resolved, 0);
       encoder.copyBufferToBuffer(resolved, 0, readback.buffer, 0, 48);
     }
-    device.queue.submit([encoder.finish()]);
-    const submittedAt = clockMs();
-    inFlight++;
-    const done = device.queue.onSubmittedWorkDone().then(() => clockMs()).finally(() => inFlight--);
+    const result = submit(encoder);
     const gpu = readback?.buffer.mapAsync(GPUMapMode.READ).then((): GpuTimes => {
       const times = new BigUint64Array(readback.buffer.getMappedRange());
       const ms = (start: number, end: number) => Number(times[end] - times[start]) / 1e6;
@@ -345,11 +372,11 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     lastEye.copy(view.eye);
     lastForward.copy(view.forward);
     frameIndex++;
-    return { submittedAt, done, gpu };
+    return { ...result, gpu };
   }
 
   return {
-    adapterInfo, render, updateTerrain, updateBodies, updatePoses,
+    adapterInfo, render, repeatPresent, updateTerrain, updateBodies, updatePoses,
     canRender: () => inFlight < 2,
   };
 }

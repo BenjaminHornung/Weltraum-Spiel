@@ -1,4 +1,5 @@
-import { clockMs, stepIntervalMs, type Changes, type EditKind, type Poses, type StepReport, type WorkerCommand, type WorkerUpdate } from "./protocol";
+import { clockMs, plannedMinimumTimeScale, sphereEdit, stepIntervalMs, type Changes, type EditKind, type Poses,
+  type StepReport, type TimeScaleSample, type WorkerCommand, type WorkerUpdate } from "./protocol";
 
 interface WasmChanges {
   block_keys(): Int32Array;
@@ -8,6 +9,9 @@ interface WasmChanges {
   body_offsets(): Uint32Array;
   body_cells(): Int32Array;
   removed_ids(): Uint32Array;
+  particle_positions(): Float32Array;
+  particle_velocities(): Float32Array;
+  particle_cell_counts(): Uint32Array;
   free(): void;
 }
 
@@ -20,6 +24,7 @@ interface WasmStates {
 
 interface WasmWorld {
   submit(kind: number, x: number, y: number, z: number): void;
+  submit_sphere(x: number, y: number, z: number, radius: number, impulse: number): void;
   step(): string;
   bodies(): WasmStates;
   take_changes(): WasmChanges;
@@ -27,7 +32,7 @@ interface WasmWorld {
 
 interface WasmModule {
   default(): Promise<unknown>;
-  World: new (seed: bigint, shape: number) => WasmWorld;
+  World: new (seed: bigint, shape: number, terrain: number) => WasmWorld;
 }
 
 const worker = self as unknown as {
@@ -42,6 +47,8 @@ function takeChanges(world: WasmWorld): Changes {
       blockKeys: changes.block_keys(), blockBits: changes.block_bits(),
       bodyIds: changes.body_ids(), bodyOrigins: changes.body_origins(), bodyOffsets: changes.body_offsets(),
       bodyCells: changes.body_cells(), removedIds: changes.removed_ids(),
+      particlePositions: changes.particle_positions(), particleVelocities: changes.particle_velocities(),
+      particleCellCounts: changes.particle_cell_counts(),
     };
   } finally {
     changes.free();
@@ -67,13 +74,14 @@ const pendingEdits: Extract<WorkerCommand, { type: "edit" }>[] = [];
 const reportError = (error: unknown) =>
   worker.postMessage({ type: "error", message: error instanceof Error ? error.message : String(error) });
 
-async function start({ wasmUrl, shape }: Extract<WorkerCommand, { type: "start" }>) {
+async function start({ wasmUrl, shape, terrain, measure }: Extract<WorkerCommand, { type: "start" }>) {
   const module: WasmModule = await import(/* @vite-ignore */ wasmUrl);
   await module.default();
-  const world = new module.World(17845293n, shape);
+  const world = new module.World(17845293n, shape, terrain === "haufen" ? 1 : 0);
   publish({ type: "ready", changes: takeChanges(world) });
 
   let deadline = performance.now() + stepIntervalMs;
+  let secondStart = clockMs(), stepsInSecond = 0;
   function tick() {
     try {
       const now = performance.now();
@@ -84,18 +92,35 @@ async function start({ wasmUrl, shape }: Extract<WorkerCommand, { type: "start" 
 
       const edits: EditKind[] = [];
       for (const edit of pendingEdits.splice(0)) {
-        world.submit(edit.kind === "cut" ? 0 : 1, ...edit.cell);
+        if (edit.kind === "sphere") world.submit_sphere(...edit.cell, sphereEdit.radius, sphereEdit.impulse);
+        else world.submit(edit.kind === "cut" ? 0 : 1, ...edit.cell);
         edits.push(edit.kind);
       }
       const startedAt = clockMs();
       const result = world.step();
       const endedAt = clockMs();
       const report = JSON.parse(result) as StepReport;
-      publish({ type: "step", report, startedAt, endedAt, states: readPoses(world), changes: takeChanges(world), edits });
+      const timeScale: TimeScaleSample[] = [];
+      if (measure) {
+        while (endedAt >= secondStart + 1000) {
+          timeScale.push({ startAt: secondStart, steps: stepsInSecond, factor: stepsInSecond / 60 });
+          secondStart += 1000;
+          stepsInSecond = 0;
+        }
+        stepsInSecond++;
+      }
+      publish({ type: "step", report, startedAt, endedAt, states: readPoses(world), changes: takeChanges(world), edits, timeScale });
 
-      // Keep the phase through ordinary timer jitter. Yield after every step even during an overrun.
-      deadline = Math.max(deadline + stepIntervalMs, now);
-      setTimeout(tick, Math.max(0, Math.ceil(deadline - performance.now())));
+      // Preserve phase through timer jitter. During overload, drop elapsed slots and yield to the browser.
+      const publishedAt = performance.now();
+      if (publishedAt >= deadline + stepIntervalMs) {
+        const recoveryMs = Math.max(1, publishedAt - now - stepIntervalMs);
+        const slowestDeadline = now + stepIntervalMs / plannedMinimumTimeScale;
+        deadline = Math.max(publishedAt + 1, Math.min(publishedAt + recoveryMs, slowestDeadline));
+      } else {
+        deadline += stepIntervalMs;
+      }
+      setTimeout(tick, Math.max(1, Math.ceil(deadline - publishedAt)));
     } catch (error) {
       reportError(error);
     }
