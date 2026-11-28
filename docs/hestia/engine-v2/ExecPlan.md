@@ -328,7 +328,7 @@ Jedes Gelände ist eine feste, wiederholbar erzeugte Welt mit eigener Adresse im
 
   - Phase 2 läuft in den Paketen 2.1 bis 2.5 aus [Phase-2.md](Phase-2.md).
 - [ ] Phase 2 – Simulationskern
-  - [ ] Paket 2.1 – Durchstich „Sprengplatz"
+  - [x] Paket 2.1 – Durchstich „Sprengplatz" (28.11.2026). Läuft unter `/?engineV2=sprengplatz`. S hält „kein Schritt über 16,7 ms" in allen 24 Browserläufen. M im Browser: schlechteste Sekunde 3,1–4,9 ms, längster Schritt 40–54 ms (fällig in 2.2). SIMD senkt das Mittel bei M um 20–34 %, den Änderungsschritt kaum. Voxel-Form gegen Quaderverbund ohne klaren Sieger; D2 unverändert. Licht ungedrosselt p95 ≤ 2,5 ms auf der RTX. [Bericht](phase-2/2.1/BERICHT.md).
   - [ ] Paket 2.2 – Gestaffelte Freigabe und Überlastregel
   - [ ] Paket 2.3 – Aufprallschäden und Einsturz
   - [ ] Paket 2.4 – Große Welt
