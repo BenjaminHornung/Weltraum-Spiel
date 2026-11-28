@@ -46,7 +46,9 @@ Am Ende gilt:
 | Änderung sichtbar | ≤ 2 Bilder nach dem Simulationsschritt |
 | Unabhängigkeit von der Bildrate | Schrittzeiten bei auf 20 Bilder pro Sekunde gedrosselter Darstellung weichen höchstens 10 % ab |
 
-**Abgelöst am 28.11.2026:** Die p95-Werte dieser Tabelle gelten nicht mehr. Maßgeblich ist die schlechteste Sekunde eines Laufs: Mittel pro Schritt und Zahl der Schritte über 16,7 ms. Darstellung wird in Millisekunden Grafikkartenzeit pro Bild bewertet. Siehe Fortschrittsprotokoll.
+**Abgelöst am 28.11.2026 (nach Phase 1):** Die ganze Tabelle ist durch die Budgets ab Phase 2 im Fortschrittsprotokoll und in [Phase-2.md](Phase-2.md) ersetzt.
+
+**Abgelöst am 28.11.2026 (vor V2):** Die p95-Werte dieser Tabelle gelten nicht mehr. Maßgeblich ist die schlechteste Sekunde eines Laufs: Mittel pro Schritt und Zahl der Schritte über 16,7 ms. Darstellung wird in Millisekunden Grafikkartenzeit pro Bild bewertet. Siehe Fortschrittsprotokoll.
 
 ### Lastklassen (Vorschlag)
 
@@ -296,7 +298,7 @@ Jedes Gelände ist eine feste, wiederholbar erzeugte Welt mit eigener Adresse im
 
 - [x] Phase 0 – Festlegungen. Plan, zwölf LFS-Zielbilder und S/M/L sind abgelegt. Die drei Ablösungen stehen wegen der Schreibgrenze in der [Ergänzung zum Entscheidungsindex](Entscheidungsindex-Ergaenzung.md).
 - [x] Phase 1 / V1 – Physik unter Last. M und L halten die p95-Budgets. Die Stabilitätsprüfungen bestehen. Die Unabhängigkeit der Änderungskosten von der Weltgröße bleibt offen. [Bericht und Rohdaten](../../../spikes/engine-v2-v1-physik/BERICHT.md).
-- [ ] Phase 1 / V3 – Darstellung über WebGPU. Der V3-Bericht liegt auf dem Branch `feature/engine-v2-v3-darstellung` unter `spikes/engine-v2-v3-darstellung/BERICHT.md`, nicht auf diesem Branch.
+- [x] Phase 1 / V3 – Darstellung über WebGPU. [V3-Bericht](../../../spikes/engine-v2-v3-darstellung/BERICHT.md), [V3b-Bericht Licht](../../../spikes/engine-v2-v3b-licht/BERICHT.md). Beide Stände liegen seit 28.11.2026 auf dem Branch `feature/hestia-engine-v2-phase-2-1` zusammen mit V1 und V2.
 - Planänderungen vom 28.11.2026 (Eigentümer). Sie gelten ab V2 und ersetzen die genannten Stellen oben:
   - Gelände verwendet die Voxel-Form. Grund: Ergebnis V1. Grundsatz 4 der Architekturentscheidung gilt damit für das Gelände. Für Bruchstücke vergleicht V2 Voxel-Form und Quaderverbund.
   - Sichtbare Flächen werden zunächst als Meshes dargestellt (Variante A). Grund: Ergebnis V3. Die Entscheidungsregel von V3 („gewinnen beide, gewinnt B") ist damit überholt.
@@ -305,8 +307,32 @@ Jedes Gelände ist eine feste, wiederholbar erzeugte Welt mit eigener Adresse im
   - Messläufe laufen nie gleichzeitig mit anderen Messläufen. Das ergänzt die Regel „Messläufe finden auf einem Rechner statt, an dem währenddessen niemand arbeitet".
 - [ ] Phase 1 / V2 – Kern in Rust. Erweiterter Auftrag vom 28.11.2026: Lastklasse M entsteht durch einen echten Ausschnitt in massivem Material, die Bruchstücke kommen aus der eigenen Zusammenhangsprüfung, berühren sich beim Entstehen und sind unregelmäßig. Zusatzszene „Haufen": 200 unregelmäßige Bruchstücke mit je 50 bis 500 Zellen fallen in eine Mulde und bleiben liegen. Vergleich Bruchstücke als Voxel-Form gegen Quaderverbund, Gelände in beiden Fällen Voxel-Form. Prüfung, ob die Rust-Quellen unter `handoff/.../ProducerSource/PHY-01/` dem aktiven R05-WASM entsprechen. Messung nativ und als WASM im Worker unter Playwright, mit Hintergrundlast. Vorgeschlagene Regel: alle 72 Referenzfälle stimmen; M und „Haufen" im Browser in der schlechtesten Sekunde im Mittel ≤ 8 ms pro Schritt und kein Schritt über 16,7 ms; Bau mit dokumentierten Befehlen wiederholbar.
   - Ergebnis 28.11.2026: Die Regel ist **verfehlt**. 72/72 Referenzfälle stimmen, der Bau ist wiederholbar. M hält im Browser das Mittel der schlechtesten Sekunde (3,1–3,3 ms), aber der Änderungsschritt dauert 60–68 ms (Quaderverbund) bzw. 81–87 ms (Voxel-Form). Den größten Anteil hat die Kontakterzeugung von Rapier beim Einfügen der Bruchstücke. Der Haufen verfehlt im Browser beide Grenzen (Mittel 17–22 ms, längster Schritt 24–32 ms). Die Herkunft der PHY-01-Quellen zum aktiven R05-WASM ist nicht belegbar. Der Spike verwendet die archivierten R03-Quellen (Rapier 0.36.0, Parry 0.31.1). [Bericht](../../../spikes/engine-v2-v2-kern/BERICHT.md).
-- [ ] Entscheidung des Eigentümers nach Phase 1
+- [x] Entscheidung des Eigentümers nach Phase 1 (27.11.2026, „die beste nehmen", Bedingung: läuft im Browser, mit Playwright testbar). Eingetragen am 28.11.2026; Ergebnis Phase 1 und Konkretisierung Phase 2 in [Phase-2.md](Phase-2.md). Ab Phase 2 gilt:
+  - D1: Der Simulationskern wird in Rust gebaut, direkt mit Rapier verbunden, und läuft im Browser als WASM in einem eigenen Worker. Grund: V2 belegt Korrektheit, Wiederholbarkeit und Einzelschnitt in einem Schritt; die verfehlten Zeitgrenzen sind Aufgaben für Staffelung und Überlastregel. Damit gilt Grundsatz 3 der Architekturentscheidung.
+  - D2: Gelände verwendet die Voxel-Form. Bruchstücke verwenden zunächst den Quaderverbund. Die Wahl für Bruchstücke wird nach dem Einschalten von SIMD einmal nachgemessen (Paket 2.1). Grundsatz 4 gilt damit nur für das Gelände.
+  - D3: Sichtbare Flächen werden als Meshes dargestellt (Variante A).
+  - D4: Sonnenschatten und Umgebungsverdeckung rechnen in halber Auflösung mit gezieltem Zurücksetzen (Verfahren 2b aus V3b). Der Speicher pro Voxelfläche (Verfahren 3) dient als Stufe für schwache Grafikkarten und später als Träger für indirektes Licht.
+  - D5: Festes Material bricht entlang eines vorgegebenen Bruchmusters je Stoff (Fugen aus einem Voronoi-Raster, aus einem Startwert wiederholbar erzeugt). Eine Änderung löst die Fugen in ihrer Schadenszone.
+  - D6: Die Physik wird aus Quellen mit Lockfile gebaut (Rapier 0.36.0, Parry 0.31.1 aus den archivierten R03-Quellen). Dieser Bau ist künftig die Referenz.
+  - D7: Der alte Schnittpfad wird nicht weiterentwickelt. Er bleibt startbar, bis Phase 3 abgenommen ist.
+  - Budgets ab Phase 2 (ersetzen die Budgettabelle oben, die damit **abgelöst** ist; gelten für den Laptop und werden nach einem Desktop-Lauf ergänzt, nicht ersetzt):
+
+    | Größe | Wert |
+    |---|---|
+    | Simulationstakt | 60 Schritte pro Sekunde, fest |
+    | Lastklassen S und M | kein Simulationsschritt über 16,7 ms; schlechteste Sekunde im Mittel höchstens 8 ms |
+    | Überlast | Bildrate bleibt stabil; die Simulation darf kurz langsamer als Echtzeit laufen. Unter- und Obergrenze der aktiven Körper werden in Paket 2.2 gemessen festgelegt. |
+    | Änderung sichtbar | höchstens 2 Bilder nach dem Simulationsschritt |
+    | Licht, Stufe Schatten | höchstens 4 ms Grafikkartenzeit auf der RTX PRO 500, höchstens 8 ms auf der Arc Pro 140T, bei 1920 × 1080 |
+    | Unabhängigkeit von der Bildrate | Schrittzeiten bei auf 20 Bilder pro Sekunde gedrosselter Darstellung weichen höchstens 10 % ab |
+
+  - Phase 2 läuft in den Paketen 2.1 bis 2.5 aus [Phase-2.md](Phase-2.md).
 - [ ] Phase 2 – Simulationskern
+  - [ ] Paket 2.1 – Durchstich „Sprengplatz"
+  - [ ] Paket 2.2 – Gestaffelte Freigabe und Überlastregel
+  - [ ] Paket 2.3 – Aufprallschäden und Einsturz
+  - [ ] Paket 2.4 – Große Welt
+  - [ ] Paket 2.5 – Abschluss Phase 2
 - [ ] Phase 3 – Darstellung und Fernbereich
 - [ ] Phase 4 – Wasser
 - [ ] Phase 5 – Wetter und Bäume
