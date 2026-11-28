@@ -1,0 +1,2312 @@
+{
+  "started": "2026-11-27T19:56:45.668Z",
+  "finished": "2026-11-27T19:57:19.285Z",
+  "revision": "660fa69fab70dfa9cdde0d306da73e520a20e63e",
+  "sourceHashes": {
+    "index.html": "3a5dcabe7d1b004b292f8dd75dd752c7ae1d4e3cc35d84e81e14d4e85e51f58c",
+    "scene.ts": "8eecbffc9b895eeae25cb2bcafc501ccceae9b6688f180d896aa7348d6d66a3e",
+    "shaders.ts": "1a0f2e041d7e93a71f1224eff7900fe7916d45095c5840c90986fec16982ccac",
+    "main.ts": "d0e2124e24ab1f3ad53d5d5f3b5d1bb2588889774f7b93fd21ad657e435cfb4d",
+    "run.mjs": "672242480290b34b5c3a5a0fb1111917b26f87edcaca8e57b19a5b7c781fa0c0"
+  },
+  "buildHashes": {
+    "index.html": "3a5dcabe7d1b004b292f8dd75dd752c7ae1d4e3cc35d84e81e14d4e85e51f58c",
+    "scene.js": "014fa2b719699d8f0ca139efddec993b5099caffe7632fdf4367e4f7f8e9ccf7",
+    "shaders.js": "9105618012385598af2f10aaa7c87e3a801163bdca8e8e192c2f9cecb4ec5329",
+    "main.js": "68b7baa90f049130789b7def0c80ad671e401bc343cc170aa443c053ef24c38a"
+  },
+  "resolution": [
+    1920,
+    1080
+  ],
+  "node": "v22.23.5",
+  "browserExecutable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "smoke": true,
+  "hardware": [
+    {
+      "vendor": "nvidia",
+      "browser": "158.0.8127.89",
+      "launchArgs": [
+        "--enable-webgpu-developer-features",
+        "--window-position=-2410,-860",
+        "--window-size=2000,1200",
+        "--force-high-performance-gpu"
+      ],
+      "devices": [
+        {
+          "vendorId": 4318,
+          "deviceId": 11705,
+          "subSysId": 591796138,
+          "revision": 161,
+          "vendorString": "",
+          "deviceString": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+          "driverVendor": "",
+          "driverVersion": "32.0.15.9713"
+        },
+        {
+          "vendorId": 32902,
+          "deviceId": 32081,
+          "subSysId": 591796138,
+          "revision": 3,
+          "vendorString": "",
+          "deviceString": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+          "driverVendor": "NVIDIA",
+          "driverVersion": "32.0.101.8517"
+        },
+        {
+          "vendorId": 5140,
+          "deviceId": 140,
+          "subSysId": 0,
+          "revision": 0,
+          "vendorString": "",
+          "deviceString": "Microsoft Basic Render Driver",
+          "driverVendor": "",
+          "driverVersion": "10.0.26100.9711"
+        }
+      ],
+      "glRenderer": "ANGLE (NVIDIA, NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU (0x00002DB9) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.15.9713)",
+      "webgpuStatus": "enabled",
+      "idle": {
+        "frames": [
+          407.4,
+          424.1,
+          440.6,
+          457.3,
+          473.9,
+          490.6,
+          507.4,
+          524,
+          540.7,
+          557.4,
+          574,
+          590.7,
+          607.3,
+          624,
+          640.7,
+          657.3,
+          674.2,
+          690.7,
+          707.3,
+          723.9,
+          740.7,
+          757.4,
+          774,
+          790.6,
+          807.3,
+          824,
+          840.6,
+          857.3,
+          874,
+          890.8,
+          907.4,
+          924,
+          940.7,
+          957.8,
+          974.1,
+          990.8,
+          1007.4,
+          1024,
+          1040.8,
+          1057.3,
+          1074,
+          1090.7,
+          1107.3,
+          1124.1,
+          1140.8,
+          1157.3,
+          1174.1,
+          1190.7,
+          1207.3,
+          1224.1,
+          1240.7,
+          1257.4,
+          1274,
+          1290.7,
+          1307.4,
+          1324,
+          1340.7,
+          1357.6,
+          1374,
+          1390.8
+        ],
+        "screenX": -2410,
+        "screenY": -860,
+        "outerWidth": 1555,
+        "outerHeight": 978,
+        "screenWidth": 1920,
+        "screenHeight": 1080,
+        "dpr": 1.0000000149011612,
+        "median": 16.699999999999932,
+        "cadenceHz": 59.88023952095833
+      }
+    },
+    {
+      "vendor": "intel",
+      "browser": "158.0.8127.89",
+      "launchArgs": [
+        "--enable-webgpu-developer-features",
+        "--window-position=-2410,-860",
+        "--window-size=2000,1200"
+      ],
+      "devices": [
+        {
+          "vendorId": 32902,
+          "deviceId": 32081,
+          "subSysId": 591796138,
+          "revision": 3,
+          "vendorString": "",
+          "deviceString": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+          "driverVendor": "Intel",
+          "driverVersion": "32.0.101.8517"
+        },
+        {
+          "vendorId": 4318,
+          "deviceId": 11705,
+          "subSysId": 591796138,
+          "revision": 161,
+          "vendorString": "",
+          "deviceString": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+          "driverVendor": "",
+          "driverVersion": "32.0.15.9713"
+        },
+        {
+          "vendorId": 5140,
+          "deviceId": 140,
+          "subSysId": 0,
+          "revision": 0,
+          "vendorString": "",
+          "deviceString": "Microsoft Basic Render Driver",
+          "driverVendor": "",
+          "driverVersion": "10.0.26100.9711"
+        }
+      ],
+      "glRenderer": "ANGLE (Intel, Intel(R) Arc(TM) Pro 140T GPU (16GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.101.8517)",
+      "webgpuStatus": "enabled",
+      "idle": {
+        "frames": [
+          109.9,
+          126.6,
+          143.2,
+          159.9,
+          176.6,
+          193.3,
+          209.9,
+          226.5,
+          243.4,
+          260,
+          276.6,
+          293.3,
+          310,
+          326.6,
+          343.3,
+          359.9,
+          376.6,
+          393.6,
+          410,
+          426.5,
+          443.3,
+          460,
+          476.8,
+          493.3,
+          509.9,
+          526.6,
+          543.2,
+          559.9,
+          576.6,
+          593.3,
+          609.9,
+          626.6,
+          643.3,
+          660,
+          676.6,
+          693.3,
+          710,
+          726.7,
+          743.3,
+          760,
+          776.6,
+          793.3,
+          809.9,
+          826.7,
+          843.3,
+          860,
+          876.7,
+          893.2,
+          910.1,
+          926.7,
+          943.3,
+          960,
+          976.6,
+          993.3,
+          1010,
+          1026.7,
+          1043.3,
+          1059.9,
+          1076.6,
+          1093.3
+        ],
+        "screenX": -2410,
+        "screenY": -860,
+        "outerWidth": 1555,
+        "outerHeight": 978,
+        "screenWidth": 1920,
+        "screenHeight": 1080,
+        "dpr": 1.0000000149011612,
+        "median": 16.699999999999932,
+        "cadenceHz": 59.88023952095833
+      }
+    }
+  ],
+  "cases": [
+    {
+      "vendor": "nvidia",
+      "variant": "A",
+      "light": 0,
+      "errors": [],
+      "warnings": [],
+      "status": "ok",
+      "info": {
+        "adapterInfo": {
+          "vendor": "nvidia",
+          "architecture": "blackwell",
+          "device": "0x2db9",
+          "description": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+          "isFallbackAdapter": false
+        },
+        "variant": "A",
+        "light": 0,
+        "width": 1920,
+        "height": 1080,
+        "format": "bgra8unorm",
+        "allocations": {
+          "voxel columns": 9010688,
+          "tile index": 262144,
+          "frame uniforms": 96,
+          "surface color": 8294400,
+          "distance": 8294400,
+          "mesh depth": 8294400,
+          "timestamp resolve": 8192,
+          "timestamp readback": 8192,
+          "static exposed mesh": 6702696,
+          "editable tile mesh capacity": 335112
+        },
+        "plants": 5000,
+        "sight": 1000,
+        "meshFaces": 292908,
+        "editPixel": [
+          542,
+          993
+        ],
+        "voxelBytes": 9272832,
+        "timeOrigin": 1795809407941.6
+      },
+      "gpuPid": 16016,
+      "before": {
+        "gpu": [
+          {
+            "Name": "pid_16016_luid_0x00000000_0x00012FA4_phys_0",
+            "DedicatedUsage": 0,
+            "SharedUsage": 49954816,
+            "LocalUsage": 49954816,
+            "NonLocalUsage": 0,
+            "TotalCommitted": 49954816
+          },
+          {
+            "Name": "pid_16016_luid_0x00000000_0x000134D9_phys_0",
+            "DedicatedUsage": 142737408,
+            "SharedUsage": 61693952,
+            "LocalUsage": 160432128,
+            "NonLocalUsage": 61693952,
+            "TotalCommitted": 226562048
+          }
+        ],
+        "top": [
+          {
+            "Name": "MsMpEng",
+            "IDProcess": 9560,
+            "PercentProcessorTime": 171
+          },
+          {
+            "Name": "svchost#28",
+            "IDProcess": 4284,
+            "PercentProcessorTime": 144
+          },
+          {
+            "Name": "WmiPrvSE#1",
+            "IDProcess": 5692,
+            "PercentProcessorTime": 137
+          },
+          {
+            "Name": "Paseo#1",
+            "IDProcess": 22456,
+            "PercentProcessorTime": 100
+          },
+          {
+            "Name": "codex#7",
+            "IDProcess": 67504,
+            "PercentProcessorTime": 90
+          },
+          {
+            "Name": "System",
+            "IDProcess": 4,
+            "PercentProcessorTime": 80
+          },
+          {
+            "Name": "MsSense",
+            "IDProcess": 9320,
+            "PercentProcessorTime": 70
+          },
+          {
+            "Name": "agy",
+            "IDProcess": 53544,
+            "PercentProcessorTime": 60
+          }
+        ],
+        "video": [
+          {
+            "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+            "DriverVersion": "32.0.15.9713",
+            "CurrentRefreshRate": 239,
+            "CurrentHorizontalResolution": 2560,
+            "CurrentVerticalResolution": 1440
+          },
+          {
+            "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+            "DriverVersion": "32.0.101.8517",
+            "CurrentRefreshRate": 60,
+            "CurrentHorizontalResolution": 1920,
+            "CurrentVerticalResolution": 1200
+          }
+        ]
+      },
+      "performance": {
+        "times": [
+          3393.2,
+          3410.3,
+          3426.5,
+          3443.2,
+          3459.8,
+          3476.6,
+          3493.3,
+          3509.8,
+          3526.5,
+          3543.2,
+          3560,
+          3576.6,
+          3593.2,
+          3609.9,
+          3626.6,
+          3643.2,
+          3660,
+          3676.5,
+          3693.2,
+          3709.9,
+          3726.5,
+          3743.2,
+          3759.9,
+          3776.6,
+          3793.2,
+          3809.9,
+          3826.5,
+          3843.2,
+          3860,
+          3876.5
+        ],
+        "gpuMs": [
+          0.516064,
+          0.515296,
+          0.512672,
+          0.514368,
+          0.51712,
+          0.526368,
+          0.514592,
+          0.513984,
+          0.509248,
+          0.515424,
+          0.511872,
+          0.513376,
+          0.513184,
+          0.514336,
+          0.511712,
+          0.514688,
+          0.51408,
+          0.514784,
+          0.515616,
+          0.511712,
+          0.515968,
+          0.513312,
+          0.510272,
+          0.516128,
+          0.516256,
+          0.517984,
+          0.515168,
+          0.516736,
+          0.5128,
+          0.515424
+        ],
+        "hidden": false
+      },
+      "cpu": {
+        "before": 30.168674698795183,
+        "during": 50.45454545454545,
+        "after": 41.567781373606614
+      },
+      "after": {
+        "gpu": [
+          {
+            "Name": "pid_16016_luid_0x00000000_0x00012FA4_phys_0",
+            "DedicatedUsage": 0,
+            "SharedUsage": 50249728,
+            "LocalUsage": 50249728,
+            "NonLocalUsage": 0,
+            "TotalCommitted": 50249728
+          },
+          {
+            "Name": "pid_16016_luid_0x00000000_0x000134D9_phys_0",
+            "DedicatedUsage": 142737408,
+            "SharedUsage": 61693952,
+            "LocalUsage": 160432128,
+            "NonLocalUsage": 61693952,
+            "TotalCommitted": 226562048
+          }
+        ],
+        "top": [
+          {
+            "Name": "Paseo#1",
+            "IDProcess": 22456,
+            "PercentProcessorTime": 97
+          },
+          {
+            "Name": "MsMpEng",
+            "IDProcess": 9560,
+            "PercentProcessorTime": 93
+          },
+          {
+            "Name": "MsSense",
+            "IDProcess": 9320,
+            "PercentProcessorTime": 82
+          },
+          {
+            "Name": "Paseo#8",
+            "IDProcess": 23128,
+            "PercentProcessorTime": 33
+          },
+          {
+            "Name": "WmiPrvSE#6",
+            "IDProcess": 39188,
+            "PercentProcessorTime": 33
+          },
+          {
+            "Name": "Paseo#10",
+            "IDProcess": 72884,
+            "PercentProcessorTime": 33
+          },
+          {
+            "Name": "chrome#2",
+            "IDProcess": 16016,
+            "PercentProcessorTime": 30
+          },
+          {
+            "Name": "System",
+            "IDProcess": 4,
+            "PercentProcessorTime": 26
+          }
+        ],
+        "video": [
+          {
+            "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+            "DriverVersion": "32.0.15.9713",
+            "CurrentRefreshRate": 239,
+            "CurrentHorizontalResolution": 2560,
+            "CurrentVerticalResolution": 1440
+          },
+          {
+            "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+            "DriverVersion": "32.0.101.8517",
+            "CurrentRefreshRate": 60,
+            "CurrentHorizontalResolution": 1920,
+            "CurrentVerticalResolution": 1200
+          }
+        ]
+      },
+      "screen": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1.0000000149011612,
+        "hidden": false,
+        "screenX": -2410,
+        "screenY": -860,
+        "outerWidth": 1555,
+        "outerHeight": 978
+      },
+      "distance": {
+        "maximum": 638.3101806640625,
+        "terrainPixels": 1903612,
+        "bins": [
+          {
+            "metres": 32,
+            "pixels": 1671712
+          },
+          {
+            "metres": 128,
+            "pixels": 670229
+          },
+          {
+            "metres": 256,
+            "pixels": 278212
+          },
+          {
+            "metres": 512,
+            "pixels": 11365
+          },
+          {
+            "metres": 900,
+            "pixels": 0
+          },
+          {
+            "metres": 990,
+            "pixels": 0
+          }
+        ]
+      },
+      "gpuEdits": [
+        {
+          "revision": 1,
+          "time": 1795809414156.3,
+          "firstFrame": 300,
+          "firstTick": 301,
+          "pixel": {
+            "frame": 300,
+            "tick": 301,
+            "time": 1795809414179.9001,
+            "rgb": [
+              187,
+              102,
+              59
+            ]
+          },
+          "previousColor": [
+            131,
+            170,
+            76
+          ],
+          "colorDelta": 68,
+          "frames": 1,
+          "ticks": 1,
+          "millis": 23.60009765625
+        },
+        {
+          "revision": 2,
+          "time": 1795809414232.7002,
+          "firstFrame": 304,
+          "firstTick": 305,
+          "pixel": {
+            "frame": 304,
+            "tick": 305,
+            "time": 1795809414264.7002,
+            "rgb": [
+              131,
+              170,
+              76
+            ]
+          },
+          "previousColor": [
+            187,
+            102,
+            59
+          ],
+          "colorDelta": 68,
+          "frames": 1,
+          "ticks": 1,
+          "millis": 32
+        }
+      ],
+      "edits": [
+        {
+          "revision": 3,
+          "time": 1795809414814.7002,
+          "firstFrame": 339,
+          "firstTick": 340,
+          "capture": {
+            "frame": 339,
+            "time": 1795809414851.7239,
+            "color": [
+              186.82716049382717,
+              101.79012345679013,
+              59.19753086419753
+            ]
+          },
+          "previousColor": [
+            126.67901234567901,
+            158.58024691358025,
+            77.70370370370371
+          ],
+          "colorDelta": 60.14814814814815,
+          "frames": 1,
+          "millis": 37.023681640625
+        },
+        {
+          "revision": 4,
+          "time": 1795809415223.2002,
+          "firstFrame": 364,
+          "firstTick": 365,
+          "capture": {
+            "frame": 373,
+            "time": 1795809415418.083,
+            "color": [
+              126.67901234567901,
+              158.58024691358025,
+              77.70370370370371
+            ]
+          },
+          "previousColor": [
+            186.82716049382717,
+            101.79012345679013,
+            59.19753086419753
+          ],
+          "colorDelta": 60.14814814814815,
+          "frames": 10,
+          "millis": 194.8828125
+        }
+      ],
+      "captureErrors": [],
+      "endState": {
+        "serial": 398,
+        "revision": 4,
+        "submitted": 398,
+        "completed": 398,
+        "refreshSamples": [
+          16.600000000000364,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.899999999999636,
+          16.400000000000546,
+          16.799999999999272,
+          16.600000000000364,
+          16.600000000000364,
+          16.799999999999272,
+          16.700000000000728,
+          16.699999999999818,
+          16.599999999999454,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.600000000000364,
+          16.799999999999272,
+          16.600000000000364,
+          17.100000000000364,
+          16.199999999999818,
+          16.699999999999818,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.600000000000364,
+          16.799999999999272,
+          16.800000000000182,
+          16.699999999999818,
+          16.400000000000546,
+          16.800000000000182,
+          17,
+          16.299999999999272,
+          16.900000000000546,
+          16.399999999999636,
+          16.600000000000364,
+          16.699999999999818,
+          17,
+          16.300000000000182,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          17.199999999999818,
+          16.199999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          17.199999999999818,
+          16.199999999999818,
+          16.600000000000364,
+          16.600000000000364,
+          16.799999999999272,
+          16.700000000000728,
+          16.599999999999454,
+          16.600000000000364,
+          16.699999999999818,
+          17.100000000000364,
+          16.199999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.599999999999454,
+          16.800000000000182,
+          17.100000000000364,
+          16.199999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.599999999999454,
+          16.800000000000182,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.599999999999454,
+          16.800000000000182,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.699999999999818
+        ],
+        "hidden": false
+      }
+    },
+    {
+      "vendor": "nvidia",
+      "variant": "B",
+      "light": 0,
+      "errors": [],
+      "warnings": [],
+      "status": "ok",
+      "info": {
+        "adapterInfo": {
+          "vendor": "nvidia",
+          "architecture": "blackwell",
+          "device": "0x2db9",
+          "description": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+          "isFallbackAdapter": false
+        },
+        "variant": "B",
+        "light": 0,
+        "width": 1920,
+        "height": 1080,
+        "format": "bgra8unorm",
+        "allocations": {
+          "voxel columns": 9010688,
+          "tile index": 262144,
+          "frame uniforms": 96,
+          "surface color": 8294400,
+          "distance": 8294400,
+          "timestamp resolve": 8192,
+          "timestamp readback": 8192
+        },
+        "plants": 5000,
+        "sight": 1000,
+        "meshFaces": 0,
+        "editPixel": [
+          542,
+          993
+        ],
+        "voxelBytes": 9272832,
+        "timeOrigin": 1795809415920.6
+      },
+      "gpuPid": 16016,
+      "before": {
+        "gpu": [
+          {
+            "Name": "pid_16016_luid_0x00000000_0x00012FA4_phys_0",
+            "DedicatedUsage": 0,
+            "SharedUsage": 50503680,
+            "LocalUsage": 50503680,
+            "NonLocalUsage": 0,
+            "TotalCommitted": 50503680
+          },
+          {
+            "Name": "pid_16016_luid_0x00000000_0x000134D9_phys_0",
+            "DedicatedUsage": 210026496,
+            "SharedUsage": 95064064,
+            "LocalUsage": 227721216,
+            "NonLocalUsage": 95064064,
+            "TotalCommitted": 326893568
+          }
+        ],
+        "top": [
+          {
+            "Name": "Paseo#1",
+            "IDProcess": 22456,
+            "PercentProcessorTime": 95
+          },
+          {
+            "Name": "MsMpEng",
+            "IDProcess": 9560,
+            "PercentProcessorTime": 88
+          },
+          {
+            "Name": "MsSense",
+            "IDProcess": 9320,
+            "PercentProcessorTime": 80
+          },
+          {
+            "Name": "Taskmgr",
+            "IDProcess": 37120,
+            "PercentProcessorTime": 58
+          },
+          {
+            "Name": "Launchpad",
+            "IDProcess": 15388,
+            "PercentProcessorTime": 40
+          },
+          {
+            "Name": "WmiPrvSE#6",
+            "IDProcess": 39188,
+            "PercentProcessorTime": 36
+          },
+          {
+            "Name": "chrome#2",
+            "IDProcess": 16016,
+            "PercentProcessorTime": 18
+          },
+          {
+            "Name": "System",
+            "IDProcess": 4,
+            "PercentProcessorTime": 18
+          }
+        ],
+        "video": [
+          {
+            "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+            "DriverVersion": "32.0.15.9713",
+            "CurrentRefreshRate": 239,
+            "CurrentHorizontalResolution": 2560,
+            "CurrentVerticalResolution": 1440
+          },
+          {
+            "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+            "DriverVersion": "32.0.101.8517",
+            "CurrentRefreshRate": 60,
+            "CurrentHorizontalResolution": 1920,
+            "CurrentVerticalResolution": 1200
+          }
+        ]
+      },
+      "performance": {
+        "times": [
+          2680.9,
+          2697.6,
+          2714.8,
+          2730.9,
+          2747.6,
+          2764.2,
+          2780.9,
+          2797.6,
+          2814.2,
+          2831,
+          2847.5,
+          2864.2,
+          2880.9,
+          2897.5,
+          2914.4,
+          2930.9,
+          2947.6,
+          2964.1,
+          2980.9,
+          2997.5,
+          3014.2,
+          3030.8,
+          3047.6,
+          3064.3,
+          3080.9,
+          3097.5,
+          3114.3,
+          3130.9,
+          3147.6,
+          3164.4
+        ],
+        "gpuMs": [
+          5.948128,
+          6.04544,
+          6.423424,
+          6.214912,
+          5.79952,
+          6.259648,
+          5.744416,
+          5.927712,
+          5.883616,
+          6.003872,
+          5.692544,
+          5.650656,
+          5.673344,
+          5.907008,
+          5.957824,
+          6.01504,
+          5.651584,
+          5.594144,
+          5.67472,
+          5.988864,
+          5.911456,
+          6.040544,
+          5.707744,
+          5.650272,
+          5.661888,
+          6.050016,
+          6.161152,
+          6.090912,
+          5.745536,
+          5.66352
+        ],
+        "hidden": false
+      },
+      "cpu": {
+        "before": 27.75564409030544,
+        "during": 24.996991214345886,
+        "after": 36.69099756690998
+      },
+      "after": {
+        "gpu": [
+          {
+            "Name": "pid_16016_luid_0x00000000_0x00012FA4_phys_0",
+            "DedicatedUsage": 0,
+            "SharedUsage": 50503680,
+            "LocalUsage": 50503680,
+            "NonLocalUsage": 0,
+            "TotalCommitted": 50503680
+          },
+          {
+            "Name": "pid_16016_luid_0x00000000_0x000134D9_phys_0",
+            "DedicatedUsage": 127287296,
+            "SharedUsage": 61693952,
+            "LocalUsage": 144982016,
+            "NonLocalUsage": 61693952,
+            "TotalCommitted": 211111936
+          }
+        ],
+        "top": [
+          {
+            "Name": "MsMpEng",
+            "IDProcess": 9560,
+            "PercentProcessorTime": 302
+          },
+          {
+            "Name": "sqlservr",
+            "IDProcess": 29276,
+            "PercentProcessorTime": 98
+          },
+          {
+            "Name": "codex#5",
+            "IDProcess": 56392,
+            "PercentProcessorTime": 81
+          },
+          {
+            "Name": "Taskmgr",
+            "IDProcess": 37120,
+            "PercentProcessorTime": 57
+          },
+          {
+            "Name": "WmiPrvSE#6",
+            "IDProcess": 39188,
+            "PercentProcessorTime": 40
+          },
+          {
+            "Name": "Paseo#1",
+            "IDProcess": 22456,
+            "PercentProcessorTime": 37
+          },
+          {
+            "Name": "MsSense",
+            "IDProcess": 9320,
+            "PercentProcessorTime": 34
+          },
+          {
+            "Name": "System",
+            "IDProcess": 4,
+            "PercentProcessorTime": 34
+          }
+        ],
+        "video": [
+          {
+            "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+            "DriverVersion": "32.0.15.9713",
+            "CurrentRefreshRate": 239,
+            "CurrentHorizontalResolution": 2560,
+            "CurrentVerticalResolution": 1440
+          },
+          {
+            "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+            "DriverVersion": "32.0.101.8517",
+            "CurrentRefreshRate": 60,
+            "CurrentHorizontalResolution": 1920,
+            "CurrentVerticalResolution": 1200
+          }
+        ]
+      },
+      "screen": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1.0000000149011612,
+        "hidden": false,
+        "screenX": -2410,
+        "screenY": -860,
+        "outerWidth": 1555,
+        "outerHeight": 978
+      },
+      "distance": {
+        "maximum": 594.3170776367188,
+        "terrainPixels": 1903614,
+        "bins": [
+          {
+            "metres": 32,
+            "pixels": 1671715
+          },
+          {
+            "metres": 128,
+            "pixels": 670230
+          },
+          {
+            "metres": 256,
+            "pixels": 278213
+          },
+          {
+            "metres": 512,
+            "pixels": 11362
+          },
+          {
+            "metres": 900,
+            "pixels": 0
+          },
+          {
+            "metres": 990,
+            "pixels": 0
+          }
+        ]
+      },
+      "gpuEdits": [
+        {
+          "revision": 1,
+          "time": 1795809421465.9001,
+          "firstFrame": 283,
+          "firstTick": 283,
+          "pixel": {
+            "frame": 283,
+            "tick": 283,
+            "time": 1795809421480.5,
+            "rgb": [
+              187,
+              102,
+              59
+            ]
+          },
+          "previousColor": [
+            131,
+            170,
+            76
+          ],
+          "colorDelta": 68,
+          "frames": 1,
+          "ticks": 1,
+          "millis": 14.599853515625
+        },
+        {
+          "revision": 2,
+          "time": 1795809421531.8,
+          "firstFrame": 287,
+          "firstTick": 287,
+          "pixel": {
+            "frame": 287,
+            "tick": 287,
+            "time": 1795809421547.3,
+            "rgb": [
+              131,
+              170,
+              76
+            ]
+          },
+          "previousColor": [
+            187,
+            102,
+            59
+          ],
+          "colorDelta": 68,
+          "frames": 1,
+          "ticks": 1,
+          "millis": 15.5
+        }
+      ],
+      "edits": [
+        {
+          "revision": 3,
+          "time": 1795809421755.4001,
+          "firstFrame": 301,
+          "firstTick": 301,
+          "capture": {
+            "frame": 312,
+            "time": 1795809421968.122,
+            "color": [
+              186.82716049382717,
+              101.79012345679013,
+              59.19753086419753
+            ]
+          },
+          "previousColor": [
+            126.67901234567901,
+            158.58024691358025,
+            77.70370370370371
+          ],
+          "colorDelta": 60.14814814814815,
+          "frames": 12,
+          "millis": 212.721923828125
+        },
+        {
+          "revision": 4,
+          "time": 1795809422392.5,
+          "firstFrame": 339,
+          "firstTick": 339,
+          "capture": {
+            "frame": 339,
+            "time": 1795809422418.078,
+            "color": [
+              126.67901234567901,
+              158.58024691358025,
+              77.70370370370371
+            ]
+          },
+          "previousColor": [
+            186.82716049382717,
+            101.79012345679013,
+            59.19753086419753
+          ],
+          "colorDelta": 60.14814814814815,
+          "frames": 1,
+          "millis": 25.577880859375
+        }
+      ],
+      "captureErrors": [],
+      "endState": {
+        "serial": 367,
+        "revision": 4,
+        "submitted": 367,
+        "completed": 366,
+        "refreshSamples": [
+          16.699999999999818,
+          16.699999999999818,
+          16.700000000000728,
+          16.599999999999454,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.600000000000364,
+          16.799999999999272,
+          16.600000000000364,
+          16.800000000000182,
+          16.599999999999454,
+          250,
+          16.600000000000364,
+          16.699999999999818,
+          16.800000000000182,
+          16.5,
+          16.699999999999818,
+          16.600000000000364,
+          16.800000000000182,
+          16.699999999999818,
+          16.599999999999454,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.600000000000364,
+          16.600000000000364,
+          16.699999999999818,
+          16.800000000000182,
+          16.599999999999454,
+          16.699999999999818,
+          16.700000000000728,
+          16.599999999999454,
+          16.800000000000182,
+          16.5,
+          16.699999999999818,
+          16.699999999999818,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.700000000000728,
+          16.899999999999636,
+          16.5,
+          16.5,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.800000000000182,
+          16.800000000000182,
+          16.599999999999454,
+          16.5,
+          16.600000000000364,
+          16.800000000000182,
+          16.599999999999454,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.600000000000364,
+          16.800000000000182,
+          16.599999999999454,
+          16.699999999999818,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.600000000000364,
+          17.199999999999818,
+          16.400000000000546,
+          16.599999999999454,
+          16.5,
+          16.699999999999818,
+          16.700000000000728,
+          16.699999999999818,
+          16.899999999999636,
+          16.300000000000182,
+          16.699999999999818,
+          16.699999999999818,
+          17.200000000000728,
+          16.099999999999454,
+          16.600000000000364,
+          16.800000000000182,
+          16.599999999999454,
+          16.699999999999818,
+          16.600000000000364,
+          16.800000000000182,
+          16.800000000000182,
+          16.5,
+          16.699999999999818,
+          16.800000000000182,
+          16.5
+        ],
+        "hidden": false
+      }
+    },
+    {
+      "vendor": "intel",
+      "variant": "A",
+      "light": 0,
+      "errors": [],
+      "warnings": [],
+      "status": "ok",
+      "info": {
+        "adapterInfo": {
+          "vendor": "intel",
+          "architecture": "xe-lpg",
+          "device": "0x7d51",
+          "description": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+          "isFallbackAdapter": false
+        },
+        "variant": "A",
+        "light": 0,
+        "width": 1920,
+        "height": 1080,
+        "format": "bgra8unorm",
+        "allocations": {
+          "voxel columns": 9010688,
+          "tile index": 262144,
+          "frame uniforms": 96,
+          "surface color": 8294400,
+          "distance": 8294400,
+          "mesh depth": 8294400,
+          "timestamp resolve": 8192,
+          "timestamp readback": 8192,
+          "static exposed mesh": 6702696,
+          "editable tile mesh capacity": 335112
+        },
+        "plants": 5000,
+        "sight": 1000,
+        "meshFaces": 292908,
+        "editPixel": [
+          542,
+          993
+        ],
+        "voxelBytes": 9272832,
+        "timeOrigin": 1795809424945.1
+      },
+      "gpuPid": 18448,
+      "before": {
+        "gpu": [
+          {
+            "Name": "pid_18448_luid_0x00000000_0x00012FA4_phys_0",
+            "DedicatedUsage": 0,
+            "SharedUsage": 181792768,
+            "LocalUsage": 181792768,
+            "NonLocalUsage": 0,
+            "TotalCommitted": 165171200
+          }
+        ],
+        "top": [
+          {
+            "Name": "WmiPrvSE#6",
+            "IDProcess": 39188,
+            "PercentProcessorTime": 35
+          },
+          {
+            "Name": "chrome#2",
+            "IDProcess": 18448,
+            "PercentProcessorTime": 23
+          },
+          {
+            "Name": "Paseo#10",
+            "IDProcess": 72884,
+            "PercentProcessorTime": 23
+          },
+          {
+            "Name": "System",
+            "IDProcess": 4,
+            "PercentProcessorTime": 19
+          },
+          {
+            "Name": "Paseo#8",
+            "IDProcess": 23128,
+            "PercentProcessorTime": 15
+          },
+          {
+            "Name": "MsSense",
+            "IDProcess": 9320,
+            "PercentProcessorTime": 11
+          },
+          {
+            "Name": "TracSrvWrapper",
+            "IDProcess": 9536,
+            "PercentProcessorTime": 11
+          },
+          {
+            "Name": "dwm",
+            "IDProcess": 2144,
+            "PercentProcessorTime": 7
+          }
+        ],
+        "video": [
+          {
+            "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+            "DriverVersion": "32.0.15.9713",
+            "CurrentRefreshRate": 239,
+            "CurrentHorizontalResolution": 2560,
+            "CurrentVerticalResolution": 1440
+          },
+          {
+            "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+            "DriverVersion": "32.0.101.8517",
+            "CurrentRefreshRate": 60,
+            "CurrentHorizontalResolution": 1920,
+            "CurrentVerticalResolution": 1200
+          }
+        ]
+      },
+      "performance": {
+        "times": [
+          3073.1,
+          3089.7,
+          3106.6,
+          3123,
+          3139.9,
+          3156.3,
+          3173.1,
+          3189.7,
+          3206.5,
+          3223.1,
+          3239.8,
+          3256.5,
+          3273.1,
+          3289.7,
+          3306.6,
+          3323.1,
+          3339.7,
+          3356.5,
+          3373.1,
+          3389.7,
+          3406.6,
+          3423.1,
+          3439.8,
+          3456.5,
+          3473.1,
+          3489.7,
+          3506.4,
+          3523.1,
+          3539.8,
+          3556.5
+        ],
+        "gpuMs": [
+          3.372844,
+          3.163105,
+          4.6632,
+          3.634873,
+          3.382323,
+          3.194823,
+          3.204772,
+          4.762522,
+          3.345604,
+          3.228886,
+          3.255032,
+          3.194199,
+          3.265449,
+          3.183782,
+          3.375292,
+          3.250969,
+          3.260136,
+          3.204667,
+          4.668252,
+          4.045548,
+          3.808986,
+          3.203469,
+          3.216334,
+          3.187064,
+          3.294146,
+          3.194928,
+          3.247792,
+          3.664508,
+          3.500447,
+          4.014141
+        ],
+        "hidden": false
+      },
+      "cpu": {
+        "before": 19.982602212004473,
+        "during": 12.848651120256061,
+        "after": 12.821807168096921
+      },
+      "after": {
+        "gpu": [
+          {
+            "Name": "pid_18448_luid_0x00000000_0x00012FA4_phys_0",
+            "DedicatedUsage": 0,
+            "SharedUsage": 182116352,
+            "LocalUsage": 182116352,
+            "NonLocalUsage": 0,
+            "TotalCommitted": 165494784
+          }
+        ],
+        "top": [
+          {
+            "Name": "WmiPrvSE#6",
+            "IDProcess": 39188,
+            "PercentProcessorTime": 32
+          },
+          {
+            "Name": "chrome#2",
+            "IDProcess": 18448,
+            "PercentProcessorTime": 20
+          },
+          {
+            "Name": "System",
+            "IDProcess": 4,
+            "PercentProcessorTime": 16
+          },
+          {
+            "Name": "Taskmgr",
+            "IDProcess": 37120,
+            "PercentProcessorTime": 16
+          },
+          {
+            "Name": "explorer",
+            "IDProcess": 17020,
+            "PercentProcessorTime": 12
+          },
+          {
+            "Name": "Paseo#10",
+            "IDProcess": 72884,
+            "PercentProcessorTime": 12
+          },
+          {
+            "Name": "Paseo#8",
+            "IDProcess": 23128,
+            "PercentProcessorTime": 8
+          },
+          {
+            "Name": "OneDrive.Sync.Service",
+            "IDProcess": 69328,
+            "PercentProcessorTime": 8
+          }
+        ],
+        "video": [
+          {
+            "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+            "DriverVersion": "32.0.15.9713",
+            "CurrentRefreshRate": 239,
+            "CurrentHorizontalResolution": 2560,
+            "CurrentVerticalResolution": 1440
+          },
+          {
+            "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+            "DriverVersion": "32.0.101.8517",
+            "CurrentRefreshRate": 60,
+            "CurrentHorizontalResolution": 1920,
+            "CurrentVerticalResolution": 1200
+          }
+        ]
+      },
+      "screen": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1.0000000149011612,
+        "hidden": false,
+        "screenX": -2410,
+        "screenY": -860,
+        "outerWidth": 1555,
+        "outerHeight": 978
+      },
+      "distance": {
+        "maximum": 638.3101196289062,
+        "terrainPixels": 1903613,
+        "bins": [
+          {
+            "metres": 32,
+            "pixels": 1671713
+          },
+          {
+            "metres": 128,
+            "pixels": 670230
+          },
+          {
+            "metres": 256,
+            "pixels": 278212
+          },
+          {
+            "metres": 512,
+            "pixels": 11365
+          },
+          {
+            "metres": 900,
+            "pixels": 0
+          },
+          {
+            "metres": 990,
+            "pixels": 0
+          }
+        ]
+      },
+      "gpuEdits": [
+        {
+          "revision": 1,
+          "time": 1795809430650.1,
+          "firstFrame": 266,
+          "firstTick": 268,
+          "pixel": {
+            "frame": 266,
+            "tick": 268,
+            "time": 1795809430681,
+            "rgb": [
+              191,
+              104,
+              62
+            ]
+          },
+          "previousColor": [
+            128,
+            166,
+            76
+          ],
+          "colorDelta": 63,
+          "frames": 1,
+          "ticks": 1,
+          "millis": 30.89990234375
+        },
+        {
+          "revision": 2,
+          "time": 1795809430738.9001,
+          "firstFrame": 272,
+          "firstTick": 274,
+          "pixel": {
+            "frame": 272,
+            "tick": 274,
+            "time": 1795809430763.4001,
+            "rgb": [
+              128,
+              166,
+              76
+            ]
+          },
+          "previousColor": [
+            191,
+            104,
+            62
+          ],
+          "colorDelta": 63,
+          "frames": 1,
+          "ticks": 1,
+          "millis": 24.5
+        }
+      ],
+      "edits": [
+        {
+          "revision": 3,
+          "time": 1795809431006.6,
+          "firstFrame": 288,
+          "firstTick": 290,
+          "capture": {
+            "frame": 301,
+            "time": 1795809431251.447,
+            "color": [
+              188.1851851851852,
+              102.44444444444444,
+              61.03703703703704
+            ]
+          },
+          "previousColor": [
+            128.97530864197532,
+            158.82716049382717,
+            78
+          ],
+          "colorDelta": 59.20987654320987,
+          "frames": 14,
+          "millis": 244.846923828125
+        },
+        {
+          "revision": 4,
+          "time": 1795809431520.1,
+          "firstFrame": 319,
+          "firstTick": 321,
+          "capture": {
+            "frame": 323,
+            "time": 1795809431618.0771,
+            "color": [
+              128.97530864197532,
+              158.82716049382717,
+              78
+            ]
+          },
+          "previousColor": [
+            188.1851851851852,
+            102.44444444444444,
+            61.03703703703704
+          ],
+          "colorDelta": 59.20987654320987,
+          "frames": 5,
+          "millis": 97.97705078125
+        }
+      ],
+      "captureErrors": [],
+      "endState": {
+        "serial": 352,
+        "revision": 4,
+        "submitted": 352,
+        "completed": 351,
+        "refreshSamples": [
+          16.800000000000182,
+          16.599999999999454,
+          16.600000000000364,
+          16.800000000000182,
+          16.699999999999818,
+          16.600000000000364,
+          16.799999999999272,
+          16.400000000000546,
+          16.800000000000182,
+          16.599999999999454,
+          16.699999999999818,
+          216.70000000000073,
+          16.599999999999454,
+          16.699999999999818,
+          16.700000000000728,
+          16.699999999999818,
+          16.599999999999454,
+          16.800000000000182,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.800000000000182,
+          16.5,
+          16.600000000000364,
+          17.199999999999818,
+          16.099999999999454,
+          16.600000000000364,
+          16.899999999999636,
+          16.5,
+          16.700000000000728,
+          16.699999999999818,
+          16.800000000000182,
+          16.5,
+          16.699999999999818,
+          16.800000000000182,
+          16.5,
+          16.699999999999818,
+          16.599999999999454,
+          16.600000000000364,
+          17,
+          16.399999999999636,
+          16.700000000000728,
+          16.699999999999818,
+          16.599999999999454,
+          16.600000000000364,
+          16.899999999999636,
+          16.5,
+          16.700000000000728,
+          16.699999999999818,
+          16.599999999999454,
+          16.800000000000182,
+          16.5,
+          16.800000000000182,
+          16.600000000000364,
+          16.699999999999818,
+          17.099999999999454,
+          16.200000000000728,
+          16.799999999999272,
+          16.5,
+          16.600000000000364,
+          16.800000000000182,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.5,
+          16.900000000000546,
+          16.599999999999454,
+          16.5,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.699999999999818,
+          16.700000000000728,
+          16.599999999999454,
+          17,
+          16.300000000000182,
+          16.800000000000182,
+          16.599999999999454,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.800000000000182,
+          16.600000000000364,
+          16.599999999999454
+        ],
+        "hidden": false
+      }
+    },
+    {
+      "vendor": "intel",
+      "variant": "B",
+      "light": 0,
+      "errors": [],
+      "warnings": [],
+      "status": "ok",
+      "info": {
+        "adapterInfo": {
+          "vendor": "intel",
+          "architecture": "xe-lpg",
+          "device": "0x7d51",
+          "description": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+          "isFallbackAdapter": false
+        },
+        "variant": "B",
+        "light": 0,
+        "width": 1920,
+        "height": 1080,
+        "format": "bgra8unorm",
+        "allocations": {
+          "voxel columns": 9010688,
+          "tile index": 262144,
+          "frame uniforms": 96,
+          "surface color": 8294400,
+          "distance": 8294400,
+          "timestamp resolve": 8192,
+          "timestamp readback": 8192
+        },
+        "plants": 5000,
+        "sight": 1000,
+        "meshFaces": 0,
+        "editPixel": [
+          542,
+          993
+        ],
+        "voxelBytes": 9272832,
+        "timeOrigin": 1795809432184.5
+      },
+      "gpuPid": 18448,
+      "before": {
+        "gpu": [
+          {
+            "Name": "pid_18448_luid_0x00000000_0x00012FA4_phys_0",
+            "DedicatedUsage": 0,
+            "SharedUsage": 198512640,
+            "LocalUsage": 171970560,
+            "NonLocalUsage": 0,
+            "TotalCommitted": 155348992
+          }
+        ],
+        "top": [
+          {
+            "Name": "WmiPrvSE#6",
+            "IDProcess": 39188,
+            "PercentProcessorTime": 35
+          },
+          {
+            "Name": "chrome#2",
+            "IDProcess": 18448,
+            "PercentProcessorTime": 31
+          },
+          {
+            "Name": "Paseo#10",
+            "IDProcess": 72884,
+            "PercentProcessorTime": 23
+          },
+          {
+            "Name": "System",
+            "IDProcess": 4,
+            "PercentProcessorTime": 15
+          },
+          {
+            "Name": "OneDrive.Sync.Service",
+            "IDProcess": 69328,
+            "PercentProcessorTime": 15
+          },
+          {
+            "Name": "Paseo#8",
+            "IDProcess": 23128,
+            "PercentProcessorTime": 15
+          },
+          {
+            "Name": "codex#6",
+            "IDProcess": 45532,
+            "PercentProcessorTime": 7
+          },
+          {
+            "Name": "Taskmgr",
+            "IDProcess": 37120,
+            "PercentProcessorTime": 7
+          }
+        ],
+        "video": [
+          {
+            "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+            "DriverVersion": "32.0.15.9713",
+            "CurrentRefreshRate": 239,
+            "CurrentHorizontalResolution": 2560,
+            "CurrentVerticalResolution": 1440
+          },
+          {
+            "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+            "DriverVersion": "32.0.101.8517",
+            "CurrentRefreshRate": 60,
+            "CurrentHorizontalResolution": 1920,
+            "CurrentVerticalResolution": 1200
+          }
+        ]
+      },
+      "performance": {
+        "times": [
+          2816.8,
+          2833.6,
+          2850.2,
+          2866.9,
+          2883.6,
+          2900.2,
+          2916.9,
+          2933.7,
+          2950.3,
+          2966.9,
+          2983.6,
+          3000.2,
+          3016.9,
+          3033.6,
+          3050.3,
+          3066.9,
+          3083.6,
+          3100.2,
+          3116.9,
+          3133.6,
+          3150.3,
+          3167.1,
+          3183.6,
+          3200.4,
+          3216.9,
+          3233.7,
+          3250.3,
+          3266.9,
+          3283.7,
+          3300.2
+        ],
+        "gpuMs": [
+          12.248569,
+          11.478574,
+          11.955446,
+          11.15217,
+          10.993681,
+          11.606438,
+          10.798786,
+          10.462591,
+          10.981077,
+          11.96305,
+          10.004781,
+          10.846234,
+          11.282273,
+          10.972171,
+          11.367689,
+          12.214715,
+          10.596913,
+          11.682375,
+          18.641186,
+          18.177282,
+          17.293902,
+          13.327105,
+          12.81716,
+          11.86201,
+          14.091475,
+          10.544934,
+          11.816801,
+          13.461947,
+          13.840955,
+          11.378263
+        ],
+        "hidden": false
+      },
+      "cpu": {
+        "before": 8.485919939386289,
+        "during": 14.012738853503182,
+        "after": 16.404928726745595
+      },
+      "after": {
+        "gpu": [
+          {
+            "Name": "pid_18448_luid_0x00000000_0x00012FA4_phys_0",
+            "DedicatedUsage": 0,
+            "SharedUsage": 189571072,
+            "LocalUsage": 163028992,
+            "NonLocalUsage": 0,
+            "TotalCommitted": 146407424
+          }
+        ],
+        "top": [
+          {
+            "Name": "WmiPrvSE#6",
+            "IDProcess": 39188,
+            "PercentProcessorTime": 34
+          },
+          {
+            "Name": "OneDrive.Sync.Service",
+            "IDProcess": 69328,
+            "PercentProcessorTime": 19
+          },
+          {
+            "Name": "Paseo#10",
+            "IDProcess": 72884,
+            "PercentProcessorTime": 19
+          },
+          {
+            "Name": "System",
+            "IDProcess": 4,
+            "PercentProcessorTime": 15
+          },
+          {
+            "Name": "chrome#6",
+            "IDProcess": 33360,
+            "PercentProcessorTime": 15
+          },
+          {
+            "Name": "Paseo#8",
+            "IDProcess": 23128,
+            "PercentProcessorTime": 15
+          },
+          {
+            "Name": "chrome#2",
+            "IDProcess": 18448,
+            "PercentProcessorTime": 11
+          },
+          {
+            "Name": "Taskmgr",
+            "IDProcess": 37120,
+            "PercentProcessorTime": 7
+          }
+        ],
+        "video": [
+          {
+            "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+            "DriverVersion": "32.0.15.9713",
+            "CurrentRefreshRate": 239,
+            "CurrentHorizontalResolution": 2560,
+            "CurrentVerticalResolution": 1440
+          },
+          {
+            "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+            "DriverVersion": "32.0.101.8517",
+            "CurrentRefreshRate": 60,
+            "CurrentHorizontalResolution": 1920,
+            "CurrentVerticalResolution": 1200
+          }
+        ]
+      },
+      "screen": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1.0000000149011612,
+        "hidden": false,
+        "screenX": -2410,
+        "screenY": -860,
+        "outerWidth": 1555,
+        "outerHeight": 978
+      },
+      "distance": {
+        "maximum": 594.3170166015625,
+        "terrainPixels": 1903614,
+        "bins": [
+          {
+            "metres": 32,
+            "pixels": 1671715
+          },
+          {
+            "metres": 128,
+            "pixels": 670230
+          },
+          {
+            "metres": 256,
+            "pixels": 278213
+          },
+          {
+            "metres": 512,
+            "pixels": 11362
+          },
+          {
+            "metres": 900,
+            "pixels": 0
+          },
+          {
+            "metres": 990,
+            "pixels": 0
+          }
+        ]
+      },
+      "gpuEdits": [
+        {
+          "revision": 1,
+          "time": 1795809437734.3,
+          "firstFrame": 269,
+          "firstTick": 279,
+          "pixel": {
+            "frame": 269,
+            "tick": 279,
+            "time": 1795809437766.2,
+            "rgb": [
+              191,
+              104,
+              62
+            ]
+          },
+          "previousColor": [
+            128,
+            166,
+            76
+          ],
+          "colorDelta": 63,
+          "frames": 1,
+          "ticks": 1,
+          "millis": 31.89990234375
+        },
+        {
+          "revision": 2,
+          "time": 1795809437817.8,
+          "firstFrame": 274,
+          "firstTick": 284,
+          "pixel": {
+            "frame": 274,
+            "tick": 284,
+            "time": 1795809437833.2,
+            "rgb": [
+              128,
+              166,
+              76
+            ]
+          },
+          "previousColor": [
+            191,
+            104,
+            62
+          ],
+          "colorDelta": 63,
+          "frames": 1,
+          "ticks": 1,
+          "millis": 15.39990234375
+        }
+      ],
+      "edits": [
+        {
+          "revision": 3,
+          "time": 1795809438032.2,
+          "firstFrame": 287,
+          "firstTick": 297,
+          "capture": {
+            "frame": 295,
+            "time": 1795809438184.743,
+            "color": [
+              188.1851851851852,
+              102.44444444444444,
+              61.03703703703704
+            ]
+          },
+          "previousColor": [
+            128.97530864197532,
+            158.82716049382717,
+            78
+          ],
+          "colorDelta": 59.20987654320987,
+          "frames": 9,
+          "millis": 152.54296875
+        },
+        {
+          "revision": 4,
+          "time": 1795809438471.4,
+          "firstFrame": 314,
+          "firstTick": 324,
+          "capture": {
+            "frame": 317,
+            "time": 1795809438551.516,
+            "color": [
+              128.97530864197532,
+              158.82716049382717,
+              78
+            ]
+          },
+          "previousColor": [
+            188.1851851851852,
+            102.44444444444444,
+            61.03703703703704
+          ],
+          "colorDelta": 59.20987654320987,
+          "frames": 4,
+          "millis": 80.1162109375
+        }
+      ],
+      "captureErrors": [],
+      "endState": {
+        "serial": 348,
+        "revision": 4,
+        "submitted": 348,
+        "completed": 347,
+        "refreshSamples": [
+          16.699999999999818,
+          16.699999999999818,
+          16.700000000000728,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.5,
+          16.800000000000182,
+          16.699999999999818,
+          16.599999999999454,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.700000000000728,
+          16.699999999999818,
+          16.599999999999454,
+          233.30000000000018,
+          16.699999999999818,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.700000000000728,
+          16.699999999999818,
+          16.800000000000182,
+          16.399999999999636,
+          16.800000000000182,
+          16.599999999999454,
+          16.800000000000182,
+          16.5,
+          16.699999999999818,
+          16.700000000000728,
+          16.599999999999454,
+          16.800000000000182,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.800000000000182,
+          16.799999999999272,
+          16.300000000000182,
+          17,
+          16.400000000000546,
+          16.799999999999272,
+          16.600000000000364,
+          16.600000000000364,
+          16.599999999999454,
+          16.600000000000364,
+          16.800000000000182,
+          17,
+          16.199999999999818,
+          16.899999999999636,
+          16.600000000000364,
+          16.599999999999454,
+          16.700000000000728,
+          16.699999999999818,
+          16.699999999999818,
+          16.699999999999818,
+          16.800000000000182,
+          16.399999999999636,
+          16.700000000000728,
+          16.599999999999454,
+          16.699999999999818,
+          16.900000000000546,
+          16.399999999999636,
+          16.699999999999818,
+          16.800000000000182,
+          16.699999999999818,
+          16.5,
+          16.700000000000728,
+          16.699999999999818,
+          16.599999999999454,
+          16.700000000000728,
+          16.599999999999454,
+          16.800000000000182,
+          16.800000000000182,
+          16.399999999999636,
+          16.800000000000182,
+          16.600000000000364,
+          16.799999999999272,
+          16.900000000000546,
+          16.300000000000182,
+          16.699999999999818,
+          16.599999999999454,
+          16.700000000000728,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.699999999999818,
+          16.699999999999818,
+          16.600000000000364,
+          16.599999999999454,
+          16.900000000000546,
+          16.899999999999636,
+          16.199999999999818,
+          16.800000000000182,
+          16.600000000000364,
+          16.599999999999454,
+          16.600000000000364
+        ],
+        "hidden": false
+      }
+    }
+  ]
+}
