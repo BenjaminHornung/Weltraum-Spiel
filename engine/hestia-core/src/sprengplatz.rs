@@ -1,0 +1,291 @@
+use crate::physics::Edit;
+use crate::structure::{Cell, Changes, Face, Terrain, Voxel, cells};
+
+pub const SIZE_CELLS: [i32; 3] = [512, 128, 512];
+pub const DEFAULT_SEED: u64 = 17845293;
+pub const CUT_CELL: [i32; 3] = [34, 12, 34];
+pub const GRENADE_CELL: [i32; 3] = [112, 31, 80];
+pub const FLOOR_GRENADE_CELL: [i32; 3] = [256, 11, 256];
+
+const STONE: u8 = 1;
+const TILE_SIZE: [i32; 3] = [10, 7, 10];
+const NO_REGION: usize = usize::MAX;
+const GRENADE_SIZE: [i32; 3] = [25, 8, 25];
+const GRENADE_CELLS: usize = 5000;
+const RIM_CHIPS: usize = 24;
+
+pub fn terrain() -> Terrain {
+    let mut terrain = Terrain::default();
+    for (min, size) in [
+        ([0, 0, 0], [512, 12, 512]),
+        (CUT_CELL, [4, 4, 4]),
+        ([35, 16, 35], [8, 6, 8]),
+        ([80, 12, 48], [74, 9, 66]),
+        ([134, 21, 59], [8, 3, 43]),
+        ([91, 24, 59], [51, 8, 43]),
+        ([432, 12, 432], [64, 24, 64]),
+        ([448, 36, 448], [32, 92, 32]),
+    ] {
+        for cell in cells(Cell(min), Cell(size)) {
+            terrain.insert(Voxel {
+                cell,
+                material_id: STONE,
+            });
+        }
+    }
+    terrain
+}
+
+#[derive(Clone, Copy)]
+struct RegionBox {
+    min: Cell,
+    size: Cell,
+}
+
+impl RegionBox {
+    fn new(min: [i32; 3], size: [i32; 3]) -> Self {
+        Self {
+            min: Cell(min),
+            size: Cell(size),
+        }
+    }
+
+    fn cells(self) -> impl Iterator<Item = Cell> {
+        cells(self.min, self.size)
+    }
+
+    fn index(self, cell: Cell) -> Option<usize> {
+        let [x, y, z] = std::array::from_fn(|axis| cell.0[axis] - self.min.0[axis]);
+        let [sx, sy, sz] = self.size.0;
+        (x >= 0 && x < sx && y >= 0 && y < sy && z >= 0 && z < sz)
+            .then(|| (x + sx * (y + sy * z)) as usize)
+    }
+
+    fn include_with_margin(&mut self, cell: Cell) {
+        for (axis, upper) in SIZE_CELLS.into_iter().enumerate() {
+            let end = (self.min.0[axis] + self.size.0[axis]).max((cell.0[axis] + 2).min(upper));
+            self.min.0[axis] = self.min.0[axis].min((cell.0[axis] - 1).max(0));
+            self.size.0[axis] = end - self.min.0[axis];
+        }
+    }
+}
+
+pub fn changes(terrain: &Terrain, seed: u64, edit: Edit) -> Changes {
+    let hit = Cell(match edit {
+        Edit::Cut { cell } | Edit::Grenade { cell } => cell,
+    });
+    if !terrain.contains(hit) {
+        return Changes::default();
+    }
+    let (cut, mut damage, release_border) = match edit {
+        Edit::Cut { cell } => (
+            RegionBox::new(cell, [4, 4, 4]),
+            RegionBox::new(cell.map(|v| v - 1), [6, 6, 6]),
+            false,
+        ),
+        Edit::Grenade { .. } => {
+            let cut = grenade_cut(terrain, hit);
+            let [x, y, z] = cut.min.0;
+            let min = [
+                (x - 9).clamp(0, SIZE_CELLS[0] - 43),
+                (y - 2).clamp(1, SIZE_CELLS[1] - 12),
+                (z - 9).clamp(0, SIZE_CELLS[2] - 43),
+            ];
+            (cut, RegionBox::new(min, [43, 12, 43]), true)
+        }
+    };
+    let mut removed: Vec<_> = cut.cells().filter(|&cell| terrain.contains(cell)).collect();
+    if release_border && removed.len() < GRENADE_CELLS {
+        for cell in fill_sparse_cut(terrain, cut, hit, GRENADE_CELLS - removed.len()) {
+            damage.include_with_margin(cell);
+            removed.push(cell);
+        }
+    }
+    let mut cut_mask = vec![false; damage.cells().count()];
+    for &cell in &removed {
+        if let Some(index) = damage.index(cell) {
+            cut_mask[index] = true;
+        }
+    }
+    let removed_at = |cell| damage.index(cell).is_some_and(|index| cut_mask[index]);
+    let pattern = Voronoi::new(seed, damage);
+    let mut regions = vec![NO_REGION; cut_mask.len()];
+    let mut rim = Vec::new();
+    for (index, cell) in damage.cells().enumerate() {
+        if cell.0[1] == 0 || cut_mask[index] || !terrain.contains(cell) {
+            continue;
+        }
+        regions[index] = pattern.region(cell);
+        if release_border
+            && (0..3).any(|axis| {
+                [-1, 1]
+                    .into_iter()
+                    .any(|sign| removed_at(cell.offset(axis, sign)))
+            })
+        {
+            rim.push((spatial_hash(seed ^ 0x0dce_ba5e, cell), index));
+        }
+    }
+    rim.sort_unstable();
+    for (_, index) in rim.into_iter().take(RIM_CHIPS) {
+        regions[index] = pattern.seeds.len() + index;
+    }
+    let region_at = |cell| damage.index(cell).map_or(NO_REGION, |index| regions[index]);
+    let mut released_faces = Vec::new();
+    for (index, cell) in damage.cells().enumerate() {
+        let region = regions[index];
+        if region == NO_REGION {
+            continue;
+        }
+        for axis in 0..3 {
+            let next = cell.offset(axis, 1);
+            let next_region = region_at(next);
+            if (next_region != NO_REGION && next_region != region)
+                || (next_region == NO_REGION
+                    && release_border
+                    && !removed_at(next)
+                    && terrain.contains(next))
+            {
+                released_faces.push(Face { lower: cell, axis });
+            }
+            let previous = cell.offset(axis, -1);
+            if release_border
+                && region_at(previous) == NO_REGION
+                && !removed_at(previous)
+                && terrain.contains(previous)
+            {
+                released_faces.push(Face {
+                    lower: previous,
+                    axis,
+                });
+            }
+        }
+    }
+    Changes {
+        removed,
+        released_faces,
+    }
+}
+
+fn grenade_cut(terrain: &Terrain, hit: Cell) -> RegionBox {
+    let mut min = hit.0;
+    // Keep the cut inside the rock at a vertical face and inside the map
+    // at its edge. On a horizontal surface it stays centered on the hit.
+    for axis in [0, 2] {
+        let negative = terrain.contains(hit.offset(axis, -12));
+        let positive = terrain.contains(hit.offset(axis, 12));
+        let offset = match (negative, positive) {
+            (true, false) => 24,
+            (false, true) => 0,
+            _ => 12,
+        };
+        min[axis] = (min[axis] - offset).clamp(0, SIZE_CELLS[axis] - GRENADE_SIZE[axis]);
+    }
+    let above = terrain.contains(hit.offset(1, 4));
+    let below = terrain.contains(hit.offset(1, -4));
+    let depth = if above && !below { 0 } else { 7 };
+    min[1] = (min[1] - depth).clamp(i32::from(hit.0[1] != 0), SIZE_CELLS[1] - GRENADE_SIZE[1]);
+    RegionBox::new(min, GRENADE_SIZE)
+}
+
+fn fill_sparse_cut(
+    terrain: &Terrain,
+    cut: RegionBox,
+    hit: Cell,
+    missing: usize,
+) -> impl Iterator<Item = Cell> {
+    // Overhangs and stepped faces may have air inside the primary cut.
+    // Fill the remaining budget with nearby occupied cells, leaving the base anchored.
+    let radius = [20, 16, 20];
+    let min = std::array::from_fn(|axis| hit.0[axis] - radius[axis]);
+    let mut nearby: Vec<_> = RegionBox::new(min, radius.map(|r| 2 * r + 1))
+        .cells()
+        .filter(|&cell| cell.0[1] > 0 && cut.index(cell).is_none() && terrain.contains(cell))
+        .collect();
+    nearby.sort_unstable_by_key(|&cell| (distance_squared(cell, hit), cell.order_zyx()));
+    nearby.into_iter().take(missing)
+}
+
+struct Voronoi {
+    tiles: RegionBox,
+    seeds: Vec<Cell>,
+}
+
+impl Voronoi {
+    fn new(seed: u64, damage: RegionBox) -> Self {
+        let first = tile_at(damage.min);
+        let last = tile_at(Cell(std::array::from_fn(|axis| {
+            damage.min.0[axis] + damage.size.0[axis] - 1
+        })));
+        let tiles = RegionBox::new(
+            first.0.map(|v| v - 1),
+            std::array::from_fn(|axis| last.0[axis] - first.0[axis] + 3),
+        );
+        let seeds = tiles
+            .cells()
+            .map(|tile| {
+                let hash = spatial_hash(seed, tile);
+                Cell(std::array::from_fn(|axis| {
+                    let jitter = ((hash >> (axis * 16)) % 3) as i32 - 1;
+                    tile.0[axis] * TILE_SIZE[axis] + TILE_SIZE[axis] / 2 + jitter
+                }))
+            })
+            .collect();
+        Self { tiles, seeds }
+    }
+
+    fn region(&self, cell: Cell) -> usize {
+        let tile = tile_at(cell);
+        // With this jitter the nearest seed lies in this tile or one of
+        // its 26 neighbors. The global tile order also resolves distance ties.
+        cells(Cell(tile.0.map(|v| v - 1)), Cell([3; 3]))
+            .map(|tile| self.tiles.index(tile).unwrap())
+            .min_by_key(|&index| distance_squared(cell, self.seeds[index]))
+            .unwrap()
+    }
+}
+
+fn distance_squared(a: Cell, b: Cell) -> i32 {
+    (0..3).map(|axis| (a.0[axis] - b.0[axis]).pow(2)).sum()
+}
+
+fn tile_at(cell: Cell) -> Cell {
+    Cell(std::array::from_fn(|axis| {
+        cell.0[axis].div_euclid(TILE_SIZE[axis])
+    }))
+}
+
+fn spatial_hash(seed: u64, cell: Cell) -> u64 {
+    let mut hash = seed;
+    for (value, multiplier) in cell.0.into_iter().zip([
+        0x9e37_79b9_7f4a_7c15,
+        0xbf58_476d_1ce4_e5b9,
+        0x94d0_49bb_1331_11eb,
+    ]) {
+        hash ^= (value as u64).wrapping_mul(multiplier);
+    }
+    hash = (hash ^ (hash >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    hash = (hash ^ (hash >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    hash ^ (hash >> 31)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn grenade_on_sparse_overhang_repeats_its_fracture_pattern_for_the_same_seed() {
+        let terrain = terrain();
+        let hit = [42, 21, 42];
+        let edit = Edit::Grenade { cell: hit };
+        let first = changes(&terrain, DEFAULT_SEED, edit);
+        let repeat = changes(&terrain, DEFAULT_SEED, edit);
+        let other_seed = changes(&terrain, DEFAULT_SEED + 1, edit);
+        assert_eq!(first.removed.len(), 5000);
+        assert!(first.removed.contains(&Cell(hit)));
+        assert_eq!(first.removed, repeat.removed);
+        assert_eq!(first.released_faces, repeat.released_faces);
+        assert_eq!(first.removed, other_seed.removed);
+        assert_ne!(first.released_faces, other_seed.released_faces);
+    }
+}

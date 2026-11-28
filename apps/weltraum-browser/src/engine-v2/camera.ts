@@ -1,0 +1,64 @@
+import { Vector3 } from "three";
+import type { View } from "./renderer";
+
+const vertical = new Vector3(0, 1, 0);
+
+export function initialView(): View {
+  const eye = new Vector3(-5, 10, 5);
+  const forward = new Vector3(0.836193, -0.467588, 0.286606).normalize();
+  const right = new Vector3().crossVectors(forward, vertical).normalize();
+  const up = new Vector3().crossVectors(right, forward);
+  return { eye, forward, right, up, tangent: Math.tan(50 * Math.PI / 360) };
+}
+
+export function createCamera(canvas: HTMLCanvasElement, click: (origin: Vector3, ray: Vector3) => void) {
+  const view = initialView();
+  let yaw = Math.atan2(view.forward.x, -view.forward.z);
+  let pitch = Math.asin(view.forward.y);
+  const updateVectors = () => {
+    view.forward.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+    view.right.crossVectors(view.forward, vertical).normalize();
+    view.up.crossVectors(view.right, view.forward);
+  };
+  const keys = new Set<string>();
+  const movementKeys = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft",
+    "ArrowRight", "Space", "ShiftLeft", "ShiftRight"]);
+  window.addEventListener("keydown", event => {
+    if (document.activeElement !== canvas || !movementKeys.has(event.code)) return;
+    event.preventDefault();
+    keys.add(event.code);
+  });
+  window.addEventListener("keyup", event => keys.delete(event.code));
+  window.addEventListener("blur", () => keys.clear());
+  canvas.addEventListener("blur", () => keys.clear());
+  canvas.addEventListener("contextmenu", event => event.preventDefault());
+  canvas.addEventListener("pointerdown", event => {
+    canvas.focus({ preventScroll: true });
+    if (event.button === 2) canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener("pointermove", event => {
+    if ((event.buttons & 2) === 0) return;
+    yaw += event.movementX * 0.003;
+    pitch = Math.min(1.55, Math.max(-1.55, pitch - event.movementY * 0.003));
+    updateVectors();
+  });
+  canvas.addEventListener("click", event => {
+    const { left, top, width, height } = canvas.getBoundingClientRect();
+    const x = (2 * (event.clientX - left) / width - 1) * width / height * view.tangent;
+    const y = (1 - 2 * (event.clientY - top) / height) * view.tangent;
+    const ray = view.forward.clone().addScaledVector(view.right, x).addScaledVector(view.up, y).normalize();
+    click(view.eye, ray);
+  });
+
+  function move(seconds: number) {
+    if (!keys.size) return;
+    const forward = Number(keys.has("KeyW") || keys.has("ArrowUp")) - Number(keys.has("KeyS") || keys.has("ArrowDown"));
+    const side = Number(keys.has("KeyD") || keys.has("ArrowRight")) - Number(keys.has("KeyA") || keys.has("ArrowLeft"));
+    const climb = Number(keys.has("Space")) - Number(keys.has("ShiftLeft") || keys.has("ShiftRight"));
+    const movement = new Vector3().addScaledVector(view.forward, forward)
+      .addScaledVector(view.right, side).addScaledVector(vertical, climb);
+    view.eye.addScaledVector(movement.normalize(), Math.min(seconds, 0.1) * 6);
+  }
+
+  return { view, move };
+}

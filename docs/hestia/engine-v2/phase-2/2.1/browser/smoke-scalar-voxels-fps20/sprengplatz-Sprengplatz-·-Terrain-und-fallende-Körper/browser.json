@@ -1,0 +1,2676 @@
+{
+  "browser": "158.0.8127.89",
+  "simd": "0",
+  "shape": "voxels",
+  "fps": "20",
+  "runs": [
+    {
+      "kind": "cut",
+      "stationaryRefreshMs": [
+        1.3000000000000114,
+        17.69999999999999,
+        225.79999999999998,
+        17,
+        17.200000000000045,
+        17.19999999999999
+      ],
+      "measurements": {
+        "steps": [
+          {
+            "report": {
+              "step": 1,
+              "totalMs": 0.10000000149011612,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.10000000149011612,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899128.5,
+            "endedAt": 1795882899129.9,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 2,
+              "totalMs": 0.09999999776482582,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.09999999776482582,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899143.9,
+            "endedAt": 1795882899144,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 3,
+              "totalMs": 0.10000000149011612,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.10000000149011612,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899161.5,
+            "endedAt": 1795882899161.6,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 4,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899177.1,
+            "endedAt": 1795882899177.1,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 5,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899193.3,
+            "endedAt": 1795882899193.4,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 6,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899209.7,
+            "endedAt": 1795882899209.7,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 7,
+              "totalMs": 0.10000000149011612,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.10000000149011612,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899227.5,
+            "endedAt": 1795882899227.7,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 8,
+              "totalMs": 0.10000000149011612,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.10000000149011612,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899243.8,
+            "endedAt": 1795882899243.9,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 9,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899260.8,
+            "endedAt": 1795882899260.8,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 10,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899278.9,
+            "endedAt": 1795882899279,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 11,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899293.8,
+            "endedAt": 1795882899293.9,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 12,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899310.9,
+            "endedAt": 1795882899310.9,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 13,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899327.9,
+            "endedAt": 1795882899327.9,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 14,
+              "totalMs": 0.10000000149011612,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.10000000149011612,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899344.8,
+            "endedAt": 1795882899344.9,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 15,
+              "totalMs": 0.09999999776482582,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.09999999776482582,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899360.9,
+            "endedAt": 1795882899361,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 16,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899376.9,
+            "endedAt": 1795882899376.9,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 17,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899393.5,
+            "endedAt": 1795882899393.5,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 18,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899410.3,
+            "endedAt": 1795882899410.3,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 19,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899427,
+            "endedAt": 1795882899427,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 20,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899444,
+            "endedAt": 1795882899444,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 21,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899461,
+            "endedAt": 1795882899461.1,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 22,
+              "totalMs": 0.10000000149011612,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.10000000149011612,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899477,
+            "endedAt": 1795882899477.1,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 23,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899494,
+            "endedAt": 1795882899494.1,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 24,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899511.6,
+            "endedAt": 1795882899511.6,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 25,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899527,
+            "endedAt": 1795882899527.1,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 26,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899545.2,
+            "endedAt": 1795882899545.2,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 27,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899561,
+            "endedAt": 1795882899561.1,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 28,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899576.7,
+            "endedAt": 1795882899576.8,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 29,
+              "totalMs": 0.09999999776482582,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.09999999776482582,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899593.8,
+            "endedAt": 1795882899594,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 30,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899610.6,
+            "endedAt": 1795882899610.6,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 31,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899627.6,
+            "endedAt": 1795882899627.6,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 32,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899644.5,
+            "endedAt": 1795882899644.6,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 33,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899660.6,
+            "endedAt": 1795882899660.7,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 34,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899677.6,
+            "endedAt": 1795882899677.7,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 35,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899693.7,
+            "endedAt": 1795882899693.7,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 36,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899710,
+            "endedAt": 1795882899710.1,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 37,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899727,
+            "endedAt": 1795882899727.2,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 38,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882899743.7,
+            "endedAt": 1795882899743.8,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 39,
+              "totalMs": 5.699999999254942,
+              "generateMs": 0.3999999985098839,
+              "applyMs": 0.10000000149011612,
+              "connectivityMs": 1.0999999977648258,
+              "formationMs": 0.10000000149011612,
+              "rapierTransferMs": 0.8000000007450581,
+              "physicsMs": 3.199999999254942,
+              "removedCells": 64,
+              "newBodies": 1,
+              "movingBodies": 1
+            },
+            "startedAt": 1795882899760.2,
+            "endedAt": 1795882899765.9,
+            "edits": [
+              "cut"
+            ]
+          },
+          {
+            "report": {
+              "step": 40,
+              "totalMs": 0.29999999701976776,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.29999999701976776,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 1
+            },
+            "startedAt": 1795882899777.7,
+            "endedAt": 1795882899778,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 41,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 1
+            },
+            "startedAt": 1795882899793.4,
+            "endedAt": 1795882899793.4,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 42,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 1
+            },
+            "startedAt": 1795882899810,
+            "endedAt": 1795882899810,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 43,
+              "totalMs": 0.10000000149011612,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.10000000149011612,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 1
+            },
+            "startedAt": 1795882899827.3,
+            "endedAt": 1795882899827.4,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 44,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 1
+            },
+            "startedAt": 1795882899843.7,
+            "endedAt": 1795882899843.7,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 45,
+              "totalMs": 0.10000000149011612,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.10000000149011612,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 1
+            },
+            "startedAt": 1795882899860.7,
+            "endedAt": 1795882899860.9,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 46,
+              "totalMs": 0.10000000149011612,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 1
+            },
+            "startedAt": 1795882899877.8,
+            "endedAt": 1795882899877.9,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 47,
+              "totalMs": 0.10000000149011612,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.10000000149011612,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 1
+            },
+            "startedAt": 1795882899894.8,
+            "endedAt": 1795882899894.9,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 48,
+              "totalMs": 0.20000000298023224,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.20000000298023224,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 1
+            },
+            "startedAt": 1795882899910.5,
+            "endedAt": 1795882899910.7,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 49,
+              "totalMs": 0.10000000149011612,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.10000000149011612,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 1
+            },
+            "startedAt": 1795882899927.5,
+            "endedAt": 1795882899927.7,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 50,
+              "totalMs": 0.19999999925494194,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.19999999925494194,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 1
+            },
+            "startedAt": 1795882899944.4,
+            "endedAt": 1795882899944.6,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 51,
+              "totalMs": 0.10000000149011612,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.10000000149011612,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 1
+            },
+            "startedAt": 1795882899960,
+            "endedAt": 1795882899960.1,
+            "edits": []
+          }
+        ],
+        "frames": [
+          {
+            "frame": 1,
+            "step": 0,
+            "editSteps": [],
+            "submittedAt": 1795882899352.9001,
+            "animationAt": 1795882899113.8,
+            "cpuIntervalMs": null,
+            "cpuWorkMs": 238.900146484375,
+            "shown": [],
+            "completedAt": 1795882899384.9001,
+            "gpu": {
+              "frameMs": 1.241824,
+              "shadowMs": 0.060864,
+              "halfLightMs": 0.386976,
+              "composeMs": 0.324224
+            }
+          },
+          {
+            "frame": 2,
+            "step": 14,
+            "editSteps": [],
+            "submittedAt": 1795882899354.1,
+            "animationAt": 1795882899343.8,
+            "cpuIntervalMs": 1.199951171875,
+            "cpuWorkMs": 0.300048828125,
+            "shown": [
+              {
+                "step": 14,
+                "toSubmitMs": 9.2001953125,
+                "toDoneMs": 50.60009765625
+              }
+            ],
+            "completedAt": 1795882899395.5,
+            "gpu": {
+              "frameMs": 0.992832,
+              "shadowMs": 0,
+              "halfLightMs": 0.430656,
+              "composeMs": 0.3152
+            }
+          },
+          {
+            "frame": 3,
+            "step": 17,
+            "editSteps": [],
+            "submittedAt": 1795882899398.1,
+            "animationAt": 1795882899397.4001,
+            "cpuIntervalMs": 44,
+            "cpuWorkMs": 0.400146484375,
+            "shown": [
+              {
+                "step": 17,
+                "toSubmitMs": 4.60009765625,
+                "toDoneMs": 8.900146484375
+              }
+            ],
+            "completedAt": 1795882899402.4001,
+            "gpu": {
+              "frameMs": 0.945344,
+              "shadowMs": 0,
+              "halfLightMs": 0.399392,
+              "composeMs": 0.317408
+            }
+          },
+          {
+            "frame": 4,
+            "step": 20,
+            "editSteps": [],
+            "submittedAt": 1795882899451.9001,
+            "animationAt": 1795882899451.4001,
+            "cpuIntervalMs": 53.800048828125,
+            "cpuWorkMs": 0.2001953125,
+            "shown": [
+              {
+                "step": 20,
+                "toSubmitMs": 7.900146484375,
+                "toDoneMs": 11.60009765625
+              }
+            ],
+            "completedAt": 1795882899455.6,
+            "gpu": {
+              "frameMs": 0.955744,
+              "shadowMs": 0,
+              "halfLightMs": 0.401728,
+              "composeMs": 0.326176
+            }
+          },
+          {
+            "frame": 5,
+            "step": 23,
+            "editSteps": [],
+            "submittedAt": 1795882899505.9001,
+            "animationAt": 1795882899505.5,
+            "cpuIntervalMs": 54,
+            "cpuWorkMs": 0.2001953125,
+            "shown": [
+              {
+                "step": 23,
+                "toSubmitMs": 11.800048828125,
+                "toDoneMs": 16
+              }
+            ],
+            "completedAt": 1795882899510.1,
+            "gpu": {
+              "frameMs": 0.9456,
+              "shadowMs": 0,
+              "halfLightMs": 0.400352,
+              "composeMs": 0.317216
+            }
+          },
+          {
+            "frame": 6,
+            "step": 26,
+            "editSteps": [],
+            "submittedAt": 1795882899559.5,
+            "animationAt": 1795882899559.1,
+            "cpuIntervalMs": 53.599853515625,
+            "cpuWorkMs": 0.300048828125,
+            "shown": [
+              {
+                "step": 26,
+                "toSubmitMs": 14.300048828125,
+                "toDoneMs": 20.10009765625
+              }
+            ],
+            "completedAt": 1795882899565.3,
+            "gpu": {
+              "frameMs": 0.939456,
+              "shadowMs": 0,
+              "halfLightMs": 0.400512,
+              "composeMs": 0.322656
+            }
+          },
+          {
+            "frame": 7,
+            "step": 28,
+            "editSteps": [],
+            "submittedAt": 1795882899594.2,
+            "animationAt": 1795882899593.9001,
+            "cpuIntervalMs": 34.699951171875,
+            "cpuWorkMs": 0.199951171875,
+            "shown": [
+              {
+                "step": 28,
+                "toSubmitMs": 17.39990234375,
+                "toDoneMs": 20.800048828125
+              }
+            ],
+            "completedAt": 1795882899597.6,
+            "gpu": {
+              "frameMs": 0.9496,
+              "shadowMs": 0,
+              "halfLightMs": 0.399968,
+              "composeMs": 0.318912
+            }
+          },
+          {
+            "frame": 8,
+            "step": 32,
+            "editSteps": [],
+            "submittedAt": 1795882899648.5,
+            "animationAt": 1795882899648,
+            "cpuIntervalMs": 54.300048828125,
+            "cpuWorkMs": 0.199951171875,
+            "shown": [
+              {
+                "step": 32,
+                "toSubmitMs": 3.89990234375,
+                "toDoneMs": 7.699951171875
+              }
+            ],
+            "completedAt": 1795882899652.3,
+            "gpu": {
+              "frameMs": 0.958368,
+              "shadowMs": 0,
+              "halfLightMs": 0.399552,
+              "composeMs": 0.330688
+            }
+          },
+          {
+            "frame": 9,
+            "step": 35,
+            "editSteps": [],
+            "submittedAt": 1795882899702.9001,
+            "animationAt": 1795882899702.5,
+            "cpuIntervalMs": 54.400146484375,
+            "cpuWorkMs": 0.2001953125,
+            "shown": [
+              {
+                "step": 35,
+                "toSubmitMs": 9.2001953125,
+                "toDoneMs": 14.800048828125
+              }
+            ],
+            "completedAt": 1795882899708.5,
+            "gpu": {
+              "frameMs": 0.96016,
+              "shadowMs": 0,
+              "halfLightMs": 0.406752,
+              "composeMs": 0.32304
+            }
+          },
+          {
+            "frame": 10,
+            "step": 38,
+            "editSteps": [],
+            "submittedAt": 1795882899756,
+            "animationAt": 1795882899755.7,
+            "cpuIntervalMs": 53.099853515625,
+            "cpuWorkMs": 0.099853515625,
+            "shown": [
+              {
+                "step": 38,
+                "toSubmitMs": 12.199951171875,
+                "toDoneMs": 17.300048828125
+              }
+            ],
+            "completedAt": 1795882899761.1,
+            "gpu": {
+              "frameMs": 0.955232,
+              "shadowMs": 0,
+              "halfLightMs": 0.398816,
+              "composeMs": 0.323232
+            }
+          },
+          {
+            "frame": 11,
+            "step": 41,
+            "editSteps": [
+              39
+            ],
+            "submittedAt": 1795882899815.4001,
+            "animationAt": 1795882899809,
+            "cpuIntervalMs": 59.400146484375,
+            "cpuWorkMs": 6.2001953125,
+            "shown": [
+              {
+                "step": 39,
+                "toSubmitMs": 49.500244140625,
+                "toDoneMs": 53.7001953125
+              },
+              {
+                "step": 41,
+                "toSubmitMs": 22.000244140625,
+                "toDoneMs": 26.2001953125
+              }
+            ],
+            "completedAt": 1795882899819.6,
+            "gpu": {
+              "frameMs": 1.1792,
+              "shadowMs": 0.081888,
+              "halfLightMs": 0.503552,
+              "composeMs": 0.313376
+            }
+          },
+          {
+            "frame": 12,
+            "step": 44,
+            "editSteps": [],
+            "submittedAt": 1795882899845.2,
+            "animationAt": 1795882899844.7,
+            "cpuIntervalMs": 29.7998046875,
+            "cpuWorkMs": 0.2998046875,
+            "shown": [
+              {
+                "step": 44,
+                "toSubmitMs": 1.5,
+                "toDoneMs": 5.800048828125
+              }
+            ],
+            "completedAt": 1795882899849.5,
+            "gpu": {
+              "frameMs": 1.169568,
+              "shadowMs": 0.080064,
+              "halfLightMs": 0.459136,
+              "composeMs": 0.309344
+            }
+          },
+          {
+            "frame": 13,
+            "step": 47,
+            "editSteps": [],
+            "submittedAt": 1795882899898.2,
+            "animationAt": 1795882899897.9001,
+            "cpuIntervalMs": 53,
+            "cpuWorkMs": 0.099853515625,
+            "shown": [
+              {
+                "step": 47,
+                "toSubmitMs": 3.300048828125,
+                "toDoneMs": 8.7001953125
+              }
+            ],
+            "completedAt": 1795882899903.6,
+            "gpu": {
+              "frameMs": 1.13808,
+              "shadowMs": 0.080032,
+              "halfLightMs": 0.469152,
+              "composeMs": 0.305792
+            }
+          },
+          {
+            "frame": 14,
+            "step": 50,
+            "editSteps": [],
+            "submittedAt": 1795882899951.4001,
+            "animationAt": 1795882899951,
+            "cpuIntervalMs": 53.2001953125,
+            "cpuWorkMs": 0.300048828125,
+            "shown": [
+              {
+                "step": 50,
+                "toSubmitMs": 6.800048828125,
+                "toDoneMs": 12.5
+              }
+            ],
+            "completedAt": 1795882899957.1,
+            "gpu": {
+              "frameMs": 1.144896,
+              "shadowMs": 0.080448,
+              "halfLightMs": 0.468544,
+              "composeMs": 0.311264
+            }
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "cut",
+            "cell": [
+              34,
+              12,
+              34
+            ],
+            "at": 1795882899745.8
+          }
+        ],
+        "adapter": {
+          "vendor": "nvidia",
+          "device": "0x2db9",
+          "architecture": "blackwell",
+          "description": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+          "isFallbackAdapter": false,
+          "timestampQuery": true
+        }
+      },
+      "changedPixels": 10413
+    },
+    {
+      "kind": "grenade",
+      "stationaryRefreshMs": [
+        1.3000000000000114,
+        17.69999999999999,
+        225.79999999999998,
+        17,
+        17.200000000000045,
+        17.19999999999999
+      ],
+      "measurements": {
+        "steps": [
+          {
+            "report": {
+              "step": 1,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901594.9,
+            "endedAt": 1795882901595.3,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 2,
+              "totalMs": 0.19999999925494194,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.19999999925494194,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901610.8,
+            "endedAt": 1795882901611.1,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 3,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901627.7,
+            "endedAt": 1795882901627.7,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 4,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901644.3,
+            "endedAt": 1795882901644.3,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 5,
+              "totalMs": 0.10000000149011612,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901661,
+            "endedAt": 1795882901661.1,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 6,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901677.9,
+            "endedAt": 1795882901678,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 7,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901694,
+            "endedAt": 1795882901694,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 8,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901710.6,
+            "endedAt": 1795882901710.7,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 9,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901729.2,
+            "endedAt": 1795882901729.2,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 10,
+              "totalMs": 0.10000000149011612,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901743.6,
+            "endedAt": 1795882901743.7,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 11,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901760.6,
+            "endedAt": 1795882901760.6,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 12,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901777.6,
+            "endedAt": 1795882901777.7,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 13,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901794.6,
+            "endedAt": 1795882901794.6,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 14,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901810.6,
+            "endedAt": 1795882901810.7,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 15,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901827.5,
+            "endedAt": 1795882901827.5,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 16,
+              "totalMs": 0.09999999776482582,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.09999999776482582,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901843.7,
+            "endedAt": 1795882901843.8,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 17,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901860.1,
+            "endedAt": 1795882901860.1,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 18,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901878,
+            "endedAt": 1795882901878,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 19,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901894,
+            "endedAt": 1795882901894.1,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 20,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901910.6,
+            "endedAt": 1795882901910.6,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 21,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901927.6,
+            "endedAt": 1795882901927.6,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 22,
+              "totalMs": 0.10000000149011612,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.10000000149011612,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901944,
+            "endedAt": 1795882901944.1,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 23,
+              "totalMs": 0.09999999776482582,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.09999999776482582,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901960.9,
+            "endedAt": 1795882901961.1,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 24,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901977,
+            "endedAt": 1795882901977,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 25,
+              "totalMs": 0.09999999776482582,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.09999999776482582,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882901993.2,
+            "endedAt": 1795882901993.3,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 26,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902010.8,
+            "endedAt": 1795882902010.8,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 27,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902027.7,
+            "endedAt": 1795882902027.8,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 28,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902043.3,
+            "endedAt": 1795882902043.4,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 29,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902061.1,
+            "endedAt": 1795882902061.1,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 30,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902078.2,
+            "endedAt": 1795882902078.2,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 31,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902093.2,
+            "endedAt": 1795882902093.3,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 32,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902111.9,
+            "endedAt": 1795882902112,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 33,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902127.4,
+            "endedAt": 1795882902127.4,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 34,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902144.1,
+            "endedAt": 1795882902144.2,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 35,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902161.1,
+            "endedAt": 1795882902161.2,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 36,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902177.8,
+            "endedAt": 1795882902177.8,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 37,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902194.2,
+            "endedAt": 1795882902194.2,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 38,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902210.9,
+            "endedAt": 1795882902210.9,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 39,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902227.8,
+            "endedAt": 1795882902227.8,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 40,
+              "totalMs": 0.10000000149011612,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.10000000149011612,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902243.7,
+            "endedAt": 1795882902243.9,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 41,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902260.1,
+            "endedAt": 1795882902260.2,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 42,
+              "totalMs": 0.09999999776482582,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0.09999999776482582,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902278.2,
+            "endedAt": 1795882902278.3,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 43,
+              "totalMs": 0,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 0,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902293.7,
+            "endedAt": 1795882902293.7,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 44,
+              "totalMs": 54,
+              "generateMs": 3.800000000745058,
+              "applyMs": 1.199999999254942,
+              "connectivityMs": 11.300000000745058,
+              "formationMs": 1.3999999985098839,
+              "rapierTransferMs": 5.600000001490116,
+              "physicsMs": 30.599999997764826,
+              "removedCells": 5000,
+              "newBodies": 76,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902310.9,
+            "endedAt": 1795882902364.9,
+            "edits": [
+              "grenade"
+            ]
+          },
+          {
+            "report": {
+              "step": 45,
+              "totalMs": 2.099999997764826,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 2.099999997764826,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902369.7,
+            "endedAt": 1795882902371.8,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 46,
+              "totalMs": 1.4000000022351742,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 1.4000000022351742,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902376.3,
+            "endedAt": 1795882902377.7,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 47,
+              "totalMs": 1.5,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 1.5,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902387,
+            "endedAt": 1795882902388.5,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 48,
+              "totalMs": 1.6000000014901161,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 1.6000000014901161,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902404.1,
+            "endedAt": 1795882902405.7,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 49,
+              "totalMs": 1.7999999970197678,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 1.7999999970197678,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902420.7,
+            "endedAt": 1795882902422.6,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 50,
+              "totalMs": 2.199999999254942,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 2.199999999254942,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902437.1,
+            "endedAt": 1795882902439.3,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 51,
+              "totalMs": 2.5,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 2.5,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902453.7,
+            "endedAt": 1795882902456.2,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 52,
+              "totalMs": 1.3999999985098839,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 1.3999999985098839,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902470.6,
+            "endedAt": 1795882902472,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 53,
+              "totalMs": 1.8999999985098839,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 1.8999999985098839,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902488.1,
+            "endedAt": 1795882902490,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 54,
+              "totalMs": 1.4000000022351742,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 1.4000000022351742,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902504,
+            "endedAt": 1795882902505.4,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 55,
+              "totalMs": 1.2999999970197678,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 1.2999999970197678,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902521.1,
+            "endedAt": 1795882902522.5,
+            "edits": []
+          },
+          {
+            "report": {
+              "step": 56,
+              "totalMs": 1.4000000022351742,
+              "generateMs": 0,
+              "applyMs": 0,
+              "connectivityMs": 0,
+              "formationMs": 0,
+              "rapierTransferMs": 0,
+              "physicsMs": 1.4000000022351742,
+              "removedCells": 0,
+              "newBodies": 0,
+              "movingBodies": 0
+            },
+            "startedAt": 1795882902536.8,
+            "endedAt": 1795882902538.2,
+            "edits": []
+          }
+        ],
+        "frames": [
+          {
+            "frame": 1,
+            "step": 0,
+            "editSteps": [],
+            "submittedAt": 1795882901858.6,
+            "animationAt": 1795882901593.8,
+            "cpuIntervalMs": null,
+            "cpuWorkMs": 264.5,
+            "shown": [],
+            "completedAt": 1795882901961.9001,
+            "gpu": {
+              "frameMs": 10.5048,
+              "shadowMs": 0.944608,
+              "halfLightMs": 1.756544,
+              "composeMs": 2.620672
+            }
+          },
+          {
+            "frame": 2,
+            "step": 16,
+            "editSteps": [],
+            "submittedAt": 1795882901860.2002,
+            "animationAt": 1795882901857.1,
+            "cpuIntervalMs": 1.60009765625,
+            "cpuWorkMs": 0.10009765625,
+            "shown": [
+              {
+                "step": 16,
+                "toSubmitMs": 16.400146484375,
+                "toDoneMs": 135.199951171875
+              }
+            ],
+            "completedAt": 1795882901979,
+            "gpu": {
+              "frameMs": 10.086944,
+              "shadowMs": 0,
+              "halfLightMs": 2.79632,
+              "composeMs": 2.629472
+            }
+          },
+          {
+            "frame": 3,
+            "step": 23,
+            "editSteps": [],
+            "submittedAt": 1795882901963.3,
+            "animationAt": 1795882901946,
+            "cpuIntervalMs": 103.099853515625,
+            "cpuWorkMs": 0.5,
+            "shown": [
+              {
+                "step": 23,
+                "toSubmitMs": 2.199951171875,
+                "toDoneMs": 32.199951171875
+              }
+            ],
+            "completedAt": 1795882901993.3,
+            "gpu": {
+              "frameMs": 8.421568,
+              "shadowMs": 0,
+              "halfLightMs": 3.460832,
+              "composeMs": 2.680992
+            }
+          },
+          {
+            "frame": 4,
+            "step": 24,
+            "editSteps": [],
+            "submittedAt": 1795882901981.3,
+            "animationAt": 1795882901981,
+            "cpuIntervalMs": 18,
+            "cpuWorkMs": 0.099853515625,
+            "shown": [
+              {
+                "step": 24,
+                "toSubmitMs": 4.300048828125,
+                "toDoneMs": 27.900146484375
+              }
+            ],
+            "completedAt": 1795882902004.9001,
+            "gpu": {
+              "frameMs": 8.607296,
+              "shadowMs": 0,
+              "halfLightMs": 3.413056,
+              "composeMs": 2.683136
+            }
+          },
+          {
+            "frame": 5,
+            "step": 26,
+            "editSteps": [],
+            "submittedAt": 1795882902016.7002,
+            "animationAt": 1795882902016.3,
+            "cpuIntervalMs": 35.400146484375,
+            "cpuWorkMs": 0.2001953125,
+            "shown": [
+              {
+                "step": 26,
+                "toSubmitMs": 5.900146484375,
+                "toDoneMs": 20.199951171875
+              }
+            ],
+            "completedAt": 1795882902031,
+            "gpu": {
+              "frameMs": 9.707776,
+              "shadowMs": 0,
+              "halfLightMs": 3.454944,
+              "composeMs": 2.576352
+            }
+          },
+          {
+            "frame": 6,
+            "step": 29,
+            "editSteps": [],
+            "submittedAt": 1795882902069.9001,
+            "animationAt": 1795882902069.8,
+            "cpuIntervalMs": 53.199951171875,
+            "cpuWorkMs": 0.10009765625,
+            "shown": [
+              {
+                "step": 29,
+                "toSubmitMs": 8.800048828125,
+                "toDoneMs": 22.10009765625
+              }
+            ],
+            "completedAt": 1795882902083.2002,
+            "gpu": {
+              "frameMs": 8.5288,
+              "shadowMs": 0,
+              "halfLightMs": 3.469344,
+              "composeMs": 2.616128
+            }
+          },
+          {
+            "frame": 7,
+            "step": 32,
+            "editSteps": [],
+            "submittedAt": 1795882902122.7002,
+            "animationAt": 1795882902122.4001,
+            "cpuIntervalMs": 52.800048828125,
+            "cpuWorkMs": 0.10009765625,
+            "shown": [
+              {
+                "step": 32,
+                "toSubmitMs": 10.7001953125,
+                "toDoneMs": 23.60009765625
+              }
+            ],
+            "completedAt": 1795882902135.6,
+            "gpu": {
+              "frameMs": 9.101632,
+              "shadowMs": 0,
+              "halfLightMs": 3.898432,
+              "composeMs": 2.899424
+            }
+          },
+          {
+            "frame": 8,
+            "step": 34,
+            "editSteps": [],
+            "submittedAt": 1795882902158.2002,
+            "animationAt": 1795882902157.9001,
+            "cpuIntervalMs": 35.5,
+            "cpuWorkMs": 0.300048828125,
+            "shown": [
+              {
+                "step": 34,
+                "toSubmitMs": 14.000244140625,
+                "toDoneMs": 27.2001953125
+              }
+            ],
+            "completedAt": 1795882902171.4001,
+            "gpu": {
+              "frameMs": 8.820096,
+              "shadowMs": 0,
+              "halfLightMs": 3.388384,
+              "composeMs": 2.61168
+            }
+          },
+          {
+            "frame": 9,
+            "step": 37,
+            "editSteps": [],
+            "submittedAt": 1795882902211.3,
+            "animationAt": 1795882902211,
+            "cpuIntervalMs": 53.099853515625,
+            "cpuWorkMs": 0.199951171875,
+            "shown": [
+              {
+                "step": 37,
+                "toSubmitMs": 17.10009765625,
+                "toDoneMs": 30.10009765625
+              }
+            ],
+            "completedAt": 1795882902224.3,
+            "gpu": {
+              "frameMs": 8.9096,
+              "shadowMs": 0,
+              "halfLightMs": 3.402624,
+              "composeMs": 2.598048
+            }
+          },
+          {
+            "frame": 10,
+            "step": 41,
+            "editSteps": [],
+            "submittedAt": 1795882902263.9001,
+            "animationAt": 1795882902263.7002,
+            "cpuIntervalMs": 52.60009765625,
+            "cpuWorkMs": 0.10009765625,
+            "shown": [
+              {
+                "step": 41,
+                "toSubmitMs": 3.7001953125,
+                "toDoneMs": 18.2001953125
+              }
+            ],
+            "completedAt": 1795882902278.4001,
+            "gpu": {
+              "frameMs": 9.010048,
+              "shadowMs": 0,
+              "halfLightMs": 3.412768,
+              "composeMs": 2.663584
+            }
+          },
+          {
+            "frame": 11,
+            "step": 43,
+            "editSteps": [],
+            "submittedAt": 1795882902317.6,
+            "animationAt": 1795882902317.3,
+            "cpuIntervalMs": 53.699951171875,
+            "cpuWorkMs": 0.10009765625,
+            "shown": [
+              {
+                "step": 43,
+                "toSubmitMs": 23.900146484375,
+                "toDoneMs": 36.800048828125
+              }
+            ],
+            "completedAt": 1795882902330.5,
+            "gpu": {
+              "frameMs": 8.874944,
+              "shadowMs": 0,
+              "halfLightMs": 3.431456,
+              "composeMs": 2.610848
+            }
+          },
+          {
+            "frame": 12,
+            "step": 44,
+            "editSteps": [
+              44
+            ],
+            "submittedAt": 1795882902381.6,
+            "animationAt": 1795882902369.8,
+            "cpuIntervalMs": 64,
+            "cpuWorkMs": 11.699951171875,
+            "shown": [
+              {
+                "step": 44,
+                "toSubmitMs": 16.7001953125,
+                "toDoneMs": 37.30029296875
+              }
+            ],
+            "completedAt": 1795882902402.2002,
+            "gpu": {
+              "frameMs": 12.061568,
+              "shadowMs": 0.435808,
+              "halfLightMs": 5.189248,
+              "composeMs": 2.6136
+            }
+          },
+          {
+            "frame": 13,
+            "step": 48,
+            "editSteps": [],
+            "submittedAt": 1795882902422.7002,
+            "animationAt": 1795882902422.3,
+            "cpuIntervalMs": 41.10009765625,
+            "cpuWorkMs": 0.400146484375,
+            "shown": [
+              {
+                "step": 48,
+                "toSubmitMs": 17.000244140625,
+                "toDoneMs": 32.300048828125
+              }
+            ],
+            "completedAt": 1795882902438,
+            "gpu": {
+              "frameMs": 11.880736,
+              "shadowMs": 0.368672,
+              "halfLightMs": 5.259392,
+              "composeMs": 2.593952
+            }
+          },
+          {
+            "frame": 14,
+            "step": 51,
+            "editSteps": [],
+            "submittedAt": 1795882902457.7002,
+            "animationAt": 1795882902457.3,
+            "cpuIntervalMs": 35,
+            "cpuWorkMs": 0.300048828125,
+            "shown": [
+              {
+                "step": 51,
+                "toSubmitMs": 1.500244140625,
+                "toDoneMs": 16.500244140625
+              }
+            ],
+            "completedAt": 1795882902472.7002,
+            "gpu": {
+              "frameMs": 12.180384,
+              "shadowMs": 1.143168,
+              "halfLightMs": 5.188928,
+              "composeMs": 2.67424
+            }
+          },
+          {
+            "frame": 15,
+            "step": 54,
+            "editSteps": [],
+            "submittedAt": 1795882902511,
+            "animationAt": 1795882902510.5,
+            "cpuIntervalMs": 53.2998046875,
+            "cpuWorkMs": 0.2998046875,
+            "shown": [
+              {
+                "step": 54,
+                "toSubmitMs": 5.60009765625,
+                "toDoneMs": 21.400146484375
+              }
+            ],
+            "completedAt": 1795882902526.8,
+            "gpu": {
+              "frameMs": 12.105344,
+              "shadowMs": 0.645408,
+              "halfLightMs": 5.177824,
+              "composeMs": 2.632576
+            }
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "grenade",
+            "cell": [
+              256,
+              11,
+              256
+            ],
+            "at": 1795882902304.1
+          }
+        ],
+        "adapter": {
+          "vendor": "nvidia",
+          "device": "0x2db9",
+          "architecture": "blackwell",
+          "description": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+          "isFallbackAdapter": false,
+          "timestampQuery": true
+        }
+      },
+      "changedPixels": 3438
+    }
+  ]
+}

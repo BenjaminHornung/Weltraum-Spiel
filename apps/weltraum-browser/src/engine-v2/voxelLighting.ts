@@ -1,0 +1,114 @@
+import { Box3 } from "three";
+import { blockBytes, type Cell } from "./protocol";
+import type { TerrainBlock } from "./terrain";
+
+// This layout matches the three-level terrain lookup in the V3b shader.
+export const terrainBricks = [32, 8, 32] as const;
+const terrainCoarse = terrainBricks.map(size => size / 4);
+export const coarseCount = terrainCoarse.reduce((count, size) => count * size, 1);
+export const brickCount = terrainBricks.reduce((count, size) => count * size, 1);
+
+export interface VoxelBody {
+  localBounds: Box3;
+  bounds: Box3;
+  pose: Float32Array<ArrayBuffer>;
+  bits: Uint32Array<ArrayBuffer>;
+  size: Cell;
+  bitOffset: number;
+}
+
+function address(x: number, y: number, z: number, size: readonly number[]) {
+  return x + size[0] * (y + size[1] * z);
+}
+
+export function createVoxelLighting(device: GPUDevice) {
+  const storage = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST;
+  const terrain = device.createBuffer({ size: (coarseCount + brickCount) * 4 + brickCount * blockBytes, usage: storage });
+  const nonempty = new Uint8Array(brickCount);
+  const coarse = new Uint32Array(coarseCount);
+  const bodyBounds = new Box3();
+  const dirtyBounds = new Box3();
+  let coarseDirty = false;
+  let descriptors = device.createBuffer({ size: 96, usage: storage });
+  let voxels = device.createBuffer({ size: 4, usage: storage });
+  let invalidation = device.createBuffer({ size: 32, usage: storage });
+  let revision = 0;
+
+  function reserve(buffer: GPUBuffer, size: number) {
+    if (size <= buffer.size) return buffer;
+    const capacity = Math.max(size, buffer.size * 2);
+    buffer.destroy();
+    revision++;
+    return device.createBuffer({ size: capacity, usage: storage });
+  }
+
+  function updateBlock({ coordinates: [x, y, z], bits }: TerrainBlock) {
+    if (x < 0 || x >= terrainBricks[0] || y < 0 || y >= terrainBricks[1] || z < 0 || z >= terrainBricks[2]) return;
+    const brick = address(x, y, z, terrainBricks);
+    const occupied = Number(Boolean(bits));
+    if (nonempty[brick] !== occupied) {
+      coarse[address(x >> 2, y >> 2, z >> 2, terrainCoarse)] += occupied - nonempty[brick];
+      coarseDirty = true;
+      nonempty[brick] = occupied;
+      device.queue.writeBuffer(terrain, (coarseCount + brick) * 4, new Uint32Array([occupied]));
+    }
+    if (bits) device.queue.writeBuffer(terrain, (coarseCount + brickCount) * 4 + brick * blockBytes, bits.slice());
+  }
+
+  function upload(bodies: readonly VoxelBody[], membershipChanged: boolean, dirty: Box3[]) {
+    if (coarseDirty) {
+      device.queue.writeBuffer(terrain, 0, coarse);
+      coarseDirty = false;
+    }
+    if (membershipChanged) {
+      let wordCount = 0;
+      for (const body of bodies) {
+        body.bitOffset = wordCount;
+        wordCount += body.bits.length;
+      }
+      if (wordCount) {
+        voxels = reserve(voxels, wordCount * 4);
+        const bits = new Uint32Array(wordCount);
+        for (const body of bodies) bits.set(body.bits, body.bitOffset);
+        device.queue.writeBuffer(voxels, 0, bits);
+      }
+    }
+    bodyBounds.makeEmpty();
+    if (bodies.length) {
+      // Six vec4s per body. Grid dimensions and the word offset share integer lanes.
+      const bodyData = new Float32Array(bodies.length * 24);
+      const integers = new Uint32Array(bodyData.buffer);
+      let offset = 0;
+      for (const body of bodies) {
+        bodyBounds.union(body.bounds);
+        bodyData.set(body.bounds.min.toArray(), offset);
+        bodyData.set(body.bounds.max.toArray(), offset + 4);
+        bodyData.set(body.pose, offset + 8);
+        bodyData.set(body.localBounds.min.toArray(), offset + 16);
+        integers.set([...body.size, body.bitOffset], offset + 20);
+        offset += 24;
+      }
+      descriptors = reserve(descriptors, bodyData.byteLength);
+      device.queue.writeBuffer(descriptors, 0, bodyData);
+    }
+    dirtyBounds.makeEmpty();
+    if (dirty.length) {
+      const bounds = new Float32Array(dirty.length * 8);
+      for (const [index, box] of dirty.entries()) {
+        bounds.set(box.min.toArray(), index * 8);
+        bounds.set(box.max.toArray(), index * 8 + 4);
+        dirtyBounds.union(box);
+      }
+      invalidation = reserve(invalidation, bounds.byteLength);
+      device.queue.writeBuffer(invalidation, 0, bounds);
+    }
+    return { revision, bodyBounds, dirtyBounds };
+  }
+
+  return {
+    updateBlock,
+    upload,
+    bindings: () => [terrain, descriptors, voxels, invalidation].map((buffer, index) =>
+      ({ binding: index + 4, resource: { buffer } })),
+  };
+}
