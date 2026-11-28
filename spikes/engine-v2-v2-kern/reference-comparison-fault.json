@@ -1,0 +1,438 @@
+{
+  "passed": 0,
+  "total": 72,
+  "mismatches": [
+    {
+      "id": "rock-arm",
+      "trial": 0,
+      "state": "cold",
+      "message": "fragment count\n\n2 !== 1\n"
+    },
+    {
+      "id": "rock-arm",
+      "trial": 0,
+      "state": "streamed",
+      "message": "fragment count\n\n2 !== 1\n"
+    },
+    {
+      "id": "rock-arm",
+      "trial": 0,
+      "state": "repeated",
+      "message": "fragment count\n\n2 !== 1\n"
+    },
+    {
+      "id": "rock-arm",
+      "trial": 1,
+      "state": "cold",
+      "message": "fragment count\n\n2 !== 1\n"
+    },
+    {
+      "id": "rock-arm",
+      "trial": 1,
+      "state": "streamed",
+      "message": "fragment count\n\n2 !== 1\n"
+    },
+    {
+      "id": "rock-arm",
+      "trial": 1,
+      "state": "repeated",
+      "message": "fragment count\n\n2 !== 1\n"
+    },
+    {
+      "id": "rock-arm",
+      "trial": 2,
+      "state": "cold",
+      "message": "fragment count\n\n2 !== 1\n"
+    },
+    {
+      "id": "rock-arm",
+      "trial": 2,
+      "state": "streamed",
+      "message": "fragment count\n\n2 !== 1\n"
+    },
+    {
+      "id": "rock-arm",
+      "trial": 2,
+      "state": "repeated",
+      "message": "fragment count\n\n2 !== 1\n"
+    },
+    {
+      "id": "mixed-u",
+      "trial": 0,
+      "state": "cold",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "mixed-u",
+      "trial": 0,
+      "state": "streamed",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "mixed-u",
+      "trial": 0,
+      "state": "repeated",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "mixed-u",
+      "trial": 1,
+      "state": "cold",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "mixed-u",
+      "trial": 1,
+      "state": "streamed",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "mixed-u",
+      "trial": 1,
+      "state": "repeated",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "mixed-u",
+      "trial": 2,
+      "state": "cold",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "mixed-u",
+      "trial": 2,
+      "state": "streamed",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "mixed-u",
+      "trial": 2,
+      "state": "repeated",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-3-blocks",
+      "trial": 0,
+      "state": "cold",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-3-blocks",
+      "trial": 0,
+      "state": "streamed",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-3-blocks",
+      "trial": 0,
+      "state": "repeated",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-3-blocks",
+      "trial": 1,
+      "state": "cold",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-3-blocks",
+      "trial": 1,
+      "state": "streamed",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-3-blocks",
+      "trial": 1,
+      "state": "repeated",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-3-blocks",
+      "trial": 2,
+      "state": "cold",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-3-blocks",
+      "trial": 2,
+      "state": "streamed",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-3-blocks",
+      "trial": 2,
+      "state": "repeated",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-3-blocks-second-anchor",
+      "trial": 0,
+      "state": "cold",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-3-blocks-second-anchor",
+      "trial": 0,
+      "state": "streamed",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-3-blocks-second-anchor",
+      "trial": 0,
+      "state": "repeated",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-3-blocks-second-anchor",
+      "trial": 1,
+      "state": "cold",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-3-blocks-second-anchor",
+      "trial": 1,
+      "state": "streamed",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-3-blocks-second-anchor",
+      "trial": 1,
+      "state": "repeated",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-3-blocks-second-anchor",
+      "trial": 2,
+      "state": "cold",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-3-blocks-second-anchor",
+      "trial": 2,
+      "state": "streamed",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-3-blocks-second-anchor",
+      "trial": 2,
+      "state": "repeated",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-7-blocks",
+      "trial": 0,
+      "state": "cold",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-7-blocks",
+      "trial": 0,
+      "state": "streamed",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-7-blocks",
+      "trial": 0,
+      "state": "repeated",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-7-blocks",
+      "trial": 1,
+      "state": "cold",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-7-blocks",
+      "trial": 1,
+      "state": "streamed",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-7-blocks",
+      "trial": 1,
+      "state": "repeated",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-7-blocks",
+      "trial": 2,
+      "state": "cold",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-7-blocks",
+      "trial": 2,
+      "state": "streamed",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-7-blocks",
+      "trial": 2,
+      "state": "repeated",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-7-blocks-second-anchor",
+      "trial": 0,
+      "state": "cold",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-7-blocks-second-anchor",
+      "trial": 0,
+      "state": "streamed",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-7-blocks-second-anchor",
+      "trial": 0,
+      "state": "repeated",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-7-blocks-second-anchor",
+      "trial": 1,
+      "state": "cold",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-7-blocks-second-anchor",
+      "trial": 1,
+      "state": "streamed",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-7-blocks-second-anchor",
+      "trial": 1,
+      "state": "repeated",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-7-blocks-second-anchor",
+      "trial": 2,
+      "state": "cold",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-7-blocks-second-anchor",
+      "trial": 2,
+      "state": "streamed",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-7-blocks-second-anchor",
+      "trial": 2,
+      "state": "repeated",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-11-blocks",
+      "trial": 0,
+      "state": "cold",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-11-blocks",
+      "trial": 0,
+      "state": "streamed",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-11-blocks",
+      "trial": 0,
+      "state": "repeated",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-11-blocks",
+      "trial": 1,
+      "state": "cold",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-11-blocks",
+      "trial": 1,
+      "state": "streamed",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-11-blocks",
+      "trial": 1,
+      "state": "repeated",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-11-blocks",
+      "trial": 2,
+      "state": "cold",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-11-blocks",
+      "trial": 2,
+      "state": "streamed",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-11-blocks",
+      "trial": 2,
+      "state": "repeated",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      {\n        max: ["
+    },
+    {
+      "id": "diagonal-11-blocks-second-anchor",
+      "trial": 0,
+      "state": "cold",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-11-blocks-second-anchor",
+      "trial": 0,
+      "state": "streamed",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-11-blocks-second-anchor",
+      "trial": 0,
+      "state": "repeated",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-11-blocks-second-anchor",
+      "trial": 1,
+      "state": "cold",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-11-blocks-second-anchor",
+      "trial": 1,
+      "state": "streamed",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-11-blocks-second-anchor",
+      "trial": 1,
+      "state": "repeated",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-11-blocks-second-anchor",
+      "trial": 2,
+      "state": "cold",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-11-blocks-second-anchor",
+      "trial": 2,
+      "state": "streamed",
+      "message": "fragment count\n\n1 !== 0\n"
+    },
+    {
+      "id": "diagonal-11-blocks-second-anchor",
+      "trial": 2,
+      "state": "repeated",
+      "message": "fragment count\n\n1 !== 0\n"
+    }
+  ]
+}

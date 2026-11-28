@@ -1,0 +1,30 @@
+{
+  "id": "M",
+  "name": "Granate",
+  "cellMeters": 0.125,
+  "staticBlocks": 1024,
+  "floorLayers": 1,
+  "cutVolume": {
+    "min": [256, 1, 0],
+    "size": [25, 8, 25]
+  },
+  "removedCells": 5000,
+  "fragments": {
+    "count": 50,
+    "size": [6, 4, 6],
+    "emptyCornerColumn": true,
+    "firstOrigin": [2, 8, 2],
+    "columns": 10,
+    "strideCells": 8,
+    "cellsPerFragment": 140
+  },
+  "smallParts": {
+    "count": 200,
+    "size": [1, 1, 1],
+    "firstOrigin": [2, 12, 48],
+    "columns": 25,
+    "strideCells": 2,
+    "cellsPerFragment": 1
+  },
+  "impactDamage": null
+}

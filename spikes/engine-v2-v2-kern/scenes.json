@@ -1,0 +1,25 @@
+{
+  "m": {
+    "seed": 17845293,
+    "worldBlocks": [32, 1, 32],
+    "solidMin": [240, 1, 0],
+    "solidSize": [64, 12, 44],
+    "cutMin": [256, 1, 4],
+    "cutSize": [25, 8, 25],
+    "damageMin": [248, 1, 0],
+    "damageSize": [48, 12, 36],
+    "seedGrid": [7, 2, 5],
+    "smallSeeds": 24
+  },
+  "pile": {
+    "seed": 68800214,
+    "width": 64,
+    "fragments": 200,
+    "perStep": 4,
+    "floorLayers": 2,
+    "wallTop": 24,
+    "spawnHalfWidthMeters": 1.85,
+    "solidSize": [36, 16, 36],
+    "seedGrid": [6, 3, 6]
+  }
+}
