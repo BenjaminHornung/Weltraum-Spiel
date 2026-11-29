@@ -1,7 +1,7 @@
 import { createCamera } from "./camera";
 import { clockMs, plannedMinimumTimeScale, type Changes, type EngineEdit, type HaufenCount, type TerrainEdit,
   type TerrainKind, type TimeScaleSample, type WorkerCommand, type WorkerUpdate } from "./protocol";
-import { createRenderer, type GpuTimes } from "./renderer";
+import { createRenderer, type GpuTimes, type LightProfile } from "./renderer";
 import { TerrainProjection } from "./terrain";
 import { createParticles } from "./particles";
 import "./sprengplatz.css";
@@ -40,7 +40,9 @@ export interface EngineV2Measurement {
 declare global {
   interface Window {
     __engineV2?: EngineV2Measurement;
-    __engineV2Diagnostic?: { timerThrottle?: boolean; omitDynamicProjection?: boolean };
+    __engineV2Diagnostic?: {
+      timerThrottle?: boolean; omitDynamicProjection?: boolean; lightProfile?: LightProfile; gpuLoad?: number;
+    };
   }
 }
 
@@ -83,10 +85,12 @@ export async function startEngineV2(params: URLSearchParams) {
     ? { steps: [], frames: [], inputs: [], timeScale: [], plannedMinimumTimeScale } : undefined;
   if (measurement) window.__engineV2 = measurement;
   const diagnostic = measurement ? window.__engineV2Diagnostic : undefined;
-  // Explicit diagnosis URL. Scene scheduling and ordinary measurements keep their existing path.
-  const repeatedPresents: EngineV2Measurement["repeatedPresents"] =
-    measurement && params.get("fps") === "20" && params.get("present") === "every-vsync"
-    ? measurement.repeatedPresents = [] : undefined;
+  const targetFps = Number(params.get("fps"));
+  const frameInterval = Number.isFinite(targetFps) && targetFps > 0 ? 1000 / targetFps : 0;
+  // The old direct path is available in measurements for a like-for-like control.
+  const cacheScene = frameInterval > 0 && !(measurement && params.get("present") === "standard");
+  const repeatedPresents: EngineV2Measurement["repeatedPresents"] = measurement && cacheScene ? [] : undefined;
+  if (measurement && repeatedPresents) measurement.repeatedPresents = repeatedPresents;
 
   let failed = false;
   let worker: Worker | undefined;
@@ -137,7 +141,7 @@ export async function startEngineV2(params: URLSearchParams) {
 
   try {
     const renderer = await createRenderer(canvas, Boolean(measurement), fail,
-      params.get("gpu") === "arc" ? undefined : "high-performance", Boolean(repeatedPresents));
+      params.get("gpu") === "arc" ? undefined : "high-performance", cacheScene, diagnostic);
     if (measurement) measurement.adapter = renderer.adapterInfo;
     worker = new Worker(new URL("./simulation.worker.ts", import.meta.url), { type: "module" });
     const wasmVariant = params.get("simd") === "0" ? "scalar" : "simd";
@@ -150,8 +154,6 @@ export async function startEngineV2(params: URLSearchParams) {
       terrain, haufenCount, workBudgetMs, measure: Boolean(measurement),
     };
     worker.onerror = event => fail(event.message);
-    const targetFps = Number(params.get("fps"));
-    const frameInterval = Number.isFinite(targetFps) && targetFps > 0 ? 1000 / targetFps : 0;
     const bodyChanges: Changes[] = [];
     const editsForNextFrame: StepSample[] = [];
     const changesForNextFrame: StepSample[] = [];
@@ -206,11 +208,15 @@ export async function startEngineV2(params: URLSearchParams) {
       skipped.longestRafGapMs = Math.max(skipped.longestRafGapMs, rafGap);
       if (now + 0.5 < nextFrameAt) {
         skipped.throttle++;
-        const repeat = repeatedPresents && renderer.repeatPresent();
+        const repeat = cacheScene && renderer.repeatPresent();
         if (repeat) {
-          const sample: NonNullable<EngineV2Measurement["repeatedPresents"]>[number] = { submittedAt: repeat.submittedAt };
-          repeatedPresents.push(sample);
-          void repeat.done.then(completedAt => { sample.completedAt = completedAt; }).catch(error => fail(String(error)));
+          if (repeatedPresents) {
+            const sample: (typeof repeatedPresents)[number] = { submittedAt: repeat.submittedAt };
+            repeatedPresents.push(sample);
+            void repeat.done.then(completedAt => { sample.completedAt = completedAt; }).catch(error => fail(String(error)));
+          } else {
+            void repeat.done.catch(error => fail(String(error)));
+          }
         }
         return;
       }
@@ -276,7 +282,7 @@ export async function startEngineV2(params: URLSearchParams) {
     }
     function animate(now: number) {
       if (failed) return;
-      if (diagnostic?.timerThrottle && frameInterval) {
+      if (diagnostic?.timerThrottle && frameInterval && !cacheScene) {
         renderFrame(now);
         // Leave half a 60 Hz display interval for the requested RAF.
         setTimeout(() => requestAnimationFrame(animate), Math.max(0, nextFrameAt - performance.now() - 8));

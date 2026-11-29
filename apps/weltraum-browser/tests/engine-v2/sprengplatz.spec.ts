@@ -6,6 +6,8 @@ import { cellMeters, type Cell, type HaufenCount, type ScheduledSphere, type Ter
   type WorkerCommand } from "../../src/engine-v2/protocol";
 import { installGpuTrace, readGpuTrace } from "./gpu-trace";
 import { startChromeTrace } from "./chrome-trace";
+import { countParityPixels, installLightParity } from "./light-parity";
+import { locateEditInCompositorFrames, recordCompositorFrames, type CompositorFrame } from "./compositor-capture";
 
 const smoke = process.env.HESTIA_V2_SERIES !== "1";
 const simd = process.env.HESTIA_V2_SIMD === "0" ? "0" : "1";
@@ -13,9 +15,14 @@ const workBudget = smoke ? undefined : process.env.HESTIA_V2_WORK_BUDGET || unde
 const fps = process.env.HESTIA_V2_FPS === "20" ? "20" : "";
 const gpu = process.env.HESTIA_V2_GPU === "arc" ? "arc" : "rtx";
 const gpuTrace = smoke && process.env.HESTIA_V2_GPU_TRACE === "1";
+const lightProfile = process.env.HESTIA_V2_LIGHT_PROFILE as NonNullable<Window["__engineV2Diagnostic"]>["lightProfile"];
+const gpuLoad = Number(process.env.HESTIA_V2_GPU_LOAD) || undefined;
+const lightParity = process.env.HESTIA_V2_LIGHT_PARITY === "1";
+const compositorCapture = process.env.HESTIA_V2_COMPOSITOR_CAPTURE === "1";
+const fixedSteps = Number(process.env.HESTIA_V2_STEP_COUNT) || undefined;
 const pauseVariant = smoke ? process.env.HESTIA_V2_PAUSE_VARIANT : undefined;
 const present = process.env.HESTIA_V2_PRESENT === "every-vsync" || pauseVariant === "every-vsync"
-  ? "every-vsync" : "standard";
+  ? "every-vsync" : process.env.HESTIA_V2_PRESENT === "standard" ? "standard" : "default";
 
 // Package 2.3 kernel contract. The worker applies these before the named step.
 const repeatedSphereCells: Cell[] = [
@@ -43,7 +50,7 @@ async function ready(page: Page, terrain: TerrainKind, count?: HaufenCount) {
   if (count !== undefined && count !== 200) settings.set("count", String(count));
   if (workBudget) settings.set("workBudget", workBudget);
   if (fps) settings.set("fps", fps);
-  if (present === "every-vsync") settings.set("present", present);
+  if (present !== "default") settings.set("present", present);
   await page.goto(`/?${settings}`);
   await page.waitForFunction(() => document.querySelector(".sprengplatz[data-state=ready], .sprengplatz[data-state=error]"),
     undefined, { timeout: 35_000 });
@@ -109,14 +116,23 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
     expect(flagPresent).toBe(true);
     await page.goto("about:blank");
   }
+  if (lightParity) await installLightParity(page, process.env.HESTIA_V2_PARITY_FAULT === "1");
   if (gpuTrace || pauseVariant) {
     await installGpuTrace(page, process.env.HESTIA_V2_NO_TIMESTAMPS === "1", pauseVariant === "pool");
   }
-  if (pauseVariant === "timer" || pauseVariant === "static") {
-    await page.addInitScript(variant => {
-      window.__engineV2Diagnostic = { timerThrottle: variant === "timer", omitDynamicProjection: variant === "static" };
-    }, pauseVariant);
+  if (lightProfile || gpuLoad || pauseVariant === "timer" || pauseVariant === "static") {
+    await page.addInitScript(settings => { window.__engineV2Diagnostic = settings; }, {
+      lightProfile, gpuLoad, timerThrottle: pauseVariant === "timer", omitDynamicProjection: pauseVariant === "static",
+    });
   }
+  await page.bringToFront();
+  await page.addInitScript(() => {
+    const visibility = [{ state: document.visibilityState, at: performance.timeOrigin + performance.now() }];
+    document.addEventListener("visibilitychange", () => {
+      visibility.push({ state: document.visibilityState, at: performance.timeOrigin + performance.now() });
+    });
+    Object.defineProperty(window, "__hestiaTestVisibility", { value: visibility });
+  });
   const refresh = await page.evaluate(async count => {
     if (document.hidden) throw new Error("Chrome page is not visible.");
     const stamps: number[] = [];
@@ -125,6 +141,8 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
   }, smoke ? 6 : 60);
   const pile = kind === "haufen";
   const collapse = kind === "einsturz";
+  const stopTrace = process.env.HESTIA_V2_CHROME_TRACE === "1" ? await startChromeTrace(browser) : undefined;
+  if (stopTrace) await page.addInitScript(() => performance.mark(`hestia-epoch-${performance.timeOrigin + performance.now()}`));
   await ready(page, pile || collapse ? kind : "sprengplatz", count);
   const adapter = await page.evaluate(() => window.__engineV2?.adapter);
   await writeFile(testInfo.outputPath("adapter.json"), JSON.stringify([{ kind, adapter }], null, 2));
@@ -139,7 +157,13 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
   if (!smoke) expect(adapter?.timestampQuery).toBe(true);
 
   const { width, height } = page.viewportSize()!;
+  const canvasSize = await page.getByLabel(pile ? "Haufen" : collapse ? "Einsturz" : "Sprengplatz", { exact: true })
+    .evaluate(canvas => ({ width: (canvas as HTMLCanvasElement).width, height: (canvas as HTMLCanvasElement).height }));
+  expect(canvasSize).toEqual({ width, height });
   const position = collapse ? { x: width / 2, y: height / 2 } : clickPosition(width, height);
+  const stopCapture = compositorCapture && !pile && !collapse && !repeatedSpheres
+    ? await recordCompositorFrames(page) : undefined;
+  let compositorFrames: CompositorFrame[] | undefined;
   let before: Buffer | undefined;
   if (!pile && !repeatedSpheres) {
     if (kind === "sphere") {
@@ -155,11 +179,9 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
   const minimumSteps = smoke ? (kind === "grenade" || collapse ? 240 : 90)
     : pile ? 1800 : collapse ? 1200 : 300;
   const maxObservationMs = smoke ? (repeatedSpheres ? 120_000 : pile ? 45_000 : 25_000) : 210_000;
-  const stopTrace = smoke && process.env.HESTIA_V2_CHROME_TRACE === "1" ? await startChromeTrace(browser) : undefined;
   let observation;
   let duringCollapse: { step: number; requestedAt: number; finishedAt: number } | undefined;
   try {
-    if (stopTrace) await page.evaluate(() => performance.mark(`hestia-epoch-${performance.timeOrigin + performance.now()}`));
     if (collapse) {
       await page.getByRole("button", { name: "Stützen entfernen" }).click();
       const movingFrame = await page.waitForFunction(() => {
@@ -178,7 +200,7 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
     } else if (!pile && !repeatedSpheres) {
       await page.getByLabel("Sprengplatz", { exact: true }).click({ position });
     }
-    const end = await page.waitForFunction(({ kind, editKind, count, minimumSteps, maxObservationMs, smoke, endStep }) => {
+    const end = await page.waitForFunction(({ kind, editKind, count, minimumSteps, maxObservationMs, smoke, endStep, fixedSteps }) => {
       const probe = window.__engineV2!;
       if (probe.fatal) throw new Error(probe.fatal);
       const start = kind === "haufen" || endStep !== undefined ? probe.steps[0] :
@@ -187,10 +209,11 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
       if (!start || !last || probe.timeScale.length === 0) return false;
       const stepCount = last.report.step - start.report.step + 1;
       const elapsedMs = last.endedAt - start.startedAt;
-      if (endStep !== undefined) {
-        const complete = last.report.step >= endStep;
+      const targetStep = endStep ?? (fixedSteps === undefined ? undefined : start.report.step + fixedSteps - 1);
+      if (targetStep !== undefined) {
+        const complete = last.report.step >= targetStep;
         if (!complete && elapsedMs < maxObservationMs) return false;
-        return { firstStep: start.report.step, stepCount: complete ? endStep - start.report.step + 1 : stepCount,
+        return { firstStep: start.report.step, stepCount: complete ? targetStep - start.report.step + 1 : stepCount,
           settled: null, observationLimitReached: !complete };
       }
       const observed = stepCount >= minimumSteps;
@@ -206,7 +229,7 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
           observationLimitReached: elapsedMs >= maxObservationMs };
       }
       return false;
-    }, { kind, editKind, count, minimumSteps, maxObservationMs, smoke,
+    }, { kind, editKind, count, minimumSteps, maxObservationMs, smoke, fixedSteps,
       endStep: repeatedSpheres ? repeatedSpheresEndStep : undefined }, { polling: 250, timeout: maxObservationMs + 15_000 });
     observation = await end.jsonValue() as
       { firstStep: number; stepCount: number; settled: boolean | null; observationLimitReached: boolean };
@@ -215,21 +238,33 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
     observation.firstStep + observation.stepCount - 1, { polling: 100, timeout: 8000 });
   } finally {
     if (stopTrace) await stopTrace(testInfo.outputPath("chrome-trace.json.gz"));
+    if (stopCapture) compositorFrames = await stopCapture();
   }
   const measurements = await page.evaluate(() => window.__engineV2!);
-  if (present === "every-vsync") expect(measurements.repeatedPresents?.length).toBeGreaterThan(0);
+  const pageVisibility = await page.evaluate(() => Reflect.get(window, "__hestiaTestVisibility"));
+  if (fps && present !== "standard") expect(measurements.repeatedPresents?.length).toBeGreaterThan(0);
   if (gpuTrace || pauseVariant) await writeFile(testInfo.outputPath("gpu-trace.json"), JSON.stringify(await readGpuTrace(page), null, 2));
   const { firstStep, stepCount } = observation;
   const steps = measurements.steps.filter(({ report }) => report.step >= firstStep && report.step < firstStep + stepCount);
   const after = await page.screenshot({ path: testInfo.outputPath(pile ? "haufen.png" : `${kind}-after.png`) });
   const pixels = before ? await changedPixels(page, before, after, position) : null;
+  const parity = lightParity ? await countParityPixels(page, after) : undefined;
+  const compositor = compositorFrames && await locateEditInCompositorFrames(page, compositorFrames,
+    steps[0].endedAt, position);
   // Save evidence before assertions so an acceptance miss retains its trace.
   await writeFile(testInfo.outputPath("browser.json"), JSON.stringify({ browser: browser.version(), simd, fps, gpu, present, pauseVariant,
+    lightProfile, gpuLoad, canvasSize, pageVisibility, parity, compositor,
     runs: [{ kind, count, workBudgetMs: workBudget ? Number(workBudget) : undefined, ...observation, duringCollapse,
       sphereSchedule: repeatedSpheres ? sphereSchedule : undefined,
       stationaryRefreshMs: refresh, measurements, changedPixels: pixels }] }, null, 2));
 
+  if (compositor) expect(compositor.framesToChange, "edit visible in a compositor capture").not.toBeNull();
+  if (parity) {
+    expect(parity.mismatches, "pixels where the BVH and the linear scan disagree").toBe(0);
+    expect(parity.bodyHits, "pixels with a body occluder in the linear scan").toBeGreaterThan(0);
+  }
   expect(steps).toHaveLength(stepCount);
+  if (fixedSteps !== undefined) expect(stepCount).toBe(fixedSteps);
   expect(steps.some(({ report }) => report.movingBodies > 0)).toBe(true);
   expect(steps.every(({ report, changes }) => changes.removedBodies >= report.returnedBodies + report.escapedDebrisBodies &&
     (!report.returnTransfers.some(transfer => transfer.terrainCells > 0) || changes.blocks > 0))).toBe(true);
@@ -239,8 +274,9 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
     report.particleMassKg - report.directRemovedMassKg - report.unspawnedMassKg) <= report.initialMassKg * 1e-6)).toBe(true);
   if (pile) {
     const spawned = Math.max(...steps.map(({ report }) => report.spawnedHaufenBodies));
-    expect(spawned).toBe(count);
-    if (smoke) {
+    expect(spawned).toBeGreaterThan(0);
+    if (fixedSteps === undefined || fixedSteps >= 600) expect(spawned).toBe(count);
+    if (smoke || fixedSteps !== undefined) {
       expect(Math.max(...steps.map(({ report }) => report.escapedOverWall))).toBe(0);
       expect(Math.max(...steps.map(({ report }) => report.escapedThroughWall))).toBe(0);
       expect(Math.max(...steps.map(({ report }) => report.escapedThroughFloor))).toBe(0);
@@ -287,6 +323,12 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
     const visibility = frame.shown.find(sample => sample.step === changed.report.step)!;
     expect(visibility.framesToSubmit).toBeLessThanOrEqual(2);
     expect(visibility.toDoneMs).toBeGreaterThanOrEqual(0);
+  }
+  if (gpuLoad) {
+    expect(fps).toBe("");
+    expect(measurements.repeatedPresents).toBeUndefined();
+    expect(measurements.frames.every(frame => frame.skipped.throttle === 0)).toBe(true);
+    expect(measurements.frames.some(frame => (frame.gpu?.loadMs ?? 0) > 0)).toBe(true);
   }
   if (adapter?.timestampQuery) {
     expect(measurements.frames.some(({ step, gpu: timings }) => step >= firstStep && timings &&

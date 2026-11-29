@@ -7,7 +7,45 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { casesInRound, compareMedians, summarizeCases, throttlePairs } from "./summaries.mjs";
 
-const { values } = parseArgs({ options: { tag: { type: "string" }, repeats: { type: "string", default: "3" } } });
+const { values } = parseArgs({ options: {
+  tag: { type: "string" }, repeats: { type: "string", default: "3" }, suite: { type: "string" }, case: { type: "string" },
+  "rtx-load": { type: "string" }, "arc-load": { type: "string" },
+} });
+const { suite } = values;
+assert(!values.case || suite, "--case requires a 2.2b suite");
+assert(!suite || ["light", "budget", "light-parity", "startup", "present", "gpu-calibrate", "gpu-load", "gpu-visual"].includes(suite),
+  "Unknown 2.2b suite");
+
+function measurementCases(repeat) {
+  if (!suite) return casesInRound(repeat);
+  const profiles = ["full", "no-bodies", "no-terrain", "no-dirty-history", "no-rays-or-dirty-history"];
+  return ["rtx", "arc"].flatMap(gpu => {
+    const base = { gpu, simd: 1, kind: "haufen", count: 200, fps: "", present: "standard" };
+    if (suite === "light") {
+      return profiles.map((_, index) => {
+        const profile = profiles[(index + repeat - 1) % profiles.length];
+        return { ...base, label: `${gpu}-${profile}`, lightProfile: profile };
+      });
+    }
+    if (suite === "budget") return [{ ...base, label: `${gpu}-full` }];
+    if (suite === "light-parity") return [{ ...base, label: `${gpu}-light-parity`, steps: 600 }];
+    if (suite === "startup") {
+      return [{ ...base, label: `${gpu}-startup-voxels`, trace: true, steps: 120 }];
+    }
+    if (suite === "present") return ["haufen", "grenade"].map(kind => ({
+      ...base, kind, count: kind === "haufen" ? base.count : undefined,
+      label: `${gpu}-${kind}-cached`, fps: "20", present: "default",
+    }));
+    const gpuLoad = Number(values[`${gpu}-load`]);
+    assert(Number.isInteger(gpuLoad) && gpuLoad > 0 && gpuLoad <= 32768, `Specify --${gpu}-load=1..32768`);
+    const kinds = suite === "gpu-load" ? ["grenade", "haufen"] : ["grenade"];
+    return kinds.map(kind => ({
+      ...base, kind, count: kind === "haufen" ? base.count : undefined,
+      label: `${gpu}-${kind}-gpu-load`, gpuLoad,
+      ...(kind === "grenade" ? { steps: suite === "gpu-load" ? 600 : 240 } : {}),
+    }));
+  });
+}
 const { tag } = values;
 assert(/^[a-z0-9][a-z0-9-]*$/.test(tag ?? "") && !["browser", "kern"].includes(tag),
   "Usage: node run.mjs --tag=<new-run-tag> [--repeats=N]");
@@ -15,7 +53,7 @@ const repeats = Number(values.repeats);
 assert(/^[1-9]\d*$/.test(values.repeats) && Number.isSafeInteger(repeats), "repeats must be a positive integer");
 const app = fileURLToPath(new URL("../../", import.meta.url));
 const root = path.resolve(app, "../..");
-const output = path.join(root, "docs/hestia/engine-v2/phase-2/2.3", tag);
+const output = path.join(root, "docs/hestia/engine-v2/phase-2/2.3b", tag);
 const pwsh = "C:/IFI_SourceCode/Utils/PowerShell/pwsh.exe";
 const git = "C:/Program Files/Git/cmd/git.exe";
 const host = fileURLToPath(new URL("host.ps1", import.meta.url));
@@ -85,7 +123,9 @@ async function hostSample(phase) {
 function verifyHost(sample) {
   if (monitorError) throw monitorError;
   assert(sample.power.read && sample.power.acLineStatus === 1, `AC power missing: ${sample.phase}`);
-  const outsiders = sample.processes.filter(proc => !proc.own && ["chrome", "benchmark"].includes(proc.kind));
+  // The PowerShell command that launched this runner can contain its script name.
+  const outsiders = sample.processes.filter(proc => !proc.own && ["chrome", "benchmark"].includes(proc.kind) &&
+    !(proc.pid === process.ppid && /^(pwsh|powershell)(\.exe)?$/i.test(proc.name)));
   assert(outsiders.length === 0, `Concurrent Chrome/Playwright/benchmark: ${JSON.stringify(outsiders)}`);
 }
 
@@ -312,11 +352,13 @@ async function stopTestTree(child) {
   await execChild(path.join(process.env.SystemRoot, "System32/taskkill.exe"), ["/PID", String(child.pid), "/T", "/F"]).result;
 }
 
-async function runCase({ label, gpu, kind, count, workBudgetMs, simd, fps, present }, repeat, position) {
+async function runCase(variant, repeat, position) {
+  const { label, gpu, kind, count, workBudgetMs, simd, fps, present, lightProfile, trace, steps, gpuLoad } = variant;
   const relativeDir = path.join(`repeat-${String(repeat).padStart(2, "0")}`, label);
   const directory = path.join(output, relativeDir);
   const dxgi = record.dxgi.find(adapter => adapter.Device === deviceIds[gpu]);
-  const item = { label, gpu, kind, simd, count, workBudgetMs, fps, present, repeat, position, dxgi, host: [] };
+  const item = { ...variant, repeat, position, dxgi, host: [] };
+  const fixedSteps = suite ? steps ?? (kind === "haufen" ? 1800 : 300) : undefined;
   record.cases.push(item);
   const sample = async phase => {
     const measurement = await hostSample(phase);
@@ -330,7 +372,12 @@ async function runCase({ label, gpu, kind, count, workBudgetMs, simd, fps, prese
     env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: "C:/IFI_SourceCode/Utils/ms-playwright",
       HESTIA_V2_SERIES: "1", HESTIA_V2_SIMD: String(simd), HESTIA_V2_GPU: gpu, HESTIA_V2_FPS: fps,
       HESTIA_V2_WORK_BUDGET: workBudgetMs === undefined ? "" : String(workBudgetMs),
-      HESTIA_V2_PRESENT: present,
+      HESTIA_V2_PRESENT: present, HESTIA_V2_LIGHT_PROFILE: lightProfile ?? "",
+      HESTIA_V2_LIGHT_PARITY: suite === "light-parity" ? "1" : "",
+      HESTIA_V2_COMPOSITOR_CAPTURE: suite === "gpu-visual" ? "1" : "",
+      HESTIA_V2_CHROME_TRACE: trace ? "1" : "",
+      HESTIA_V2_STEP_COUNT: fixedSteps === undefined ? "" : String(fixedSteps),
+      HESTIA_V2_GPU_LOAD: gpuLoad ? String(gpuLoad) : "",
       HESTIA_V2_CASE_DIR: directory },
     stdio: "inherit",
   });
@@ -376,10 +423,38 @@ async function runCase({ label, gpu, kind, count, workBudgetMs, simd, fps, prese
   assert.equal(browser.runs[0].kind, kind);
   assert.equal(browser.runs[0].count, count);
   assert.equal(browser.runs[0].workBudgetMs, workBudgetMs);
+  if (fixedSteps !== undefined) assert.equal(browser.runs[0].stepCount, fixedSteps);
   assert.equal(browser.runs[0].measurements.adapter?.device.toLowerCase(), dxgi.Device, "WebGPU does not match the expected DXGI adapter");
   item.luidObservedInWddm = item.host.some(sample => sample.gpuRows.some(row =>
     row?.Name.toLowerCase().includes(dxgi.Luid.toLowerCase())));
   item.result = evaluate(browser.runs[0], fps);
+  if (suite) {
+    const { measurements } = browser.runs[0];
+    const settled = measurements.frames.filter(frame => frame.step >= 520 && frame.gpu);
+    const completed = measurements.frames.filter(frame => frame.completedAt !== undefined);
+    const gaps = completed.slice(1).map((frame, index) => frame.completedAt - completed[index].completedAt);
+    item.result.settledLightP95Ms = percentile(settled.map(frame => frame.gpu.halfLightMs), 0.95);
+    if (browser.parity) item.result.parity = browser.parity;
+    if (browser.compositor) item.result.compositor = browser.compositor;
+    item.result.gpuLoadP50Ms = percentile(completed.flatMap(frame => frame.gpu?.loadMs ?? []), 0.5);
+    item.result.gpuLoadP95Ms = percentile(completed.flatMap(frame => frame.gpu?.loadMs ?? []), 0.95);
+    item.result.repeatedPresents = measurements.repeatedPresents?.length ?? 0;
+    item.result.skippedGpuBusy = completed.reduce((sum, frame) => sum + frame.skipped.gpuBusy, 0);
+    item.result.skippedThrottle = completed.reduce((sum, frame) => sum + frame.skipped.throttle, 0);
+    item.result.submitGapsOver100Ms = completed.filter(frame => frame.cpuIntervalMs > 100).length;
+    item.result.completedFps = gaps.length ? 1000 * gaps.length / gaps.reduce((sum, gap) => sum + gap, 0) : null;
+    item.result.completedGapsOver100Ms = gaps.filter(gap => gap > 100).length;
+    item.result.largestCompletedGapMs = gaps.length ? Math.max(...gaps) : null;
+    const stepEnds = new Map(measurements.steps.map(({ report, endedAt }) => [report.step, endedAt]));
+    item.result.changes = completed.flatMap((frame, frameIndex) => frame.shown
+      .filter(timing => frame.changedSteps.includes(timing.step))
+      .map(timing => {
+        const endedAt = stepEnds.get(timing.step);
+        let framesToCompletion = 1;
+        for (let i = frameIndex - 1; i >= 0 && completed[i].completedAt > endedAt; i--) framesToCompletion++;
+        return { ...timing, framesToCompletion };
+      }));
+  }
 }
 
 let opened = false;
@@ -398,7 +473,9 @@ try {
     assert.equal(record.dxgi.filter(adapter => adapter.Device === device).length, 1, `DXGI adapter must match once: ${device}`);
   }
   for (let repeat = 1; repeat <= repeats; repeat++) {
-    for (const [index, variant] of casesInRound(repeat).entries()) {
+    const cases = measurementCases(repeat).filter(item => !values.case || item.label === values.case);
+    assert(cases.length, `No case named ${values.case} in ${suite}`);
+    for (const [index, variant] of cases.entries()) {
       try {
         await runCase(variant, repeat, index + 1);
       } catch (error) {
@@ -409,11 +486,13 @@ try {
       }
     }
     const round = record.cases.filter(item => item.repeat === repeat);
-    record.throttlePairs.push(...throttlePairs(round).map(pair => ({ repeat, ...pair })));
+    if (!suite) record.throttlePairs.push(...throttlePairs(round).map(pair => ({ repeat, ...pair })));
   }
   if (monitorError) throw monitorError;
-  record.summaries = summarizeCases(record.cases, repeats);
-  record.differences = compareMedians(record.summaries);
+  if (!suite) {
+    record.summaries = summarizeCases(record.cases, repeats);
+    record.differences = compareMedians(record.summaries);
+  }
   record.finishedUtc = new Date().toISOString();
 } catch (error) {
   record.invalid = error.message;

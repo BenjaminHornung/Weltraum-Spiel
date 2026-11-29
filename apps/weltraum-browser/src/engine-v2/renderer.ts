@@ -3,6 +3,7 @@ import { blockSize, cellMeters, clockMs, type Changes, type Poses } from "./prot
 import { bodyMesh, type TerrainProjection } from "./terrain";
 import { sprengplatzShader } from "./shaders";
 import { createVoxelLighting, type VoxelBody } from "./voxelLighting";
+import { createGpuLoad } from "./gpuLoad";
 
 interface Mesh {
   buffer: GPUBuffer;
@@ -23,7 +24,7 @@ export interface View {
   tangent: number;
 }
 
-export interface GpuTimes { frameMs: number; rasterMs: number; halfLightMs: number; composeMs: number }
+export interface GpuTimes { frameMs: number; rasterMs: number; halfLightMs: number; composeMs: number; loadMs?: number }
 
 const vertexBuffers: GPUVertexBufferLayout[] = [{
   arrayStride: 24, stepMode: "instance",
@@ -66,8 +67,11 @@ function createBuffers(device: GPUDevice, width: number, height: number) {
   };
 }
 
+export type LightProfile = "no-bodies" | "no-terrain" | "no-dirty-history" | "no-rays-or-dirty-history";
+
 export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean, fail: (message: string) => void,
-  powerPreference?: GPUPowerPreference, presentEveryVsync = false) {
+  powerPreference?: GPUPowerPreference, cacheScene = false, diagnostic?: { lightProfile?: LightProfile; gpuLoad?: number }) {
+  const { lightProfile, gpuLoad } = diagnostic ?? {};
   const adapter = await navigator.gpu?.requestAdapter(powerPreference ? { powerPreference } : undefined);
   if (!adapter) throw new Error("WebGPU-Adapter fehlt.");
   const timed = measure && adapter.features.has("timestamp-query");
@@ -78,11 +82,11 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   if (!context) throw new Error("WebGPU-Canvas fehlt.");
   const format = navigator.gpu.getPreferredCanvasFormat();
   context.configure({ device, format, alphaMode: "opaque",
-    ...(presentEveryVsync ? { usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST } : {}) });
+    ...(cacheScene ? { usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST } : {}) });
   device.addEventListener("uncapturederror", event => fail(event.error.message));
   void device.lost.then(info => { if (info.reason !== "destroyed") fail(info.message); });
 
-  const frameData = new Float32Array(44);
+  const frameData = new Float32Array(28);
   const uniform = (size: number) => device.createBuffer({ size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const frame = uniform(frameData.byteLength);
   const voxelLighting = createVoxelLighting(device);
@@ -102,7 +106,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       { binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: {} },
       ...[1, 2, 3, 8, 9].map(binding =>
         ({ binding, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: "unfilterable-float" as const } })),
-      ...[4, 5, 6, 7].map(binding =>
+      ...[4, 5, 6, 7, 10].map(binding =>
         ({ binding, visibility: GPUShaderStage.FRAGMENT, buffer: { type: "read-only-storage" as const } })),
     ],
   });
@@ -110,7 +114,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   const module = device.createShaderModule({ label: "Sprengplatz", code: sprengplatzShader });
   const messages = (await module.getCompilationInfo()).messages.filter(message => message.type === "error");
   if (messages.length) throw new Error(messages.map(message => `${message.lineNum}: ${message.message}`).join("\n"));
-  const [geometry, halfLight, compose] = await Promise.all([
+  const [geometry, halfLight, compose, drawLoad] = await Promise.all([
     device.createRenderPipelineAsync({
       layout: meshLayout,
       vertex: { module, entryPoint: "meshVertex", buffers: vertexBuffers },
@@ -121,13 +125,20 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     device.createRenderPipelineAsync({
       layout: lightLayout,
       vertex: { module, entryPoint: "fullScreen" },
-      fragment: { module, entryPoint: "halfLight", targets: [{ format: posFormat }] },
+      fragment: { module, entryPoint: "halfLight", targets: [{ format: posFormat }],
+        constants: {
+          traceBodies: Number(lightProfile !== "no-bodies" && lightProfile !== "no-rays-or-dirty-history"),
+          traceTerrain: Number(lightProfile !== "no-terrain" && lightProfile !== "no-rays-or-dirty-history"),
+          rejectDirtyHistory: Number(lightProfile !== "no-dirty-history" && lightProfile !== "no-rays-or-dirty-history"),
+        },
+      },
     }),
     device.createRenderPipelineAsync({
       layout: lightLayout,
       vertex: { module, entryPoint: "fullScreen" },
       fragment: { module, entryPoint: "compose", targets: [{ format }] },
     }),
+    gpuLoad ? createGpuLoad(device, gpuLoad) : undefined,
   ]);
 
   const terrain = new Map<string, Mesh>();
@@ -135,6 +146,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   const invalidation: Box3[] = [];
   let geometryBundle: GPURenderBundle;
   let bodyMembershipChanged = false;
+  let bodyPosesChanged = false;
   let bindingRevision = -1;
   let buffers: ReturnType<typeof createBuffers> | undefined;
   let composedImage: GPUTexture | undefined;
@@ -145,10 +157,12 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   const lastEye = new Vector3(), lastForward = new Vector3();
   // Compose cannot bind its own current render attachments as dummy input for the unused bindings.
   const dummy = textureTarget(device, [1, 1], posFormat);
-  const queries = timed ? device.createQuerySet({ type: "timestamp", count: 6 }) : undefined;
-  const resolved = timed ? device.createBuffer({ size: 48, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }) : undefined;
+  const queryCount = drawLoad ? 8 : 6;
+  const queryBytes = queryCount * 8;
+  const queries = timed ? device.createQuerySet({ type: "timestamp", count: queryCount }) : undefined;
+  const resolved = timed ? device.createBuffer({ size: queryBytes, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }) : undefined;
   const readbacks = timed ? [0, 1, 2, 3].map(() => ({
-    buffer: device.createBuffer({ size: 48, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }),
+    buffer: device.createBuffer({ size: queryBytes, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }),
     busy: false,
   })) : [];
 
@@ -245,6 +259,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       pose.set(values.subarray(0, 3));
       pose.set(values.subarray(3), 4);
       device.queue.writeBuffer(body.object, 0, pose);
+      bodyPosesChanged = true;
     }
   }
 
@@ -254,9 +269,9 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     canvas.height = height;
     buffers?.destroy();
     buffers = createBuffers(device, width, height);
-    if (presentEveryVsync) {
+    if (cacheScene) {
       composedImage?.destroy();
-      composedImage = device.createTexture({ label: "Cached scene for Present diagnosis",
+      composedImage = device.createTexture({ label: "Cached scene for repeated presentation",
         size: [width, height], format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC });
       composedView = composedImage.createView();
     }
@@ -283,10 +298,6 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     composeGroups = [lightingGroup(0, false), lightingGroup(1, false)];
   }
 
-  function setBounds(offset: number, bounds: Box3) {
-    if (bounds.isEmpty()) frameData.fill(0, offset, offset + 8);
-    else frameData.set([...bounds.min, 0, ...bounds.max, 0], offset);
-  }
 
   function blit(encoder: GPUCommandEncoder, texture: GPUTexture) {
     encoder.copyTextureToTexture({ texture }, { texture: context!.getCurrentTexture() }, [canvas.width, canvas.height]);
@@ -314,17 +325,16 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     const index = frameIndex % 2;
     const useHistory = historyValid && lastEye.equals(view.eye) && lastForward.equals(view.forward);
     const dirty = useHistory ? invalidation : [];
-    const lighting = voxelLighting.upload([...bodies.values()], bodyMembershipChanged, dirty);
+    const lightingRevision = voxelLighting.upload([...bodies.values()], bodyMembershipChanged, bodyPosesChanged, dirty);
     frameData.set([...view.eye, 0, ...view.right, 0, ...view.up, 0, ...view.forward, 0,
       width, height, view.tangent, width / height, ...sun, 0,
       frameIndex % 4, Number(useHistory), bodies.size, dirty.length]);
-    setBounds(28, lighting.bodyBounds);
-    setBounds(36, lighting.dirtyBounds);
     bodyMembershipChanged = false;
+    bodyPosesChanged = false;
     invalidation.length = 0;
-    if (bindingRevision !== lighting.revision) {
+    if (bindingRevision !== lightingRevision) {
       bindLighting();
-      bindingRevision = lighting.revision;
+      bindingRevision = lightingRevision;
     }
     device.queue.writeBuffer(frame, 0, frameData);
     const { position, normal, light } = buffers!.sets[index];
@@ -347,6 +357,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     lightPass.setBindGroup(0, halfGroups[index]);
     lightPass.draw(3);
     lightPass.end();
+    drawLoad?.(encoder, timestamps(6).timestampWrites);
     const composePass = encoder.beginRenderPass({
       colorAttachments: [attachment(composedView ?? context!.getCurrentTexture().createView())], ...timestamps(4),
     });
@@ -357,14 +368,15 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     if (composedImage) blit(encoder, composedImage);
     if (readback && queries && resolved) {
       readback.busy = true;
-      encoder.resolveQuerySet(queries, 0, 6, resolved, 0);
-      encoder.copyBufferToBuffer(resolved, 0, readback.buffer, 0, 48);
+      encoder.resolveQuerySet(queries, 0, queryCount, resolved, 0);
+      encoder.copyBufferToBuffer(resolved, 0, readback.buffer, 0, queryBytes);
     }
     const result = submit(encoder);
     const gpu = readback?.buffer.mapAsync(GPUMapMode.READ).then((): GpuTimes => {
       const times = new BigUint64Array(readback.buffer.getMappedRange());
       const ms = (start: number, end: number) => Number(times[end] - times[start]) / 1e6;
-      const result = { frameMs: ms(0, 5), rasterMs: ms(0, 1), halfLightMs: ms(2, 3), composeMs: ms(4, 5) };
+      const result = { frameMs: ms(0, 5), rasterMs: ms(0, 1), halfLightMs: ms(2, 3), composeMs: ms(4, 5),
+        ...(drawLoad ? { loadMs: ms(6, 7) } : {}) };
       readback.buffer.unmap();
       return result;
     }).finally(() => { readback.busy = false; });

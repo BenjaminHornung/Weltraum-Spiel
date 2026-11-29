@@ -1,6 +1,7 @@
 import { Box3 } from "three";
 import { blockBytes, type Cell } from "./protocol";
 import type { TerrainBlock } from "./terrain";
+import { packLightBounds } from "./lightBounds";
 
 // This layout matches the three-level terrain lookup in the V3b shader.
 export const terrainBricks = [32, 8, 32] as const;
@@ -26,12 +27,11 @@ export function createVoxelLighting(device: GPUDevice) {
   const terrain = device.createBuffer({ size: (coarseCount + brickCount) * 4 + brickCount * blockBytes, usage: storage });
   const nonempty = new Uint8Array(brickCount);
   const coarse = new Uint32Array(coarseCount);
-  const bodyBounds = new Box3();
-  const dirtyBounds = new Box3();
   let coarseDirty = false;
-  let descriptors = device.createBuffer({ size: 96, usage: storage });
+  let descriptors = device.createBuffer({ size: 64, usage: storage });
   let voxels = device.createBuffer({ size: 4, usage: storage });
   let invalidation = device.createBuffer({ size: 32, usage: storage });
+  let boundsTree = device.createBuffer({ size: 32, usage: storage });
   let revision = 0;
 
   function reserve(buffer: GPUBuffer, size: number) {
@@ -55,7 +55,7 @@ export function createVoxelLighting(device: GPUDevice) {
     if (bits) device.queue.writeBuffer(terrain, (coarseCount + brickCount) * 4 + brick * blockBytes, bits.slice());
   }
 
-  function upload(bodies: readonly VoxelBody[], membershipChanged: boolean, dirty: Box3[]) {
+  function upload(bodies: readonly VoxelBody[], membershipChanged: boolean, posesChanged: boolean, dirty: Box3[]) {
     if (coarseDirty) {
       device.queue.writeBuffer(terrain, 0, coarse);
       coarseDirty = false;
@@ -73,42 +73,40 @@ export function createVoxelLighting(device: GPUDevice) {
         device.queue.writeBuffer(voxels, 0, bits);
       }
     }
-    bodyBounds.makeEmpty();
-    if (bodies.length) {
-      // Six vec4s per body. Grid dimensions and the word offset share integer lanes.
-      const bodyData = new Float32Array(bodies.length * 24);
+    if (bodies.length && (membershipChanged || posesChanged)) {
+      const bounds = packLightBounds(bodies.map(body => body.bounds));
+      boundsTree = reserve(boundsTree, bounds.byteLength);
+      device.queue.writeBuffer(boundsTree, 0, bounds);
+      // Four vec4s per body. Grid dimensions and the word offset share integer lanes.
+      const bodyData = new Float32Array(bodies.length * 16);
       const integers = new Uint32Array(bodyData.buffer);
       let offset = 0;
       for (const body of bodies) {
-        bodyBounds.union(body.bounds);
-        bodyData.set(body.bounds.min.toArray(), offset);
-        bodyData.set(body.bounds.max.toArray(), offset + 4);
-        bodyData.set(body.pose, offset + 8);
-        bodyData.set(body.localBounds.min.toArray(), offset + 16);
-        integers.set([...body.size, body.bitOffset], offset + 20);
-        offset += 24;
+        bodyData.set(body.pose, offset);
+        bodyData.set(body.localBounds.min.toArray(), offset + 8);
+        integers.set([...body.size, body.bitOffset], offset + 12);
+        offset += 16;
       }
       descriptors = reserve(descriptors, bodyData.byteLength);
       device.queue.writeBuffer(descriptors, 0, bodyData);
     }
-    dirtyBounds.makeEmpty();
     if (dirty.length) {
-      const bounds = new Float32Array(dirty.length * 8);
-      for (const [index, box] of dirty.entries()) {
-        bounds.set(box.min.toArray(), index * 8);
-        bounds.set(box.max.toArray(), index * 8 + 4);
-        dirtyBounds.union(box);
-      }
+      const bounds = packLightBounds(dirty);
       invalidation = reserve(invalidation, bounds.byteLength);
       device.queue.writeBuffer(invalidation, 0, bounds);
     }
-    return { revision, bodyBounds, dirtyBounds };
+    return revision;
   }
 
   return {
     updateBlock,
     upload,
-    bindings: () => [terrain, descriptors, voxels, invalidation].map((buffer, index) =>
-      ({ binding: index + 4, resource: { buffer } })),
+    bindings: () => [
+      { binding: 4, resource: { buffer: terrain } },
+      { binding: 5, resource: { buffer: descriptors } },
+      { binding: 6, resource: { buffer: voxels } },
+      { binding: 7, resource: { buffer: invalidation } },
+      { binding: 10, resource: { buffer: boundsTree } },
+    ],
   };
 }
