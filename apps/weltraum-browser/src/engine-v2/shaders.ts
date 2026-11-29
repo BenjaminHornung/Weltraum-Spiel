@@ -11,21 +11,18 @@ struct Frame {
   screen: vec4f, // width, height, tangent, aspect
   sun: vec4f,
   control: vec4f, // phase, use history, body count, invalidation count
-  bodyLow: vec4f,
-  bodyHigh: vec4f,
-  dirtyLow: vec4f,
-  dirtyHigh: vec4f,
 }
 struct Object {
   origin: vec4f,
   rotation: vec4f,
 }
-struct Bounds {
-  low: vec4f,
-  high: vec4f,
+struct BoundsNode {
+  low: vec3f,
+  escape: u32,
+  high: vec3f,
+  item: u32,
 }
 struct Body {
-  bounds: Bounds,
   origin: vec4f,
   rotation: vec4f,
   gridMin: vec4f,
@@ -38,15 +35,21 @@ struct Body {
 @group(0) @binding(4) var<storage, read> terrain: array<u32>;
 @group(0) @binding(5) var<storage, read> bodies: array<Body>;
 @group(0) @binding(6) var<storage, read> bodyVoxels: array<u32>;
-@group(0) @binding(7) var<storage, read> invalidated: array<Bounds>;
+@group(0) @binding(7) var<storage, read> invalidated: array<BoundsNode>;
 @group(0) @binding(8) var oldPositions: texture_2d<f32>;
 @group(0) @binding(9) var oldNormals: texture_2d<f32>;
+@group(0) @binding(10) var<storage, read> bodyBounds: array<BoundsNode>;
 @group(1) @binding(0) var<uniform> object: Object;
+
+override traceBodies: bool = true;
+override traceTerrain: bool = true;
+override rejectDirtyHistory: bool = true;
 
 const pitch = ${cellMeters};
 const aoRadius = 1.5;
 const shadowRange = 64.0;
 const rayBias = 0.003;
+const innerNode = 0xffffffffu;
 const terrainSize = vec3u(${terrainBricks.map(size => size * blockSize).join(", ")});
 
 struct Vertex {
@@ -158,18 +161,24 @@ fn occupied(origin: vec3f, direction: vec3f, range: f32, size: vec3u, terrainGri
 }
 
 fn occluded(point: vec3f, direction: vec3f, range: f32) -> bool {
-  if (occupied(point / pitch, direction, range / pitch, terrainSize, true, 0u)) { return true; }
+  if (traceTerrain && occupied(point / pitch, direction, range / pitch, terrainSize, true, 0u)) { return true; }
   let inverse = inverseDirection(direction);
-  if (frame.control.z == 0.0 || !rayHitsBox(point, inverse, frame.bodyLow.xyz, frame.bodyHigh.xyz, range)) {
-    return false;
-  }
-  for (var index = 0u; index < u32(frame.control.z); index++) {
-    let body = bodies[index];
-    if (!rayHitsBox(point, inverse, body.bounds.low.xyz, body.bounds.high.xyz, range)) { continue; }
-    let inverseRotation = vec4f(-body.rotation.xyz, body.rotation.w);
-    let origin = rotate(point - body.origin.xyz, inverseRotation) - body.gridMin.xyz;
-    let localDirection = rotate(direction, inverseRotation);
-    if (occupied(origin / pitch, localDirection, range / pitch, body.grid.xyz, false, body.grid.w)) { return true; }
+  if (!traceBodies || frame.control.z == 0.0) { return false; }
+  let end = bodyBounds[0].escape;
+  for (var index = 0u; index < end;) {
+    let node = bodyBounds[index];
+    if (!rayHitsBox(point, inverse, node.low, node.high, range)) {
+      index = node.escape;
+      continue;
+    }
+    if (node.item != innerNode) {
+      let body = bodies[node.item];
+      let inverseRotation = vec4f(-body.rotation.xyz, body.rotation.w);
+      let origin = rotate(point - body.origin.xyz, inverseRotation) - body.gridMin.xyz;
+      let localDirection = rotate(direction, inverseRotation);
+      if (occupied(origin / pitch, localDirection, range / pitch, body.grid.xyz, false, body.grid.w)) { return true; }
+    }
+    index++;
   }
   return false;
 }
@@ -192,19 +201,26 @@ fn lighting(point: vec3f, normal: vec3f) -> vec2f {
   return vec2f(visible, ambient);
 }
 
-fn affected(point: vec3f, sunInverse: vec3f, bounds: Bounds) -> bool {
+fn affected(point: vec3f, sunInverse: vec3f, bounds: BoundsNode) -> bool {
   let padding = vec3f(rayBias + 0.0001);
-  let low = bounds.low.xyz - padding;
-  let high = bounds.high.xyz + padding;
+  let low = bounds.low - padding;
+  let high = bounds.high + padding;
   let distance = max(max(low - point, point - high), vec3f(0));
   return dot(distance, distance) <= aoRadius * aoRadius ||
     rayHitsBox(point, sunInverse, low, high, shadowRange);
 }
 
 fn invalidatedAt(point: vec4f, sunInverse: vec3f) -> bool {
-  if (point.w == 0.0 || !affected(point.xyz, sunInverse, Bounds(frame.dirtyLow, frame.dirtyHigh))) { return false; }
-  for (var index = 0u; index < u32(frame.control.w); index++) {
-    if (affected(point.xyz, sunInverse, invalidated[index])) { return true; }
+  if (point.w == 0.0) { return false; }
+  let end = invalidated[0].escape;
+  for (var index = 0u; index < end;) {
+    let node = invalidated[index];
+    if (!affected(point.xyz, sunInverse, node)) {
+      index = node.escape;
+      continue;
+    }
+    if (node.item != innerNode) { return true; }
+    index++;
   }
   return false;
 }
@@ -234,23 +250,20 @@ fn compatible(point: vec4f, candidate: vec4f, normal: vec3f, candidateNormal: ve
     let previous = textureLoad(history, halfPixel, 0);
     let oldPoint = textureLoad(oldPositions, oldSample, 0);
     let oldNormal = textureLoad(oldNormals, oldSample, 0).xyz;
-    var stale = false;
+    if (previous.w == 0.0 || !compatible(point, oldPoint, normal, oldNormal)) { return vec4f(light, 0, 1); }
     // History contains all four phases, including surfaces that were just removed.
-    if (frame.control.w != 0.0) {
+    if (rejectDirtyHistory && frame.control.w != 0.0) {
       let sunInverse = inverseDirection(frame.sun.xyz);
       for (var earlier = 0u; earlier < 4u; earlier++) {
         let previousPixel = samplePixel(halfPixel, earlier);
         let before = textureLoad(oldPositions, previousPixel, 0);
         let after = textureLoad(positions, previousPixel, 0);
-        if (invalidatedAt(before, sunInverse) || invalidatedAt(after, sunInverse)) {
-          stale = true;
-          break;
+        if (invalidatedAt(before, sunInverse) || (any(before != after) && invalidatedAt(after, sunInverse))) {
+          return vec4f(light, 0, 1);
         }
       }
     }
-    if (!stale && previous.w != 0.0 && compatible(point, oldPoint, normal, oldNormal)) {
-      return vec4f(mix(previous.xy, light, 0.25), 0, 1);
-    }
+    return vec4f(mix(previous.xy, light, 0.25), 0, 1);
   }
   return vec4f(light, 0, 1);
 }
