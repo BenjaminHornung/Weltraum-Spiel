@@ -1,6 +1,6 @@
 import { createCamera } from "./camera";
-import { clockMs, plannedMinimumTimeScale, type Cell, type Changes, type EditKind, type TerrainKind, type TimeScaleSample,
-  type WorkerCommand, type WorkerUpdate } from "./protocol";
+import { clockMs, plannedMinimumTimeScale, type Changes, type EngineEdit, type HaufenCount, type TerrainEdit,
+  type TerrainKind, type TimeScaleSample, type WorkerCommand, type WorkerUpdate } from "./protocol";
 import { createRenderer, type GpuTimes } from "./renderer";
 import { TerrainProjection } from "./terrain";
 import { createParticles } from "./particles";
@@ -33,7 +33,7 @@ export interface EngineV2Measurement {
   timeScale: TimeScaleSample[];
   plannedMinimumTimeScale: number;
   repeatedPresents?: { submittedAt: number; completedAt?: number }[];
-  inputs: { kind: EditKind; cell: Cell; at: number }[];
+  inputs: (EngineEdit & { at: number })[];
   fatal?: string;
 }
 
@@ -45,8 +45,11 @@ declare global {
 }
 
 export async function startEngineV2(params: URLSearchParams) {
-  const terrain: TerrainKind = params.get("engineV2") === "haufen" ? "haufen" : "sprengplatz";
-  const name = terrain === "haufen" ? "Haufen" : "Sprengplatz";
+  const route = params.get("engineV2");
+  const terrain: TerrainKind = route === "haufen" || route === "einsturz" ? route : "sprengplatz";
+  const name = { sprengplatz: "Sprengplatz", haufen: "Haufen", einsturz: "Einsturz" }[terrain];
+  const count = Number(params.get("count"));
+  const haufenCount: HaufenCount = terrain === "haufen" && (count === 400 || count === 800) ? count : 200;
   const root = document.createElement("main");
   root.className = "sprengplatz";
   const canvas = document.createElement("canvas");
@@ -62,14 +65,15 @@ export async function startEngineV2(params: URLSearchParams) {
   title.textContent = name;
   const help = document.createElement("p");
   help.textContent = "WASD bewegen · Leertaste / Umschalt Höhe · Rechts ziehen dreht" +
-    (terrain === "sprengplatz" ? " · X wechselt Modus · Linksklick ändert Gelände" : "");
+    (terrain === "sprengplatz" ? " · X wechselt Modus · Linksklick ändert Gelände"
+      : terrain === "einsturz" ? " · X entfernt die Stützen" : "");
   const mode = document.createElement("button");
   mode.type = "button";
   const status = document.createElement("output");
   status.setAttribute("role", "status");
   status.textContent = "Lade WebGPU und Simulationskern …";
   panel.append(title);
-  if (terrain === "sprengplatz") panel.append(mode);
+  if (terrain !== "haufen") panel.append(mode);
   panel.append(help, status);
   root.append(canvas, particleCanvas, panel);
   document.body.replaceChildren(root);
@@ -94,27 +98,42 @@ export async function startEngineV2(params: URLSearchParams) {
     if (measurement) measurement.fatal = message;
   };
   const projection = new TerrainProjection();
-  let selected: EditKind = "grenade";
+  let selected: TerrainEdit["kind"] = "grenade";
+  const sendEdit = (edit: EngineEdit) => {
+    if (!worker || root.dataset.state !== "ready") return false;
+    measurement?.inputs.push({ ...edit, at: clockMs() });
+    worker.postMessage({ type: "edit", ...edit } satisfies WorkerCommand);
+    return true;
+  };
   const setMode = () => {
     mode.textContent = { grenade: "Granate (M)", cut: "Einzelschnitt (S)", sphere: "Kugelexplosion" }[selected];
   };
-  setMode();
+  if (terrain === "einsturz") mode.textContent = "Stützen entfernen";
+  else setMode();
   mode.onclick = () => {
-    selected = selected === "grenade" ? "cut" : selected === "cut" ? "sphere" : "grenade";
-    setMode();
+    if (terrain === "einsturz") {
+      if (!sendEdit({ kind: "remove-supports" })) return;
+      mode.disabled = true;
+    } else {
+      selected = selected === "grenade" ? "cut" : selected === "cut" ? "sphere" : "grenade";
+      setMode();
+    }
     canvas.focus();
   };
   window.addEventListener("keydown", event => {
-    if (terrain === "sprengplatz" && event.code === "KeyX" && !event.repeat) mode.click();
+    if (terrain !== "haufen" && event.code === "KeyX" && !event.repeat) mode.click();
   });
   const camera = createCamera(canvas, terrain, (origin, ray) => {
-    if (terrain === "haufen") return;
+    if (terrain !== "sprengplatz") return;
     const cell = projection.pick(origin, ray);
-    if (!cell || root.dataset.state !== "ready") return;
-    const edit: WorkerCommand = { type: "edit", kind: selected, cell };
-    measurement?.inputs.push({ kind: selected, cell, at: clockMs() });
-    worker?.postMessage(edit);
+    if (cell) sendEdit({ kind: selected, cell });
   });
+  if (terrain === "einsturz") {
+    camera.view.eye.set(14.5, 1.5, 8.25).addScaledVector(camera.view.forward, -32);
+  } else if (terrain === "haufen" && haufenCount !== 200) {
+    const center = haufenCount === 400 ? 8 : 10;
+    camera.view.eye.set(center, center / 2, center).addScaledVector(camera.view.forward, -4.3 * center);
+  }
 
   try {
     const renderer = await createRenderer(canvas, Boolean(measurement), fail,
@@ -122,11 +141,13 @@ export async function startEngineV2(params: URLSearchParams) {
     if (measurement) measurement.adapter = renderer.adapterInfo;
     worker = new Worker(new URL("./simulation.worker.ts", import.meta.url), { type: "module" });
     const wasmVariant = params.get("simd") === "0" ? "scalar" : "simd";
+    const requestedBudget = Number(params.get("workBudget"));
+    const workBudgetMs = terrain === "sprengplatz" && measurement && requestedBudget >= 0.25 && requestedBudget <= 12
+      ? requestedBudget : undefined;
     const options: WorkerCommand = {
       type: "start",
       wasmUrl: new URL(`${import.meta.env.BASE_URL}engine-v2/${wasmVariant}/hestia_core.js`, location.href).href,
-      shape: params.get("shape") === "compound" ? 0 : 1,
-      terrain, measure: Boolean(measurement),
+      terrain, haufenCount, workBudgetMs, measure: Boolean(measurement),
     };
     worker.onerror = event => fail(event.message);
     const targetFps = Number(params.get("fps"));

@@ -57,8 +57,9 @@ do {
 
 $processes = foreach ($proc in $all) {
     $kind = if ($proc.Name -match '^(chrome|chrome-headless-shell|chromium)(\.exe)?$') { 'chrome' }
-        elseif ($proc.Name -match '^(node|playwright|pwsh|powershell)(\.exe)?$' -and
-            $proc.CommandLine -match '(?:playwright(?:[\\/]cli\.js|\s+test)|[\\/](?:measure|benchmark|bench)[\w-]*\.(?:ps1|mjs|js|ts)|engine-v2[^"\r\n]*[\\/]run\.mjs)') { 'benchmark' }
+        elseif ($proc.Name -eq 'sprengplatz.exe' -or
+            ($proc.Name -match '^(node|playwright|pwsh|powershell)(\.exe)?$' -and
+            $proc.CommandLine -match '(?:playwright(?:(?:[\\/]test)?[\\/]cli\.js|(?:\.cmd)?\s+test)|[\\/](?:measure|benchmark|bench)[\w-]*\.(?:ps1|mjs|js|ts)|(?:engine-v2|renderer)[^"\r\n]*[\\/](?:run|perf)[\w-]*\.(?:mjs|js|ps1))')) { 'benchmark' }
         elseif ($proc.Name -match '^(msedge|node|playwright)(\.exe)?$') { 'other' }
         else { continue }
     [pscustomobject]@{ name = $proc.Name; pid = $proc.ProcessId; parent = $proc.ParentProcessId

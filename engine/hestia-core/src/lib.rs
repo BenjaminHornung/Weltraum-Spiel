@@ -1,6 +1,10 @@
+mod einsturz;
 mod fragment;
 mod haufen;
+mod impact;
+mod material;
 mod physics;
+mod retirement;
 mod sprengplatz;
 mod structure;
 
@@ -11,11 +15,13 @@ mod wasm;
 mod reference;
 
 pub use physics::{
-    BlockChange, BodyState, BodyStates, Edit, FragmentShape, NewBody, Particle, StepReport,
-    TerrainKind, WorkLimits, World, WorldChanges, WorldConfig,
+    BlockChange, BodyState, BodyStates, Edit, NewBody, Particle, StepReport, TerrainKind,
+    WorkLimits, World, WorldChanges, WorldConfig,
 };
+pub use retirement::{BodyRetirementStatus, Stats as ReturnStats, Transfer as ReturnTransfer};
 pub use sprengplatz::{
-    CUT_CELL, DEFAULT_SEED, FLOOR_GRENADE_CELL, GRENADE_CELL, SIZE_CELLS, SPHERE_CENTER,
+    CUT_CELL, DEFAULT_SEED, FLOOR_GRENADE_CELL, GRENADE_CELL, REPEAT_SPHERE_CENTERS,
+    REPEAT_SPHERE_INTERVAL_STEPS, REPEAT_SPHERE_REST_STEPS, SIZE_CELLS, SPHERE_CENTER,
     SPHERE_IMPULSE, SPHERE_RADIUS,
 };
 pub use structure::CELL_METERS;

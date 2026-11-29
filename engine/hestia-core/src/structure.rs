@@ -6,7 +6,6 @@ use serde::Deserialize;
 pub const WIDTH: i32 = 16;
 const BLOCK_CELLS: usize = 4096;
 pub const CELL_METERS: f64 = 0.125;
-pub const DENSITIES: [f64; 5] = [0.0, 2400.0, 2400.0, 1500.0, 1200.0];
 
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[cfg_attr(test, derive(Deserialize), serde(transparent))]
@@ -76,7 +75,7 @@ impl Face {
     }
 }
 
-fn neighbors(cell: Cell) -> impl Iterator<Item = (Cell, Face)> {
+pub(crate) fn neighbors(cell: Cell) -> impl Iterator<Item = (Cell, Face)> {
     (0..3).flat_map(move |axis| {
         let lower = cell.offset(axis, -1);
         [
@@ -157,6 +156,7 @@ pub struct Connectivity {
 pub struct Terrain {
     blocks: HashMap<Cell, Block>,
     labels: HashMap<Cell, Labels>,
+    material_counts: [usize; crate::material::COUNT],
     // Reference fixtures have unknown edges. The Sprengplatz is fully loaded.
     grid_size: Option<Cell>,
 }
@@ -174,6 +174,10 @@ impl Terrain {
         let key = voxel.cell.block();
         let block = self.blocks.entry(key).or_default();
         let slot = &mut block.slots[voxel.cell.index()];
+        if *slot != 0 {
+            self.material_counts[*slot as usize] -= 1;
+        }
+        self.material_counts[voxel.material_id as usize] += 1;
         block.occupied += usize::from(*slot == 0);
         *slot = voxel.material_id;
         self.labels.remove(&key);
@@ -224,9 +228,21 @@ impl Terrain {
     }
 
     pub fn contains(&self, cell: Cell) -> bool {
-        self.blocks
-            .get(&cell.block())
-            .is_some_and(|block| block.slots[cell.index()] != 0)
+        self.material_at(cell).is_some()
+    }
+
+    pub fn material_at(&self, cell: Cell) -> Option<u8> {
+        let id = self.blocks.get(&cell.block())?.slots[cell.index()];
+        (id != 0).then_some(id)
+    }
+
+    pub fn stock(&self) -> crate::material::Stock {
+        let mut stock = crate::material::Stock::default();
+        for (id, count) in self.material_counts.iter().copied().enumerate().skip(1) {
+            stock.cells += count;
+            stock.mass_kg += count as f64 * crate::material::cell_mass(id as u8);
+        }
+        stock
     }
 
     fn face_released(&self, face: Face) -> bool {
@@ -245,6 +261,7 @@ impl Terrain {
         if *slot == 0 {
             return false;
         }
+        self.material_counts[*slot as usize] -= 1;
         *slot = 0;
         block.occupied -= 1;
         if block.occupied == 0 {

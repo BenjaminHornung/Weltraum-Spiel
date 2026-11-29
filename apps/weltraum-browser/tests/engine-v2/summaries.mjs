@@ -1,12 +1,20 @@
 import assert from "node:assert/strict";
 
-const cases = ["rtx", "arc"].flatMap(gpu => ["sphere", "grenade", "haufen"].flatMap(kind => {
-  const standard = ["compound", "voxels"].flatMap(shape => ["", "20"].map(fps => ({
-    label: `${gpu}-${kind}-${shape}-${fps || "uncapped"}`, gpu, kind, shape, simd: 1, fps, present: "standard",
-  })));
-  return [...standard, {
-    label: `${gpu}-${kind}-voxels-20-every-vsync`, gpu, kind, shape: "voxels", simd: 1, fps: "20", present: "every-vsync",
-  }];
+const scenarios = [
+  { kind: "sphere", fps: "" },
+  { kind: "sphere", fps: "20" },
+  { kind: "grenade", fps: "" },
+  { kind: "repeat-sphere", fps: "" },
+  ...[200, 400, 800].map(count => ({ kind: "haufen", count, fps: "" })),
+  { kind: "einsturz", fps: "" },
+  { kind: "einsturz", fps: "20" },
+  ...["sphere", "grenade"].flatMap(kind => [2, 10].map(workBudgetMs => ({ kind, workBudgetMs, fps: "" }))),
+];
+const cases = ["rtx", "arc"].flatMap(gpu => scenarios.map(scenario => {
+  const { kind, count, workBudgetMs, fps } = scenario;
+  const label = [gpu, kind, count, workBudgetMs && `budget-${String(workBudgetMs).replace(".", "-")}`, fps || "uncapped"]
+    .filter(Boolean).join("-");
+  return { ...scenario, label, gpu, simd: 1, present: fps ? "every-vsync" : "standard" };
 }));
 
 export function casesInRound(repeat) {
@@ -14,15 +22,15 @@ export function casesInRound(repeat) {
   return cases.map((_, position) => cases[(7 * position + repeat - 1) % cases.length]);
 }
 
-function metrics({ worst60, editStepToImage, shownSteps, ...result }) {
+function metrics({ worst60, editStepToImage, shownSteps, debris, ...result }) {
   return {
     changedPixels: result.changedPixels,
     meanMs: result.meanMs,
     above16_7: result.above16_7,
     longestMs: result.longestMs,
-    worst60MeanMs: worst60.meanMs,
-    worst60Above16_7: worst60.above16_7,
-    worst60LongestMs: worst60.longestMs,
+    worst60MeanMs: worst60?.meanMs,
+    worst60Above16_7: worst60?.above16_7,
+    worst60LongestMs: worst60?.longestMs,
     movingBodiesPeak: result.movingBodiesPeak,
     observedStepsPerSecond: result.observedStepsPerSecond,
     idleRafHz: result.idleRafHz,
@@ -51,6 +59,48 @@ function metrics({ worst60, editStepToImage, shownSteps, ...result }) {
     escapedThroughWall: result.escapedThroughWall,
     escapedThroughFloor: result.escapedThroughFloor,
     haufenHeightPeakM: result.haufenHeightPeakM,
+    firstOverBudgetMovingBodies: result.movingBodies?.firstOverBudget?.count,
+    minOverBudgetMovingBodies: result.movingBodies?.minOverBudgetCount,
+    releasedBodies: result.release?.bodies,
+    releaseSteps: result.release?.steps,
+    releaseMs: result.release?.wallMs,
+    releaseLongestStepMs: result.release?.longestStepMs,
+    realTimeRecoveredAfterMs: result.recovery?.afterMs,
+    settledAfterMs: result.settled ? result.durationMs : undefined,
+    impactTerrainCells: result.damage?.terrainCells,
+    impactBodyCells: result.damage?.bodyCells,
+    maxCellBalanceError: result.balance?.maxCellError,
+    maxMassBalanceErrorKg: result.balance?.maxMassErrorKg,
+    physicsBodiesPeak: debris.peakBodies,
+    physicsBodiesAtEnd: debris.bodiesAtEnd,
+    awakeBodiesAtEnd: debris.awakeAtEnd,
+    waitingFragmentsAtEnd: debris.queuedAtEnd,
+    longestFragmentWaitSteps: debris.maxWaitSteps,
+    completedMaxWaitSteps: debris.completedMaxWaitSteps,
+    completedMeanWaitSteps: debris.completedMeanWaitSteps,
+    oldestQueuedWaitStepsAtEnd: debris.oldestQueuedWaitStepsAtEnd,
+    peakOldestQueuedWaitSteps: debris.peakOldestQueuedWaitSteps,
+    overloadParticleFragments: debris.overloadParticleFragments,
+    overloadParticleSteps: debris.overloadParticleSteps,
+    escapedDebrisBodies: debris.escapedDebrisBodies,
+    escapedDebrisCells: debris.escapedDebrisCells,
+    returnTransfers: debris.returnTransfers.length,
+    returnedCellsBeforeRasterization: debris.returnStats.beforeCells,
+    returnedMassBeforeRasterizationKg: debris.returnStats.beforeMassKg,
+    terrainReturnedBodies: debris.returnStats.terrainBodies,
+    terrainReturnedCells: debris.returnStats.terrainCells,
+    terrainReturnedMassKg: debris.returnStats.terrainMassKg,
+    particleReturnedCells: debris.returnStats.particleCells,
+    particleReturnedMassKg: debris.returnStats.particleMassKg,
+    returnLostCells: debris.returnStats.lostCells,
+    returnGainedCells: debris.returnStats.gainedCells,
+    returnLostMassKg: debris.returnStats.lostMassKg,
+    returnGainedMassKg: debris.returnStats.gainedMassKg,
+    maxReturnCellDeviation: debris.returnStats.maxCellDeviation,
+    meanReturnCellDeviation: debris.returnStats.meanCellDeviation,
+    maxReturnMassDeviationKg: debris.returnStats.maxMassDeviationKg,
+    meanReturnMassDeviationKg: debris.returnStats.meanMassDeviationKg,
+    terrainReturnRate: result.repeatedSpheres?.terrainReturnRate,
     shownStepCount: shownSteps.count,
     shownStepToSubmitP95Ms: shownSteps.submitP95Ms,
     shownStepToDoneP95Ms: shownSteps.doneP95Ms,
@@ -71,7 +121,11 @@ export function summarizeCases(runs, repeats) {
     assert.equal(new Set(group.map(item => item.repeat)).size, repeats, `Missing repeats: ${metadata.label}`);
     assert.equal(group.length, repeats, `Duplicate repeats: ${metadata.label}`);
     const all = group.map(item => metrics(item.result));
-    return { ...metadata,
+    const acceptance = metadata.kind === "repeat-sphere" ? {
+      passedRepeats: group.filter(item => Object.values(item.result.repeatedSpheres.acceptance).every(Boolean)).length,
+      totalRepeats: group.length,
+    } : undefined;
+    return { ...metadata, acceptance,
       metrics: Object.fromEntries(Object.keys(all[0]).map(key => [key, range(all.map(item => item[key]))])) };
   });
 }
@@ -88,12 +142,11 @@ function describeChanges(baseline, comparison) {
 }
 
 function compare(rows) {
-  return rows.filter(row => row.fps === "" && row.present === "standard").map(row => {
-    const { gpu, kind, shape } = row;
-    const other = rows.find(item => item.gpu === gpu && item.kind === kind && item.shape === shape &&
-      item.fps === "20" && item.present === "standard");
-    assert(other, `Missing comparison for ${gpu}, ${kind}, ${shape}`);
-    return { gpu, kind, shape, ...describeChanges(row.metrics, other.metrics) };
+  return rows.filter(row => row.fps === "20").map(row => {
+    const { gpu, kind } = row;
+    const baseline = rows.find(item => item.gpu === gpu && item.kind === kind && !item.workBudgetMs && !item.fps);
+    assert(baseline, `Missing comparison for ${gpu}, ${kind}`);
+    return { gpu, kind, present: row.present, ...describeChanges(baseline.metrics, row.metrics) };
   });
 }
 

@@ -15,7 +15,7 @@ const repeats = Number(values.repeats);
 assert(/^[1-9]\d*$/.test(values.repeats) && Number.isSafeInteger(repeats), "repeats must be a positive integer");
 const app = fileURLToPath(new URL("../../", import.meta.url));
 const root = path.resolve(app, "../..");
-const output = path.join(root, "docs/hestia/engine-v2/phase-2/2.2", tag);
+const output = path.join(root, "docs/hestia/engine-v2/phase-2/2.3", tag);
 const pwsh = "C:/IFI_SourceCode/Utils/PowerShell/pwsh.exe";
 const git = "C:/Program Files/Git/cmd/git.exe";
 const host = fileURLToPath(new URL("host.ps1", import.meta.url));
@@ -95,17 +95,146 @@ function percentile(values, fraction) {
   return sorted[Math.ceil(sorted.length * fraction) - 1];
 }
 
-function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshMs, changedPixels }, fps) {
+const stepBudgetMs = 16.7;
+
+function evaluateRelease(steps) {
+  let bodies = 0;
+  let lastRelease = -1;
+  let completedAt = -1;
+  let last;
+  for (const [index, { report }] of steps.entries()) {
+    last = report;
+    bodies += report.releasedBodies;
+    if (report.releasedBodies > 0) lastRelease = index;
+    if (bodies && !report.generationPending && !report.connectivityPending && !report.releaseQueueLength) {
+      completedAt = index;
+      break;
+    }
+  }
+  const complete = completedAt >= 0;
+  return {
+    complete,
+    bodies,
+    steps: complete ? completedAt + 1 : null,
+    simulationMs: complete ? (completedAt + 1) * (1000 / 60) : null,
+    lastBodyStep: lastRelease >= 0 ? steps[lastRelease].report.step : null,
+    wallMs: complete ? steps[completedAt].endedAt - steps[0].startedAt : null,
+    longestStepMs: complete ? Math.max(...steps.slice(0, completedAt + 1).map(({ report }) => report.totalMs)) : null,
+    pendingAtEnd: { generation: last.generationPending, connectivity: last.connectivityPending, release: last.releaseQueueLength },
+  };
+}
+
+function evaluateMovingBodies(steps) {
+  const bins = new Map();
+  let firstOverBudget;
+  let minOverBudgetCount = null;
+  for (const { report } of steps) {
+    const { movingBodies: count, totalMs, step } = report;
+    const lower = count === 0 ? 0 : Math.floor((count - 1) / 25) * 25 + 1;
+    const bin = bins.get(lower) ?? [];
+    bin.push(totalMs);
+    bins.set(lower, bin);
+    if (totalMs <= stepBudgetMs) continue;
+    firstOverBudget ??= { step, count, totalMs };
+    minOverBudgetCount = Math.min(minOverBudgetCount ?? count, count);
+  }
+  return { firstOverBudget, minOverBudgetCount,
+    ranges: [...bins].sort(([a], [b]) => a - b).map(([lower, times]) => ({
+      lower, upper: lower ? lower + 24 : 0, steps: times.length, stepP95Ms: percentile(times, 0.95),
+      maxStepMs: Math.max(...times), stepsAbove16_7: times.filter(time => time > stepBudgetMs).length,
+    })) };
+}
+
+function evaluateRecovery(seconds, startAt) {
+  const lastSlow = seconds.findLastIndex(sample => sample.steps < 59);
+  if (lastSlow < 0) return { status: seconds.length ? "never-slowed" : "unobserved" };
+  const recovered = seconds[lastSlow + 3];
+  return recovered
+    ? { status: "recovered", afterMs: recovered.startAt + 1000 - startAt }
+    : { status: "not-recovered" };
+}
+
+function evaluateBalance(steps) {
+  let maxCellError = 0, maxMassErrorKg = 0;
+  for (const { report } of steps) {
+    const cells = report.terrainCells + report.bodyCells + report.particleCells + report.directRemovedCellsTotal + report.unspawnedCells;
+    const massKg = report.terrainMassKg + report.bodyMassKg + report.particleMassKg +
+      report.directRemovedMassKg + report.unspawnedMassKg;
+    maxCellError = Math.max(maxCellError, Math.abs(report.initialCells - cells));
+    maxMassErrorKg = Math.max(maxMassErrorKg, Math.abs(report.initialMassKg - massKg));
+  }
+  const { initialCells, terrainCells, bodyCells, particleCells, directRemovedCellsTotal, unspawnedCells, initialMassKg,
+    terrainMassKg, bodyMassKg, particleMassKg, directRemovedMassKg, unspawnedMassKg } = steps.at(-1).report;
+  return { maxCellError, maxMassErrorKg, final: { initialCells, terrainCells, bodyCells, particleCells,
+    directRemovedCellsTotal, unspawnedCells, initialMassKg, terrainMassKg, bodyMassKg, particleMassKg, directRemovedMassKg, unspawnedMassKg } };
+}
+
+function evaluateDebris(steps) {
+  const reports = steps.map(({ report }) => report);
+  const last = reports.at(-1);
+  const peak = key => Math.max(...reports.map(report => report[key]));
+  const sum = key => reports.reduce((total, report) => total + report[key], 0);
+  return {
+    peakBodies: peak("bodyCount"),
+    bodiesAtEnd: last.bodyCount,
+    awakeAtEnd: last.activeBodies,
+    queuedAtEnd: last.releaseQueueLength,
+    maxWaitSteps: Math.max(last.releaseWaitMaxSteps, peak("oldestQueuedWaitSteps")),
+    completedMaxWaitSteps: last.releaseWaitMaxSteps,
+    completedMeanWaitSteps: last.releaseWaitMeanSteps,
+    oldestQueuedWaitStepsAtEnd: last.oldestQueuedWaitSteps,
+    peakOldestQueuedWaitSteps: peak("oldestQueuedWaitSteps"),
+    overloadParticleFragments: sum("overloadParticleFragments"),
+    overloadParticleSteps: reports.filter(report => report.overloadParticleFragments > 0).length,
+    escapedDebrisBodies: sum("escapedDebrisBodies"),
+    escapedDebrisCells: sum("escapedDebrisCells"),
+    returnStats: last.returnStats,
+    returnTransfers: reports.flatMap(({ step, returnTransfers }) => returnTransfers.map(transfer => ({
+      step,
+      ...transfer,
+      cellDeviation: transfer.terrainCells - transfer.beforeCells,
+      massDeviationKg: transfer.terrainMassKg - transfer.beforeMassKg,
+    }))),
+  };
+}
+
+function evaluateRepeatedSpheres(steps, lastSphereStep, stepsAboveBudget, balance, debris) {
+  const reports = steps.map(({ report }) => report);
+  const last = reports.at(-1);
+  const atLastSphere = reports.find(report => report.step === lastSphereStep);
+  const returnedAndRemaining = last.returnStats.bodies + last.bodyCount;
+  const terrainReturnRate = returnedAndRemaining ? last.returnStats.terrainBodies / returnedAndRemaining : null;
+  return {
+    lastWavePeak: Math.max(...reports.filter(report => report.step >= lastSphereStep).map(report => report.bodyCount)),
+    bodiesAtLastSphere: atLastSphere.bodyCount,
+    awakeAtLastSphere: atLastSphere.activeBodies,
+    terrainReturnRate,
+    acceptance: {
+      noPendingFragments: !last.releaseQueueLength && !last.generationPending &&
+        !last.connectivityPending,
+      bodyCountDropped: last.bodyCount < debris.peakBodies,
+      terrainReturnTarget: terrainReturnRate !== null && terrainReturnRate >= 0.8,
+      massBalanced: balance.maxCellError === 0 && balance.maxMassErrorKg === 0,
+      withinStepBudget: stepsAboveBudget === 0,
+    },
+  };
+}
+
+function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshMs, changedPixels,
+  settled, observationLimitReached, duringCollapse, sphereSchedule }, fps) {
   const steps = measurements.steps.filter(({ report }) => report.step >= firstStep && report.step < firstStep + stepCount);
   assert.equal(steps.length, stepCount);
   assert(steps.every(({ report }, index) => report.step === firstStep + index && Number.isFinite(report.totalMs)));
   const values = steps.map(({ report }) => report.totalMs);
+  const above16_7 = values.filter(value => value > stepBudgetMs).length;
+  const balance = kind === "einsturz" || kind === "repeat-sphere" ? evaluateBalance(steps) : undefined;
+  const debris = evaluateDebris(steps);
   let worst;
   for (let start = 0; start + 60 <= values.length; start++) {
     const window = values.slice(start, start + 60);
     const meanMs = window.reduce((sum, time) => sum + time, 0) / window.length;
     if (!worst || meanMs > worst.meanMs) worst = { firstStep: steps[start].report.step, meanMs,
-      above16_7: window.filter(value => value > 16.7).length, longestMs: Math.max(...window) };
+      above16_7: window.filter(value => value > stepBudgetMs).length, longestMs: Math.max(...window) };
   }
   const frames = measurements.frames.filter(frame => frame.submittedAt >= steps[0].endedAt &&
     frame.submittedAt <= steps.at(-1).endedAt);
@@ -117,14 +246,26 @@ function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshM
   const refreshMedian = percentile(stationaryRefreshMs, 0.5);
   const intervals = frames.slice(1).map((frame, index) => frame.submittedAt - frames[index].submittedAt);
   const targetSceneIntervalMs = fps ? 1000 / Number(fps) : refreshMedian;
-  const scale = measurements.timeScale.filter(sample => sample.startAt >= steps[0].startedAt &&
-    sample.startAt + 1000 <= steps.at(-1).endedAt).map(sample => sample.factor);
+  const fullSeconds = measurements.timeScale.filter(sample => sample.startAt >= steps[0].startedAt &&
+    sample.startAt + 1000 <= steps.at(-1).endedAt);
+  const scale = fullSeconds.map(sample => sample.factor);
+  const startAt = steps[0].startedAt;
+  const durationMs = steps.at(-1).endedAt - startAt;
+  const seconds = fullSeconds.map(sample => {
+    const inSecond = (time) => time >= sample.startAt && time < sample.startAt + 1000;
+    const sceneFrames = frames.filter(frame => inSecond(frame.submittedAt)).length;
+    const gaps = intervals.filter((_, index) => inSecond(frames[index + 1].submittedAt));
+    return { ...sample, afterMs: sample.startAt - startAt, sceneFrames,
+      maxSceneGapMs: gaps.length ? Math.max(...gaps) : null,
+      sceneGapsOverTwoIntervals: targetSceneIntervalMs ? gaps.filter(gap => gap > 2 * targetSceneIntervalMs).length : null };
+  });
   const peak = key => Math.max(...steps.map(({ report }) => report[key]));
   const sum = key => steps.reduce((total, { report }) => total + report[key], 0);
   return {
     kind, changedPixels, adapter: measurements.adapter, steps: steps.length, worst60: worst,
+    durationMs, settled, observationLimitReached, duringCollapse, seconds,
     meanMs: values.reduce((sum, value) => sum + value, 0) / values.length,
-    above16_7: values.filter(value => value > 16.7).length, longestMs: Math.max(...values),
+    above16_7, longestMs: Math.max(...values),
     movingBodiesPeak: peak("movingBodies"),
     activeBodiesPeak: peak("activeBodies"),
     spawnedHaufenBodies: peak("spawnedHaufenBodies"),
@@ -134,6 +275,15 @@ function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshM
     haufenHeightPeakM: peak("haufenHeightM"),
     particles: sum("particles"),
     returnedBodies: sum("returnedBodies"),
+    release: kind === "sphere" || kind === "grenade" ? evaluateRelease(steps) : undefined,
+    movingBodies: kind === "haufen" ? evaluateMovingBodies(steps) : undefined,
+    recovery: kind === "haufen" || kind === "einsturz" ? evaluateRecovery(fullSeconds, startAt) : undefined,
+    balance,
+    debris,
+    repeatedSpheres: kind === "repeat-sphere"
+      ? evaluateRepeatedSpheres(steps, sphereSchedule.at(-1).step, above16_7, balance, debris) : undefined,
+    damage: kind === "einsturz" ? { terrainCells: sum("impactTerrainCells"), bodyCells: sum("impactBodyCells"),
+      pendingAtEnd: steps.at(-1).report.impactPending } : undefined,
     observedStepsPerSecond: 1000 * (steps.length - 1) / (steps.at(-1).startedAt - steps[0].startedAt),
     idleRafHz: refreshMedian ? 1000 / refreshMedian : null,
     displayFps: intervals.length ? 1000 * intervals.length / intervals.reduce((a, b) => a + b, 0) : null,
@@ -162,11 +312,11 @@ async function stopTestTree(child) {
   await execChild(path.join(process.env.SystemRoot, "System32/taskkill.exe"), ["/PID", String(child.pid), "/T", "/F"]).result;
 }
 
-async function runCase({ label, gpu, kind, shape, simd, fps, present }, repeat, position) {
+async function runCase({ label, gpu, kind, count, workBudgetMs, simd, fps, present }, repeat, position) {
   const relativeDir = path.join(`repeat-${String(repeat).padStart(2, "0")}`, label);
   const directory = path.join(output, relativeDir);
   const dxgi = record.dxgi.find(adapter => adapter.Device === deviceIds[gpu]);
-  const item = { label, gpu, kind, simd, shape, fps, present, repeat, position, dxgi, host: [] };
+  const item = { label, gpu, kind, simd, count, workBudgetMs, fps, present, repeat, position, dxgi, host: [] };
   record.cases.push(item);
   const sample = async phase => {
     const measurement = await hostSample(phase);
@@ -176,9 +326,10 @@ async function runCase({ label, gpu, kind, shape, simd, fps, present }, repeat, 
   await sample("before");
   await mkdir(directory, { recursive: true });
   const { child, result } = execChild(process.execPath,
-    [cli, "test", "--config", "playwright.engine-v2.config.ts", "--grep", `^.*Messfall ${kind}$`], {
+    [cli, "test", "--config", "playwright.engine-v2.config.ts", "--grep", `^.*Messfall ${kind}${count ? ` ${count}` : ""}$`], {
     env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: "C:/IFI_SourceCode/Utils/ms-playwright",
-      HESTIA_V2_SERIES: "1", HESTIA_V2_SIMD: String(simd), HESTIA_V2_GPU: gpu, HESTIA_V2_SHAPE: shape, HESTIA_V2_FPS: fps,
+      HESTIA_V2_SERIES: "1", HESTIA_V2_SIMD: String(simd), HESTIA_V2_GPU: gpu, HESTIA_V2_FPS: fps,
+      HESTIA_V2_WORK_BUDGET: workBudgetMs === undefined ? "" : String(workBudgetMs),
       HESTIA_V2_PRESENT: present,
       HESTIA_V2_CASE_DIR: directory },
     stdio: "inherit",
@@ -219,8 +370,12 @@ async function runCase({ label, gpu, kind, shape, simd, fps, present }, repeat, 
   const browser = JSON.parse(await readFile(path.join(output, item.browserPath), "utf8"));
   item.browserVersion = browser.browser;
   assert.equal(browser.present, present);
+  assert.equal(browser.fps, fps);
+  assert.equal(browser.simd, String(simd));
   assert.equal(browser.runs.length, 1);
   assert.equal(browser.runs[0].kind, kind);
+  assert.equal(browser.runs[0].count, count);
+  assert.equal(browser.runs[0].workBudgetMs, workBudgetMs);
   assert.equal(browser.runs[0].measurements.adapter?.device.toLowerCase(), dxgi.Device, "WebGPU does not match the expected DXGI adapter");
   item.luidObservedInWddm = item.host.some(sample => sample.gpuRows.some(row =>
     row?.Name.toLowerCase().includes(dxgi.Luid.toLowerCase())));

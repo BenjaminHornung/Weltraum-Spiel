@@ -21,9 +21,8 @@ function cellCount(bits) {
   return count;
 }
 
-const shape = (process.argv[3] ?? "voxels") === "compound" ? 0 : 1;
 for (const kind of ["M", "sphere"]) {
-  const world = new World(17845293n, shape);
+  const world = new World(17845293n);
   try {
     const blocks = new Map();
     const owners = new Map();
@@ -47,13 +46,15 @@ for (const kind of ["M", "sphere"]) {
     let moving = 0;
     let returned = 0;
     let done = false;
+    let peakBatch = 0;
     for (let i = 0; i < 180; i++) {
       const report = JSON.parse(world.step());
       if (i === 0) {
         assert.equal(report.newBodies, 0);
         assert.equal(report.removedCells, kind === "M" ? 5000 : 4992);
       }
-      assert.ok(report.releasedBodies <= 1);
+      peakBatch = Math.max(peakBatch, report.releasedBodies);
+      assert.equal(report.initialCells, report.terrainCells + report.bodyCells + report.particleCells + report.directRemovedCellsTotal);
       moving = Math.max(moving, report.movingBodies);
       removed += report.removedCells;
       const changes = world.take_changes();
@@ -106,9 +107,34 @@ for (const kind of ["M", "sphere"]) {
       }
     }
     assert.ok(done, `${kind} must complete the release queue and move bodies`);
+    assert.ok(peakBatch > 1);
     assert.ok(particleGroups > 0);
-    console.log(JSON.stringify({ variant, shape, kind, removed, released, particleGroups, particleCells, moving, returned, wasmMemoryBytes: memory.buffer.byteLength }));
+    console.log(JSON.stringify({ variant, kind, removed, released, particleGroups, particleCells, moving, returned, peakBatch, wasmMemoryBytes: memory.buffer.byteLength }));
   } finally {
     world.free();
   }
+}
+
+const hall = new World(17845293n, 2);
+hall.take_changes().free();
+hall.submit_remove_supports();
+let floorDamage = 0;
+let bodyDamage = 0;
+let roofReleased = false;
+try {
+  for (let step = 0; step < 250; step++) {
+    const report = JSON.parse(hall.step());
+    assert.equal(report.directRemovedCellsTotal, 3200);
+    assert.equal(report.initialCells, report.terrainCells + report.bodyCells + report.particleCells + report.directRemovedCellsTotal);
+    assert.equal(report.initialMassKg, report.terrainMassKg + report.bodyMassKg + report.particleMassKg + report.directRemovedMassKg);
+    floorDamage += report.impactTerrainCells;
+    bodyDamage += report.impactBodyCells;
+    roofReleased ||= report.bodyCells === 200000;
+    hall.take_changes().free();
+    if (roofReleased && floorDamage > 0 && bodyDamage > 0) break;
+  }
+  assert.ok(roofReleased && floorDamage > 0 && bodyDamage > 0, "roof release and both contact damage paths");
+  console.log(JSON.stringify({ variant, kind: "einsturz", supportsRemoved: 3200, roofCells: 200000, floorDamage, bodyDamage }));
+} finally {
+  hall.free();
 }

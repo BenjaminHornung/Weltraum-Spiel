@@ -1,6 +1,37 @@
 export type Cell = [number, number, number];
-export type EditKind = "cut" | "grenade" | "sphere";
-export type TerrainKind = "sprengplatz" | "haufen";
+export type TerrainEdit = { kind: "cut" | "grenade" | "sphere"; cell: Cell };
+export type EngineEdit = TerrainEdit | { kind: "remove-supports" };
+export type EditKind = EngineEdit["kind"];
+export type TerrainKind = "sprengplatz" | "haufen" | "einsturz";
+export type HaufenCount = 200 | 400 | 800;
+
+export interface ScheduledSphere {
+  step: number;
+  cell: Cell;
+}
+
+export interface ReturnTransfer {
+  bodyId: number;
+  beforeCells: number;
+  terrainCells: number;
+  particleCells: number;
+  beforeMassKg: number;
+  terrainMassKg: number;
+  particleMassKg: number;
+}
+
+export interface ReturnStats extends Omit<ReturnTransfer, "bodyId"> {
+  bodies: number;
+  terrainBodies: number;
+  lostCells: number;
+  gainedCells: number;
+  lostMassKg: number;
+  gainedMassKg: number;
+  maxCellDeviation: number;
+  meanCellDeviation: number;
+  maxMassDeviationKg: number;
+  meanMassDeviationKg: number;
+}
 
 export const cellMeters = 0.125;
 export const blockSize = 16;
@@ -19,23 +50,51 @@ export interface StepReport {
   formationMs: number;
   rapierTransferMs: number;
   physicsMs: number;
+  physicsReserveMs: number;
   removedCells: number;
   newBodies: number;
   movingBodies: number;
   activeBodies: number;
+  bodyCount: number;
+  releaseWaitMaxSteps: number;
+  releaseWaitMeanSteps: number;
+  oldestQueuedWaitSteps: number;
+  overloadParticleFragments: number;
   releasedBodies: number;
   releaseQueueLength: number;
   connectivityPending: number;
   generationPending: number;
   particles: number;
   returnedBodies: number;
+  returnTransfer: ReturnTransfer | null;
+  returnTransfers: ReturnTransfer[];
+  returnStats: ReturnStats;
   releaseMs: number;
+  releaseColliderMs: number;
   returnMs: number;
+  returnColliderMs: number;
+  escapedDebrisBodies: number;
+  escapedDebrisCells: number;
   spawnedHaufenBodies: number;
   escapedOverWall: number;
   escapedThroughWall: number;
   escapedThroughFloor: number;
   haufenHeightM: number;
+  initialCells: number;
+  terrainCells: number;
+  bodyCells: number;
+  particleCells: number;
+  directRemovedCellsTotal: number;
+  unspawnedCells: number;
+  initialMassKg: number;
+  terrainMassKg: number;
+  bodyMassKg: number;
+  particleMassKg: number;
+  directRemovedMassKg: number;
+  unspawnedMassKg: number;
+  impactTerrainCells: number;
+  impactBodyCells: number;
+  impactPending: number;
 }
 
 export interface TimeScaleSample {
@@ -45,8 +104,9 @@ export interface TimeScaleSample {
 }
 
 export type WorkerCommand =
-  | { type: "start"; wasmUrl: string; shape: 0 | 1; terrain: TerrainKind; measure: boolean }
-  | { type: "edit"; kind: EditKind; cell: Cell };
+  | { type: "start"; wasmUrl: string; terrain: TerrainKind; haufenCount: HaufenCount; workBudgetMs?: number; measure: boolean;
+    sphereSchedule?: ScheduledSphere[] }
+  | ({ type: "edit" } & EngineEdit);
 
 export interface Changes {
   blockKeys: Int32Array;

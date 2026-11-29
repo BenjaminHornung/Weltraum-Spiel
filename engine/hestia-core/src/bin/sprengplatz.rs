@@ -1,126 +1,188 @@
 use std::time::{Duration, Instant};
 
 use hestia_core::{
-    CUT_CELL, DEFAULT_SEED, Edit, FLOOR_GRENADE_CELL, FragmentShape, GRENADE_CELL, SPHERE_CENTER,
-    SPHERE_IMPULSE, SPHERE_RADIUS, TerrainKind, WorkLimits, World, WorldConfig,
+    CUT_CELL, DEFAULT_SEED, Edit, FLOOR_GRENADE_CELL, GRENADE_CELL, REPEAT_SPHERE_CENTERS,
+    REPEAT_SPHERE_INTERVAL_STEPS, REPEAT_SPHERE_REST_STEPS, SPHERE_CENTER, SPHERE_IMPULSE,
+    SPHERE_RADIUS, TerrainKind, WorkLimits, World, WorldConfig,
 };
 
 fn main() -> Result<(), String> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    let [class, shape, run, options @ ..] = args.as_slice() else {
-        return Err(
-            "usage: sprengplatz <S|M|M-floor|sphere|haufen> <compound|voxels> <smoke|steps, >= 61> [active-limit]".into(),
-        );
+    let [case, run, options @ ..] = args.as_slice() else {
+        return Err("usage: sprengplatz <S|M|M-floor|sphere|repeat-sphere|einsturz|haufen|haufen400|haufen800> <probe|steps> [--budgets=2,4,6,8,10] [--active-limit=N]".into());
     };
-    let edit = match class.as_str() {
-        "S" => Some(Edit::Cut { cell: CUT_CELL }),
-        "M" => Some(Edit::Grenade { cell: GRENADE_CELL }),
-        "M-floor" => Some(Edit::Grenade {
-            cell: FLOOR_GRENADE_CELL,
-        }),
-        "sphere" => Some(Edit::Sphere {
-            center: SPHERE_CENTER,
-            radius: SPHERE_RADIUS,
-            impulse: SPHERE_IMPULSE,
-        }),
-        "haufen" => None,
-        _ => return Err("class must be S, M, M-floor, sphere, or haufen".into()),
+    let (terrain, edit, haufen_count) = match case.as_str() {
+        "S" => (
+            TerrainKind::Sprengplatz,
+            Some(Edit::Cut { cell: CUT_CELL }),
+            200,
+        ),
+        "M" => (
+            TerrainKind::Sprengplatz,
+            Some(Edit::Grenade { cell: GRENADE_CELL }),
+            200,
+        ),
+        "M-floor" => (
+            TerrainKind::Sprengplatz,
+            Some(Edit::Grenade {
+                cell: FLOOR_GRENADE_CELL,
+            }),
+            200,
+        ),
+        "sphere" => (
+            TerrainKind::Sprengplatz,
+            Some(Edit::Sphere {
+                center: SPHERE_CENTER,
+                radius: SPHERE_RADIUS,
+                impulse: SPHERE_IMPULSE,
+            }),
+            200,
+        ),
+        "repeat-sphere" => (TerrainKind::Sprengplatz, None, 200),
+        "einsturz" => (TerrainKind::Einsturz, Some(Edit::RemoveSupports), 200),
+        "haufen" => (TerrainKind::Haufen, None, 200),
+        "haufen400" => (TerrainKind::Haufen, None, 400),
+        "haufen800" => (TerrainKind::Haufen, None, 800),
+        _ => return Err("unknown case".into()),
     };
-    let fragment_shape = match shape.as_str() {
-        "compound" => FragmentShape::Compound,
-        "voxels" => FragmentShape::Voxels,
-        _ => return Err("shape must be compound or voxels".into()),
-    };
-    let smoke = run == "smoke";
-    let (steps, edit_step) = if smoke {
-        (24, 0)
+    let probe = run == "probe";
+    let repeated = case == "repeat-sphere";
+    let edit_step = if probe { 1 } else { 61 };
+    let repeat_end = edit_step
+        + (REPEAT_SPHERE_CENTERS.len() - 1) * REPEAT_SPHERE_INTERVAL_STEPS
+        + REPEAT_SPHERE_REST_STEPS;
+    let steps = if probe {
+        if repeated { repeat_end } else { 180 }
     } else {
-        let steps = run.parse::<usize>().ok().filter(|&steps| steps >= 61);
-        (
-            steps.ok_or("a measurement run needs at least 61 steps")?,
-            60,
-        )
+        run.parse::<usize>()
+            .ok()
+            .filter(|&steps| steps >= 61)
+            .ok_or("steps must be >= 61")?
     };
-    let terrain = if edit.is_some() {
-        TerrainKind::Sprengplatz
+    if repeated && steps < repeat_end {
+        return Err(format!("repeat-sphere needs at least {repeat_end} steps"));
+    }
+    let defaults = WorkLimits::for_terrain(terrain);
+    let mut active_limit = if matches!(terrain, TerrainKind::Haufen) {
+        haufen_count
     } else {
-        TerrainKind::Haufen
+        defaults.active_limit
     };
-    let mut limits = WorkLimits::for_terrain(terrain);
-    match options {
-        [] => {}
-        [limit] => limits.active_limit = limit.parse().map_err(|_| "invalid active limit")?,
-        _ => return Err("expected at most one active limit".into()),
-    }
-    let active_limit = limits.active_limit;
-    let start = Instant::now();
-    let mut world = World::new(WorldConfig {
-        terrain,
-        seed: DEFAULT_SEED,
-        fragment_shape,
-    });
-    if !world.configure_work(limits) {
-        return Err("active limit must be 1..=200".into());
-    }
-    let setup_ms = start.elapsed().as_secs_f64() * 1000.0;
-    let initial = world.take_changes();
-    let initial_blocks = initial.blocks.len();
-    let occupied_cells: u32 = initial
-        .blocks
-        .iter()
-        .flat_map(|block| block.bits)
-        .map(u8::count_ones)
-        .sum();
-    drop(initial);
-
-    let mut reports = Vec::with_capacity(steps);
-    let mut touched_blocks = std::collections::BTreeSet::new();
-    let mut sizes = Vec::new();
-    let mut particle_sizes = Vec::new();
-    let start = Instant::now();
-    let interval = Duration::from_secs_f64(1.0 / 60.0);
-    let mut due = start;
-    for index in 0..steps {
-        if !smoke && let Some(wait) = due.checked_duration_since(Instant::now()) {
-            std::thread::sleep(wait);
+    let mut budgets = vec![defaults.work_budget_ms];
+    for option in options {
+        if let Some(value) = option.strip_prefix("--budgets=") {
+            budgets = value
+                .split(',')
+                .map(|v| v.parse::<f64>().map_err(|_| "invalid budget"))
+                .collect::<Result<_, _>>()?;
+        } else if let Some(value) = option.strip_prefix("--active-limit=") {
+            active_limit = value.parse().map_err(|_| "invalid body limit")?;
+        } else {
+            return Err("unknown option".into());
         }
-        let entered_at = Instant::now();
-        if index == edit_step
-            && let Some(edit) = edit
-        {
-            world.submit(edit);
+    }
+    for budget in budgets {
+        let mut world = World::new(WorldConfig {
+            terrain,
+            seed: DEFAULT_SEED,
+            haufen_count,
+        });
+        if !world.configure_work(WorkLimits {
+            work_budget_ms: budget,
+            active_limit,
+            ..defaults
+        }) {
+            return Err("world rejected the budget or body limit".into());
         }
-        reports.push(world.step());
-        let changes = world.take_changes();
-        touched_blocks.extend(changes.blocks.into_iter().map(|block| block.key));
-        sizes.extend(changes.new_bodies.into_iter().map(|body| body.cells.len()));
-        particle_sizes.extend(
-            changes
-                .particles
-                .into_iter()
-                .map(|particle| particle.cell_count),
+        world.take_changes();
+        let interval = Duration::from_secs_f64(1.0 / 60.0);
+        let start = Instant::now();
+        let mut due = start;
+        let mut reports = Vec::with_capacity(steps);
+        let mut initial_release_finished = None;
+        for step in 1..=steps {
+            if !probe && let Some(wait) = due.checked_duration_since(Instant::now()) {
+                std::thread::sleep(wait);
+            }
+            let entered_at = Instant::now();
+            if step == edit_step
+                && let Some(edit) = edit
+            {
+                world.submit(edit);
+            }
+            if repeated
+                && let Some(elapsed) = step.checked_sub(edit_step)
+                && elapsed % REPEAT_SPHERE_INTERVAL_STEPS == 0
+                && let Some(&center) =
+                    REPEAT_SPHERE_CENTERS.get(elapsed / REPEAT_SPHERE_INTERVAL_STEPS)
+            {
+                world.submit(Edit::Sphere {
+                    center,
+                    radius: SPHERE_RADIUS,
+                    impulse: SPHERE_IMPULSE,
+                });
+            }
+            let report = world.step();
+            if edit.is_some()
+                && step >= edit_step
+                && initial_release_finished.is_none()
+                && report.release_queue_length == 0
+                && report.generation_pending == 0
+                && report.connectivity_pending == 0
+            {
+                initial_release_finished = Some(step - edit_step + 1);
+            }
+            reports.push(report);
+            world.take_changes();
+            due = (due + interval).max(entered_at);
+        }
+        let longest_ms = reports
+            .iter()
+            .map(|report| report.total_ms)
+            .fold(0.0_f64, f64::max);
+        let peak_body_count = reports
+            .iter()
+            .map(|report| report.body_count)
+            .max()
+            .unwrap();
+        let last = reports.last().unwrap();
+        let elapsed_ms = start.elapsed().as_secs_f64() * 1000.0;
+        let retirement_diagnostics = repeated.then(|| world.retirement_diagnostics());
+        let balance_error_steps = reports
+            .iter()
+            .filter(|report| {
+                report.initial_cells
+                    != report.terrain_cells
+                        + report.body_cells
+                        + report.particle_cells
+                        + report.direct_removed_cells_total
+                        + report.unspawned_cells
+                    || report.initial_mass_kg
+                        != report.terrain_mass_kg
+                            + report.body_mass_kg
+                            + report.particle_mass_kg
+                            + report.direct_removed_mass_kg
+                            + report.unspawned_mass_kg
+            })
+            .count();
+        println!(
+            "{}",
+            serde_json::json!({
+                "case": case, "seed": DEFAULT_SEED, "editStep": edit_step, "workBudgetMs": budget,
+                "activeLimit": active_limit, "elapsedMs": elapsed_ms,
+                "firstReleaseWaveSteps": initial_release_finished, "longestMs": longest_ms,
+                "peakBodyCount": peak_body_count, "bodyCount": last.body_count,
+                "releaseQueueLength": last.release_queue_length, "returnStats": last.return_stats,
+                "releaseWaitMaxSteps": last.release_wait_max_steps,
+                "overloadParticleFragments": reports.iter().map(|report| report.overload_particle_fragments).sum::<usize>(),
+                "overloadParticleSteps": reports.iter().filter(|report| report.overload_particle_fragments > 0).count(),
+                "escapedDebrisBodies": reports.iter().map(|report| report.escaped_debris_bodies).sum::<usize>(),
+                "escapedDebrisCells": reports.iter().map(|report| report.escaped_debris_cells).sum::<usize>(),
+                "retirementDiagnostics": retirement_diagnostics,
+                "balanceErrorSteps": balance_error_steps,
+                "stepTimes": reports,
+            })
         );
-        due = (due + interval).max(entered_at);
     }
-    sizes.sort_unstable();
-    println!(
-        "{}",
-        serde_json::json!({
-            "class": class,
-            "shape": fragment_shape,
-            "seed": DEFAULT_SEED,
-            "edit": format!("{edit:?}"),
-            "setupMs": setup_ms,
-            "initialBlocks": initial_blocks,
-            "occupiedCells": occupied_cells,
-            "changedBlocks": touched_blocks.len(),
-            "activeLimit": active_limit,
-            "fragmentSizes": sizes,
-            "fragments": sizes.len(),
-            "particleSizes": particle_sizes,
-            "elapsedMs": start.elapsed().as_secs_f64() * 1000.0,
-            "stepTimes": reports,
-        })
-    );
     Ok(())
 }

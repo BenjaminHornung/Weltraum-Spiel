@@ -1,9 +1,12 @@
+#[cfg(test)]
 use std::collections::{BTreeSet, HashSet};
 
 #[cfg(test)]
 use serde::Deserialize;
 
-use crate::structure::{CELL_METERS, Cell, DENSITIES, Voxel, cells};
+#[cfg(test)]
+use crate::structure::cells;
+use crate::structure::{CELL_METERS, Cell, Voxel};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[cfg_attr(test, derive(Deserialize))]
@@ -31,6 +34,7 @@ pub fn extent(min: Cell, max: Cell) -> Cell {
     Cell(std::array::from_fn(|axis| max.0[axis] - min.0[axis]))
 }
 
+#[cfg(test)]
 pub fn exact_boxes(members: &[Voxel]) -> Vec<BoxCells> {
     let mut occupied: HashSet<_> = members.iter().map(|voxel| voxel.cell).collect();
     let seeds: BTreeSet<_> = occupied.iter().copied().collect();
@@ -71,7 +75,7 @@ pub struct Mass {
 }
 
 fn voxel_mass(voxel: &Voxel) -> f64 {
-    DENSITIES[voxel.material_id as usize] * CELL_METERS.powi(3)
+    crate::material::cell_mass(voxel.material_id)
 }
 
 fn voxel_center(voxel: &Voxel, origin: Cell) -> [f64; 3] {

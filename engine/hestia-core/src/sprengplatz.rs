@@ -11,10 +11,23 @@ pub const FLOOR_GRENADE_CELL: [i32; 3] = [256, 11, 256];
 pub const SPHERE_CENTER: [i32; 3] = [112, 31, 80];
 pub const SPHERE_RADIUS: u32 = 14;
 pub const SPHERE_IMPULSE: f32 = 2.0;
+pub const REPEAT_SPHERE_INTERVAL_STEPS: usize = 120;
+pub const REPEAT_SPHERE_REST_STEPS: usize = 2400;
+pub const REPEAT_SPHERE_CENTERS: [[i32; 3]; 10] = [
+    SPHERE_CENTER,
+    [184, 11, 136],
+    [256, 11, 136],
+    [328, 11, 136],
+    [184, 11, 208],
+    [256, 11, 208],
+    [328, 11, 208],
+    [184, 11, 280],
+    [256, 11, 280],
+    [328, 11, 280],
+];
 pub(crate) const SPHERE_FRACTURE_MARGIN: u32 = 4;
 
 const STONE: u8 = 1;
-const TILE_SIZE: [i32; 3] = [10, 7, 10];
 const NO_REGION: usize = usize::MAX;
 const GRENADE_SIZE: [i32; 3] = [25, 8, 25];
 const GRENADE_CELLS: usize = 5000;
@@ -92,17 +105,24 @@ impl RegionBox {
 
 pub(crate) fn plan(terrain: &Terrain, seed: u64, edit: Edit) -> Option<FracturePlan> {
     let hit = Cell(match edit {
-        Edit::Cut { cell } | Edit::Grenade { cell } => cell,
+        Edit::RemoveSupports => return None,
+        Edit::Cut { cell } | Edit::Grenade { cell } | Edit::Impact { cell, .. } => cell,
         Edit::Sphere { center, .. } => center,
     });
     if !matches!(edit, Edit::Sphere { .. }) && !terrain.contains(hit) {
         return None;
     }
     let (cut, mut damage, release_border) = match edit {
+        Edit::RemoveSupports => return None,
         Edit::Cut { cell } => (
             RegionBox::new(cell, [4, 4, 4]),
             RegionBox::new(cell.map(|v| v - 1), [6, 6, 6]),
             false,
+        ),
+        Edit::Impact { cell, .. } => (
+            RegionBox::new(cell.map(|v| v - 1), [3; 3]),
+            RegionBox::new(cell.map(|v| v - 3), [7; 3]),
+            true,
         ),
         Edit::Grenade { .. } => {
             let cut = grenade_cut(terrain, hit);
@@ -135,6 +155,12 @@ pub(crate) fn plan(terrain: &Terrain, seed: u64, edit: Edit) -> Option<FractureP
     let mut removed: Vec<_> = cut
         .cells()
         .filter(|&cell| {
+            if let Edit::Impact { force_n, .. } = edit {
+                return distance_squared(cell, hit) <= 1
+                    && terrain
+                        .material_at(cell)
+                        .is_some_and(|id| crate::impact::breaks(id, force_n));
+            }
             if let Edit::Sphere { radius, .. } = edit
                 && distance_squared(cell, hit) > (radius as i32).pow(2)
             {
@@ -168,10 +194,15 @@ pub(crate) fn plan(terrain: &Terrain, seed: u64, edit: Edit) -> Option<FractureP
                 Cell(center),
                 ((radius + SPHERE_FRACTURE_MARGIN) as i32).pow(2),
             )),
+            Edit::Impact { cell, .. } => Some((Cell(cell), 9)),
+            _ => None,
+        },
+        impact_force_n: match edit {
+            Edit::Impact { force_n, .. } => Some(force_n),
             _ => None,
         },
         seed,
-        pattern: Voronoi::new(seed, damage),
+        patterns: std::array::from_fn(|_| None),
         regions: vec![NO_REGION; damage.volume()],
         rim: Vec::new(),
         cursor: 0,
@@ -185,8 +216,9 @@ pub(crate) struct FracturePlan {
     cut_mask: Vec<bool>,
     release_border: bool,
     sphere_limit: Option<(Cell, i32)>,
+    impact_force_n: Option<f32>,
     seed: u64,
-    pattern: Voronoi,
+    patterns: [Option<Voronoi>; crate::material::COUNT],
     regions: Vec<usize>,
     rim: Vec<(u64, usize)>,
     cursor: usize,
@@ -213,7 +245,7 @@ impl FracturePlan {
             if self.cursor == volume {
                 self.rim.sort_unstable();
                 for &(_, index) in self.rim.iter().take(RIM_CHIPS) {
-                    self.regions[index] = self.pattern.seeds.len() + index;
+                    self.regions[index] = usize::MAX / 2 + index;
                 }
             }
             let index = self.cursor % volume;
@@ -234,11 +266,27 @@ impl FracturePlan {
             || self
                 .sphere_limit
                 .is_some_and(|(center, limit)| distance_squared(cell, center) > limit)
-            || !terrain.contains(cell)
         {
             return;
         }
-        self.regions[index] = self.pattern.region(cell);
+        let Some(material_id) = terrain.material_at(cell) else {
+            return;
+        };
+        if self
+            .impact_force_n
+            .is_some_and(|force| !crate::impact::breaks(material_id, force))
+        {
+            return;
+        }
+        let id = material_id as usize;
+        let pattern = self.patterns[id].get_or_insert_with(|| {
+            Voronoi::new(
+                self.seed,
+                self.damage,
+                crate::material::material(material_id).fracture_cells,
+            )
+        });
+        self.regions[index] = pattern.region(cell) * crate::material::COUNT + id;
         if self.release_border
             && (0..3).any(|axis| {
                 [-1, 1]
@@ -336,14 +384,18 @@ fn fill_sparse_cut(
 struct Voronoi {
     tiles: RegionBox,
     seeds: Vec<Cell>,
+    tile_size: [i32; 3],
 }
 
 impl Voronoi {
-    fn new(seed: u64, damage: RegionBox) -> Self {
-        let first = tile_at(damage.min);
-        let last = tile_at(Cell(std::array::from_fn(|axis| {
-            damage.min.0[axis] + damage.size.0[axis] - 1
-        })));
+    fn new(seed: u64, damage: RegionBox, tile_size: [i32; 3]) -> Self {
+        let first = tile_at(damage.min, tile_size);
+        let last = tile_at(
+            Cell(std::array::from_fn(|axis| {
+                damage.min.0[axis] + damage.size.0[axis] - 1
+            })),
+            tile_size,
+        );
         let tiles = RegionBox::new(
             first.0.map(|v| v - 1),
             std::array::from_fn(|axis| last.0[axis] - first.0[axis] + 3),
@@ -354,15 +406,19 @@ impl Voronoi {
                 let hash = spatial_hash(seed, tile);
                 Cell(std::array::from_fn(|axis| {
                     let jitter = ((hash >> (axis * 16)) % 3) as i32 - 1;
-                    tile.0[axis] * TILE_SIZE[axis] + TILE_SIZE[axis] / 2 + jitter
+                    tile.0[axis] * tile_size[axis] + tile_size[axis] / 2 + jitter
                 }))
             })
             .collect();
-        Self { tiles, seeds }
+        Self {
+            tiles,
+            seeds,
+            tile_size,
+        }
     }
 
     fn region(&self, cell: Cell) -> usize {
-        let tile = tile_at(cell);
+        let tile = tile_at(cell, self.tile_size);
         // With this jitter the nearest seed lies in this tile or one of
         // its 26 neighbors. The global tile order also resolves distance ties.
         cells(Cell(tile.0.map(|v| v - 1)), Cell([3; 3]))
@@ -376,9 +432,9 @@ fn distance_squared(a: Cell, b: Cell) -> i32 {
     (0..3).map(|axis| (a.0[axis] - b.0[axis]).pow(2)).sum()
 }
 
-fn tile_at(cell: Cell) -> Cell {
+fn tile_at(cell: Cell, tile_size: [i32; 3]) -> Cell {
     Cell(std::array::from_fn(|axis| {
-        cell.0[axis].div_euclid(TILE_SIZE[axis])
+        cell.0[axis].div_euclid(tile_size[axis])
     }))
 }
 
@@ -399,7 +455,7 @@ pub(crate) fn spatial_hash(seed: u64, cell: Cell) -> u64 {
 pub(crate) fn rubble(seed: u64) -> Vec<Vec<Voxel>> {
     use std::collections::HashSet;
     let block = RegionBox::new([0; 3], [28, 14, 28]);
-    let pattern = Voronoi::new(seed, block);
+    let pattern = Voronoi::new(seed, block, crate::material::material(STONE).fracture_cells);
     let mut regions = vec![Vec::new(); pattern.seeds.len()];
     for cell in block.cells() {
         regions[pattern.region(cell)].push(cell);

@@ -1,7 +1,7 @@
 use wasm_bindgen::prelude::*;
 
 use crate::physics::MAX_SPHERE_RADIUS;
-use crate::{Edit, FragmentShape, TerrainKind, WorkLimits, World, WorldChanges, WorldConfig};
+use crate::{Edit, TerrainKind, WorkLimits, World, WorldChanges, WorldConfig};
 
 #[wasm_bindgen]
 extern "C" {
@@ -15,26 +15,34 @@ pub struct WasmWorld(World);
 #[wasm_bindgen(js_class = World)]
 impl WasmWorld {
     #[wasm_bindgen(constructor)]
-    pub fn new(seed: u64, shape: Option<u32>, terrain: Option<u32>) -> Result<WasmWorld, JsError> {
-        let fragment_shape = match shape.unwrap_or(1) {
-            0 => FragmentShape::Compound,
-            1 => FragmentShape::Voxels,
-            _ => return Err(JsError::new("shape must be 0 (Compound) or 1 (Voxels)")),
-        };
+    pub fn new(
+        seed: u64,
+        terrain: Option<u32>,
+        haufen_count: Option<u32>,
+    ) -> Result<WasmWorld, JsError> {
+        let haufen_count = haufen_count.unwrap_or(200) as usize;
+        if ![200, 400, 800].contains(&haufen_count) {
+            return Err(JsError::new("haufenCount must be 200, 400 or 800"));
+        }
         let terrain = match terrain.unwrap_or(0) {
             0 => TerrainKind::Sprengplatz,
             1 => TerrainKind::Haufen,
+            2 => TerrainKind::Einsturz,
             _ => {
                 return Err(JsError::new(
-                    "terrain must be 0 (Sprengplatz) or 1 (Haufen)",
+                    "terrain must be 0 (Sprengplatz), 1 (Haufen) or 2 (Einsturz)",
                 ));
             }
         };
         Ok(Self(World::new(WorldConfig {
             terrain,
             seed,
-            fragment_shape,
+            haufen_count,
         })))
+    }
+
+    pub fn submit_remove_supports(&mut self) {
+        self.0.submit(Edit::RemoveSupports);
     }
 
     pub fn submit(&mut self, kind: u32, x: i32, y: i32, z: i32) -> Result<(), JsError> {
@@ -87,6 +95,11 @@ impl WasmWorld {
 
     pub fn step(&mut self) -> String {
         serde_json::to_string(&self.0.step()).expect("serialize step report")
+    }
+
+    pub fn retirement_diagnostics(&self) -> String {
+        serde_json::to_string(&self.0.retirement_diagnostics())
+            .expect("serialize retirement diagnostics")
     }
 
     pub fn bodies(&self) -> BodySnapshot {

@@ -25,6 +25,8 @@ interface WasmStates {
 interface WasmWorld {
   submit(kind: number, x: number, y: number, z: number): void;
   submit_sphere(x: number, y: number, z: number, radius: number, impulse: number): void;
+  submit_remove_supports(): void;
+  configure_work(workBudgetMs: number, particleThreshold: number, activeLimit: number): void;
   step(): string;
   bodies(): WasmStates;
   take_changes(): WasmChanges;
@@ -32,7 +34,7 @@ interface WasmWorld {
 
 interface WasmModule {
   default(): Promise<unknown>;
-  World: new (seed: bigint, shape: number, terrain: number) => WasmWorld;
+  World: new (seed: bigint, terrain: number, haufenCount: number) => WasmWorld;
 }
 
 const worker = self as unknown as {
@@ -74,14 +76,22 @@ const pendingEdits: Extract<WorkerCommand, { type: "edit" }>[] = [];
 const reportError = (error: unknown) =>
   worker.postMessage({ type: "error", message: error instanceof Error ? error.message : String(error) });
 
-async function start({ wasmUrl, shape, terrain, measure }: Extract<WorkerCommand, { type: "start" }>) {
+async function start({ wasmUrl, terrain, haufenCount, workBudgetMs, measure, sphereSchedule }: Extract<WorkerCommand, { type: "start" }>) {
   const module: WasmModule = await import(/* @vite-ignore */ wasmUrl);
   await module.default();
-  const world = new module.World(17845293n, shape, terrain === "haufen" ? 1 : 0);
+  const terrainId = { sprengplatz: 0, haufen: 1, einsturz: 2 }[terrain];
+  const world = new module.World(17845293n, terrainId, haufenCount);
+  if (workBudgetMs !== undefined) {
+    // Retain the kernel defaults for the other two limits when varying only the work budget.
+    world.configure_work(workBudgetMs, 8, 96);
+  }
   publish({ type: "ready", changes: takeChanges(world) });
 
   let deadline = performance.now() + stepIntervalMs;
   let secondStart = clockMs(), stepsInSecond = 0;
+  const scheduledSpheres = measure && terrain === "sprengplatz" ? sphereSchedule ?? [] : [];
+  let lastStep = 0;
+  let nextSphere = 0;
   function tick() {
     try {
       const now = performance.now();
@@ -91,8 +101,14 @@ async function start({ wasmUrl, shape, terrain, measure }: Extract<WorkerCommand
       }
 
       const edits: EditKind[] = [];
+      const scheduled = scheduledSpheres[nextSphere];
+      if (scheduled?.step === lastStep + 1) {
+        pendingEdits.push({ type: "edit", kind: "sphere", cell: scheduled.cell });
+        nextSphere++;
+      }
       for (const edit of pendingEdits.splice(0)) {
         if (edit.kind === "sphere") world.submit_sphere(...edit.cell, sphereEdit.radius, sphereEdit.impulse);
+        else if (edit.kind === "remove-supports") world.submit_remove_supports();
         else world.submit(edit.kind === "cut" ? 0 : 1, ...edit.cell);
         edits.push(edit.kind);
       }
@@ -100,6 +116,7 @@ async function start({ wasmUrl, shape, terrain, measure }: Extract<WorkerCommand
       const result = world.step();
       const endedAt = clockMs();
       const report = JSON.parse(result) as StepReport;
+      lastStep = report.step;
       const timeScale: TimeScaleSample[] = [];
       if (measure) {
         while (endedAt >= secondStart + 1000) {

@@ -6,7 +6,7 @@ export default defineConfig({
   testDir: "./tests/engine-v2",
   workers: 1,
   retries: 0,
-  timeout: process.env.HESTIA_V2_SERIES === "1" ? 120_000 : 60_000,
+  timeout: process.env.HESTIA_V2_SERIES === "1" ? 300_000 : 75_000,
   outputDir: process.env.HESTIA_V2_CASE_DIR ?? "./evidence/playwright-output/engine-v2",
   reporter: "list",
   use: {

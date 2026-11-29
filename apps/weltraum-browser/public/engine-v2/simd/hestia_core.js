@@ -186,17 +186,32 @@ export class World {
     }
     /**
      * @param {bigint} seed
-     * @param {number | null} [shape]
      * @param {number | null} [terrain]
+     * @param {number | null} [haufen_count]
      */
-    constructor(seed, shape, terrain) {
-        const ret = wasm.world_new(seed, isLikeNone(shape) ? Number.MAX_SAFE_INTEGER : (shape) >>> 0, isLikeNone(terrain) ? Number.MAX_SAFE_INTEGER : (terrain) >>> 0);
+    constructor(seed, terrain, haufen_count) {
+        const ret = wasm.world_new(seed, isLikeNone(terrain) ? Number.MAX_SAFE_INTEGER : (terrain) >>> 0, isLikeNone(haufen_count) ? Number.MAX_SAFE_INTEGER : (haufen_count) >>> 0);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }
         this.__wbg_ptr = ret[0];
         WorldFinalization.register(this, this.__wbg_ptr, this);
         return this;
+    }
+    /**
+     * @returns {string}
+     */
+    retirement_diagnostics() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.world_retirement_diagnostics(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
     }
     /**
      * @returns {string}
@@ -224,6 +239,9 @@ export class World {
         if (ret[1]) {
             throw takeFromExternrefTable0(ret[0]);
         }
+    }
+    submit_remove_supports() {
+        wasm.world_submit_remove_supports(this.__wbg_ptr);
     }
     /**
      * @param {number} x
