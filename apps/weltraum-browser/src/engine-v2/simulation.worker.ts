@@ -25,7 +25,7 @@ interface WasmStates {
 interface WasmWorld {
   submit(kind: number, x: number, y: number, z: number): void;
   submit_sphere(x: number, y: number, z: number, radius: number, impulse: number): void;
-  submit_remove_supports(): void;
+  submit_structure_blast(): void;
   configure_work(workBudgetMs: number, particleThreshold: number, activeLimit: number): void;
   step(): string;
   bodies(): WasmStates;
@@ -79,11 +79,11 @@ const reportError = (error: unknown) =>
 async function start({ wasmUrl, terrain, haufenCount, workBudgetMs, measure, sphereSchedule }: Extract<WorkerCommand, { type: "start" }>) {
   const module: WasmModule = await import(/* @vite-ignore */ wasmUrl);
   await module.default();
-  const terrainId = { sprengplatz: 0, haufen: 1, einsturz: 2 }[terrain];
+  const terrainId = { sprengplatz: 0, haufen: 1, halle: 2, turm: 3 }[terrain];
   const world = new module.World(17845293n, terrainId, haufenCount);
   if (workBudgetMs !== undefined) {
     // Retain the kernel defaults for the other two limits when varying only the work budget.
-    world.configure_work(workBudgetMs, 8, 96);
+    world.configure_work(workBudgetMs, 8, 150);
   }
   publish({ type: "ready", changes: takeChanges(world) });
 
@@ -108,7 +108,7 @@ async function start({ wasmUrl, terrain, haufenCount, workBudgetMs, measure, sph
       }
       for (const edit of pendingEdits.splice(0)) {
         if (edit.kind === "sphere") world.submit_sphere(...edit.cell, sphereEdit.radius, sphereEdit.impulse);
-        else if (edit.kind === "remove-supports") world.submit_remove_supports();
+        else if (edit.kind === "structure-blast") world.submit_structure_blast();
         else world.submit(edit.kind === "cut" ? 0 : 1, ...edit.cell);
         edits.push(edit.kind);
       }

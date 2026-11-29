@@ -12,6 +12,7 @@ pub struct Material {
     density_kg_m3: f64,
     pub strength_n: f32,
     pub fracture_cells: [i32; 3],
+    pub compression_strength_ratio: Option<f32>,
 }
 
 pub fn material(id: u8) -> &'static Material {

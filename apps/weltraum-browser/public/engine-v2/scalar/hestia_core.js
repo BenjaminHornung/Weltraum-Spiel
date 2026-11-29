@@ -256,6 +256,9 @@ export class World {
             throw takeFromExternrefTable0(ret[0]);
         }
     }
+    submit_structure_blast() {
+        wasm.world_submit_structure_blast(this.__wbg_ptr);
+    }
     /**
      * @returns {ChangeSnapshot}
      */

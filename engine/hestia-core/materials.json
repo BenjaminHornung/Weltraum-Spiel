@@ -4,7 +4,7 @@
   { "name": "denseStone",   "densityKgM3": 2400, "strengthN": 750000, "fractureCells": [10,7,10] },
   { "name": "lightStone",   "densityKgM3": 1500, "strengthN": 45000,  "fractureCells": [8,7,8] },
   { "name": "lightFill",    "densityKgM3": 1200, "strengthN": 30000,  "fractureCells": [7,6,7] },
-  { "name": "hallMasonry",  "densityKgM3": 1800, "strengthN": 18000,  "fractureCells": [7,6,7] },
+  { "name": "hallMasonry",  "densityKgM3": 1800, "strengthN": 18000,  "fractureCells": [7,6,7], "compressionStrengthRatio": 8 },
   { "name": "hallSupport",  "densityKgM3": 2600, "strengthN": 85000,  "fractureCells": [8,7,8] },
   { "name": "hallFloor",    "densityKgM3": 2200, "strengthN": 20000,  "fractureCells": [7,6,7] }
 ]

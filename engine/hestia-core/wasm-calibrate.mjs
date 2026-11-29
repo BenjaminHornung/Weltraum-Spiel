@@ -8,16 +8,16 @@ const steps = Number(rawSteps);
 const population = Number(scenario?.match(/^haufen(200|400|800)$/)?.[1] ?? 200);
 const isHaufen = /^haufen(200|400|800)$/.test(scenario);
 const repeatCenters = [
-  [112, 31, 80], [184, 11, 136], [256, 11, 136], [328, 11, 136],
-  [184, 11, 208], [256, 11, 208], [328, 11, 208],
-  [184, 11, 280], [256, 11, 280], [328, 11, 280],
+  [112, 51, 80], [184, 31, 136], [256, 31, 136], [328, 31, 136],
+  [184, 31, 208], [256, 31, 208], [328, 31, 208],
+  [184, 31, 280], [256, 31, 280], [328, 31, 280],
 ];
 const repeatInterval = 120;
 const editStep = mode === "probe" ? 1 : 61;
 const repeatEnd = editStep + (repeatCenters.length - 1) * repeatInterval + 2400;
-const terrain = isHaufen ? 1 : scenario === "einsturz" ? 2 : 0;
+const terrain = isHaufen ? 1 : ["halle", "einsturz"].includes(scenario) ? 2 : scenario === "turm" ? 3 : 0;
 assert.ok(variant === "scalar" || variant === "simd", "variant: scalar or simd");
-assert.ok(isHaufen || ["einsturz", "M", "sphere", "repeat-sphere"].includes(scenario), "case: M, sphere, repeat-sphere, einsturz, haufen200/400/800");
+assert.ok(isHaufen || ["halle", "turm", "einsturz", "M", "sphere", "repeat-sphere"].includes(scenario), "case: M, sphere, repeat-sphere, halle, turm, haufen200/400/800");
 assert.ok(Number.isInteger(steps) && steps >= 61);
 assert.ok(budgets.every(budget => Number.isFinite(budget) && budget >= 0.25 && budget <= 12));
 assert.ok(mode === undefined || mode === "probe", "mode: probe or omitted for paced run");
@@ -28,10 +28,11 @@ const { default: init, World } = await import(new URL("hestia_core.js", director
 await init({ module_or_path: await readFile(new URL("hestia_core_bg.wasm", directory)) });
 for (const budget of budgets) {
   const world = new World(17845293n, terrain, population);
-  world.configure_work(budget, 8, isHaufen ? population : terrain === 2 ? 240 : 96);
+  world.configure_work(budget, 8, isHaufen ? population : terrain >= 2 ? 240 : 150);
   world.take_changes().free();
   const reports = [];
-  let releaseWaveSteps = null;
+  const editsAwaitingRelease = [];
+  const releaseWaves = [];
   try {
     const start = performance.now();
     let deadline = start;
@@ -42,18 +43,21 @@ for (const budget of budgets) {
       }
       const beforeStep = performance.now();
       if (step === editStep) {
-        if (scenario === "M") world.submit(1, 112, 31, 80);
-        if (scenario === "sphere") world.submit_sphere(112, 31, 80, 14, 2);
-        if (scenario === "einsturz") world.submit_remove_supports();
+        if (scenario === "M") world.submit(1, 112, 51, 80);
+        if (scenario === "sphere") world.submit_sphere(112, 51, 80, 14, 2);
+        if (terrain >= 2) world.submit_structure_blast();
+        if (!isHaufen && scenario !== "repeat-sphere") editsAwaitingRelease.push(step);
       }
       if (scenario === "repeat-sphere" && step >= editStep && (step - editStep) % repeatInterval === 0) {
         const center = repeatCenters[(step - editStep) / repeatInterval];
-        if (center) world.submit_sphere(...center, 14, 2);
+        if (center) {
+          world.submit_sphere(...center, 14, 2);
+          editsAwaitingRelease.push(step);
+        }
       }
       const report = JSON.parse(world.step());
-      if (!isHaufen && step >= editStep && releaseWaveSteps === null &&
-          !report.generationPending && !report.connectivityPending && !report.releaseQueueLength) {
-        releaseWaveSteps = step - editStep + 1;
+      if (!report.generationPending && !report.connectivityPending && !report.releaseQueueLength) {
+        releaseWaves.push(...editsAwaitingRelease.splice(0).map(start => step - start + 1));
       }
       reports.push(report);
       world.take_changes().free();
@@ -62,7 +66,8 @@ for (const budget of budgets) {
     const final = reports.at(-1);
     const elapsedMs = performance.now() - start;
     const summary = {
-      variant, scenario, population, budget, stepCount: steps, releaseWaveSteps, elapsedMs,
+      variant, scenario, population, budget, stepCount: steps,
+      releaseWaveSteps: releaseWaves[0] ?? null, releaseWaves, elapsedMs,
       timeScale: (steps / 60) / (elapsedMs / 1000),
       longestMs: Math.max(...reports.map(report => report.totalMs)),
       movingPeak: Math.max(...reports.map(report => report.movingBodies)),
@@ -75,6 +80,9 @@ for (const budget of budgets) {
       escapedDebrisBodies: reports.reduce((total, report) => total + report.escapedDebrisBodies, 0),
       escapedDebrisCells: reports.reduce((total, report) => total + report.escapedDebrisCells, 0),
       directRemovedCellsTotal: final.directRemovedCellsTotal,
+      impactBodyFragments: reports.reduce((total, report) => total + report.impactBodyFragments, 0),
+      impactBodyCells: reports.reduce((total, report) => total + report.impactBodyCells, 0),
+      impactTerrainCells: reports.reduce((total, report) => total + report.impactTerrainCells, 0),
       balanceErrorSteps: reports.filter(report =>
         report.initialCells !== report.terrainCells + report.bodyCells + report.particleCells +
           report.directRemovedCellsTotal + report.unspawnedCells ||

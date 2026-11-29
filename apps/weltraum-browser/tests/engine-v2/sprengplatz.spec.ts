@@ -17,6 +17,7 @@ const gpu = process.env.HESTIA_V2_GPU === "arc" ? "arc" : "rtx";
 const gpuTrace = smoke && process.env.HESTIA_V2_GPU_TRACE === "1";
 const lightProfile = process.env.HESTIA_V2_LIGHT_PROFILE as NonNullable<Window["__engineV2Diagnostic"]>["lightProfile"];
 const gpuLoad = Number(process.env.HESTIA_V2_GPU_LOAD) || undefined;
+const queueLimit = process.env.HESTIA_V2_QUEUE_LIMIT === "1" ? 1 : process.env.HESTIA_V2_QUEUE_LIMIT === "2" ? 2 : undefined;
 const lightParity = process.env.HESTIA_V2_LIGHT_PARITY === "1";
 const compositorCapture = process.env.HESTIA_V2_COMPOSITOR_CAPTURE === "1";
 const fixedSteps = Number(process.env.HESTIA_V2_STEP_COUNT) || undefined;
@@ -24,20 +25,23 @@ const pauseVariant = smoke ? process.env.HESTIA_V2_PAUSE_VARIANT : undefined;
 const present = process.env.HESTIA_V2_PRESENT === "every-vsync" || pauseVariant === "every-vsync"
   ? "every-vsync" : process.env.HESTIA_V2_PRESENT === "standard" ? "standard" : "default";
 
-// Package 2.3 kernel contract. The worker applies these before the named step.
+// Package 2.3b kernel contract. The worker applies these before the named step.
+const referenceHit: Cell = [112, 51, 80];
 const repeatedSphereCells: Cell[] = [
-  [112, 31, 80],
-  [184, 11, 136], [256, 11, 136], [328, 11, 136],
-  [184, 11, 208], [256, 11, 208], [328, 11, 208],
-  [184, 11, 280], [256, 11, 280], [328, 11, 280],
+  referenceHit,
+  [184, 31, 136], [256, 31, 136], [328, 31, 136],
+  [184, 31, 208], [256, 31, 208], [328, 31, 208],
+  [184, 31, 280], [256, 31, 280], [328, 31, 280],
 ];
 const sphereSchedule: ScheduledSphere[] = repeatedSphereCells.map((cell, index) => ({ cell, step: 61 + index * 120 }));
 const repeatedSpheresEndStep = sphereSchedule.at(-1)!.step + 2400;
+// The shaft contacts the ground around step 143. Leave time for Chrome to capture the almost horizontal tower.
+const towerCaptureOffset = 130;
 
 function clickPosition(width: number, height: number) {
   const view = initialView();
-  // Both reference edits click the upper face at [112,31,80].
-  const point = new Vector3(112.5, 32, 80.5).multiplyScalar(cellMeters).sub(view.eye);
+  const [x, y, z] = referenceHit;
+  const point = new Vector3(x + 0.5, y + 1, z + 0.5).multiplyScalar(cellMeters).sub(view.eye);
   const depth = point.dot(view.forward) * view.tangent;
   return {
     x: Math.round(width / 2 + height / 2 * point.dot(view.right) / depth),
@@ -46,7 +50,9 @@ function clickPosition(width: number, height: number) {
 }
 
 async function ready(page: Page, terrain: TerrainKind, count?: HaufenCount) {
-  const settings = new URLSearchParams({ engineV2: terrain, simd, gpu, measure: "1" });
+  const structure = terrain === "halle" || terrain === "turm";
+  const settings = new URLSearchParams({ engineV2: structure ? "einsturz" : terrain, simd, gpu, measure: "1" });
+  if (structure) settings.set("bauwerk", terrain);
   if (count !== undefined && count !== 200) settings.set("count", String(count));
   if (workBudget) settings.set("workBudget", workBudget);
   if (fps) settings.set("fps", fps);
@@ -87,12 +93,13 @@ async function changedPixels(page: Page, before: Buffer, after: Buffer, position
 const scenarios = [
   { kind: "sphere" }, { kind: "grenade" }, { kind: "repeat-sphere" },
   ...([200, 400, 800] as const).map(count => ({ kind: "haufen" as const, count })),
-  { kind: "einsturz" },
+  { kind: "halle" }, { kind: "turm" },
 ] as const;
 for (const scenario of scenarios) {
 const { kind } = scenario;
 const count = "count" in scenario ? scenario.count : undefined;
-const editKind = kind === "einsturz" ? "remove-supports" : kind;
+const collapse = kind === "halle" || kind === "turm";
+const editKind = collapse ? "structure-blast" : kind;
 test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, testInfo) => {
   const repeatedSpheres = kind === "repeat-sphere";
   if (repeatedSpheres) {
@@ -120,10 +127,10 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
   if (gpuTrace || pauseVariant) {
     await installGpuTrace(page, process.env.HESTIA_V2_NO_TIMESTAMPS === "1", pauseVariant === "pool");
   }
-  if (lightProfile || gpuLoad || pauseVariant === "timer" || pauseVariant === "static") {
+  if (lightProfile || gpuLoad || queueLimit || pauseVariant === "timer" || pauseVariant === "static") {
     await page.addInitScript(settings => { window.__engineV2Diagnostic = settings; }, {
-      lightProfile, gpuLoad, timerThrottle: pauseVariant === "timer", omitDynamicProjection: pauseVariant === "static",
-    });
+      lightProfile, gpuLoad, queueLimit, timerThrottle: pauseVariant === "timer", omitDynamicProjection: pauseVariant === "static",
+    } satisfies NonNullable<Window["__engineV2Diagnostic"]>);
   }
   await page.bringToFront();
   await page.addInitScript(() => {
@@ -140,7 +147,6 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
     return stamps.slice(1).map((stamp, index) => stamp - stamps[index]);
   }, smoke ? 6 : 60);
   const pile = kind === "haufen";
-  const collapse = kind === "einsturz";
   const stopTrace = process.env.HESTIA_V2_CHROME_TRACE === "1" ? await startChromeTrace(browser) : undefined;
   if (stopTrace) await page.addInitScript(() => performance.mark(`hestia-epoch-${performance.timeOrigin + performance.now()}`));
   await ready(page, pile || collapse ? kind : "sprengplatz", count);
@@ -157,7 +163,8 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
   if (!smoke) expect(adapter?.timestampQuery).toBe(true);
 
   const { width, height } = page.viewportSize()!;
-  const canvasSize = await page.getByLabel(pile ? "Haufen" : collapse ? "Einsturz" : "Sprengplatz", { exact: true })
+  const canvasName = pile ? "Haufen" : kind === "halle" ? "Halle" : kind === "turm" ? "Turm" : "Sprengplatz";
+  const canvasSize = await page.getByLabel(canvasName, { exact: true })
     .evaluate(canvas => ({ width: (canvas as HTMLCanvasElement).width, height: (canvas as HTMLCanvasElement).height }));
   expect(canvasSize).toEqual({ width, height });
   const position = collapse ? { x: width / 2, y: height / 2 } : clickPosition(width, height);
@@ -180,27 +187,28 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
     : pile ? 1800 : collapse ? 1200 : 300;
   const maxObservationMs = smoke ? (repeatedSpheres ? 120_000 : pile ? 45_000 : 25_000) : 210_000;
   let observation;
-  let duringCollapse: { step: number; requestedAt: number; finishedAt: number } | undefined;
+  let duringCapture: { shownStep: number; requestedAt: number; finishedAt: number } | undefined;
   try {
     if (collapse) {
-      await page.getByRole("button", { name: "Stützen entfernen" }).click();
-      const movingFrame = await page.waitForFunction(() => {
+      await page.getByRole("button", { name: "Explosion auslösen" }).click();
+      const captureFrame = await page.waitForFunction(towerOffset => {
         const probe = window.__engineV2!;
         if (probe.fatal) throw new Error(probe.fatal);
-        const firstMoving = probe.steps.find(({ report }) => report.activeBodies >= 20 && report.movingBodies > 0);
-        const frame = probe.frames.at(-1);
-        if (firstMoving && frame && frame.step >= firstMoving.report.step) return frame.step;
-        return false;
-      }, undefined, { polling: 50, timeout: smoke ? 18_000 : 60_000 });
-      const step = await movingFrame.jsonValue() as number;
+        const anchor = towerOffset === 0
+          ? probe.steps.find(({ report }) => report.impactBodyFragments > 0)
+          : probe.steps.find(({ edits }) => edits.includes("structure-blast"));
+        const frame = probe.frames.slice(-3).reverse().find(({ completedAt }) => completedAt !== undefined);
+        return anchor && frame && frame.step >= anchor.report.step + towerOffset ? frame.step : false;
+      }, kind === "turm" ? towerCaptureOffset : 0, { polling: 20, timeout: smoke ? 18_000 : 60_000 });
+      const shownStep = await captureFrame.jsonValue() as number;
       const requestedAt = await page.evaluate(() => performance.timeOrigin + performance.now());
-      await page.screenshot({ path: testInfo.outputPath("einsturz-during.png") });
+      await page.screenshot({ path: testInfo.outputPath(`${kind}-during.png`) });
       const finishedAt = await page.evaluate(() => performance.timeOrigin + performance.now());
-      duringCollapse = { step, requestedAt, finishedAt };
+      duringCapture = { shownStep, requestedAt, finishedAt };
     } else if (!pile && !repeatedSpheres) {
       await page.getByLabel("Sprengplatz", { exact: true }).click({ position });
     }
-    const end = await page.waitForFunction(({ kind, editKind, count, minimumSteps, maxObservationMs, smoke, endStep, fixedSteps }) => {
+    const end = await page.waitForFunction(({ kind, collapse, editKind, count, minimumSteps, maxObservationMs, smoke, endStep, fixedSteps }) => {
       const probe = window.__engineV2!;
       if (probe.fatal) throw new Error(probe.fatal);
       const start = kind === "haufen" || endStep !== undefined ? probe.steps[0] :
@@ -221,7 +229,7 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
       const quiet = stepCount >= 120 && probe.steps.slice(-120).every(({ report }) => report.movingBodies === 0 &&
         report.generationPending === 0 && report.connectivityPending === 0 &&
         report.releaseQueueLength === 0 && report.impactPending === 0);
-      const longScene = kind === "haufen" || kind === "einsturz";
+      const longScene = kind === "haufen" || collapse;
       const fullSeconds = probe.timeScale.slice(-3);
       const realTime = fullSeconds.length === 3 && fullSeconds.every(sample => sample.steps >= 59);
       if (elapsedMs >= maxObservationMs || (observed && spawned && (!longScene || smoke || (quiet && realTime)))) {
@@ -229,7 +237,7 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
           observationLimitReached: elapsedMs >= maxObservationMs };
       }
       return false;
-    }, { kind, editKind, count, minimumSteps, maxObservationMs, smoke, fixedSteps,
+    }, { kind, collapse, editKind, count, minimumSteps, maxObservationMs, smoke, fixedSteps,
       endStep: repeatedSpheres ? repeatedSpheresEndStep : undefined }, { polling: 250, timeout: maxObservationMs + 15_000 });
     observation = await end.jsonValue() as
       { firstStep: number; stepCount: number; settled: boolean | null; observationLimitReached: boolean };
@@ -246,6 +254,11 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
   if (gpuTrace || pauseVariant) await writeFile(testInfo.outputPath("gpu-trace.json"), JSON.stringify(await readGpuTrace(page), null, 2));
   const { firstStep, stepCount } = observation;
   const steps = measurements.steps.filter(({ report }) => report.step >= firstStep && report.step < firstStep + stepCount);
+  const impact = collapse ? steps.find(({ report }) => report.impactBodyFragments > 0) : undefined;
+  const shaftContact = kind === "turm" ? steps.find(({ report }) =>
+    report.step >= firstStep + towerCaptureOffset && report.impactPending > 0) : undefined;
+  const duringCollapse = duringCapture && { ...duringCapture, impactStep: impact?.report.step,
+    shaftContactStep: shaftContact?.report.step };
   const after = await page.screenshot({ path: testInfo.outputPath(pile ? "haufen.png" : `${kind}-after.png`) });
   const pixels = before ? await changedPixels(page, before, after, position) : null;
   const parity = lightParity ? await countParityPixels(page, after) : undefined;
@@ -253,7 +266,7 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
     steps[0].endedAt, position);
   // Save evidence before assertions so an acceptance miss retains its trace.
   await writeFile(testInfo.outputPath("browser.json"), JSON.stringify({ browser: browser.version(), simd, fps, gpu, present, pauseVariant,
-    lightProfile, gpuLoad, canvasSize, pageVisibility, parity, compositor,
+    lightProfile, gpuLoad, queueLimit, canvasSize, pageVisibility, parity, compositor,
     runs: [{ kind, count, workBudgetMs: workBudget ? Number(workBudget) : undefined, ...observation, duringCollapse,
       sphereSchedule: repeatedSpheres ? sphereSchedule : undefined,
       stationaryRefreshMs: refresh, measurements, changedPixels: pixels }] }, null, 2));
@@ -264,6 +277,7 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
     expect(parity.bodyHits, "pixels with a body occluder in the linear scan").toBeGreaterThan(0);
   }
   expect(steps).toHaveLength(stepCount);
+  expect(measurements.queueLimit).toBe(queueLimit ?? 2);
   if (fixedSteps !== undefined) expect(stepCount).toBe(fixedSteps);
   expect(steps.some(({ report }) => report.movingBodies > 0)).toBe(true);
   expect(steps.every(({ report, changes }) => changes.removedBodies >= report.returnedBodies + report.escapedDebrisBodies &&
@@ -305,13 +319,23 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
     }
   } else if (collapse) {
     expect(measurements.inputs).toHaveLength(1);
-    expect(measurements.inputs[0].kind).toBe("remove-supports");
-    expect(steps.some(({ report }) => report.removedCells > 0)).toBe(true);
+    expect(measurements.inputs[0].kind).toBe("structure-blast");
+    expect(steps.reduce((sum, { report }) => sum + report.removedCells, 0)).toBe(kind === "halle" ? 1152 : 4608);
+    expect(impact).toBeDefined();
+    expect(steps.some(({ report }) => report.impactTerrainCells > 0)).toBe(true);
     expect(duringCollapse).toBeDefined();
+    if (kind === "turm") {
+      expect(shaftContact, "shaft contact after the initial foot contacts").toBeDefined();
+      expect(shaftContact!.report.step - firstStep).toBeGreaterThanOrEqual(140);
+      expect(shaftContact!.report.step - firstStep).toBeLessThanOrEqual(145);
+      expect(impact!.report.step).toBeGreaterThan(shaftContact!.report.step);
+      expect(steps.find(({ report }) => report.step === duringCapture!.shownStep)?.report.bodyCount).toBe(1);
+      expect(duringCapture!.finishedAt, "tower screenshot completed before shaft contact").toBeLessThan(shaftContact!.startedAt);
+    }
     expect(pixels).toBeGreaterThan(100);
   } else {
     expect(measurements.inputs).toHaveLength(1);
-    expect(measurements.inputs[0]).toMatchObject({ kind, cell: [112, 31, 80] });
+    expect(measurements.inputs[0]).toMatchObject({ kind, cell: referenceHit });
     const removed = steps.reduce((count, { report }) => count + report.removedCells, 0);
     if (kind === "grenade") expect(removed).toBe(5000);
     else expect(removed).toBeGreaterThan(0);

@@ -5,25 +5,25 @@ use crate::structure::{Cell, Face, Terrain, Voxel, cells};
 
 pub const SIZE_CELLS: [i32; 3] = [512, 128, 512];
 pub const DEFAULT_SEED: u64 = 17845293;
-pub const CUT_CELL: [i32; 3] = [34, 12, 34];
-pub const GRENADE_CELL: [i32; 3] = [112, 31, 80];
-pub const FLOOR_GRENADE_CELL: [i32; 3] = [256, 11, 256];
-pub const SPHERE_CENTER: [i32; 3] = [112, 31, 80];
+pub const CUT_CELL: [i32; 3] = [34, 32, 34];
+pub const GRENADE_CELL: [i32; 3] = [112, 51, 80];
+pub const FLOOR_GRENADE_CELL: [i32; 3] = [256, 31, 256];
+pub const SPHERE_CENTER: [i32; 3] = [112, 51, 80];
 pub const SPHERE_RADIUS: u32 = 14;
 pub const SPHERE_IMPULSE: f32 = 2.0;
 pub const REPEAT_SPHERE_INTERVAL_STEPS: usize = 120;
 pub const REPEAT_SPHERE_REST_STEPS: usize = 2400;
 pub const REPEAT_SPHERE_CENTERS: [[i32; 3]; 10] = [
     SPHERE_CENTER,
-    [184, 11, 136],
-    [256, 11, 136],
-    [328, 11, 136],
-    [184, 11, 208],
-    [256, 11, 208],
-    [328, 11, 208],
-    [184, 11, 280],
-    [256, 11, 280],
-    [328, 11, 280],
+    [184, 31, 136],
+    [256, 31, 136],
+    [328, 31, 136],
+    [184, 31, 208],
+    [256, 31, 208],
+    [328, 31, 208],
+    [184, 31, 280],
+    [256, 31, 280],
+    [328, 31, 280],
 ];
 pub(crate) const SPHERE_FRACTURE_MARGIN: u32 = 4;
 
@@ -36,14 +36,14 @@ const RIM_CHIPS: usize = 24;
 pub fn terrain() -> Terrain {
     let mut terrain = Terrain::default();
     for (min, size) in [
-        ([0, 0, 0], [512, 12, 512]),
+        ([0, 0, 0], [512, 32, 512]),
         (CUT_CELL, [4, 4, 4]),
-        ([35, 16, 35], [8, 6, 8]),
-        ([80, 12, 48], [74, 9, 66]),
-        ([134, 21, 59], [8, 3, 43]),
-        ([91, 24, 59], [51, 8, 43]),
-        ([432, 12, 432], [64, 24, 64]),
-        ([448, 36, 448], [32, 92, 32]),
+        ([35, 36, 35], [8, 6, 8]),
+        ([80, 32, 48], [74, 9, 66]),
+        ([134, 41, 59], [8, 3, 43]),
+        ([91, 44, 59], [51, 8, 43]),
+        ([432, 32, 432], [64, 24, 64]),
+        ([448, 56, 448], [32, 72, 32]),
     ] {
         for cell in cells(Cell(min), Cell(size)) {
             terrain.insert(Voxel {
@@ -105,24 +105,43 @@ impl RegionBox {
 
 pub(crate) fn plan(terrain: &Terrain, seed: u64, edit: Edit) -> Option<FracturePlan> {
     let hit = Cell(match edit {
-        Edit::RemoveSupports => return None,
+        Edit::StructureBlast => return None,
         Edit::Cut { cell } | Edit::Grenade { cell } | Edit::Impact { cell, .. } => cell,
         Edit::Sphere { center, .. } => center,
     });
     if !matches!(edit, Edit::Sphere { .. }) && !terrain.contains(hit) {
         return None;
     }
+    let impact_radius = match edit {
+        Edit::Impact { force_n, .. } => {
+            let material = crate::material::material(terrain.material_at(hit)?);
+            let load_ratio = force_n / material.strength_n;
+            let material_span = *material.fracture_cells.iter().max().unwrap();
+            if load_ratio > 8.0 {
+                (load_ratio.cbrt() * material_span as f32)
+                    .ceil()
+                    .clamp(3.0, 32.0) as i32
+            } else {
+                3
+            }
+        }
+        _ => 0,
+    };
+    let impact_chip_radius = (impact_radius / 10).max(1);
     let (cut, mut damage, release_border) = match edit {
-        Edit::RemoveSupports => return None,
+        Edit::StructureBlast => return None,
         Edit::Cut { cell } => (
             RegionBox::new(cell, [4, 4, 4]),
             RegionBox::new(cell.map(|v| v - 1), [6, 6, 6]),
             false,
         ),
         Edit::Impact { cell, .. } => (
-            RegionBox::new(cell.map(|v| v - 1), [3; 3]),
-            RegionBox::new(cell.map(|v| v - 3), [7; 3]),
-            true,
+            RegionBox::new(
+                cell.map(|v| v - impact_chip_radius),
+                [2 * impact_chip_radius + 1; 3],
+            ),
+            RegionBox::new(cell.map(|v| v - impact_radius), [2 * impact_radius + 1; 3]),
+            false,
         ),
         Edit::Grenade { .. } => {
             let cut = grenade_cut(terrain, hit);
@@ -156,7 +175,7 @@ pub(crate) fn plan(terrain: &Terrain, seed: u64, edit: Edit) -> Option<FractureP
         .cells()
         .filter(|&cell| {
             if let Edit::Impact { force_n, .. } = edit {
-                return distance_squared(cell, hit) <= 1
+                return distance_squared(cell, hit) <= impact_chip_radius.pow(2)
                     && terrain
                         .material_at(cell)
                         .is_some_and(|id| crate::impact::breaks(id, force_n));
@@ -194,7 +213,7 @@ pub(crate) fn plan(terrain: &Terrain, seed: u64, edit: Edit) -> Option<FractureP
                 Cell(center),
                 ((radius + SPHERE_FRACTURE_MARGIN) as i32).pow(2),
             )),
-            Edit::Impact { cell, .. } => Some((Cell(cell), 9)),
+            Edit::Impact { cell, .. } => Some((Cell(cell), impact_radius.pow(2))),
             _ => None,
         },
         impact_force_n: match edit {
@@ -509,7 +528,7 @@ mod tests {
     #[test]
     fn grenade_on_sparse_overhang_repeats_its_fracture_pattern_for_the_same_seed() {
         let terrain = terrain();
-        let hit = [42, 21, 42];
+        let hit = [42, 41, 42];
         let edit = Edit::Grenade { cell: hit };
         let first = changes(&terrain, DEFAULT_SEED, edit);
         let repeat = changes(&terrain, DEFAULT_SEED, edit);

@@ -1,21 +1,28 @@
 import assert from "node:assert/strict";
 
 const scenarios = [
-  { kind: "sphere", fps: "" },
-  { kind: "sphere", fps: "20" },
-  { kind: "grenade", fps: "" },
+  ...["halle", "turm"].flatMap(kind => ["", "20"].map(fps => ({ kind, fps }))),
+  { kind: "haufen", count: 800, fps: "" },
   { kind: "repeat-sphere", fps: "" },
-  ...[200, 400, 800].map(count => ({ kind: "haufen", count, fps: "" })),
-  { kind: "einsturz", fps: "" },
-  { kind: "einsturz", fps: "20" },
-  ...["sphere", "grenade"].flatMap(kind => [2, 10].map(workBudgetMs => ({ kind, workBudgetMs, fps: "" }))),
 ];
-const cases = ["rtx", "arc"].flatMap(gpu => scenarios.map(scenario => {
-  const { kind, count, workBudgetMs, fps } = scenario;
-  const label = [gpu, kind, count, workBudgetMs && `budget-${String(workBudgetMs).replace(".", "-")}`, fps || "uncapped"]
-    .filter(Boolean).join("-");
-  return { ...scenario, label, gpu, simd: 1, present: fps ? "every-vsync" : "standard" };
-}));
+
+export const defaultGpuLoad = { rtx: 23000, arc: 10300 };
+
+export function gpuLoadCases(gpu, gpuLoad, queueLimit = 1) {
+  return ["grenade", "haufen"].map(kind => ({
+    label: `${gpu}-${kind}-gpu-load`, gpu, kind, count: kind === "haufen" ? 200 : undefined,
+    gpuLoad, queueLimit, simd: 1, fps: "", present: "standard", steps: kind === "haufen" ? 1800 : 600,
+  }));
+}
+
+const cases = ["rtx", "arc"].flatMap(gpu => [
+  ...scenarios.map(scenario => {
+    const { kind, count, fps } = scenario;
+    const label = [gpu, kind, count, fps || "uncapped"].filter(Boolean).join("-");
+    return { ...scenario, label, gpu, simd: 1, present: fps ? "default" : "standard" };
+  }),
+  ...gpuLoadCases(gpu, defaultGpuLoad[gpu]),
+]);
 
 export function casesInRound(repeat) {
   // As in the core spike, use a coprime stride and shift the starting case each round.
@@ -36,14 +43,27 @@ function metrics({ worst60, editStepToImage, shownSteps, debris, ...result }) {
     idleRafHz: result.idleRafHz,
     cpuFrameIntervalP50Ms: result.cpuFrameIntervalP50Ms,
     gpuFrameP95Ms: result.gpuFrameP95Ms,
+    gpuFrameMaxMs: result.gpuFrameMaxMs,
     gpuRasterP95Ms: result.gpuRasterP95Ms,
     gpuLightP95Ms: result.gpuLightP95Ms,
+    gpuLightMaxMs: result.gpuLightMaxMs,
     gpuComposeP95Ms: result.gpuComposeP95Ms,
     editToSubmitMs: editStepToImage?.toSubmitMs,
     editToDoneMs: editStepToImage?.toDoneMs,
     framesToSubmit: editStepToImage?.framesToSubmit,
     targetSlotsToSubmit: editStepToImage?.targetSlotsToSubmit,
     displayFps: result.displayFps,
+    minSubmittedSceneFps: result.minSubmittedSceneFps,
+    completedFps: result.completedFps,
+    minCompletedSceneFps: result.minCompletedSceneFps,
+    largestCompletedGapMs: result.largestCompletedGapMs,
+    completedGapsOver100Ms: result.completedGapsOver100Ms,
+    gpuSceneBusyPercent: result.gpuSceneBusyPercent,
+    gpuLoadP50Ms: result.gpuLoadP50Ms,
+    gpuLoadP95Ms: result.gpuLoadP95Ms,
+    changedStepsCompleted: result.visibility.totalChanges,
+    changedStepsBeyondTwoFrames: result.visibility.changesBeyondTwoFrames,
+    maxFramesToCompletion: result.visibility.maxFramesToCompletion,
     cpuFrameIntervalP95Ms: result.cpuFrameIntervalP95Ms,
     cpuFrameIntervalMaxMs: result.cpuFrameIntervalMaxMs,
     targetSceneIntervalMs: result.targetSceneIntervalMs,
@@ -69,6 +89,7 @@ function metrics({ worst60, editStepToImage, shownSteps, debris, ...result }) {
     settledAfterMs: result.settled ? result.durationMs : undefined,
     impactTerrainCells: result.damage?.terrainCells,
     impactBodyCells: result.damage?.bodyCells,
+    impactBodyFragments: result.damage?.bodyFragments,
     maxCellBalanceError: result.balance?.maxCellError,
     maxMassBalanceErrorKg: result.balance?.maxMassErrorKg,
     physicsBodiesPeak: debris.peakBodies,
@@ -121,11 +142,12 @@ export function summarizeCases(runs, repeats) {
     assert.equal(new Set(group.map(item => item.repeat)).size, repeats, `Missing repeats: ${metadata.label}`);
     assert.equal(group.length, repeats, `Duplicate repeats: ${metadata.label}`);
     const all = group.map(item => metrics(item.result));
-    const acceptance = metadata.kind === "repeat-sphere" ? {
-      passedRepeats: group.filter(item => Object.values(item.result.repeatedSpheres.acceptance).every(Boolean)).length,
-      totalRepeats: group.length,
-    } : undefined;
-    return { ...metadata, acceptance,
+    const passes = metadata.kind === "repeat-sphere"
+      ? item => Object.values(item.result.repeatedSpheres.acceptance).every(Boolean)
+      : metadata.gpuLoad ? item => item.result.visibility.withinTwoCompletedFrames : undefined;
+    const acceptance = passes ? { passedRepeats: group.filter(passes).length, totalRepeats: group.length } : undefined;
+    return { ...metadata, ...(metadata.gpuLoad ? { gpuLoad: group[0].gpuLoad, queueLimit: group[0].queueLimit } : {}),
+      acceptance,
       metrics: Object.fromEntries(Object.keys(all[0]).map(key => [key, range(all.map(item => item[key]))])) };
   });
 }

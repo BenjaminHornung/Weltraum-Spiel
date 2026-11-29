@@ -36,8 +36,8 @@ for (const kind of ["M", "sphere"]) {
       blocks.set(initialKeys.subarray(3 * i, 3 * i + 3).join(","), cellCount(initialBits.subarray(512 * i, 512 * i + 512)));
     }
 
-    if (kind === "M") world.submit(1, 112, 31, 80);
-    else world.submit_sphere(112, 31, 80, 14, 2);
+    if (kind === "M") world.submit(1, 112, 51, 80);
+    else world.submit_sphere(112, 51, 80, 14, 2);
 
     let removed = 0;
     let released = 0;
@@ -47,6 +47,7 @@ for (const kind of ["M", "sphere"]) {
     let returned = 0;
     let done = false;
     let peakBatch = 0;
+    let releaseSteps = 0;
     for (let i = 0; i < 180; i++) {
       const report = JSON.parse(world.step());
       if (i === 0) {
@@ -103,38 +104,69 @@ for (const kind of ["M", "sphere"]) {
         assert.ok(snapshot.poses().every(Number.isFinite));
         snapshot.free();
         done = true;
+        releaseSteps = i + 1;
         break;
       }
     }
     assert.ok(done, `${kind} must complete the release queue and move bodies`);
     assert.ok(peakBatch > 1);
     assert.ok(particleGroups > 0);
-    console.log(JSON.stringify({ variant, kind, removed, released, particleGroups, particleCells, moving, returned, peakBatch, wasmMemoryBytes: memory.buffer.byteLength }));
+    console.log(JSON.stringify({ variant, kind, removed, released, particleGroups, particleCells, moving, returned, peakBatch, releaseSteps, wasmMemoryBytes: memory.buffer.byteLength }));
   } finally {
     world.free();
   }
 }
 
-const hall = new World(17845293n, 2);
-hall.take_changes().free();
-hall.submit_remove_supports();
-let floorDamage = 0;
-let bodyDamage = 0;
-let roofReleased = false;
-try {
-  for (let step = 0; step < 250; step++) {
-    const report = JSON.parse(hall.step());
-    assert.equal(report.directRemovedCellsTotal, 3200);
-    assert.equal(report.initialCells, report.terrainCells + report.bodyCells + report.particleCells + report.directRemovedCellsTotal);
-    assert.equal(report.initialMassKg, report.terrainMassKg + report.bodyMassKg + report.particleMassKg + report.directRemovedMassKg);
-    floorDamage += report.impactTerrainCells;
-    bodyDamage += report.impactBodyCells;
-    roofReleased ||= report.bodyCells === 200000;
-    hall.take_changes().free();
-    if (roofReleased && floorDamage > 0 && bodyDamage > 0) break;
+for (const {kind, terrain, cutCells, wholeCells} of [
+  {kind: "halle", terrain: 2, cutCells: 1152, wholeCells: 100352},
+  {kind: "turm", terrain: 3, cutCells: 4608, wholeCells: 50688},
+]) {
+  const world = new World(17845293n, terrain);
+  world.take_changes().free();
+  world.submit_structure_blast();
+  let floorDamage = 0;
+  let bodyDamage = 0;
+  let bodyFragments = 0;
+  let firstHeight;
+  let fallM = 0;
+  let tiltDegrees = 0;
+  let tipCornerM = Infinity;
+  let splitStep = 0;
+  try {
+    for (let step = 0; step < 280; step++) {
+      const report = JSON.parse(world.step());
+      assert.equal(report.directRemovedCellsTotal, cutCells);
+      assert.equal(report.initialCells, report.terrainCells + report.bodyCells + report.particleCells + report.directRemovedCellsTotal);
+      assert.equal(report.initialMassKg, report.terrainMassKg + report.bodyMassKg + report.particleMassKg + report.directRemovedMassKg);
+      if (report.bodyCells === wholeCells && !bodyDamage && !report.impactBodyCells) {
+        assert.equal(report.bodyCount, 1);
+        const snapshot = world.bodies();
+        const pose = snapshot.poses();
+        snapshot.free();
+        firstHeight ??= pose[1];
+        fallM = Math.max(fallM, firstHeight - pose[1]);
+        if (kind === "turm") {
+          const [qx, qy, qz, qw] = pose.subarray(3, 7);
+          const axisY = 1 - 2 * (qx * qx + qz * qz);
+          const sideY = 2 * (qx * qy + qw * qz);
+          const depthY = 2 * (qy * qz - qw * qx);
+          tiltDegrees = Math.max(tiltDegrees, Math.acos(Math.max(-1, Math.min(1, axisY))) * 180 / Math.PI);
+          tipCornerM = Math.min(tipCornerM, pose[1] + 11 * axisY + 3 * Math.min(0, sideY) + 3 * Math.min(0, depthY));
+        }
+      }
+      floorDamage += report.impactTerrainCells;
+      bodyDamage += report.impactBodyCells;
+      bodyFragments += report.impactBodyFragments;
+      world.take_changes().free();
+      if (bodyFragments > 1 && floorDamage > 0) {
+        splitStep = step + 1;
+        break;
+      }
+    }
+    assert.ok(firstHeight !== undefined && bodyFragments > 1 && floorDamage > 0, kind + " must detach in one piece and break on the floor");
+    assert.ok(kind === "halle" ? fallM > 3.9 : tiltDegrees > 80 && tipCornerM < 0.40);
+    console.log(JSON.stringify({ variant, kind, cutCells, wholeCells, fallM, tiltDegrees, tipCornerM, splitStep, floorDamage, bodyDamage, bodyFragments }));
+  } finally {
+    world.free();
   }
-  assert.ok(roofReleased && floorDamage > 0 && bodyDamage > 0, "roof release and both contact damage paths");
-  console.log(JSON.stringify({ variant, kind: "einsturz", supportsRemoved: 3200, roofCells: 200000, floorDamage, bodyDamage }));
-} finally {
-  hall.free();
 }

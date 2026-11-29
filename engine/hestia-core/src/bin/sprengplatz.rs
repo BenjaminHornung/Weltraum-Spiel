@@ -9,7 +9,7 @@ use hestia_core::{
 fn main() -> Result<(), String> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let [case, run, options @ ..] = args.as_slice() else {
-        return Err("usage: sprengplatz <S|M|M-floor|sphere|repeat-sphere|einsturz|haufen|haufen400|haufen800> <probe|steps> [--budgets=2,4,6,8,10] [--active-limit=N]".into());
+        return Err("usage: sprengplatz <S|M|M-floor|sphere|repeat-sphere|halle|turm|haufen|haufen400|haufen800> <probe|steps> [--budgets=2,4,6,8,10] [--active-limit=N]".into());
     };
     let (terrain, edit, haufen_count) = match case.as_str() {
         "S" => (
@@ -39,7 +39,8 @@ fn main() -> Result<(), String> {
             200,
         ),
         "repeat-sphere" => (TerrainKind::Sprengplatz, None, 200),
-        "einsturz" => (TerrainKind::Einsturz, Some(Edit::RemoveSupports), 200),
+        "halle" | "einsturz" => (TerrainKind::Halle, Some(Edit::StructureBlast), 200),
+        "turm" => (TerrainKind::Turm, Some(Edit::StructureBlast), 200),
         "haufen" => (TerrainKind::Haufen, None, 200),
         "haufen400" => (TerrainKind::Haufen, None, 400),
         "haufen800" => (TerrainKind::Haufen, None, 800),
@@ -99,7 +100,8 @@ fn main() -> Result<(), String> {
         let start = Instant::now();
         let mut due = start;
         let mut reports = Vec::with_capacity(steps);
-        let mut initial_release_finished = None;
+        let mut edits_awaiting_release = Vec::new();
+        let mut release_wave_steps = Vec::new();
         for step in 1..=steps {
             if !probe && let Some(wait) = due.checked_duration_since(Instant::now()) {
                 std::thread::sleep(wait);
@@ -109,6 +111,7 @@ fn main() -> Result<(), String> {
                 && let Some(edit) = edit
             {
                 world.submit(edit);
+                edits_awaiting_release.push(step);
             }
             if repeated
                 && let Some(elapsed) = step.checked_sub(edit_step)
@@ -121,16 +124,18 @@ fn main() -> Result<(), String> {
                     radius: SPHERE_RADIUS,
                     impulse: SPHERE_IMPULSE,
                 });
+                edits_awaiting_release.push(step);
             }
             let report = world.step();
-            if edit.is_some()
-                && step >= edit_step
-                && initial_release_finished.is_none()
-                && report.release_queue_length == 0
+            if report.release_queue_length == 0
                 && report.generation_pending == 0
                 && report.connectivity_pending == 0
             {
-                initial_release_finished = Some(step - edit_step + 1);
+                release_wave_steps.extend(
+                    edits_awaiting_release
+                        .drain(..)
+                        .map(|start| step - start + 1),
+                );
             }
             reports.push(report);
             world.take_changes();
@@ -170,7 +175,13 @@ fn main() -> Result<(), String> {
             serde_json::json!({
                 "case": case, "seed": DEFAULT_SEED, "editStep": edit_step, "workBudgetMs": budget,
                 "activeLimit": active_limit, "elapsedMs": elapsed_ms,
-                "firstReleaseWaveSteps": initial_release_finished, "longestMs": longest_ms,
+                "achievedTimeScale": (steps as f64 * 1000.0 / 60.0) / elapsed_ms,
+                "movingPeak": reports.iter().map(|report| report.moving_bodies).max(),
+                "impactBodyFragments": reports.iter().map(|report| report.impact_body_fragments).sum::<usize>(),
+                "impactBodyCells": reports.iter().map(|report| report.impact_body_cells).sum::<usize>(),
+                "impactTerrainCells": reports.iter().map(|report| report.impact_terrain_cells).sum::<usize>(),
+                "firstReleaseWaveSteps": release_wave_steps.first(), "releaseWaveSteps": release_wave_steps,
+                "longestMs": longest_ms,
                 "peakBodyCount": peak_body_count, "bodyCount": last.body_count,
                 "releaseQueueLength": last.release_queue_length, "returnStats": last.return_stats,
                 "releaseWaitMaxSteps": last.release_wait_max_steps,

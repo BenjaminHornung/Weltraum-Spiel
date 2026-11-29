@@ -28,6 +28,7 @@ export interface FrameSample {
 
 export interface EngineV2Measurement {
   adapter?: Awaited<ReturnType<typeof createRenderer>>["adapterInfo"];
+  queueLimit: 1 | 2;
   steps: StepSample[];
   frames: FrameSample[];
   timeScale: TimeScaleSample[];
@@ -41,15 +42,18 @@ declare global {
   interface Window {
     __engineV2?: EngineV2Measurement;
     __engineV2Diagnostic?: {
-      timerThrottle?: boolean; omitDynamicProjection?: boolean; lightProfile?: LightProfile; gpuLoad?: number;
+      timerThrottle?: boolean; omitDynamicProjection?: boolean; lightProfile?: LightProfile; gpuLoad?: number; queueLimit?: 1 | 2;
     };
   }
 }
 
 export async function startEngineV2(params: URLSearchParams) {
   const route = params.get("engineV2");
-  const terrain: TerrainKind = route === "haufen" || route === "einsturz" ? route : "sprengplatz";
-  const name = { sprengplatz: "Sprengplatz", haufen: "Haufen", einsturz: "Einsturz" }[terrain];
+  // Halle und Turm laufen über die bestehende Route einsturz; main.ts bleibt unverändert.
+  const terrain: TerrainKind = route === "einsturz" ? (params.get("bauwerk") === "turm" ? "turm" : "halle") :
+    route === "haufen" ? route : "sprengplatz";
+  const name = { sprengplatz: "Sprengplatz", haufen: "Haufen", halle: "Halle", turm: "Turm" }[terrain];
+  const structure = terrain === "halle" || terrain === "turm";
   const count = Number(params.get("count"));
   const haufenCount: HaufenCount = terrain === "haufen" && (count === 400 || count === 800) ? count : 200;
   const root = document.createElement("main");
@@ -68,7 +72,7 @@ export async function startEngineV2(params: URLSearchParams) {
   const help = document.createElement("p");
   help.textContent = "WASD bewegen · Leertaste / Umschalt Höhe · Rechts ziehen dreht" +
     (terrain === "sprengplatz" ? " · X wechselt Modus · Linksklick ändert Gelände"
-      : terrain === "einsturz" ? " · X entfernt die Stützen" : "");
+      : structure ? " · X löst die Explosion aus" : "");
   const mode = document.createElement("button");
   mode.type = "button";
   const status = document.createElement("output");
@@ -81,10 +85,12 @@ export async function startEngineV2(params: URLSearchParams) {
   document.body.replaceChildren(root);
   canvas.focus();
 
-  const measurement: EngineV2Measurement | undefined = params.get("measure") === "1"
-    ? { steps: [], frames: [], inputs: [], timeScale: [], plannedMinimumTimeScale } : undefined;
+  const measure = params.get("measure") === "1";
+  const diagnostic = measure ? window.__engineV2Diagnostic : undefined;
+  const queueLimit = diagnostic?.queueLimit ?? 2;
+  const measurement: EngineV2Measurement | undefined = measure
+    ? { steps: [], frames: [], inputs: [], timeScale: [], plannedMinimumTimeScale, queueLimit } : undefined;
   if (measurement) window.__engineV2 = measurement;
-  const diagnostic = measurement ? window.__engineV2Diagnostic : undefined;
   const targetFps = Number(params.get("fps"));
   const frameInterval = Number.isFinite(targetFps) && targetFps > 0 ? 1000 / targetFps : 0;
   // The old direct path is available in measurements for a like-for-like control.
@@ -112,11 +118,11 @@ export async function startEngineV2(params: URLSearchParams) {
   const setMode = () => {
     mode.textContent = { grenade: "Granate (M)", cut: "Einzelschnitt (S)", sphere: "Kugelexplosion" }[selected];
   };
-  if (terrain === "einsturz") mode.textContent = "Stützen entfernen";
+  if (structure) mode.textContent = "Explosion auslösen";
   else setMode();
   mode.onclick = () => {
-    if (terrain === "einsturz") {
-      if (!sendEdit({ kind: "remove-supports" })) return;
+    if (structure) {
+      if (!sendEdit({ kind: "structure-blast" })) return;
       mode.disabled = true;
     } else {
       selected = selected === "grenade" ? "cut" : selected === "cut" ? "sphere" : "grenade";
@@ -132,9 +138,7 @@ export async function startEngineV2(params: URLSearchParams) {
     const cell = projection.pick(origin, ray);
     if (cell) sendEdit({ kind: selected, cell });
   });
-  if (terrain === "einsturz") {
-    camera.view.eye.set(14.5, 1.5, 8.25).addScaledVector(camera.view.forward, -32);
-  } else if (terrain === "haufen" && haufenCount !== 200) {
+  if (terrain === "haufen" && haufenCount !== 200) {
     const center = haufenCount === 400 ? 8 : 10;
     camera.view.eye.set(center, center / 2, center).addScaledVector(camera.view.forward, -4.3 * center);
   }

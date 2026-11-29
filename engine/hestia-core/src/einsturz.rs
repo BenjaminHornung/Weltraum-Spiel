@@ -1,62 +1,78 @@
-use crate::structure::{Cell, Face, Terrain, Voxel, cells};
+use crate::physics::TerrainKind;
+use crate::structure::{Cell, Terrain, Voxel, cells};
 
-pub const CENTER: Cell = Cell([116, 6, 66]);
-const ROOF: [i32; 3] = [16, 6, 16];
-const PANELS_X: i32 = 20;
-const PANELS_Z: i32 = 10;
-const PANEL: i32 = 10;
-const ROOF_X: i32 = PANELS_X * PANEL;
-const ROOF_Z: i32 = PANELS_Z * PANEL;
-pub const ROOF_MATERIAL: u8 = 5;
-pub const SUPPORT_MATERIAL: u8 = 6;
-pub const FLOOR_MATERIAL: u8 = 7;
+pub(crate) const MASONRY: u8 = 5;
+const SUPPORT: u8 = 6;
+const FLOOR: u8 = 7;
+const HALL_ROOF: [i32; 3] = [24, 34, 8];
+const TOWER_SIZE: [i32; 3] = [24, 96, 24];
+const TOWER_CUT_HEIGHT: i32 = 8;
+#[cfg(test)]
+pub(crate) const HALL_ROOF_CELLS: usize = 112 * 8 * 112;
+#[cfg(test)]
+pub(crate) const HALL_SUPPORT_CELLS: usize = 4 * 3 * 32 * 3;
+#[cfg(test)]
+pub(crate) const TOWER_CELLS: usize = 24 * 96 * 24;
+#[cfg(test)]
+pub(crate) const TOWER_CUT_CELLS: usize = 24 * TOWER_CUT_HEIGHT as usize * 24;
 
-pub fn terrain() -> Terrain {
+pub(crate) fn hall() -> Terrain {
     let mut terrain = Terrain::default();
-    fill(&mut terrain, [0; 3], [256, 2, 144], FLOOR_MATERIAL);
-    fill(&mut terrain, ROOF, [ROOF_X, PANEL, ROOF_Z], ROOF_MATERIAL);
-    for cell in supports() {
-        terrain.insert(Voxel {
-            cell,
-            material_id: SUPPORT_MATERIAL,
-        });
+    fill(&mut terrain, [0; 3], [160, 2, 144], FLOOR);
+    fill(&mut terrain, HALL_ROOF, [112, 8, 112], MASONRY);
+    for x in [72, 86] {
+        for z in [56, 70] {
+            fill(&mut terrain, [x, 2, z], [3, 32, 3], SUPPORT);
+        }
     }
-    // Low perimeter walls outline the hall. The detachable roof rests on
-    // the columns, with a clear seam above the wall.
-    fill(&mut terrain, [16, 2, 15], [ROOF_X, 3, 1], ROOF_MATERIAL);
-    fill(&mut terrain, [16, 2, 116], [ROOF_X, 3, 1], ROOF_MATERIAL);
-    fill(&mut terrain, [15, 2, 16], [1, 3, ROOF_Z], ROOF_MATERIAL);
-    fill(&mut terrain, [216, 2, 16], [1, 3, ROOF_Z], ROOF_MATERIAL);
     terrain
 }
 
-pub fn supports() -> impl Iterator<Item = Cell> {
-    (0..PANELS_Z).flat_map(|z| {
-        (0..PANELS_X).flat_map(move |x| {
-            cells(
-                Cell([ROOF[0] + x * PANEL + 4, 2, ROOF[2] + z * PANEL + 4]),
-                Cell([2, 4, 2]),
-            )
-        })
-    })
+pub(crate) fn tower() -> Terrain {
+    let mut terrain = Terrain::default();
+    fill(&mut terrain, [0; 3], [208, 2, 128], FLOOR);
+    fill(&mut terrain, [112, 2, 56], TOWER_SIZE, MASONRY);
+    terrain
 }
 
-pub fn roof_seams() -> Vec<Face> {
-    let x_faces = (1..PANELS_X).flat_map(|panel| {
+pub(crate) struct Blast {
+    pub center: Cell,
+    bottom: i32,
+    height: i32,
+    radius: i32,
+    pub base_velocity: f32,
+}
+
+impl Blast {
+    pub(crate) fn for_terrain(terrain: TerrainKind) -> Option<Self> {
+        match terrain {
+            TerrainKind::Halle => Some(Self {
+                center: Cell([80, 18, 64]),
+                bottom: 2,
+                height: 32,
+                radius: 14,
+                base_velocity: 0.0,
+            }),
+            TerrainKind::Turm => Some(Self {
+                center: Cell([124, 6, 68]),
+                bottom: 2,
+                height: TOWER_CUT_HEIGHT,
+                radius: 17,
+                base_velocity: 2.8,
+            }),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn cells(&self) -> impl Iterator<Item = Cell> + '_ {
+        let [x, _, z] = self.center.0;
+        let diameter = 2 * self.radius + 1;
         cells(
-            Cell([ROOF[0] + panel * PANEL - 1, ROOF[1], ROOF[2]]),
-            Cell([1, PANEL, ROOF_Z]),
+            Cell([x - self.radius, self.bottom, z - self.radius]),
+            Cell([diameter, self.height, diameter]),
         )
-        .map(|lower| Face { lower, axis: 0 })
-    });
-    let z_faces = (1..PANELS_Z).flat_map(|panel| {
-        cells(
-            Cell([ROOF[0], ROOF[1], ROOF[2] + panel * PANEL - 1]),
-            Cell([ROOF_X, PANEL, 1]),
-        )
-        .map(|lower| Face { lower, axis: 2 })
-    });
-    x_faces.chain(z_faces).collect()
+        .filter(move |cell| (cell.0[0] - x).pow(2) + (cell.0[2] - z).pow(2) <= self.radius.pow(2))
+    }
 }
 
 fn fill(terrain: &mut Terrain, min: [i32; 3], size: [i32; 3], material_id: u8) {

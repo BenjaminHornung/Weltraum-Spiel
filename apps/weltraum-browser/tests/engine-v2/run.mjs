@@ -5,19 +5,29 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { casesInRound, compareMedians, summarizeCases, throttlePairs } from "./summaries.mjs";
+import { casesInRound, compareMedians, defaultGpuLoad, gpuLoadCases, summarizeCases, throttlePairs } from "./summaries.mjs";
 
 const { values } = parseArgs({ options: {
   tag: { type: "string" }, repeats: { type: "string", default: "3" }, suite: { type: "string" }, case: { type: "string" },
   "rtx-load": { type: "string" }, "arc-load": { type: "string" },
+  "queue-limit": { type: "string" },
 } });
 const { suite } = values;
 assert(!values.case || suite, "--case requires a 2.2b suite");
 assert(!suite || ["light", "budget", "light-parity", "startup", "present", "gpu-calibrate", "gpu-load", "gpu-visual"].includes(suite),
   "Unknown 2.2b suite");
+const queueLimit = values["queue-limit"] === undefined ? undefined : Number(values["queue-limit"]);
+assert(queueLimit === undefined || queueLimit === 1 || queueLimit === 2, "Specify --queue-limit=1 or 2");
+
+function configuredGpuLoad(gpu) {
+  const load = Number(values[`${gpu}-load`] ?? defaultGpuLoad[gpu]);
+  assert(Number.isInteger(load) && load > 0 && load <= 32768, `Specify --${gpu}-load=1..32768`);
+  return load;
+}
 
 function measurementCases(repeat) {
-  if (!suite) return casesInRound(repeat);
+  if (!suite) return casesInRound(repeat).map(variant => variant.gpuLoad
+    ? { ...variant, gpuLoad: configuredGpuLoad(variant.gpu), queueLimit: queueLimit ?? variant.queueLimit } : variant);
   const profiles = ["full", "no-bodies", "no-terrain", "no-dirty-history", "no-rays-or-dirty-history"];
   return ["rtx", "arc"].flatMap(gpu => {
     const base = { gpu, simd: 1, kind: "haufen", count: 200, fps: "", present: "standard" };
@@ -36,14 +46,8 @@ function measurementCases(repeat) {
       ...base, kind, count: kind === "haufen" ? base.count : undefined,
       label: `${gpu}-${kind}-cached`, fps: "20", present: "default",
     }));
-    const gpuLoad = Number(values[`${gpu}-load`]);
-    assert(Number.isInteger(gpuLoad) && gpuLoad > 0 && gpuLoad <= 32768, `Specify --${gpu}-load=1..32768`);
-    const kinds = suite === "gpu-load" ? ["grenade", "haufen"] : ["grenade"];
-    return kinds.map(kind => ({
-      ...base, kind, count: kind === "haufen" ? base.count : undefined,
-      label: `${gpu}-${kind}-gpu-load`, gpuLoad,
-      ...(kind === "grenade" ? { steps: suite === "gpu-load" ? 600 : 240 } : {}),
-    }));
+    const loaded = gpuLoadCases(gpu, configuredGpuLoad(gpu), queueLimit);
+    return suite === "gpu-load" ? loaded : [{ ...loaded[0], steps: 240 }];
   });
 }
 const { tag } = values;
@@ -256,8 +260,21 @@ function evaluateRepeatedSpheres(steps, lastSphereStep, stepsAboveBudget, balanc
       terrainReturnTarget: terrainReturnRate !== null && terrainReturnRate >= 0.8,
       massBalanced: balance.maxCellError === 0 && balance.maxMassErrorKg === 0,
       withinStepBudget: stepsAboveBudget === 0,
+      withinFragmentWaitBudget: debris.maxWaitSteps <= 60,
     },
   };
+}
+
+function completedChanges(completed, steps) {
+  const stepEnds = new Map(steps.map(({ report, endedAt }) => [report.step, endedAt]));
+  return completed.flatMap((frame, frameIndex) => frame.shown
+    .filter(timing => frame.changedSteps.includes(timing.step) && stepEnds.has(timing.step))
+    .map(timing => {
+      const endedAt = stepEnds.get(timing.step);
+      let framesToCompletion = 1;
+      for (let i = frameIndex - 1; i >= 0 && completed[i].completedAt > endedAt; i--) framesToCompletion++;
+      return { ...timing, framesToCompletion };
+    }));
 }
 
 function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshMs, changedPixels,
@@ -267,7 +284,8 @@ function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshM
   assert(steps.every(({ report }, index) => report.step === firstStep + index && Number.isFinite(report.totalMs)));
   const values = steps.map(({ report }) => report.totalMs);
   const above16_7 = values.filter(value => value > stepBudgetMs).length;
-  const balance = kind === "einsturz" || kind === "repeat-sphere" ? evaluateBalance(steps) : undefined;
+  const collapse = kind === "halle" || kind === "turm";
+  const balance = evaluateBalance(steps);
   const debris = evaluateDebris(steps);
   let worst;
   for (let start = 0; start + 60 <= values.length; start++) {
@@ -276,8 +294,15 @@ function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshM
     if (!worst || meanMs > worst.meanMs) worst = { firstStep: steps[start].report.step, meanMs,
       above16_7: window.filter(value => value > stepBudgetMs).length, longestMs: Math.max(...window) };
   }
-  const frames = measurements.frames.filter(frame => frame.submittedAt >= steps[0].endedAt &&
-    frame.submittedAt <= steps.at(-1).endedAt);
+  const startAt = steps[0].endedAt;
+  const endAt = steps.at(-1).endedAt;
+  const durationMs = endAt - steps[0].startedAt;
+  const frames = measurements.frames.filter(frame => frame.submittedAt >= startAt && frame.submittedAt <= endAt);
+  const completed = measurements.frames.filter(frame => frame.completedAt !== undefined);
+  const completedInWindow = completed.filter(frame => frame.completedAt >= startAt && frame.completedAt <= endAt);
+  const completedGaps = completedInWindow.slice(1).map((frame, index) => frame.completedAt - completedInWindow[index].completedAt);
+  const timedCompleted = completedInWindow.filter(frame => frame.submittedAt >= startAt && frame.gpu);
+  const changes = completedChanges(completed, steps);
   const firstVisibleChange = steps.find(({ report, changes }) => kind === "haufen"
     ? changes.createdBodies > 0 : report.removedCells > 0);
   const changeFrame = measurements.frames.find(frame => frame.changedSteps.includes(firstVisibleChange?.report.step));
@@ -289,13 +314,12 @@ function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshM
   const fullSeconds = measurements.timeScale.filter(sample => sample.startAt >= steps[0].startedAt &&
     sample.startAt + 1000 <= steps.at(-1).endedAt);
   const scale = fullSeconds.map(sample => sample.factor);
-  const startAt = steps[0].startedAt;
-  const durationMs = steps.at(-1).endedAt - startAt;
   const seconds = fullSeconds.map(sample => {
     const inSecond = (time) => time >= sample.startAt && time < sample.startAt + 1000;
     const sceneFrames = frames.filter(frame => inSecond(frame.submittedAt)).length;
+    const completedSceneFrames = completedInWindow.filter(frame => inSecond(frame.completedAt)).length;
     const gaps = intervals.filter((_, index) => inSecond(frames[index + 1].submittedAt));
-    return { ...sample, afterMs: sample.startAt - startAt, sceneFrames,
+    return { ...sample, afterMs: sample.startAt - steps[0].startedAt, sceneFrames, completedSceneFrames,
       maxSceneGapMs: gaps.length ? Math.max(...gaps) : null,
       sceneGapsOverTwoIntervals: targetSceneIntervalMs ? gaps.filter(gap => gap > 2 * targetSceneIntervalMs).length : null };
   });
@@ -317,16 +341,30 @@ function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshM
     returnedBodies: sum("returnedBodies"),
     release: kind === "sphere" || kind === "grenade" ? evaluateRelease(steps) : undefined,
     movingBodies: kind === "haufen" ? evaluateMovingBodies(steps) : undefined,
-    recovery: kind === "haufen" || kind === "einsturz" ? evaluateRecovery(fullSeconds, startAt) : undefined,
+    recovery: kind === "haufen" || collapse ? evaluateRecovery(fullSeconds, steps[0].startedAt) : undefined,
     balance,
     debris,
     repeatedSpheres: kind === "repeat-sphere"
       ? evaluateRepeatedSpheres(steps, sphereSchedule.at(-1).step, above16_7, balance, debris) : undefined,
-    damage: kind === "einsturz" ? { terrainCells: sum("impactTerrainCells"), bodyCells: sum("impactBodyCells"),
-      pendingAtEnd: steps.at(-1).report.impactPending } : undefined,
+    damage: { terrainCells: sum("impactTerrainCells"), bodyCells: sum("impactBodyCells"),
+      bodyFragments: sum("impactBodyFragments"), pendingAtEnd: steps.at(-1).report.impactPending },
     observedStepsPerSecond: 1000 * (steps.length - 1) / (steps.at(-1).startedAt - steps[0].startedAt),
     idleRafHz: refreshMedian ? 1000 / refreshMedian : null,
     displayFps: intervals.length ? 1000 * intervals.length / intervals.reduce((a, b) => a + b, 0) : null,
+    minSubmittedSceneFps: seconds.length ? Math.min(...seconds.map(second => second.sceneFrames)) : null,
+    completedFps: completedGaps.length ? 1000 * completedGaps.length / completedGaps.reduce((a, b) => a + b, 0) : null,
+    minCompletedSceneFps: seconds.length ? Math.min(...seconds.map(second => second.completedSceneFrames)) : null,
+    largestCompletedGapMs: completedGaps.length ? Math.max(...completedGaps) : null,
+    completedGapsOver100Ms: completedGaps.filter(gap => gap > 100).length,
+    gpuTimedCompletedFrames: timedCompleted.length,
+    gpuSceneBusyPercent: timedCompleted.length && endAt > startAt
+      ? 100 * timedCompleted.reduce((ms, frame) => ms + frame.gpu.frameMs, 0) / (endAt - startAt) : null,
+    gpuLoadP50Ms: percentile(gpu.flatMap(frame => frame.loadMs ?? []), 0.5),
+    gpuLoadP95Ms: percentile(gpu.flatMap(frame => frame.loadMs ?? []), 0.95),
+    changes,
+    visibility: { totalChanges: changes.length, changesBeyondTwoFrames: changes.filter(change => change.framesToCompletion > 2).length,
+      maxFramesToCompletion: changes.length ? Math.max(...changes.map(change => change.framesToCompletion)) : null,
+      withinTwoCompletedFrames: changes.length > 0 && changes.every(change => change.framesToCompletion <= 2) },
     cpuFrameIntervalP50Ms: percentile(intervals, 0.5),
     cpuFrameIntervalP95Ms: percentile(intervals, 0.95),
     cpuFrameIntervalMaxMs: intervals.length ? Math.max(...intervals) : null,
@@ -337,8 +375,10 @@ function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshM
     timeScaleMean: scale.length ? scale.reduce((total, factor) => total + factor, 0) / scale.length : null,
     belowTimeScaleFloorSeconds: scale.filter(factor => factor < measurements.plannedMinimumTimeScale).length,
     gpuFrameP95Ms: percentile(gpu.map(frame => frame.frameMs), 0.95),
+    gpuFrameMaxMs: gpu.length ? Math.max(...gpu.map(frame => frame.frameMs)) : null,
     gpuRasterP95Ms: percentile(gpu.map(frame => frame.rasterMs), 0.95),
     gpuLightP95Ms: percentile(gpu.map(frame => frame.halfLightMs), 0.95),
+    gpuLightMaxMs: gpu.length ? Math.max(...gpu.map(frame => frame.halfLightMs)) : null,
     gpuComposeP95Ms: percentile(gpu.map(frame => frame.composeMs), 0.95),
     editStepToImage: changeFrame?.shown.find(sample => sample.step === firstVisibleChange.report.step),
     shownSteps: { count: allShown.length, submitP95Ms: percentile(allShown.map(step => step.toSubmitMs), 0.95),
@@ -353,12 +393,12 @@ async function stopTestTree(child) {
 }
 
 async function runCase(variant, repeat, position) {
-  const { label, gpu, kind, count, workBudgetMs, simd, fps, present, lightProfile, trace, steps, gpuLoad } = variant;
+  const { label, gpu, kind, count, workBudgetMs, simd, fps, present, lightProfile, trace, steps, gpuLoad, queueLimit } = variant;
   const relativeDir = path.join(`repeat-${String(repeat).padStart(2, "0")}`, label);
   const directory = path.join(output, relativeDir);
   const dxgi = record.dxgi.find(adapter => adapter.Device === deviceIds[gpu]);
   const item = { ...variant, repeat, position, dxgi, host: [] };
-  const fixedSteps = suite ? steps ?? (kind === "haufen" ? 1800 : 300) : undefined;
+  const fixedSteps = steps ?? (suite ? (kind === "haufen" ? 1800 : 300) : undefined);
   record.cases.push(item);
   const sample = async phase => {
     const measurement = await hostSample(phase);
@@ -378,6 +418,7 @@ async function runCase(variant, repeat, position) {
       HESTIA_V2_CHROME_TRACE: trace ? "1" : "",
       HESTIA_V2_STEP_COUNT: fixedSteps === undefined ? "" : String(fixedSteps),
       HESTIA_V2_GPU_LOAD: gpuLoad ? String(gpuLoad) : "",
+      HESTIA_V2_QUEUE_LIMIT: queueLimit ? String(queueLimit) : "",
       HESTIA_V2_CASE_DIR: directory },
     stdio: "inherit",
   });
@@ -419,10 +460,13 @@ async function runCase(variant, repeat, position) {
   assert.equal(browser.present, present);
   assert.equal(browser.fps, fps);
   assert.equal(browser.simd, String(simd));
+  assert.equal(browser.queueLimit, queueLimit);
+  assert.equal(browser.gpuLoad, gpuLoad);
   assert.equal(browser.runs.length, 1);
   assert.equal(browser.runs[0].kind, kind);
   assert.equal(browser.runs[0].count, count);
   assert.equal(browser.runs[0].workBudgetMs, workBudgetMs);
+  assert.equal(browser.runs[0].measurements.queueLimit, queueLimit ?? 2);
   if (fixedSteps !== undefined) assert.equal(browser.runs[0].stepCount, fixedSteps);
   assert.equal(browser.runs[0].measurements.adapter?.device.toLowerCase(), dxgi.Device, "WebGPU does not match the expected DXGI adapter");
   item.luidObservedInWddm = item.host.some(sample => sample.gpuRows.some(row =>
@@ -432,28 +476,13 @@ async function runCase(variant, repeat, position) {
     const { measurements } = browser.runs[0];
     const settled = measurements.frames.filter(frame => frame.step >= 520 && frame.gpu);
     const completed = measurements.frames.filter(frame => frame.completedAt !== undefined);
-    const gaps = completed.slice(1).map((frame, index) => frame.completedAt - completed[index].completedAt);
     item.result.settledLightP95Ms = percentile(settled.map(frame => frame.gpu.halfLightMs), 0.95);
     if (browser.parity) item.result.parity = browser.parity;
     if (browser.compositor) item.result.compositor = browser.compositor;
-    item.result.gpuLoadP50Ms = percentile(completed.flatMap(frame => frame.gpu?.loadMs ?? []), 0.5);
-    item.result.gpuLoadP95Ms = percentile(completed.flatMap(frame => frame.gpu?.loadMs ?? []), 0.95);
     item.result.repeatedPresents = measurements.repeatedPresents?.length ?? 0;
     item.result.skippedGpuBusy = completed.reduce((sum, frame) => sum + frame.skipped.gpuBusy, 0);
     item.result.skippedThrottle = completed.reduce((sum, frame) => sum + frame.skipped.throttle, 0);
     item.result.submitGapsOver100Ms = completed.filter(frame => frame.cpuIntervalMs > 100).length;
-    item.result.completedFps = gaps.length ? 1000 * gaps.length / gaps.reduce((sum, gap) => sum + gap, 0) : null;
-    item.result.completedGapsOver100Ms = gaps.filter(gap => gap > 100).length;
-    item.result.largestCompletedGapMs = gaps.length ? Math.max(...gaps) : null;
-    const stepEnds = new Map(measurements.steps.map(({ report, endedAt }) => [report.step, endedAt]));
-    item.result.changes = completed.flatMap((frame, frameIndex) => frame.shown
-      .filter(timing => frame.changedSteps.includes(timing.step))
-      .map(timing => {
-        const endedAt = stepEnds.get(timing.step);
-        let framesToCompletion = 1;
-        for (let i = frameIndex - 1; i >= 0 && completed[i].completedAt > endedAt; i--) framesToCompletion++;
-        return { ...timing, framesToCompletion };
-      }));
   }
 }
 

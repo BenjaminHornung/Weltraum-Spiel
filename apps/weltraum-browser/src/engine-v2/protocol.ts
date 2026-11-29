@@ -1,8 +1,9 @@
 export type Cell = [number, number, number];
 export type TerrainEdit = { kind: "cut" | "grenade" | "sphere"; cell: Cell };
-export type EngineEdit = TerrainEdit | { kind: "remove-supports" };
+export type EngineEdit = TerrainEdit | { kind: "structure-blast" };
 export type EditKind = EngineEdit["kind"];
-export type TerrainKind = "sprengplatz" | "haufen" | "einsturz";
+export type StructureKind = "halle" | "turm";
+export type TerrainKind = "sprengplatz" | "haufen" | StructureKind;
 export type HaufenCount = 200 | 400 | 800;
 
 export interface ScheduledSphere {
@@ -94,6 +95,7 @@ export interface StepReport {
   unspawnedMassKg: number;
   impactTerrainCells: number;
   impactBodyCells: number;
+  impactBodyFragments: number;
   impactPending: number;
 }
 

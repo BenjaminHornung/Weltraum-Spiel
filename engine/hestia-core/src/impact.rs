@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
-use rapier3d::math::Vector;
+use rapier3d::math::{Pose, Vector};
 use rapier3d::prelude::{ColliderHandle, PhysicsWorld, RigidBodyHandle};
 
 use crate::material::material;
-use crate::structure::Cell;
+use crate::structure::{CELL_METERS, Cell};
 
 const MIN_CLOSING_SPEED: f32 = 0.75;
 
@@ -49,6 +49,41 @@ struct ForceWitness {
 
 pub fn breaks(material_id: u8, force_n: f32) -> bool {
     force_n > material(material_id).strength_n
+}
+
+pub(crate) fn body_force(
+    material_id: u8,
+    pose: Pose,
+    size: Vector,
+    occupied_cells: usize,
+    load: &ContactLoad,
+) -> f32 {
+    let Some(compression_ratio) = material(material_id).compression_strength_ratio else {
+        return load.force_n;
+    };
+    let axis = (0..3).max_by(|&a, &b| size[a].total_cmp(&size[b])).unwrap();
+    let width = (0..3)
+        .filter(|&a| a != axis)
+        .map(|a| size[a])
+        .fold(0.0, f32::max);
+    if size[axis] < 2.0 * width {
+        return load.force_n;
+    }
+    let local_inward = pose.rotation.inverse() * load.inward;
+    let axial_share = local_inward[axis].abs();
+    let local_point = pose.inverse() * load.point;
+    let end_distance = if local_inward[axis] > 0.0 {
+        local_point[axis]
+    } else {
+        size[axis] - local_point[axis]
+    };
+    if end_distance.abs() > CELL_METERS as f32 {
+        return load.force_n;
+    }
+    // Axial end loading is shared across the cross section. Side impacts
+    // still use the local fracture strength of the struck material.
+    let section_cells = occupied_cells as f32 * CELL_METERS as f32 / size[axis];
+    load.force_n / (1.0 + (section_cells - 1.0) * compression_ratio * axial_share.powi(2))
 }
 
 pub fn sample(

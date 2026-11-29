@@ -5,9 +5,27 @@ import type { TerrainKind } from "./protocol";
 const vertical = new Vector3(0, 1, 0);
 
 export function initialView(terrain: TerrainKind = "sprengplatz"): View {
-  const eye = terrain === "haufen" ? new Vector3(16, 25, 17) : new Vector3(-5, 10, 5);
-  const forward = terrain === "haufen" ? new Vector3(6, 3, 6).sub(eye).normalize()
-    : new Vector3(0.836193, -0.467588, 0.286606).normalize();
+  const eye = new Vector3();
+  const forward = new Vector3();
+  switch (terrain) {
+    case "halle":
+      eye.set(-7, 5.5, -13);
+      forward.set(10, 2.5, 8).sub(eye);
+      break;
+    case "turm":
+      eye.set(4, 9, 27);
+      forward.set(9.5, 5, 8.5).sub(eye);
+      break;
+    case "haufen":
+      eye.set(16, 25, 17);
+      forward.set(6, 3, 6).sub(eye);
+      break;
+    case "sprengplatz":
+      eye.set(-5, 10, 5);
+      forward.set(0.836193, -0.467588, 0.286606);
+      break;
+  }
+  forward.normalize();
   const right = new Vector3().crossVectors(forward, vertical).normalize();
   const up = new Vector3().crossVectors(right, forward);
   return { eye, forward, right, up, tangent: Math.tan(50 * Math.PI / 360) };

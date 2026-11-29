@@ -27,10 +27,11 @@ impl WasmWorld {
         let terrain = match terrain.unwrap_or(0) {
             0 => TerrainKind::Sprengplatz,
             1 => TerrainKind::Haufen,
-            2 => TerrainKind::Einsturz,
+            2 => TerrainKind::Halle,
+            3 => TerrainKind::Turm,
             _ => {
                 return Err(JsError::new(
-                    "terrain must be 0 (Sprengplatz), 1 (Haufen) or 2 (Einsturz)",
+                    "terrain must be 0 (Sprengplatz), 1 (Haufen), 2 (Halle) or 3 (Turm)",
                 ));
             }
         };
@@ -42,7 +43,11 @@ impl WasmWorld {
     }
 
     pub fn submit_remove_supports(&mut self) {
-        self.0.submit(Edit::RemoveSupports);
+        self.submit_structure_blast();
+    }
+
+    pub fn submit_structure_blast(&mut self) {
+        self.0.submit(Edit::StructureBlast);
     }
 
     pub fn submit(&mut self, kind: u32, x: i32, y: i32, z: i32) -> Result<(), JsError> {

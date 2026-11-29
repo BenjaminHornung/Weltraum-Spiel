@@ -70,8 +70,9 @@ function createBuffers(device: GPUDevice, width: number, height: number) {
 export type LightProfile = "no-bodies" | "no-terrain" | "no-dirty-history" | "no-rays-or-dirty-history";
 
 export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean, fail: (message: string) => void,
-  powerPreference?: GPUPowerPreference, cacheScene = false, diagnostic?: { lightProfile?: LightProfile; gpuLoad?: number }) {
-  const { lightProfile, gpuLoad } = diagnostic ?? {};
+  powerPreference?: GPUPowerPreference, cacheScene = false,
+  diagnostic?: { lightProfile?: LightProfile; gpuLoad?: number; queueLimit?: 1 | 2 }) {
+  const { lightProfile, gpuLoad, queueLimit = 2 } = diagnostic ?? {};
   const adapter = await navigator.gpu?.requestAdapter(powerPreference ? { powerPreference } : undefined);
   if (!adapter) throw new Error("WebGPU-Adapter fehlt.");
   const timed = measure && adapter.features.has("timestamp-query");
@@ -312,7 +313,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   }
 
   function repeatPresent() {
-    if (!composedImage || inFlight >= 2) return;
+    if (!composedImage || inFlight >= queueLimit) return;
     const encoder = device.createCommandEncoder({ label: "Repeat cached scene" });
     blit(encoder, composedImage);
     return submit(encoder);
@@ -389,6 +390,6 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
 
   return {
     adapterInfo, render, repeatPresent, updateTerrain, updateBodies, updatePoses,
-    canRender: () => inFlight < 2,
+    canRender: () => inFlight < queueLimit,
   };
 }
