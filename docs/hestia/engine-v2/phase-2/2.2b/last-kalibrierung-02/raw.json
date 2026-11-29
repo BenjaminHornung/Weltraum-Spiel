@@ -1,0 +1,5760 @@
+{
+  "tag": "last-kalibrierung-02",
+  "repeats": 1,
+  "startedUtc": "2026-11-29T09:55:13.953Z",
+  "commit": "86cc26b817ed4b2e15fa4e202442278755d3cb92",
+  "status": "M apps/weltraum-browser/src/engine-v2/index.ts\n M apps/weltraum-browser/src/engine-v2/renderer.ts\n M apps/weltraum-browser/src/engine-v2/shaders.ts\n M apps/weltraum-browser/src/engine-v2/voxelLighting.ts\n M apps/weltraum-browser/tests/engine-v2/run.mjs\n M apps/weltraum-browser/tests/engine-v2/sprengplatz.spec.ts\n M spikes/wxg-07-grid-dynamics/inputs/plt/SourceBindings.json\n M spikes/wxg-07-grid-dynamics/inputs/plt/receipt.json\n M spikes/wxg-07-grid-dynamics/inputs/wxg/upstream/PLT/receipt.json\n M spikes/wxg-07-grid-dynamics/inputs/wxg/vendor/cel/vendor/plt/fixtures/smoothstep-goldens.json\n?? apps/weltraum-browser/src/engine-v2/gpuLoad.ts\n?? apps/weltraum-browser/src/engine-v2/lightBounds.ts\n?? apps/weltraum-browser/tests/engine-v2/light-parity.ts\n?? apps/weltraum-browser/tests/unit/engineV2LightBounds.test.ts\n?? baseline-probe/\n?? docs/hestia/engine-v2/phase-2/2.2b/",
+  "node": "v22.23.5",
+  "wasm": {
+    "simd": {
+      "hestia_core.js": "7662d03504e18bc8dc0b8bd7e6ea84c8109ad36642fbc6dd011615616a6dc2ba",
+      "hestia_core_bg.wasm": "748ecc73bfc6d28e97390af0d6cbfaa8997c21d5be7dcec4f837e0fac06fd6fb"
+    }
+  },
+  "cases": [
+    {
+      "label": "rtx-grenade-gpu-load",
+      "gpu": "rtx",
+      "kind": "grenade",
+      "simd": 1,
+      "shape": "voxels",
+      "fps": "",
+      "present": "standard",
+      "steps": 240,
+      "gpuLoad": 23000,
+      "repeat": 1,
+      "position": 1,
+      "dxgi": {
+        "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+        "Luid": "luid_0x00000000_0x00013728",
+        "Device": "0x2db9",
+        "Vendor": "0x10de",
+        "DedicatedVideoBytes": 6161432576,
+        "SharedSystemBytes": 19272345477
+      },
+      "host": [
+        {
+          "phase": "before",
+          "backgroundCpuPercent": 26.5625,
+          "processes": [
+            {
+              "name": "msedge.exe",
+              "pid": 19856,
+              "parent": 19748,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 5780,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 3868,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 16444,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 18836,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 21924,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 27700,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29084,
+              "parent": 26896,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 37284,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 19928,
+              "parent": 34340,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 17736,
+              "parent": 16908,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 31404,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 15932,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 24508,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36980,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32460,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38612,
+              "parent": 15784,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27708,
+              "parent": 39004,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 33840,
+              "parent": 17356,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 30528,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38492,
+              "parent": 36440,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36032,
+              "parent": 14432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 26016,
+              "parent": 9056,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16004,
+              "parent": 35956,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30272,
+              "parent": 7144,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40804,
+              "parent": 2928,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29880,
+              "parent": 2024,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32372,
+              "parent": 28988,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 8956,
+              "parent": 35432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16844,
+              "parent": 41688,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 41408,
+              "parent": 3436,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30924,
+              "parent": 2624,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40136,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 6092,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34020,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34812,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 35132,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 29244,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27480,
+              "parent": 24996,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 42864,
+              "parent": 14040,
+              "kind": "benchmark",
+              "own": true
+            }
+          ],
+          "displays": [
+            {
+              "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+              "DriverVersion": "32.0.15.9713",
+              "CurrentRefreshRate": null,
+              "CurrentHorizontalResolution": null,
+              "CurrentVerticalResolution": null
+            },
+            {
+              "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+              "DriverVersion": "32.0.101.8517",
+              "CurrentRefreshRate": 60,
+              "CurrentHorizontalResolution": 1920,
+              "CurrentVerticalResolution": 1200
+            }
+          ],
+          "gpuRows": [],
+          "totalCpuPercent": 47,
+          "logicalProcessors": 16,
+          "power": {
+            "read": true,
+            "batteryPercent": 100,
+            "acLineStatus": 1
+          },
+          "utc": "2026-11-29T09:55:17.0860150Z",
+          "topBackground": [
+            {
+              "percent": 18.375,
+              "name": "sqlservr",
+              "pid": 11748
+            },
+            {
+              "percent": 2.9375,
+              "name": "WmiPrvSE",
+              "pid": 5836
+            },
+            {
+              "percent": 1.1875,
+              "name": "WmiPrvSE#6",
+              "pid": 24280
+            },
+            {
+              "percent": 0.875,
+              "name": "System",
+              "pid": 4
+            },
+            {
+              "percent": 0.5625,
+              "name": "svchost#38",
+              "pid": 1592
+            },
+            {
+              "percent": 0.5625,
+              "name": "MsSense",
+              "pid": 8404
+            },
+            {
+              "percent": 0.5625,
+              "name": "SenseNDR",
+              "pid": 34848
+            },
+            {
+              "percent": 0.25,
+              "name": "NVDisplay.Container",
+              "pid": 4644
+            }
+          ]
+        },
+        {
+          "phase": "during",
+          "power": {
+            "read": true,
+            "acLineStatus": 1,
+            "batteryPercent": 100
+          },
+          "gpuRows": [],
+          "displays": [
+            {
+              "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+              "DriverVersion": "32.0.15.9713",
+              "CurrentRefreshRate": null,
+              "CurrentHorizontalResolution": null,
+              "CurrentVerticalResolution": null
+            },
+            {
+              "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+              "DriverVersion": "32.0.101.8517",
+              "CurrentRefreshRate": 60,
+              "CurrentHorizontalResolution": 1920,
+              "CurrentVerticalResolution": 1200
+            }
+          ],
+          "backgroundCpuPercent": 34.625,
+          "totalCpuPercent": 32,
+          "utc": "2026-11-29T09:55:18.9013692Z",
+          "topBackground": [
+            {
+              "percent": 13.125,
+              "name": "sqlservr",
+              "pid": 11748
+            },
+            {
+              "percent": 7,
+              "name": "services",
+              "pid": 1640
+            },
+            {
+              "percent": 5.1875,
+              "name": "node#32",
+              "pid": 33800
+            },
+            {
+              "percent": 1.8125,
+              "name": "WmiPrvSE",
+              "pid": 5836
+            },
+            {
+              "percent": 1.8125,
+              "name": "MsSense",
+              "pid": 8404
+            },
+            {
+              "percent": 1.1875,
+              "name": "WmiPrvSE#6",
+              "pid": 24280
+            },
+            {
+              "percent": 0.875,
+              "name": "MsMpEng",
+              "pid": 8840
+            },
+            {
+              "percent": 0.875,
+              "name": "System",
+              "pid": 4
+            }
+          ],
+          "processes": [
+            {
+              "name": "msedge.exe",
+              "pid": 19856,
+              "parent": 19748,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 5780,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 3868,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 16444,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 18836,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 21924,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 27700,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29084,
+              "parent": 26896,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 37284,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 19928,
+              "parent": 34340,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 17736,
+              "parent": 16908,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 31404,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 15932,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 24508,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36980,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32460,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38612,
+              "parent": 15784,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27708,
+              "parent": 39004,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 33840,
+              "parent": 17356,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 30528,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38492,
+              "parent": 36440,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36032,
+              "parent": 14432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 26016,
+              "parent": 9056,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16004,
+              "parent": 35956,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30272,
+              "parent": 7144,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40804,
+              "parent": 2928,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29880,
+              "parent": 2024,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32372,
+              "parent": 28988,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 8956,
+              "parent": 35432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16844,
+              "parent": 41688,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 41408,
+              "parent": 3436,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30924,
+              "parent": 2624,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40136,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 6092,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34020,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34812,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 35132,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 29244,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27480,
+              "parent": 24996,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 42864,
+              "parent": 14040,
+              "kind": "benchmark",
+              "own": true
+            },
+            {
+              "name": "node.exe",
+              "pid": 16604,
+              "parent": 42864,
+              "kind": "other",
+              "own": true
+            },
+            {
+              "name": "node.exe",
+              "pid": 9912,
+              "parent": 24216,
+              "kind": "other",
+              "own": true
+            }
+          ],
+          "logicalProcessors": 16
+        },
+        {
+          "phase": "during",
+          "backgroundCpuPercent": 12.4375,
+          "logicalProcessors": 16,
+          "topBackground": [
+            {
+              "name": "codex#2",
+              "percent": 4.375,
+              "pid": 34340
+            },
+            {
+              "name": "WmiPrvSE#6",
+              "percent": 1.75,
+              "pid": 24280
+            },
+            {
+              "name": "System",
+              "percent": 1.125,
+              "pid": 4
+            },
+            {
+              "name": "Paseo#3",
+              "percent": 1.125,
+              "pid": 26872
+            },
+            {
+              "name": "MsMpEng",
+              "percent": 0.875,
+              "pid": 8840
+            },
+            {
+              "name": "MsSense",
+              "percent": 0.5625,
+              "pid": 8404
+            },
+            {
+              "name": "svchost#25",
+              "percent": 0.5625,
+              "pid": 3752
+            },
+            {
+              "name": "Paseo#1",
+              "percent": 0.5625,
+              "pid": 30072
+            }
+          ],
+          "power": {
+            "acLineStatus": 1,
+            "read": true,
+            "batteryPercent": 100
+          },
+          "processes": [
+            {
+              "name": "msedge.exe",
+              "pid": 19856,
+              "parent": 19748,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 5780,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 3868,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 16444,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 18836,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 21924,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 27700,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29084,
+              "parent": 26896,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 37284,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 19928,
+              "parent": 34340,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 17736,
+              "parent": 16908,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 31404,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 15932,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 24508,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36980,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32460,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38612,
+              "parent": 15784,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27708,
+              "parent": 39004,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 33840,
+              "parent": 17356,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 30528,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38492,
+              "parent": 36440,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36032,
+              "parent": 14432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 26016,
+              "parent": 9056,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16004,
+              "parent": 35956,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30272,
+              "parent": 7144,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40804,
+              "parent": 2928,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29880,
+              "parent": 2024,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32372,
+              "parent": 28988,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 8956,
+              "parent": 35432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16844,
+              "parent": 41688,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 41408,
+              "parent": 3436,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30924,
+              "parent": 2624,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40136,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 6092,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34020,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34812,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 35132,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 29244,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27480,
+              "parent": 24996,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 42864,
+              "parent": 14040,
+              "kind": "benchmark",
+              "own": true
+            },
+            {
+              "name": "node.exe",
+              "pid": 16604,
+              "parent": 42864,
+              "kind": "other",
+              "own": true
+            },
+            {
+              "name": "node.exe",
+              "pid": 9912,
+              "parent": 24216,
+              "kind": "other",
+              "own": true
+            },
+            {
+              "name": "node.exe",
+              "pid": 33800,
+              "parent": 16604,
+              "kind": "other",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 5028,
+              "parent": 33800,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 41240,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 37904,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 42456,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 40608,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 40128,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 39880,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 37148,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 38936,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            }
+          ],
+          "displays": [
+            {
+              "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+              "DriverVersion": "32.0.15.9713",
+              "CurrentRefreshRate": null,
+              "CurrentHorizontalResolution": null,
+              "CurrentVerticalResolution": null
+            },
+            {
+              "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+              "DriverVersion": "32.0.101.8517",
+              "CurrentRefreshRate": 60,
+              "CurrentHorizontalResolution": 1920,
+              "CurrentVerticalResolution": 1200
+            }
+          ],
+          "utc": "2026-11-29T09:55:22.2766156Z",
+          "totalCpuPercent": 18,
+          "gpuRows": [
+            {
+              "Name": "pid_37904_luid_0x00000000_0x000132AF_phys_0",
+              "DedicatedUsage": 0,
+              "SharedUsage": 51449856
+            },
+            {
+              "Name": "pid_37904_luid_0x00000000_0x00013728_phys_0",
+              "DedicatedUsage": 602910720,
+              "SharedUsage": 72228864
+            }
+          ]
+        },
+        {
+          "phase": "during",
+          "displays": [
+            {
+              "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+              "DriverVersion": "32.0.15.9713",
+              "CurrentRefreshRate": null,
+              "CurrentHorizontalResolution": null,
+              "CurrentVerticalResolution": null
+            },
+            {
+              "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+              "DriverVersion": "32.0.101.8517",
+              "CurrentRefreshRate": 60,
+              "CurrentHorizontalResolution": 1920,
+              "CurrentVerticalResolution": 1200
+            }
+          ],
+          "backgroundCpuPercent": 4.4375,
+          "gpuRows": [
+            {
+              "Name": "pid_37904_luid_0x00000000_0x000132AF_phys_0",
+              "DedicatedUsage": 0,
+              "SharedUsage": 51449856
+            },
+            {
+              "Name": "pid_37904_luid_0x00000000_0x00013728_phys_0",
+              "DedicatedUsage": 412872704,
+              "SharedUsage": 65347584
+            }
+          ],
+          "power": {
+            "batteryPercent": 100,
+            "acLineStatus": 1,
+            "read": true
+          },
+          "utc": "2026-11-29T09:55:25.5385314Z",
+          "processes": [
+            {
+              "name": "msedge.exe",
+              "pid": 19856,
+              "parent": 19748,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 5780,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 3868,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 16444,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 18836,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 21924,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 27700,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29084,
+              "parent": 26896,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 37284,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 19928,
+              "parent": 34340,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 17736,
+              "parent": 16908,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 31404,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 15932,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 24508,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36980,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32460,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38612,
+              "parent": 15784,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27708,
+              "parent": 39004,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 33840,
+              "parent": 17356,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 30528,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38492,
+              "parent": 36440,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36032,
+              "parent": 14432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 26016,
+              "parent": 9056,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16004,
+              "parent": 35956,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30272,
+              "parent": 7144,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40804,
+              "parent": 2928,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29880,
+              "parent": 2024,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32372,
+              "parent": 28988,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 8956,
+              "parent": 35432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16844,
+              "parent": 41688,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 41408,
+              "parent": 3436,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30924,
+              "parent": 2624,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40136,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 6092,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34020,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34812,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 35132,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 29244,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27480,
+              "parent": 24996,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 42864,
+              "parent": 14040,
+              "kind": "benchmark",
+              "own": true
+            },
+            {
+              "name": "node.exe",
+              "pid": 16604,
+              "parent": 42864,
+              "kind": "other",
+              "own": true
+            },
+            {
+              "name": "node.exe",
+              "pid": 9912,
+              "parent": 24216,
+              "kind": "other",
+              "own": true
+            },
+            {
+              "name": "node.exe",
+              "pid": 33800,
+              "parent": 16604,
+              "kind": "other",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 5028,
+              "parent": 33800,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 41240,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 37904,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 42456,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 40608,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 40128,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 39880,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 37148,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 38936,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            }
+          ],
+          "logicalProcessors": 16,
+          "topBackground": [
+            {
+              "name": "WmiPrvSE#6",
+              "pid": 24280,
+              "percent": 1.4375
+            },
+            {
+              "name": "HWInfoSever",
+              "pid": 8208,
+              "percent": 0.5625
+            },
+            {
+              "name": "dwm",
+              "pid": 2164,
+              "percent": 0.5625
+            },
+            {
+              "name": "System",
+              "pid": 4,
+              "percent": 0.5625
+            },
+            {
+              "name": "Paseo#3",
+              "pid": 26872,
+              "percent": 0.5625
+            },
+            {
+              "name": "MsSense",
+              "pid": 8404,
+              "percent": 0.25
+            },
+            {
+              "name": "powershell",
+              "pid": 25096,
+              "percent": 0.25
+            },
+            {
+              "name": "Paseo#1",
+              "pid": 30072,
+              "percent": 0.25
+            }
+          ],
+          "totalCpuPercent": 19
+        },
+        {
+          "phase": "during",
+          "utc": "2026-11-29T09:55:28.7906054Z",
+          "logicalProcessors": 16,
+          "processes": [
+            {
+              "name": "msedge.exe",
+              "pid": 19856,
+              "parent": 19748,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 5780,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 3868,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 16444,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 18836,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 21924,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 27700,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29084,
+              "parent": 26896,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 37284,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 19928,
+              "parent": 34340,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 17736,
+              "parent": 16908,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 31404,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 15932,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 24508,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36980,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32460,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38612,
+              "parent": 15784,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27708,
+              "parent": 39004,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 33840,
+              "parent": 17356,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 30528,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38492,
+              "parent": 36440,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36032,
+              "parent": 14432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 26016,
+              "parent": 9056,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16004,
+              "parent": 35956,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30272,
+              "parent": 7144,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40804,
+              "parent": 2928,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29880,
+              "parent": 2024,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32372,
+              "parent": 28988,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 8956,
+              "parent": 35432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16844,
+              "parent": 41688,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 41408,
+              "parent": 3436,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30924,
+              "parent": 2624,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40136,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 6092,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34020,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34812,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 35132,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 29244,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27480,
+              "parent": 24996,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 42864,
+              "parent": 14040,
+              "kind": "benchmark",
+              "own": true
+            },
+            {
+              "name": "node.exe",
+              "pid": 16604,
+              "parent": 42864,
+              "kind": "other",
+              "own": true
+            },
+            {
+              "name": "node.exe",
+              "pid": 9912,
+              "parent": 24216,
+              "kind": "other",
+              "own": true
+            },
+            {
+              "name": "node.exe",
+              "pid": 33800,
+              "parent": 16604,
+              "kind": "other",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 5028,
+              "parent": 33800,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 41240,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 37904,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 42456,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 40608,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 40128,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 39880,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 37148,
+              "parent": 5028,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 38936,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            }
+          ],
+          "topBackground": [
+            {
+              "name": "Paseo#3",
+              "percent": 7.1875,
+              "pid": 26872
+            },
+            {
+              "name": "System",
+              "percent": 3.875,
+              "pid": 4
+            },
+            {
+              "name": "WmiPrvSE#6",
+              "percent": 1.1875,
+              "pid": 24280
+            },
+            {
+              "name": "Paseo#1",
+              "percent": 1.1875,
+              "pid": 30072
+            },
+            {
+              "name": "MsMpEng",
+              "percent": 1.1875,
+              "pid": 8840
+            },
+            {
+              "name": "MsSense",
+              "percent": 1.1875,
+              "pid": 8404
+            },
+            {
+              "name": "dwm",
+              "percent": 1.1875,
+              "pid": 2164
+            },
+            {
+              "name": "explorer",
+              "percent": 0.875,
+              "pid": 19748
+            }
+          ],
+          "gpuRows": [],
+          "backgroundCpuPercent": 20.375,
+          "displays": [
+            {
+              "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+              "DriverVersion": "32.0.15.9713",
+              "CurrentRefreshRate": null,
+              "CurrentHorizontalResolution": null,
+              "CurrentVerticalResolution": null
+            },
+            {
+              "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+              "DriverVersion": "32.0.101.8517",
+              "CurrentRefreshRate": 60,
+              "CurrentHorizontalResolution": 1920,
+              "CurrentVerticalResolution": 1200
+            }
+          ],
+          "totalCpuPercent": 22,
+          "power": {
+            "acLineStatus": 1,
+            "read": true,
+            "batteryPercent": 100
+          }
+        },
+        {
+          "phase": "after",
+          "topBackground": [
+            {
+              "percent": 6.1875,
+              "name": "codex#7",
+              "pid": 35432
+            },
+            {
+              "percent": 4.125,
+              "name": "MsMpEng",
+              "pid": 8840
+            },
+            {
+              "percent": 4.125,
+              "name": "codex#6",
+              "pid": 2024
+            },
+            {
+              "percent": 3.8125,
+              "name": "codex#8",
+              "pid": 3436
+            },
+            {
+              "percent": 2.9375,
+              "name": "MsSense",
+              "pid": 8404
+            },
+            {
+              "percent": 2.3125,
+              "name": "svchost#76",
+              "pid": 7096
+            },
+            {
+              "percent": 1.125,
+              "name": "System",
+              "pid": 4
+            },
+            {
+              "percent": 1.125,
+              "name": "WmiPrvSE#6",
+              "pid": 24280
+            }
+          ],
+          "logicalProcessors": 16,
+          "gpuRows": [],
+          "processes": [
+            {
+              "name": "msedge.exe",
+              "pid": 19856,
+              "parent": 19748,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 5780,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 3868,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 16444,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 18836,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 21924,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 27700,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29084,
+              "parent": 26896,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 37284,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 19928,
+              "parent": 34340,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 17736,
+              "parent": 16908,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 31404,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 15932,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 24508,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36980,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32460,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38612,
+              "parent": 15784,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27708,
+              "parent": 39004,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 33840,
+              "parent": 17356,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 30528,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38492,
+              "parent": 36440,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36032,
+              "parent": 14432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 26016,
+              "parent": 9056,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16004,
+              "parent": 35956,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30272,
+              "parent": 7144,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40804,
+              "parent": 2928,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29880,
+              "parent": 2024,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32372,
+              "parent": 28988,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 8956,
+              "parent": 35432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16844,
+              "parent": 41688,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 41408,
+              "parent": 3436,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30924,
+              "parent": 2624,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40136,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 6092,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34020,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34812,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 35132,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 29244,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27480,
+              "parent": 24996,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 42864,
+              "parent": 14040,
+              "kind": "benchmark",
+              "own": true
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 38936,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            }
+          ],
+          "displays": [
+            {
+              "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+              "DriverVersion": "32.0.15.9713",
+              "CurrentRefreshRate": null,
+              "CurrentHorizontalResolution": null,
+              "CurrentVerticalResolution": null
+            },
+            {
+              "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+              "DriverVersion": "32.0.101.8517",
+              "CurrentRefreshRate": 60,
+              "CurrentHorizontalResolution": 1920,
+              "CurrentVerticalResolution": 1200
+            }
+          ],
+          "utc": "2026-11-29T09:55:30.5227538Z",
+          "power": {
+            "batteryPercent": 100,
+            "acLineStatus": 1,
+            "read": true
+          },
+          "totalCpuPercent": 17,
+          "backgroundCpuPercent": 29.5
+        }
+      ],
+      "adapters": [
+        {
+          "kind": "grenade",
+          "adapter": {
+            "vendor": "nvidia",
+            "device": "0x2db9",
+            "architecture": "blackwell",
+            "description": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+            "isFallbackAdapter": false,
+            "timestampQuery": true
+          }
+        }
+      ],
+      "browserPath": "repeat-01\\rtx-grenade-gpu-load\\sprengplatz-Messfall-grenade\\browser.json",
+      "browserVersion": "158.0.8127.89",
+      "luidObservedInWddm": true,
+      "result": {
+        "kind": "grenade",
+        "changedPixels": 11693,
+        "adapter": {
+          "vendor": "nvidia",
+          "device": "0x2db9",
+          "architecture": "blackwell",
+          "description": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+          "isFallbackAdapter": false,
+          "timestampQuery": true
+        },
+        "steps": 240,
+        "worst60": {
+          "firstStep": 127,
+          "meanMs": 4.07999999995033,
+          "above16_7": 0,
+          "longestMs": 8.099999994039536
+        },
+        "meanMs": 1.5258333339045445,
+        "above16_7": 0,
+        "longestMs": 8.099999994039536,
+        "movingBodiesPeak": 45,
+        "activeBodiesPeak": 52,
+        "spawnedHaufenBodies": 0,
+        "escapedOverWall": 0,
+        "escapedThroughWall": 0,
+        "escapedThroughFloor": 0,
+        "haufenHeightPeakM": 0,
+        "particles": 28,
+        "returnedBodies": 0,
+        "observedStepsPerSecond": 60.02009040683074,
+        "idleRafHz": 59.88023952095833,
+        "displayFps": 20.67261583754093,
+        "cpuFrameIntervalP50Ms": 50,
+        "cpuFrameIntervalP95Ms": 51.60009765625,
+        "cpuFrameIntervalMaxMs": 57.699951171875,
+        "targetSceneIntervalMs": 16.699999999999932,
+        "sceneGapsOverTwoIntervals": 77,
+        "timeScaleMin": 1,
+        "timeScaleMean": 1,
+        "belowTimeScaleFloorSeconds": 0,
+        "gpuFrameP95Ms": 50.153664,
+        "gpuRasterP95Ms": 1.015808,
+        "gpuLightP95Ms": 1.75712,
+        "gpuComposeP95Ms": 0.281056,
+        "editStepToImage": {
+          "step": 127,
+          "toSubmitMs": 64.099853515625,
+          "framesToSubmit": 2,
+          "toDoneMs": 142.2998046875
+        },
+        "shownSteps": {
+          "count": 118,
+          "submitP95Ms": 46.39990234375,
+          "doneP95Ms": 128.599853515625
+        },
+        "settledLightP95Ms": null,
+        "gpuLoadP50Ms": 45.802112,
+        "gpuLoadP95Ms": 49.548032,
+        "repeatedPresents": 0,
+        "skippedGpuBusy": 230,
+        "skippedThrottle": 0,
+        "submitGapsOver100Ms": 0,
+        "completedFps": 20.722016887898555,
+        "completedGapsOver100Ms": 0,
+        "largestCompletedGapMs": 54.5,
+        "changes": [
+          {
+            "step": 127,
+            "toSubmitMs": 64.099853515625,
+            "framesToSubmit": 2,
+            "toDoneMs": 142.2998046875,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 132,
+            "toSubmitMs": 26.800048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 108.800048828125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 133,
+            "toSubmitMs": 13.300048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 95.300048828125,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 134,
+            "toSubmitMs": 51,
+            "framesToSubmit": 1,
+            "toDoneMs": 130.10009765625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 135,
+            "toSubmitMs": 34.60009765625,
+            "framesToSubmit": 1,
+            "toDoneMs": 113.7001953125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 136,
+            "toSubmitMs": 18.39990234375,
+            "framesToSubmit": 1,
+            "toDoneMs": 97.5,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 137,
+            "toSubmitMs": 44.39990234375,
+            "framesToSubmit": 1,
+            "toDoneMs": 129,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 138,
+            "toSubmitMs": 30.199951171875,
+            "framesToSubmit": 1,
+            "toDoneMs": 114.800048828125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 139,
+            "toSubmitMs": 13.5,
+            "framesToSubmit": 1,
+            "toDoneMs": 98.10009765625,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 140,
+            "toSubmitMs": 46.099853515625,
+            "framesToSubmit": 1,
+            "toDoneMs": 131.699951171875,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 141,
+            "toSubmitMs": 25.7998046875,
+            "framesToSubmit": 1,
+            "toDoneMs": 111.39990234375,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 142,
+            "toSubmitMs": 14.199951171875,
+            "framesToSubmit": 1,
+            "toDoneMs": 99.800048828125,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 143,
+            "toSubmitMs": 46.39990234375,
+            "framesToSubmit": 1,
+            "toDoneMs": 128.599853515625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 144,
+            "toSubmitMs": 28.89990234375,
+            "framesToSubmit": 1,
+            "toDoneMs": 111.099853515625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 145,
+            "toSubmitMs": 12.39990234375,
+            "framesToSubmit": 1,
+            "toDoneMs": 94.599853515625,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 146,
+            "toSubmitMs": 47.39990234375,
+            "framesToSubmit": 1,
+            "toDoneMs": 123.89990234375,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 147,
+            "toSubmitMs": 31.199951171875,
+            "framesToSubmit": 1,
+            "toDoneMs": 107.699951171875,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 148,
+            "toSubmitMs": 14,
+            "framesToSubmit": 1,
+            "toDoneMs": 90.5,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 149,
+            "toSubmitMs": 41.800048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 122.699951171875,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 150,
+            "toSubmitMs": 27.5,
+            "framesToSubmit": 1,
+            "toDoneMs": 108.39990234375,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 151,
+            "toSubmitMs": 9.5,
+            "framesToSubmit": 1,
+            "toDoneMs": 90.39990234375,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 152,
+            "toSubmitMs": 47.199951171875,
+            "framesToSubmit": 1,
+            "toDoneMs": 118.199951171875,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 153,
+            "toSubmitMs": 31.800048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 102.800048828125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 154,
+            "toSubmitMs": 16.099853515625,
+            "framesToSubmit": 1,
+            "toDoneMs": 87.099853515625,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 155,
+            "toSubmitMs": 47.60009765625,
+            "framesToSubmit": 1,
+            "toDoneMs": 117.5,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 156,
+            "toSubmitMs": 30.400146484375,
+            "framesToSubmit": 1,
+            "toDoneMs": 100.300048828125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 157,
+            "toSubmitMs": 13.10009765625,
+            "framesToSubmit": 1,
+            "toDoneMs": 83,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 158,
+            "toSubmitMs": 27,
+            "framesToSubmit": 1,
+            "toDoneMs": 110.800048828125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 159,
+            "toSubmitMs": 11.300048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 95.10009765625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 160,
+            "toSubmitMs": 44.300048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 126.400146484375,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 161,
+            "toSubmitMs": 27.300048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 109.400146484375,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 162,
+            "toSubmitMs": 11,
+            "framesToSubmit": 1,
+            "toDoneMs": 93.10009765625,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 163,
+            "toSubmitMs": 44.400146484375,
+            "framesToSubmit": 1,
+            "toDoneMs": 120.800048828125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 164,
+            "toSubmitMs": 27.400146484375,
+            "framesToSubmit": 1,
+            "toDoneMs": 103.800048828125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 165,
+            "toSubmitMs": 12.199951171875,
+            "framesToSubmit": 1,
+            "toDoneMs": 88.599853515625,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 166,
+            "toSubmitMs": 45.10009765625,
+            "framesToSubmit": 1,
+            "toDoneMs": 118.800048828125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 167,
+            "toSubmitMs": 30.60009765625,
+            "framesToSubmit": 1,
+            "toDoneMs": 104.300048828125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 168,
+            "toSubmitMs": 11,
+            "framesToSubmit": 1,
+            "toDoneMs": 84.699951171875,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 169,
+            "toSubmitMs": 25.60009765625,
+            "framesToSubmit": 1,
+            "toDoneMs": 114.5,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 170,
+            "toSubmitMs": 9,
+            "framesToSubmit": 1,
+            "toDoneMs": 97.89990234375,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 171,
+            "toSubmitMs": 44.099853515625,
+            "framesToSubmit": 1,
+            "toDoneMs": 129.800048828125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 172,
+            "toSubmitMs": 26.2998046875,
+            "framesToSubmit": 1,
+            "toDoneMs": 112,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 173,
+            "toSubmitMs": 7.699951171875,
+            "framesToSubmit": 1,
+            "toDoneMs": 93.400146484375,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 174,
+            "toSubmitMs": 40,
+            "framesToSubmit": 1,
+            "toDoneMs": 123.10009765625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 175,
+            "toSubmitMs": 26.199951171875,
+            "framesToSubmit": 1,
+            "toDoneMs": 109.300048828125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 176,
+            "toSubmitMs": 11,
+            "framesToSubmit": 1,
+            "toDoneMs": 94.10009765625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 177,
+            "toSubmitMs": 40.60009765625,
+            "framesToSubmit": 1,
+            "toDoneMs": 123.5,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 178,
+            "toSubmitMs": 26.699951171875,
+            "framesToSubmit": 1,
+            "toDoneMs": 109.599853515625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 179,
+            "toSubmitMs": 10.300048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 93.199951171875,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 180,
+            "toSubmitMs": 44,
+            "framesToSubmit": 1,
+            "toDoneMs": 124.60009765625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 181,
+            "toSubmitMs": 28.300048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 108.900146484375,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 182,
+            "toSubmitMs": 10.699951171875,
+            "framesToSubmit": 1,
+            "toDoneMs": 91.300048828125,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 183,
+            "toSubmitMs": 44.10009765625,
+            "framesToSubmit": 1,
+            "toDoneMs": 125,
+            "framesToCompletion": 3
+          }
+        ]
+      }
+    },
+    {
+      "label": "arc-grenade-gpu-load",
+      "gpu": "arc",
+      "kind": "grenade",
+      "simd": 1,
+      "shape": "voxels",
+      "fps": "",
+      "present": "standard",
+      "steps": 240,
+      "gpuLoad": 4512,
+      "repeat": 1,
+      "position": 2,
+      "dxgi": {
+        "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+        "Luid": "luid_0x00000000_0x000132AF",
+        "Device": "0x7d51",
+        "Vendor": "0x8086",
+        "DedicatedVideoBytes": 134217728,
+        "SharedSystemBytes": 19272345477
+      },
+      "host": [
+        {
+          "phase": "before",
+          "utc": "2026-11-29T09:55:32.2991071Z",
+          "topBackground": [
+            {
+              "pid": 8840,
+              "name": "MsMpEng",
+              "percent": 2.625
+            },
+            {
+              "pid": 24280,
+              "name": "WmiPrvSE#6",
+              "percent": 1.125
+            },
+            {
+              "pid": 8404,
+              "name": "MsSense",
+              "percent": 0.5625
+            },
+            {
+              "pid": 2164,
+              "name": "dwm",
+              "percent": 0.25
+            },
+            {
+              "pid": 30072,
+              "name": "Paseo#1",
+              "percent": 0.25
+            },
+            {
+              "pid": 1848,
+              "name": "svchost",
+              "percent": 0.25
+            },
+            {
+              "pid": 26872,
+              "name": "Paseo#3",
+              "percent": 0.25
+            },
+            {
+              "pid": 35432,
+              "name": "codex#7",
+              "percent": 0.25
+            }
+          ],
+          "gpuRows": [],
+          "displays": [
+            {
+              "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+              "DriverVersion": "32.0.15.9713",
+              "CurrentRefreshRate": null,
+              "CurrentHorizontalResolution": null,
+              "CurrentVerticalResolution": null
+            },
+            {
+              "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+              "DriverVersion": "32.0.101.8517",
+              "CurrentRefreshRate": 60,
+              "CurrentHorizontalResolution": 1920,
+              "CurrentVerticalResolution": 1200
+            }
+          ],
+          "logicalProcessors": 16,
+          "processes": [
+            {
+              "name": "msedge.exe",
+              "pid": 19856,
+              "parent": 19748,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 5780,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 3868,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 16444,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 18836,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 21924,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 27700,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29084,
+              "parent": 26896,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 37284,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 19928,
+              "parent": 34340,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 17736,
+              "parent": 16908,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 31404,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 15932,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 24508,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36980,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32460,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38612,
+              "parent": 15784,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27708,
+              "parent": 39004,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 33840,
+              "parent": 17356,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 30528,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38492,
+              "parent": 36440,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36032,
+              "parent": 14432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 26016,
+              "parent": 9056,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16004,
+              "parent": 35956,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30272,
+              "parent": 7144,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40804,
+              "parent": 2928,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29880,
+              "parent": 2024,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32372,
+              "parent": 28988,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 8956,
+              "parent": 35432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16844,
+              "parent": 41688,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 41408,
+              "parent": 3436,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30924,
+              "parent": 2624,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40136,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 6092,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34020,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34812,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 35132,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 29244,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27480,
+              "parent": 24996,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 42864,
+              "parent": 14040,
+              "kind": "benchmark",
+              "own": true
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 38936,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            }
+          ],
+          "power": {
+            "batteryPercent": 100,
+            "acLineStatus": 1,
+            "read": true
+          },
+          "backgroundCpuPercent": 5.5625,
+          "totalCpuPercent": 17
+        },
+        {
+          "phase": "during",
+          "logicalProcessors": 16,
+          "totalCpuPercent": 21,
+          "power": {
+            "batteryPercent": 100,
+            "acLineStatus": 1,
+            "read": true
+          },
+          "gpuRows": [],
+          "backgroundCpuPercent": 12.1875,
+          "topBackground": [
+            {
+              "name": "node#32",
+              "percent": 3.0625,
+              "pid": 32100
+            },
+            {
+              "name": "Launchpad",
+              "percent": 2.4375,
+              "pid": 15292
+            },
+            {
+              "name": "MsSense",
+              "percent": 1.8125,
+              "pid": 8404
+            },
+            {
+              "name": "MsMpEng",
+              "percent": 1.8125,
+              "pid": 8840
+            },
+            {
+              "name": "WmiPrvSE#6",
+              "percent": 1.1875,
+              "pid": 24280
+            },
+            {
+              "name": "System",
+              "percent": 0.875,
+              "pid": 4
+            },
+            {
+              "name": "codex#8",
+              "percent": 0.25,
+              "pid": 3436
+            },
+            {
+              "name": "CcmExec",
+              "percent": 0.25,
+              "pid": 7176
+            }
+          ],
+          "processes": [
+            {
+              "name": "msedge.exe",
+              "pid": 19856,
+              "parent": 19748,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 5780,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 3868,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 16444,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 18836,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 21924,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 27700,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29084,
+              "parent": 26896,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 37284,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 19928,
+              "parent": 34340,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 17736,
+              "parent": 16908,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 31404,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 15932,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 24508,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36980,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32460,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38612,
+              "parent": 15784,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27708,
+              "parent": 39004,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 33840,
+              "parent": 17356,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 30528,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38492,
+              "parent": 36440,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36032,
+              "parent": 14432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 26016,
+              "parent": 9056,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16004,
+              "parent": 35956,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30272,
+              "parent": 7144,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40804,
+              "parent": 2928,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29880,
+              "parent": 2024,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32372,
+              "parent": 28988,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 8956,
+              "parent": 35432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16844,
+              "parent": 41688,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 41408,
+              "parent": 3436,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30924,
+              "parent": 2624,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40136,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 6092,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34020,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34812,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 35132,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 29244,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27480,
+              "parent": 24996,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 42864,
+              "parent": 14040,
+              "kind": "benchmark",
+              "own": true
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 38936,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 41664,
+              "parent": 42864,
+              "kind": "other",
+              "own": true
+            },
+            {
+              "name": "node.exe",
+              "pid": 23836,
+              "parent": 38184,
+              "kind": "other",
+              "own": true
+            }
+          ],
+          "utc": "2026-11-29T09:55:34.0540143Z",
+          "displays": [
+            {
+              "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+              "DriverVersion": "32.0.15.9713",
+              "CurrentRefreshRate": null,
+              "CurrentHorizontalResolution": null,
+              "CurrentVerticalResolution": null
+            },
+            {
+              "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+              "DriverVersion": "32.0.101.8517",
+              "CurrentRefreshRate": 60,
+              "CurrentHorizontalResolution": 1920,
+              "CurrentVerticalResolution": 1200
+            }
+          ]
+        },
+        {
+          "phase": "during",
+          "gpuRows": [
+            {
+              "Name": "pid_20416_luid_0x00000000_0x000132AF_phys_0",
+              "DedicatedUsage": 0,
+              "SharedUsage": 459460608
+            }
+          ],
+          "backgroundCpuPercent": 22,
+          "topBackground": [
+            {
+              "percent": 6.875,
+              "name": "System",
+              "pid": 4
+            },
+            {
+              "percent": 4.4375,
+              "name": "codex#6",
+              "pid": 2024
+            },
+            {
+              "percent": 3.25,
+              "name": "MsMpEng",
+              "pid": 8840
+            },
+            {
+              "percent": 3.25,
+              "name": "Launchpad",
+              "pid": 15292
+            },
+            {
+              "percent": 1.4375,
+              "name": "SenseNDR",
+              "pid": 34848
+            },
+            {
+              "percent": 1.4375,
+              "name": "WmiPrvSE#6",
+              "pid": 24280
+            },
+            {
+              "percent": 0.5625,
+              "name": "MsSense",
+              "pid": 8404
+            },
+            {
+              "percent": 0.25,
+              "name": "Paseo#1",
+              "pid": 30072
+            }
+          ],
+          "logicalProcessors": 16,
+          "processes": [
+            {
+              "name": "msedge.exe",
+              "pid": 19856,
+              "parent": 19748,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 5780,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 3868,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 16444,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 18836,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 21924,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 27700,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29084,
+              "parent": 26896,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 37284,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 19928,
+              "parent": 34340,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 17736,
+              "parent": 16908,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 31404,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 15932,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 24508,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36980,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32460,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38612,
+              "parent": 15784,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27708,
+              "parent": 39004,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 33840,
+              "parent": 17356,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 30528,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38492,
+              "parent": 36440,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36032,
+              "parent": 14432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 26016,
+              "parent": 9056,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16004,
+              "parent": 35956,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30272,
+              "parent": 7144,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40804,
+              "parent": 2928,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29880,
+              "parent": 2024,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32372,
+              "parent": 28988,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 8956,
+              "parent": 35432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16844,
+              "parent": 41688,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 41408,
+              "parent": 3436,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30924,
+              "parent": 2624,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40136,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 6092,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34020,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34812,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 35132,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 29244,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27480,
+              "parent": 24996,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 42864,
+              "parent": 14040,
+              "kind": "benchmark",
+              "own": true
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 38936,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 41664,
+              "parent": 42864,
+              "kind": "other",
+              "own": true
+            },
+            {
+              "name": "node.exe",
+              "pid": 23836,
+              "parent": 38184,
+              "kind": "other",
+              "own": true
+            },
+            {
+              "name": "node.exe",
+              "pid": 32100,
+              "parent": 41664,
+              "kind": "other",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 23964,
+              "parent": 32100,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 28372,
+              "parent": 23964,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 20416,
+              "parent": 23964,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 25036,
+              "parent": 23964,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 28972,
+              "parent": 23964,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 6432,
+              "parent": 23964,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 26040,
+              "parent": 23964,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 34936,
+              "parent": 23964,
+              "kind": "chrome",
+              "own": true
+            }
+          ],
+          "power": {
+            "batteryPercent": 100,
+            "read": true,
+            "acLineStatus": 1
+          },
+          "utc": "2026-11-29T09:55:37.4754481Z",
+          "totalCpuPercent": 42,
+          "displays": [
+            {
+              "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+              "DriverVersion": "32.0.15.9713",
+              "CurrentRefreshRate": null,
+              "CurrentHorizontalResolution": null,
+              "CurrentVerticalResolution": null
+            },
+            {
+              "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+              "DriverVersion": "32.0.101.8517",
+              "CurrentRefreshRate": 60,
+              "CurrentHorizontalResolution": 1920,
+              "CurrentVerticalResolution": 1200
+            }
+          ]
+        },
+        {
+          "phase": "during",
+          "topBackground": [
+            {
+              "percent": 1.1875,
+              "name": "WmiPrvSE#6",
+              "pid": 24280
+            },
+            {
+              "percent": 0.875,
+              "name": "System",
+              "pid": 4
+            },
+            {
+              "percent": 0.25,
+              "name": "dwm",
+              "pid": 2164
+            },
+            {
+              "percent": 0.25,
+              "name": "NVDisplay.Container",
+              "pid": 4644
+            },
+            {
+              "percent": 0,
+              "name": "node_repl#6",
+              "pid": 36320
+            },
+            {
+              "percent": 0,
+              "name": "node_repl#5",
+              "pid": 40908
+            },
+            {
+              "percent": 0,
+              "name": "node_repl#4",
+              "pid": 30024
+            },
+            {
+              "percent": 0,
+              "name": "node_repl#3",
+              "pid": 31876
+            }
+          ],
+          "displays": [
+            {
+              "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+              "DriverVersion": "32.0.15.9713",
+              "CurrentRefreshRate": null,
+              "CurrentHorizontalResolution": null,
+              "CurrentVerticalResolution": null
+            },
+            {
+              "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+              "DriverVersion": "32.0.101.8517",
+              "CurrentRefreshRate": 60,
+              "CurrentHorizontalResolution": 1920,
+              "CurrentVerticalResolution": 1200
+            }
+          ],
+          "logicalProcessors": 16,
+          "utc": "2026-11-29T09:55:40.8322310Z",
+          "power": {
+            "batteryPercent": 100,
+            "acLineStatus": 1,
+            "read": true
+          },
+          "gpuRows": [
+            {
+              "Name": "pid_20416_luid_0x00000000_0x000132AF_phys_0",
+              "DedicatedUsage": 0,
+              "SharedUsage": 414887936
+            }
+          ],
+          "backgroundCpuPercent": 2.5625,
+          "processes": [
+            {
+              "name": "msedge.exe",
+              "pid": 19856,
+              "parent": 19748,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 5780,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 3868,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 16444,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 18836,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 21924,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 27700,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29084,
+              "parent": 26896,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 37284,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 19928,
+              "parent": 34340,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 17736,
+              "parent": 16908,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 31404,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 15932,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 24508,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36980,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32460,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38612,
+              "parent": 15784,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27708,
+              "parent": 39004,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 33840,
+              "parent": 17356,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 30528,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38492,
+              "parent": 36440,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36032,
+              "parent": 14432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 26016,
+              "parent": 9056,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16004,
+              "parent": 35956,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30272,
+              "parent": 7144,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40804,
+              "parent": 2928,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29880,
+              "parent": 2024,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32372,
+              "parent": 28988,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 8956,
+              "parent": 35432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16844,
+              "parent": 41688,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 41408,
+              "parent": 3436,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30924,
+              "parent": 2624,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40136,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 6092,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34020,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34812,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 35132,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 29244,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27480,
+              "parent": 24996,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 42864,
+              "parent": 14040,
+              "kind": "benchmark",
+              "own": true
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 38936,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 41664,
+              "parent": 42864,
+              "kind": "other",
+              "own": true
+            },
+            {
+              "name": "node.exe",
+              "pid": 23836,
+              "parent": 38184,
+              "kind": "other",
+              "own": true
+            },
+            {
+              "name": "node.exe",
+              "pid": 32100,
+              "parent": 41664,
+              "kind": "other",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 23964,
+              "parent": 32100,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 28372,
+              "parent": 23964,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 20416,
+              "parent": 23964,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 25036,
+              "parent": 23964,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 28972,
+              "parent": 23964,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 6432,
+              "parent": 23964,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 26040,
+              "parent": 23964,
+              "kind": "chrome",
+              "own": true
+            },
+            {
+              "name": "chrome.exe",
+              "pid": 34936,
+              "parent": 23964,
+              "kind": "chrome",
+              "own": true
+            }
+          ],
+          "totalCpuPercent": 25
+        },
+        {
+          "phase": "during",
+          "displays": [
+            {
+              "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+              "DriverVersion": "32.0.15.9713",
+              "CurrentRefreshRate": null,
+              "CurrentHorizontalResolution": null,
+              "CurrentVerticalResolution": null
+            },
+            {
+              "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+              "DriverVersion": "32.0.101.8517",
+              "CurrentRefreshRate": 60,
+              "CurrentHorizontalResolution": 1920,
+              "CurrentVerticalResolution": 1200
+            }
+          ],
+          "totalCpuPercent": 3,
+          "backgroundCpuPercent": 6.6875,
+          "utc": "2026-11-29T09:55:44.0495618Z",
+          "gpuRows": [],
+          "power": {
+            "read": true,
+            "batteryPercent": 100,
+            "acLineStatus": 1
+          },
+          "logicalProcessors": 16,
+          "topBackground": [
+            {
+              "percent": 2.3125,
+              "name": "opencode",
+              "pid": 28112
+            },
+            {
+              "percent": 1.4375,
+              "name": "Paseo#5",
+              "pid": 27916
+            },
+            {
+              "percent": 1.125,
+              "name": "WmiPrvSE#6",
+              "pid": 24280
+            },
+            {
+              "percent": 0.5625,
+              "name": "firefox#2",
+              "pid": 4768
+            },
+            {
+              "percent": 0.25,
+              "name": "svchost#76",
+              "pid": 7096
+            },
+            {
+              "percent": 0.25,
+              "name": "System",
+              "pid": 4
+            },
+            {
+              "percent": 0.25,
+              "name": "NVDisplay.Container",
+              "pid": 4644
+            },
+            {
+              "percent": 0.25,
+              "name": "dwm",
+              "pid": 2164
+            }
+          ],
+          "processes": [
+            {
+              "name": "msedge.exe",
+              "pid": 19856,
+              "parent": 19748,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 5780,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 3868,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 16444,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 18836,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 21924,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 27700,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29084,
+              "parent": 26896,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 37284,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 19928,
+              "parent": 34340,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 17736,
+              "parent": 16908,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 31404,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 15932,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 24508,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36980,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32460,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38612,
+              "parent": 15784,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27708,
+              "parent": 39004,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 33840,
+              "parent": 17356,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 30528,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38492,
+              "parent": 36440,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36032,
+              "parent": 14432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 26016,
+              "parent": 9056,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16004,
+              "parent": 35956,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30272,
+              "parent": 7144,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40804,
+              "parent": 2928,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29880,
+              "parent": 2024,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32372,
+              "parent": 28988,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 8956,
+              "parent": 35432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16844,
+              "parent": 41688,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 41408,
+              "parent": 3436,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30924,
+              "parent": 2624,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40136,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 6092,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34020,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34812,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 35132,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 29244,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27480,
+              "parent": 24996,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 42864,
+              "parent": 14040,
+              "kind": "benchmark",
+              "own": true
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 38936,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            }
+          ]
+        },
+        {
+          "phase": "after",
+          "backgroundCpuPercent": 4.375,
+          "logicalProcessors": 16,
+          "displays": [
+            {
+              "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+              "DriverVersion": "32.0.15.9713",
+              "CurrentRefreshRate": null,
+              "CurrentHorizontalResolution": null,
+              "CurrentVerticalResolution": null
+            },
+            {
+              "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+              "DriverVersion": "32.0.101.8517",
+              "CurrentRefreshRate": 60,
+              "CurrentHorizontalResolution": 1920,
+              "CurrentVerticalResolution": 1200
+            }
+          ],
+          "utc": "2026-11-29T09:55:45.6303371Z",
+          "topBackground": [
+            {
+              "pid": 24280,
+              "name": "WmiPrvSE#6",
+              "percent": 1.1875
+            },
+            {
+              "pid": 8840,
+              "name": "MsMpEng",
+              "percent": 0.875
+            },
+            {
+              "pid": 3436,
+              "name": "codex#8",
+              "percent": 0.5625
+            },
+            {
+              "pid": 8404,
+              "name": "MsSense",
+              "percent": 0.25
+            },
+            {
+              "pid": 11748,
+              "name": "sqlservr",
+              "percent": 0.25
+            },
+            {
+              "pid": 4,
+              "name": "System",
+              "percent": 0.25
+            },
+            {
+              "pid": 2164,
+              "name": "dwm",
+              "percent": 0.25
+            },
+            {
+              "pid": 28112,
+              "name": "opencode",
+              "percent": 0.25
+            }
+          ],
+          "gpuRows": [],
+          "processes": [
+            {
+              "name": "msedge.exe",
+              "pid": 19856,
+              "parent": 19748,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 5780,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 3868,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 16444,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 18836,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 21924,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 27700,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29084,
+              "parent": 26896,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 37284,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 19928,
+              "parent": 34340,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 17736,
+              "parent": 16908,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 31404,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 15932,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 24508,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36980,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32460,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38612,
+              "parent": 15784,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27708,
+              "parent": 39004,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 33840,
+              "parent": 17356,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 30528,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 38492,
+              "parent": 36440,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 36032,
+              "parent": 14432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 26016,
+              "parent": 9056,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16004,
+              "parent": 35956,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30272,
+              "parent": 7144,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40804,
+              "parent": 2928,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 29880,
+              "parent": 2024,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 32372,
+              "parent": 28988,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 8956,
+              "parent": 35432,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 16844,
+              "parent": 41688,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 41408,
+              "parent": 3436,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 30924,
+              "parent": 2624,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 40136,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 6092,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34020,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 34812,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 35132,
+              "parent": 28112,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 29244,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 27480,
+              "parent": 24996,
+              "kind": "other",
+              "own": false
+            },
+            {
+              "name": "node.exe",
+              "pid": 42864,
+              "parent": 14040,
+              "kind": "benchmark",
+              "own": true
+            },
+            {
+              "name": "msedge.exe",
+              "pid": 38936,
+              "parent": 19856,
+              "kind": "other",
+              "own": false
+            }
+          ],
+          "power": {
+            "read": true,
+            "acLineStatus": 1,
+            "batteryPercent": 100
+          },
+          "totalCpuPercent": 8
+        }
+      ],
+      "adapters": [
+        {
+          "kind": "grenade",
+          "adapter": {
+            "vendor": "intel",
+            "device": "0x7d51",
+            "architecture": "xe-lpg",
+            "description": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+            "isFallbackAdapter": false,
+            "timestampQuery": true
+          }
+        }
+      ],
+      "browserPath": "repeat-01\\arc-grenade-gpu-load\\sprengplatz-Messfall-grenade\\browser.json",
+      "browserVersion": "158.0.8127.89",
+      "luidObservedInWddm": true,
+      "result": {
+        "kind": "grenade",
+        "changedPixels": 11528,
+        "adapter": {
+          "vendor": "intel",
+          "device": "0x7d51",
+          "architecture": "xe-lpg",
+          "description": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+          "isFallbackAdapter": false,
+          "timestampQuery": true
+        },
+        "steps": 240,
+        "worst60": {
+          "firstStep": 87,
+          "meanMs": 4.354999999701977,
+          "above16_7": 0,
+          "longestMs": 10.100000008940697
+        },
+        "meanMs": 1.6370833332960804,
+        "above16_7": 0,
+        "longestMs": 10.100000008940697,
+        "movingBodiesPeak": 45,
+        "activeBodiesPeak": 52,
+        "spawnedHaufenBodies": 0,
+        "escapedOverWall": 0,
+        "escapedThroughWall": 0,
+        "escapedThroughFloor": 0,
+        "haufenHeightPeakM": 0,
+        "particles": 28,
+        "returnedBodies": 0,
+        "observedStepsPerSecond": 59.83226937038428,
+        "idleRafHz": 59.88023952095833,
+        "displayFps": 38.55421686746988,
+        "cpuFrameIntervalP50Ms": 32.60009765625,
+        "cpuFrameIntervalP95Ms": 34.39990234375,
+        "cpuFrameIntervalMaxMs": 37.89990234375,
+        "targetSceneIntervalMs": 16.699999999999932,
+        "sceneGapsOverTwoIntervals": 36,
+        "timeScaleMin": 1,
+        "timeScaleMean": 1,
+        "belowTimeScaleFloorSeconds": 0,
+        "gpuFrameP95Ms": 26.134056,
+        "gpuRasterP95Ms": 1.84077,
+        "gpuLightP95Ms": 2.685139,
+        "gpuComposeP95Ms": 1.388845,
+        "editStepToImage": {
+          "step": 87,
+          "toSubmitMs": 37.699951171875,
+          "framesToSubmit": 1,
+          "toDoneMs": 69.300048828125
+        },
+        "shownSteps": {
+          "count": 173,
+          "submitP95Ms": 34.800048828125,
+          "doneP95Ms": 71.60009765625
+        },
+        "settledLightP95Ms": null,
+        "gpuLoadP50Ms": 19.942792,
+        "gpuLoadP95Ms": 22.086268,
+        "repeatedPresents": 0,
+        "skippedGpuBusy": 115,
+        "skippedThrottle": 0,
+        "submitGapsOver100Ms": 1,
+        "completedFps": 38.11646117443865,
+        "completedGapsOver100Ms": 0,
+        "largestCompletedGapMs": 36.39990234375,
+        "changes": [
+          {
+            "step": 87,
+            "toSubmitMs": 37.699951171875,
+            "framesToSubmit": 1,
+            "toDoneMs": 69.300048828125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 94,
+            "toSubmitMs": 15.2001953125,
+            "framesToSubmit": 1,
+            "toDoneMs": 54.7001953125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 95,
+            "toSubmitMs": 19.800048828125,
+            "framesToSubmit": 2,
+            "toDoneMs": 68.2001953125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 96,
+            "toSubmitMs": 37.400146484375,
+            "framesToSubmit": 2,
+            "toDoneMs": 78.7001953125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 97,
+            "toSubmitMs": 21.2001953125,
+            "framesToSubmit": 1,
+            "toDoneMs": 62.500244140625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 98,
+            "toSubmitMs": 34.300048828125,
+            "framesToSubmit": 2,
+            "toDoneMs": 68.199951171875,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 99,
+            "toSubmitMs": 18.300048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 52.199951171875,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 100,
+            "toSubmitMs": 17.800048828125,
+            "framesToSubmit": 2,
+            "toDoneMs": 61.199951171875,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 101,
+            "toSubmitMs": 36.699951171875,
+            "framesToSubmit": 2,
+            "toDoneMs": 71.900146484375,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 102,
+            "toSubmitMs": 19.300048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 54.500244140625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 103,
+            "toSubmitMs": 20.39990234375,
+            "framesToSubmit": 2,
+            "toDoneMs": 63.89990234375,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 104,
+            "toSubmitMs": 35.2001953125,
+            "framesToSubmit": 2,
+            "toDoneMs": 71.60009765625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 105,
+            "toSubmitMs": 17.800048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 54.199951171875,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 106,
+            "toSubmitMs": 18.900146484375,
+            "framesToSubmit": 2,
+            "toDoneMs": 63.60009765625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 107,
+            "toSubmitMs": 36.2001953125,
+            "framesToSubmit": 2,
+            "toDoneMs": 71.900146484375,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 108,
+            "toSubmitMs": 19.10009765625,
+            "framesToSubmit": 1,
+            "toDoneMs": 54.800048828125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 109,
+            "toSubmitMs": 17.10009765625,
+            "framesToSubmit": 2,
+            "toDoneMs": 66.7001953125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 110,
+            "toSubmitMs": 35.5,
+            "framesToSubmit": 2,
+            "toDoneMs": 78.099853515625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 111,
+            "toSubmitMs": 19.10009765625,
+            "framesToSubmit": 1,
+            "toDoneMs": 61.699951171875,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 112,
+            "toSubmitMs": 34.5,
+            "framesToSubmit": 2,
+            "toDoneMs": 69.10009765625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 113,
+            "toSubmitMs": 18.300048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 52.900146484375,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 114,
+            "toSubmitMs": 17.10009765625,
+            "framesToSubmit": 2,
+            "toDoneMs": 62,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 115,
+            "toSubmitMs": 36.400146484375,
+            "framesToSubmit": 2,
+            "toDoneMs": 71.7001953125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 116,
+            "toSubmitMs": 20.300048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 55.60009765625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 117,
+            "toSubmitMs": 17.599853515625,
+            "framesToSubmit": 2,
+            "toDoneMs": 64.5,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 118,
+            "toSubmitMs": 34.5,
+            "framesToSubmit": 1,
+            "toDoneMs": 74.10009765625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 119,
+            "toSubmitMs": 18.400146484375,
+            "framesToSubmit": 1,
+            "toDoneMs": 58.000244140625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 120,
+            "toSubmitMs": 19.7001953125,
+            "framesToSubmit": 2,
+            "toDoneMs": 67.000244140625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 121,
+            "toSubmitMs": 34.300048828125,
+            "framesToSubmit": 2,
+            "toDoneMs": 75.300048828125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 122,
+            "toSubmitMs": 20.2001953125,
+            "framesToSubmit": 1,
+            "toDoneMs": 61.2001953125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 123,
+            "toSubmitMs": 36,
+            "framesToSubmit": 2,
+            "toDoneMs": 69.800048828125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 124,
+            "toSubmitMs": 18.199951171875,
+            "framesToSubmit": 1,
+            "toDoneMs": 52,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 125,
+            "toSubmitMs": 16.900146484375,
+            "framesToSubmit": 2,
+            "toDoneMs": 63.400146484375,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 126,
+            "toSubmitMs": 34.800048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 68.800048828125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 127,
+            "toSubmitMs": 21.10009765625,
+            "framesToSubmit": 1,
+            "toDoneMs": 55.10009765625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 128,
+            "toSubmitMs": 15.10009765625,
+            "framesToSubmit": 2,
+            "toDoneMs": 60.400146484375,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 129,
+            "toSubmitMs": 33.7001953125,
+            "framesToSubmit": 2,
+            "toDoneMs": 70.60009765625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 130,
+            "toSubmitMs": 17.2001953125,
+            "framesToSubmit": 1,
+            "toDoneMs": 54.10009765625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 131,
+            "toSubmitMs": 13.800048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 63.400146484375,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 132,
+            "toSubmitMs": 32.400146484375,
+            "framesToSubmit": 1,
+            "toDoneMs": 83.199951171875,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 133,
+            "toSubmitMs": 17.7001953125,
+            "framesToSubmit": 1,
+            "toDoneMs": 68.5,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 134,
+            "toSubmitMs": 32.300048828125,
+            "framesToSubmit": 2,
+            "toDoneMs": 66.699951171875,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 135,
+            "toSubmitMs": 15.10009765625,
+            "framesToSubmit": 1,
+            "toDoneMs": 49.5,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 136,
+            "toSubmitMs": 32.10009765625,
+            "framesToSubmit": 1,
+            "toDoneMs": 59.400146484375,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 137,
+            "toSubmitMs": 12.300048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 50.60009765625,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 138,
+            "toSubmitMs": 16.2001953125,
+            "framesToSubmit": 2,
+            "toDoneMs": 65.10009765625,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 139,
+            "toSubmitMs": 4.5,
+            "framesToSubmit": 1,
+            "toDoneMs": 53.39990234375,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 140,
+            "toSubmitMs": 22.39990234375,
+            "framesToSubmit": 1,
+            "toDoneMs": 63.300048828125,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 141,
+            "toSubmitMs": 5,
+            "framesToSubmit": 1,
+            "toDoneMs": 45.900146484375,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 142,
+            "toSubmitMs": 21.800048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 56.199951171875,
+            "framesToCompletion": 3
+          },
+          {
+            "step": 143,
+            "toSubmitMs": 6.800048828125,
+            "framesToSubmit": 1,
+            "toDoneMs": 41.199951171875,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 144,
+            "toSubmitMs": 4.900146484375,
+            "framesToSubmit": 1,
+            "toDoneMs": 50.199951171875,
+            "framesToCompletion": 2
+          },
+          {
+            "step": 145,
+            "toSubmitMs": 22.699951171875,
+            "framesToSubmit": 1,
+            "toDoneMs": 62.199951171875,
+            "framesToCompletion": 3
+          }
+        ]
+      }
+    }
+  ],
+  "throttlePairs": [],
+  "browserAssets": {
+    "engine-v2-C9WWxlxp.css": "380c29b79730d6921c6ce0a98c776eb66e0b60edc08eabb913f787c4db70d3bc",
+    "engine-v2-uEgg2Pen.js": "730ba5574cbf3eede8861a2f112a7b940c232dd91568f6821225291e1270e2d2",
+    "simulation.worker-AtNQ9xnY.js": "ba7570c4d8a71601238fafeef9280723be80d20f81434c26bf514736180a36dd"
+  },
+  "dxgi": [
+    {
+      "Name": "NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU",
+      "Luid": "luid_0x00000000_0x00013728",
+      "Device": "0x2db9",
+      "Vendor": "0x10de",
+      "DedicatedVideoBytes": 6161432576,
+      "SharedSystemBytes": 19272345477
+    },
+    {
+      "Name": "Intel(R) Arc(TM) Pro 140T GPU (16GB)",
+      "Luid": "luid_0x00000000_0x000132AF",
+      "Device": "0x7d51",
+      "Vendor": "0x8086",
+      "DedicatedVideoBytes": 134217728,
+      "SharedSystemBytes": 19272345477
+    },
+    {
+      "Name": "Microsoft Basic Render Driver",
+      "Luid": "luid_0x00000000_0x000136F3",
+      "Device": "0x008c",
+      "Vendor": "0x1414",
+      "DedicatedVideoBytes": 0,
+      "SharedSystemBytes": 19272345477
+    }
+  ],
+  "finishedUtc": "2026-11-29T09:55:45.770Z"
+}
