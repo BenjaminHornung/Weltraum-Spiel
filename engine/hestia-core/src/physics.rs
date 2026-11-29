@@ -25,9 +25,12 @@ const RETURN_AFTER_STEPS: u64 = 30;
 const MAX_RETURNS_PER_STEP: usize = 4;
 const MAX_ATTACHED_WAIT_STEPS: u64 = 60;
 const OVERLOAD_RELEASE_STEPS: u64 = 10;
+const SPRENGPLATZ_BACKLOG_RELEASE_STEPS: u64 = 32;
 const LARGE_STRUCTURE_CELLS: usize = 20_000;
 const STEP_TARGET_MS: f64 = 1000.0 / 60.0;
 const PHYSICS_MARGIN_MS: f64 = 2.0;
+const ACTIVE_SPRENGPLATZ_MARGIN_MS: f64 = 5.0;
+const ACTIVE_SPRENGPLATZ_RESERVE_MS: f64 = 8.0;
 const PHYSICS_RESERVE_DECAY_MS: f64 = 0.55;
 const COLLIDER_BLOCK_RESERVE_MS: f64 = 0.25;
 const MAX_ESCAPED_DEBRIS_PER_STEP: usize = 4;
@@ -140,6 +143,8 @@ pub struct StepReport {
     pub impact_terrain_cells: usize,
     pub impact_body_cells: usize,
     pub impact_body_fragments: usize,
+    pub impact_body_planning_ms: f64,
+    pub impact_body_transfer_ms: f64,
     pub impact_pending: usize,
 }
 
@@ -244,6 +249,12 @@ struct QueuedFragment {
     distance_squared: i32,
 }
 
+struct BodyImpactPlan {
+    body_id: u32,
+    chips: Vec<Voxel>,
+    fragments: Vec<Vec<Voxel>>,
+}
+
 #[derive(Default)]
 struct ReleaseWait {
     fragments: u64,
@@ -316,6 +327,8 @@ pub struct World {
     direct_removed: Stock,
     particle_stock: Stock,
     impacts: VecDeque<PendingImpact>,
+    structure_yields_to_body: bool,
+    prepared_body_impact: Option<BodyImpactPlan>,
 }
 
 impl World {
@@ -387,6 +400,8 @@ impl World {
             direct_removed: Stock::default(),
             particle_stock: Stock::default(),
             impacts: VecDeque::new(),
+            structure_yields_to_body: false,
+            prepared_body_impact: None,
         }
     }
 
@@ -420,29 +435,37 @@ impl World {
         if self.haufen.is_none() {
             self.retire_escaped_debris(&mut report);
         }
-        let headroom = STEP_TARGET_MS - self.physics_reserve_ms - PHYSICS_MARGIN_MS;
+        let structure = self.is_structure_scene();
+        let physics_margin = if self.sprengplatz_under_physics_pressure() {
+            ACTIVE_SPRENGPLATZ_MARGIN_MS
+        } else {
+            PHYSICS_MARGIN_MS
+        };
+        let headroom = STEP_TARGET_MS - self.physics_reserve_ms - physics_margin;
         let deadline = start + headroom.clamp(0.25, self.limits.work_budget_ms);
         let physics_deadline = start + headroom;
-        self.advance_damage(deadline, &mut report);
+        let damage_deadline = if structure { f64::INFINITY } else { deadline };
+        self.advance_damage(damage_deadline, &mut report);
         let expires_now = self
             .release_queue
             .front()
             .is_some_and(|fragment| self.step - fragment.detached_step >= MAX_ATTACHED_WAIT_STEPS);
         if !had_direct_changes
             && !self.release_queue.is_empty()
-            && (expires_now || now_ms() < deadline)
+            && (expires_now || now_ms() < damage_deadline)
         {
-            if !expires_now
+            if !structure
+                && !expires_now
                 && self.haufen.is_none()
                 && self.awake_bodies() >= self.limits.active_limit
             {
                 self.return_debris(deadline, physics_deadline, &mut report);
             }
-            if report.returned_bodies == 0 && (expires_now || now_ms() < deadline) {
-                self.release_fragments(deadline, physics_deadline, &mut report);
+            if report.returned_bodies == 0 && (expires_now || now_ms() < damage_deadline) {
+                self.release_fragments(damage_deadline, physics_deadline, &mut report);
             }
         }
-        if !had_direct_changes && now_ms() < deadline {
+        if !had_direct_changes && now_ms() < damage_deadline {
             if let Some(haufen) = &self.haufen {
                 if report.released_bodies == 0 {
                     for before in 0..haufen.spawn_per_step {
@@ -456,11 +479,17 @@ impl World {
                 && self.damage.applied.removed.is_empty()
                 && self.release_queue.is_empty()
             {
-                if report.returned_bodies == 0 {
+                if structure {
+                    if self.impacts.is_empty() && self.awake_bodies() == 0 && now_ms() < deadline {
+                        self.return_debris(deadline, physics_deadline, &mut report);
+                    } else if !self.impacts.is_empty() {
+                        self.apply_body_impact(&mut report);
+                    }
+                } else if report.returned_bodies == 0 {
                     self.return_debris(deadline, physics_deadline, &mut report);
-                }
-                if report.returned_bodies == 0 && now_ms() < deadline {
-                    self.apply_body_impact(&mut report);
+                    if report.returned_bodies == 0 && now_ms() < deadline {
+                        self.apply_body_impact(&mut report);
+                    }
                 }
             }
         }
@@ -473,6 +502,9 @@ impl World {
             .min(STEP_TARGET_MS)
             .max(self.physics_reserve_ms - PHYSICS_RESERVE_DECAY_MS);
         self.observe_impacts(&previous_motion);
+        if structure {
+            self.prepare_large_body_impact(&mut report);
+        }
         for body in &mut self.bodies {
             let rigid = &self.physics.bodies[body.handle];
             if rigid.is_sleeping() {
@@ -507,6 +539,15 @@ impl World {
         self.report_balance(&mut report);
         report.total_ms = now_ms() - start;
         report
+    }
+
+    fn is_structure_scene(&self) -> bool {
+        matches!(self.config.terrain, TerrainKind::Halle | TerrainKind::Turm)
+    }
+
+    fn sprengplatz_under_physics_pressure(&self) -> bool {
+        matches!(self.config.terrain, TerrainKind::Sprengplatz)
+            && self.physics_reserve_ms >= ACTIVE_SPRENGPLATZ_RESERVE_MS
     }
 
     fn report_balance(&self, report: &mut StepReport) {
@@ -718,6 +759,10 @@ impl World {
                 self.overload_candidate(MAX_ATTACHED_WAIT_STEPS, false)
             } else if at_limit && self.step - first.detached_step >= OVERLOAD_RELEASE_STEPS {
                 self.overload_candidate(OVERLOAD_RELEASE_STEPS, true)
+            } else if matches!(self.config.terrain, TerrainKind::Sprengplatz)
+                && self.step - first.detached_step >= SPRENGPLATZ_BACKLOG_RELEASE_STEPS
+            {
+                self.overload_candidate(SPRENGPLATZ_BACKLOG_RELEASE_STEPS, true)
             } else {
                 None
             };
@@ -985,14 +1030,20 @@ impl World {
     }
 
     fn enqueue_terrain_impact(&mut self) {
+        let body_waiting = self
+            .impacts
+            .iter()
+            .any(|impact| matches!(impact.target, Target::Body { .. }));
+        let structure = self.is_structure_scene();
+        let yield_to_body = if structure {
+            self.structure_yields_to_body
+        } else {
+            self.step % 2 == 0
+        };
         if !self.pending_edits.is_empty()
             || !self.release_queue.is_empty()
             || !self.damage.applied.removed.is_empty()
-            || (self.step % 2 == 0
-                && self
-                    .impacts
-                    .iter()
-                    .any(|impact| matches!(impact.target, Target::Body { .. })))
+            || (yield_to_body && body_waiting)
         {
             return;
         }
@@ -1007,6 +1058,7 @@ impl World {
         if let Target::Terrain { cell, material } = impact.target
             && self.terrain.material_at(cell) == Some(material)
         {
+            self.structure_yields_to_body = structure && body_waiting;
             self.pending_edits.push(Edit::Impact {
                 cell: cell.0,
                 force_n: impact.force_n,
@@ -1014,23 +1066,12 @@ impl World {
         }
     }
 
-    fn apply_body_impact(&mut self, report: &mut StepReport) {
-        let Some(index) = self
-            .impacts
-            .iter()
-            .position(|impact| matches!(impact.target, Target::Body { .. }))
-        else {
-            return;
-        };
-        let impact = self.impacts[index];
-        let Target::Body { id, cell } = impact.target else {
-            unreachable!()
-        };
-        let Some(body_index) = self.bodies.iter().position(|body| body.id == id) else {
-            self.impacts.remove(index);
-            return;
-        };
-        let body = &self.bodies[body_index];
+    fn prepare_body_impact(
+        &self,
+        body: &FragmentBody,
+        cell: Cell,
+        force_n: f32,
+    ) -> Option<BodyImpactPlan> {
         // Lift the temporary raster above the static-anchor plane. Its
         // connectivity uses exactly the same faces as a terrain impact.
         let mut local = Terrain::default();
@@ -1042,12 +1083,9 @@ impl World {
         }
         let edit = Edit::Impact {
             cell: cell.offset(1, 1).0,
-            force_n: impact.force_n,
+            force_n,
         };
-        let Some(mut plan) = sprengplatz::plan(&local, self.config.seed, edit) else {
-            self.impacts.remove(index);
-            return;
-        };
+        let mut plan = sprengplatz::plan(&local, self.config.seed, edit)?;
         let released_faces = plan.advance(&local, f64::INFINITY).unwrap();
         let chips: Vec<_> = plan
             .removed
@@ -1074,7 +1112,74 @@ impl World {
         for voxel in result.fragments.iter_mut().flatten() {
             voxel.cell = voxel.cell.offset(1, -1);
         }
-        let child_count = result
+        Some(BodyImpactPlan {
+            body_id: body.id,
+            chips,
+            fragments: result.fragments,
+        })
+    }
+
+    fn prepare_large_body_impact(&mut self, report: &mut StepReport) {
+        if self.prepared_body_impact.is_some() {
+            return;
+        }
+        let Some((id, cell, force_n)) =
+            self.impacts.iter().find_map(|impact| match impact.target {
+                Target::Body { id, cell } => Some((id, cell, impact.force_n)),
+                _ => None,
+            })
+        else {
+            return;
+        };
+        let Some(body) = self
+            .bodies
+            .iter()
+            .find(|body| body.id == id && body.members.len() >= LARGE_STRUCTURE_CELLS)
+        else {
+            return;
+        };
+        // Analyze on the contact step. The parent keeps its cells until
+        // the scheduled transfer, so the extra work does not shift contact order.
+        let start = now_ms();
+        self.prepared_body_impact = self.prepare_body_impact(body, cell, force_n);
+        report.impact_body_planning_ms += now_ms() - start;
+    }
+
+    fn apply_body_impact(&mut self, report: &mut StepReport) {
+        let Some(index) = self
+            .impacts
+            .iter()
+            .position(|impact| matches!(impact.target, Target::Body { .. }))
+        else {
+            return;
+        };
+        self.structure_yields_to_body = false;
+        let impact = self.impacts[index];
+        let Target::Body { id, cell } = impact.target else {
+            unreachable!()
+        };
+        let Some(body_index) = self.bodies.iter().position(|body| body.id == id) else {
+            self.impacts.remove(index);
+            return;
+        };
+        let body = &self.bodies[body_index];
+        let prepared = if self
+            .prepared_body_impact
+            .as_ref()
+            .is_some_and(|work| work.body_id == id)
+        {
+            self.prepared_body_impact.take()
+        } else {
+            let start = now_ms();
+            let prepared = self.prepare_body_impact(body, cell, impact.force_n);
+            report.impact_body_planning_ms += now_ms() - start;
+            prepared
+        };
+        let Some(prepared) = prepared else {
+            self.impacts.remove(index);
+            return;
+        };
+        let child_count = prepared
             .fragments
             .iter()
             .filter(|cells| cells.len() >= self.limits.particle_threshold)
@@ -1086,8 +1191,18 @@ impl World {
         {
             self.impacts.remove(index);
             self.impacts.push_back(impact);
+            if self.prepared_body_impact.is_none()
+                && self.is_structure_scene()
+                && body.members.len() >= LARGE_STRUCTURE_CELLS
+            {
+                self.prepared_body_impact = Some(prepared);
+            }
             return;
         }
+        let start = now_ms();
+        let BodyImpactPlan {
+            chips, fragments, ..
+        } = prepared;
         let pose = *rigid.position();
         let origin = body.origin;
         let angular = rigid.angvel();
@@ -1104,7 +1219,7 @@ impl World {
         }
         let chip_center = world_point(fragment_center(&chips));
         self.publish_particle(&chips, chip_center, velocity_at(chip_center), report);
-        for members in result.fragments {
+        for members in fragments {
             let center = world_point(fragment_center(&members));
             let velocity = velocity_at(center);
             if members.len() < self.limits.particle_threshold {
@@ -1121,9 +1236,17 @@ impl World {
                 report.released_bodies += 1;
             }
         }
+        report.impact_body_transfer_ms += now_ms() - start;
     }
 
     fn remove_fragment(&mut self, body_id: u32, handle: RigidBodyHandle) {
+        if self
+            .prepared_body_impact
+            .as_ref()
+            .is_some_and(|impact| impact.body_id == body_id)
+        {
+            self.prepared_body_impact = None;
+        }
         self.physics.remove_body(handle);
         self.new_bodies.retain(|entry| entry.id != body_id);
         self.removed_ids.push(body_id);
@@ -1212,6 +1335,9 @@ impl World {
     }
 
     fn return_debris(&mut self, deadline: f64, physics_deadline: f64, report: &mut StepReport) {
+        if self.sprengplatz_under_physics_pressure() {
+            return;
+        }
         let start = now_ms();
         let mut candidates: Vec<_> = self
             .bodies
@@ -1235,13 +1361,22 @@ impl World {
         let mut rebuild = BTreeSet::new();
         let mut charged_ms = 0.0;
         for (index, _, _) in candidates {
-            let charge = 0.2 + self.bodies[index].members.len() as f64 * 0.0015;
+            let charge = return_charge(self.bodies[index].members.len());
             let now = now_ms();
-            if now >= deadline
-                || report.returned_bodies >= MAX_RETURNS_PER_STEP
-                || (report.returned_bodies > 0 && now + charged_ms + charge > deadline)
-            {
+            if now >= deadline || report.returned_bodies >= MAX_RETURNS_PER_STEP {
                 break;
+            }
+            if charge > STEP_TARGET_MS - PHYSICS_MARGIN_MS {
+                continue;
+            }
+            let limit = if report.returned_bodies == 0 && self.physics_reserve_ms <= 9.0 {
+                deadline.max(physics_deadline)
+            } else {
+                deadline
+            };
+            let placement_deadline = limit - charged_ms - charge;
+            if now >= placement_deadline {
+                continue;
             }
             // Slots stay stable until the whole batch is committed.
             let body = &self.bodies[index];
@@ -1252,18 +1387,16 @@ impl World {
             if self.rests_on_body(index) {
                 continue;
             }
-            let placement = self.plan_retirement(index);
+            let Some(placement) = self.plan_retirement(index, placement_deadline) else {
+                break;
+            };
             let mut body_blocks = BTreeSet::new();
             for voxel in &placement.terrain {
                 self.collect_collider_blocks(voxel.cell, &mut body_blocks);
             }
             let charge = charge
                 + body_blocks.difference(&rebuild).count() as f64 * COLLIDER_BLOCK_RESERVE_MS;
-            let now = now_ms();
-            let can_exceed_work_budget = report.returned_bodies == 0
-                && self.physics_reserve_ms <= 9.0
-                && now + charge <= physics_deadline;
-            if now + charged_ms + charge > deadline && !can_exceed_work_budget {
+            if now_ms() + charged_ms + charge > limit {
                 continue;
             }
             rebuild.append(&mut body_blocks);
@@ -1362,7 +1495,7 @@ impl World {
         body_support
     }
 
-    fn plan_retirement(&self, index: usize) -> Placement {
+    fn plan_retirement(&self, index: usize, deadline: f64) -> Option<Placement> {
         let body = &self.bodies[index];
         let pose = *self.physics.bodies[body.handle].position();
         let (min, max) = box_envelope(pose, body.size);
@@ -1393,7 +1526,14 @@ impl World {
                     })
             })
             .collect();
-        retirement::rasterize(&body.members, body.origin, pose, &self.terrain, &blockers)
+        retirement::rasterize(
+            &body.members,
+            body.origin,
+            pose,
+            &self.terrain,
+            &blockers,
+            deadline,
+        )
     }
 
     pub fn retirement_diagnostics(&self) -> Vec<BodyRetirementStatus> {
@@ -1410,12 +1550,14 @@ impl World {
                     .iter()
                     .zip(sprengplatz::SIZE_CELLS)
                     .any(|(&value, size)| !(0.0..size as f32 * CELL_SIZE).contains(&value));
-                let placement = self.plan_retirement(index);
+                let placement = self.plan_retirement(index, f64::INFINITY).unwrap();
                 let supporting_body = self.rests_on_body(index);
                 let status = if !sleeping {
                     "awake"
                 } else if sleeping_steps < RETURN_AFTER_STEPS {
                     "sleepTime"
+                } else if return_charge(body.members.len()) > STEP_TARGET_MS - PHYSICS_MARGIN_MS {
+                    "retainedLargeBody"
                 } else if supporting_body {
                     "waitingForSupportingBody"
                 } else {
@@ -1626,6 +1768,10 @@ impl World {
         });
         handle
     }
+}
+
+fn return_charge(cells: usize) -> f64 {
+    0.2 + cells as f64 * 0.0015
 }
 
 fn surface_voxel(position: Vector, material_at: impl Fn(Cell) -> Option<u8>) -> Option<(Cell, u8)> {
@@ -1968,6 +2114,93 @@ mod tests {
     }
 
     #[test]
+    fn structural_impact_order_survives_a_shift_in_edit_step_and_wall_budget() {
+        for (terrain, expected) in [(TerrainKind::Halle, 45), (TerrainKind::Turm, 103)] {
+            let impact_events = |idle_steps, pressured| {
+                let mut world = World::new(WorldConfig {
+                    terrain,
+                    seed: sprengplatz::DEFAULT_SEED,
+                    haufen_count: 200,
+                });
+                world.take_changes();
+                for _ in 0..idle_steps {
+                    world.step();
+                }
+                world.submit(Edit::StructureBlast);
+                let mut events = Vec::new();
+                for step in 1..=245 {
+                    if pressured {
+                        world.physics_reserve_ms = 16.0;
+                    }
+                    let report = world.step();
+                    if report.impact_body_cells > 0 || report.impact_terrain_cells > 0 {
+                        events.push([
+                            step,
+                            report.impact_terrain_cells,
+                            report.impact_body_cells,
+                            report.impact_body_fragments,
+                            report.body_count,
+                            report.body_cells,
+                        ]);
+                    }
+                    world.take_changes();
+                }
+                events
+            };
+            let reference = impact_events(0, false);
+            let pressured = impact_events(1, true);
+            assert!(
+                reference.iter().any(|event| event[3] > 1),
+                "{terrain:?} never split"
+            );
+            assert_eq!(
+                reference, pressured,
+                "{terrain:?} impact order depends on the start frame or wall budget"
+            );
+            assert_eq!(
+                reference.iter().map(|event| event[3]).sum::<usize>(),
+                expected
+            );
+            println!(
+                "{terrain:?}: {} impact events and {} new bodies from splits in 245 steps",
+                reference.len(),
+                reference.iter().map(|event| event[3]).sum::<usize>()
+            );
+        }
+    }
+
+    #[test]
+    fn sleeping_body_that_cannot_fit_a_return_keeps_its_cells_without_rasterizing() {
+        let mut world = World::new(WorldConfig {
+            terrain: TerrainKind::Halle,
+            seed: sprengplatz::DEFAULT_SEED,
+            haufen_count: 200,
+        });
+        let members: Vec<_> = crate::structure::cells(Cell([4, 4, 4]), Cell([72, 4, 72]))
+            .map(|cell| Voxel {
+                cell,
+                material_id: einsturz::MASONRY,
+            })
+            .collect();
+        let prepared = PreparedFragment::new(&members);
+        let pose = Pose::from_translation(Vector::new(0.5, 0.25, 0.5));
+        let handle = world.insert_fragment(prepared, members, pose, Vector::ZERO);
+        world.physics.bodies[handle].sleep();
+        world.step = RETURN_AFTER_STEPS + 1;
+        world.bodies[0].sleeping_since = Some(0);
+        let before = world.terrain.stock();
+        let mut report = StepReport::default();
+        world.return_debris(f64::INFINITY, f64::INFINITY, &mut report);
+        assert_eq!(
+            report.returned_bodies, 0,
+            "an oversized body must stay in Rapier"
+        );
+        assert_eq!(world.bodies[0].return_attempts, 0);
+        assert_eq!(world.bodies[0].members.len(), 72 * 4 * 72);
+        assert_eq!(world.terrain.stock().cells, before.cells);
+    }
+
+    #[test]
     fn actual_contact_damages_both_materials_only_above_their_strength() {
         for (side, must_break) in [(2, false), (8, true)] {
             let mut world = World::new(WorldConfig {
@@ -2277,6 +2510,50 @@ mod tests {
             ),
             "unchanged neighbor shape must retain its cached contacts"
         );
+    }
+
+    #[test]
+    fn sprengplatz_releases_old_fragments_as_particles_before_the_body_limit() {
+        let mut world = World::new(WorldConfig {
+            terrain: TerrainKind::Sprengplatz,
+            seed: sprengplatz::DEFAULT_SEED,
+            haufen_count: 200,
+        });
+        let mut report = StepReport::default();
+        world.step = 32;
+        for (x, count, detached_step) in [(200, 12, 0), (232, 8, 1)] {
+            let members = crate::structure::cells(Cell([x, 31, 300]), Cell([1, 1, count]))
+                .map(|cell| Voxel {
+                    cell,
+                    material_id: 1,
+                })
+                .collect();
+            world.release_queue.push_back(QueuedFragment {
+                distance_squared: 0,
+                detached_step,
+                members,
+            });
+        }
+
+        world.release_fragments(0.0, 0.0, &mut report);
+        assert_eq!(
+            world.release_queue.len(),
+            2,
+            "early fallback must respect the budget"
+        );
+
+        world.release_fragments(f64::INFINITY, f64::INFINITY, &mut report);
+        let particles = world.take_changes().particles;
+        assert_eq!(
+            report.overload_particle_fragments, 1,
+            "old fragment should leave the terrain as particles"
+        );
+        assert_eq!(particles[0].cell_count, 12);
+        assert_eq!(
+            report.released_bodies, 1,
+            "younger fragment should be a body"
+        );
+        assert!(world.release_queue.is_empty());
     }
 
     #[test]

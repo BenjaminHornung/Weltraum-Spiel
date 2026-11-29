@@ -7,7 +7,7 @@ use rapier3d::parry::shape::{Cuboid, Voxels};
 use serde::Serialize;
 
 use crate::material::Stock;
-use crate::physics::local_meters;
+use crate::physics::{local_meters, now_ms};
 use crate::sprengplatz::SIZE_CELLS;
 use crate::structure::{CELL_METERS, Cell, Terrain, Voxel, cells, neighbors};
 
@@ -60,11 +60,15 @@ pub(crate) fn rasterize(
     pose: Pose,
     terrain: &Terrain,
     blockers: &[Blocker<'_>],
-) -> Placement {
+    deadline: f64,
+) -> Option<Placement> {
     let mut occupied = HashSet::with_capacity(source.len());
     let mut proposed = Vec::with_capacity(source.len());
     let mut particles = Vec::new();
-    for &voxel in source {
+    for (index, &voxel) in source.iter().enumerate() {
+        if index % 32 == 0 && now_ms() >= deadline {
+            return None;
+        }
         let center =
             pose * (local_meters(voxel.cell, source_origin) + Vector::splat(0.5 * CELL_SIZE));
         let Some(cell) = nearest_free(center, terrain, &occupied, blockers) else {
@@ -80,14 +84,22 @@ pub(crate) fn rasterize(
     // piece can give disconnected single cells after rounding.
     let mut stack = Vec::new();
     let mut supported = HashSet::new();
-    for voxel in &proposed {
+    for (index, voxel) in proposed.iter().enumerate() {
+        if index % 64 == 0 && now_ms() >= deadline {
+            return None;
+        }
         let cell = voxel.cell;
         if cell.0[1] == 0 || neighbors(cell).any(|(neighbor, _)| terrain.contains(neighbor)) {
             supported.insert(cell);
             stack.push(cell);
         }
     }
+    let mut visited = 0;
     while let Some(cell) = stack.pop() {
+        if visited % 64 == 0 && now_ms() >= deadline {
+            return None;
+        }
+        visited += 1;
         for (neighbor, _) in neighbors(cell) {
             if occupied.contains(&neighbor) && supported.insert(neighbor) {
                 stack.push(neighbor);
@@ -95,18 +107,21 @@ pub(crate) fn rasterize(
         }
     }
     let mut placed = Vec::with_capacity(supported.len());
-    for voxel in proposed {
+    for (index, voxel) in proposed.into_iter().enumerate() {
+        if index % 128 == 0 && now_ms() >= deadline {
+            return None;
+        }
         if supported.contains(&voxel.cell) {
             placed.push(voxel);
         } else {
             particles.push(voxel);
         }
     }
-    Placement {
+    Some(Placement {
         terrain: placed,
         particles,
         no_room_cells,
-    }
+    })
 }
 
 fn nearest_free(
