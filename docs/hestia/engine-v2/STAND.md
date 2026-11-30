@@ -193,6 +193,14 @@ Der Agent nennt ihn „Bildhalt 3"; er ist nicht der vollständige Bildhalt 3 au
 - Nicht gemessen: RTX PRO 500 und Arc Pro 140T (Laptop derzeit nicht verfügbar).
 - Grafikspeicher laut Renderer bei 2.560 × 1.440 auf der RX: 455 MiB. Die vorgeschlagene Obergrenze von 512 MiB war für 1.080p gerechnet; Speichergrenzen müssen je Auflösung gelten.
 
+### Paket 3.1, Bildhalt 3 vollständig (30.11., Tischrechner RX 7900 XTX, Überlagerung auf `73d0419f`, Zwischenstand `5db7a3e`)
+
+- Erledigt und vom Planer im Quelltext bestätigt: alle Pflanzen im Maßstab 1 mit Vierteldrehungen; Bodenbewuchs aus den gelieferten Modellen (36 Varianten sichtbar, davon 17 Bäume und Sträucher); Terrassen gebrochen (höchstens 11,1 m am Stück); Qualitätsstufen 1 bis 3 mit Auswahl nach gemessener Zeit (bis 6 ms Stufe 3, über 12 ms Stufe 1), keine Herstellerabfrage mehr; Wasser mit Spiegelung und weicher Uferlinie; Ferne als getrennte bewachsene Inseln; Wasserkante am Endstand 0 Wechsel.
+- RX 7900 XTX, Grafikkartenzeit p95 bei Kamerafahrt: 1.080p 1,7 bis 2,1 ms; 1.440p 1,9 bis 3,0 ms; 4K 3,1 bis 5,1 ms (Stufen 1 bis 3). Grafikspeicher des Chrome-Grafikprozesses: Stufe 2 von 455 MiB (1.080p) bis 1.011 MiB (4K); Stufe 3 von 868 MiB bis 1.496 MiB. Fremde Last 15 bis 26 %.
+- Kern in der Lagune auf dem Tischrechner: p95 10,1 ms, Höchstwert 23,5 ms, 3 von 300 Schritten über 16,7 ms; im längsten Schritt 19,4 ms Physik. Dieser Branch enthält den Kern noch ohne die Beschleunigung aus 2.3c.
+- **Mangel, vom Eigentümer gemeldet: Untergrund braun und matschig.** Ursachen laut Planer: (1) Zu wenig Bewuchs. Der Agent misst 36,3 % Pflanzenanteil über trockenem Boden im Startbild und 8,3 % in der Nahaufnahme; grobe Farbzählung des Planers: Pflanzenanteil an der Landfläche im Zielbild 12463 rund 55 %, in Bildhalt 2 rund 72 %, in Bildhalt 3 rund 42 %. Der Richtwert „höchstens die Hälfte" aus der Freigabe des Planers hat das mitverursacht. (2) Felswände sind braun: `stoneFace` (0,79 0,70 0,59) mit gelblichem Sonnenlicht `sunTint` (0,73 0,75 0,58) ergibt besonnt etwa (181,158,122), im Schatten etwa (105,89,79); besonnter Boden im Bild (205,193,148) gegen (241,226,179) im Zielbild. (3) Durchlaufende dunkle Schichtlinien und graubrauner Dunst in der Ferne. Eine kühlgraue Farbprobe des Agenten gefiel dem Eigentümer noch weniger.
+- Nicht gemessen: RTX PRO 500, Arc Pro 140T, Kern bei unter 10 % fremder Last.
+
 ## 6. Recherche (ChatGPT Pro) und Urteil des Planers
 
 | Ergebnis | Urteil | Übernehmen | Nicht übernehmen |
@@ -306,7 +314,7 @@ Erledigte Folgeaufträge an ChatGPT: Gelände passend zu den Bildern, Pflanzen a
 
 Paket 2.3c ist geliefert und vom Planer geprüft (30.11.). Offen sind Einchecken, Push und die formale Abnahme bei ruhigem Rechner. Nächster Kernauftrag: 2.3d „Korrektheit unter Dauerlast".
 
-Paket 3.1: Zwischenstand „Wasserkante und V4.1-Pflanzen" liegt vor. Offen: Rest von Korrektur 1 (Akzentpflanzen, Bodenbewuchs, Drehung), Korrekturen 2 bis 4, Schritte 6 bis 8, Messung auf RTX und Arc. Der Planer hat dafür einen zusammengefassten Auftrag geschrieben (30.11.).
+Paket 3.1: Bildhalt 3 liegt vollständig vor (Tischrechner). Offen: Nachbesserung des Untergrunds (Bewuchsanteil, Steinfarbe, Licht, Fugenbild, Dunst), Messung auf RTX und Arc, Kern bei ruhigem Rechner. Danach Zusammenführen mit dem Kern aus 2.3c.
 
 Messversuch V3c: Tischrechner gemessen (30.11.), Laptop-Karten RTX PRO 500 und Arc Pro 140T stehen aus. Danach: Pflanzen und Ferne in die Strahlstruktur, Glättung, Spiegelungen (eigener Auftrag, Phase 6).
 
@@ -337,4 +345,5 @@ Reihenfolge danach:
 - Die Lastklasse L als „200 Würfel auf 0,5 m hohen Stützen" war keine einstürzende Halle.
 - Die erste Standprüfung (Schwerpunkt über Aufstandsfläche) ist zu einfach, weil ein am Boden hängendes Teil das Gelände einschließt.
 - Der Auftrag zu Paket 3.0 hat das Bild nicht abgenommen.
+- Der Richtwert „höchstens die Hälfte der Vordergrundfläche von Pflanzen bedeckt" in der Freigabe nach Bildhalt 2 war falsch gesetzt. Das Zielbild hat rund 55 % Pflanzenanteil an der Landfläche; der Agent ging auf 36 % und 8 % herunter, und der braune Fels wurde sichtbar.
 - „Lastweitergabe über einen groben Graphen übernehmen" war voreilig. Der Planer hat die Regel aus dem Einsturzbericht eingeplant, bevor sie gerechnet war; die Rechenprobe hat sie widerlegt.
