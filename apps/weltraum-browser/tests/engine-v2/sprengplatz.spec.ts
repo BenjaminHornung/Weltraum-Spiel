@@ -10,6 +10,7 @@ import { countParityPixels, installLightParity } from "./light-parity";
 import { locateEditInCompositorFrames, recordCompositorFrames, type CompositorFrame } from "./compositor-capture";
 import { installMeshCounter, observeRest } from "./rest-observation";
 import { installSceneFrameReadback } from "./scene-frames";
+import { prepareHalfCpuWorker } from "./half-cpu";
 
 const smoke = process.env.HESTIA_V2_SERIES !== "1";
 const simd = process.env.HESTIA_V2_SIMD === "0" ? "0" : "1";
@@ -174,7 +175,9 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
   const stopTrace = process.env.HESTIA_V2_CHROME_TRACE === "1" ? await startChromeTrace(browser) : undefined;
   if (stopTrace) await page.addInitScript(() => performance.mark(`hestia-epoch-${performance.timeOrigin + performance.now()}`));
   const terrain = intactHouse || houseHole ? "haus" : pile || structureBlast ? kind : "sprengplatz";
-  await ready(page, terrain, count);
+  const halfCpu = process.env.HESTIA_V2_WORKER_CPU_RATE === "2";
+  const cpuProof = halfCpu ? await prepareHalfCpuWorker(page, browser) : undefined;
+  const [, workerCpu] = await Promise.all([ready(page, terrain, count), cpuProof?.start()]);
   const adapter = await page.evaluate(() => window.__engineV2?.adapter);
   await writeFile(testInfo.outputPath("adapter.json"), JSON.stringify([{ kind, adapter }], null, 2));
   const expectedAdapter = gpu === "arc" ? { device: "0x7d51", vendor: /^(intel|0x8086)$/i, name: /Arc.*Pro 140T/i }
@@ -309,6 +312,7 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
   // Save evidence before assertions so an acceptance miss retains its trace.
   await writeFile(testInfo.outputPath("browser.json"), JSON.stringify({ browser: browser.version(), simd, fps, gpu, present, pauseVariant,
     lightProfile, gpuLoad, queueLimit, canvasSize, pageVisibility, parity, compositor,
+    workerCpu: cpuProof ? await cpuProof.finish(workerCpu!) : undefined,
     runs: [{ kind, count, ...observation, duringCollapse, plateDropM,
       sphereSchedule: repeatedSpheres ? sphereSchedule : undefined,
       stationaryRefreshMs: refresh, measurements, changedPixels: pixels, rest }] }, null, 2));

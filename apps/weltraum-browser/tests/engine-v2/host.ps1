@@ -92,7 +92,7 @@ if (-not $Admission) {
 }
 
 $backgroundCpu = $null
-if ($background.Count) {
+if ($background.Count -and -not @($background | Where-Object { $null -eq $_.PercentProcessorTime }).Count) {
     $backgroundCpu = ($background | Measure-Object -Property PercentProcessorTime -Sum).Sum / $logical
 }
 

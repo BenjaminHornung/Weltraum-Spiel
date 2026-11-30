@@ -6,6 +6,18 @@ const requiredRestCases = new Set(["haus-unbeschaedigt", "sprengplatz-unberuehrt
 
 export const defaultGpuLoad = { rtx: 23000, arc: 10300 };
 
+export function invalidCaseCpu(samples, limit) {
+  for (const phase of ["before", "during", "after"]) {
+    const readings = samples.filter(sample => sample.phase === phase);
+    if (!readings.length) return `Missing ${phase} CPU sample`;
+    for (const { backgroundCpuPercent: value } of readings) {
+      if (!Number.isFinite(value) || value < 0 || value > limit) {
+        return `Invalid ${phase} background CPU: ${value ?? "missing"}% (limit ${limit}%)`;
+      }
+    }
+  }
+}
+
 export function gpuLoadCases(gpu, gpuLoad, queueLimit = 1) {
   return ["grenade", "haufen"].map(kind => ({
     label: `${gpu}-${kind}-gpu-load`, gpu, kind, count: kind === "haufen" ? 200 : undefined,
