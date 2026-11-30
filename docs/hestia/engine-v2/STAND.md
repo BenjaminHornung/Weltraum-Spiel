@@ -67,6 +67,8 @@ Budgets (Laptop):
 | 2.3 | `feature/hestia-engine-v2-phase-2-3` | `23bebf1f` |
 | 2.3b (enthält 2.2b und 2.3) | `feature/hestia-engine-v2-phase-2-3b` | `1a115d77` |
 | 3.0 | `feature/hestia-engine-v2-phase-3-0` | `45ee0db4`, Basis `1a115d77` |
+| 2.3c | `feature/hestia-engine-v2-phase-2-3c` | `7f4ac819` plus nicht eingecheckte Optimierungen (Stand der Übergabe vom 30.11.) |
+| 3.1 Bildhalt 2 | Branch des 3.1-Agenten | `73d0419f` |
 
 Ablage im Repository: Kern `engine/hestia-core/`, Browser `apps/weltraum-browser/src/engine-v2/`, Tests `apps/weltraum-browser/tests/engine-v2/`, Berichte `docs/hestia/engine-v2/phase-2/<paket>/` und `phase-3/3.0/`, Zielbilder `docs/hestia/engine-v2/zielbilder/`.
 
@@ -89,6 +91,7 @@ Alter Schnittpfad (Laptop, 44 gültige von 60 Läufen): Bestätigung nach 31,4 m
 | 2.2b Licht, Ausgabe | Licht beim Haufen 10,8 → 1,3 ms (RTX), 13,0 → 2,6 ms (Arc). Bei echter Grafiklast mit 20 Bildern pro Sekunde kommt eine Änderung im dritten Bild. |
 | 2.3 Aufprall, Überlast | Rückführung gedrehter Trümmer ins Raster funktioniert. Haufen 800: Zeitlupe bis 0,52, nach 20 s wieder Echtzeit. Nativ trägt der Kern 400 Bruchstücke ohne Überschreitung. |
 | 2.3b Bauwerke | Halle fällt 4 m, Turm kippt als ein Körper. Beide brechen nur an der Aufschlagstelle. Bruchschritte dauern 34–53 ms. |
+| 2.3c Kern | Gleiche Eingaben liefern gleiche Welten. Haus (hohl, zwei Geschosse) stürzt bei Verlust einer Erdgeschossseite teilweise ein, ein Wandloch lässt es stehen. Halle bricht in 25, Turm in 13 Stücke. Partikelanteil höchstens 0,94 % (vorher rund ein Drittel). Browser, 6 Fälle je Karte: kein Schritt über 25 ms, längster 22,2 ms, schlechteste Sekunde im Mittel höchstens 9,0 ms, Zeitlupe nie unter 0,983. Gemessen bei 38 % fremder Last, also Diagnose, keine Abnahme. |
 | 3.0 Lagune | 1 km Sichtweite, 64 m zerstörbarer Kern, 7 Entfernungsstufen fest um den Kern, 5.600 Pflanzen aus 8 Vorlagen im Raster 3,125 cm. Grafikkartenzeit 2,6–3,1 ms RTX, 10,5–11,0 ms Arc. **Bild unbefriedigend.** |
 
 Kapazität der Simulation im Browser: Das Budget reißt erstmals bei 265–274 gleichzeitig bewegten Bruchstücken, in späteren Schritten schon bei 156–180. Die Zahl gilt nur für den Haufen (dort sind Aufprallschäden abgeschaltet) und ist keine allgemeine Grenze.
@@ -108,9 +111,34 @@ Aus dem unabhängigen Gutachten zum Stand 2.3b; fünf Punkte vom Planer in Code 
 9. Partikelmasse steht nur in einer Summe, nicht als Material in der Welt. Rund ein Drittel der größeren Bruchstücke wird zu Partikeln (124–249 je Lauf bei zehn Explosionen).
 10. „Sichtbar nach zwei Bildern" und „Schrittzeit unabhängig von der Bildrate" sind nicht durchgehend belegt.
 
+### Stand der Gutachten-Befunde nach Paket 2.3c (30.11., vom Planer am Quelltext und mit eigenem Bau geprüft)
+
+- Befund 2 (Uhr steuert Ergebnis): **behoben.** Das Arbeitsbudget zählt Arbeitseinheiten; `now_ms()` liefert nur noch Messwerte.
+- Befund 3 (Bruch bleibt hängen) und 4 (Bruch ohne Grenze): laut Quelltext geändert (`allowed = child_count.min(...)`, gestaffelte Vorbereitung); nicht eigens nachgeprüft.
+- Befund 9 (Partikel): Anteil von rund einem Drittel auf höchstens 0,94 % gesunken; die Masse steht weiter nur in einer Summe.
+- Befund 1 (fortlaufende Änderungen blockieren Freigaben): **offen.** `!had_direct_changes` steht weiter vor Freigabe und Rückführung; jede neue Änderung leert die Warteschlange und startet die Suche neu.
+- Befunde 5, 6, 7, 8, 10: offen bzw. nicht Gegenstand von 2.3c.
+
+### Eigene Prüfung von Paket 2.3c durch den Planer
+
+- Kern aus der Übergabe unter Linux selbst gebaut (Rust 1.97.0): 27 Tests bestanden; vier Wiederholungsfälle liefern in je vier getrennten Prozessen dieselbe Prüfsumme.
+- Die gelieferte SIMD-WASM-Datei unter Node 22 auf einem anderen Rechner ausgeführt: alle vier Prüfsummen stimmen mit dem Bericht überein (Halle `c501a47e6b2d5ad7`, Turm `844594df491d91d8`, Haus `b542af9b18078517`, zehn Kugeln `97e8d4372b3225dc`). WASM ist damit über Rechner hinweg wiederholbar.
+- Native Bauten unterscheiden sich zwischen Windows und Linux in drei von vier Fällen. Das war nicht zugesagt, ist aber für Aufzeichnungen und späteren Mehrspielerbetrieb wichtig: Vergleichbar ist nur dieselbe WASM-Datei.
+- Parry-Patch zurückgebaut und neu gebaut: Zustands- und Ablaufprüfsumme sind in allen vier Fällen identisch mit der gepatchten Fassung. Der Patch ändert das Ergebnis nicht. Gewinn im eigenen nativen Lauf 10 bis 20 % Gesamtzeit; die gemeldeten 38 bis 66 % Physikzeit in WASM sind nicht nachgemessen.
+- Tabellen des Browserlaufs aus den Rohdaten nachgerechnet: stimmen. Reaktion ab Eingriff bis zum ersten Körper: Granate 5 Schritte, Haus 8, Turm 28 (467 ms), Halle und Platte 49 (817 ms).
+- Auf dem langsameren Prüfrechner (Xeon 2,3 GHz) hatte die Halle 5 Schritte über 25 ms, längster 31,7 ms bei 0,26 ms Physik. Das feste Arbeitsbudget von 6.000 Einheiten passt sich nicht an langsamere Prozessoren an.
+
+### Neue Punkte aus Paket 2.3c
+
+- Zwei Patches in der eingebundenen Physikbibliothek: `rapier-r03-wake.patch` (der Kern entscheidet beim Rückführen selbst, wen er weckt) und `parry3d-voxels-narrow-phase.patch` (schnellere Kontaktberechnung zwischen Voxelkörpern; sie machte 90 bis 95 % der Physikzeit aus). Beide sind dokumentiert und rückbaubar; sie müssen bei jedem Wechsel der Bibliothek neu geprüft werden.
+- Die Standprüfung ist geometrisch: Schwerpunkt gegen die Aufstandsfläche, dazu eine Kraglänge je Stoff. Sie braucht eine ebene Fundamenthöhe je Testszene und gilt deshalb nur für die Testbauwerke, nicht für Gelände mit Überhängen. Die Kraglängen sind großzügig (Stein 12 m, Hallenmauerwerk 7 m). Dünne Stützen tragen beliebig viel. Gegen die sechs Testbauwerke der Regel-A-Rechenprobe ist sie nicht geprüft.
+- Massive Körper fallen weiter als ein Stück bis zum Aufprall; der Turm liegt danach als 13 große Stücke. Das hohle Haus sieht gut aus.
+- Die Übergabe enthält nicht eingecheckte Änderungen. Die formale Abnahme mit 64 Läufen bei ruhigem Rechner steht aus.
+- Eigentümerfragen des Agenten und Empfehlung des Planers: andere Schrittgrenze bei Überlast: nein, Zeitlupe bleibt das Mittel. Wache Kleinkörper bei Überlast zu Partikeln: jetzt nicht. Gröbere Bruchfugen: jetzt nicht. Vorrang bei Konflikt: Schrittzeit vor Reaktionszeit. Abnahme nur bei höchstens 15 % fremder Last: ja.
+
 Weitere offene Punkte:
 
-- Bauwerke sind massive Klötze, kein hohles Haus. Auftrag 2.3c baut eines.
+- Bauwerke: Das hohle Haus gibt es seit 2.3c. Turm und Halle sind weiter massive Klötze.
 - Die Physikbibliothek stürzt beim Leeren eines internen Voxel-Teilblocks ab; der Kern baut betroffene Blöcke neu auf. Ein Test hält das fest.
 - Entscheidung über mehrere Threads im Kern steht aus. Braucht eine Vorabversion von Rust und Serverkopfzeilen für die ganze Anwendung.
 
@@ -230,7 +258,7 @@ Erledigte Folgeaufträge an ChatGPT: Gelände passend zu den Bildern, Pflanzen a
 
 ## 7. Was läuft und was als Nächstes kommt
 
-Läuft: Paket 2.3c (Kern: Wiederholbarkeit, Aufprallbruch nach Energie, Standprüfung, hohles Haus, Partikelregel zurück). Stand 30.11.: Der Agent arbeitet noch; laut Eigentümer wurde ein Problem in Rapier gefunden, Einzelheiten folgen.
+Paket 2.3c ist geliefert und vom Planer geprüft (30.11.). Offen sind Einchecken, Push und die formale Abnahme bei ruhigem Rechner. Nächster Kernauftrag: 2.3d „Korrektheit unter Dauerlast".
 
 Wartet: Paket 3.1 nach Bildhalt 2 (Stand `73d0419f`). Empfehlung des Planers: Freigabe für die Schritte 6 bis 8 mit vier Pflichtkorrekturen (Raster ohne Skalierung, Bodenbewuchs aus echten Modellen, Terrassen brechen, Qualitätsstufen statt Herstellerprofil).
 
@@ -238,8 +266,8 @@ Neu vorgeschlagen: Messversuch V3c (Lichtstrahlen im 64er-Baum, Qualitätsstufen
 
 Reihenfolge danach:
 
-1. Ergebnis 2.3c prüfen, auch mit der ChatGPT-Gegenprüfung.
-2. Paket „Korrektheit unter Dauerlast": Gutachten-Befunde 1, 3, 4, 5 und 8.
+1. 2.3c abschließen (einchecken, pushen, 64 Läufe bei ruhigem Rechner); ChatGPT-Gegenprüfung auf dem neuen Stand.
+2. Paket 2.3d „Korrektheit unter Dauerlast": Gutachten-Befunde 1, 5 und 8, Nachweis für 3 und 4, Standprüfung ohne ebene Fundamenthöhe, Fehlauslösung an den sechs Testbauwerken, hohler Turm, Reaktionszeit großer Körper.
 3. Paket 3.1 Bildqualität Lagune (parallel möglich, anderer Schreibbereich). Bildhalt 1 liegt vor.
 4. Paket 2.4 Große Welt, mit Ladezuständen, mitwandernden Entfernungsstufen und Speicherformat aus der Recherche.
 5. Versuch mit mehreren Threads.
