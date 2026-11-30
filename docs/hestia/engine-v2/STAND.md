@@ -175,7 +175,21 @@ Nicht aus den Bildern übernehmen: glatte schräge Balken und Erdböschungen (li
 - Angabe des Autors, nicht gemessen: 20 Millionen Voxel in 1080p in 0,6 bis 0,85 ms auf einer RTX 3080.
 - Urteil: Kandidat für die Suchstruktur der Lichtstrahlen und für Licht je Voxelfläche in Phase 6. Ein Block mit 16³ Zellen entspricht genau zwei Ebenen dieses Baums, also ließe sich je Block ein kleiner Teilbaum nachführen. Kein Grund, D3 (sichtbare Flächen als Meshes) zu ändern. Vorher messen: Kosten des Nachführens nach einer Explosion und Strahlkosten auf dem Laptop.
 
-Vom Eigentümer außerdem genannt, vom Planer nicht einsehbar (Netz gesperrt): YouTube-Video `tt_1eD-JSaA` und ein Reddit-Video zu Baumformen und Wind (Medienkennung `sj10jacz616f1`, vermutlich „Windy voxel forest", r/VoxelGameDev, Juni 2025; nicht bestätigt).
+### Zwei Videos vom Eigentümer (30.11., als Dateien geliefert, vom Planer in Einzelbildern ausgewertet)
+
+**Baumvideo (Reddit, 57 s, 854 × 480; vermutlich „Windy voxel forest", r/VoxelGameDev, Juni 2025, Zuordnung nicht bestätigt).**
+
+- Formen: Nadelbäume mit langem kahlem Stamm, Aststockwerken und einzelnen Nadelpolstern; windschiefe Laubbäume; Büsche mit Blütenvoxeln. Kronen sind offen, unsymmetrisch, mit Himmel zwischen den Ästen. Voxel sehr klein, geschätzt wenige Zentimeter.
+- Wind, gemessen an drei Stellen mit ruhender Kamera: Das Gelände steht still, jede Krone bewegt sich als Ganzes, 32 bis 50 % der Bildpunkte ändern sich. In der Nahaufnahme bleiben die Voxel achsparallel und verschieben sich in ganzen Voxelschritten. Das passt zu vorab berechneten Bewegungsbildern je Baummodell (laut Suchtreffer speichert der Autor sie als Belegungsmasken); im Video selbst ist die Technik nicht erklärt.
+- Folgerung für Hestia: Zielbild ist „Voxel bleiben im Raster". Zwei Wege zum Vergleich: (1) Pflanze in Teile zerlegt, Teile werden in der Grafikkarte in ganzen Zellschritten verschoben, kein Zusatzspeicher; (2) vorab berechnete Bewegungsbilder für wenige nahe Bäume, mehr Speicher. Kollision bleibt in Ruhelage; ein Teil, das im Sturm seine Grenze überschreitet, wird zum Bruchstück. Eigenes Paket nach 3.1, nicht Teil von 3.1.
+- Die Kronenformen bestätigen die Kritik an P16, P20, P22, P24 (geschlossene Klumpen).
+
+**Vortrag „The Next Evolution of Block Building Games" (Bodhi Donselaar, 8:17 min, 360p; Ton vom Planer maschinell mitgeschrieben).**
+
+- Entwicklertagebuch zum Spiel Voxtopolis. Laut eingeblendetem Text: in Unity gebaut, Darstellung über Strahlverfolgung in einem dünn besetzten Achterbaum, Projektstart Mai 2023.
+- Inhalt überwiegend Spielfunktionen (Gleiten, Karte, Gegnerwellen, Ragdolls). Für Hestia verwertbar: Kugelpinsel zum Auftragen und Abtragen mit Filter nach Stoff, Einfügen von `.vox`-Dateien und Bildern direkt in die Welt, Rückgängig für Weltänderungen, Tageszeit umschaltbar, Leuchtstoffe bei Nacht.
+- Keine Vorlage für Zerstörung: Abgetragenes zerfällt in kleine Partikel, Bauwerke stürzen nicht ein, Bomben werfen Figuren.
+- Folgerung: Ein `.vox`-Einleser für die Welt wird ohnehin für Pflanzen und Testbauwerke gebraucht; Kugelpinsel und Rückgängig sind sinnvolle Prüfwerkzeuge ohne Spielinhalt. Rückgängig passt zum geplanten Speicherformat mit Änderungsketten. Zweiter Beleg neben dem GitHub-Projekt, dass ein Baum als Suchstruktur für Lichtstrahlen dieses Bild trägt, aber wieder nur als eigenes Programm auf Tischrechnern.
 
 Widersprüche zwischen Recherchen:
 
