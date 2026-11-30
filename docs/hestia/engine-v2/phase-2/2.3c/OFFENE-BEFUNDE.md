@@ -14,8 +14,9 @@ Diese Liste gehört in die 2.3c-Export-ZIP. Grundlage sind die [Messungen im Bro
 
 | Thema | Befund und nächster Prüfpunkt |
 | --- | --- |
-| Vollständige Abnahmeserie (`run.mjs`) | Die 7 Browser-Fälle je GPU (`23c-opt-rtx`, `23c-opt-arc`) bestanden mit 0 Schritten > 25 ms trotz ~38 % fremder Python-Hintergrundlast. Die formale 64-Lauf-Abnahme bei ruhigem Host (< 15 % Hintergrundlast) steht noch aus. |
-| Gezielte CCD für Bauwerke (P3) | Nur noch bei Bedarf für größere 2.4-Szenen prüfen, falls Kontakt-Teilschritte wiederholt über 25 ms steigen. In allen 2.3c-Messfällen lagen alle Schritte ≤ 22,2 ms (Eindringtiefe ≤ 0,1255 m). |
+| Vollständige Abnahmeserie (`run.mjs`) | 64 Hauptläufe und vier Worker-Halbtaktläufe sind abgeschlossen. Im regulären Betrieb verfehlte der dritte RTX-Kugellauf die Schritt- und Sekundengrenze. Im Halbtakt überschritten alle vier Fälle 25 ms. Die beiden Hausfälle überschritten auch 8 ms im Sekundenmittel. [Abschlussbericht](ABNAHME.md) |
+| Rückführung bei halbem Prozessortempo | Bei der Halle auf der Arc entfielen in Schritt 492 von 25,2 ms insgesamt 25,1 ms auf die Rückführung. Beim Haus auf der Arc waren es bis zu 39,0 ms. Als Folgearbeit den Aufwand vor der tatsächlich abgeschlossenen Übergabe prüfen. |
+| Gezielte CCD für Bauwerke (P3) | Bei Bedarf für größere 2.4-Szenen prüfen. Die damaligen Einzelproben lagen bei höchstens 22,2 ms je Schritt und 0,1255 m Eindringtiefe. |
 
 Die Vierergrenze bei hoher Kontaktlast (P4) ist verworfen. Sie verlängerte die Freigabe von 121 auf 165 Schritte und erhöhte die Summe wacher Kontaktpunkte um 12,8 %. [Vorher-Nachher-Vergleich](native-02/BERICHT.md#versuch-mit-kleineren-freigabegruppen)
 
@@ -25,7 +26,7 @@ Für den Abschluss von 2.3c gelten folgende Entscheidungen:
 
 - Jeder Schritt darf auch bei Überlast höchstens 25 ms dauern. Bei einem Konflikt hat die Schrittzeit Vorrang vor der Reaktionszeit.
 - Wache Kleinkörper bleiben Körper. Das bisherige Fugenraster gilt weiter.
-- Ein Abnahmelauf ist nur bei höchstens 15 % fremder Prozessorlast gültig. Überschreitungen bleiben als Fehlversuche in den Rohdaten.
+- Die ursprüngliche 15-%-Grenze wurde am 30. November 2026 aufgehoben. Die tatsächliche Fremdlast wird für jeden Lauf ausgewiesen. Frühere Fehlversuche behalten ihre damalige Wertung.
 
 ## Paket 2.4 und später
 

@@ -1,5 +1,36 @@
 # Formale Abnahme 2.3c
 
+## Abschluss der Messung am 30. November 2026
+
+Alle **64 regulären und vier Halbtaktläufe** sind auf RTX und Arc mit Netzbetrieb und exklusiver Messsperre abgeschlossen. Der vermessene Commit ist `e022cf2eb1869bdc4bd176d54267d7b2a0a33eb8`. Die Zeitvorgaben sind teilweise verfehlt.
+
+| Reihe | Gültige Läufe | Schritte | Über 16,7 ms | Über 25 ms | Längster Schritt | Höchstes Mittel über 60 Schritte | Kleinster Zeitlupenfaktor |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Normales Tempo | 64 | 125.567 | 67 | 2 | 28,1 ms | 9,55 ms | 0,867 |
+| Halbes Worker-Tempo | 4 | 9.621 | 60 | 11 | 41,4 ms | 14,94 ms | 0,683 |
+
+63 der 64 regulären Läufe hielten die Grenzen von 25 ms je Schritt und 8 ms für die schlechteste Sekunde ein. Der dritte RTX-Lauf mit zehn Kugeln verfehlte beide. Das Haus auf der Arc blieb in allen drei regulären Läufen zwischen 5,06 und 5,31 ms im teuersten 60er-Fenster. Alle 16 Ruhevergleiche zwischen regulärer Beleuchtung und Lichtkontrolle waren auf beiden Seiten stabil. [Einzelwerte, Reaktionszeiten, Fremdlast und Prüfsummen](abnahme-04-ergebnis/bericht.md) · [Vergleich der sechs Kugelläufe](ZEHN-KUGELN-04.md)
+
+| Halbtaktfall | Gemessener Faktor vor / nach dem Lauf | Über 16,7 ms | Über 25 ms | Längster Schritt | Schlechteste Sekunde | Kleinster Zeitlupenfaktor |
+|---|---:|---:|---:|---:|---:|---:|
+| Halle RTX | 2,00 / 2,07 | 6 | 1 | 28,9 ms | 5,26 ms | 0,950 |
+| Halle Arc | 2,10 / 2,08 | 6 | 2 | 30,0 ms | 5,57 ms | 0,933 |
+| Haus RTX | 1,89 / 2,17 | 5 | 2 | 34,0 ms | 10,43 ms | 0,883 |
+| Haus Arc | 1,88 / 2,19 | 43 | 6 | 41,4 ms | 14,94 ms | 0,683 |
+
+Die Drosselung galt dem identifizierten Windows-Thread des Simulations-Workers. Eine Rechenprobe auf diesem Thread bestätigte die Verlangsamung vor und nach jedem gültigen Lauf. Der erste Halbtaktversuch mit der Halle auf der Arc verfehlte die Endkalibrierung mit Faktor 2,209 und wurde wiederholt. In der regulären Serie wurde der erste Arc-Plattenlauf nach einer zusätzlichen Eingabe in Schritt 810 wiederholt. Beide Fehlversuche sind in den Daten enthalten.
+
+Der Befund vom langsameren Prüfrechner trat bei Halle und Haus wieder auf. Im Halbtakt dauerte der Hallenschritt 492 auf der Arc 25,2 ms, davon 0,1 ms für Rapier und 25,1 ms im Rückführungspfad. Beim Haus auf der Arc entfielen in Schritt 725 von 41,4 ms insgesamt 39,0 ms auf die Rückführung und 0,1 ms auf Rapier. Die Rückführungslogik prüfte oder bereitete Körper vor. In diesen beiden Schritten wurde kein Körper an das Gelände übergeben.
+
+Fable 5.2 High hat den Rückführungspfad anhand der Quellen und Schrittberichte gegengeprüft. In der Halle verbraucht Schritt 492 das gesamte Arbeitsbudget. Im Haus bleibt in den Schritten 725 und 733 Budget übrig, obwohl der Rückführungspfad lange dauert. Die Rasterung und die anschließende Auflageprüfung teilen sich einen Zeitmesser. Welcher Teil wie lange braucht, lässt sich aus dieser Reihe nicht einzeln ablesen. Ein Folgeversuch sollte Rasterung, Blockersuche und Auflageprüfung getrennt messen. Der vermessene Kern bleibt unverändert.
+
+| Rohdatenindex | SHA-256 |
+|---|---|
+| [Hauptreihe](abnahme-23c-04/raw.json) | `5e2ff1327fe72f4b5cc244e1537a9e39e03c078abe02bd17ebf4a79ecbbec764` |
+| [Halbtaktreihe](abnahme-23c-halb-04/raw.json) | `a33f223851e3fa0fbb379afe269c96fb3ccde59ac1816c42bba8e227d33deadf` |
+
+## Frühere Versuche und Diagnosewerte
+
 Der Paketstand ist `a38f7a4dd8bed7b3bee478129410be43e01d02d7`. Die Versuche mit dem Messläufer `25681601ec35e657a75df8f984ad927b6fadfdbf` verlangten höchstens 15 % Fremdlast. Am 30. November 2026 hat der Eigentümer diese Grenze für die weitere Abnahme aufgehoben. Ab `abnahme-23c-04` dokumentiert der Läufer die tatsächliche Fremdlast vor, während und nach jedem Fall. Er startet bei jeder Last. Netzbetrieb, exklusive Messsperre, Hardwareadapter, Wiederholungen und die Grenzwerte der Simulation gelten weiterhin. Die frühere Wertung jedes Versuchs bleibt erhalten.
 
 Die Hauptreihe ist unter `abnahme-23c-01` angelegt. Die separate Zusatzreihe verwendet `abnahme-23c-halb-01`. Pro GPU sind ein Lauf für die Halle und einer für das Haus vorgesehen. Der Helfer begrenzt den Simulations-Worker mit abwechselnden Lauf- und Wartezeiten von je 1 ms. Eine Rechenprobe auf diesem Thread muss vor und nach dem Lauf eine Verlangsamung von Faktor 1,8 bis 2,2 belegen. Die gemessenen Faktoren und Rohwerte stehen bei einem gültigen Fall in `worker-cpu.json`.
@@ -50,4 +81,6 @@ Die Versuche auf `fad0e857b2011ff20a9f4b4f372ea804ab5a742a` liefen nacheinander.
 | Normales Tempo | 0 / 64 | [Hauptreihe](abnahme-23c-02/raw.json) | `4d0a3d9b3ba208bb7103659fe163ee01a212d2053cbf581077875edc913b74b0` |
 | Halbes Worker-Tempo | 0 / 4 | [Halbtaktreihe](abnahme-23c-halb-02/raw.json) | `9207e4660c2cf16720aa4774a06cb58338218ccf0f135b4ddb65e9ede7378c65` |
 
-2.3c bleibt offen. Für den nächsten Versuch müssen die konkurrierenden Browserprozesse beendet sein und die Fremdlast muss die Grenze während der Messung einhalten.
+Die beiden Reihen endeten unter der früheren Lastregel ohne gültigen Fall. Für die spätere Reihe `abnahme-23c-04` gilt die oben dokumentierte Entscheidung des Eigentümers.
+
+Auch die dritte Reihe wurde noch nach der ursprünglichen Regel gewertet. Sie enthält 23 Versuche, davon 17 mit Browserrohdaten und keinen nach der damaligen Regel gültigen Lauf. Die Versuche wurden nicht nachträglich umgewertet. SHA-256 der unveränderten Indexdatei ist `32a68e7c72af9ee4e3ed19da043a31f57bcd6060b0589e9c44a4e46e16d57398`. [Rohdaten der dritten Reihe](abnahme-23c-03/raw.json)
