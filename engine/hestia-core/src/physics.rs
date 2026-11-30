@@ -1299,7 +1299,8 @@ impl World {
         // needed for contacts. The rates remain fixed for a given state.
         let (stability_rate, connectivity_rate) = if self.awake_bodies() == 0 {
             match self.config.terrain {
-                TerrainKind::Sprengplatz => (6, 3),
+                // Connectivity follows local slot indices when rebuilding labels.
+                TerrainKind::Sprengplatz => (6, 8),
                 TerrainKind::Haus => (3, 2),
                 _ => (1, 1),
             }
@@ -3833,7 +3834,8 @@ mod tests {
             cell: sprengplatz::GRENADE_CELL,
         });
         let mut distances = Vec::new();
-        for _ in 0..90 {
+        let mut release_complete = false;
+        for _ in 0..18 {
             let report = world.step();
             for body in world.take_changes().new_bodies {
                 let nearest = body
@@ -3853,10 +3855,15 @@ mod tests {
                     .unwrap();
                 distances.push(nearest);
             }
-            if report.connectivity_pending == 0 && report.release_queue_length == 0 {
+            if report.generation_pending == 0
+                && report.connectivity_pending == 0
+                && report.release_queue_length == 0
+            {
+                release_complete = true;
                 break;
             }
         }
+        assert!(release_complete, "M must be fully released by step 18");
         assert!((40..=65).contains(&distances.len()), "{distances:?}");
         assert!(distances.first() < distances.last());
         assert!(
