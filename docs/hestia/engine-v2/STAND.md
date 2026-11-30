@@ -36,7 +36,7 @@ Weitere Festlegungen:
 - Bei absichtlichem Bildratenlimit wird das letzte Bild je Monitortakt erneut gezeigt.
 - Warteschlange der Darstellung bleibt bei zwei Bildern (ein Bild kostet bis 24 % Bildrate für 20 bis 40 ms Gewinn).
 - Einzelne Schritte bis 25 ms gelten als zulässige Spitze.
-- Der frühere Ausschluss „keine Statik" ist aufgehoben: Paket 2.3c baut zwei einfache Regeln (Aufprallbruch nach Energie, Standprüfung). Nachfolger soll die Lastweitergabe über einen groben Graphen aus dem Einsturzbericht sein.
+- Der frühere Ausschluss „keine Statik" ist aufgehoben: Paket 2.3c baut zwei einfache Regeln (Aufprallbruch nach Energie, Standprüfung). Die Lastweitergabe über einen groben Graphen („Regel A" aus dem Einsturzbericht) ist als Nachfolger gestrichen: Ihre eigene Rechenprobe lässt intakte Bauwerke einstürzen (Abschnitt 6). Verlässlich ist bisher nur die Prüfung, ob ein Teil noch mit dem Boden verbunden ist. Eine Standregel für verbundene, aber überlastete Bauwerke ist offen.
 - Die Partikelregel „ab 32 Warteschritten" wird zurückgenommen (Auftrag 2.3c).
 
 Budgets (Laptop):
@@ -118,12 +118,22 @@ Gegenüber Zielbild 12463 fehlen: Schatten außerhalb des 64-m-Kerns, Bewuchsdic
 
 Folgeauftrag 3.1 (Bildqualität Lagune) ist geschrieben: Schatten überall, zehnfacher Bewuchs, Stoffe, Formen, Bäume, Wasser, Ferne, in dieser Reihenfolge, mit drei Zwischenbildern für den Eigentümer.
 
+### Paket 3.1, Bildhalt 1 (30.11.2026, Schritte 1 und 2 erledigt, Agent wartet auf Freigabe)
+
+- Schatten im ganzen Bild: drei feste Sonnen-Tiefenkarten (160 m, 640 m, 3.584 m) plus die bewegliche Karte im Kern; Umgebungsverdeckung in der Ferne aus Höhenkarten. RTX: Karten 2.048², 8 Richtungen, Nahlicht 960×540. Arc: 1.024², 4 Richtungen, 480×270.
+- Bewuchs: 146.435 Pflanzen in der Welt (vorher 5.600), 79.428 innerhalb 150 m, sichtbar 8.092 (RTX) und 9.127 (Arc), das 11,8- und 13,3-Fache.
+- Grafikkartenzeit bei fester Kamera, p95 / Höchstwert: RTX 2,76 / 4,19 ms; Arc 7,84 / 9,41 ms.
+- Kamerafahrt auf der Arc: p95 14,65 ms, Höchstwert 16,98 ms, 6 von 274 Bildern über 16 ms. Das ist die Grenze; für die Schritte 3 bis 8 bleibt auf der Arc kaum Luft. Die RTX nutzt weiter nur rund 3 von 8 ms.
+- Explosion im zweiten Bild sichtbar. Speicher rund 317 MiB (RTX) und 215 MiB (Arc).
+- Offen laut Bild: überall dieselbe Sandfarbe, Plattenbäume, eckige Wasserflecken, flache blaue Fernberge, dunkle Punkte im Vordergrund (Schritt 8). Bodenbewuchs steht in Streifen entlang der Terrassenkanten statt in Gruppen.
+- Die Schattenkarten sind fest an Welt und Sonnenstand gebunden. Für eine wandernde Sonne (Wetter, Tageszeit) und für das Nachladen einer großen Welt braucht es später eine andere Lösung.
+
 ## 6. Recherche (ChatGPT Pro) und Urteil des Planers
 
 | Ergebnis | Urteil | Übernehmen | Nicht übernehmen |
 |---|---|---|---|
 | Unabhängiges Gutachten | sehr gut | Befunde 1–5 als Pflichtarbeit vor der großen Welt | Speicherzahlen sind Rechnungen |
-| Einsturz und Aufprallbruch | gut | Lastweitergabe über groben Graphen; gemeinsames Energiekonto je Aufprall | Kostenangaben sind Annahmen |
+| Einsturz und Aufprallbruch | teils widerlegt | Gemeinsames Energiekonto je Aufprall | Lastweitergabe über groben Graphen („Regel A"), siehe Rechenprobe; Kostenangaben sind Annahmen |
 | Physik-Skalierung | gut | Zuerst Rapiers Profiler, dann Threads mit 2, 4, 6 Workern, später Jolt als Vergleich | 1,3- bis 2,2-facher Gewinn ist Hypothese |
 | Fernsicht | gut | Feiner Bereich 64 m, Auswahl nach Pixelfehler, Schattenkaskaden für die Ferne | – |
 | Speicherformat | Format gut | Grundgenerator plus Änderungsketten plus verdichtete Blockabbilder; OPFS für Daten, IndexedDB für Katalog | Ringaufteilung mit 16 m feinem Bereich (rechnet gefüllte Würfel statt Oberflächen) |
@@ -134,23 +144,31 @@ Folgeauftrag 3.1 (Bildqualität Lagune) ist geschrieben: Schatten überall, zehn
 | Wetter-Entwurf | schlüssig | Vorhandenes Wetter als Antrieb, 4.096 Säulen, höchstens 32 Gewitterzellen | 1 ms Budget ist Annahme |
 | Lichtstufen | brauchbar | Stufen L0 bis L4, Sonden für indirektes Licht | Kosten sind Schätzungen |
 | Weg nach main | vorsichtig | Fünf kleine Schritte | ohne Kenntnis des neuen Kerns geschrieben |
+| Rechenprobe Regel A (30.11.) | sauber gearbeitet, Ergebnis negativ | Prüfung auf Verbindung zum Boden; die sechs Testbauwerke als Pflichtfälle gegen Fehlauslösung | Regel A als Auslöser: Fehlbruch in 6 von 27 Lastzuständen, Haus und Treppenbogen stürzen ohne jeden Eingriff ein, obwohl die Vergleichsrechnung 2,1- bis 4,7-fache Sicherheit ausweist. 42 Tests laut Lieferung bestanden, vom Planer nicht erneut ausgeführt |
+| 45 Pflanzenmodelle als `.vox` (30.11.) | gut, Dateien vom Planer gelesen | Als Vorlagen für 3.1 Schritt 5; Stamm im Raster 0,125 m, Laub 0,0625 m | Volle Feinheit in jeder Entfernung: ein großer Baum hat 59.000 bis 83.000 Außenflächen (vom Planer gezählt). Einbau in die Engine ist ungeprüft |
+| Gelände Revision 2 (30.11.) | Formen passen im Maßstab | Niedrige Inseln (Gipfel 25,5 bis 29,5 m), Stufen 0,5 bis 1,5 m, breite Sandbänke, gewundener Fluss; drei Ausschnitte 64×64 m als Blockdateien | Weiter regelmäßige Terrassen, keine Überhänge; eigene Stoffnummern (0 Luft, 1 Kalkfels, 2 Sand, 3 Boden, 4 Grasnarbe, 5 Wasser) brauchen eine Zuordnung; Einlesen in die Engine fehlt |
+| Gemeinsames Oberflächenbudget (30.11.) | brauchbare Modellrechnung | Feiner Bereich 64 m, fünf Stufen 0,125 bis 2 m bis 1.024 m; Obergrenzen 640 MiB Hauptspeicher und 512 MiB Grafikspeicher als Startwert | Baumzahlen: rechnet mit 3 Varianten und 13.960 Flächen; die gelieferten 45 Modelle haben 980.378 Flächen in voller Feinheit. Grobe Stufen kosten in der Rechnung 290 von 348 MiB, obwohl sie nach dem Vermeshen verworfen werden könnten |
 
 Widersprüche zwischen Recherchen:
 
-- Feiner Bereich 16 m (Speicherformat) gegen 64 m (Fernsicht). Es gilt 64 m.
+- Feiner Bereich 16 m (Speicherformat) gegen 64 m (Fernsicht). Es gilt 64 m; das gemeinsame Budget vom 30.11. bestätigt das und zieht die 16 m zurück.
 - Mengeneinheit je Zelle: 255 (Schutt) gegen 65.536 (Wasser). Vor Phase 4 vereinheitlichen; der Planer empfiehlt die feinere.
 
-Laufende Folgeaufträge an ChatGPT: Gegenprüfung nach jedem Paket mit dem WASM, Gelände passend zu den Bildern, Pflanzen als Voxeldateien, Standprüfung als Rechenprobe, einheitliches Speicherbudget. Dazu Bildvorlagen für Wetter, Zerstörung, Pflanzen, Testhaus und Wasser.
+Vom Planer nachgemessen an den 45 Pflanzenmodellen: zusammen 4.032.723 Voxel in 3.388 Blöcken (rund 26,5 MiB bei 2 Byte je Zelle). Außenflächen aller Modelle je Feinheit: 980.378 bei 0,0625 m, 259.044 bei 0,125 m, 71.710 bei 0,25 m, 20.332 bei 0,5 m. Jede gröbere Stufe kostet also rund ein Viertel.
+
+Erledigte Folgeaufträge an ChatGPT: Gelände passend zu den Bildern, Pflanzen als Voxeldateien, Standprüfung als Rechenprobe, einheitliches Speicherbudget. Offen: Gegenprüfung nach jedem Paket mit dem WASM (wartet auf 2.3c), Bildvorlagen für Wetter, Zerstörung, Testhaus und Wasser.
 
 ## 7. Was läuft und was als Nächstes kommt
 
-Läuft: Paket 2.3c (Kern: Wiederholbarkeit, Aufprallbruch nach Energie, Standprüfung, hohles Haus, Partikelregel zurück).
+Läuft: Paket 2.3c (Kern: Wiederholbarkeit, Aufprallbruch nach Energie, Standprüfung, hohles Haus, Partikelregel zurück). Stand 30.11.: Der Agent arbeitet noch; laut Eigentümer wurde ein Problem in Rapier gefunden, Einzelheiten folgen.
+
+Wartet: Paket 3.1 nach Bildhalt 1. Empfehlung des Planers: Freigabe für die Schritte 3 bis 5, mit Gelände Revision 2 und den 45 Pflanzenmodellen als Eingabe.
 
 Reihenfolge danach:
 
 1. Ergebnis 2.3c prüfen, auch mit der ChatGPT-Gegenprüfung.
 2. Paket „Korrektheit unter Dauerlast": Gutachten-Befunde 1, 3, 4, 5 und 8.
-3. Paket 3.1 Bildqualität Lagune (parallel möglich, anderer Schreibbereich).
+3. Paket 3.1 Bildqualität Lagune (parallel möglich, anderer Schreibbereich). Bildhalt 1 liegt vor.
 4. Paket 2.4 Große Welt, mit Ladezuständen, mitwandernden Entfernungsstufen und Speicherformat aus der Recherche.
 5. Versuch mit mehreren Threads.
 6. Schutt als liegenbleibendes Material, dann Wasser (Phase 4), Wetter und Bäume (Phase 5), Lichtstufen (Phase 6), Hochskalierung und nativer Bau (Phase 7).
@@ -173,3 +191,4 @@ Reihenfolge danach:
 - Die Lastklasse L als „200 Würfel auf 0,5 m hohen Stützen" war keine einstürzende Halle.
 - Die erste Standprüfung (Schwerpunkt über Aufstandsfläche) ist zu einfach, weil ein am Boden hängendes Teil das Gelände einschließt.
 - Der Auftrag zu Paket 3.0 hat das Bild nicht abgenommen.
+- „Lastweitergabe über einen groben Graphen übernehmen" war voreilig. Der Planer hat die Regel aus dem Einsturzbericht eingeplant, bevor sie gerechnet war; die Rechenprobe hat sie widerlegt.
