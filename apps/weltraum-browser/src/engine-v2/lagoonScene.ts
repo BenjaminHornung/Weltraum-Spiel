@@ -1,9 +1,10 @@
 import { buildLandscape, lagoonLod } from "./lagoonLandscape";
-import { lagoonHeight, lagoonWaterY } from "./lagoonTerrain";
+import { lagoonTerrain, lagoonWaterY } from "./lagoonTerrain";
 import { lagoonPlants } from "./lagoonPlants";
 import { lagoonSky } from "./lagoonSky";
 import { createCanopyShade } from "./canopyShade";
-import { lagoonAppearance } from "./biomeAppearance";
+import { lagoonAppearance, lagoonGroundcoverPalette } from "./biomeAppearance";
+import { loadLagoonPlantModels } from "./lagoonPlantModels";
 import type { View } from "./renderer";
 
 export const plantBuffers: GPUVertexBufferLayout[] = [
@@ -12,9 +13,10 @@ export const plantBuffers: GPUVertexBufferLayout[] = [
     {shaderLocation:2,offset:16,format:"float32x2"}] },
 ];
 
-export function createLagoonScene(device:GPUDevice, seed:number, trackPlantIds = false, reduced = false) {
-  const land=buildLandscape((x,z) => lagoonHeight(x,z,seed), lagoonWaterY-8);
-  const plants=lagoonPlants(seed,land.surface,reduced);
+export async function createLagoonScene(device:GPUDevice, seed:number, trackPlantIds = false, reduced = false) {
+  const plantShape = await loadLagoonPlantModels(lagoonGroundcoverPalette.length);
+  const land=buildLandscape(lagoonTerrain(seed), lagoonWaterY-8);
+  const plants=lagoonPlants(seed,land.surface,plantShape,reduced);
   const sky=lagoonSky(device,seed,lagoonAppearance);
   const canopy=createCanopyShade(device,plants.groups,lagoonAppearance.sun);
   function vertexBuffer(label:string, data:Float32Array<ArrayBuffer>) {
@@ -42,6 +44,7 @@ export function createLagoonScene(device:GPUDevice, seed:number, trackPlantIds =
   }
   const groves=plants.groups.map(group => ({
     bounds:bounds(group.vertices),
+    treeTemplate:group.treeTemplate,
     source: group.instances, visible: new Float32Array(group.instances.length),
     sourceSlots: trackPlantIds ? new Uint32Array(group.instances.length / 6) : undefined,
     shape:vertexBuffer("Voxel plant template",group.vertices),

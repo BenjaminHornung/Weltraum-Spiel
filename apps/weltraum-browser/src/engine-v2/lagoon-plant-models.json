@@ -1,0 +1,575 @@
+{
+  "format": "lagoon-voxel-plant-quads-v1",
+  "geometryBytes": 766178,
+  "geometrySha256": "d859f5d6b71ad4691de664e4ce5f86379cb9b41f73c8d6ee4168af77e722d856",
+  "pitchMeters": 0.0625,
+  "paletteRgb": [
+    [
+      41,
+      31,
+      12
+    ],
+    [
+      66,
+      50,
+      15
+    ],
+    [
+      163,
+      123,
+      41
+    ],
+    [
+      31,
+      50,
+      10
+    ],
+    [
+      81,
+      100,
+      7
+    ],
+    [
+      143,
+      162,
+      7
+    ],
+    [
+      4,
+      52,
+      34
+    ],
+    [
+      41,
+      98,
+      49
+    ],
+    [
+      122,
+      171,
+      67
+    ],
+    [
+      24,
+      19,
+      7
+    ],
+    [
+      44,
+      37,
+      15
+    ],
+    [
+      58,
+      52,
+      26
+    ],
+    [
+      16,
+      50,
+      41
+    ],
+    [
+      38,
+      93,
+      74
+    ],
+    [
+      136,
+      202,
+      173
+    ],
+    [
+      35,
+      92,
+      75
+    ],
+    [
+      49,
+      117,
+      44
+    ],
+    [
+      132,
+      206,
+      71
+    ],
+    [
+      14,
+      126,
+      119
+    ],
+    [
+      41,
+      174,
+      155
+    ],
+    [
+      148,
+      238,
+      212
+    ],
+    [
+      173,
+      80,
+      14
+    ],
+    [
+      225,
+      117,
+      15
+    ],
+    [
+      190,
+      167,
+      87
+    ],
+    [
+      87,
+      50,
+      108
+    ],
+    [
+      92,
+      66,
+      98
+    ],
+    [
+      182,
+      116,
+      173
+    ],
+    [
+      26,
+      69,
+      76
+    ],
+    [
+      67,
+      90,
+      23
+    ]
+  ],
+  "models": {
+    "P01_v02": {
+      "source": "models/P01_schirmbaum_v02_seed941.vox",
+      "sourceSha256": "78fd4c168d500bd51063359940de5442cef8c7525591f156fe4bd10bb6b94b04",
+      "originalCells": 260942,
+      "anchorCells": [
+        72.0,
+        0.0,
+        63.0
+      ],
+      "boundsMeters": [
+        8.25,
+        8.8125,
+        7.875
+      ],
+      "colorRoles": {
+        "0": "structure",
+        "1": "structure",
+        "2": "structure",
+        "3": "foliage",
+        "4": "foliage",
+        "5": "foliage",
+        "6": "foliage",
+        "7": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 0,
+          "quads": 3016
+        },
+        {
+          "pitchMeters": 0.25,
+          "offset": 21112,
+          "quads": 1471
+        },
+        {
+          "pitchMeters": 0.5,
+          "offset": 31409,
+          "quads": 429
+        },
+        {
+          "pitchMeters": 1.0,
+          "offset": 34412,
+          "quads": 141
+        }
+      ],
+      "vine": {
+        "source": "models/P14_haengeranken_v03_seed2027.vox",
+        "sourceSha256": "1f81c8facc2fa30c94f07f49be2be577f9e068ab35e1fea20fe4bc274373cbe2",
+        "sourceTop": [
+          31,
+          115,
+          3
+        ],
+        "crownCell": [
+          30,
+          108,
+          63
+        ],
+        "addedCells": 367
+      }
+    },
+    "P02_v03": {
+      "source": "models/P02_stufenbaum_v03_seed2027.vox",
+      "sourceSha256": "cf1ce0e43af079263b207503c2c7d6ed1a8f4c8760be9c7a68dcd184c768bb28",
+      "originalCells": 269897,
+      "anchorCells": [
+        74.0,
+        0.0,
+        61.0
+      ],
+      "boundsMeters": [
+        8.625,
+        10.6875,
+        7.6875
+      ],
+      "colorRoles": {
+        "0": "structure",
+        "1": "structure",
+        "2": "structure",
+        "6": "foliage",
+        "7": "foliage",
+        "8": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 35399,
+          "quads": 4796
+        },
+        {
+          "pitchMeters": 0.25,
+          "offset": 68971,
+          "quads": 2244
+        },
+        {
+          "pitchMeters": 0.5,
+          "offset": 84679,
+          "quads": 735
+        },
+        {
+          "pitchMeters": 1.0,
+          "offset": 89824,
+          "quads": 235
+        }
+      ],
+      "vine": {
+        "source": "models/P14_haengeranken_v03_seed2027.vox",
+        "sourceSha256": "1f81c8facc2fa30c94f07f49be2be577f9e068ab35e1fea20fe4bc274373cbe2",
+        "sourceTop": [
+          31,
+          115,
+          3
+        ],
+        "crownCell": [
+          107,
+          111,
+          87
+        ],
+        "addedCells": 367
+      }
+    },
+    "P03_v02": {
+      "source": "models/P03_stelzwurzelbaum_v02_seed941.vox",
+      "sourceSha256": "f6502a6b34ac91d7e25da7999a282265383a78a1ad1ed86f922395023c03fa93",
+      "originalCells": 170394,
+      "anchorCells": [
+        51.0,
+        0.0,
+        42.0
+      ],
+      "boundsMeters": [
+        6.5625,
+        7.5,
+        5.0625
+      ],
+      "colorRoles": {
+        "9": "structure",
+        "10": "structure",
+        "11": "structure",
+        "12": "foliage",
+        "13": "foliage",
+        "14": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 91469,
+          "quads": 3365
+        },
+        {
+          "pitchMeters": 0.25,
+          "offset": 115024,
+          "quads": 1563
+        },
+        {
+          "pitchMeters": 0.5,
+          "offset": 125965,
+          "quads": 511
+        },
+        {
+          "pitchMeters": 1.0,
+          "offset": 129542,
+          "quads": 163
+        }
+      ]
+    },
+    "P16_v02": {
+      "source": "models/P16_windbaum_v02_seed27182.vox",
+      "sourceSha256": "1e2791343284407e26e9a8c652126dc6874aadc09857de1c4e204a836d8dfb40",
+      "originalCells": 37096,
+      "anchorCells": [
+        16.0,
+        0.0,
+        31.0
+      ],
+      "boundsMeters": [
+        5.875,
+        6.625,
+        3.25
+      ],
+      "colorRoles": {
+        "0": "structure",
+        "1": "structure",
+        "2": "structure",
+        "6": "foliage",
+        "7": "foliage",
+        "8": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 130683,
+          "quads": 1952
+        },
+        {
+          "pitchMeters": 0.25,
+          "offset": 144347,
+          "quads": 648
+        },
+        {
+          "pitchMeters": 0.5,
+          "offset": 148883,
+          "quads": 219
+        },
+        {
+          "pitchMeters": 1.0,
+          "offset": 150416,
+          "quads": 74
+        }
+      ]
+    },
+    "P18_v01": {
+      "source": "models/P18_fiederpalme_v01_seed31415.vox",
+      "sourceSha256": "4fbddfcb29af1f146098f5425f508a0e3054c9233a960f69241d907574af6a42",
+      "originalCells": 51165,
+      "anchorCells": [
+        64.0,
+        0.0,
+        60.0
+      ],
+      "boundsMeters": [
+        8.5,
+        8.0625,
+        8.25
+      ],
+      "colorRoles": {
+        "0": "structure",
+        "1": "structure",
+        "2": "structure",
+        "15": "foliage",
+        "16": "foliage",
+        "17": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 150934,
+          "quads": 34736
+        },
+        {
+          "pitchMeters": 0.25,
+          "offset": 394086,
+          "quads": 2885
+        },
+        {
+          "pitchMeters": 0.5,
+          "offset": 414281,
+          "quads": 547
+        },
+        {
+          "pitchMeters": 1.0,
+          "offset": 418110,
+          "quads": 107
+        }
+      ]
+    },
+    "P19_v01": {
+      "source": "models/P19_uferbaum_v01_seed31415.vox",
+      "sourceSha256": "b68b5531b88f1140dd3229ddcebd15632c2b18223945a5613bf173ce7cd481da",
+      "originalCells": 173540,
+      "anchorCells": [
+        50.0,
+        0.0,
+        62.0
+      ],
+      "boundsMeters": [
+        6.375,
+        7.75,
+        7.125
+      ],
+      "colorRoles": {
+        "0": "structure",
+        "1": "structure",
+        "2": "structure",
+        "18": "foliage",
+        "19": "foliage",
+        "20": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 418859,
+          "quads": 35627
+        },
+        {
+          "pitchMeters": 0.25,
+          "offset": 668248,
+          "quads": 3700
+        },
+        {
+          "pitchMeters": 0.5,
+          "offset": 694148,
+          "quads": 856
+        },
+        {
+          "pitchMeters": 1.0,
+          "offset": 700140,
+          "quads": 164
+        }
+      ]
+    },
+    "P10_v01": {
+      "source": "models/P10_roehricht_v01_seed173.vox",
+      "sourceSha256": "9b2c76c0809c14bab9990e5b1afca710fd8f4db4267938e89c35c3ce8f1a02fb",
+      "originalCells": 3031,
+      "anchorCells": [
+        20.0,
+        0.0,
+        22.0
+      ],
+      "boundsMeters": [
+        2.25,
+        4.125,
+        2.1875
+      ],
+      "colorRoles": {
+        "18": "accent.turquoise",
+        "19": "accent.turquoise",
+        "21": "accent.orange",
+        "22": "accent.orange",
+        "23": "accent.orange"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 701288,
+          "quads": 2599
+        },
+        {
+          "pitchMeters": 0.25,
+          "offset": 719481,
+          "quads": 331
+        },
+        {
+          "pitchMeters": 0.5,
+          "offset": 721798,
+          "quads": 36
+        }
+      ]
+    },
+    "P09_v01": {
+      "source": "models/P09_spiralfarn_v01_seed173.vox",
+      "sourceSha256": "e01750ecfdf67caaea8eda289ea70184611ba9d0db247ef00870622e8e68428a",
+      "originalCells": 4755,
+      "anchorCells": [
+        28.0,
+        0.0,
+        12.0
+      ],
+      "boundsMeters": [
+        3.25,
+        5.1875,
+        1.8125
+      ],
+      "colorRoles": {
+        "18": "accent.turquoise",
+        "19": "accent.turquoise",
+        "20": "accent.turquoise",
+        "15": "foliage",
+        "16": "foliage",
+        "17": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 722050,
+          "quads": 3398
+        },
+        {
+          "pitchMeters": 0.25,
+          "offset": 745836,
+          "quads": 330
+        },
+        {
+          "pitchMeters": 0.5,
+          "offset": 748146,
+          "quads": 57
+        }
+      ]
+    },
+    "P12_v01": {
+      "source": "models/P12_aehrenbusch_v01_seed173.vox",
+      "sourceSha256": "2691aba1f0433016521f9b3e4a0aa064cf4ad0f06ca4f966bc8fd0cc0fe87b5d",
+      "originalCells": 2080,
+      "anchorCells": [
+        12.0,
+        0.0,
+        12.0
+      ],
+      "boundsMeters": [
+        1.4375,
+        1.75,
+        1.5
+      ],
+      "colorRoles": {
+        "24": "accent.violet",
+        "25": "accent.violet",
+        "26": "accent.violet",
+        "27": "foliage",
+        "28": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 748545,
+          "quads": 2278
+        },
+        {
+          "pitchMeters": 0.25,
+          "offset": 764491,
+          "quads": 199
+        },
+        {
+          "pitchMeters": 0.5,
+          "offset": 765884,
+          "quads": 42
+        }
+      ]
+    }
+  }
+}

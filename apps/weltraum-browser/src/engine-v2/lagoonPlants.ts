@@ -1,4 +1,5 @@
 import { lagoonWaterY } from "./lagoonTerrain";
+import type { LagoonPlantModel, LagoonPlantShape } from "./lagoonPlantModels";
 
 export function lagoonRandom(seed: number) {
   let state = seed >>> 0;
@@ -11,6 +12,38 @@ export function lagoonRandom(seed: number) {
 const speciesCount = 8;
 export const plantPitch = 1 / 32;
 const boxTriangles = [0, 1, 2, 2, 1, 3];
+const treeModels = [
+  { id: "P01_v02", canopy: { height: 7.4, radius: 3.6 } },
+  { id: "P02_v03", canopy: { height: 7.7, radius: 3.6 } },
+  { id: "P03_v02", canopy: { height: 6.3, radius: 2.7 } },
+  { id: "P16_v02", canopy: { height: 5.1, radius: 2.3 } },
+  { id: "P18_v01", canopy: { height: 6.4, radius: 3.4 } },
+  { id: "P19_v01", canopy: { height: 6.5, radius: 3.2 } },
+] as const;
+
+const accentModels = new Map<number, { id: LagoonPlantModel; scale: number }>([
+  [2, { id: "P10_v01", scale: .30 }],
+  [3, { id: "P09_v01", scale: .24 }],
+  [5, { id: "P12_v01", scale: .46 }],
+]);
+
+interface PlantGroup {
+  treeTemplate?: LagoonPlantModel;
+  canopy?: { height: number; radius: number };
+  vertices: Float32Array<ArrayBuffer>;
+  instances: Float32Array<ArrayBuffer>;
+}
+
+function treeAt(seed: number, x: number, z: number, aboveWater: number) {
+  let hash = seed ^ Math.imul(Math.floor(x * 16), 0x27d4eb2d) ^ Math.imul(Math.floor(z * 16), 0x165667b1);
+  hash = Math.imul(hash ^ (hash >>> 15), 0x85ebca6b);
+  const roll = ((hash ^ (hash >>> 13)) >>> 0) % 100;
+  // Stilt roots and hanging foliage favour the banks. Leaning coastal crowns
+  // occur more often on open high ground. Umbrella and tiered trees dominate.
+  const weights = aboveWater < 5 ? [31, 48, 64, 72, 82, 100]
+    : aboveWater > 11 ? [26, 54, 62, 80, 92, 100] : [29, 52, 64, 76, 88, 100];
+  return weights.findIndex(limit => roll < limit);
+}
 
 // All cuboid corners are snapped to the template's independent 3.125 cm grid.
 function plantTemplate(species: number, detail: number, reduced: boolean) {
@@ -43,76 +76,7 @@ function plantTemplate(species: number, detail: number, reduced: boolean) {
         i % 4 === 2 ? 1 : 0);
     }
   }
-  if (species < 2) {
-    const high = species === 0 ? 6.7 : 4.4;
-    const lean = species === 0 ? 1.10 : -.70;
-    const bodyColor = species === 0 ? 3 : 5;
-    const capColor = bodyColor + 1;
-    if (detail === 2) {
-      // At 230 m the crown silhouette matters more than the individual boughs.
-      box(0,0,0,.88,high*.68,.84,0);
-      box(lean*.5,high*.57,0,1.25,high*.31,.62,1);
-      const radius=species === 0 ? 2.75 : 1.70;
-      box(lean-radius*.34,high*.70,0,radius*1.28,.80,radius,bodyColor);
-      box(lean+radius*.35,high*.82,0,radius*1.30,.92,radius*1.23,bodyColor);
-      box(lean+radius*.22,high*.82+.76,0,radius,.48,radius*.94,capColor);
-      return new Float32Array(vertices);
-    }
-    wood(0,0,0, -.20,high*.34,.28, 1.03,.68);
-    wood(-.20,high*.34,.28, lean,high*.76,-.13, .70,.46);
-    const branches = detail === 0 ? 7 : detail === 1 ? 5 : 3;
-    for (let i = 0; i < branches; i++) {
-      const angle = 6.283*(i+.21*random())/branches;
-      const radius = (species === 0 ? 2.75 : 1.45)*(.64+.48*random());
-      const x = lean + Math.cos(angle)*radius, z = Math.sin(angle)*radius;
-      const y = high*(.62 + .37*random()) + (species === 1 ? .85*Math.cos(angle) : 0);
-      const forkX = lean + (x-lean)*.53, forkZ = z*.58;
-      const forkY = Math.min(y-.15,high*.55 + .18*radius);
-      wood(lean, high*.42, -.13, forkX, forkY, forkZ, .48,.26);
-      wood(forkX, forkY, forkZ, x, y+.05, z, .26,.12);
-      const width = (species === 0 ? 2.8 : 2.1)*(.86+.35*random());
-      const depth = width*(.72+.31*random());
-      const strips = detail === 0 ? 5 : 3;
-      // An elliptical lobe has a convex sunlit top, a scalloped rim and a hanging underside.
-      for (let j=0; j<strips; j++) {
-        const u = 2*(j+.5)/strips-1;
-        const arc = Math.sqrt(1-u*u);
-        const px = x+u*width*.5;
-        const pz = z + Math.sin(angle+u*2)*width*.09;
-        const bottom = y-.28*arc+random()*.09;
-        const thickness = .22 + .72*arc;
-        box(px,bottom,pz, width/strips+.015,thickness,depth*arc*(.89+.11*random()),
-          species===0 ? 3 : 5);
-        const cap = bottom+thickness-.06;
-        box(px,cap,pz-.08, width/strips+.018,.16+.28*arc,depth*arc*.83,
-          random()<.18 ? bodyColor : capColor);
-        if(detail === 0 && j % 2 === 1) {
-          const slip = (j===3 ? -1 : 1)*depth*arc*.43;
-          box(px,cap-.23,pz+slip, width/strips*.82,.36,.43,6);
-          const fall = .35 + 1.68*random();
-          box(px,bottom-fall,pz+slip,.075,fall+.18,.105,5);
-          box(px+.04,bottom-fall+.13,pz+slip,.19,.32,.18,3);
-        }
-      }
-      if(detail === 0) {
-        const rx = Math.cos(angle), rz = Math.sin(angle);
-        wood(rx*1.25,0,rz*1.25,0,.85,0,.15,.37);
-      }
-    }
-  } else if (species === 2 || species === 3) {
-    const stems = detail === 0 ? 7 : 3;
-    for (let i = 0; i < stems; i++) {
-      const a = i*2.399, r = i===0 ? 0 : .10+.24*random();
-      const dx=Math.cos(a), dz=Math.sin(a);
-      const h = .31 + (i===0 ? .92 : .84*random());
-      // Most of the stem is green. Colour is concentrated at the flower or succulent tip.
-      box(r*dx,0,r*dz,.09,h*.44,.09,5);
-      box(r*dx+.055*dx,h*.40,r*dz+.055*dz,.115,h*.31,.11,species===2?6:9);
-      box((r+.12)*dx,h*.69,(r+.12)*dz,.13,h*.23,.12,species===2?7:9);
-      box((r+.145)*dx,h*.89,(r+.145)*dz,.067,h*.17,.07,species===2?8:10);
-      if(detail===0) box((r+.08)*dx,h*.19,(r+.08)*dz,.22,.095,.16,5);
-    }
-  } else if (species >= speciesCount) {
+  if (species >= speciesCount) {
     // Low herbs share a small, voxel-snapped clump mesh. Individual stems
     // remain separate plants in the placement map at every detail level.
     const bush = species === speciesCount + 1;
@@ -123,8 +87,9 @@ function plantTemplate(species: number, detail: number, reduced: boolean) {
       const width=bush ? .48 : .36, height=bush ? .61 : .39;
       for (let axis=0;axis<2;axis++) {
         const corners=[[-width*.60,0],[width*.42,.1],[width*.70,height*.74],[-width*.25,height]];
-        for(let side=0;side<2;side++) for(const index of [0,1,2,0,2,3]) {
-          const [x,y]=corners[side ? 3-index : index];
+        const indices = detail === 2 ? [0,1,2] : [0,1,2,0,2,3];
+        for(let side=0;side<2;side++) for(const index of indices) {
+          const [x,y]=corners[side ? (detail === 2 ? 2 : 3)-index : index];
           const snap=(v:number)=>Math.round(v/plantPitch)*plantPitch;
           // Lean both cards so their crowns also cover texels in the overhead AO map.
           const rise = Math.round(y/(2*plantPitch))*2*plantPitch;
@@ -165,7 +130,7 @@ function plantTemplate(species: number, detail: number, reduced: boolean) {
       const a = i*2.399 + .17*random();
       const dx = Math.cos(a), dz = Math.sin(a);
       const length = .28+.53*random();
-      const c = species===4 ? 11 : species===5 ? 13 : 5;
+      const c = species===4 ? 11 : 5;
       const segments = detail === 0 ? 5 : 2;
       for(let s=0;s<segments;s++) {
         const t=(s+.5)/segments;
@@ -183,7 +148,8 @@ function plantTemplate(species: number, detail: number, reduced: boolean) {
   return new Float32Array(vertices);
 }
 
-export function lagoonPlants(seed: number, surface: (x: number,z: number)=>number, reduced = false) {
+export function lagoonPlants(seed: number, surface: (x: number,z: number)=>number, shape: LagoonPlantShape,
+    reduced = false) {
   const random = lagoonRandom(seed ^ 0x364fa81);
   const totalSpecies = speciesCount + 3;
   const groups = Array.from({length:totalSpecies*3}, () => [] as number[]);
@@ -191,7 +157,7 @@ export function lagoonPlants(seed: number, surface: (x: number,z: number)=>numbe
   let count = 0;
   function plant(x:number,z:number,species:number,scale:number) {
     const y=surface(x,z);
-    if(y<lagoonWaterY+.48) return false;
+    if(y<lagoonWaterY+(species >= speciesCount ? .28 : .48)) return false;
     const distance=Math.hypot(x-32,z-32);
     // Small ground plants reach subpixel leaf detail much earlier than a tree canopy.
     const detailDistance = distance / (species < 2 ? 1 : .42 * scale);
@@ -226,7 +192,7 @@ export function lagoonPlants(seed: number, surface: (x: number,z: number)=>numbe
         for (let j=0; j<colony && count<5600; j++) {
           const angle = random()*Math.PI*2, radius = 1.4+2.9*random();
           const px=x+Math.cos(angle)*radius, pz=z+Math.sin(angle)*radius;
-if (surface(px,pz)>lagoonWaterY+1.4) plant(px,pz,random()<.52 ? 7 : 4,.78+.64*random());
+          if (surface(px,pz)>lagoonWaterY+1.4) plant(px,pz,random()<.52 ? 7 : 4,.78+.64*random());
         }
       }
       continue;
@@ -271,9 +237,69 @@ if (surface(px,pz)>lagoonWaterY+1.4) plant(px,pz,random()<.52 ? 7 : 4,.78+.64*ra
       }
     }
   }
-  return { count, templateCount:totalSpecies, groups:groups.flatMap((instances,i)=>
-    instances.length ? [{species:Math.floor(i/3),
-      canopy: i<3 ? {height:5.8, radius:2.4} : i<6 ? {height:3.9, radius:1.65} : undefined,
-      vertices:plantTemplate(Math.floor(i/3),i%3,reduced),
-      instances:new Float32Array(instances)}] : []) };
+  // On newly exposed benches, runners establish colonies between the existing plants.
+  const terraceRandom = lagoonRandom(seed ^ 0x317ac09);
+  const colonySpacing = 1.65;
+  for (let z = -118; z <= 182; z += colonySpacing) {
+    for (let x = -118; x <= 182; x += colonySpacing) {
+      const cx = x + terraceRandom() * colonySpacing, cz = z + terraceRandom() * colonySpacing;
+      const height = surface(cx, cz);
+      if (height < lagoonWaterY + .38 || Math.hypot(cx - 32, cz - 32) > 150) continue;
+      const edge = Math.max(Math.abs(height - surface(cx + 2.4, cz)), Math.abs(height - surface(cx, cz - 2.4)));
+      if (terraceRandom() > (edge > .3 ? .95 : height < lagoonWaterY + .65 ? .38 : .76)) continue;
+      const species = speciesCount + Math.floor(3 * terraceRandom());
+      const radius = 1.6 + 1.4 * terraceRandom();
+      for (let shoot = 0; shoot < 108; shoot++) {
+        const phi = terraceRandom() * 2 * Math.PI, r = Math.sqrt(terraceRandom()) * radius;
+        const px = cx + Math.cos(phi) * r, pz = cz + Math.sin(phi) * r, y = surface(px, pz);
+        if (y < lagoonWaterY + .32 || Math.abs(y - height) > 1.5 || Math.abs(y - surface(px + .16, pz - .16)) > .25) continue;
+        const key = (Math.floor(px * 5) + 8192) * 16384 + Math.floor(pz * 5) + 8192;
+        if (occupied.has(key)) continue;
+        occupied.add(key);
+        plant(px, pz, species, .56 + .78 * terraceRandom());
+      }
+    }
+  }
+  // Small exposed shelves support low growth. Large crowns need soil around the trunk.
+  const treeGroups = treeModels.map(() => Array.from({ length: 4 }, () => [] as number[]));
+  for (const [group, sites] of groups.slice(0, 6).entries()) {
+    for (let i = 0; i < sites.length; i += 6) {
+      const [x, y, z, scale, cos, sin] = sites.slice(i, i + 6);
+      const rootHeight = y + .06 * scale;
+      const rootDepth = Math.min(surface(x-3,z), surface(x+3,z), surface(x,z-3), surface(x,z+3));
+      if (rootHeight < lagoonWaterY + 3.4 && rootDepth < rootHeight - 1) {
+        groups[7 * 3 + 1].push(x, y, z, scale, cos, sin);
+        continue;
+      }
+      const tree = treeAt(seed, x, z, rootHeight - lagoonWaterY);
+      const distance = Math.hypot(x - 32, z - 32);
+      // Fixed zones allow both shadow maps and the camera to use the same mesh.
+      const detail = reduced ? (distance < 46 ? 1 : distance < 120 ? 2 : 3)
+        : distance < 44 ? 0 : distance < 105 ? 1 : distance < 250 ? 2 : 3;
+      const treeScale = scale * (group < 3 ? .92 : .67);
+      treeGroups[tree][detail].push(x, rootHeight, z, treeScale, cos, sin);
+    }
+  }
+  const drawGroups: PlantGroup[] = treeGroups.flatMap((levels, tree) => {
+    const { id, canopy } = treeModels[tree];
+    return levels.flatMap((sites, detail) => sites.length ? [{
+      treeTemplate: id, canopy, vertices: shape(id, detail), instances: new Float32Array(sites),
+    }] : []);
+  });
+  for (let group = 6; group < groups.length; group++) {
+    if (!groups[group].length) continue;
+    const species = Math.floor(group / 3), detail = group % 3;
+    const accent = accentModels.get(species);
+    const instances = new Float32Array(groups[group]);
+    if (accent) {
+      // These source models are taller than the former undergrowth templates.
+      for (let i = 0; i < instances.length; i += 6) {
+        instances[i+1] += .06 * instances[i+3];
+        instances[i+3] *= accent.scale;
+      }
+    }
+    const accentDetail = reduced ? Math.min(2, detail + 1) : detail;
+    drawGroups.push({ instances, vertices: accent ? shape(accent.id, accentDetail) : plantTemplate(species, detail, reduced) });
+  }
+  return { count, templateCount: totalSpecies - 2 + treeModels.length, groups: drawGroups };
 }

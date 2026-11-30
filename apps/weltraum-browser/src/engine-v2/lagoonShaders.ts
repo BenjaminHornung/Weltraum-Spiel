@@ -43,7 +43,8 @@ fn mineralNoise(p:vec2f) -> f32 {
   return mix(mix(grain(vec3f(base,1)),grain(vec3f(base+vec2f(1,0),1)),fade.x),
     mix(grain(vec3f(base+vec2f(0,1),1)),grain(vec3f(base+vec2f(1),1)),fade.x),fade.y);
 }
-fn groundColor(point:vec3f,n:vec3f, planted: f32) -> vec3f {
+struct GroundSurface { albedo:vec3f, wash:f32, kind:u32 }
+fn groundColor(point:vec3f,n:vec3f, planted: f32) -> GroundSurface {
   let position=point-n*.002;
   let cell=floor(position*8);
   let grit=grain(cell);
@@ -52,11 +53,25 @@ fn groundColor(point:vec3f,n:vec3f, planted: f32) -> vec3f {
   let height=point.y-seaLevel;
   let wetness=1.-smoothstep(0.,.32,height);
   let sand=mix(${rgb(style.sand)},${rgb(style.wetSand)},wetness)*(.94+.085*grit);
-  let rock=mix(${rgb(style.stoneFace)},${rgb(style.stoneTop)},max(0.,n.y))*(.95+.09*beds+.08*broad+.12*(grit-.5));
-  let mineral = height + .20*broad + .20*grit + .35*(1.-n.y);
-  let soil = mix(sand,rock,smoothstep(.90,1.65,mineral));
-  let cover = smoothstep(.23,.66,planted + (grit-.5)*.36)*max(0.,n.y);
-  return mix(soil,${rgb(style.highland)}*(.83+.27*grit),cover*.25);
+  let site=mineralNoise(floor(point.xz*2.)*.075);
+  let upward=max(0.,n.y);
+  let seam=1.-smoothstep(.07,.26,abs(beds));
+  let mineralTint=mix(${rgb(style.stoneFace)},${rgb(style.stoneTop)},upward);
+  let inclusions=smoothstep(.68,.96,grit)*(.16+.18*site);
+  let rock=mix(mineralTint,${rgb(style.mineralGrain)},inclusions)
+    *(.96+.09*beds+.08*broad+.12*(grit-.5)-.31*seam*(1.-.6*upward));
+  // Low sand accumulates on gentle ground. Rock continues down into the wash
+  // at exposed headlands, including the sides of detached blocks.
+  let exposure=height + (site-.5)*2.2 + .23*broad + (1.-upward)*1.05;
+  let stone=smoothstep(.42,.76,exposure);
+  let wash=stone*(1.-smoothstep(.10,.76,height)) * smoothstep(-.9,-.25,height);
+  let mineral=mix(mix(sand,rock,stone),${rgb(style.wetStone)}*(.84+.13*beds+.13*grit),wash);
+  let cover=upward*smoothstep(.32,.67,.72*planted+.48*site+(grit-.5)*.25)
+    *smoothstep(.62,1.65,height);
+  let sod=mix(${rgb(style.highland)},${rgb(style.grassTips)},.14+.52*grit)*(.88+.17*broad);
+  let substrate=select(1u,2u,stone>.5);
+  let kind=select(select(substrate,3u,cover*.91>.5),4u,wash>.5);
+  return GroundSurface(mix(mineral,sod,cover*.91),wash,kind);
 
 }
 const leaves=array<vec3f,${style.foliage.length}>(${style.foliage.map(rgb).join(",")});
@@ -101,12 +116,15 @@ fn plantGeometry(local:vec4f,origin:vec4f,rotation:vec2f)->PlantVertexOutput {
     color*=(vec3f(.40,.48,.52)+.19*n.y)*ambient+vec3f(.77,.69,.49)*sunlight*shadow;
   } else {
     let growthAndShade=vegetationMask(p.xyz);
-    color=groundColor(p.xyz,n,growthAndShade.g);
+    let ground=groundColor(p.xyz,n,growthAndShade.g);
+    color=ground.albedo;
     var lit=vec2f(1);
     if(p.w<1.5) { lit=upsample(pixel,p,n); }
     // Keep both sides of the physical boundary on the same irradiance scale.
     color*=(${rgb(style.ambientBase)}+${rgb(style.ambientOpen)}*lit.y)*ambient
       +${rgb(style.sunTint)}*max(0.,dot(n,frame.sun.xyz))*min(lit.x,shadow);
+    let halfVector=normalize(normalize(frame.eye.xyz-p.xyz)+frame.sun.xyz);
+    color+=ground.wash*min(lit.x,shadow)*.24*pow(max(0.,dot(n,halfVector)),18.);
     if(p.y<seaLevel) {
       let depth=seaLevel-p.y;
       let tile=floor(p.xz*2.)*.5;

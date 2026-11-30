@@ -10,6 +10,7 @@ import { lagoonAppearance } from "./biomeAppearance";
 import { createLandscapeShadows } from "./landscapeShadows";
 import { createPlantLayer } from "./plantLayer";
 import { createPlantVisibilityProbe, plantVisibilityShader, type PlantVisibilityResult } from "./plantVisibilityProbe";
+import { createGroundMaterialProbe, groundMaterialProbeShader, type GroundMaterialSample } from "./groundMaterialProbe";
 
 interface Mesh {
   buffer: GPUBuffer;
@@ -94,7 +95,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   void device.lost.then(info => { if (info.reason !== "destroyed") fail(info.message); });
 
   const reduced = /intel|0x8086/i.test(vendor);
-  const lagoon = lagoonSeed === undefined ? undefined : createLagoonScene(device, lagoonSeed, measure, reduced);
+  const lagoon = lagoonSeed === undefined ? undefined : await createLagoonScene(device, lagoonSeed, measure, reduced);
   const sunDirection = lagoon ? new Vector3(...lagoonAppearance.sun).normalize() : sun;
   const shadows = lagoon ? await createLandscapeShadows(device, reduced, lagoonAppearance.sun, vertexBuffers, plantBuffers, timed, lagoon.drawStaticOccluders) : undefined;
   let coreShadowDirty = true;
@@ -136,7 +137,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   });
   const lightLayout = device.createPipelineLayout({ bindGroupLayouts: [lightingLayout] });
   const module = device.createShaderModule({ label: lagoon ? "Lagune" : "Sprengplatz",
-    code: lagoon ? sprengplatzShader + landscapeShader(lagoonAppearance, reduced) + (measure ? plantVisibilityShader : "") : sprengplatzShader });
+    code: lagoon ? sprengplatzShader + landscapeShader(lagoonAppearance, reduced) + (measure ? plantVisibilityShader + groundMaterialProbeShader : "") : sprengplatzShader });
   const messages = (await module.getCompilationInfo()).messages.filter(message => message.type === "error");
   if (messages.length) throw new Error(messages.map(message => `${message.lineNum}: ${message.message}`).join("\n"));
   const [geometry, halfLight, compose, drawLoad] = await Promise.all([
@@ -171,6 +172,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   const capturePlantVisibility = lagoon && measure
     ? await createPlantVisibilityProbe(device, module, plantBuffers, depthFormat) : undefined;
   let plantVisibility: PlantVisibilityResult | undefined;
+  const probeGround=lagoon && measure ? await createGroundMaterialProbe(device,module,lightLayout) : undefined;
+  let groundMaterials: GroundMaterialSample[] | undefined;
 
   const [plantPipeline, waterPipeline] = lagoon ? await Promise.all([
     device.createRenderPipelineAsync({
@@ -518,10 +521,12 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
           {buffer:sightProbe,offset:row*rowBytes,bytesPerRow:rowBytes},[width,1]);
       }
     }
+    const readGround=probeThisFrame && probeGround ? probeGround(encoder,width,height,composeGroups[index]) : undefined;
     const readPlantVisibility = probeThisFrame && lagoon && capturePlantVisibility
       ? capturePlantVisibility(encoder, width, height, frame, buffers!.depth.view, position.view, lagoon.probeGroves(), view)
       : undefined;
     const result = submit(encoder);
+    if(readGround) void readGround().then(result=>{groundMaterials=result;}).catch(error=>fail(String(error)));
     if (readPlantVisibility) {
       void readPlantVisibility().then(result => { plantVisibility = result; }).catch(error => fail(String(error)));
     }
@@ -569,7 +574,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       for(const item of terrain.values()) bytes+=item.buffer.size;
       for(const item of bodies.values()) bytes+=item.mesh.buffer.size+item.object.size;
       for(const entry of voxelLighting.bindings()) bytes+=entry.resource.buffer.size;
-      return { ...lagoon.stats, gpuBytes:bytes+shadows!.bytes+(plantLayer?.bytes??0), visibleTerrainMeters, plantVisibility,
+      return { ...lagoon.stats, gpuBytes:bytes+shadows!.bytes+(plantLayer?.bytes??0), visibleTerrainMeters, plantVisibility, groundMaterials,
         shadowResolution:shadows!.size, staticShadowGpuMs:shadows!.staticGpuMs, lightStride, ambientDirections:reduced ? 4 : 8 };
     },
     canRender: () => inFlight < queueLimit,

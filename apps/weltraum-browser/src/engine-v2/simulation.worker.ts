@@ -1,7 +1,7 @@
 import { clockMs, plannedMinimumTimeScale, sphereEdit, stepIntervalMs, type Changes, type EditKind, type Poses,
   type StepReport, type TimeScaleSample, type WorkerCommand, type WorkerUpdate } from "./protocol";
 
-import { lagoonDefaultSeed, lagoonHeightmap } from "./lagoonTerrain";
+import { encodeLagoonTerrain, lagoonDefaultSeed } from "./lagoonTerrain";
 
 interface WasmChanges {
   block_keys(): Int32Array;
@@ -38,7 +38,7 @@ interface WasmModule {
   default(): Promise<{ memory: WebAssembly.Memory }>;
   World: {
     new (seed: bigint, terrain: number, haufenCount: number): WasmWorld;
-    lagoon(seed: bigint, heights: Uint8Array): WasmWorld;
+    lagoon(seed: bigint, terrain: Uint8Array): WasmWorld;
   };
 }
 
@@ -86,7 +86,7 @@ async function start({ wasmUrl, terrain, haufenCount, workBudgetMs, measure, sph
   const module: WasmModule = await import(/* @vite-ignore */ wasmUrl);
   const { memory } = await module.default();
   const terrainIds = { sprengplatz: 0, haufen: 1, halle: 2, turm: 3 };
-  const world = terrain === "lagune" ? module.World.lagoon(BigInt(seed), lagoonHeightmap(seed))
+  const world = terrain === "lagune" ? module.World.lagoon(BigInt(seed), encodeLagoonTerrain(seed))
     : new module.World(17845293n, terrainIds[terrain], haufenCount);
   const measureMemory = measure && terrain === "lagune";
   if (workBudgetMs !== undefined) {

@@ -74,14 +74,26 @@ $background = @(Get-CimInstance Win32_PerfFormattedData_PerfProc_Process |
 $top = @($background | Sort-Object PercentProcessorTime -Descending | Select-Object -First 8 |
     ForEach-Object { @{ name = $_.Name; pid = $_.IDProcess; percent = $_.PercentProcessorTime / $logical } })
 
-# A standalone MCP browser can stay open between interactive tasks. Keep its
-# processes in the host record. Only a proved idle cohort qualifies as background.
+# Interactive browser sessions may stay open between tasks. Record their loads
+# at every host sample, and continue to reject all benchmark processes.
 $idleMcp = @()
+$idleInteractive = @()
 if ($CheckIdleMcpBrowser) {
     $servers = @($all | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match '[@]playwright[\\/]mcp[\\/]cli\.js' })
     $serverIds = @($servers.ProcessId)
-    foreach ($root in $all | Where-Object { $_.Name -eq 'chrome.exe' -and $serverIds -contains $_.ParentProcessId -and
-        $_.CommandLine -notmatch 'enable-webgpu-developer-features|force-high-performance-gpu' }) {
+    $installedChrome = Join-Path $env:ProgramFiles 'Google/Chrome/Application/chrome.exe'
+    $installedChrome = [IO.Path]::GetFullPath($installedChrome)
+    $allowedFlags = @('--user-data-dir','--remote-debugging-address','--remote-debugging-port','--no-first-run','--no-default-browser-check','--new-window')
+    foreach ($root in $all | Where-Object { $_.Name -eq 'chrome.exe' -and -not $owned.Contains([int]$_.ProcessId) -and
+        $_.CommandLine -and $_.CommandLine -notmatch '--type=|enable-webgpu-developer-features|force-high-performance-gpu' }) {
+        $isMcp = $serverIds -contains $root.ParentProcessId
+        if (-not $isMcp) {
+            # The desktop launcher exits after opening its dedicated window.
+            # An active automation parent, extra launch flags or a missing GPU counter disqualifies it.
+            if ($root.ExecutablePath -ne $installedChrome -or $root.ParentProcessId -in $all.ProcessId) { continue }
+            $switches = @([regex]::Matches($root.CommandLine,'(?:^|\s)(--[\w-]+)') | ForEach-Object { $_.Groups[1].Value })
+            if ('--new-window' -notin $switches -or @($switches | Where-Object { $_ -notin $allowedFlags }).Count) { continue }
+        }
         $members = [System.Collections.Generic.HashSet[int]]::new()
         [void]$members.Add([int]$root.ProcessId)
         do {
@@ -97,10 +109,13 @@ if ($CheckIdleMcpBrowser) {
         $cpuShare = ($cpuRows | Measure-Object PercentProcessorTime -Sum).Sum / $logical
         $gpuLoad = ($engineRows | Measure-Object UtilizationPercentage -Sum).Sum
         $idle = $cpuRows.Count -gt 0 -and $engineRows.Count -gt 0 -and $gpuLoad -eq 0 -and $cpuShare -le 0.25
-        $idleMcp += @{ pid=$root.ProcessId; cpuPercent=$cpuShare; gpuPercentSummed=$gpuLoad; gpuCounters=$engineRows.Count; idle=$idle }
+        $load = @{ pid=$root.ProcessId; cpuPercent=$cpuShare; gpuPercentSummed=$gpuLoad; gpuCounters=$engineRows.Count; idle=$idle }
+        if ($isMcp) { $idleMcp += $load } else { $idleInteractive += $load }
         if ($idle) {
             foreach ($row in $processes) {
-                if ($row.kind -eq 'chrome' -and $members.Contains([int]$row.pid)) { $row.kind = 'idle-mcp-browser' }
+                if ($row.kind -eq 'chrome' -and $members.Contains([int]$row.pid)) {
+                    $row.kind = if ($isMcp) { 'idle-mcp-browser' } else { 'idle-interactive-browser' }
+                }
             }
         }
     }
@@ -122,6 +137,7 @@ $gpuRows = foreach ($proc in $all) {
     backgroundCpuPercent = ($background | Measure-Object -Property PercentProcessorTime -Sum).Sum / $logical
     topBackground = $top
     mcpBrowserLoad = $idleMcp
+    interactiveBrowserLoad = $idleInteractive
     processes = @($processes)
     gpuRows = @($gpuRows)
     displays = @(Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion,CurrentRefreshRate,

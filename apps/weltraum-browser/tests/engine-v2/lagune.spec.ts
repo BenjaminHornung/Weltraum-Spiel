@@ -109,8 +109,14 @@ test("Messfall lagune", async ({ page, browser }, testInfo) => {
   expect(lagoon.scene?.plantVisibility?.plantPixels).toBeGreaterThan(0);
   // Reference seed and camera above: 688 pixel-contributing plants in the 3.0 capture.
   expect(lagoon.scene!.plantVisibility!.visibleInstances).toBeGreaterThanOrEqual(6880);
+  // All four materials must contribute exposed terrain in the actual camera image.
+  const ground = lagoon.scene?.groundMaterials ?? [];
+  expect(ground.map(entry => entry.role)).toEqual(["sand","rock","vegetated","wetRock"]);
+  for (const entry of ground) expect(entry.count, entry.role).toBeGreaterThan(25);
   expect(lagoon.scene?.plantCount).toBeGreaterThanOrEqual(2000);
-  expect(lagoon.scene?.templateCount).toBeGreaterThanOrEqual(5);
+  const trees = Object.values(lagoon.scene!.plantVisibility!.visibleTrees);
+  expect(trees.filter(count => count > 0)).toHaveLength(6);
+  expect(lagoon.scene?.templateCount).toBeGreaterThanOrEqual(6);
   expect(lagoon.scene?.sightMeters).toBeGreaterThanOrEqual(1000);
   expect(lagoon.scene?.lodMeters).toEqual([0.125, 0.25, 0.5, 1, 2, 4, 8]);
   if (!capture) {

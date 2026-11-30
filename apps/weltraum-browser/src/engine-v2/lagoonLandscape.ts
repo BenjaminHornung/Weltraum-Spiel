@@ -1,10 +1,14 @@
-type SurfaceHeight = (x: number, z: number) => number;
+import type { LagoonTerrain } from "./lagoonTerrain.ts";
+import { lagoonCoreMeters, lagoonTileMeters, type RockSpan } from "./lagoonRocks.ts";
+import { cellMeters } from "./protocol.ts";
 
-// The 8 m tiles share the same origin as the core's 0.125 m cells.
-const edge = 8, extent = 1024, tilesAcross = 2 * extent / edge;
+const edge = lagoonTileMeters, extent = 1024, tilesAcross = 2 * extent / edge;
+const inCore = (x: number, z: number) => x >= 0 && x < lagoonCoreMeters && z >= 0 && z < lagoonCoreMeters;
+const sideFaces = [0, 1, 4, 5];
+const emptyColumn: readonly RockSpan[] = [];
 export const lagoonLod = [0.125, 0.25, 0.5, 1, 2, 4, 8];
 function tileStep(x: number, z: number) {
-  const distance = Math.max(0, -x - edge, x - 64, -z - edge, z - 64);
+  const distance = Math.max(0, -x - edge, x - lagoonCoreMeters, -z - edge, z - lagoonCoreMeters);
   if (distance < 8) return .125;
   if (distance < 16) return .25;
   if (distance < 32) return .5;
@@ -14,13 +18,32 @@ function tileStep(x: number, z: number) {
   return 8;
 }
 
-export function buildLandscape(heightAt: SurfaceHeight, exteriorBase: number) {
-  const tiles = new Array<{ side: number; start: number }>(tilesAcross ** 2);
+function emitSide(faces: number[], face: number, x: number, z: number, width: number,
+  bottom: number, top: number, neighbour: readonly RockSpan[] | undefined) {
+  const alongX = face >= 4;
+  for (const span of neighbour ?? emptyColumn) {
+    if (span.top <= bottom) continue;
+    if (span.bottom >= top) break;
+    if (span.bottom > bottom) {
+      if (alongX) faces.push(x, bottom, z, face, width, span.bottom - bottom);
+      else faces.push(x, bottom, z, face, span.bottom - bottom, width);
+    }
+    bottom = span.top;
+    if (bottom >= top) return;
+  }
+  if (bottom >= top) return;
+  if (alongX) faces.push(x, bottom, z, face, width, top - bottom);
+  else faces.push(x, bottom, z, face, top - bottom, width);
+}
+
+export function buildLandscape(terrain: LagoonTerrain, exteriorBase: number) {
+  const tiles = new Array<{ side: number; start: number; rocks: boolean }>(tilesAcross ** 2);
   let count = 0;
   for (let z = -extent; z < extent; z += edge) {
     for (let x = -extent; x < extent; x += edge) {
-      const side = edge / tileStep(x,z);
-      tiles[(x + extent) / edge + (z + extent) / edge * tilesAcross] = { side, start: count };
+      const rocks = !inCore(x, z) && terrain.rockTile(x, z);
+      const side = edge / (rocks ? cellMeters : tileStep(x,z));
+      tiles[(x + extent) / edge + (z + extent) / edge * tilesAcross] = { side, start: count, rocks };
       count += side * side;
     }
   }
@@ -32,28 +55,32 @@ export function buildLandscape(heightAt: SurfaceHeight, exteriorBase: number) {
   for (let i = 0; i < tiles.length; i++) {
     const { side, start } = tiles[i];
     const x = (i % tilesAcross) * edge - extent, z = Math.floor(i / tilesAcross) * edge - extent;
-    if (x >= 0 && x < 64 && z >= 0 && z < 64) continue;
+    if (inCore(x, z)) continue;
     const step = edge / side;
     for (let v = 0; v < side; v++) {
       for (let u = 0; u < side; u++) {
-        heights[start + u + side * v] = heightAt(x + (u + .5) * step, z + (v + .5) * step);
+        heights[start + u + side * v] = terrain.baseHeight(x + (u + .5) * step, z + (v + .5) * step);
       }
     }
   }
-  function surface(x: number, z: number) {
-    if (x >= 0 && x < 64 && z >= 0 && z < 64) {
-      return heightAt((Math.floor(x * 8) + .5) / 8, (Math.floor(z * 8) + .5) / 8);
-    }
-    const tile = tileAt(x,z);
+  function exteriorHeight(x: number, z: number, tile = tileAt(x, z)) {
     if (!tile) return exteriorBase;
     const u = Math.floor(((x + extent) % edge) * tile.side / edge);
     const v = Math.floor(((z + extent) % edge) * tile.side / edge);
     return heights[tile.start + u + tile.side * v];
   }
+  function surface(x: number, z: number) {
+    if (inCore(x, z)) {
+      const center = (value: number) => (Math.floor(value / cellMeters) + .5) * cellMeters;
+      return terrain.surface(center(x), center(z));
+    }
+    const spans = terrain.rockColumn(x, z);
+    return spans ? spans[spans.length - 1].top : exteriorHeight(x, z);
+  }
   const chunks = new Map<string, { x: number; z: number; halfWidth:number; minY:number; maxY:number; faces: number[] }>();
   for (let i = 0; i < tiles.length; i++) {
     const x0 = (i % tilesAcross) * edge - extent, z0 = Math.floor(i / tilesAcross) * edge - extent;
-    if (x0 >= 0 && x0 < 64 && z0 >= 0 && z0 < 64) continue;
+    if (inCore(x0, z0)) continue;
     // Split the high-resolution collar into small culling units, without changing any faces.
     const width = x0>=-128 && x0<128 && z0>=-128 && z0<128 ? 16 : 128;
     const cx = Math.floor(x0/width), cz = Math.floor(z0/width);
@@ -64,37 +91,56 @@ export function buildLandscape(heightAt: SurfaceHeight, exteriorBase: number) {
       chunks.set(id, chunk);
     }
     const faces = chunk.faces;
-    const { side, start } = tiles[i], step = edge / side;
+    const { side, start, rocks } = tiles[i], step = edge / side;
     for (let v = 0; v < side; v++) {
       const z = z0 + v * step;
-      let rowStart = 0;
+      let rowStart = 0, rowTop = 0;
       for (let u = 0; u < side; u++) {
         const x = x0 + u * step, h = heights[start + u + v * side];
-        chunk.maxY=Math.max(chunk.maxY,h);
+        const spans = rocks ? terrain.rockColumn(x + step / 2, z + step / 2) : undefined;
+        const first = spans?.[0];
+        const attached = first !== undefined && first.bottom === h;
+        const groundTop = attached ? first.top : h;
+        chunk.maxY=Math.max(chunk.maxY,spans ? spans[spans.length - 1].top : h);
         chunk.minY=Math.min(chunk.minY,h);
-        if (u + 1 === side || heights[start + u + 1 + v * side] !== h) {
-          faces.push(x0 + rowStart * step, h, z, 3, step, (u - rowStart + 1) * step);
-          rowStart = u + 1;
+        if (u > 0 && rowTop !== groundTop) {
+          faces.push(x0 + rowStart * step, rowTop, z, 3, step, (u - rowStart) * step);
+          rowStart = u;
+        }
+        rowTop = groundTop;
+        if (spans) {
+          for (let s = Number(attached); s < spans.length; s++) {
+            const { bottom, top } = spans[s];
+            faces.push(x, bottom, z, 2, step, step, x, top, z, 3, step, step);
+          }
         }
         // Match every finer neighbour along a coarse edge, including the core border.
-        for (const face of [0, 1, 4, 5]) {
+        for (const face of sideFaces) {
           const alongX = face >= 4;
           const sign = (face & 1) ? 1 : -1;
           const bx = x + (!alongX && sign > 0 ? step : 0);
           const bz = z + (alongX && sign > 0 ? step : 0);
           const sx = alongX ? bx : bx + sign * .01;
           const sz = alongX ? bz + sign * .01 : bz;
-          const strip = Math.min(step, edge / (tileAt(sx, sz)?.side ?? 1));
+          const neighbour = tileAt(sx, sz);
+          const strip = Math.min(step, edge / (neighbour?.side ?? 1));
           for (let offset = 0; offset < step; offset += strip) {
             const nx = sx + (alongX ? offset + strip / 2 : 0), nz = sz + (alongX ? 0 : offset + strip / 2);
             // A later cut on the core side can expose the complete outer column.
-            const below = nx >= 0 && nx < 64 && nz >= 0 && nz < 64 ? 0 : surface(nx,nz);
-            if (h <= below) continue;
-            if (alongX) faces.push(bx + offset, below, bz, face, strip, h - below);
-            else faces.push(bx, below, bz + offset, face, h - below, strip);
+            const below = inCore(nx, nz) ? 0 : exteriorHeight(nx, nz, neighbour);
+            const neighbourSpans = neighbour?.rocks ? terrain.rockColumn(nx, nz) : undefined;
+            const fx = alongX ? bx + offset : bx, fz = alongX ? bz : bz + offset;
+            if (groundTop > below) emitSide(faces, face, fx, fz, strip, below, groundTop, neighbourSpans);
+            if (spans) {
+              for (let s = Number(attached); s < spans.length; s++) {
+                const { bottom, top } = spans[s];
+                if (top > below) emitSide(faces, face, fx, fz, strip, Math.max(bottom, below), top, neighbourSpans);
+              }
+            }
           }
         }
       }
+      faces.push(x0 + rowStart * step, rowTop, z, 3, step, (side - rowStart) * step);
     }
   }
   return { chunks, surface };

@@ -1,6 +1,7 @@
 import type { View } from "./renderer";
 
 interface ProbeGrove {
+  treeTemplate?:string;
   shape: GPUBuffer;
   vertices: number;
   source: Float32Array;
@@ -70,19 +71,27 @@ export async function createPlantVisibilityProbe(device: GPUDevice, module: GPUS
     const instanceIds = new Uint32Array(submittedInstances);
     const poses = new Float32Array(submittedInstances * 6);
     const distances = new Uint8Array(totalInstances + 1);
+    const treeNames = [...new Set(groves.flatMap(grove => grove.treeTemplate ? [grove.treeTemplate] : []))];
+    const treeIndex = new Uint8Array(totalInstances + 1);
+    let totalWithin150mXZ = 0;
     let base = 1, cursor = 0;
     const draws = groves.map(grove => {
       if (!grove.sourceSlots) throw new Error("Plant probe requires source instance indices");
       const first = cursor;
+      const tree = grove.treeTemplate ? treeNames.indexOf(grove.treeTemplate)+1 : 0;
+      for(let src=0;src<grove.source.length;src+=6){
+        const dx=grove.source[src]-view.eye.x, dy=grove.source[src+1]-view.eye.y, dz=grove.source[src+2]-view.eye.z;
+        const xz2=dx*dx+dz*dz, id=base+src/6;
+        if(xz2<=150*150) totalWithin150mXZ++;
+        distances[id]=Number(xz2<=150*150)+Number(xz2+dy*dy<=150*150);
+        treeIndex[id]=tree;
+      }
       for (let slot = grove.count - 1; slot >= 0; slot--) {
         const src = slot * 6;
         const id = base + grove.sourceSlots[slot];
         instanceIds[cursor] = id;
         poses.set(grove.visible.subarray(src, src + 6), cursor++ * 6);
-        const dx = grove.visible[src] - view.eye.x, dz = grove.visible[src + 2] - view.eye.z;
-        const dy = grove.visible[src + 1] - view.eye.y;
-        const xz2 = dx * dx + dz * dz;
-        distances[id] = Number(xz2 <= 150 * 150) + Number(xz2 + dy * dy <= 150 * 150);
+
       }
       base += grove.source.length / 6;
       return { first, grove };
@@ -133,13 +142,15 @@ export async function createPlantVisibilityProbe(device: GPUDevice, module: GPUS
           }
         }
         let visibleWithin150mXZ = 0, visibleWithin150m3D = 0;
+        const visibleTrees:Record<string,number> = Object.fromEntries(treeNames.map(name=>[name,0]));
         for (const id of visible) {
+          if(treeIndex[id]) visibleTrees[treeNames[treeIndex[id]-1]]++;
           if (distances[id] >= 1) visibleWithin150mXZ++;
           if (distances[id] === 2) visibleWithin150m3D++;
         }
         return { width, height, eye, forward, tangent, totalInstances, submittedInstances, plantPixels,
           unmatchedPlantPixels, complete: unmatchedPlantPixels === 0, visibleInstances: visible.size,
-          visibleWithin150mXZ, visibleWithin150m3D };
+          visibleWithin150mXZ, visibleWithin150m3D, totalWithin150mXZ, visibleTrees };
       } finally {
         buffer.destroy();
         texture.destroy();
@@ -164,4 +175,6 @@ export interface PlantVisibilityResult {
   visibleInstances: number;
   visibleWithin150mXZ: number;
   visibleWithin150m3D: number;
+  totalWithin150mXZ: number;
+  visibleTrees: Record<string,number>;
 }
