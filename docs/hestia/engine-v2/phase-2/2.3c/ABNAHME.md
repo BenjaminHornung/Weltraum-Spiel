@@ -40,3 +40,14 @@ Beide Reihen endeten vor dem ersten Szenenlauf mit Exitcode 1. Die Netzüberwach
 | Halbes Worker-Tempo | 0 / 4 | [Fehlversuch und Hostdaten](abnahme-23c-halb-01/raw.json) | `6e092587a9e4e0a4739caca8a006559e8fcb7aab99a095c72290e22c9a7d179c` |
 
 Vor dem Abbruch der Hauptreihe erfasste der Messläufer 33 Laststichproben von 8,375 bis 59,3125 %. Die Halbtaktreihe enthielt einen unplausiblen Windows-Leistungszähler über 100 % und eine weitere Probe über 15 %. Die Rohdateien bewahren auch diese Werte.
+
+### Zweiter Versuch bei wiederhergestelltem Netzbetrieb
+
+Die Versuche auf `fad0e857b2011ff20a9f4b4f372ea804ab5a742a` liefen nacheinander. Die Fremdbrowserprüfung schlug in allen 299 Stichproben an. Beide Reihen endeten jeweils nach 602 Sekunden vor dem Start der ersten Szene mit Exitcode 1. Die Hauptreihe hatte in 80 von 151 Stichproben höchstens 15 % Fremdlast, die Halbtaktreihe in 13 von 148. Alle Stichproben bestätigten Netzbetrieb.
+
+| Reihe | Gültig / vorgesehen | Rohdaten | SHA-256 |
+| --- | ---: | --- | --- |
+| Normales Tempo | 0 / 64 | [Hauptreihe](abnahme-23c-02/raw.json) | `4d0a3d9b3ba208bb7103659fe163ee01a212d2053cbf581077875edc913b74b0` |
+| Halbes Worker-Tempo | 0 / 4 | [Halbtaktreihe](abnahme-23c-halb-02/raw.json) | `9207e4660c2cf16720aa4774a06cb58338218ccf0f135b4ddb65e9ede7378c65` |
+
+2.3c bleibt offen. Für den nächsten Versuch müssen die konkurrierenden Browserprozesse beendet sein und die Fremdlast muss die Grenze während der Messung einhalten.
