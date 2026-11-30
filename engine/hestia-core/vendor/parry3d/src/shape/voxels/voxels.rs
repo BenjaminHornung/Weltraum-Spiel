@@ -5,7 +5,7 @@ use super::{
 use crate::bounding_volume::{Aabb, BoundingVolume};
 #[cfg(not(feature = "std"))]
 use crate::math::ComplexField;
-use crate::math::{ivect_to_vect, vect_to_ivect, IVector, Int, Vector};
+use crate::math::{ivect_to_vect, vect_to_ivect, IVector, Int, Real, Vector};
 use crate::partitioning::{Bvh, BvhBuildStrategy, BvhNode};
 use crate::shape::voxels::voxels_chunk::{VoxelsChunk, VoxelsChunkHeader};
 use crate::shape::VoxelsChunkRef;
@@ -938,26 +938,109 @@ impl Voxels {
             })
     }
 
-    fn voxel_to_chunk_key(voxel_key: IVector) -> IVector {
-        fn div_floor(a: Int, b: usize) -> Int {
-            let sign = (a < 0) as Int;
-            (a + sign) / b as Int - sign
+    /// Visits all non-empty voxels within `[mins, maxs)` whose state satisfies `accept`,
+    /// avoiding BVH traversal on small ranges and avoiding `VoxelData` creation for skipped cells.
+    #[cfg(feature = "dim3")]
+    #[inline]
+    pub(crate) fn for_each_voxel_in_range(
+        &self,
+        mins: IVector,
+        maxs: IVector,
+        mut cache: Option<&mut (IVector, Option<usize>)>,
+        mut accept: impl FnMut(VoxelState) -> bool,
+        mut f: impl FnMut(VoxelData),
+    ) {
+        if mins.x >= maxs.x || mins.y >= maxs.y || mins.z >= maxs.z {
+            return;
         }
+        let cmin = Self::voxel_to_chunk_key(mins);
+        let cmax = Self::voxel_to_chunk_key(maxs - IVector::ONE);
+        let vs = self.voxel_size;
 
+        let mut visit_chunk = |chunk_id: usize| {
+            let chunk_key = self.chunk_keys[chunk_id];
+            let [chunk_mins, chunk_maxs] = VoxelsChunk::keys_bounds(&chunk_key);
+            let lo = mins.max(chunk_mins);
+            let hi = maxs.min(chunk_maxs);
+            if lo.x >= hi.x || lo.y >= hi.y || lo.z >= hi.z {
+                return;
+            }
+            let states = &self.chunks[chunk_id].states;
+            let lx0 = (lo.x - chunk_mins.x) as usize;
+            let lx1 = (hi.x - chunk_mins.x) as usize;
+            let ly0 = (lo.y - chunk_mins.y) as usize;
+            let ly1 = (hi.y - chunk_mins.y) as usize;
+            let lz0 = (lo.z - chunk_mins.z) as usize;
+            let lz1 = (hi.z - chunk_mins.z) as usize;
+            for lx in lx0..lx1 {
+                let ix = chunk_mins.x + lx as Int;
+                let cx = (ix as Real + 0.5) * vs.x;
+                for ly in ly0..ly1 {
+                    let iy = chunk_mins.y + ly as Int;
+                    let cy = (iy as Real + 0.5) * vs.y;
+                    let xy_off = lx + (ly << 3);
+                    for lz in lz0..lz1 {
+                        let id_in_chunk = xy_off + (lz << 6);
+                        let state = states[id_in_chunk];
+                        if state.is_empty() || !accept(state) {
+                            continue;
+                        }
+                        let iz = chunk_mins.z + lz as Int;
+                        f(VoxelData {
+                            linear_id: VoxelIndex {
+                                chunk_id,
+                                id_in_chunk,
+                            },
+                            grid_coords: IVector::new(ix, iy, iz),
+                            center: Vector::new(cx, cy, (iz as Real + 0.5) * vs.z),
+                            state,
+                        });
+                    }
+                }
+            }
+        };
+
+        let dx = (cmax.x - cmin.x + 1) as i64;
+        let dy = (cmax.y - cmin.y + 1) as i64;
+        let dz = (cmax.z - cmin.z + 1) as i64;
+        let span = dx.saturating_mul(dy).saturating_mul(dz);
+        if span == 1 {
+            let id = if let Some(ref mut cached) = cache {
+                if cached.0 == cmin {
+                    cached.1
+                } else {
+                    let found = self.chunk_headers.get(&cmin).map(|h| h.id);
+                    **cached = (cmin, found);
+                    found
+                }
+            } else {
+                self.chunk_headers.get(&cmin).map(|h| h.id)
+            };
+            if let Some(chunk_id) = id {
+                visit_chunk(chunk_id);
+            }
+        } else {
+            let range_aabb = Aabb::new(self.voxel_center(mins), self.voxel_center(maxs));
+            for chunk_id in self
+                .chunk_bvh
+                .leaves(move |node: &BvhNode| node.aabb().intersects(&range_aabb))
+            {
+                visit_chunk(chunk_id as usize);
+            }
+        }
+    }
+
+    #[inline]
+    fn voxel_to_chunk_key(voxel_key: IVector) -> IVector {
         #[cfg(feature = "dim2")]
         {
-            IVector::new(
-                div_floor(voxel_key.x, VoxelsChunk::VOXELS_PER_CHUNK_DIM),
-                div_floor(voxel_key.y, VoxelsChunk::VOXELS_PER_CHUNK_DIM),
-            )
+            const _: () = assert!(VoxelsChunk::VOXELS_PER_CHUNK_DIM == 16);
+            IVector::new(voxel_key.x >> 4, voxel_key.y >> 4)
         }
         #[cfg(feature = "dim3")]
         {
-            IVector::new(
-                div_floor(voxel_key.x, VoxelsChunk::VOXELS_PER_CHUNK_DIM),
-                div_floor(voxel_key.y, VoxelsChunk::VOXELS_PER_CHUNK_DIM),
-                div_floor(voxel_key.z, VoxelsChunk::VOXELS_PER_CHUNK_DIM),
-            )
+            const _: () = assert!(VoxelsChunk::VOXELS_PER_CHUNK_DIM == 8);
+            IVector::new(voxel_key.x >> 3, voxel_key.y >> 3, voxel_key.z >> 3)
         }
     }
 

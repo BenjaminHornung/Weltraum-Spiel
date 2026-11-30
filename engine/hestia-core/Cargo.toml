@@ -17,3 +17,7 @@ wasm-bindgen = "=0.2.130"
 
 [patch.crates-io]
 parry3d = { path = "vendor/parry3d" }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1

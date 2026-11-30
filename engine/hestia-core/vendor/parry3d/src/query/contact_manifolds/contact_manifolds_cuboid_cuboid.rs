@@ -76,9 +76,18 @@ pub fn contact_manifold_cuboid_cuboid<'a, ManifoldData, ContactData: Default + C
         best_sep = sep3;
     }
 
-    // We do this clone to perform contact tracking and transfer impulses.
-    // TODO: find a more efficient way of doing this.
-    let old_manifold_points = manifold.points.clone();
+    // Reuse a stack buffer for typical <= 8 cuboid-cuboid contacts to avoid heap churn.
+    let mut old_stack = arrayvec::ArrayVec::<_, 8>::new();
+    let old_heap;
+    let old_manifold_points: &[_] = if manifold.points.is_empty() {
+        &[]
+    } else if manifold.points.len() <= 8 {
+        old_stack.extend(manifold.points.iter().copied());
+        &old_stack
+    } else {
+        old_heap = manifold.points.clone();
+        &old_heap
+    };
     manifold.clear();
 
     let local_n2 = pos21.rotation * -best_sep.1;
@@ -96,5 +105,7 @@ pub fn contact_manifold_cuboid_cuboid<'a, ManifoldData, ContactData: Default + C
     manifold.local_n2 = local_n2;
 
     // Transfer impulses.
-    manifold.match_contacts(&old_manifold_points);
+    if !old_manifold_points.is_empty() {
+        manifold.match_contacts(old_manifold_points);
+    }
 }

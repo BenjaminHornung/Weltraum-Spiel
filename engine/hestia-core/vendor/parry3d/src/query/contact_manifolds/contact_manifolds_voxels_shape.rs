@@ -334,15 +334,21 @@ pub(crate) struct CanonicalVoxelShape {
 }
 
 impl CanonicalVoxelShape {
+    #[inline]
     pub fn from_voxel(voxels: &Voxels, vox: &VoxelData) -> Self {
+        Self::from_voxel_with_domain(voxels.domain(), vox)
+    }
+
+    #[inline]
+    pub fn from_voxel_with_domain(domain: [IVector; 2], vox: &VoxelData) -> Self {
         let mut key_low = vox.grid_coords;
         let mut key_high = key_low;
 
         // NOTE: the mins/maxs here are offset by 1 so we can expand past the last voxel if it
         //       happens to also be infinite along the same axis (due to cross-voxels internal edges
         //       detection).
-        let mins = voxels.domain()[0] - IVector::splat(1);
-        let maxs = voxels.domain()[1];
+        let mins = domain[0] - IVector::splat(1);
+        let maxs = domain[1];
         let counts = maxs - mins;
         let mask1 = vox.state.free_faces();
 

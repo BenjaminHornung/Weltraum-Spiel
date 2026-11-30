@@ -35,6 +35,7 @@ const MAX_ATTACHED_WAIT_STEPS: u64 = 60;
 const LARGE_FALLBACK_CELLS: usize = 64;
 const LARGE_FALLBACK_WAIT_STEPS: u64 = 180;
 const LARGE_STRUCTURE_CELLS: usize = 20_000;
+const IDLE_LARGE_COLLIDER_INSERT_UNITS: usize = 1;
 const LARGE_COLLIDER_INSERT_UNITS: usize = 4;
 const STEP_TARGET_MS: f64 = 1000.0 / 60.0;
 const PHYSICS_RESERVE_DECAY_MS: f64 = 0.55;
@@ -1439,8 +1440,13 @@ impl World {
                     .large_release
                     .take()
                     .unwrap_or_else(|| LargeRelease::new(&fragment.members));
+                let insert_units = if awake_at_start == 0 {
+                    IDLE_LARGE_COLLIDER_INSERT_UNITS
+                } else {
+                    LARGE_COLLIDER_INSERT_UNITS
+                };
                 while let Some(voxel) = fragment.members.get(plan.next_cell) {
-                    if !work.try_charge(LARGE_COLLIDER_INSERT_UNITS) {
+                    if !work.try_charge(insert_units) {
                         break;
                     }
                     plan.shape
