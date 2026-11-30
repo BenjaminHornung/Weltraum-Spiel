@@ -15,6 +15,7 @@ Entscheidungen des Eigentümers:
 | E1 | Architektur frei, Bedingung: läuft im Browser und ist mit Playwright testbar. |
 | E2 | 0,125 m ist die kleinste Simulationszelle; feinere Details in Darstellung und Vorlagen. |
 | E3–E5 | Großes Ausmaß live; Wasser, Wetter, Lichtstufen; Zielbilder sind Vorlagen für Testgelände. |
+| E6 (30.11.) | Die Engine muss beides können: auf starken Geräten gute Grafik mit Strahlverfolgung, besonderen Effekten und Shadern; auf schwächerer Hardware werden die Anforderungen gesenkt. |
 
 Architekturentscheidungen (Planer, auf Grundlage von E1):
 
@@ -27,6 +28,7 @@ Architekturentscheidungen (Planer, auf Grundlage von E1):
 | D5 | Festes Material bricht entlang eines Voronoi-Bruchmusters je Stoff. | V2, 2.1 |
 | D6 | Physik wird aus Quellen mit Lockfile gebaut: Rapier 0.36.0, Parry 0.31.1 (archivierte Quellen unter `handoff/.../PHY-01/.../positive-margin-safe-compile-closure-r03`), Rust 1.97.1, wasm-bindgen 0.2.130. | V2 |
 | D7 | Alter Schnittpfad wird nicht weiterentwickelt, bleibt startbar. | – |
+| D8 | Qualitätsstufen sind ein fester Vertrag der Darstellung (aus E6). Die Simulation ist in allen Stufen gleich. Stufe 1 Sparsam (Klasse Arc Pro 140T), Stufe 2 Ausgewogen (Klasse RTX PRO 500), Stufe 3 Hoch (Tischrechner: Schatten und Umgebungslicht durch Strahlen in der ganzen Welt, Spiegelungen), Stufe 4 Ultra (Klasse RX 7900 XTX: indirektes Licht durch Strahlen, Nebel- und Wolkenlicht, Hochskalierung). Gewählt wird nach gemessener Grafikkartenzeit, nicht nach Hersteller. Im Browser laufen alle Stufen über Rechenshader; Hardware-Strahlverfolgung und Hersteller-Hochskalierung kommen erst mit dem nativen Bau (Phase 7). Stufen 3 und 4 sind noch nicht gemessen. | E6, Gutachten zum 64er-Baum |
 
 Weitere Festlegungen:
 
@@ -128,6 +130,16 @@ Folgeauftrag 3.1 (Bildqualität Lagune) ist geschrieben: Schatten überall, zehn
 - Offen laut Bild: überall dieselbe Sandfarbe, Plattenbäume, eckige Wasserflecken, flache blaue Fernberge, dunkle Punkte im Vordergrund (Schritt 8). Bodenbewuchs steht in Streifen entlang der Terrassenkanten statt in Gruppen.
 - Die Schattenkarten sind fest an Welt und Sonnenstand gebunden. Für eine wandernde Sonne (Wetter, Tageszeit) und für das Nachladen einer großen Welt braucht es später eine andere Lösung.
 
+### Paket 3.1, Bildhalt 2 (30.11.2026, Stand `73d0419f`, Schritte 3 bis 5 erledigt, Agent wartet auf Freigabe)
+
+- Erreicht: vier Stoffe (Sand, Fels mit Schichtfugen, bewachsene Oberseite, nasser Uferfels), Geländeformen aus Revision 2 mit echten Überhängen (5.268 Überhangspalten im Kern), zehn der 135 Pflanzenvarianten als Vorlagen (sechs Bäume, Ranke, drei Akzentpflanzen), 236.860 Pflanzen in der Welt, sichtbar 7.284 (RTX) und 9.715 (Arc).
+- Grafikkartenzeit feste Kamera, p95 / Höchstwert: RTX 2,26 / 2,52 ms; Arc 8,77 / 11,86 ms. Kamerafahrt: RTX 5,29 / 5,65 ms; Arc 11,89 / 13,99 ms, kein Bild über Budget (bei Halt 1 waren es 6 von 274).
+- Mängel im Bild (Urteil des Planers): (1) Der Vordergrund ist ein Teppich aus großen, beliebig gedrehten und skalierten hellgrünen Quadern. (2) Bäume und Akzentpflanzen werden stufenlos skaliert (Faktoren 0,24 bis rund 1,4) und beliebig gedreht; damit hat jede Pflanze eine andere Voxelgröße und liegt nicht im gemeinsamen Raster. (3) Terrassen der Mittelinsel und rechts laufen weiter als lange, regelmäßige Bänder. (4) Licht wirkt flach; die RTX nutzt bei fester Kamera nur 2,3 von 8 ms.
+- Offener Kernbefund: Im Zeitfall überschritten 6 Schritte (RTX, Höchstwert 26 ms) und 5 Schritte (Arc, Höchstwert 42 ms) die Grenze von 16,7 ms. Bei Halt 1 lag der Höchstwert bei 17,2 ms. Ursache offen. Die Messung lief bei 40 bis 81 % fremder Prozessorlast und ist deshalb für die Schrittzeit nicht belastbar; sie muss bei ruhigem Rechner wiederholt werden.
+- Die Grafikprofile werden nach Herstellername gewählt (`/intel|0x8086/` ergibt das reduzierte Profil). Das widerspricht D8.
+- Die Baumstufen wechseln nach Abstand zum Mittelpunkt des Simulationsausschnitts, nicht zur Kamera (bekannte Grenze, Thema von Paket 2.4).
+- Flächenzahlen des Agenten nach Zusammenfassen gleichfarbiger Flächen: P01 3.016, P02 4.796, P03 3.365 Rechtecke in voller Feinheit; P18 und P19 rund 35.000. Die Arc zeigt Bäume nie feiner als 25 cm.
+
 ## 6. Recherche (ChatGPT Pro) und Urteil des Planers
 
 | Ergebnis | Urteil | Übernehmen | Nicht übernehmen |
@@ -191,6 +203,22 @@ Nicht aus den Bildern übernehmen: glatte schräge Balken und Erdböschungen (li
 - Keine Vorlage für Zerstörung: Abgetragenes zerfällt in kleine Partikel, Bauwerke stürzen nicht ein, Bomben werfen Figuren.
 - Folgerung: Ein `.vox`-Einleser für die Welt wird ohnehin für Pflanzen und Testbauwerke gebraucht; Kugelpinsel und Rückgängig sind sinnvolle Prüfwerkzeuge ohne Spielinhalt. Rückgängig passt zum geplanten Speicherformat mit Änderungsketten. Zweiter Beleg neben dem GitHub-Projekt, dass ein Baum als Suchstruktur für Lichtstrahlen dieses Bild trägt, aber wieder nur als eigenes Programm auf Tischrechnern.
 
+### Gutachten zum 64er-Baum für Browser-WebGPU (ChatGPT, 30.11.; vom Planer nachgerechnet)
+
+- Urteil des Gutachtens: Baumgedanke und Suchfunktionen übernehmen, den Renderer nicht. Sichtbare Flächen bleiben Meshes; Lichtstrahlen suchen getrennt im Gelände und in einer Suchstruktur über die bewegten Körper.
+- Vom Planer am Quelltext bestätigt: gleicher Stand `72dceb04`; `ambient_reproject` braucht 16 Speichertexturen, angefordert werden 12; `shadow_occlusion` nutzt `var<immediate>`; kein 64-Bit-Rechnen in den Shadern.
+- Rechenprobe vom Planer selbst gebaut und ausgeführt (8 Tests bestanden, Zählwerte identisch): Landschaft 64 × 64 m bei 0,125 m ergibt 1.016 gemischte Blöcke; der Belegungsbaum braucht rund 0,87 MiB (780 Byte je gemischtem Block). Ein Krater mit 2 m Radius ändert 8 Blöcke und 5.480 Byte; das Nachführen dauerte hier im Median 0,10 ms (Gutachten: 0,11 ms), der Vollaufbau 52 ms.
+- Nicht belegt: jede Zeit auf der Grafikkarte. Kein Shader lief im Browser. Bedarf laut Rechnung bei halber Auflösung für indirektes Licht und einem Sonnenstrahl je Bildpunkt: rund 2,6 Millionen Strahlen je Bild.
+- Offene Fallen laut Gutachten: Abbruch nach 256 Schritten darf nicht als freie Sicht gelten; Schatten von Objekten außerhalb des Bildes; alte Lichtwerte nach Zerstörung ungültig machen; Laub braucht Durchlässigkeit statt Ja/Nein.
+- Folgerung: Nächster Schritt ist ein Messversuch im Zielbrowser (Auftrag V3c), auf Laptop und Tischrechner.
+
+### Pflanzen V4: Teile, Windfolgen, offene Kronen (ChatGPT, 30.11.; Stichprobe vom Planer geprüft)
+
+- 144 statische Modelle mit Teilnummern je Voxel (1.100 Teile), dazu je Teil Elternteil, Drehpunkt, Zellzahl, Stoff, Windfläche. Die Lieferung „Teile V3" ist darin bytegleich enthalten und damit überholt.
+- Eigene Prüfung an 8 Modellen: Teile ergeben genau das Modell, jedes Teil hängt zusammen und berührt sein Elternteil. Laut Lieferung liegen 15 Modelle über dem Teilebudget und 19 haben mehrere Wurzeln (Gruppenpflanzen).
+- Windfolgen für P01, P05, P19 mit je 8 Bildern, eigene Prüfung: Bild 7 ist bytegleich mit Bild 0, alle Teile bleiben verbunden. Aber: Zwischen zwei Bildern ändern sich 8 bis 47 % der Voxel, bei 7 Bildern auf 4 Sekunden ist das ein Ruckeln; die Oberfläche wächst in Bewegung um 25 bis 60 %, 1 bis 4 % der Voxel gehen verloren, im Inneren entstehen Löcher. Als Datenformat brauchbar, als Bewegung noch nicht.
+- Fünf neue offene Kronen (P05_v04, P16_v05, P20_v05, P22_v05, P24_v05): Himmelsanteil 42 bis 52 % statt 5 bis 15 %. Urteil: über das Ziel hinaus, wenige glatte Polster an kahlen Ästen. Ziel liegt dazwischen, mit vielen kleinen, unregelmäßigen Laubgruppen.
+
 Widersprüche zwischen Recherchen:
 
 - Feiner Bereich 16 m (Speicherformat) gegen 64 m (Fernsicht). Es gilt 64 m; das gemeinsame Budget vom 30.11. bestätigt das und zieht die 16 m zurück.
@@ -204,7 +232,9 @@ Erledigte Folgeaufträge an ChatGPT: Gelände passend zu den Bildern, Pflanzen a
 
 Läuft: Paket 2.3c (Kern: Wiederholbarkeit, Aufprallbruch nach Energie, Standprüfung, hohles Haus, Partikelregel zurück). Stand 30.11.: Der Agent arbeitet noch; laut Eigentümer wurde ein Problem in Rapier gefunden, Einzelheiten folgen.
 
-Wartet: Paket 3.1 nach Bildhalt 1. Empfehlung des Planers: Freigabe für die Schritte 3 bis 5, mit Gelände Revision 2 und den 45 Pflanzenmodellen als Eingabe.
+Wartet: Paket 3.1 nach Bildhalt 2 (Stand `73d0419f`). Empfehlung des Planers: Freigabe für die Schritte 6 bis 8 mit vier Pflichtkorrekturen (Raster ohne Skalierung, Bodenbewuchs aus echten Modellen, Terrassen brechen, Qualitätsstufen statt Herstellerprofil).
+
+Neu vorgeschlagen: Messversuch V3c (Lichtstrahlen im 64er-Baum, Qualitätsstufen 3 und 4), auf Laptop und erstmals auf dem Tischrechner.
 
 Reihenfolge danach:
 
