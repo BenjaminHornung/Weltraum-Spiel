@@ -136,6 +136,7 @@ for (const {kind, terrain, cutCells, wholeCells} of [
     for (let step = 0; step < 280; step++) {
       const report = JSON.parse(world.step());
       assert.equal(report.directRemovedCellsTotal, cutCells);
+      assert.ok(report.maxTerrainPenetrationM <= 0.25, `${kind} penetrated ${report.maxTerrainPenetrationM} m`);
       assert.equal(report.initialCells, report.terrainCells + report.bodyCells + report.particleCells + report.directRemovedCellsTotal);
       assert.equal(report.initialMassKg, report.terrainMassKg + report.bodyMassKg + report.particleMassKg + report.directRemovedMassKg);
       if (report.bodyCells === wholeCells && !bodyDamage && !report.impactBodyCells) {
@@ -169,4 +170,37 @@ for (const {kind, terrain, cutCells, wholeCells} of [
   } finally {
     world.free();
   }
+}
+
+const plate = new World(17845293n, 5);
+try {
+  plate.take_changes().free();
+  plate.submit_structure_blast();
+  let startHeight;
+  let fallM = 0;
+  let peakMoving = 0;
+  for (let step = 1; step <= 240; step++) {
+    const report = JSON.parse(plate.step());
+    assert.equal(report.directRemovedCellsTotal, 144);
+    assert.ok(report.maxTerrainPenetrationM <= 0.25);
+    assert.equal(report.initialCells, report.terrainCells + report.bodyCells + report.directRemovedCellsTotal);
+    assert.equal(report.initialMassKg, report.terrainMassKg + report.bodyMassKg + report.directRemovedMassKg);
+    assert.equal(report.impactTerrainCells + report.impactBodyCells + report.impactBodyFragments + report.particleCells, 0);
+    if (report.bodyCount > 0) {
+      assert.equal(report.bodyCount, 1);
+      assert.equal(report.bodyCells, 100352);
+      const snapshot = plate.bodies();
+      const y = snapshot.poses()[1];
+      snapshot.free();
+      startHeight ??= y;
+      fallM = Math.max(fallM, startHeight - y);
+      peakMoving = Math.max(peakMoving, report.movingBodies);
+    }
+    plate.take_changes().free();
+  }
+  assert.equal(peakMoving, 1, "plate must move after release");
+  assert.ok(fallM > 0.49 && fallM < 0.53, `expected a 0.5 m drop, got ${fallM}`);
+  console.log(JSON.stringify({ variant, kind: "platte", cutCells: 144, wholeCells: 100352, fallM, impactCells: 0, impactFragments: 0 }));
+} finally {
+  plate.free();
 }

@@ -29,9 +29,11 @@ impl WasmWorld {
             1 => TerrainKind::Haufen,
             2 => TerrainKind::Halle,
             3 => TerrainKind::Turm,
+            4 => TerrainKind::Haus,
+            5 => TerrainKind::Platte,
             _ => {
                 return Err(JsError::new(
-                    "terrain must be 0 (Sprengplatz), 1 (Haufen), 2 (Halle) or 3 (Turm)",
+                    "terrain must be 0 (Sprengplatz), 1 (Haufen), 2 (Halle), 3 (Turm), 4 (Haus) or 5 (Platte)",
                 ));
             }
         };
@@ -48,6 +50,18 @@ impl WasmWorld {
 
     pub fn submit_structure_blast(&mut self) {
         self.0.submit(Edit::StructureBlast);
+    }
+
+    pub fn submit_house_side_blast(&mut self) {
+        self.0.submit(Edit::HouseSideBlast);
+    }
+
+    pub fn submit_house_wall_hole(&mut self) {
+        self.0.submit(Edit::HouseWallHole);
+    }
+
+    pub fn state_hash(&self) -> String {
+        self.0.state_hash()
     }
 
     pub fn submit(&mut self, kind: u32, x: i32, y: i32, z: i32) -> Result<(), JsError> {

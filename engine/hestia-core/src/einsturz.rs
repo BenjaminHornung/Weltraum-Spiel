@@ -4,9 +4,12 @@ use crate::structure::{Cell, Terrain, Voxel, cells};
 pub(crate) const MASONRY: u8 = 5;
 const SUPPORT: u8 = 6;
 const FLOOR: u8 = 7;
-const HALL_ROOF: [i32; 3] = [24, 34, 8];
+const HALL_SUPPORT_HEIGHT: i32 = 32;
+const PLATE_SUPPORT_HEIGHT: i32 = 4;
 const TOWER_SIZE: [i32; 3] = [24, 96, 24];
 const TOWER_CUT_HEIGHT: i32 = 8;
+const HOUSE_MIN: [i32; 3] = [64, 2, 48];
+const HOUSE_SIZE: [i32; 3] = [64, 48, 48];
 #[cfg(test)]
 pub(crate) const HALL_ROOF_CELLS: usize = 112 * 8 * 112;
 #[cfg(test)]
@@ -17,12 +20,25 @@ pub(crate) const TOWER_CELLS: usize = 24 * 96 * 24;
 pub(crate) const TOWER_CUT_CELLS: usize = 24 * TOWER_CUT_HEIGHT as usize * 24;
 
 pub(crate) fn hall() -> Terrain {
+    supported_roof(HALL_SUPPORT_HEIGHT)
+}
+
+pub(crate) fn plate() -> Terrain {
+    supported_roof(PLATE_SUPPORT_HEIGHT)
+}
+
+fn supported_roof(support_height: i32) -> Terrain {
     let mut terrain = Terrain::default();
     fill(&mut terrain, [0; 3], [160, 2, 144], FLOOR);
-    fill(&mut terrain, HALL_ROOF, [112, 8, 112], MASONRY);
+    fill(
+        &mut terrain,
+        [24, 2 + support_height, 8],
+        [112, 8, 112],
+        MASONRY,
+    );
     for x in [72, 86] {
         for z in [56, 70] {
-            fill(&mut terrain, [x, 2, z], [3, 32, 3], SUPPORT);
+            fill(&mut terrain, [x, 2, z], [3, support_height, 3], SUPPORT);
         }
     }
     terrain
@@ -33,6 +49,46 @@ pub(crate) fn tower() -> Terrain {
     fill(&mut terrain, [0; 3], [208, 2, 128], FLOOR);
     fill(&mut terrain, [112, 2, 56], TOWER_SIZE, MASONRY);
     terrain
+}
+
+pub(crate) fn house() -> Terrain {
+    let mut terrain = Terrain::default();
+    fill(&mut terrain, [0; 3], [192, 2, 144], FLOOR);
+    let [x, y, z] = HOUSE_MIN;
+    let [width, height, depth] = HOUSE_SIZE;
+    for (start, size) in [
+        ([x, y, z], [2, height, depth]),
+        ([x + width - 2, y, z], [2, height, depth]),
+        ([x + 2, y + 2, z], [width - 4, height - 2, 2]),
+        ([x + 2, y + 2, z + depth - 2], [width - 4, height - 2, 2]),
+        ([x, y + 22, z], [width, 2, depth]),
+        ([x, y + height - 2, z], [width, 2, depth]),
+    ] {
+        fill(&mut terrain, start, size, MASONRY);
+    }
+    for (start, size) in [
+        ([x, y, z + 20], [2, 16, 8]),
+        ([x, y + 8, z + 7], [2, 8, 8]),
+        ([x, y + 30, z + 8], [2, 8, 10]),
+        ([x + width - 2, y + 30, z + 30], [2, 8, 10]),
+        ([x + 24, y + 8, z], [12, 9, 2]),
+        ([x + 24, y + 30, z + depth - 2], [12, 9, 2]),
+    ] {
+        for cell in cells(Cell(start), Cell(size)) {
+            terrain.remove(cell);
+        }
+    }
+    terrain
+}
+
+pub(crate) fn house_wall_edit(hole: bool) -> impl Iterator<Item = Cell> {
+    let [x, y, z] = HOUSE_MIN;
+    let (start, size) = if hole {
+        ([x, y + 5, z + 32], [2, 6, 6])
+    } else {
+        (HOUSE_MIN, [2, 22, HOUSE_SIZE[2]])
+    };
+    cells(Cell(start), Cell(size))
 }
 
 pub(crate) struct Blast {
@@ -46,13 +102,20 @@ pub(crate) struct Blast {
 impl Blast {
     pub(crate) fn for_terrain(terrain: TerrainKind) -> Option<Self> {
         match terrain {
-            TerrainKind::Halle => Some(Self {
-                center: Cell([80, 18, 64]),
-                bottom: 2,
-                height: 32,
-                radius: 14,
-                base_velocity: 0.0,
-            }),
+            TerrainKind::Halle | TerrainKind::Platte => {
+                let height = if matches!(terrain, TerrainKind::Halle) {
+                    HALL_SUPPORT_HEIGHT
+                } else {
+                    PLATE_SUPPORT_HEIGHT
+                };
+                Some(Self {
+                    center: Cell([80, 2 + height / 2, 64]),
+                    bottom: 2,
+                    height,
+                    radius: 14,
+                    base_velocity: 0.0,
+                })
+            }
             TerrainKind::Turm => Some(Self {
                 center: Cell([124, 6, 68]),
                 bottom: 2,

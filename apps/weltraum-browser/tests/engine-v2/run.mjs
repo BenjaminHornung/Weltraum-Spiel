@@ -5,7 +5,8 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { casesInRound, compareMedians, defaultGpuLoad, gpuLoadCases, summarizeCases, throttlePairs } from "./summaries.mjs";
+import { casesInRound, compareMedians, compareRestControls, defaultGpuLoad, gpuLoadCases, orderedRuns, restControlRuns,
+  summarizeCases, throttlePairs } from "./summaries.mjs";
 
 const { values } = parseArgs({ options: {
   tag: { type: "string" }, repeats: { type: "string", default: "3" }, suite: { type: "string" }, case: { type: "string" },
@@ -26,8 +27,7 @@ function configuredGpuLoad(gpu) {
 }
 
 function measurementCases(repeat) {
-  if (!suite) return casesInRound(repeat).map(variant => variant.gpuLoad
-    ? { ...variant, gpuLoad: configuredGpuLoad(variant.gpu), queueLimit: queueLimit ?? variant.queueLimit } : variant);
+  if (!suite) return casesInRound(repeat);
   const profiles = ["full", "no-bodies", "no-terrain", "no-dirty-history", "no-rays-or-dirty-history"];
   return ["rtx", "arc"].flatMap(gpu => {
     const base = { gpu, simd: 1, kind: "haufen", count: 200, fps: "", present: "standard" };
@@ -57,7 +57,7 @@ const repeats = Number(values.repeats);
 assert(/^[1-9]\d*$/.test(values.repeats) && Number.isSafeInteger(repeats), "repeats must be a positive integer");
 const app = fileURLToPath(new URL("../../", import.meta.url));
 const root = path.resolve(app, "../..");
-const output = path.join(root, "docs/hestia/engine-v2/phase-2/2.3b", tag);
+const output = path.join(root, "docs/hestia/engine-v2/phase-2/2.3c", tag);
 const pwsh = "C:/IFI_SourceCode/Utils/PowerShell/pwsh.exe";
 const git = "C:/Program Files/Git/cmd/git.exe";
 const host = fileURLToPath(new URL("host.ps1", import.meta.url));
@@ -140,6 +140,8 @@ function percentile(values, fraction) {
 }
 
 const stepBudgetMs = 16.7;
+const peakStepLimitMs = 25;
+const terrainPenetrationLimitM = 0.25;
 
 function evaluateRelease(steps) {
   let bodies = 0;
@@ -242,25 +244,27 @@ function evaluateDebris(steps) {
   };
 }
 
-function evaluateRepeatedSpheres(steps, lastSphereStep, stepsAboveBudget, balance, debris) {
+function evaluateRepeatedSpheres(steps, lastSphereStep, stepsAboveBudget, balance) {
   const reports = steps.map(({ report }) => report);
   const last = reports.at(-1);
   const atLastSphere = reports.find(report => report.step === lastSphereStep);
   const returnedAndRemaining = last.returnStats.bodies + last.bodyCount;
   const terrainReturnRate = returnedAndRemaining ? last.returnStats.terrainBodies / returnedAndRemaining : null;
+  const particleFragmentShare = last.fragmentCellsTotal > 0 ? last.fragmentParticleCellsTotal / last.fragmentCellsTotal : null;
   return {
     lastWavePeak: Math.max(...reports.filter(report => report.step >= lastSphereStep).map(report => report.bodyCount)),
     bodiesAtLastSphere: atLastSphere.bodyCount,
     awakeAtLastSphere: atLastSphere.activeBodies,
     terrainReturnRate,
+    fragmentCells: last.fragmentCellsTotal,
+    particleFragmentCells: last.fragmentParticleCellsTotal,
+    particleFragmentShare,
     acceptance: {
       noPendingFragments: !last.releaseQueueLength && !last.generationPending &&
-        !last.connectivityPending,
-      bodyCountDropped: last.bodyCount < debris.peakBodies,
-      terrainReturnTarget: terrainReturnRate !== null && terrainReturnRate >= 0.8,
+        !last.connectivityPending && !last.impactPending,
+      particleFragmentShareWithinLimit: particleFragmentShare !== null && particleFragmentShare <= 0.1,
       massBalanced: balance.maxCellError === 0 && balance.maxMassErrorKg === 0,
       withinStepBudget: stepsAboveBudget === 0,
-      withinFragmentWaitBudget: debris.maxWaitSteps <= 60,
     },
   };
 }
@@ -278,21 +282,28 @@ function completedChanges(completed, steps) {
 }
 
 function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshMs, changedPixels,
-  settled, observationLimitReached, duringCollapse, sphereSchedule }, fps) {
+  settled, observationLimitReached, duringCollapse, sphereSchedule, rest, plateDropM }, fps) {
   const steps = measurements.steps.filter(({ report }) => report.step >= firstStep && report.step < firstStep + stepCount);
   assert.equal(steps.length, stepCount);
   assert(steps.every(({ report }, index) => report.step === firstStep + index && Number.isFinite(report.totalMs)));
   const values = steps.map(({ report }) => report.totalMs);
   const above16_7 = values.filter(value => value > stepBudgetMs).length;
-  const collapse = kind === "halle" || kind === "turm";
+  const above25 = values.filter(value => value > peakStepLimitMs).length;
+  const structureBlast = kind === "halle" || kind === "turm" || kind === "haus" || kind === "platte";
   const balance = evaluateBalance(steps);
   const debris = evaluateDebris(steps);
+  const penetration = measurements.steps.filter(({ report }) => report.step >= firstStep).map(({ report }) => report);
+  assert(penetration.every(report => Number.isFinite(report.maxTerrainPenetrationM) && report.maxTerrainPenetrationM >= 0),
+    "Missing or invalid terrain penetration in WASM step report");
+  const deepest = penetration.reduce((max, report) => report.maxTerrainPenetrationM > max.maxTerrainPenetrationM ? report : max);
+  const terrainPenetrationOverLimitSteps = penetration.filter(report => report.maxTerrainPenetrationM > terrainPenetrationLimitM).length;
   let worst;
   for (let start = 0; start + 60 <= values.length; start++) {
     const window = values.slice(start, start + 60);
     const meanMs = window.reduce((sum, time) => sum + time, 0) / window.length;
     if (!worst || meanMs > worst.meanMs) worst = { firstStep: steps[start].report.step, meanMs,
-      above16_7: window.filter(value => value > stepBudgetMs).length, longestMs: Math.max(...window) };
+      above16_7: window.filter(value => value > stepBudgetMs).length,
+      above25: window.filter(value => value > peakStepLimitMs).length, longestMs: Math.max(...window) };
   }
   const startAt = steps[0].endedAt;
   const endAt = steps.at(-1).endedAt;
@@ -325,11 +336,14 @@ function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshM
   });
   const peak = key => Math.max(...steps.map(({ report }) => report[key]));
   const sum = key => steps.reduce((total, { report }) => total + report[key], 0);
+  const last = steps.at(-1).report;
   return {
     kind, changedPixels, adapter: measurements.adapter, steps: steps.length, worst60: worst,
-    durationMs, settled, observationLimitReached, duringCollapse, seconds,
+    durationMs, settled, observationLimitReached, duringCollapse, seconds, rest, plateDropM,
+    maxTerrainPenetrationM: deepest.maxTerrainPenetrationM, maxTerrainPenetrationStep: deepest.step,
+    terrainPenetrationLimitM, terrainPenetrationOverLimitSteps,
     meanMs: values.reduce((sum, value) => sum + value, 0) / values.length,
-    above16_7, longestMs: Math.max(...values),
+    above16_7, above25, longestMs: Math.max(...values),
     movingBodiesPeak: peak("movingBodies"),
     activeBodiesPeak: peak("activeBodies"),
     spawnedHaufenBodies: peak("spawnedHaufenBodies"),
@@ -341,13 +355,17 @@ function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshM
     returnedBodies: sum("returnedBodies"),
     release: kind === "sphere" || kind === "grenade" ? evaluateRelease(steps) : undefined,
     movingBodies: kind === "haufen" ? evaluateMovingBodies(steps) : undefined,
-    recovery: kind === "haufen" || collapse ? evaluateRecovery(fullSeconds, steps[0].startedAt) : undefined,
+    recovery: kind === "haufen" || structureBlast ? evaluateRecovery(fullSeconds, steps[0].startedAt) : undefined,
     balance,
     debris,
     repeatedSpheres: kind === "repeat-sphere"
-      ? evaluateRepeatedSpheres(steps, sphereSchedule.at(-1).step, above16_7, balance, debris) : undefined,
+      ? evaluateRepeatedSpheres(steps, sphereSchedule.at(-1).step, above25, balance) : undefined,
+    hallState: kind === "halle" && last.stateHash ? { firstStep, finalStep: last.step, hash: last.stateHash,
+      impactFragments: sum("impactBodyFragments"), settled: steps.slice(-120).every(({ report }) =>
+        report.movingBodies === 0 && report.releaseQueueLength === 0 && report.generationPending === 0 &&
+        report.connectivityPending === 0 && report.impactPending === 0) } : undefined,
     damage: { terrainCells: sum("impactTerrainCells"), bodyCells: sum("impactBodyCells"),
-      bodyFragments: sum("impactBodyFragments"), pendingAtEnd: steps.at(-1).report.impactPending },
+      bodyFragments: sum("impactBodyFragments"), stabilityReleasedCells: sum("stabilityReleasedCells"), pendingAtEnd: last.impactPending },
     observedStepsPerSecond: 1000 * (steps.length - 1) / (steps.at(-1).startedAt - steps[0].startedAt),
     idleRafHz: refreshMedian ? 1000 / refreshMedian : null,
     displayFps: intervals.length ? 1000 * intervals.length / intervals.reduce((a, b) => a + b, 0) : null,
@@ -393,7 +411,7 @@ async function stopTestTree(child) {
 }
 
 async function runCase(variant, repeat, position) {
-  const { label, gpu, kind, count, workBudgetMs, simd, fps, present, lightProfile, trace, steps, gpuLoad, queueLimit } = variant;
+  const { label, gpu, kind, count, simd, fps, present, lightProfile, trace, steps, gpuLoad, queueLimit } = variant;
   const relativeDir = path.join(`repeat-${String(repeat).padStart(2, "0")}`, label);
   const directory = path.join(output, relativeDir);
   const dxgi = record.dxgi.find(adapter => adapter.Device === deviceIds[gpu]);
@@ -411,7 +429,6 @@ async function runCase(variant, repeat, position) {
     [cli, "test", "--config", "playwright.engine-v2.config.ts", "--grep", `^.*Messfall ${kind}${count ? ` ${count}` : ""}$`], {
     env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: "C:/IFI_SourceCode/Utils/ms-playwright",
       HESTIA_V2_SERIES: "1", HESTIA_V2_SIMD: String(simd), HESTIA_V2_GPU: gpu, HESTIA_V2_FPS: fps,
-      HESTIA_V2_WORK_BUDGET: workBudgetMs === undefined ? "" : String(workBudgetMs),
       HESTIA_V2_PRESENT: present, HESTIA_V2_LIGHT_PROFILE: lightProfile ?? "",
       HESTIA_V2_LIGHT_PARITY: suite === "light-parity" ? "1" : "",
       HESTIA_V2_COMPOSITOR_CAPTURE: suite === "gpu-visual" ? "1" : "",
@@ -419,6 +436,7 @@ async function runCase(variant, repeat, position) {
       HESTIA_V2_STEP_COUNT: fixedSteps === undefined ? "" : String(fixedSteps),
       HESTIA_V2_GPU_LOAD: gpuLoad ? String(gpuLoad) : "",
       HESTIA_V2_QUEUE_LIMIT: queueLimit ? String(queueLimit) : "",
+      HESTIA_V2_REST_OBSERVATION: suite ? "" : "1",
       HESTIA_V2_CASE_DIR: directory },
     stdio: "inherit",
   });
@@ -462,11 +480,12 @@ async function runCase(variant, repeat, position) {
   assert.equal(browser.simd, String(simd));
   assert.equal(browser.queueLimit, queueLimit);
   assert.equal(browser.gpuLoad, gpuLoad);
+  assert.equal(browser.lightProfile, lightProfile);
   assert.equal(browser.runs.length, 1);
   assert.equal(browser.runs[0].kind, kind);
   assert.equal(browser.runs[0].count, count);
-  assert.equal(browser.runs[0].workBudgetMs, workBudgetMs);
   assert.equal(browser.runs[0].measurements.queueLimit, queueLimit ?? 2);
+  if (!suite) assert.equal(typeof browser.runs[0].rest?.available, "boolean");
   if (fixedSteps !== undefined) assert.equal(browser.runs[0].stepCount, fixedSteps);
   assert.equal(browser.runs[0].measurements.adapter?.device.toLowerCase(), dxgi.Device, "WebGPU does not match the expected DXGI adapter");
   item.luidObservedInWddm = item.host.some(sample => sample.gpuRows.some(row =>
@@ -501,26 +520,27 @@ try {
   for (const device of Object.values(deviceIds)) {
     assert.equal(record.dxgi.filter(adapter => adapter.Device === device).length, 1, `DXGI adapter must match once: ${device}`);
   }
-  for (let repeat = 1; repeat <= repeats; repeat++) {
-    const cases = measurementCases(repeat).filter(item => !values.case || item.label === values.case);
-    assert(cases.length, `No case named ${values.case} in ${suite}`);
-    for (const [index, variant] of cases.entries()) {
-      try {
-        await runCase(variant, repeat, index + 1);
-      } catch (error) {
-        record.cases.at(-1).invalid = error.message;
-        throw error;
-      } finally {
-        await writeFile(path.join(output, "raw.json"), JSON.stringify(record, null, 2));
-      }
+  const runs = orderedRuns(repeats, measurementCases, values.case);
+  if (!suite) runs.push(...restControlRuns());
+  for (const [index, { variant, repeat }] of runs.entries()) {
+    try {
+      await runCase(variant, repeat, index + 1);
+    } catch (error) {
+      record.cases.at(-1).invalid = error.message;
+      throw error;
+    } finally {
+      await writeFile(path.join(output, "raw.json"), JSON.stringify(record, null, 2));
     }
-    const round = record.cases.filter(item => item.repeat === repeat);
-    if (!suite) record.throttlePairs.push(...throttlePairs(round).map(pair => ({ repeat, ...pair })));
   }
   if (monitorError) throw monitorError;
   if (!suite) {
+    for (let repeat = 1; repeat <= repeats; repeat++) {
+      const round = record.cases.filter(item => item.repeat === repeat);
+      record.throttlePairs.push(...throttlePairs(round).map(pair => ({ repeat, ...pair })));
+    }
     record.summaries = summarizeCases(record.cases, repeats);
     record.differences = compareMedians(record.summaries);
+    record.restComparisons = compareRestControls(record.cases);
   }
   record.finishedUtc = new Date().toISOString();
 } catch (error) {

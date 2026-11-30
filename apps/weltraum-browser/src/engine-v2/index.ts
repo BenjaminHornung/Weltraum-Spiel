@@ -49,11 +49,11 @@ declare global {
 
 export async function startEngineV2(params: URLSearchParams) {
   const route = params.get("engineV2");
-  // Halle und Turm laufen über die bestehende Route einsturz; main.ts bleibt unverändert.
-  const terrain: TerrainKind = route === "einsturz" ? (params.get("bauwerk") === "turm" ? "turm" : "halle") :
+  const building = params.get("bauwerk");
+  const terrain: TerrainKind = route === "einsturz" ? (building === "haus" || building === "turm" || building === "platte" ? building : "halle") :
     route === "haufen" ? route : "sprengplatz";
-  const name = { sprengplatz: "Sprengplatz", haufen: "Haufen", halle: "Halle", turm: "Turm" }[terrain];
-  const structure = terrain === "halle" || terrain === "turm";
+  const name = { sprengplatz: "Sprengplatz", haufen: "Haufen", halle: "Halle", turm: "Turm", haus: "Haus", platte: "Platte" }[terrain];
+  const structure = route === "einsturz";
   const count = Number(params.get("count"));
   const haufenCount: HaufenCount = terrain === "haufen" && (count === 400 || count === 800) ? count : 200;
   const root = document.createElement("main");
@@ -72,14 +72,20 @@ export async function startEngineV2(params: URLSearchParams) {
   const help = document.createElement("p");
   help.textContent = "WASD bewegen · Leertaste / Umschalt Höhe · Rechts ziehen dreht" +
     (terrain === "sprengplatz" ? " · X wechselt Modus · Linksklick ändert Gelände"
-      : structure ? " · X löst die Explosion aus" : "");
+      : terrain === "haus" ? " · X sprengt eine Erdgeschossseite" : structure ? " · X löst die Explosion aus" : "");
   const mode = document.createElement("button");
   mode.type = "button";
+  const wallHole = terrain === "haus" ? document.createElement("button") : undefined;
+  if (wallHole) {
+    wallHole.type = "button";
+    wallHole.textContent = "Wandloch sprengen";
+  }
   const status = document.createElement("output");
   status.setAttribute("role", "status");
   status.textContent = "Lade WebGPU und Simulationskern …";
   panel.append(title);
   if (terrain !== "haufen") panel.append(mode);
+  if (wallHole) panel.append(wallHole);
   panel.append(help, status);
   root.append(canvas, particleCanvas, panel);
   document.body.replaceChildren(root);
@@ -118,12 +124,19 @@ export async function startEngineV2(params: URLSearchParams) {
   const setMode = () => {
     mode.textContent = { grenade: "Granate (M)", cut: "Einzelschnitt (S)", sphere: "Kugelexplosion" }[selected];
   };
-  if (structure) mode.textContent = "Explosion auslösen";
+  if (structure) mode.textContent = terrain === "haus" ? "Erdgeschossseite sprengen" : "Explosion auslösen";
   else setMode();
+  if (wallHole) wallHole.onclick = () => {
+    if (!sendEdit({ kind: "house-wall-hole" })) return;
+    mode.disabled = true;
+    wallHole.disabled = true;
+    canvas.focus();
+  };
   mode.onclick = () => {
     if (structure) {
       if (!sendEdit({ kind: "structure-blast" })) return;
       mode.disabled = true;
+      if (wallHole) wallHole.disabled = true;
     } else {
       selected = selected === "grenade" ? "cut" : selected === "cut" ? "sphere" : "grenade";
       setMode();
@@ -133,12 +146,15 @@ export async function startEngineV2(params: URLSearchParams) {
   window.addEventListener("keydown", event => {
     if (terrain !== "haufen" && event.code === "KeyX" && !event.repeat) mode.click();
   });
-  const camera = createCamera(canvas, terrain, (origin, ray) => {
+  const cameraTerrain = terrain === "haus" ? "sprengplatz" : terrain === "platte" ? "halle" : terrain;
+  const camera = createCamera(canvas, cameraTerrain, (origin, ray) => {
     if (terrain !== "sprengplatz") return;
     const cell = projection.pick(origin, ray);
     if (cell) sendEdit({ kind: selected, cell });
   });
-  if (terrain === "haufen" && haufenCount !== 200) {
+  if (terrain === "haus") {
+    camera.view.eye.set(12, 3, 9).addScaledVector(camera.view.forward, -22);
+  } else if (terrain === "haufen" && haufenCount !== 200) {
     const center = haufenCount === 400 ? 8 : 10;
     camera.view.eye.set(center, center / 2, center).addScaledVector(camera.view.forward, -4.3 * center);
   }

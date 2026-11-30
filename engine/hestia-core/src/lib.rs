@@ -4,9 +4,13 @@ mod haufen;
 mod impact;
 mod material;
 mod physics;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod replay;
 mod retirement;
 mod sprengplatz;
+mod stability;
 mod structure;
+mod work;
 
 #[cfg(target_arch = "wasm32")]
 mod wasm;

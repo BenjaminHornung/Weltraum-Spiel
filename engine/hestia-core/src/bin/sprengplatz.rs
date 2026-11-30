@@ -1,5 +1,6 @@
 use std::time::{Duration, Instant};
 
+use hestia_core::replay::Case;
 use hestia_core::{
     CUT_CELL, DEFAULT_SEED, Edit, FLOOR_GRENADE_CELL, GRENADE_CELL, REPEAT_SPHERE_CENTERS,
     REPEAT_SPHERE_INTERVAL_STEPS, REPEAT_SPHERE_REST_STEPS, SPHERE_CENTER, SPHERE_IMPULSE,
@@ -9,8 +10,26 @@ use hestia_core::{
 fn main() -> Result<(), String> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let [case, run, options @ ..] = args.as_slice() else {
-        return Err("usage: sprengplatz <S|M|M-floor|sphere|repeat-sphere|halle|turm|haufen|haufen400|haufen800> <probe|steps> [--budgets=2,4,6,8,10] [--active-limit=N]".into());
+        return Err("usage: sprengplatz <S|M|M-floor|sphere|repeat-sphere|halle|turm|haus|haus-hole|haus-static|platte|haufen|haufen400|haufen800> <probe|repeat|steps> [--budgets=2,4,6,8,10] [--active-limit=N]".into());
     };
+    if run == "repeat" {
+        let scenario = match case.as_str() {
+            "halle" => Case::Halle,
+            "turm" => Case::Turm,
+            "haus" => Case::Haus,
+            "repeat-sphere" => Case::RepeatSphere,
+            _ => return Err("repeat expects halle, turm, haus or repeat-sphere".into()),
+        };
+        if !options.is_empty() {
+            return Err("repeat uses the default work limits".into());
+        }
+        let digest = scenario.verify()?;
+        println!(
+            "{}",
+            serde_json::json!({ "case": case, "identicalRuns": 2, "digest": digest })
+        );
+        return Ok(());
+    }
     let (terrain, edit, haufen_count) = match case.as_str() {
         "S" => (
             TerrainKind::Sprengplatz,
@@ -41,6 +60,10 @@ fn main() -> Result<(), String> {
         "repeat-sphere" => (TerrainKind::Sprengplatz, None, 200),
         "halle" | "einsturz" => (TerrainKind::Halle, Some(Edit::StructureBlast), 200),
         "turm" => (TerrainKind::Turm, Some(Edit::StructureBlast), 200),
+        "haus" => (TerrainKind::Haus, Some(Edit::HouseSideBlast), 200),
+        "haus-hole" => (TerrainKind::Haus, Some(Edit::HouseWallHole), 200),
+        "haus-static" => (TerrainKind::Haus, None, 200),
+        "platte" => (TerrainKind::Platte, Some(Edit::StructureBlast), 200),
         "haufen" => (TerrainKind::Haufen, None, 200),
         "haufen400" => (TerrainKind::Haufen, None, 400),
         "haufen800" => (TerrainKind::Haufen, None, 800),
@@ -53,7 +76,13 @@ fn main() -> Result<(), String> {
         + (REPEAT_SPHERE_CENTERS.len() - 1) * REPEAT_SPHERE_INTERVAL_STEPS
         + REPEAT_SPHERE_REST_STEPS;
     let steps = if probe {
-        if repeated { repeat_end } else { 180 }
+        if repeated {
+            repeat_end
+        } else if matches!(terrain, TerrainKind::Haus) {
+            3600
+        } else {
+            240
+        }
     } else {
         run.parse::<usize>()
             .ok()
@@ -191,6 +220,10 @@ fn main() -> Result<(), String> {
                 "escapedDebrisCells": reports.iter().map(|report| report.escaped_debris_cells).sum::<usize>(),
                 "retirementDiagnostics": retirement_diagnostics,
                 "balanceErrorSteps": balance_error_steps,
+                "stateHash": world.state_hash(),
+                "fragmentCellsTotal": last.fragment_cells_total,
+                "fragmentParticleCellsTotal": last.fragment_particle_cells_total,
+                "stabilityReleasedCells": reports.iter().map(|report| report.stability_released_cells).sum::<usize>(),
                 "stepTimes": reports,
             })
         );

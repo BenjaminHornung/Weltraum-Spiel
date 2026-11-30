@@ -1,7 +1,7 @@
 import { blockSize, cellMeters } from "./protocol";
 import { brickCount, coarseCount, terrainBricks } from "./voxelLighting";
 
-// V3b 2b: rotating subpixel samples, bilateral upsampling and spatial history rejection.
+// V3b 2b: rotating subpixel samples with independent history per screen pixel.
 export const sprengplatzShader = /* wgsl */ `
 struct Frame {
   eye: vec4f,
@@ -10,7 +10,7 @@ struct Frame {
   forward: vec4f,
   screen: vec4f, // width, height, tangent, aspect
   sun: vec4f,
-  control: vec4f, // phase, use history, body count, invalidation count
+  control: vec4f, // phase, history mode (reset, reuse, check surfaces), body count, invalidation count
 }
 struct Object {
   origin: vec4f,
@@ -31,7 +31,7 @@ struct Body {
 @group(0) @binding(0) var<uniform> frame: Frame;
 @group(0) @binding(1) var positions: texture_2d<f32>;
 @group(0) @binding(2) var normals: texture_2d<f32>;
-@group(0) @binding(3) var history: texture_2d<f32>;
+@group(0) @binding(3) var history: texture_2d<u32>;
 @group(0) @binding(4) var<storage, read> terrain: array<u32>;
 @group(0) @binding(5) var<storage, read> bodies: array<Body>;
 @group(0) @binding(6) var<storage, read> bodyVoxels: array<u32>;
@@ -227,70 +227,82 @@ fn invalidatedAt(point: vec4f, sunInverse: vec3f) -> bool {
 
 fn phaseOffset(phase: u32) -> vec2i { return vec2i(i32(phase & 1u), i32(phase >> 1u)); }
 
-fn samplePixel(pixel: vec2i, phase: u32) -> vec2i {
-  return min(pixel * 2 + phaseOffset(phase), vec2i(frame.screen.xy) - 1);
+// One word per 2×2 tile. Each five-bit slot holds exact AO (0–4), sun (0–1) and validity.
+const lightSlotMask = 31u;
+const lightValidBit = 16u;
+const lightHistoryMask = 0xfffffu;
+
+fn lightSlot(word: u32, phase: u32) -> u32 { return (word >> (5u * phase)) & lightSlotMask; }
+fn lightFactors(slot: u32) -> vec2f { return vec2f(f32((slot >> 3u) & 1u), f32(slot & 7u) * 0.25); }
+
+fn sameSurface(point: vec4f, pixel: vec2i, oldPoint: vec4f) -> bool {
+  if (point.w == 0.0 || oldPoint.w == 0.0) { return false; }
+  let delta = point.xyz - oldPoint.xyz;
+  let normal = textureLoad(normals, pixel, 0);
+  let oldNormal = textureLoad(oldNormals, pixel, 0);
+  return dot(delta, delta) <= 0.0005 * 0.0005 && normal.w == oldNormal.w &&
+    dot(normal.xyz - oldNormal.xyz, normal.xyz - oldNormal.xyz) <= 0.000001;
 }
 
-fn compatible(point: vec4f, candidate: vec4f, normal: vec3f, candidateNormal: vec3f) -> bool {
-  if (candidate.w == 0.0 || dot(normal, candidateNormal) < 0.99) { return false; }
-  let delta = point.xyz - candidate.xyz;
-  return abs(dot(delta, normal)) < 0.045 && abs(dot(delta, frame.forward.xyz)) < 0.28;
-}
-
-@fragment fn halfLight(@builtin(position) pixel: vec4f) -> @location(0) vec4f {
+@fragment fn halfLight(@builtin(position) pixel: vec4f) -> @location(0) u32 {
   let halfPixel = vec2i(pixel.xy);
   let phase = u32(frame.control.x);
-  let sample = samplePixel(halfPixel, phase);
-  let point = textureLoad(positions, sample, 0);
-  if (point.w == 0.0) { return vec4f(0); }
-  let normal = textureLoad(normals, sample, 0).xyz;
-  let light = lighting(point.xyz, normal);
+  let origin = halfPixel * 2;
+  var word = 0u;
   if (frame.control.y != 0.0) {
-    let oldSample = samplePixel(halfPixel, (phase + 3u) % 4u);
-    let previous = textureLoad(history, halfPixel, 0);
-    let oldPoint = textureLoad(oldPositions, oldSample, 0);
-    let oldNormal = textureLoad(oldNormals, oldSample, 0).xyz;
-    if (previous.w == 0.0 || !compatible(point, oldPoint, normal, oldNormal)) { return vec4f(light, 0, 1); }
-    // History contains all four phases, including surfaces that were just removed.
-    if (rejectDirtyHistory && frame.control.w != 0.0) {
+    word = textureLoad(history, halfPixel, 0).x & lightHistoryMask;
+    if (frame.control.y == 2.0 && word != 0u) {
       let sunInverse = inverseDirection(frame.sun.xyz);
-      for (var earlier = 0u; earlier < 4u; earlier++) {
-        let previousPixel = samplePixel(halfPixel, earlier);
-        let before = textureLoad(oldPositions, previousPixel, 0);
-        let after = textureLoad(positions, previousPixel, 0);
-        if (invalidatedAt(before, sunInverse) || (any(before != after) && invalidatedAt(after, sunInverse))) {
-          return vec4f(light, 0, 1);
+      for (var slot = 0u; slot < 4u; slot++) {
+        if (slot == phase || (lightSlot(word, slot) & lightValidBit) == 0u) { continue; }
+        let at = origin + phaseOffset(slot);
+        let before = textureLoad(oldPositions, at, 0);
+        let after = textureLoad(positions, at, 0);
+        if (!sameSurface(after, at, before) ||
+          (rejectDirtyHistory && frame.control.w != 0.0 &&
+            (invalidatedAt(after, sunInverse) || (any(before != after) && invalidatedAt(before, sunInverse))))) {
+          word &= ~(lightSlotMask << (5u * slot));
         }
       }
     }
-    return vec4f(mix(previous.xy, light, 0.25), 0, 1);
   }
-  return vec4f(light, 0, 1);
-}
-
-fn upsample(pixel: vec2i, point: vec4f, normal: vec3f) -> vec2f {
-  let phase = u32(frame.control.x);
-  let samplePosition = vec2f(pixel - phaseOffset(phase)) * 0.5;
-  let base = vec2i(floor(samplePosition));
-  let fraction = fract(samplePosition);
-  let last = vec2i(textureDimensions(history)) - 1;
-  var weightSum = 0.0;
-  var result = vec2f(0);
-  for (var y = 0; y <= 1; y++) {
-    for (var x = 0; x <= 1; x++) {
-      let offset = vec2i(x, y);
-      let halfPixel = clamp(base + offset, vec2i(0), last);
-      let sample = samplePixel(halfPixel, phase);
-      let candidate = textureLoad(positions, sample, 0);
-      if (!compatible(point, candidate, normal, textureLoad(normals, sample, 0).xyz)) { continue; }
-      let bilinear = 1.0 - abs(fraction - vec2f(offset));
-      let depth = abs(dot(point.xyz - candidate.xyz, frame.forward.xyz));
-      let weight = max(0.001, bilinear.x * bilinear.y) / (1.0 + 10.0 * depth);
-      result += textureLoad(history, halfPixel, 0).xy * weight;
-      weightSum += weight;
+  let sample = origin + phaseOffset(phase);
+  let shift = 5u * phase;
+  word &= ~(lightSlotMask << shift);
+  if (all(sample < vec2i(frame.screen.xy))) {
+    let point = textureLoad(positions, sample, 0);
+    if (point.w != 0.0) {
+      let light = lighting(point.xyz, textureLoad(normals, sample, 0).xyz);
+      word |= (lightValidBit | (u32(light.x) << 3u) | u32(light.y * 4.0)) << shift;
     }
   }
-  if (weightSum == 0.0) { return vec2f(1); }
+  return word;
+}
+
+fn reconstructLight(pixel: vec2i, point: vec4f, surface: vec4f) -> vec2f {
+  let halfPixel = pixel / 2;
+  let word = textureLoad(history, halfPixel, 0).x;
+  let phase = u32(pixel.x & 1) | (u32(pixel.y & 1) << 1u);
+  let own = lightSlot(word, phase);
+  if ((own & lightValidBit) != 0u) { return lightFactors(own); }
+
+  // Missing samples borrow light only from the same receiver plane on the fixed screen grid.
+  var weightSum = 0.0;
+  var result = vec2f(0);
+  for (var slot = 0u; slot < 4u; slot++) {
+    let sample = lightSlot(word, slot);
+    if ((sample & lightValidBit) == 0u) { continue; }
+    let at = halfPixel * 2 + phaseOffset(slot);
+    let candidate = textureLoad(positions, at, 0);
+    let otherSurface = textureLoad(normals, at, 0);
+    if (otherSurface.w != surface.w || dot(surface.xyz, otherSurface.xyz) < 0.99 ||
+      abs(dot(candidate.xyz - point.xyz, surface.xyz)) > 0.005) { continue; }
+    let offset = vec2f(pixel - at);
+    let weight = 1.0 / (1.0 + dot(offset, offset));
+    result += lightFactors(sample) * weight;
+    weightSum += weight;
+  }
+  if (weightSum == 0.0) { return lighting(point.xyz, surface.xyz); }
   return result / weightSum;
 }
 
@@ -302,7 +314,7 @@ fn upsample(pixel: vec2i, point: vec4f, normal: vec3f) -> vec2f {
   if (point.w == 0.0) { return vec4f(sky, 1); }
   let surface = textureLoad(normals, pixel, 0);
   let normal = surface.xyz;
-  let factors = upsample(pixel, point, normal);
+  let factors = reconstructLight(pixel, point, surface);
   let cell = floor((point.xyz - normal * 0.001) / pitch);
   let variation = 0.91 + 0.12 * fract(sin(dot(cell, vec3f(12.9898, 65.39, 78.233))) * 43758.5453);
   let slate = mix(vec3f(0.39, 0.38, 0.33), vec3f(0.63, 0.57, 0.45), clamp(point.y * 0.6, 0, 1));

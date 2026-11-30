@@ -1,24 +1,23 @@
 export type Cell = [number, number, number];
 export type TerrainEdit = { kind: "cut" | "grenade" | "sphere"; cell: Cell };
-export type EngineEdit = TerrainEdit | { kind: "structure-blast" };
+export type EngineEdit = TerrainEdit | { kind: "structure-blast" } | { kind: "house-wall-hole" };
 export type EditKind = EngineEdit["kind"];
-export type StructureKind = "halle" | "turm";
+export type StructureKind = "halle" | "turm" | "haus" | "platte";
 export type TerrainKind = "sprengplatz" | "haufen" | StructureKind;
 export type HaufenCount = 200 | 400 | 800;
 
-export interface ScheduledSphere {
-  step: number;
-  cell: Cell;
-}
+export type ScheduledEdit = EngineEdit & { step: number };
 
 export interface ReturnTransfer {
   bodyId: number;
   beforeCells: number;
   terrainCells: number;
   particleCells: number;
+  removedCells: number;
   beforeMassKg: number;
   terrainMassKg: number;
   particleMassKg: number;
+  removedMassKg: number;
 }
 
 export interface ReturnStats extends Omit<ReturnTransfer, "bodyId"> {
@@ -51,7 +50,9 @@ export interface StepReport {
   formationMs: number;
   rapierTransferMs: number;
   physicsMs: number;
-  physicsReserveMs: number;
+  maxTerrainPenetrationM: number;
+  workUnits: number;
+  workBudgetUnits: number;
   removedCells: number;
   newBodies: number;
   movingBodies: number;
@@ -97,6 +98,25 @@ export interface StepReport {
   impactBodyCells: number;
   impactBodyFragments: number;
   impactPending: number;
+  fragmentCellsTotal: number;
+  fragmentParticleCellsTotal: number;
+  stabilityReleasedCells: number;
+  stateHash?: string;
+  towerTiltDegrees?: number;
+  plateHeightM?: number;
+  restPoseDelta?: RestPoseDelta;
+  quietAwakeBodies?: number;
+  maxQuietPoseDeltaMmPerSecond?: number;
+  maxPoseDeltaMmPerSecond?: number;
+  changedTerrainBlocks?: number;
+  unchangedDirtyBlocksSuppressed?: number;
+}
+
+export interface RestPoseDelta {
+  comparedBodies: number;
+  membershipChanges: number;
+  translationMm: number;
+  rotationDegrees: number;
 }
 
 export interface TimeScaleSample {
@@ -106,8 +126,10 @@ export interface TimeScaleSample {
 }
 
 export type WorkerCommand =
+  // Legacy start callers may send workBudgetMs. The worker uses the kernel's work units.
   | { type: "start"; wasmUrl: string; terrain: TerrainKind; haufenCount: HaufenCount; workBudgetMs?: number; measure: boolean;
-    sphereSchedule?: ScheduledSphere[] }
+    scheduledEdits?: ScheduledEdit[]; stateHashStep?: number }
+  | { type: "observe-rest" }
   | ({ type: "edit" } & EngineEdit);
 
 export interface Changes {

@@ -15,9 +15,10 @@ const repeatCenters = [
 const repeatInterval = 120;
 const editStep = mode === "probe" ? 1 : 61;
 const repeatEnd = editStep + (repeatCenters.length - 1) * repeatInterval + 2400;
-const terrain = isHaufen ? 1 : ["halle", "einsturz"].includes(scenario) ? 2 : scenario === "turm" ? 3 : 0;
+const terrainIds = { halle: 2, einsturz: 2, turm: 3, haus: 4, "haus-hole": 4, "haus-static": 4, platte: 5 };
+const terrain = isHaufen ? 1 : terrainIds[scenario] ?? 0;
 assert.ok(variant === "scalar" || variant === "simd", "variant: scalar or simd");
-assert.ok(isHaufen || ["halle", "turm", "einsturz", "M", "sphere", "repeat-sphere"].includes(scenario), "case: M, sphere, repeat-sphere, halle, turm, haufen200/400/800");
+assert.ok(isHaufen || Object.hasOwn(terrainIds, scenario) || ["M", "sphere", "repeat-sphere"].includes(scenario), "case: M, sphere, repeat-sphere, halle, turm, haus, haus-hole, haus-static, platte, haufen200/400/800");
 assert.ok(Number.isInteger(steps) && steps >= 61);
 assert.ok(budgets.every(budget => Number.isFinite(budget) && budget >= 0.25 && budget <= 12));
 assert.ok(mode === undefined || mode === "probe", "mode: probe or omitted for paced run");
@@ -45,7 +46,8 @@ for (const budget of budgets) {
       if (step === editStep) {
         if (scenario === "M") world.submit(1, 112, 51, 80);
         if (scenario === "sphere") world.submit_sphere(112, 51, 80, 14, 2);
-        if (terrain >= 2) world.submit_structure_blast();
+        if (scenario === "haus-hole") world.submit_house_wall_hole();
+        else if (terrain >= 2 && scenario !== "haus-static") world.submit_structure_blast();
         if (!isHaufen && scenario !== "repeat-sphere") editsAwaitingRelease.push(step);
       }
       if (scenario === "repeat-sphere" && step >= editStep && (step - editStep) % repeatInterval === 0) {
@@ -75,6 +77,9 @@ for (const budget of budgets) {
       peakBodyCount: Math.max(...reports.map(report => report.bodyCount)), bodyCount: final.bodyCount,
       releaseQueueLength: final.releaseQueueLength, oldestQueuedWaitSteps: final.oldestQueuedWaitSteps,
       releaseWaitMaxSteps: final.releaseWaitMaxSteps, returnStats: final.returnStats,
+      stateHash: world.state_hash(),
+      fragmentCellsTotal: final.fragmentCellsTotal, fragmentParticleCellsTotal: final.fragmentParticleCellsTotal,
+      stabilityReleasedCells: reports.reduce((total, report) => total + report.stabilityReleasedCells, 0),
       overloadParticleFragments: reports.reduce((total, report) => total + report.overloadParticleFragments, 0),
       overloadParticleSteps: reports.filter(report => report.overloadParticleFragments > 0).length,
       escapedDebrisBodies: reports.reduce((total, report) => total + report.escapedDebrisBodies, 0),

@@ -7,7 +7,7 @@ use rapier3d::parry::shape::{Cuboid, Voxels};
 use serde::Serialize;
 
 use crate::material::Stock;
-use crate::physics::{local_meters, now_ms};
+use crate::physics::local_meters;
 use crate::sprengplatz::SIZE_CELLS;
 use crate::structure::{CELL_METERS, Cell, Terrain, Voxel, cells, neighbors};
 
@@ -60,15 +60,11 @@ pub(crate) fn rasterize(
     pose: Pose,
     terrain: &Terrain,
     blockers: &[Blocker<'_>],
-    deadline: f64,
-) -> Option<Placement> {
+) -> Placement {
     let mut occupied = HashSet::with_capacity(source.len());
     let mut proposed = Vec::with_capacity(source.len());
     let mut particles = Vec::new();
-    for (index, &voxel) in source.iter().enumerate() {
-        if index % 32 == 0 && now_ms() >= deadline {
-            return None;
-        }
+    for &voxel in source {
         let center =
             pose * (local_meters(voxel.cell, source_origin) + Vector::splat(0.5 * CELL_SIZE));
         let Some(cell) = nearest_free(center, terrain, &occupied, blockers) else {
@@ -84,22 +80,14 @@ pub(crate) fn rasterize(
     // piece can give disconnected single cells after rounding.
     let mut stack = Vec::new();
     let mut supported = HashSet::new();
-    for (index, voxel) in proposed.iter().enumerate() {
-        if index % 64 == 0 && now_ms() >= deadline {
-            return None;
-        }
+    for voxel in &proposed {
         let cell = voxel.cell;
         if cell.0[1] == 0 || neighbors(cell).any(|(neighbor, _)| terrain.contains(neighbor)) {
             supported.insert(cell);
             stack.push(cell);
         }
     }
-    let mut visited = 0;
     while let Some(cell) = stack.pop() {
-        if visited % 64 == 0 && now_ms() >= deadline {
-            return None;
-        }
-        visited += 1;
         for (neighbor, _) in neighbors(cell) {
             if occupied.contains(&neighbor) && supported.insert(neighbor) {
                 stack.push(neighbor);
@@ -107,21 +95,18 @@ pub(crate) fn rasterize(
         }
     }
     let mut placed = Vec::with_capacity(supported.len());
-    for (index, voxel) in proposed.into_iter().enumerate() {
-        if index % 128 == 0 && now_ms() >= deadline {
-            return None;
-        }
+    for voxel in proposed {
         if supported.contains(&voxel.cell) {
             placed.push(voxel);
         } else {
             particles.push(voxel);
         }
     }
-    Some(Placement {
+    Placement {
         terrain: placed,
         particles,
         no_room_cells,
-    })
+    }
 }
 
 fn nearest_free(
@@ -212,9 +197,11 @@ pub struct Transfer {
     pub before_cells: usize,
     pub terrain_cells: usize,
     pub particle_cells: usize,
+    pub removed_cells: usize,
     pub before_mass_kg: f64,
     pub terrain_mass_kg: f64,
     pub particle_mass_kg: f64,
+    pub removed_mass_kg: f64,
 }
 
 #[derive(Clone, Copy, Debug, Default, Serialize)]
@@ -225,11 +212,13 @@ pub struct Stats {
     pub before_cells: usize,
     pub terrain_cells: usize,
     pub particle_cells: usize,
+    pub removed_cells: usize,
     pub lost_cells: usize,
     pub gained_cells: usize,
     pub before_mass_kg: f64,
     pub terrain_mass_kg: f64,
     pub particle_mass_kg: f64,
+    pub removed_mass_kg: f64,
     pub lost_mass_kg: f64,
     pub gained_mass_kg: f64,
     pub max_cell_deviation: usize,
@@ -245,17 +234,21 @@ impl Stats {
         before: Stock,
         terrain: Stock,
         particles: Stock,
+        removed: Stock,
     ) -> Transfer {
         self.bodies += 1;
         self.terrain_bodies += usize::from(terrain.cells > 0);
         self.before_cells += before.cells;
         self.terrain_cells += terrain.cells;
         self.particle_cells += particles.cells;
+        self.removed_cells += removed.cells;
         self.before_mass_kg += before.mass_kg;
         self.terrain_mass_kg += terrain.mass_kg;
         self.particle_mass_kg += particles.mass_kg;
-        let cell_delta = before.cells as i64 - (terrain.cells + particles.cells) as i64;
-        let mass_delta = before.mass_kg - terrain.mass_kg - particles.mass_kg;
+        self.removed_mass_kg += removed.mass_kg;
+        let cell_delta =
+            before.cells as i64 - (terrain.cells + particles.cells + removed.cells) as i64;
+        let mass_delta = before.mass_kg - terrain.mass_kg - particles.mass_kg - removed.mass_kg;
         self.lost_cells += cell_delta.max(0) as usize;
         self.gained_cells += (-cell_delta).max(0) as usize;
         self.lost_mass_kg += mass_delta.max(0.0);
@@ -275,9 +268,11 @@ impl Stats {
             before_cells: before.cells,
             terrain_cells: terrain.cells,
             particle_cells: particles.cells,
+            removed_cells: removed.cells,
             before_mass_kg: before.mass_kg,
             terrain_mass_kg: terrain.mass_kg,
             particle_mass_kg: particles.mass_kg,
+            removed_mass_kg: removed.mass_kg,
         }
     }
 }

@@ -204,6 +204,23 @@ impl Terrain {
         keys
     }
 
+    pub(crate) fn hash_into(&self, mut add: impl FnMut(&[u8])) {
+        add(&(self.blocks.len() as u64).to_le_bytes());
+        for key in self.block_keys() {
+            for coordinate in key.0 {
+                add(&coordinate.to_le_bytes());
+            }
+            let block = &self.blocks[&key];
+            add(&block.slots[..]);
+            if let Some(flags) = &block.released_faces {
+                add(&[1]);
+                add(&flags[..]);
+            } else {
+                add(&[0]);
+            }
+        }
+    }
+
     pub fn block_cells(&self, key: Cell) -> impl Iterator<Item = Cell> + '_ {
         self.blocks.get(&key).into_iter().flat_map(move |block| {
             block
@@ -245,7 +262,7 @@ impl Terrain {
         stock
     }
 
-    fn face_released(&self, face: Face) -> bool {
+    pub(crate) fn face_released(&self, face: Face) -> bool {
         self.blocks
             .get(&face.lower.block())
             .and_then(|block| block.released_faces.as_ref())
@@ -366,7 +383,7 @@ impl Terrain {
     #[cfg(test)]
     pub fn connected_fragments(&mut self, changes: &AppliedChanges) -> Connectivity {
         ConnectivitySearch::new(changes, Vec::new())
-            .advance(self, f64::INFINITY)
+            .advance(self, &mut crate::work::WorkBudget::new(usize::MAX))
             .unwrap()
     }
 
@@ -419,7 +436,11 @@ impl ConnectivitySearch {
         }
     }
 
-    pub fn advance(&mut self, terrain: &mut Terrain, deadline: f64) -> Option<Connectivity> {
+    pub fn advance(
+        &mut self,
+        terrain: &mut Terrain,
+        budget: &mut crate::work::WorkBudget,
+    ) -> Option<Connectivity> {
         if self.seeds.is_empty() {
             return Some(Connectivity {
                 status: Status::NoChange,
@@ -436,12 +457,7 @@ impl ConnectivitySearch {
                 fragments: Vec::new(),
             });
         }
-        let mut operations = 0;
-        loop {
-            if operations % 64 == 0 && crate::physics::now_ms() >= deadline {
-                return None;
-            }
-            operations += 1;
+        while budget.try_charge(1) {
             let Some(walk) = &mut self.walk else {
                 let Some(&seed) = self.seeds.get(self.cursor) else {
                     return Some(Connectivity {
@@ -512,6 +528,7 @@ impl ConnectivitySearch {
                 walk.queue.push(next);
             }
         }
+        None
     }
 }
 

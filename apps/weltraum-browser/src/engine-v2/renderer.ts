@@ -14,6 +14,9 @@ interface Body extends VoxelBody {
   mesh: Mesh;
   object: GPUBuffer;
   group: GPUBindGroup;
+  historyPose: Float32Array;
+  historyBounds: Box3;
+  radiusFromOrigin: number;
 }
 
 export interface View {
@@ -33,10 +36,21 @@ const vertexBuffers: GPUVertexBufferLayout[] = [{
 }];
 const posFormat = "rgba32float";
 const normalFormat = "rgba16float";
+const lightFormat = "r32uint";
 const depthFormat = "depth24plus";
 const sun = new Vector3(-0.62, 0.61, 0.49).normalize();
 const blockMeters = blockSize * cellMeters;
 const unitScale = new Vector3(1, 1, 1);
+const historyMovementLimit = 0.0005;
+
+function moveBeyondHistoryLimit(position: Vector3, rotation: Quaternion, body: Body) {
+  const pose = body.historyPose;
+  const translation = Math.hypot(position.x - pose[0], position.y - pose[1], position.z - pose[2]);
+  const { x, y, z, w } = rotation;
+  const chord = Math.min(Math.hypot(x - pose[4], y - pose[5], z - pose[6], w - pose[7]),
+    Math.hypot(x + pose[4], y + pose[5], z + pose[6], w + pose[7]));
+  return translation + 2 * chord * body.radiusFromOrigin >= historyMovementLimit;
+}
 
 function textureTarget(device: GPUDevice, size: GPUExtent3D, format: GPUTextureFormat) {
   const texture = device.createTexture({
@@ -51,7 +65,7 @@ function createBuffers(device: GPUDevice, width: number, height: number) {
   const sets = [0, 1].map(() => ({
     position: textureTarget(device, fullSize, posFormat),
     normal: textureTarget(device, fullSize, normalFormat),
-    light: textureTarget(device, halfSize, posFormat),
+    light: textureTarget(device, halfSize, lightFormat),
   }));
   const depth = textureTarget(device, fullSize, depthFormat);
   return {
@@ -105,8 +119,9 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   const lightingLayout = device.createBindGroupLayout({
     entries: [
       { binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: {} },
-      ...[1, 2, 3, 8, 9].map(binding =>
+      ...[1, 2, 8, 9].map(binding =>
         ({ binding, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: "unfilterable-float" as const } })),
+      { binding: 3, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: "uint" } },
       ...[4, 5, 6, 7, 10].map(binding =>
         ({ binding, visibility: GPUShaderStage.FRAGMENT, buffer: { type: "read-only-storage" as const } })),
     ],
@@ -115,6 +130,10 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   const module = device.createShaderModule({ label: "Sprengplatz", code: sprengplatzShader });
   const messages = (await module.getCompilationInfo()).messages.filter(message => message.type === "error");
   if (messages.length) throw new Error(messages.map(message => `${message.lineNum}: ${message.message}`).join("\n"));
+  const traceOptions = {
+    traceBodies: Number(lightProfile !== "no-bodies" && lightProfile !== "no-rays-or-dirty-history"),
+    traceTerrain: Number(lightProfile !== "no-terrain" && lightProfile !== "no-rays-or-dirty-history"),
+  };
   const [geometry, halfLight, compose, drawLoad] = await Promise.all([
     device.createRenderPipelineAsync({
       layout: meshLayout,
@@ -126,10 +145,9 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     device.createRenderPipelineAsync({
       layout: lightLayout,
       vertex: { module, entryPoint: "fullScreen" },
-      fragment: { module, entryPoint: "halfLight", targets: [{ format: posFormat }],
+      fragment: { module, entryPoint: "halfLight", targets: [{ format: lightFormat }],
         constants: {
-          traceBodies: Number(lightProfile !== "no-bodies" && lightProfile !== "no-rays-or-dirty-history"),
-          traceTerrain: Number(lightProfile !== "no-terrain" && lightProfile !== "no-rays-or-dirty-history"),
+          ...traceOptions,
           rejectDirtyHistory: Number(lightProfile !== "no-dirty-history" && lightProfile !== "no-rays-or-dirty-history"),
         },
       },
@@ -137,7 +155,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     device.createRenderPipelineAsync({
       layout: lightLayout,
       vertex: { module, entryPoint: "fullScreen" },
-      fragment: { module, entryPoint: "compose", targets: [{ format }] },
+      fragment: { module, entryPoint: "compose", targets: [{ format }], constants: traceOptions },
     }),
     gpuLoad ? createGpuLoad(device, gpuLoad) : undefined,
   ]);
@@ -155,7 +173,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   let halfGroups: GPUBindGroup[], composeGroups: GPUBindGroup[];
   let frameIndex = 0, inFlight = 0;
   let historyValid = false;
-  const lastEye = new Vector3(), lastForward = new Vector3();
+  const lastEye = new Vector3(), lastForward = new Vector3(), lastRight = new Vector3(), lastUp = new Vector3();
+  let lastTangent = 0;
   // Compose cannot bind its own current render attachments as dummy input for the unused bindings.
   const dummy = textureTarget(device, [1, 1], posFormat);
   const queryCount = drawLoad ? 8 : 6;
@@ -220,7 +239,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     for (const id of removedIds) {
       const body = bodies.get(id);
       if (body) {
-        invalidation.push(body.bounds);
+        invalidation.push(body.historyBounds.clone().union(body.bounds).expandByScalar(historyMovementLimit));
         body.mesh.buffer.destroy();
         body.object.destroy();
         bodies.delete(id);
@@ -238,8 +257,11 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       device.queue.writeBuffer(object, 0, pose);
       const worldBounds = bounds.clone().translate(position);
       invalidation.push(worldBounds.clone());
+      const radiusFromOrigin = Math.hypot(Math.max(Math.abs(bounds.min.x), Math.abs(bounds.max.x)),
+        Math.max(Math.abs(bounds.min.y), Math.abs(bounds.max.y)), Math.max(Math.abs(bounds.min.z), Math.abs(bounds.max.z)));
       bodies.set(id, { mesh: mesh(faces), object, group: bindUniform(object), localBounds: bounds,
-        bounds: worldBounds, pose, bits, size, bitOffset: 0 });
+        bounds: worldBounds, pose, historyPose: pose.slice(), historyBounds: worldBounds.clone(), radiusFromOrigin,
+        bits, size, bitOffset: 0 });
       bodyMembershipChanged = true;
     }
   }
@@ -252,15 +274,19 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       const values = poses.subarray(index * 7, index * 7 + 7);
       const { pose } = body;
       if (values.every((value, axis) => value === pose[axis < 3 ? axis : axis + 1])) continue;
-      invalidation.push(body.bounds.clone());
       position.fromArray(values);
       rotation.fromArray(values, 3);
       body.bounds.copy(body.localBounds).applyMatrix4(transform.compose(position, rotation, unitScale));
-      invalidation.push(body.bounds.clone());
       pose.set(values.subarray(0, 3));
       pose.set(values.subarray(3), 4);
       device.queue.writeBuffer(body.object, 0, pose);
       bodyPosesChanged = true;
+      // Accumulate drift against the last invalidated pose. Raster and ray geometry both keep the exact pose.
+      if (moveBeyondHistoryLimit(position, rotation, body)) {
+        invalidation.push(body.historyBounds.clone().expandByScalar(historyMovementLimit), body.bounds.clone());
+        body.historyBounds.copy(body.bounds);
+        body.historyPose.set(pose);
+      }
     }
   }
 
@@ -324,12 +350,14 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     const height = Math.max(1, Math.min(device.limits.maxTextureDimension2D, Math.round(canvas.clientHeight * devicePixelRatio)));
     resize(width, height);
     const index = frameIndex % 2;
-    const useHistory = historyValid && lastEye.equals(view.eye) && lastForward.equals(view.forward);
+    const useHistory = historyValid && lastEye.equals(view.eye) && lastForward.equals(view.forward) &&
+      lastRight.equals(view.right) && lastUp.equals(view.up) && lastTangent === view.tangent;
     const dirty = useHistory ? invalidation : [];
+    const historyMode = !useHistory ? 0 : bodyPosesChanged || bodyMembershipChanged || dirty.length ? 2 : 1;
     const lightingRevision = voxelLighting.upload([...bodies.values()], bodyMembershipChanged, bodyPosesChanged, dirty);
     frameData.set([...view.eye, 0, ...view.right, 0, ...view.up, 0, ...view.forward, 0,
       width, height, view.tangent, width / height, ...sun, 0,
-      frameIndex % 4, Number(useHistory), bodies.size, dirty.length]);
+      frameIndex % 4, historyMode, bodies.size, dirty.length]);
     bodyMembershipChanged = false;
     bodyPosesChanged = false;
     invalidation.length = 0;
@@ -384,6 +412,9 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     historyValid = true;
     lastEye.copy(view.eye);
     lastForward.copy(view.forward);
+    lastRight.copy(view.right);
+    lastUp.copy(view.up);
+    lastTangent = view.tangent;
     frameIndex++;
     return { ...result, gpu };
   }

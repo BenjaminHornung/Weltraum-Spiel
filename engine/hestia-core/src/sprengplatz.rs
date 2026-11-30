@@ -56,13 +56,13 @@ pub fn terrain() -> Terrain {
 }
 
 #[derive(Clone, Copy)]
-struct RegionBox {
+pub(crate) struct RegionBox {
     min: Cell,
     size: Cell,
 }
 
 impl RegionBox {
-    fn new(min: [i32; 3], size: [i32; 3]) -> Self {
+    pub(crate) fn new(min: [i32; 3], size: [i32; 3]) -> Self {
         Self {
             min: Cell(min),
             size: Cell(size),
@@ -105,7 +105,7 @@ impl RegionBox {
 
 pub(crate) fn plan(terrain: &Terrain, seed: u64, edit: Edit) -> Option<FracturePlan> {
     let hit = Cell(match edit {
-        Edit::StructureBlast => return None,
+        Edit::StructureBlast | Edit::HouseSideBlast | Edit::HouseWallHole => return None,
         Edit::Cut { cell } | Edit::Grenade { cell } | Edit::Impact { cell, .. } => cell,
         Edit::Sphere { center, .. } => center,
     });
@@ -113,23 +113,19 @@ pub(crate) fn plan(terrain: &Terrain, seed: u64, edit: Edit) -> Option<FractureP
         return None;
     }
     let impact_radius = match edit {
-        Edit::Impact { force_n, .. } => {
+        Edit::Impact { energy_j_kg, .. } => {
             let material = crate::material::material(terrain.material_at(hit)?);
-            let load_ratio = force_n / material.strength_n;
             let material_span = *material.fracture_cells.iter().max().unwrap();
-            if load_ratio > 8.0 {
-                (load_ratio.cbrt() * material_span as f32)
-                    .ceil()
-                    .clamp(3.0, 32.0) as i32
-            } else {
-                3
-            }
+            let excess = (energy_j_kg / material.fracture_energy_j_kg - 1.0).max(0.0);
+            (excess.sqrt() * material_span as f32)
+                .ceil()
+                .clamp(3.0, 24.0) as i32
         }
         _ => 0,
     };
     let impact_chip_radius = (impact_radius / 10).max(1);
     let (cut, mut damage, release_border) = match edit {
-        Edit::StructureBlast => return None,
+        Edit::StructureBlast | Edit::HouseSideBlast | Edit::HouseWallHole => return None,
         Edit::Cut { cell } => (
             RegionBox::new(cell, [4, 4, 4]),
             RegionBox::new(cell.map(|v| v - 1), [6, 6, 6]),
@@ -174,11 +170,16 @@ pub(crate) fn plan(terrain: &Terrain, seed: u64, edit: Edit) -> Option<FractureP
     let mut removed: Vec<_> = cut
         .cells()
         .filter(|&cell| {
-            if let Edit::Impact { force_n, .. } = edit {
+            if let Edit::Impact {
+                force_n,
+                energy_j_kg,
+                ..
+            } = edit
+            {
                 return distance_squared(cell, hit) <= impact_chip_radius.pow(2)
                     && terrain
                         .material_at(cell)
-                        .is_some_and(|id| crate::impact::breaks(id, force_n));
+                        .is_some_and(|id| crate::impact::breaks(id, force_n, energy_j_kg));
             }
             if let Edit::Sphere { radius, .. } = edit
                 && distance_squared(cell, hit) > (radius as i32).pow(2)
@@ -188,6 +189,10 @@ pub(crate) fn plan(terrain: &Terrain, seed: u64, edit: Edit) -> Option<FractureP
             terrain.contains(cell)
         })
         .collect();
+    if matches!(edit, Edit::Impact { .. }) {
+        removed.sort_unstable_by_key(|&cell| (distance_squared(cell, hit), cell.order_zyx()));
+        removed.truncate(7);
+    }
     if matches!(edit, Edit::Grenade { .. }) && removed.len() < GRENADE_CELLS {
         for cell in fill_sparse_cut(terrain, cut, hit, GRENADE_CELLS - removed.len()) {
             damage.include_with_margin(cell);
@@ -216,8 +221,15 @@ pub(crate) fn plan(terrain: &Terrain, seed: u64, edit: Edit) -> Option<FractureP
             Edit::Impact { cell, .. } => Some((Cell(cell), impact_radius.pow(2))),
             _ => None,
         },
-        impact_force_n: match edit {
-            Edit::Impact { force_n, .. } => Some(force_n),
+        impact_load: match edit {
+            Edit::Impact {
+                force_n,
+                energy_j_kg,
+                ..
+            } => Some(ImpactLoad {
+                force_n,
+                energy_j_kg,
+            }),
             _ => None,
         },
         seed,
@@ -235,13 +247,18 @@ pub(crate) struct FracturePlan {
     cut_mask: Vec<bool>,
     release_border: bool,
     sphere_limit: Option<(Cell, i32)>,
-    impact_force_n: Option<f32>,
+    impact_load: Option<ImpactLoad>,
     seed: u64,
     patterns: [Option<Voronoi>; crate::material::COUNT],
     regions: Vec<usize>,
     rim: Vec<(u64, usize)>,
     cursor: usize,
     faces: Vec<Face>,
+}
+
+struct ImpactLoad {
+    force_n: f32,
+    energy_j_kg: f32,
 }
 
 impl FracturePlan {
@@ -255,10 +272,14 @@ impl FracturePlan {
             .map_or(NO_REGION, |i| self.regions[i])
     }
 
-    pub(crate) fn advance(&mut self, terrain: &Terrain, deadline: f64) -> Option<Vec<Face>> {
+    pub(crate) fn advance(
+        &mut self,
+        terrain: &Terrain,
+        budget: &mut crate::work::WorkBudget,
+    ) -> Option<Vec<Face>> {
         let volume = self.regions.len();
         while self.cursor < 2 * volume {
-            if self.cursor % 128 == 0 && crate::physics::now_ms() >= deadline {
+            if !budget.try_charge(1) {
                 return None;
             }
             if self.cursor == volume {
@@ -292,8 +313,9 @@ impl FracturePlan {
             return;
         };
         if self
-            .impact_force_n
-            .is_some_and(|force| !crate::impact::breaks(material_id, force))
+            .impact_load
+            .as_ref()
+            .is_some_and(|load| !crate::impact::breaks(material_id, load.force_n, load.energy_j_kg))
         {
             return;
         }
@@ -354,7 +376,9 @@ fn changes(terrain: &Terrain, seed: u64, edit: Edit) -> Changes {
     let Some(mut plan) = plan(terrain, seed, edit) else {
         return Changes::default();
     };
-    let released_faces = plan.advance(terrain, f64::INFINITY).unwrap();
+    let released_faces = plan
+        .advance(terrain, &mut crate::work::WorkBudget::new(usize::MAX))
+        .unwrap();
     Changes {
         removed: plan.removed,
         released_faces,
@@ -400,14 +424,14 @@ fn fill_sparse_cut(
     nearby.into_iter().take(missing)
 }
 
-struct Voronoi {
+pub(crate) struct Voronoi {
     tiles: RegionBox,
     seeds: Vec<Cell>,
     tile_size: [i32; 3],
 }
 
 impl Voronoi {
-    fn new(seed: u64, damage: RegionBox, tile_size: [i32; 3]) -> Self {
+    pub(crate) fn new(seed: u64, damage: RegionBox, tile_size: [i32; 3]) -> Self {
         let first = tile_at(damage.min, tile_size);
         let last = tile_at(
             Cell(std::array::from_fn(|axis| {
@@ -421,13 +445,7 @@ impl Voronoi {
         );
         let seeds = tiles
             .cells()
-            .map(|tile| {
-                let hash = spatial_hash(seed, tile);
-                Cell(std::array::from_fn(|axis| {
-                    let jitter = ((hash >> (axis * 16)) % 3) as i32 - 1;
-                    tile.0[axis] * tile_size[axis] + tile_size[axis] / 2 + jitter
-                }))
-            })
+            .map(|tile| tile_center(seed, tile, tile_size))
             .collect();
         Self {
             tiles,
@@ -436,7 +454,7 @@ impl Voronoi {
         }
     }
 
-    fn region(&self, cell: Cell) -> usize {
+    pub(crate) fn region(&self, cell: Cell) -> usize {
         let tile = tile_at(cell, self.tile_size);
         // With this jitter the nearest seed lies in this tile or one of
         // its 26 neighbors. The global tile order also resolves distance ties.
@@ -445,6 +463,24 @@ impl Voronoi {
             .min_by_key(|&index| distance_squared(cell, self.seeds[index]))
             .unwrap()
     }
+}
+
+fn tile_center(seed: u64, tile: Cell, tile_size: [i32; 3]) -> Cell {
+    let hash = spatial_hash(seed, tile);
+    Cell(std::array::from_fn(|axis| {
+        let jitter = ((hash >> (axis * 16)) % 3) as i32 - 1;
+        tile.0[axis] * tile_size[axis] + tile_size[axis] / 2 + jitter
+    }))
+}
+
+pub(crate) fn material_region(seed: u64, voxel: Voxel, scale: i32) -> Cell {
+    let tile_size = crate::material::material(voxel.material_id)
+        .fracture_cells
+        .map(|n| n * scale);
+    let tile = tile_at(voxel.cell, tile_size);
+    cells(Cell(tile.0.map(|v| v - 1)), Cell([3; 3]))
+        .min_by_key(|&tile| distance_squared(voxel.cell, tile_center(seed, tile, tile_size)))
+        .unwrap()
 }
 
 fn distance_squared(a: Cell, b: Cell) -> i32 {

@@ -1,12 +1,12 @@
 import { defineConfig } from "@playwright/test";
 
-const port = 5188;
+const port = Number(process.env.HESTIA_V2_PORT ?? 5188);
 
 export default defineConfig({
   testDir: "./tests/engine-v2",
   workers: 1,
   retries: 0,
-  timeout: process.env.HESTIA_V2_SERIES === "1" ? 300_000 : 75_000,
+  timeout: process.env.HESTIA_V2_SERIES === "1" ? 360_000 : 75_000,
   outputDir: process.env.HESTIA_V2_CASE_DIR ?? "./evidence/playwright-output/engine-v2",
   reporter: "list",
   use: {
