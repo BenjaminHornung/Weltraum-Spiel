@@ -67,7 +67,7 @@ const repeats = Number(values.repeats);
 assert(/^[1-9]\d*$/.test(values.repeats) && Number.isSafeInteger(repeats), "repeats must be a positive integer");
 const app = fileURLToPath(new URL("../../", import.meta.url));
 const root = path.resolve(app, "../..");
-const reportRoot = suite === "lagune" ? "phase-3/3.0" : "phase-2/2.3b";
+const reportRoot = suite === "lagune" ? "phase-3/3.1" : "phase-2/2.3b";
 const output = path.join(root, "docs/hestia/engine-v2", reportRoot, tag);
 const pwsh = "C:/IFI_SourceCode/Utils/PowerShell/pwsh.exe";
 const git = "C:/Program Files/Git/cmd/git.exe";
@@ -78,7 +78,8 @@ const gitRead = (...args) => execFileSync(git, args, { cwd: root, encoding: "utf
 const commonGitDir = gitRead("rev-parse", "--path-format=absolute", "--git-common-dir");
 // Use the 2.1 lock too, so both versions exclude each other.
 const lockFile = path.resolve(commonGitDir, "../.hestia-engine-v2-2.1-measure.lock");
-const hostArgs = ["-NoProfile", "-NonInteractive", "-File", host, "-RunnerPid", String(process.pid)];
+const hostArgs = ["-NoProfile", "-NonInteractive", "-File", host, "-RunnerPid", String(process.pid),
+  ...(suite === "lagune" ? ["-CheckIdleMcpBrowser"] : [])];
 const cli = path.join(app, "node_modules/@playwright/test/cli.js");
 const sha256 = async file => createHash("sha256").update(await readFile(file)).digest("hex");
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -135,7 +136,16 @@ async function hostSample(phase) {
   return { phase, ...JSON.parse(result.stdout) };
 }
 
+const ownedBrowserStarts = new Map();
 function verifyHost(sample) {
+  if (sample.phase === "before") ownedBrowserStarts.clear();
+  for (const proc of sample.processes) {
+    if (proc.kind !== "chrome" || !proc.created) continue;
+    // Chrome can outlive its own terminating Playwright worker by one WMI sample.
+    // Pair the PID with creation time so PID reuse never exempts a foreign browser.
+    if (proc.own) ownedBrowserStarts.set(proc.pid, proc.created);
+    else if (ownedBrowserStarts.get(proc.pid) === proc.created) proc.own = true;
+  }
   if (monitorError) throw monitorError;
   assert(sample.power.read && sample.power.acLineStatus === 1, `AC power missing: ${sample.phase}`);
   // The PowerShell command that launched this runner can contain its script name.
@@ -497,7 +507,9 @@ async function runCase(variant, repeat, position) {
       assert(frame.gpu.frameMs <= frame.completedAt - frame.renderStartedAt + 2,
         `GPU timestamp span exceeds encode-to-fence interval in frame ${frame.frame}`);
     }
-    for (const pass of ["frameMs", "rasterMs", "plantsMs", "waterMs", "halfLightMs", "composeMs"]) {
+    const passes = ["frameMs", "rasterMs", "plantsMs", "waterMs", "halfLightMs", "composeMs"];
+    if (gpuTimes.some(times => times.shadowUpdateMs !== undefined)) passes.push("shadowUpdateMs");
+    for (const pass of passes) {
       const times = gpuTimes.map(times => times[pass]);
       assert(times.every(time => Number.isFinite(time) && time >= 0), `Invalid ${pass} timestamp`);
       timedPasses[pass] = { p50: percentile(times, 0.5), p95: percentile(times, 0.95), max: Math.max(...times) };

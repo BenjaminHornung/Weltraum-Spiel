@@ -1,0 +1,1979 @@
+{
+  "base": {
+    "flight": {},
+    "flightN": 0,
+    "flightOver": 0,
+    "label": "rtx-lagune",
+    "tag": "id-basis-mcp-rtx-lagune-2",
+    "seed": 17845293,
+    "gpu": "rtx",
+    "probe": {
+      "width": 1920,
+      "height": 1080,
+      "eye": [
+        10,
+        10.5,
+        3
+      ],
+      "forward": [
+        0.05839671193722981,
+        -0.10511408148701366,
+        0.9927441029329067
+      ],
+      "tangent": 0.4663076581549986,
+      "totalInstances": 5600,
+      "submittedInstances": 3412,
+      "plantPixels": 319064,
+      "unmatchedPlantPixels": 0,
+      "complete": true,
+      "visibleInstances": 688,
+      "visibleWithin150mXZ": 556,
+      "visibleWithin150m3D": 556
+    },
+    "scene": {
+      "plantCount": 5600,
+      "templateCount": 8,
+      "geometryBytes": 9127128,
+      "plantBytes": 720192,
+      "lodMeters": [
+        0.125,
+        0.25,
+        0.5,
+        1,
+        2,
+        4,
+        8
+      ],
+      "sightMeters": 1000,
+      "gpuBytes": 136653320,
+      "visibleTerrainMeters": 1037.0430789430816,
+      "plantVisibility": {
+        "width": 1920,
+        "height": 1080,
+        "eye": [
+          10,
+          10.5,
+          3
+        ],
+        "forward": [
+          0.05839671193722981,
+          -0.10511408148701366,
+          0.9927441029329067
+        ],
+        "tangent": 0.4663076581549986,
+        "totalInstances": 5600,
+        "submittedInstances": 3412,
+        "plantPixels": 319064,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 688,
+        "visibleWithin150mXZ": 556,
+        "visibleWithin150m3D": 556
+      }
+    },
+    "timed": {
+      "frameMs": {
+        "p50": 1.987008,
+        "p95": 3.358272,
+        "max": 15.945024
+      },
+      "rasterMs": {
+        "p50": 0.431488,
+        "p95": 0.529952,
+        "max": 8.56336
+      },
+      "plantsMs": {
+        "p50": 0.216448,
+        "p95": 0.298016,
+        "max": 1.587328
+      },
+      "waterMs": {
+        "p50": 0.098784,
+        "p95": 1.153216,
+        "max": 2.279296
+      },
+      "halfLightMs": {
+        "p50": 0.710432,
+        "p95": 1.013824,
+        "max": 2.621664
+      },
+      "composeMs": {
+        "p50": 0.268608,
+        "p95": 0.770208,
+        "max": 2.616064
+      }
+    },
+    "over": 4,
+    "N": 673,
+    "missing": 0,
+    "path": "repeat-01\\rtx-lagune\\lagune-Messfall-lagune\\browser.json",
+    "fps": 58.77430723418856,
+    "explosion": {
+      "step": 447,
+      "toSubmitMs": 16.89990234375,
+      "framesToSubmit": 1,
+      "toDoneMs": 20.999755859375,
+      "framesToCompletion": 1
+    },
+    "compositor": {},
+    "host": [
+      {
+        "phase": "before",
+        "backgroundCpuPercent": 58.75,
+        "totalCpuPercent": 61,
+        "power": {
+          "read": true,
+          "batteryPercent": 98,
+          "acLineStatus": 1
+        },
+        "utc": "2026-11-30T11:15:28.8883848Z",
+        "mcpBrowserLoad": [
+          {
+            "gpuCounters": 14,
+            "pid": 66000,
+            "gpuPercentSummed": 0,
+            "cpuPercent": 0,
+            "idle": true
+          }
+        ]
+      },
+      {
+        "phase": "during",
+        "power": {
+          "acLineStatus": 1,
+          "read": true,
+          "batteryPercent": 98
+        },
+        "utc": "2026-11-30T11:15:33.0825511Z",
+        "backgroundCpuPercent": 76.75,
+        "mcpBrowserLoad": [
+          {
+            "pid": 66000,
+            "gpuCounters": 14,
+            "gpuPercentSummed": 0,
+            "idle": true,
+            "cpuPercent": 0
+          }
+        ],
+        "totalCpuPercent": 81
+      },
+      {
+        "phase": "during",
+        "utc": "2026-11-30T11:15:38.5166372Z",
+        "totalCpuPercent": 50,
+        "backgroundCpuPercent": 50,
+        "power": {
+          "batteryPercent": 98,
+          "read": true,
+          "acLineStatus": 1
+        },
+        "mcpBrowserLoad": [
+          {
+            "gpuPercentSummed": 0,
+            "cpuPercent": 0,
+            "gpuCounters": 14,
+            "pid": 66000,
+            "idle": true
+          }
+        ]
+      },
+      {
+        "phase": "during",
+        "totalCpuPercent": 50,
+        "mcpBrowserLoad": [
+          {
+            "idle": true,
+            "pid": 66000,
+            "gpuPercentSummed": 0,
+            "cpuPercent": 0,
+            "gpuCounters": 14
+          }
+        ],
+        "backgroundCpuPercent": 58.6875,
+        "utc": "2026-11-30T11:15:43.6386298Z",
+        "power": {
+          "acLineStatus": 1,
+          "read": true,
+          "batteryPercent": 98
+        }
+      },
+      {
+        "phase": "during",
+        "utc": "2026-11-30T11:15:48.9544574Z",
+        "totalCpuPercent": 47,
+        "backgroundCpuPercent": 40.5625,
+        "power": {
+          "acLineStatus": 1,
+          "batteryPercent": 98,
+          "read": true
+        },
+        "mcpBrowserLoad": [
+          {
+            "idle": true,
+            "gpuCounters": 14,
+            "gpuPercentSummed": 0,
+            "cpuPercent": 0,
+            "pid": 66000
+          }
+        ]
+      },
+      {
+        "phase": "during",
+        "totalCpuPercent": 45,
+        "power": {
+          "read": true,
+          "batteryPercent": 98,
+          "acLineStatus": 1
+        },
+        "backgroundCpuPercent": 42.625,
+        "utc": "2026-11-30T11:15:54.2978699Z",
+        "mcpBrowserLoad": [
+          {
+            "gpuCounters": 14,
+            "idle": true,
+            "cpuPercent": 0,
+            "pid": 66000,
+            "gpuPercentSummed": 0
+          }
+        ]
+      },
+      {
+        "phase": "during",
+        "totalCpuPercent": 71,
+        "backgroundCpuPercent": 55.5,
+        "power": {
+          "batteryPercent": 98,
+          "acLineStatus": 1,
+          "read": true
+        },
+        "mcpBrowserLoad": [
+          {
+            "gpuCounters": 14,
+            "gpuPercentSummed": 0,
+            "pid": 66000,
+            "idle": true,
+            "cpuPercent": 0
+          }
+        ],
+        "utc": "2026-11-30T11:15:59.7690388Z"
+      },
+      {
+        "phase": "after",
+        "mcpBrowserLoad": [
+          {
+            "cpuPercent": 0,
+            "idle": true,
+            "pid": 66000,
+            "gpuPercentSummed": 0,
+            "gpuCounters": 14
+          }
+        ],
+        "totalCpuPercent": 57,
+        "backgroundCpuPercent": 58.8125,
+        "utc": "2026-11-30T11:16:03.5729524Z",
+        "power": {
+          "batteryPercent": 98,
+          "read": true,
+          "acLineStatus": 1
+        }
+      }
+    ],
+    "removed": {
+      "terrainCells": 4,
+      "bodyCells": 28,
+      "bodyFragments": 0,
+      "pendingAtEnd": 0
+    },
+    "longest": 18.800000000745058
+  },
+  "byAdapterBase": {
+    "arc": {
+      "flight": {},
+      "flightN": 0,
+      "flightOver": 0,
+      "label": "arc-lagune",
+      "tag": "id-basis-mcp-arc-lagune-1",
+      "seed": 17845293,
+      "gpu": "arc",
+      "probe": {
+        "width": 1920,
+        "height": 1080,
+        "eye": [
+          10,
+          10.5,
+          3
+        ],
+        "forward": [
+          0.05839671193722981,
+          -0.10511408148701366,
+          0.9927441029329067
+        ],
+        "tangent": 0.4663076581549986,
+        "totalInstances": 5600,
+        "submittedInstances": 3412,
+        "plantPixels": 319069,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 688,
+        "visibleWithin150mXZ": 556,
+        "visibleWithin150m3D": 556
+      },
+      "scene": {
+        "plantCount": 5600,
+        "templateCount": 8,
+        "geometryBytes": 9127128,
+        "plantBytes": 720192,
+        "lodMeters": [
+          0.125,
+          0.25,
+          0.5,
+          1,
+          2,
+          4,
+          8
+        ],
+        "sightMeters": 1000,
+        "gpuBytes": 136703504,
+        "visibleTerrainMeters": 1037.0430901152904,
+        "plantVisibility": {
+          "width": 1920,
+          "height": 1080,
+          "eye": [
+            10,
+            10.5,
+            3
+          ],
+          "forward": [
+            0.05839671193722981,
+            -0.10511408148701366,
+            0.9927441029329067
+          ],
+          "tangent": 0.4663076581549986,
+          "totalInstances": 5600,
+          "submittedInstances": 3412,
+          "plantPixels": 319069,
+          "unmatchedPlantPixels": 0,
+          "complete": true,
+          "visibleInstances": 688,
+          "visibleWithin150mXZ": 556,
+          "visibleWithin150m3D": 556
+        }
+      },
+      "timed": {
+        "frameMs": {
+          "p50": 8.298073,
+          "p95": 17.420048,
+          "max": 32.6774
+        },
+        "rasterMs": {
+          "p50": 1.840822,
+          "p95": 4.819501,
+          "max": 8.81833
+        },
+        "plantsMs": {
+          "p50": 1.039889,
+          "p95": 3.224771,
+          "max": 6.657354
+        },
+        "waterMs": {
+          "p50": 0.570413,
+          "p95": 0.975723,
+          "max": 1.663896
+        },
+        "halfLightMs": {
+          "p50": 3.032585,
+          "p95": 6.100066,
+          "max": 11.47696
+        },
+        "composeMs": {
+          "p50": 1.446345,
+          "p95": 2.289413,
+          "max": 4.039141
+        }
+      },
+      "over": 53,
+      "N": 552,
+      "missing": 0,
+      "path": "repeat-01\\arc-lagune\\lagune-Messfall-lagune\\browser.json",
+      "fps": 32.05770329672773,
+      "explosion": {
+        "step": 515,
+        "toSubmitMs": 25.699951171875,
+        "framesToSubmit": 1,
+        "toDoneMs": 38.60009765625,
+        "framesToCompletion": 2
+      },
+      "compositor": {},
+      "host": [
+        {
+          "phase": "before",
+          "mcpBrowserLoad": [
+            {
+              "gpuCounters": 14,
+              "pid": 66000,
+              "gpuPercentSummed": 0,
+              "idle": true,
+              "cpuPercent": 0
+            }
+          ],
+          "backgroundCpuPercent": 40.75,
+          "totalCpuPercent": 41,
+          "power": {
+            "acLineStatus": 1,
+            "read": true,
+            "batteryPercent": 98
+          },
+          "utc": "2026-11-30T11:16:09.2865820Z"
+        },
+        {
+          "phase": "during",
+          "backgroundCpuPercent": 76.5625,
+          "mcpBrowserLoad": [
+            {
+              "gpuCounters": 14,
+              "pid": 66000,
+              "cpuPercent": 0.25,
+              "gpuPercentSummed": 0,
+              "idle": true
+            }
+          ],
+          "power": {
+            "read": true,
+            "acLineStatus": 1,
+            "batteryPercent": 98
+          },
+          "totalCpuPercent": 59,
+          "utc": "2026-11-30T11:16:13.5424920Z"
+        },
+        {
+          "phase": "during",
+          "backgroundCpuPercent": 51.9375,
+          "totalCpuPercent": 71,
+          "mcpBrowserLoad": [
+            {
+              "cpuPercent": 0,
+              "gpuPercentSummed": 0,
+              "idle": true,
+              "gpuCounters": 14,
+              "pid": 66000
+            }
+          ],
+          "power": {
+            "acLineStatus": 1,
+            "read": true,
+            "batteryPercent": 98
+          },
+          "utc": "2026-11-30T11:16:19.1024415Z"
+        },
+        {
+          "phase": "during",
+          "backgroundCpuPercent": 52.5625,
+          "totalCpuPercent": 64,
+          "power": {
+            "read": true,
+            "acLineStatus": 1,
+            "batteryPercent": 98
+          },
+          "utc": "2026-11-30T11:16:24.8625770Z",
+          "mcpBrowserLoad": [
+            {
+              "gpuCounters": 14,
+              "pid": 66000,
+              "cpuPercent": 0,
+              "idle": true,
+              "gpuPercentSummed": 0
+            }
+          ]
+        },
+        {
+          "phase": "during",
+          "utc": "2026-11-30T11:16:30.9193941Z",
+          "mcpBrowserLoad": [
+            {
+              "gpuPercentSummed": 0,
+              "pid": 66000,
+              "cpuPercent": 0,
+              "idle": true,
+              "gpuCounters": 14
+            }
+          ],
+          "power": {
+            "acLineStatus": 1,
+            "batteryPercent": 98,
+            "read": true
+          },
+          "totalCpuPercent": 87,
+          "backgroundCpuPercent": 71.75
+        },
+        {
+          "phase": "during",
+          "backgroundCpuPercent": 56.8125,
+          "mcpBrowserLoad": [
+            {
+              "idle": true,
+              "gpuPercentSummed": 0,
+              "gpuCounters": 14,
+              "cpuPercent": 0.1875,
+              "pid": 66000
+            }
+          ],
+          "utc": "2026-11-30T11:16:36.6657439Z",
+          "totalCpuPercent": 59,
+          "power": {
+            "batteryPercent": 98,
+            "read": true,
+            "acLineStatus": 1
+          }
+        },
+        {
+          "phase": "after",
+          "mcpBrowserLoad": [
+            {
+              "gpuPercentSummed": 0,
+              "pid": 66000,
+              "cpuPercent": 0,
+              "gpuCounters": 14,
+              "idle": true
+            }
+          ],
+          "utc": "2026-11-30T11:16:39.9860151Z",
+          "backgroundCpuPercent": 49.0625,
+          "power": {
+            "batteryPercent": 98,
+            "read": true,
+            "acLineStatus": 1
+          },
+          "totalCpuPercent": 41
+        }
+      ],
+      "removed": {
+        "terrainCells": 33,
+        "bodyCells": 97,
+        "bodyFragments": 10,
+        "pendingAtEnd": 0
+      },
+      "longest": 27.300000000745058
+    },
+    "rtx": {
+      "flight": {},
+      "flightN": 0,
+      "flightOver": 0,
+      "label": "rtx-lagune",
+      "tag": "id-basis-mcp-rtx-lagune-2",
+      "seed": 17845293,
+      "gpu": "rtx",
+      "probe": {
+        "width": 1920,
+        "height": 1080,
+        "eye": [
+          10,
+          10.5,
+          3
+        ],
+        "forward": [
+          0.05839671193722981,
+          -0.10511408148701366,
+          0.9927441029329067
+        ],
+        "tangent": 0.4663076581549986,
+        "totalInstances": 5600,
+        "submittedInstances": 3412,
+        "plantPixels": 319064,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 688,
+        "visibleWithin150mXZ": 556,
+        "visibleWithin150m3D": 556
+      },
+      "scene": {
+        "plantCount": 5600,
+        "templateCount": 8,
+        "geometryBytes": 9127128,
+        "plantBytes": 720192,
+        "lodMeters": [
+          0.125,
+          0.25,
+          0.5,
+          1,
+          2,
+          4,
+          8
+        ],
+        "sightMeters": 1000,
+        "gpuBytes": 136653320,
+        "visibleTerrainMeters": 1037.0430789430816,
+        "plantVisibility": {
+          "width": 1920,
+          "height": 1080,
+          "eye": [
+            10,
+            10.5,
+            3
+          ],
+          "forward": [
+            0.05839671193722981,
+            -0.10511408148701366,
+            0.9927441029329067
+          ],
+          "tangent": 0.4663076581549986,
+          "totalInstances": 5600,
+          "submittedInstances": 3412,
+          "plantPixels": 319064,
+          "unmatchedPlantPixels": 0,
+          "complete": true,
+          "visibleInstances": 688,
+          "visibleWithin150mXZ": 556,
+          "visibleWithin150m3D": 556
+        }
+      },
+      "timed": {
+        "frameMs": {
+          "p50": 1.987008,
+          "p95": 3.358272,
+          "max": 15.945024
+        },
+        "rasterMs": {
+          "p50": 0.431488,
+          "p95": 0.529952,
+          "max": 8.56336
+        },
+        "plantsMs": {
+          "p50": 0.216448,
+          "p95": 0.298016,
+          "max": 1.587328
+        },
+        "waterMs": {
+          "p50": 0.098784,
+          "p95": 1.153216,
+          "max": 2.279296
+        },
+        "halfLightMs": {
+          "p50": 0.710432,
+          "p95": 1.013824,
+          "max": 2.621664
+        },
+        "composeMs": {
+          "p50": 0.268608,
+          "p95": 0.770208,
+          "max": 2.616064
+        }
+      },
+      "over": 4,
+      "N": 673,
+      "missing": 0,
+      "path": "repeat-01\\rtx-lagune\\lagune-Messfall-lagune\\browser.json",
+      "fps": 58.77430723418856,
+      "explosion": {
+        "step": 447,
+        "toSubmitMs": 16.89990234375,
+        "framesToSubmit": 1,
+        "toDoneMs": 20.999755859375,
+        "framesToCompletion": 1
+      },
+      "compositor": {},
+      "host": [
+        {
+          "phase": "before",
+          "backgroundCpuPercent": 58.75,
+          "totalCpuPercent": 61,
+          "power": {
+            "read": true,
+            "batteryPercent": 98,
+            "acLineStatus": 1
+          },
+          "utc": "2026-11-30T11:15:28.8883848Z",
+          "mcpBrowserLoad": [
+            {
+              "gpuCounters": 14,
+              "pid": 66000,
+              "gpuPercentSummed": 0,
+              "cpuPercent": 0,
+              "idle": true
+            }
+          ]
+        },
+        {
+          "phase": "during",
+          "power": {
+            "acLineStatus": 1,
+            "read": true,
+            "batteryPercent": 98
+          },
+          "utc": "2026-11-30T11:15:33.0825511Z",
+          "backgroundCpuPercent": 76.75,
+          "mcpBrowserLoad": [
+            {
+              "pid": 66000,
+              "gpuCounters": 14,
+              "gpuPercentSummed": 0,
+              "idle": true,
+              "cpuPercent": 0
+            }
+          ],
+          "totalCpuPercent": 81
+        },
+        {
+          "phase": "during",
+          "utc": "2026-11-30T11:15:38.5166372Z",
+          "totalCpuPercent": 50,
+          "backgroundCpuPercent": 50,
+          "power": {
+            "batteryPercent": 98,
+            "read": true,
+            "acLineStatus": 1
+          },
+          "mcpBrowserLoad": [
+            {
+              "gpuPercentSummed": 0,
+              "cpuPercent": 0,
+              "gpuCounters": 14,
+              "pid": 66000,
+              "idle": true
+            }
+          ]
+        },
+        {
+          "phase": "during",
+          "totalCpuPercent": 50,
+          "mcpBrowserLoad": [
+            {
+              "idle": true,
+              "pid": 66000,
+              "gpuPercentSummed": 0,
+              "cpuPercent": 0,
+              "gpuCounters": 14
+            }
+          ],
+          "backgroundCpuPercent": 58.6875,
+          "utc": "2026-11-30T11:15:43.6386298Z",
+          "power": {
+            "acLineStatus": 1,
+            "read": true,
+            "batteryPercent": 98
+          }
+        },
+        {
+          "phase": "during",
+          "utc": "2026-11-30T11:15:48.9544574Z",
+          "totalCpuPercent": 47,
+          "backgroundCpuPercent": 40.5625,
+          "power": {
+            "acLineStatus": 1,
+            "batteryPercent": 98,
+            "read": true
+          },
+          "mcpBrowserLoad": [
+            {
+              "idle": true,
+              "gpuCounters": 14,
+              "gpuPercentSummed": 0,
+              "cpuPercent": 0,
+              "pid": 66000
+            }
+          ]
+        },
+        {
+          "phase": "during",
+          "totalCpuPercent": 45,
+          "power": {
+            "read": true,
+            "batteryPercent": 98,
+            "acLineStatus": 1
+          },
+          "backgroundCpuPercent": 42.625,
+          "utc": "2026-11-30T11:15:54.2978699Z",
+          "mcpBrowserLoad": [
+            {
+              "gpuCounters": 14,
+              "idle": true,
+              "cpuPercent": 0,
+              "pid": 66000,
+              "gpuPercentSummed": 0
+            }
+          ]
+        },
+        {
+          "phase": "during",
+          "totalCpuPercent": 71,
+          "backgroundCpuPercent": 55.5,
+          "power": {
+            "batteryPercent": 98,
+            "acLineStatus": 1,
+            "read": true
+          },
+          "mcpBrowserLoad": [
+            {
+              "gpuCounters": 14,
+              "gpuPercentSummed": 0,
+              "pid": 66000,
+              "idle": true,
+              "cpuPercent": 0
+            }
+          ],
+          "utc": "2026-11-30T11:15:59.7690388Z"
+        },
+        {
+          "phase": "after",
+          "mcpBrowserLoad": [
+            {
+              "cpuPercent": 0,
+              "idle": true,
+              "pid": 66000,
+              "gpuPercentSummed": 0,
+              "gpuCounters": 14
+            }
+          ],
+          "totalCpuPercent": 57,
+          "backgroundCpuPercent": 58.8125,
+          "utc": "2026-11-30T11:16:03.5729524Z",
+          "power": {
+            "batteryPercent": 98,
+            "read": true,
+            "acLineStatus": 1
+          }
+        }
+      ],
+      "removed": {
+        "terrainCells": 4,
+        "bodyCells": 28,
+        "bodyFragments": 0,
+        "pendingAtEnd": 0
+      },
+      "longest": 18.800000000745058
+    }
+  },
+  "cases": [
+    {
+      "flight": {
+        "frameMs": {
+          "p95": 3.689824,
+          "max": 4.10736
+        },
+        "rasterMs": {
+          "p95": 0.388416,
+          "max": 0.797056
+        },
+        "halfLightMs": {
+          "p95": 0.638432,
+          "max": 0.6648
+        },
+        "shadowUpdateMs": {
+          "p95": 0,
+          "max": 0
+        },
+        "composeMs": {
+          "p95": 0.531104,
+          "max": 0.731488
+        },
+        "plantsMs": {
+          "p95": 2.278496,
+          "max": 2.76128
+        },
+        "waterMs": {
+          "p95": 0.114944,
+          "max": 0.32096
+        }
+      },
+      "flightN": 541,
+      "flightOver": 0,
+      "label": "rtx-lagune",
+      "tag": "freigabe-1-rtx-lagune-2",
+      "seed": 17845293,
+      "gpu": "rtx",
+      "probe": {
+        "width": 1920,
+        "height": 1080,
+        "eye": [
+          10,
+          10.5,
+          3
+        ],
+        "forward": [
+          0.05839671193722981,
+          -0.10511408148701366,
+          0.9927441029329067
+        ],
+        "tangent": 0.4663076581549986,
+        "totalInstances": 146435,
+        "submittedInstances": 79379,
+        "plantPixels": 491999,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 8092,
+        "visibleWithin150mXZ": 7455,
+        "visibleWithin150m3D": 7455
+      },
+      "scene": {
+        "plantCount": 146435,
+        "templateCount": 11,
+        "geometryBytes": 9127128,
+        "plantBytes": 4134792,
+        "lodMeters": [
+          0.125,
+          0.25,
+          0.5,
+          1,
+          2,
+          4,
+          8
+        ],
+        "sightMeters": 1000,
+        "gpuBytes": 332357440,
+        "visibleTerrainMeters": 1037.0430789430816,
+        "plantVisibility": {
+          "width": 1920,
+          "height": 1080,
+          "eye": [
+            10,
+            10.5,
+            3
+          ],
+          "forward": [
+            0.05839671193722981,
+            -0.10511408148701366,
+            0.9927441029329067
+          ],
+          "tangent": 0.4663076581549986,
+          "totalInstances": 146435,
+          "submittedInstances": 79379,
+          "plantPixels": 491999,
+          "unmatchedPlantPixels": 0,
+          "complete": true,
+          "visibleInstances": 8092,
+          "visibleWithin150mXZ": 7455,
+          "visibleWithin150m3D": 7455
+        },
+        "shadowResolution": 2048,
+        "staticShadowGpuMs": 19.8168,
+        "lightStride": 2,
+        "ambientDirections": 8
+      },
+      "timed": {
+        "frameMs": {
+          "p50": 2.038816,
+          "p95": 2.755456,
+          "max": 4.19456
+        },
+        "rasterMs": {
+          "p50": 0.178112,
+          "p95": 0.19856,
+          "max": 0.641152
+        },
+        "plantsMs": {
+          "p50": 0.247104,
+          "p95": 0.278496,
+          "max": 0.740768
+        },
+        "waterMs": {
+          "p50": 0.101696,
+          "p95": 0.62784,
+          "max": 2.477568
+        },
+        "halfLightMs": {
+          "p50": 0.692992,
+          "p95": 0.976928,
+          "max": 1.680256
+        },
+        "composeMs": {
+          "p50": 0.54048,
+          "p95": 1.147264,
+          "max": 1.86496
+        },
+        "shadowUpdateMs": {
+          "p50": 0,
+          "p95": 0,
+          "max": 0.148576
+        }
+      },
+      "over": 0,
+      "N": 668,
+      "missing": 0,
+      "path": "repeat-01\\rtx-lagune\\lagune-Messfall-lagune\\browser.json",
+      "fps": 58.86517649438657,
+      "explosion": {
+        "step": 445,
+        "toSubmitMs": 22.69970703125,
+        "framesToSubmit": 1,
+        "toDoneMs": 27.999755859375,
+        "framesToCompletion": 2
+      },
+      "compositor": {},
+      "host": [
+        {
+          "phase": "before",
+          "backgroundCpuPercent": 49.25,
+          "power": {
+            "batteryPercent": 98,
+            "acLineStatus": 1,
+            "read": true
+          },
+          "totalCpuPercent": 53,
+          "mcpBrowserLoad": [
+            {
+              "idle": true,
+              "pid": 66000,
+              "cpuPercent": 0,
+              "gpuPercentSummed": 0,
+              "gpuCounters": 14
+            }
+          ],
+          "utc": "2026-11-30T11:40:21.9533060Z"
+        },
+        {
+          "phase": "during",
+          "backgroundCpuPercent": 64.625,
+          "totalCpuPercent": 73,
+          "utc": "2026-11-30T11:40:25.6838923Z",
+          "power": {
+            "acLineStatus": 1,
+            "read": true,
+            "batteryPercent": 98
+          },
+          "mcpBrowserLoad": [
+            {
+              "idle": true,
+              "gpuPercentSummed": 0,
+              "gpuCounters": 14,
+              "pid": 66000,
+              "cpuPercent": 0.1875
+            }
+          ]
+        },
+        {
+          "phase": "during",
+          "mcpBrowserLoad": [
+            {
+              "gpuPercentSummed": 0,
+              "gpuCounters": 14,
+              "cpuPercent": 0,
+              "idle": true,
+              "pid": 66000
+            }
+          ],
+          "power": {
+            "acLineStatus": 1,
+            "batteryPercent": 98,
+            "read": true
+          },
+          "totalCpuPercent": 76,
+          "utc": "2026-11-30T11:40:31.4604759Z",
+          "backgroundCpuPercent": 64
+        },
+        {
+          "phase": "during",
+          "mcpBrowserLoad": [
+            {
+              "idle": true,
+              "gpuCounters": 14,
+              "pid": 66000,
+              "gpuPercentSummed": 0,
+              "cpuPercent": 0
+            }
+          ],
+          "backgroundCpuPercent": 57.1875,
+          "utc": "2026-11-30T11:40:36.6543344Z",
+          "totalCpuPercent": 67,
+          "power": {
+            "acLineStatus": 1,
+            "read": true,
+            "batteryPercent": 98
+          }
+        },
+        {
+          "phase": "during",
+          "backgroundCpuPercent": 55.625,
+          "mcpBrowserLoad": [
+            {
+              "gpuCounters": 14,
+              "idle": true,
+              "cpuPercent": 0,
+              "gpuPercentSummed": 0,
+              "pid": 66000
+            }
+          ],
+          "totalCpuPercent": 70,
+          "utc": "2026-11-30T11:40:42.0159798Z",
+          "power": {
+            "acLineStatus": 1,
+            "batteryPercent": 98,
+            "read": true
+          }
+        },
+        {
+          "phase": "during",
+          "utc": "2026-11-30T11:40:47.7270491Z",
+          "power": {
+            "read": true,
+            "batteryPercent": 98,
+            "acLineStatus": 1
+          },
+          "mcpBrowserLoad": [
+            {
+              "gpuPercentSummed": 0,
+              "pid": 66000,
+              "idle": true,
+              "gpuCounters": 14,
+              "cpuPercent": 0
+            }
+          ],
+          "totalCpuPercent": 87,
+          "backgroundCpuPercent": 72.875
+        },
+        {
+          "phase": "during",
+          "backgroundCpuPercent": 211.3125,
+          "utc": "2026-11-30T11:40:53.4180131Z",
+          "power": {
+            "acLineStatus": 1,
+            "read": true,
+            "batteryPercent": 98
+          },
+          "mcpBrowserLoad": [
+            {
+              "cpuPercent": 0,
+              "idle": true,
+              "pid": 66000,
+              "gpuCounters": 14,
+              "gpuPercentSummed": 0
+            }
+          ],
+          "totalCpuPercent": 69
+        },
+        {
+          "phase": "after",
+          "utc": "2026-11-30T11:40:57.3189890Z",
+          "mcpBrowserLoad": [
+            {
+              "idle": true,
+              "gpuCounters": 14,
+              "pid": 66000,
+              "gpuPercentSummed": 0,
+              "cpuPercent": 0.1875
+            }
+          ],
+          "power": {
+            "batteryPercent": 98,
+            "read": true,
+            "acLineStatus": 1
+          },
+          "totalCpuPercent": 87,
+          "backgroundCpuPercent": 81.9375
+        }
+      ],
+      "removed": {
+        "terrainCells": 10,
+        "bodyCells": 5,
+        "bodyFragments": 0,
+        "pendingAtEnd": 0
+      },
+      "longest": 17.199999999254942
+    },
+    {
+      "flight": {
+        "frameMs": {
+          "p95": 14.647669,
+          "max": 16.978227
+        },
+        "rasterMs": {
+          "p95": 4.814136,
+          "max": 5.407883
+        },
+        "halfLightMs": {
+          "p95": 1.622907,
+          "max": 1.980873
+        },
+        "shadowUpdateMs": {
+          "p95": 0,
+          "max": 0.978744
+        },
+        "composeMs": {
+          "p95": 3.587269,
+          "max": 4.202214
+        },
+        "plantsMs": {
+          "p95": 6.043035,
+          "max": 7.267038
+        },
+        "waterMs": {
+          "p95": 1.071191,
+          "max": 1.344106
+        }
+      },
+      "flightN": 274,
+      "flightOver": 6,
+      "label": "arc-lagune",
+      "tag": "freigabe-1-arc-lagune-2",
+      "seed": 17845293,
+      "gpu": "arc",
+      "probe": {
+        "width": 1920,
+        "height": 1080,
+        "eye": [
+          10,
+          10.5,
+          3
+        ],
+        "forward": [
+          0.05839671193722981,
+          -0.10511408148701366,
+          0.9927441029329067
+        ],
+        "tangent": 0.4663076581549986,
+        "totalInstances": 146435,
+        "submittedInstances": 79377,
+        "plantPixels": 505393,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 9127,
+        "visibleWithin150mXZ": 8253,
+        "visibleWithin150m3D": 8253
+      },
+      "scene": {
+        "plantCount": 146435,
+        "templateCount": 11,
+        "geometryBytes": 9127128,
+        "plantBytes": 4119816,
+        "lodMeters": [
+          0.125,
+          0.25,
+          0.5,
+          1,
+          2,
+          4,
+          8
+        ],
+        "sightMeters": 1000,
+        "gpuBytes": 225449816,
+        "visibleTerrainMeters": 1037.0430901152904,
+        "plantVisibility": {
+          "width": 1920,
+          "height": 1080,
+          "eye": [
+            10,
+            10.5,
+            3
+          ],
+          "forward": [
+            0.05839671193722981,
+            -0.10511408148701366,
+            0.9927441029329067
+          ],
+          "tangent": 0.4663076581549986,
+          "totalInstances": 146435,
+          "submittedInstances": 79377,
+          "plantPixels": 505393,
+          "unmatchedPlantPixels": 0,
+          "complete": true,
+          "visibleInstances": 9127,
+          "visibleWithin150mXZ": 8253,
+          "visibleWithin150m3D": 8253
+        },
+        "shadowResolution": 1024,
+        "staticShadowGpuMs": 11.227951,
+        "lightStride": 4,
+        "ambientDirections": 4
+      },
+      "timed": {
+        "frameMs": {
+          "p50": 6.10517,
+          "p95": 7.839013,
+          "max": 9.408431
+        },
+        "rasterMs": {
+          "p50": 0.676038,
+          "p95": 0.87963,
+          "max": 1.249784
+        },
+        "plantsMs": {
+          "p50": 1.343221,
+          "p95": 1.483689,
+          "max": 2.126549
+        },
+        "waterMs": {
+          "p50": 0.539007,
+          "p95": 0.735932,
+          "max": 0.9464
+        },
+        "halfLightMs": {
+          "p50": 1.268273,
+          "p95": 1.677177,
+          "max": 2.014623
+        },
+        "composeMs": {
+          "p50": 2.017279,
+          "p95": 2.721233,
+          "max": 3.768623
+        },
+        "shadowUpdateMs": {
+          "p50": 0,
+          "p95": 0,
+          "max": 1.904207
+        }
+      },
+      "over": 0,
+      "N": 665,
+      "missing": 0,
+      "path": "repeat-01\\arc-lagune\\lagune-Messfall-lagune\\browser.json",
+      "fps": 58.2,
+      "explosion": {
+        "step": 447,
+        "toSubmitMs": 24.5,
+        "framesToSubmit": 2,
+        "toDoneMs": 36.60009765625,
+        "framesToCompletion": 2
+      },
+      "compositor": {},
+      "host": [
+        {
+          "phase": "before",
+          "totalCpuPercent": 64,
+          "backgroundCpuPercent": 52.5625,
+          "power": {
+            "batteryPercent": 98,
+            "read": true,
+            "acLineStatus": 1
+          },
+          "mcpBrowserLoad": [
+            {
+              "cpuPercent": 0.1875,
+              "idle": true,
+              "gpuPercentSummed": 0,
+              "gpuCounters": 14,
+              "pid": 66000
+            }
+          ],
+          "utc": "2026-11-30T11:41:53.6877477Z"
+        },
+        {
+          "phase": "during",
+          "backgroundCpuPercent": 68.0625,
+          "power": {
+            "read": true,
+            "acLineStatus": 1,
+            "batteryPercent": 98
+          },
+          "totalCpuPercent": 72,
+          "utc": "2026-11-30T11:41:57.3814790Z",
+          "mcpBrowserLoad": [
+            {
+              "gpuPercentSummed": 0,
+              "pid": 66000,
+              "gpuCounters": 14,
+              "idle": true,
+              "cpuPercent": 0
+            }
+          ]
+        },
+        {
+          "phase": "during",
+          "mcpBrowserLoad": [
+            {
+              "cpuPercent": 0,
+              "gpuCounters": 14,
+              "idle": true,
+              "gpuPercentSummed": 0,
+              "pid": 66000
+            }
+          ],
+          "power": {
+            "batteryPercent": 98,
+            "read": true,
+            "acLineStatus": 1
+          },
+          "backgroundCpuPercent": 64,
+          "utc": "2026-11-30T11:42:02.5885861Z",
+          "totalCpuPercent": 82
+        },
+        {
+          "phase": "during",
+          "power": {
+            "read": true,
+            "acLineStatus": 1,
+            "batteryPercent": 98
+          },
+          "utc": "2026-11-30T11:42:07.7058512Z",
+          "backgroundCpuPercent": 52.5,
+          "mcpBrowserLoad": [
+            {
+              "pid": 66000,
+              "cpuPercent": 0,
+              "gpuCounters": 14,
+              "gpuPercentSummed": 0,
+              "idle": true
+            }
+          ],
+          "totalCpuPercent": 61
+        },
+        {
+          "phase": "during",
+          "mcpBrowserLoad": [
+            {
+              "gpuPercentSummed": 0,
+              "pid": 66000,
+              "idle": true,
+              "cpuPercent": 0,
+              "gpuCounters": 14
+            }
+          ],
+          "backgroundCpuPercent": 53.125,
+          "power": {
+            "acLineStatus": 1,
+            "read": true,
+            "batteryPercent": 98
+          },
+          "totalCpuPercent": 58,
+          "utc": "2026-11-30T11:42:12.9381060Z"
+        },
+        {
+          "phase": "during",
+          "utc": "2026-11-30T11:42:17.8397082Z",
+          "totalCpuPercent": 52,
+          "mcpBrowserLoad": [
+            {
+              "idle": true,
+              "cpuPercent": 0,
+              "gpuPercentSummed": 0,
+              "pid": 66000,
+              "gpuCounters": 14
+            }
+          ],
+          "backgroundCpuPercent": 52.375,
+          "power": {
+            "read": true,
+            "batteryPercent": 98,
+            "acLineStatus": 1
+          }
+        },
+        {
+          "phase": "during",
+          "power": {
+            "acLineStatus": 1,
+            "batteryPercent": 98,
+            "read": true
+          },
+          "backgroundCpuPercent": 60.1875,
+          "mcpBrowserLoad": [
+            {
+              "idle": true,
+              "cpuPercent": 0,
+              "gpuCounters": 14,
+              "pid": 66000,
+              "gpuPercentSummed": 0
+            }
+          ],
+          "totalCpuPercent": 69,
+          "utc": "2026-11-30T11:42:23.0255710Z"
+        },
+        {
+          "phase": "after",
+          "mcpBrowserLoad": [
+            {
+              "pid": 66000,
+              "idle": true,
+              "gpuCounters": 14,
+              "gpuPercentSummed": 0,
+              "cpuPercent": 0
+            }
+          ],
+          "backgroundCpuPercent": 50.4375,
+          "utc": "2026-11-30T11:42:27.0518629Z",
+          "totalCpuPercent": 47,
+          "power": {
+            "acLineStatus": 1,
+            "read": true,
+            "batteryPercent": 98
+          }
+        }
+      ],
+      "removed": {
+        "terrainCells": 0,
+        "bodyCells": 16,
+        "bodyFragments": 0,
+        "pendingAtEnd": 0
+      },
+      "longest": 19.199999999254942
+    },
+    {
+      "flight": {},
+      "flightN": 0,
+      "flightOver": 0,
+      "label": "rtx-lagune-sichtbar",
+      "tag": "freigabe-1-rtx-lagune-sichtbar-1",
+      "seed": 17845293,
+      "gpu": "rtx",
+      "probe": {
+        "width": 1920,
+        "height": 1080,
+        "eye": [
+          10,
+          10.5,
+          3
+        ],
+        "forward": [
+          0.05839671193722981,
+          -0.10511408148701366,
+          0.9927441029329067
+        ],
+        "tangent": 0.4663076581549986,
+        "totalInstances": 146435,
+        "submittedInstances": 79379,
+        "plantPixels": 491999,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 8092,
+        "visibleWithin150mXZ": 7455,
+        "visibleWithin150m3D": 7455
+      },
+      "scene": {
+        "plantCount": 146435,
+        "templateCount": 11,
+        "geometryBytes": 9127128,
+        "plantBytes": 4134792,
+        "lodMeters": [
+          0.125,
+          0.25,
+          0.5,
+          1,
+          2,
+          4,
+          8
+        ],
+        "sightMeters": 1000,
+        "gpuBytes": 332374360,
+        "visibleTerrainMeters": 1037.0430789430816,
+        "plantVisibility": {
+          "width": 1920,
+          "height": 1080,
+          "eye": [
+            10,
+            10.5,
+            3
+          ],
+          "forward": [
+            0.05839671193722981,
+            -0.10511408148701366,
+            0.9927441029329067
+          ],
+          "tangent": 0.4663076581549986,
+          "totalInstances": 146435,
+          "submittedInstances": 79379,
+          "plantPixels": 491999,
+          "unmatchedPlantPixels": 0,
+          "complete": true,
+          "visibleInstances": 8092,
+          "visibleWithin150mXZ": 7455,
+          "visibleWithin150m3D": 7455
+        },
+        "shadowResolution": 2048,
+        "staticShadowGpuMs": 19.853376,
+        "lightStride": 2,
+        "ambientDirections": 8
+      },
+      "timed": {
+        "frameMs": {
+          "p50": 2.194592,
+          "p95": 2.482784,
+          "max": 14.294752
+        },
+        "rasterMs": {
+          "p50": 0.173632,
+          "p95": 0.20704,
+          "max": 3.023872
+        },
+        "plantsMs": {
+          "p50": 0.247904,
+          "p95": 0.252512,
+          "max": 4.182784
+        },
+        "waterMs": {
+          "p50": 0.102976,
+          "p95": 0.557984,
+          "max": 2.457696
+        },
+        "halfLightMs": {
+          "p50": 0.931264,
+          "p95": 1.048064,
+          "max": 2.40896
+        },
+        "composeMs": {
+          "p50": 0.521088,
+          "p95": 0.813568,
+          "max": 3.362112
+        },
+        "shadowUpdateMs": {
+          "p50": 0,
+          "p95": 0.132544,
+          "max": 0.135328
+        }
+      },
+      "over": 2,
+      "N": 195,
+      "missing": 0,
+      "path": "repeat-01\\rtx-lagune-sichtbar\\lagune-Messfall-lagune\\browser.json",
+      "fps": 58.20187003721253,
+      "explosion": {
+        "step": 157,
+        "toSubmitMs": 23.599853515625,
+        "framesToSubmit": 1,
+        "toDoneMs": 28.89990234375,
+        "framesToCompletion": 2
+      },
+      "compositor": {
+        "threshold": 99,
+        "framesToChange": 2,
+        "frameTimestampMs": 31.794921875,
+        "frameReceivedMs": 32.7998046875
+      },
+      "host": [
+        {
+          "phase": "before",
+          "backgroundCpuPercent": 46.0625,
+          "utc": "2026-11-30T11:42:31.8083631Z",
+          "mcpBrowserLoad": [
+            {
+              "cpuPercent": 0,
+              "pid": 66000,
+              "idle": true,
+              "gpuCounters": 14,
+              "gpuPercentSummed": 0
+            }
+          ],
+          "totalCpuPercent": 64,
+          "power": {
+            "batteryPercent": 98,
+            "acLineStatus": 1,
+            "read": true
+          }
+        },
+        {
+          "phase": "during",
+          "totalCpuPercent": 78,
+          "utc": "2026-11-30T11:42:35.5042961Z",
+          "backgroundCpuPercent": 66.625,
+          "mcpBrowserLoad": [
+            {
+              "pid": 66000,
+              "idle": true,
+              "gpuPercentSummed": 0,
+              "cpuPercent": 0,
+              "gpuCounters": 14
+            }
+          ],
+          "power": {
+            "read": true,
+            "acLineStatus": 1,
+            "batteryPercent": 98
+          }
+        },
+        {
+          "phase": "during",
+          "backgroundCpuPercent": 53.125,
+          "utc": "2026-11-30T11:42:40.8262349Z",
+          "power": {
+            "batteryPercent": 98,
+            "acLineStatus": 1,
+            "read": true
+          },
+          "totalCpuPercent": 62,
+          "mcpBrowserLoad": [
+            {
+              "gpuPercentSummed": 0,
+              "cpuPercent": 0,
+              "gpuCounters": 14,
+              "pid": 66000,
+              "idle": true
+            }
+          ]
+        },
+        {
+          "phase": "during",
+          "backgroundCpuPercent": 54.25,
+          "mcpBrowserLoad": [
+            {
+              "gpuCounters": 14,
+              "cpuPercent": 0.1875,
+              "gpuPercentSummed": 0,
+              "idle": true,
+              "pid": 66000
+            }
+          ],
+          "totalCpuPercent": 72,
+          "utc": "2026-11-30T11:42:45.9118006Z",
+          "power": {
+            "batteryPercent": 98,
+            "acLineStatus": 1,
+            "read": true
+          }
+        },
+        {
+          "phase": "after",
+          "utc": "2026-11-30T11:42:49.9790287Z",
+          "mcpBrowserLoad": [
+            {
+              "gpuPercentSummed": 0,
+              "idle": true,
+              "pid": 66000,
+              "gpuCounters": 14,
+              "cpuPercent": 0
+            }
+          ],
+          "backgroundCpuPercent": 75.3125,
+          "power": {
+            "batteryPercent": 98,
+            "read": true,
+            "acLineStatus": 1
+          },
+          "totalCpuPercent": 80
+        }
+      ],
+      "removed": {
+        "terrainCells": 0,
+        "bodyCells": 0,
+        "bodyFragments": 0,
+        "pendingAtEnd": 0
+      },
+      "longest": 17.899999998509884
+    },
+    {
+      "flight": {},
+      "flightN": 0,
+      "flightOver": 0,
+      "label": "arc-lagune-sichtbar",
+      "tag": "freigabe-1-arc-lagune-sichtbar-1",
+      "seed": 17845293,
+      "gpu": "arc",
+      "probe": {
+        "width": 1920,
+        "height": 1080,
+        "eye": [
+          10,
+          10.5,
+          3
+        ],
+        "forward": [
+          0.05839671193722981,
+          -0.10511408148701366,
+          0.9927441029329067
+        ],
+        "tangent": 0.4663076581549986,
+        "totalInstances": 146435,
+        "submittedInstances": 79377,
+        "plantPixels": 505393,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 9127,
+        "visibleWithin150mXZ": 8253,
+        "visibleWithin150m3D": 8253
+      },
+      "scene": {
+        "plantCount": 146435,
+        "templateCount": 11,
+        "geometryBytes": 9127128,
+        "plantBytes": 4119816,
+        "lodMeters": [
+          0.125,
+          0.25,
+          0.5,
+          1,
+          2,
+          4,
+          8
+        ],
+        "sightMeters": 1000,
+        "gpuBytes": 225437744,
+        "visibleTerrainMeters": 1037.0430901152904,
+        "plantVisibility": {
+          "width": 1920,
+          "height": 1080,
+          "eye": [
+            10,
+            10.5,
+            3
+          ],
+          "forward": [
+            0.05839671193722981,
+            -0.10511408148701366,
+            0.9927441029329067
+          ],
+          "tangent": 0.4663076581549986,
+          "totalInstances": 146435,
+          "submittedInstances": 79377,
+          "plantPixels": 505393,
+          "unmatchedPlantPixels": 0,
+          "complete": true,
+          "visibleInstances": 9127,
+          "visibleWithin150mXZ": 8253,
+          "visibleWithin150m3D": 8253
+        },
+        "shadowResolution": 1024,
+        "staticShadowGpuMs": 13.570436,
+        "lightStride": 4,
+        "ambientDirections": 4
+      },
+      "timed": {
+        "frameMs": {
+          "p50": 5.572256,
+          "p95": 8.338177,
+          "max": 9.873064
+        },
+        "rasterMs": {
+          "p50": 0.673433,
+          "p95": 0.928328,
+          "max": 2.328736
+        },
+        "plantsMs": {
+          "p50": 1.406918,
+          "p95": 1.53447,
+          "max": 1.783582
+        },
+        "waterMs": {
+          "p50": 0.499476,
+          "p95": 0.59635,
+          "max": 0.674475
+        },
+        "halfLightMs": {
+          "p50": 0.889109,
+          "p95": 1.431397,
+          "max": 1.74202
+        },
+        "composeMs": {
+          "p50": 1.404522,
+          "p95": 2.114466,
+          "max": 2.309621
+        },
+        "shadowUpdateMs": {
+          "p50": 0,
+          "p95": 0.278384,
+          "max": 1.372179
+        }
+      },
+      "over": 0,
+      "N": 187,
+      "missing": 0,
+      "path": "repeat-01\\arc-lagune-sichtbar\\lagune-Messfall-lagune\\browser.json",
+      "fps": 56.7333491039369,
+      "explosion": {
+        "step": 145,
+        "toSubmitMs": 8.5,
+        "framesToSubmit": 1,
+        "toDoneMs": 16.800048828125,
+        "framesToCompletion": 1
+      },
+      "compositor": {
+        "threshold": 181,
+        "framesToChange": 2,
+        "frameTimestampMs": 17.4111328125,
+        "frameReceivedMs": 23.400146484375
+      },
+      "host": [
+        {
+          "phase": "before",
+          "backgroundCpuPercent": 44.0625,
+          "mcpBrowserLoad": [
+            {
+              "pid": 66000,
+              "gpuCounters": 14,
+              "cpuPercent": 0,
+              "idle": true,
+              "gpuPercentSummed": 0
+            }
+          ],
+          "power": {
+            "read": true,
+            "batteryPercent": 98,
+            "acLineStatus": 1
+          },
+          "totalCpuPercent": 49,
+          "utc": "2026-11-30T11:42:54.9414069Z"
+        },
+        {
+          "phase": "during",
+          "utc": "2026-11-30T11:42:58.5606387Z",
+          "totalCpuPercent": 51,
+          "mcpBrowserLoad": [
+            {
+              "cpuPercent": 0,
+              "gpuCounters": 14,
+              "gpuPercentSummed": 0,
+              "pid": 66000,
+              "idle": true
+            }
+          ],
+          "backgroundCpuPercent": 64.5625,
+          "power": {
+            "acLineStatus": 1,
+            "batteryPercent": 98,
+            "read": true
+          }
+        },
+        {
+          "phase": "during",
+          "utc": "2026-11-30T11:43:03.8298355Z",
+          "totalCpuPercent": 86,
+          "backgroundCpuPercent": 67.4375,
+          "mcpBrowserLoad": [
+            {
+              "idle": true,
+              "cpuPercent": 0,
+              "pid": 66000,
+              "gpuCounters": 14,
+              "gpuPercentSummed": 0
+            }
+          ],
+          "power": {
+            "batteryPercent": 98,
+            "acLineStatus": 1,
+            "read": true
+          }
+        },
+        {
+          "phase": "during",
+          "power": {
+            "acLineStatus": 1,
+            "batteryPercent": 98,
+            "read": true
+          },
+          "totalCpuPercent": 75,
+          "mcpBrowserLoad": [
+            {
+              "cpuPercent": 0,
+              "idle": true,
+              "gpuCounters": 14,
+              "pid": 66000,
+              "gpuPercentSummed": 0
+            }
+          ],
+          "backgroundCpuPercent": 68.4375,
+          "utc": "2026-11-30T11:43:09.0193631Z"
+        },
+        {
+          "phase": "after",
+          "mcpBrowserLoad": [
+            {
+              "idle": true,
+              "gpuPercentSummed": 0,
+              "gpuCounters": 14,
+              "cpuPercent": 0,
+              "pid": 66000
+            }
+          ],
+          "power": {
+            "read": true,
+            "batteryPercent": 98,
+            "acLineStatus": 1
+          },
+          "backgroundCpuPercent": 66.0625,
+          "utc": "2026-11-30T11:43:12.3242281Z",
+          "totalCpuPercent": 83
+        }
+      ],
+      "removed": {
+        "terrainCells": 0,
+        "bodyCells": 21,
+        "bodyFragments": 0,
+        "pendingAtEnd": 0
+      },
+      "longest": 22.300000000745058
+    }
+  ]
+}

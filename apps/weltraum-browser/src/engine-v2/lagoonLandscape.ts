@@ -50,15 +50,17 @@ export function buildLandscape(heightAt: SurfaceHeight, exteriorBase: number) {
     const v = Math.floor(((z + extent) % edge) * tile.side / edge);
     return heights[tile.start + u + tile.side * v];
   }
-  const chunks = new Map<number, { x: number; z: number; faces: number[] }>();
+  const chunks = new Map<string, { x: number; z: number; halfWidth:number; minY:number; maxY:number; faces: number[] }>();
   for (let i = 0; i < tiles.length; i++) {
     const x0 = (i % tilesAcross) * edge - extent, z0 = Math.floor(i / tilesAcross) * edge - extent;
     if (x0 >= 0 && x0 < 64 && z0 >= 0 && z0 < 64) continue;
-    const cx = Math.floor((x0 + extent) / 128), cz = Math.floor((z0 + extent) / 128);
-    const id = cx + 16 * cz;
+    // Split the high-resolution collar into small culling units, without changing any faces.
+    const width = x0>=-128 && x0<128 && z0>=-128 && z0<128 ? 16 : 128;
+    const cx = Math.floor(x0/width), cz = Math.floor(z0/width);
+    const id = [width,cx,cz].join(",");
     let chunk = chunks.get(id);
     if (!chunk) {
-      chunk = { x: cx * 128 - extent + 64, z: cz * 128 - extent + 64, faces: [] };
+      chunk = { x:(cx+.5)*width, z:(cz+.5)*width, halfWidth:width*.5, minY:Math.min(0,exteriorBase), maxY:0, faces:[] };
       chunks.set(id, chunk);
     }
     const faces = chunk.faces;
@@ -68,6 +70,8 @@ export function buildLandscape(heightAt: SurfaceHeight, exteriorBase: number) {
       let rowStart = 0;
       for (let u = 0; u < side; u++) {
         const x = x0 + u * step, h = heights[start + u + v * side];
+        chunk.maxY=Math.max(chunk.maxY,h);
+        chunk.minY=Math.min(chunk.minY,h);
         if (u + 1 === side || heights[start + u + 1 + v * side] !== h) {
           faces.push(x0 + rowStart * step, h, z, 3, step, (u - rowStart + 1) * step);
           rowStart = u + 1;

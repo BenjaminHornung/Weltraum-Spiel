@@ -13,7 +13,7 @@ export const plantPitch = 1 / 32;
 const boxTriangles = [0, 1, 2, 2, 1, 3];
 
 // All cuboid corners are snapped to the template's independent 3.125 cm grid.
-function plantTemplate(species: number, detail: number) {
+function plantTemplate(species: number, detail: number, reduced: boolean) {
   const vertices: number[] = [];
   const random = lagoonRandom(1141 + species * 531);
   function box(x: number, y: number, z: number, w: number, h: number, d: number, color: number) {
@@ -112,6 +112,40 @@ function plantTemplate(species: number, detail: number) {
       box((r+.145)*dx,h*.89,(r+.145)*dz,.067,h*.17,.07,species===2?8:10);
       if(detail===0) box((r+.08)*dx,h*.19,(r+.08)*dz,.22,.095,.16,5);
     }
+  } else if (species >= speciesCount) {
+    // Low herbs share a small, voxel-snapped clump mesh. Individual stems
+    // remain separate plants in the placement map at every detail level.
+    const bush = species === speciesCount + 1;
+    const material = bush ? 3 : species === speciesCount + 2 ? 5 : 11;
+    if (reduced && detail > 0) {
+      // Two crossed, double-sided leaf clusters retain the footprint of a distant
+      // herb on Intel. Near plants and tree canopies keep their voxel geometry.
+      const width=bush ? .48 : .36, height=bush ? .61 : .39;
+      for (let axis=0;axis<2;axis++) {
+        const corners=[[-width*.60,0],[width*.42,.1],[width*.70,height*.74],[-width*.25,height]];
+        for(let side=0;side<2;side++) for(const index of [0,1,2,0,2,3]) {
+          const [x,y]=corners[side ? 3-index : index];
+          const snap=(v:number)=>Math.round(v/plantPitch)*plantPitch;
+          // Lean both cards so their crowns also cover texels in the overhead AO map.
+          const rise = Math.round(y/(2*plantPitch))*2*plantPitch;
+          const face = axis===0 ? 5-side : side;
+          vertices.push(axis===0?snap(x):-.5*rise,rise,axis===1?snap(x):.5*rise,
+            material*8+face+.5);
+        }
+      }
+      return new Float32Array(vertices);
+    }
+    const stems = detail === 0 ? 5 : detail === 1 ? 3 : 2;
+    for (let i=0;i<stems;i++) {
+      const angle=i*2.399;
+      const x=Math.cos(angle), z=Math.sin(angle);
+      const length=(bush ? .48 : .32)*(.6+.4*random());
+      const width=bush ? .19 : .085;
+      box(x*length*.31,0,z*length*.31,width+Math.abs(x)*length*.48,
+        length*.63,width+Math.abs(z)*length*.48,material);
+      box(x*length*.67,length*.55,z*length*.67,width+Math.abs(x)*length*.34,
+        length*(bush ? .60 : .28),width+Math.abs(z)*length*.34,material+1);
+    }
   } else if (species === 7) {
     // Woody understory fills the space between flat groundcover and tree crowns.
     const shoots = detail === 0 ? 6 : 3;
@@ -149,9 +183,10 @@ function plantTemplate(species: number, detail: number) {
   return new Float32Array(vertices);
 }
 
-export function lagoonPlants(seed: number, surface: (x: number,z: number)=>number) {
+export function lagoonPlants(seed: number, surface: (x: number,z: number)=>number, reduced = false) {
   const random = lagoonRandom(seed ^ 0x364fa81);
-  const groups = Array.from({length:speciesCount*3}, () => [] as number[]);
+  const totalSpecies = speciesCount + 3;
+  const groups = Array.from({length:totalSpecies*3}, () => [] as number[]);
   const treeSites = new Map<string, {x:number;z:number}[]>();
   let count = 0;
   function plant(x:number,z:number,species:number,scale:number) {
@@ -160,7 +195,8 @@ export function lagoonPlants(seed: number, surface: (x: number,z: number)=>numbe
     const distance=Math.hypot(x-32,z-32);
     // Small ground plants reach subpixel leaf detail much earlier than a tree canopy.
     const detailDistance = distance / (species < 2 ? 1 : .42 * scale);
-    const detail=detailDistance<88 ? 0 : detailDistance<230 ? 1 : 2;
+    const detail=detailDistance<(reduced && species>=speciesCount ? 30 : 88) ? 0
+      : detailDistance<(reduced && species>=speciesCount ? 95 : 230) ? 1 : 2;
     if(species<2) {
       const gx=Math.floor(x/7), gz=Math.floor(z/7);
       for(let iz=gz-1;iz<=gz+1;iz++) for(let ix=gx-1;ix<=gx+1;ix++) {
@@ -209,9 +245,35 @@ if (surface(px,pz)>lagoonWaterY+1.4) plant(px,pz,random()<.52 ? 7 : 4,.78+.64*ra
       plant(px,pz,species,scale);
     }
   }
-  return { count, templateCount:speciesCount, groups:groups.flatMap((instances,i)=>
+  // Branch from existing colonies and tree sites. Clear sand and the gaps
+  // between colonies remain open; on steep sides only terrace tops take root.
+  const occupied = new Set<number>();
+  for (let group=0;group<speciesCount*3;group++) {
+    const anchors=groups[group];
+    const underTree=group<6;
+    for (let i=0;i<anchors.length;i+=6) {
+      const x=anchors[i], z=anchors[i+2];
+      const local=Math.hypot(x-32,z-32)<190;
+      const shoots=local ? (underTree ? 95 : 62) : (underTree ? 30 : 15);
+      const reach=underTree ? 4.6*anchors[i+3] : 2.4+3.2*random();
+      const colonySpecies=speciesCount+(underTree ? 1 : random()<.32 ? 2 : 0);
+      for (let j=0;j<shoots;j++) {
+        const angle=random()*Math.PI*2, radius=reach*Math.sqrt(random());
+        const px=x+Math.cos(angle)*radius, pz=z+Math.sin(angle)*radius;
+        const y=surface(px,pz);
+        if(y<lagoonWaterY+.65 || Math.abs(y-surface(px+.14,pz))>.26 ||
+            Math.abs(y-surface(px,pz+.14))>.26) continue;
+        const key=(Math.floor(px*5)+8192)*16384+Math.floor(pz*5)+8192;
+        if(occupied.has(key)) continue;
+        occupied.add(key);
+        const size=(.65+random()*.95)*(1-.22*radius/reach);
+        plant(px,pz,colonySpecies,size);
+      }
+    }
+  }
+  return { count, templateCount:totalSpecies, groups:groups.flatMap((instances,i)=>
     instances.length ? [{species:Math.floor(i/3),
       canopy: i<3 ? {height:5.8, radius:2.4} : i<6 ? {height:3.9, radius:1.65} : undefined,
-      vertices:plantTemplate(Math.floor(i/3),i%3),
+      vertices:plantTemplate(Math.floor(i/3),i%3,reduced),
       instances:new Float32Array(instances)}] : []) };
 }

@@ -43,6 +43,7 @@ struct Body {
 
 override lagoonMode: bool = false;
 override reuseStableLight: bool = false;
+override lightStride: i32 = 2;
 override traceBodies: bool = true;
 override traceTerrain: bool = true;
 override rejectDirtyHistory: bool = true;
@@ -228,10 +229,13 @@ fn invalidatedAt(point: vec4f, sunInverse: vec3f) -> bool {
   return false;
 }
 
-fn phaseOffset(phase: u32) -> vec2i { return vec2i(i32(phase & 1u), i32(phase >> 1u)); }
+fn phaseOffset(phase: u32) -> vec2i {
+  let quadrant=vec2i(i32(phase & 1u), i32(phase >> 1u));
+  return quadrant*(lightStride/2)+vec2i(lightStride/4);
+}
 
 fn samplePixel(pixel: vec2i, phase: u32) -> vec2i {
-  return min(pixel * 2 + phaseOffset(phase), vec2i(frame.screen.xy) - 1);
+  return min(pixel * lightStride + phaseOffset(phase), vec2i(frame.screen.xy) - 1);
 }
 
 fn compatible(point: vec4f, candidate: vec4f, normal: vec3f, candidateNormal: vec3f) -> bool {
@@ -280,7 +284,7 @@ fn compatible(point: vec4f, candidate: vec4f, normal: vec3f, candidateNormal: ve
 
 fn upsample(pixel: vec2i, point: vec4f, normal: vec3f) -> vec2f {
   let phase = u32(frame.control.x);
-  let samplePosition = vec2f(pixel - phaseOffset(phase)) * 0.5;
+  let samplePosition = vec2f(pixel - phaseOffset(phase)) / f32(lightStride);
   let base = vec2i(floor(samplePosition));
   let fraction = fract(samplePosition);
   let last = vec2i(textureDimensions(history)) - 1;

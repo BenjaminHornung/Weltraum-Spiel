@@ -1,0 +1,167 @@
+import type { View } from "./renderer";
+
+interface ProbeGrove {
+  shape: GPUBuffer;
+  vertices: number;
+  source: Float32Array;
+  visible: Float32Array;
+  sourceSlots?: Uint32Array;
+  count: number;
+}
+
+export const plantVisibilityShader = /* wgsl */ `
+struct PlantIdVertex {
+  @builtin(position) @invariant clip: vec4f,
+  @location(0) @interpolate(flat) id: u32,
+}
+@vertex fn plantIdVertex(@location(0) local: vec4f, @location(1) origin: vec4f,
+    @location(2) rotation: vec2f, @location(3) id: u32) -> PlantIdVertex {
+  return PlantIdVertex(plantGeometry(local, origin, rotation).clip, id);
+}
+@fragment fn plantCoverage(@builtin(position) pixel: vec4f) -> @location(0) u32 {
+  return select(0u, 0xffffffffu, textureLoad(positions, vec2i(pixel.xy), 0).w == 3.);
+}
+@fragment fn plantIdFragment(@builtin(position) pixel: vec4f, @location(0) @interpolate(flat) id: u32) -> @location(0) u32 {
+  if (textureLoad(positions, vec2i(pixel.xy), 0).w != 3.) { discard; }
+  return id;
+}
+`;
+
+// The original opaque pass writes with "less". An earlier coplanar plant wins a tie.
+// Replay in reverse draw and instance order so the same ID wins the final color write.
+export async function createPlantVisibilityProbe(device: GPUDevice, module: GPUShaderModule,
+    plantBuffers: GPUVertexBufferLayout[], depthFormat: GPUTextureFormat) {
+  const groupLayout = device.createBindGroupLayout({ entries: [
+    { binding: 0, visibility: GPUShaderStage.VERTEX, buffer: { type: "uniform" } },
+    { binding: 1, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: "unfilterable-float" } },
+  ] });
+  const layout = device.createPipelineLayout({ bindGroupLayouts: [groupLayout] });
+  const targets: GPUColorTargetState[] = [{ format: "r32uint" }];
+  const [coverage, ids] = await Promise.all([
+    device.createRenderPipelineAsync({
+      label: "Plant coverage from the opaque G-buffer", layout,
+      vertex: { module, entryPoint: "fullScreen" },
+      fragment: { module, entryPoint: "plantCoverage", targets },
+      depthStencil: { format: depthFormat, depthWriteEnabled: false, depthCompare: "always" },
+    }),
+    device.createRenderPipelineAsync({
+      label: "Visible plant instance IDs", layout,
+      vertex: { module, entryPoint: "plantIdVertex", buffers: [...plantBuffers, {
+        arrayStride: 4, stepMode: "instance", attributes: [{ shaderLocation: 3, offset: 0, format: "uint32" }],
+      }] },
+      fragment: { module, entryPoint: "plantIdFragment", targets },
+      primitive: { cullMode: "back" },
+      depthStencil: { format: depthFormat, depthWriteEnabled: false, depthCompare: "equal" },
+    }),
+  ]);
+
+  function upload(label: string, data: Uint32Array<ArrayBuffer> | Float32Array<ArrayBuffer>) {
+    const buffer = device.createBuffer({
+      label, size: Math.max(4, data.byteLength), usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
+    });
+    if (data.length) device.queue.writeBuffer(buffer, 0, data);
+    return buffer;
+  }
+
+  return function encode(encoder: GPUCommandEncoder, width: number, height: number, frame: GPUBuffer,
+      depth: GPUTextureView, positions: GPUTextureView, groves: readonly ProbeGrove[], view: View) {
+    const submittedInstances = groves.reduce((sum, grove) => sum + grove.count, 0);
+    const totalInstances = groves.reduce((sum, grove) => sum + grove.source.length / 6, 0);
+    const instanceIds = new Uint32Array(submittedInstances);
+    const poses = new Float32Array(submittedInstances * 6);
+    const distances = new Uint8Array(totalInstances + 1);
+    let base = 1, cursor = 0;
+    const draws = groves.map(grove => {
+      if (!grove.sourceSlots) throw new Error("Plant probe requires source instance indices");
+      const first = cursor;
+      for (let slot = grove.count - 1; slot >= 0; slot--) {
+        const src = slot * 6;
+        const id = base + grove.sourceSlots[slot];
+        instanceIds[cursor] = id;
+        poses.set(grove.visible.subarray(src, src + 6), cursor++ * 6);
+        const dx = grove.visible[src] - view.eye.x, dz = grove.visible[src + 2] - view.eye.z;
+        const dy = grove.visible[src + 1] - view.eye.y;
+        const xz2 = dx * dx + dz * dz;
+        distances[id] = Number(xz2 <= 150 * 150) + Number(xz2 + dy * dy <= 150 * 150);
+      }
+      base += grove.source.length / 6;
+      return { first, grove };
+    });
+
+    const sites = upload("Probe plant transforms", poses);
+    const keys = upload("Probe plant IDs", instanceIds);
+    const texture = device.createTexture({ size: [width, height], format: "r32uint",
+      usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC });
+    const rowBytes = Math.ceil(width * 4 / 256) * 256;
+    const buffer = device.createBuffer({ size: rowBytes * height, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+    const bind = device.createBindGroup({ layout: groupLayout, entries: [
+      { binding: 0, resource: { buffer: frame } }, { binding: 1, resource: positions },
+    ] });
+    const pass = encoder.beginRenderPass({ label: "One-shot plant visibility",
+      colorAttachments: [{ view: texture.createView(), loadOp: "clear", clearValue: [0,0,0,0], storeOp: "store" }],
+      depthStencilAttachment: { view: depth, depthReadOnly: true },
+    });
+    pass.setBindGroup(0, bind);
+    pass.setPipeline(coverage);
+    pass.draw(3);
+    pass.setPipeline(ids);
+    for (const { first, grove } of draws.reverse()) {
+      if (!grove.count) continue;
+      pass.setVertexBuffer(0, grove.shape);
+      pass.setVertexBuffer(1, sites, first * 24, grove.count * 24);
+      pass.setVertexBuffer(2, keys, first * 4, grove.count * 4);
+      pass.draw(grove.vertices, grove.count);
+    }
+    pass.end();
+    encoder.copyTextureToBuffer({ texture }, { buffer, bytesPerRow: rowBytes }, [width, height]);
+    const eye = view.eye.toArray(), forward = view.forward.toArray(), tangent = view.tangent;
+    return async () => {
+      try {
+        await buffer.mapAsync(GPUMapMode.READ);
+        const pixels = new Uint32Array(buffer.getMappedRange());
+        const visible = new Set<number>();
+        let plantPixels = 0, unmatchedPlantPixels = 0;
+        for (let y = 0; y < height; y++) {
+          const row = y * rowBytes / 4;
+          for (let x = 0; x < width; x++) {
+            const id = pixels[row + x];
+            if (id === 0) continue;
+            plantPixels++;
+            if (id === 0xffffffff) unmatchedPlantPixels++;
+            else if (id <= totalInstances) visible.add(id);
+            else throw new Error(`Invalid plant ID ${id} at ${x},${y}`);
+          }
+        }
+        let visibleWithin150mXZ = 0, visibleWithin150m3D = 0;
+        for (const id of visible) {
+          if (distances[id] >= 1) visibleWithin150mXZ++;
+          if (distances[id] === 2) visibleWithin150m3D++;
+        }
+        return { width, height, eye, forward, tangent, totalInstances, submittedInstances, plantPixels,
+          unmatchedPlantPixels, complete: unmatchedPlantPixels === 0, visibleInstances: visible.size,
+          visibleWithin150mXZ, visibleWithin150m3D };
+      } finally {
+        buffer.destroy();
+        texture.destroy();
+        keys.destroy();
+        sites.destroy();
+      }
+    };
+  };
+}
+
+export interface PlantVisibilityResult {
+  width: number;
+  height: number;
+  eye: number[];
+  forward: number[];
+  tangent: number;
+  totalInstances: number;
+  submittedInstances: number;
+  plantPixels: number;
+  unmatchedPlantPixels: number;
+  complete: boolean;
+  visibleInstances: number;
+  visibleWithin150mXZ: number;
+  visibleWithin150m3D: number;
+}

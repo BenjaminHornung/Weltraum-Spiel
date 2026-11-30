@@ -7,6 +7,9 @@ import { createGpuLoad } from "./gpuLoad";
 import { createLagoonScene, plantBuffers } from "./lagoonScene";
 import { landscapeShader } from "./lagoonShaders";
 import { lagoonAppearance } from "./biomeAppearance";
+import { createLandscapeShadows } from "./landscapeShadows";
+import { createPlantLayer } from "./plantLayer";
+import { createPlantVisibilityProbe, plantVisibilityShader, type PlantVisibilityResult } from "./plantVisibilityProbe";
 
 interface Mesh {
   buffer: GPUBuffer;
@@ -27,7 +30,7 @@ export interface View {
   tangent: number;
 }
 
-export interface GpuTimes { frameMs: number; rasterMs: number; halfLightMs: number; composeMs: number; loadMs?: number; plantsMs?: number; waterMs?: number }
+export interface GpuTimes { frameMs: number; rasterMs: number; halfLightMs: number; composeMs: number; loadMs?: number; plantsMs?: number; waterMs?: number; shadowUpdateMs?: number }
 
 const vertexBuffers: GPUVertexBufferLayout[] = [{
   arrayStride: 24, stepMode: "instance",
@@ -48,9 +51,9 @@ function textureTarget(device: GPUDevice, size: GPUExtent3D, format: GPUTextureF
   return { texture, view: texture.createView() };
 }
 
-function createBuffers(device: GPUDevice, width: number, height: number, samplePositions: boolean, lightFormat: GPUTextureFormat) {
+function createBuffers(device: GPUDevice, width: number, height: number, samplePositions: boolean, lightFormat: GPUTextureFormat, lightStride:number) {
   const fullSize = [width, height];
-  const halfSize = [Math.ceil(width / 2), Math.ceil(height / 2)];
+  const halfSize = [Math.ceil(width / lightStride), Math.ceil(height / lightStride)];
   const sets = [0, 1].map(() => ({
     position: textureTarget(device, fullSize, posFormat, samplePositions),
     normal: textureTarget(device, fullSize, normalFormat),
@@ -90,9 +93,13 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   device.addEventListener("uncapturederror", event => fail(event.error.message));
   void device.lost.then(info => { if (info.reason !== "destroyed") fail(info.message); });
 
-  const lagoon = lagoonSeed === undefined ? undefined : createLagoonScene(device, lagoonSeed);
+  const reduced = /intel|0x8086/i.test(vendor);
+  const lagoon = lagoonSeed === undefined ? undefined : createLagoonScene(device, lagoonSeed, measure, reduced);
   const sunDirection = lagoon ? new Vector3(...lagoonAppearance.sun).normalize() : sun;
+  const shadows = lagoon ? await createLandscapeShadows(device, reduced, lagoonAppearance.sun, vertexBuffers, plantBuffers, timed, lagoon.drawStaticOccluders) : undefined;
+  let coreShadowDirty = true;
   const lightFormat = lagoon ? "rgba16float" : posFormat;
+  const lightStride = lagoon && reduced ? 4 : 2;
   const frameData = new Float32Array(28);
   const uniform = (size: number) => device.createBuffer({ size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const frame = uniform(frameData.byteLength);
@@ -120,6 +127,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
         { binding:11, visibility:GPUShaderStage.FRAGMENT, texture:{sampleType:"float" as const} },
         { binding:12, visibility:GPUShaderStage.FRAGMENT, sampler:{type:"filtering" as const} },
         { binding:13, visibility:GPUShaderStage.FRAGMENT, texture:{sampleType:"float" as const} },
+        { binding:14, visibility:GPUShaderStage.FRAGMENT, texture:{sampleType:"depth" as const,viewDimension:"2d-array" as const} },
+        { binding:15, visibility:GPUShaderStage.FRAGMENT, sampler:{type:"comparison" as const} },
       ] : []),
       ...[4, 5, 6, 7, 10].map(binding =>
         ({ binding, visibility: GPUShaderStage.FRAGMENT, buffer: { type: "read-only-storage" as const } })),
@@ -127,7 +136,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   });
   const lightLayout = device.createPipelineLayout({ bindGroupLayouts: [lightingLayout] });
   const module = device.createShaderModule({ label: lagoon ? "Lagune" : "Sprengplatz",
-    code: lagoon ? sprengplatzShader + landscapeShader(lagoonAppearance) : sprengplatzShader });
+    code: lagoon ? sprengplatzShader + landscapeShader(lagoonAppearance, reduced) + (measure ? plantVisibilityShader : "") : sprengplatzShader });
   const messages = (await module.getCompilationInfo()).messages.filter(message => message.type === "error");
   if (messages.length) throw new Error(messages.map(message => `${message.lineNum}: ${message.message}`).join("\n"));
   const [geometry, halfLight, compose, drawLoad] = await Promise.all([
@@ -143,6 +152,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       vertex: { module, entryPoint: "fullScreen" },
       fragment: { module, entryPoint: "halfLight", targets: [{ format: lightFormat }],
         constants: {
+          lightStride,
           reuseStableLight: Number(Boolean(lagoon) && !lightProfile),
           traceBodies: Number(lightProfile !== "no-bodies" && lightProfile !== "no-rays-or-dirty-history"),
           traceTerrain: Number(lightProfile !== "no-terrain" && lightProfile !== "no-rays-or-dirty-history"),
@@ -153,10 +163,14 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     device.createRenderPipelineAsync({
       layout: lightLayout,
       vertex: { module, entryPoint: "fullScreen" },
-      fragment: { module, entryPoint: lagoon ? "composeLagoon" : "compose", targets: [{ format }] },
+      fragment: { module, entryPoint: lagoon ? "composeLagoon" : "compose", constants:{lightStride}, targets: [{ format }] },
     }),
     gpuLoad ? createGpuLoad(device, gpuLoad) : undefined,
   ]);
+  const plantLayer = lagoon ? await createPlantLayer(device,posFormat,normalFormat,depthFormat) : undefined;
+  const capturePlantVisibility = lagoon && measure
+    ? await createPlantVisibilityProbe(device, module, plantBuffers, depthFormat) : undefined;
+  let plantVisibility: PlantVisibilityResult | undefined;
 
   const [plantPipeline, waterPipeline] = lagoon ? await Promise.all([
     device.createRenderPipelineAsync({
@@ -194,8 +208,9 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   // Compose cannot bind its own current render attachments as dummy input for the unused bindings.
   const dummy = textureTarget(device, [1, 1], posFormat);
   // Resolve only written timestamps, in submission order, including the optional load pass.
-  const plantStamp = 2;
-  const lightStamp = lagoon ? 4 : 2;
+  const rasterStamp = lagoon ? 2 : 0;
+  const plantStamp = rasterStamp + 2;
+  const lightStamp = lagoon ? plantStamp + 2 : 2;
   const loadStamp = lightStamp + 2;
   const composeStamp = loadStamp + (drawLoad ? 2 : 0);
   const waterStamp = composeStamp + 2;
@@ -288,6 +303,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       terrain.set(pageKey, mesh(merged));
     }
     geometryBundle = terrainBundle();
+    coreShadowDirty = true;
   }
 
   function updateBodies({ bodyIds, bodyOrigins, bodyOffsets, bodyCells, removedIds }: Changes) {
@@ -343,7 +359,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     canvas.width = width;
     canvas.height = height;
     buffers?.destroy();
-    buffers = createBuffers(device, width, height, Boolean(measure && lagoon), lightFormat);
+    buffers = createBuffers(device, width, height, Boolean(measure && lagoon), lightFormat, lightStride);
     if (cacheScene) {
       composedImage?.destroy();
       composedImage = device.createTexture({ label: "Cached scene for repeated presentation",
@@ -365,7 +381,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
           { binding: 3, resource: half ? previous.light.view : current.light.view },
           ...voxelLighting.bindings(),
           ...(lagoon ? [{ binding:11, resource:lagoon.sky.view }, { binding:12, resource:lagoon.sky.sampler },
-            { binding:13, resource:lagoon.canopy.view }] : []),
+            { binding:13, resource:lagoon.canopy.view },{binding:14,resource:shadows!.view},
+            {binding:15,resource:shadows!.sampler}] : []),
           { binding: 8, resource: half ? previous.position.view : dummy.view },
           { binding: 9, resource: half ? previous.normal.view : dummy.view },
         ],
@@ -421,28 +438,44 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       timestampWrites: { querySet: queries, beginningOfPassWriteIndex: first, endOfPassWriteIndex: first + 1 },
     } : {};
     const attachment = (view: GPUTextureView) => ({ view, loadOp: "clear" as const, storeOp: "store" as const });
+    const redrawShadow = Boolean(shadows && coreShadowDirty);
+    if (shadows && redrawShadow) {
+      shadows.updateCore(encoder,pass=>{for(const item of terrain.values()) draw(pass,item);},readback ? queries : undefined);
+      coreShadowDirty = false;
+    }
+    const firstStamp = redrawShadow ? 0 : rasterStamp;
     const geometryPass = encoder.beginRenderPass({
       colorAttachments: [attachment(position.view), attachment(normal.view)],
       depthStencilAttachment: {
         view: buffers!.depth.view, depthClearValue: 1, depthLoadOp: "clear", depthStoreOp: lagoon ? "store" : "discard",
-      }, ...timestamps(0),
+      }, ...timestamps(rasterStamp),
     });
     drawScene(geometryPass);
-    if (lagoon && farGroup) {
+    const viewKey=plantLayer ? [...view.eye,...view.forward,...view.right,...view.up,view.tangent,width,height].join(",") : "";
+    if (lagoon && farGroup && !plantLayer?.canReuseView(viewKey)) {
       geometryPass.setBindGroup(1, farGroup);
       lagoon.drawFar(geometryPass, view, width/height);
     }
     geometryPass.end();
-    if (lagoon && plantPipeline) {
+    const probeThisFrame = frameIndex === 3 && capturePlantVisibility !== undefined;
+    if (lagoon && plantPipeline && plantLayer) {
+      const drawVegetation=(pass:GPURenderPassEncoder)=>{
+        pass.setPipeline(plantPipeline);pass.setBindGroup(0,frameGroup);pass.setBindGroup(1,stationaryGroup);
+        lagoon.drawPlants(pass,view,width/height);
+      };
+      const stamp=readback && queries ? {querySet:queries,beginningOfPassWriteIndex:plantStamp} : undefined;
+      const mode=plantLayer.prepare(encoder,viewKey,width,height,pass=>{
+        pass.setPipeline(geometry);pass.setBindGroup(0,frameGroup);pass.setBindGroup(1,farGroup!);
+        lagoon.drawFar(pass,view,width/height);
+        drawVegetation(pass);
+      },stamp);
       const plantPass = encoder.beginRenderPass({ label:"Lagoon plants",
         colorAttachments: [position.view, normal.view].map(view => ({view,loadOp:"load" as const,storeOp:"store" as const})),
-        depthStencilAttachment: {view:buffers!.depth.view,depthLoadOp:"load",depthStoreOp:"discard"},
-        ...timestamps(plantStamp),
+        depthStencilAttachment: {view:buffers!.depth.view,depthLoadOp:"load",depthStoreOp:probeThisFrame ? "store" : "discard"},
+        ...(mode==="built" && queries && readback ? {timestampWrites:{querySet:queries,endOfPassWriteIndex:plantStamp+1}} : timestamps(plantStamp)),
       });
-      plantPass.setPipeline(plantPipeline);
-      plantPass.setBindGroup(0, frameGroup);
-      plantPass.setBindGroup(1, stationaryGroup);
-      lagoon.drawPlants(plantPass, view, width/height);
+      if(mode==="direct") drawVegetation(plantPass);
+      else plantLayer.restore(plantPass);
       plantPass.end();
     }
     const lightPass = encoder.beginRenderPass({ colorAttachments: [attachment(light.view)], ...timestamps(lightStamp) });
@@ -470,8 +503,9 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     if (composedImage) blit(encoder, composedImage);
     if (readback && queries && resolved) {
       readback.busy = true;
-      encoder.resolveQuerySet(queries, 0, queryCount, resolved, 0);
-      encoder.copyBufferToBuffer(resolved, 0, readback.buffer, 0, queryBytes);
+      const written = queryCount-firstStamp;
+      encoder.resolveQuerySet(queries, firstStamp, written, resolved, 0);
+      encoder.copyBufferToBuffer(resolved, 0, readback.buffer, firstStamp*8, written*8);
     }
     // A one-time read of G-buffer scanlines verifies actual visible terrain distance.
     const rowBytes = Math.ceil(width*16/256)*256;
@@ -484,7 +518,13 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
           {buffer:sightProbe,offset:row*rowBytes,bytesPerRow:rowBytes},[width,1]);
       }
     }
+    const readPlantVisibility = probeThisFrame && lagoon && capturePlantVisibility
+      ? capturePlantVisibility(encoder, width, height, frame, buffers!.depth.view, position.view, lagoon.probeGroves(), view)
+      : undefined;
     const result = submit(encoder);
+    if (readPlantVisibility) {
+      void readPlantVisibility().then(result => { plantVisibility = result; }).catch(error => fail(String(error)));
+    }
     if (sightProbe) {
       const eye = view.eye.clone();
       void sightProbe.mapAsync(GPUMapMode.READ).then(() => {
@@ -502,7 +542,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     const gpu = readback?.buffer.mapAsync(GPUMapMode.READ).then((): GpuTimes => {
       const times = new BigUint64Array(readback.buffer.getMappedRange());
       const ms = (start: number, end: number) => Number(times[end] - times[start]) / 1e6;
-      const result = { frameMs: ms(0, lastStamp), rasterMs: ms(0, 1), halfLightMs: ms(lightStamp, lightStamp + 1),
+      const result = { frameMs: ms(firstStamp, lastStamp), rasterMs: ms(rasterStamp, rasterStamp+1), halfLightMs: ms(lightStamp, lightStamp + 1),
+        ...(shadows ? {shadowUpdateMs:redrawShadow ? ms(0,1) : 0} : {}),
         composeMs: ms(composeStamp, composeStamp + 1),
         ...(lagoon ? { plantsMs: ms(plantStamp, plantStamp + 1), waterMs: ms(waterStamp, waterStamp + 1) } : {}),
         ...(drawLoad ? { loadMs: ms(loadStamp, loadStamp + 1) } : {}) };
@@ -521,14 +562,15 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     lagoonStats() {
       if (!lagoon) return undefined;
       const pixels=canvas.width*canvas.height;
-      const halfPixels=Math.ceil(canvas.width/2)*Math.ceil(canvas.height/2);
+      const halfPixels=Math.ceil(canvas.width/lightStride)*Math.ceil(canvas.height/lightStride);
       const targets=buffers ? 52*pixels + 16*halfPixels + (composedImage ? 4*pixels : 0) : 0;
       let bytes=targets+frame.size+stationaryObject.size+(farObject?.size??0)+16+lagoon.sky.bytes+lagoon.canopy.bytes+
         lagoon.stats.geometryBytes+lagoon.stats.plantBytes+(resolved?.size??0)+readbacks.reduce((sum,r)=>sum+r.buffer.size,0);
       for(const item of terrain.values()) bytes+=item.buffer.size;
       for(const item of bodies.values()) bytes+=item.mesh.buffer.size+item.object.size;
       for(const entry of voxelLighting.bindings()) bytes+=entry.resource.buffer.size;
-      return { ...lagoon.stats, gpuBytes:bytes, visibleTerrainMeters };
+      return { ...lagoon.stats, gpuBytes:bytes+shadows!.bytes+(plantLayer?.bytes??0), visibleTerrainMeters, plantVisibility,
+        shadowResolution:shadows!.size, staticShadowGpuMs:shadows!.staticGpuMs, lightStride, ambientDirections:reduced ? 4 : 8 };
     },
     canRender: () => inFlight < queueLimit,
   };

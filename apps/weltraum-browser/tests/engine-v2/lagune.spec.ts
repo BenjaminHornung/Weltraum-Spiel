@@ -105,13 +105,18 @@ test("Messfall lagune", async ({ page, browser }, testInfo) => {
   expect(memoryBefore).toBeGreaterThan(0);
   expect(lagoon.memoryAfter).toBeGreaterThanOrEqual(memoryBefore!);
   expect(lagoon.scene?.gpuBytes).toBeGreaterThan(0);
+  expect(lagoon.scene?.plantVisibility?.complete).toBe(true);
+  expect(lagoon.scene?.plantVisibility?.plantPixels).toBeGreaterThan(0);
+  // Reference seed and camera above: 688 pixel-contributing plants in the 3.0 capture.
+  expect(lagoon.scene!.plantVisibility!.visibleInstances).toBeGreaterThanOrEqual(6880);
   expect(lagoon.scene?.plantCount).toBeGreaterThanOrEqual(2000);
   expect(lagoon.scene?.templateCount).toBeGreaterThanOrEqual(5);
   expect(lagoon.scene?.sightMeters).toBeGreaterThanOrEqual(1000);
   expect(lagoon.scene?.lodMeters).toEqual([0.125, 0.25, 0.5, 1, 2, 4, 8]);
-  if (!capture && gpu === "rtx") {
+  if (!capture) {
     // Cross the physical boundary using the normal free camera, after the timed window.
     await canvas.focus();
+    const flightStart = await page.evaluate(() => window.__engineV2!.frames.length);
     await page.keyboard.down("KeyA");
     try {
       await page.waitForFunction(() => (window.__engineV2?.cameraPosition?.[0] ?? 0) >= 64.2,
@@ -119,6 +124,9 @@ test("Messfall lagune", async ({ page, browser }, testInfo) => {
     } finally {
       await page.keyboard.up("KeyA");
     }
+    const flight = await page.evaluate(start => window.__engineV2!.frames.slice(start)
+      .filter(frame => frame.gpu && frame.completedAt !== undefined).map(frame => frame.gpu), flightStart);
+    await writeFile(testInfo.outputPath("kamerafahrt.json"), JSON.stringify(flight));
     await page.screenshot({ path: testInfo.outputPath("lagune-kernkante.png"), style: screenshotStyle });
     await writeFile(testInfo.outputPath("kameraposition.json"), JSON.stringify(await page.evaluate(() => window.__engineV2?.cameraPosition)));
   }

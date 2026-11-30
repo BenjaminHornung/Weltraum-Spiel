@@ -1,9 +1,12 @@
 import type { BiomeAppearance } from "./biomeAppearance";
+import { landscapeShadowSampling, shadowCoordinates } from "./landscapeShadows";
 import { canopyOrigin, canopySpan } from "./canopyShade";
 
-export function landscapeShader(style: BiomeAppearance) {
+export function landscapeShader(style: BiomeAppearance, reduced: boolean) {
   const rgb = (values: readonly number[]) => `vec3f(${values.join(",")})`;
   return /* wgsl */ `
+${shadowCoordinates}
+${landscapeShadowSampling(reduced)}
 @group(0) @binding(11) var dome: texture_2d<f32>;
 @group(0) @binding(12) var domeSampler: sampler;
 @group(0) @binding(13) var canopy: texture_2d<f32>;
@@ -58,16 +61,29 @@ fn groundColor(point:vec3f,n:vec3f, planted: f32) -> vec3f {
 }
 const leaves=array<vec3f,${style.foliage.length}>(${style.foliage.map(rgb).join(",")});
 
-@vertex fn plantVertex(@location(0) local:vec4f,@location(1) origin:vec4f,@location(2) rotation:vec2f)->Vertex {
+struct PlantVertexOutput {
+  @builtin(position) @invariant clip: vec4f,
+  @location(0) point: vec3f,
+  @location(1) @interpolate(flat) normal: vec3f,
+  @location(2) @interpolate(flat) body: f32,
+}
+
+fn plantGeometry(local:vec4f,origin:vec4f,rotation:vec2f)->PlantVertexOutput {
   let axis=u32(local.w)%8u;
   var n=vec3f(0);
   n[axis/2u]=select(-1.,1.,axis%2u==1u);
+  // Fractional face codes mark the two inclined, double-sided groundcover cards.
+  if(fract(local.w)>.25){ n=normalize(vec3f(n.x,.5*(n.x-n.z),n.z)); }
   let c=rotation.x; let s=rotation.y;
   let p=origin.xyz+origin.w*vec3f(c*local.x-s*local.z,local.y,s*local.x+c*local.z);
   let rel=p-frame.eye.xyz; let depth=dot(rel,frame.forward.xyz);
   let clip=vec4f(dot(rel,frame.right.xyz)/(frame.screen.z*frame.screen.w),
     dot(rel,frame.up.xyz)/frame.screen.z,depth*1.0000714-.08,depth);
-  return Vertex(clip,p,vec3f(c*n.x-s*n.z,n.y,s*n.x+c*n.z),8.+floor(local.w/8.));
+  return PlantVertexOutput(clip,p,vec3f(c*n.x-s*n.z,n.y,s*n.x+c*n.z),8.+floor(local.w/8.));
+}
+
+@vertex fn plantVertex(@location(0) local:vec4f,@location(1) origin:vec4f,@location(2) rotation:vec2f)->PlantVertexOutput {
+  return plantGeometry(local,origin,rotation);
 }
 
 @fragment fn composeLagoon(@builtin(position) coord:vec4f)->@location(0) vec4f {
@@ -76,19 +92,21 @@ const leaves=array<vec3f,${style.foliage.length}>(${style.foliage.map(rgb).join(
   if(p.w==0.) { return vec4f(skyColor(lagoonRay(coord.xy)),1); }
   let surface=textureLoad(normals,pixel,0);
   let n=surface.xyz;
+  let shadow=sunVisibility(p.xyz,n);
+  let ambient=landscapeAmbient(p.xyz,n);
   var color: vec3f;
   if(surface.w>=8.) {
     color=leaves[min(${style.foliage.length-1}u,u32(surface.w)-8u)]*(.86+.21*grain(floor(p.xyz*16.)));
     let sunlight=max(0.,dot(n,frame.sun.xyz));
-    color*=vec3f(.40,.48,.52)+vec3f(.77,.69,.49)*sunlight + .19*n.y;
+    color*=(vec3f(.40,.48,.52)+.19*n.y)*ambient+vec3f(.77,.69,.49)*sunlight*shadow;
   } else {
     let growthAndShade=vegetationMask(p.xyz);
     color=groundColor(p.xyz,n,growthAndShade.g);
     var lit=vec2f(1);
     if(p.w<1.5) { lit=upsample(pixel,p,n); }
     // Keep both sides of the physical boundary on the same irradiance scale.
-    color*=(${rgb(style.ambientBase)}+${rgb(style.ambientOpen)}*lit.y*(1.-.48*growthAndShade.r))
-      +${rgb(style.sunTint)}*max(0.,dot(n,frame.sun.xyz))*lit.x*(1.-growthAndShade.r);
+    color*=(${rgb(style.ambientBase)}+${rgb(style.ambientOpen)}*lit.y)*ambient
+      +${rgb(style.sunTint)}*max(0.,dot(n,frame.sun.xyz))*min(lit.x,shadow);
     if(p.y<seaLevel) {
       let depth=seaLevel-p.y;
       let tile=floor(p.xz*2.)*.5;
