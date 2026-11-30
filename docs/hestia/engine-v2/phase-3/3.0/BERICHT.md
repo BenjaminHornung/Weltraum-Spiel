@@ -2,6 +2,8 @@
 
 Basis ist `feature/hestia-engine-v2-phase-2-3b` auf `1a115d77`. Der Durchstich läuft auf dem lokalen Branch `feature/hestia-engine-v2-phase-3-0`.
 
+**Aktueller Stand.** Nach der ersten Farbkorrektur wurden auch Geländeformen, Vegetation, Riff, Wolken und Dunst überarbeitet. Die abschließenden Zahlen, Bilder und Unterschiede stehen in der [Nachmessung](NACHMESSUNG-FORMEN.md). Die folgenden Messwerte dokumentieren den Vorgängerstand `7a0c6af6`.
+
 ## Aufbau und Prüfplan
 
 1. Eine Höhenfunktion beschreibt die Inseln, den terrassierten Fels und die Sandufer. Der Worker übergibt dem Kern die Höhen der 512 × 512 Spalten im Nahbereich. Eine Spalte entspricht 0,125 × 0,125 m. Die WASM-Welt verwendet die bestehende Sprengplatz-Physik.

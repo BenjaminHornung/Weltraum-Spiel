@@ -26,6 +26,10 @@ Die [Farbvorgabe](FARBVORGABE.md) enthält Fables zweite Bildkritik, 16 markiert
 
 Die Explosion ist innerhalb von zwei Compositor-Bildern sichtbar. Die Zeitgrenzen je GPU-Bild und je Physikschritt sind offen. Details und Einzelzeiten stehen im [Abnahmebericht](BERICHT.md). Für den Kernauftrag den echten Ufertreffer mit Seed 17845293, x = 12 m und z = 42 m beibehalten. Für die Darstellung die vier frühen RTX-Bilder und die beiden Arc-Ausreißer anhand der Einzelzeiten verfolgen.
 
+## Umgesetzte Nacharbeit
+
+Die Nacharbeit umfasst gebrochene Felsschichten, gegabelte Baumkronen, Holzsträucher, größere Riffgruppen mit Algenrändern und einen stärkeren blauen Ferndunst. Der Renderer bündelt statische Geländeflächen. Die [Nachmessung](NACHMESSUNG-FORMEN.md) ersetzt die oben genannten GPU-Zahlen für den aktuellen Stand. Darin sind auch die weiterhin sichtbaren Unterschiede zur Vorlage beschrieben.
+
 ## Nächste belastbare Vergleiche
 
 1. Eine zweite Landschaft mit demselben Schattierungsweg und anderem Profil aufbauen. Prüfen, welche Unterschiede sich allein durch Daten ausdrücken lassen.

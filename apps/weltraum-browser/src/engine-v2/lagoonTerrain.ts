@@ -29,7 +29,9 @@ function mound(x: number, z: number, cx: number, cz: number, rx: number, rz: num
 export function lagoonHeight(x: number, z: number, seed: number) {
   const broad = noise(x, z, 19, seed);
   const fine = noise(x, z, 3.5, seed + 97);
-  const sx = x + (broad - 0.5)*5, sz = z + (fine - 0.5)*2;
+  const fold = noise(x, z, 8, seed + 173);
+  const sx = x + (broad - 0.5)*9 + (fold - 0.5)*4;
+  const sz = z + (fine - 0.5)*2.6 + (fold - 0.5)*5;
   let relief = Math.max(
     mound(sx, sz, 32, 4, 34, 28, 7.5),
     mound(sx, sz, 11, 53, 19, 17, 7.2),
@@ -51,11 +53,16 @@ export function lagoonHeight(x: number, z: number, seed: number) {
   }
   // Broken limestone shelves sit just below the water between the beaches.
   const reef = mound(sx, sz, 8, 27, 13, 5, 0.94) + mound(sx, sz, -9, 32, 7, 13, 1.08);
-  const sand = 0.76 + 1.1*broad + 0.42*fine + reef*(0.45 + fine);
+  const reefShelf = Math.round(reef * (0.65 + 1.45*fold) * 4) / 4;
+  const sand = 0.76 + 1.1*broad + 0.42*fine + reefShelf;
   let surface = sand + relief;
   if (surface > 4) {
-    const ledge = Math.floor((surface-4 + fine*0.5)/0.75);
-    surface = 4 + ledge*0.75 + fine*0.31;
+    // Bedding dips across each outcrop. Joints break the exposed lip into shorter ledges.
+    const bedding = (broad - .5)*1.3 + (fold - .5)*.8;
+    const thickness = .56 + .48*broad;
+    const joint = Math.max(0, .28 - Math.abs(fine - .5)) * 2.4;
+    const ledge = Math.floor((surface - 4 - bedding + .38*fine) / thickness);
+    surface = Math.max(4, 4 + bedding + ledge*thickness - joint);
   }
   return Math.max(pitch, Math.round(surface/pitch)*pitch);
 }

@@ -8,7 +8,7 @@ export function lagoonRandom(seed: number) {
   };
 }
 
-const speciesCount = 7;
+const speciesCount = 8;
 export const plantPitch = 1 / 32;
 const boxTriangles = [0, 1, 2, 2, 1, 3];
 
@@ -45,15 +45,17 @@ function plantTemplate(species: number, detail: number) {
   }
   if (species < 2) {
     const high = species === 0 ? 6.7 : 4.4;
-    const lean = species === 0 ? .66 : -.37;
+    const lean = species === 0 ? 1.10 : -.70;
+    const bodyColor = species === 0 ? 3 : 5;
+    const capColor = bodyColor + 1;
     if (detail === 2) {
       // At 230 m the crown silhouette matters more than the individual boughs.
       box(0,0,0,.88,high*.68,.84,0);
       box(lean*.5,high*.57,0,1.25,high*.31,.62,1);
       const radius=species === 0 ? 2.75 : 1.70;
-      box(lean,high*.81,0,radius*1.73,.90,radius*1.13,3);
-      box(lean+radius*.13,high*.84,0,radius*1.17,.86,radius*1.68,4);
-      box(lean-radius*.12,high*.81+.85,0,radius*1.24,.49,radius,6);
+      box(lean-radius*.34,high*.70,0,radius*1.28,.80,radius,bodyColor);
+      box(lean+radius*.35,high*.82,0,radius*1.30,.92,radius*1.23,bodyColor);
+      box(lean+radius*.22,high*.82+.76,0,radius,.48,radius*.94,capColor);
       return new Float32Array(vertices);
     }
     wood(0,0,0, -.20,high*.34,.28, 1.03,.68);
@@ -63,11 +65,14 @@ function plantTemplate(species: number, detail: number) {
       const angle = 6.283*(i+.21*random())/branches;
       const radius = (species === 0 ? 2.75 : 1.45)*(.64+.48*random());
       const x = lean + Math.cos(angle)*radius, z = Math.sin(angle)*radius;
-      const y = high*(.79 + .22*random());
-      wood(lean, high*.63, -.13, x, y+.05, z, .43,.16);
+      const y = high*(.62 + .37*random()) + (species === 1 ? .85*Math.cos(angle) : 0);
+      const forkX = lean + (x-lean)*.53, forkZ = z*.58;
+      const forkY = Math.min(y-.15,high*.55 + .18*radius);
+      wood(lean, high*.42, -.13, forkX, forkY, forkZ, .48,.26);
+      wood(forkX, forkY, forkZ, x, y+.05, z, .26,.12);
       const width = (species === 0 ? 2.8 : 2.1)*(.86+.35*random());
       const depth = width*(.72+.31*random());
-      const strips = detail === 0 ? 7 : detail === 1 ? 5 : 3;
+      const strips = detail === 0 ? 5 : 3;
       // An elliptical lobe has a convex sunlit top, a scalloped rim and a hanging underside.
       for (let j=0; j<strips; j++) {
         const u = 2*(j+.5)/strips-1;
@@ -80,7 +85,7 @@ function plantTemplate(species: number, detail: number) {
           species===0 ? 3 : 5);
         const cap = bottom+thickness-.06;
         box(px,cap,pz-.08, width/strips+.018,.16+.28*arc,depth*arc*.83,
-          random()<.32 ? 12 : (species===0 ? 4 : 6));
+          random()<.18 ? bodyColor : capColor);
         if(detail === 0 && j % 2 === 1) {
           const slip = (j===3 ? -1 : 1)*depth*arc*.43;
           box(px,cap-.23,pz+slip, width/strips*.82,.36,.43,6);
@@ -106,6 +111,19 @@ function plantTemplate(species: number, detail: number) {
       box((r+.12)*dx,h*.69,(r+.12)*dz,.13,h*.23,.12,species===2?7:9);
       box((r+.145)*dx,h*.89,(r+.145)*dz,.067,h*.17,.07,species===2?8:10);
       if(detail===0) box((r+.08)*dx,h*.19,(r+.08)*dz,.22,.095,.16,5);
+    }
+  } else if (species === 7) {
+    // Woody understory fills the space between flat groundcover and tree crowns.
+    const shoots = detail === 0 ? 6 : 3;
+    for (let i = 0; i < shoots; i++) {
+      const angle = i*2.399 + random()*.3;
+      const reach = .22 + .57*random();
+      const x = Math.cos(angle)*reach, z = Math.sin(angle)*reach;
+      const height = .38 + .59*random();
+      wood(0,0,0,x,height,z,.14,.07);
+      const width = .38 + .43*random();
+      box(x,height-.18,z,width,.32,width*.84,3);
+      box(x+.06,height+.09,z,width*.76,.17,width*.64,4);
     }
   } else {
     const leaves = detail === 0 ? 9 : 4;
@@ -140,7 +158,9 @@ export function lagoonPlants(seed: number, surface: (x: number,z: number)=>numbe
     const y=surface(x,z);
     if(y<lagoonWaterY+.48) return false;
     const distance=Math.hypot(x-32,z-32);
-    const detail=distance<88 ? 0 : distance<230 ? 1 : 2;
+    // Small ground plants reach subpixel leaf detail much earlier than a tree canopy.
+    const detailDistance = distance / (species < 2 ? 1 : .42 * scale);
+    const detail=detailDistance<88 ? 0 : detailDistance<230 ? 1 : 2;
     if(species<2) {
       const gx=Math.floor(x/7), gz=Math.floor(z/7);
       for(let iz=gz-1;iz<=gz+1;iz++) for(let ix=gx-1;ix<=gx+1;ix++) {
@@ -151,7 +171,7 @@ export function lagoonPlants(seed: number, surface: (x: number,z: number)=>numbe
       sites.push({x,z});
       treeSites.set(key,sites);
     }
-    const angle = Math.floor(random()*4)*Math.PI/2;
+    const angle = random()*Math.PI*2;
     groups[species*3+detail].push(x,y-.06*scale,z,scale,Math.cos(angle),Math.sin(angle));
     count++;
     return true;
@@ -170,13 +190,13 @@ export function lagoonPlants(seed: number, surface: (x: number,z: number)=>numbe
         for (let j=0; j<colony && count<5600; j++) {
           const angle = random()*Math.PI*2, radius = 1.4+2.9*random();
           const px=x+Math.cos(angle)*radius, pz=z+Math.sin(angle)*radius;
-          if (surface(px,pz)>lagoonWaterY+1.4) plant(px,pz,random()<.65 ? 4 : 6,.78+.64*random());
+if (surface(px,pz)>lagoonWaterY+1.4) plant(px,pz,random()<.52 ? 7 : 4,.78+.64*random());
         }
       }
       continue;
     }
     if(above<1.35 && random()<.83) continue;
-    const dominant=ledge>.36 ? (random()<.65?4:5) : above<2.5 ? 3 : 6;
+    const dominant=ledge>.36 ? (random()<.55?7:5) : above<2.5 ? 3 : 6;
     const patch=near ? 7+Math.floor(13*random()) : 3+Math.floor(5*random());
     const reach=1.4+1.8*random();
     for(let j=0; j<patch && count<5600; j++) {

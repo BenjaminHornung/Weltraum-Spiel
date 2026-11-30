@@ -87,14 +87,17 @@ const leaves=array<vec3f,${style.foliage.length}>(${style.foliage.map(rgb).join(
     var lit=vec2f(1);
     if(p.w<1.5) { lit=upsample(pixel,p,n); }
     // Keep both sides of the physical boundary on the same irradiance scale.
-    color*=(${rgb(style.ambientBase)}+${rgb(style.ambientOpen)}*lit.y)
+    color*=(${rgb(style.ambientBase)}+${rgb(style.ambientOpen)}*lit.y*(1.-.48*growthAndShade.r))
       +${rgb(style.sunTint)}*max(0.,dot(n,frame.sun.xyz))*lit.x*(1.-growthAndShade.r);
     if(p.y<seaLevel) {
       let depth=seaLevel-p.y;
       let tile=floor(p.xz*2.)*.5;
-      let bedPattern=.70*mineralNoise(tile*.29)+.30*mineralNoise(tile*.88);
-      let growth=smoothstep(.53,.72,bedPattern+.10*(grain(vec3f(tile,0.))-.5))*smoothstep(.24,.72,depth);
-      color=mix(color,${rgb(style.floorGrowth)}*(.75+.32*grain(floor(p.xyz*8.))),growth*.88);
+      let bedPattern=.78*mineralNoise(tile*.13)+.22*mineralNoise(tile*.65);
+      let colony=bedPattern+.09*(grain(vec3f(tile,0.))-.5);
+      let growth=smoothstep(.44,.60,colony)*smoothstep(.20,.68,depth);
+      let rim=(1.-smoothstep(.51,.64,colony))*max(0.,n.y);
+      let bedColor=mix(${rgb(style.floorGrowth)},${rgb(style.floorGrowthEdge)},rim);
+      color=mix(color,bedColor*(.80+.25*grain(floor(p.xyz*8.))),growth*.95);
       let veins=sin(p.x*5.+sin(p.z*4.))+sin(p.z*6.+p.x*1.3);
       color=color*exp(-depth*${rgb(style.absorption)})+.10*pow(max(0.,1.-abs(veins)),8.);
     }

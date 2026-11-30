@@ -26,7 +26,11 @@ Die Ferninsel darf im Dunst bis etwa `#63A1C8` verblauen, der Fernberg bis `#80C
 
 **Wasser.** Vom hellen Ufer ins offene Becken verläuft die Bildfarbe über `#C6E7CD`, `#A1DFC9`, `#83D4BE`, `#65C1B2`, `#3CA3A3` und `#2A878F` zu `#227795` oder `#32709D`. Dunkle Riffstellen unterbrechen den Verlauf. Die Tiefe in Metern lässt sich aus der Zeichnung nur schätzen. Die gemeinsame Wasserberechnung verwendet Tiefe, Absorption und Himmelsreflex. Die Lagune liefert ihre Materialfarben im Biomprofil.
 
-## Vergleich bei gleicher Kamera
+## Nacharbeit an Gelände, Pflanzen und Licht
+
+Die aktuelle Aufnahme zeigt den Stand mit gebrochenen Terrassen, einer achten Pflanzenvorlage, gegabelten Kronen, zusammenhängenden Riffgruppen und blaueren Fernbergen. Der [Vergleich mit den beiden früheren Bildern](Zielbild-und-Formen.jpg) und die [Nachmessung](NACHMESSUNG-FORMEN.md) gehören zur Übergabe. Das Original der Farbtafel stammt weiterhin aus 12463 und 12461.
+
+## Erste Farbkorrektur bei gleicher Kamera
 
 Startwert 17845293, RTX PRO 500, 1920 × 1080. Jeweils erstes Bild vor dem Eingriff. Für entsättigtes Oliv gelten Farbton 55–150°, Sättigung 0,12–0,42 und HSV-Helligkeit 0,22–0,60. Gezählt wurde in beiden Achsen jedes zweite Pixel. Diese Bildkennzahl schließt Pflanzen, Schatten und Boden ein und eignet sich nur für den Vergleich ähnlicher Ausschnitte.
 

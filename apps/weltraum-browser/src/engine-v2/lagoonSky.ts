@@ -69,7 +69,7 @@ export function lagoonSky(device:GPUDevice, seed:number, appearance: BiomeAppear
       front[address]=z;
       const alpha=clamp(radius*Math.min(rx,ry)*.70)*bottom;
       const incident=clamp(.39-.26*nx+.43*ny+.29*nz+turbulence*.59);
-      const light=incident*(.70+.30*clamp((y-base)/(ry*.60)));
+      const light=Math.pow(incident,1.65)*(.52+.48*clamp((y-base)/(ry*.82)));
       const from = light < .56 ? sky.cloudShade : sky.cloudBody;
       const to = light < .56 ? sky.cloudBody : sky.cloudLit;
       const t = light < .56 ? light/.56 : (light-.56)/.44;
@@ -84,7 +84,7 @@ export function lagoonSky(device:GPUDevice, seed:number, appearance: BiomeAppear
     for(let bank=0;bank<count;bank++) {
       const center=(bank+.12+.70*random())*spacing;
       const base=height*([.012,.042,.14][layer]+random()*[.024,.062,.15][layer]);
-      const span=spacing*(.27+.28*random());
+      const span=spacing*(.20+.22*random());
       const tall=height*[.045,.103,.15][layer]*(.65+.56*random());
       const depth=1+layer*width+random()*spacing;
       const haze=[.52,.22,.04][layer];

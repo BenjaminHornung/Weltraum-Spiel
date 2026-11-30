@@ -143,6 +143,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       vertex: { module, entryPoint: "fullScreen" },
       fragment: { module, entryPoint: "halfLight", targets: [{ format: lightFormat }],
         constants: {
+          reuseStableLight: Number(Boolean(lagoon) && !lightProfile),
           traceBodies: Number(lightProfile !== "no-bodies" && lightProfile !== "no-rays-or-dirty-history"),
           traceTerrain: Number(lightProfile !== "no-terrain" && lightProfile !== "no-rays-or-dirty-history"),
           rejectDirtyHistory: Number(lightProfile !== "no-dirty-history" && lightProfile !== "no-rays-or-dirty-history"),
@@ -174,6 +175,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   ]) : [undefined, undefined];
 
   const terrain = new Map<string, Mesh>();
+  // Landscapes draw adjacent static blocks together. Remeshing replaces only affected pages.
+  const landscapePages = new Map<string, Map<string, Float32Array<ArrayBuffer>>>();
   const bodies = new Map<number, Body>();
   const invalidation: Box3[] = [];
   let geometryBundle: GPURenderBundle;
@@ -246,11 +249,43 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       invalidation.push(new Box3(min, min.clone().addScalar(blockMeters)));
       voxelLighting.updateBlock(block);
     }
+    const dirtyPages = new Set<string>();
     for (const block of remesh) {
-      terrain.get(block.key)?.buffer.destroy();
-      terrain.delete(block.key);
       const faces = projection.mesh(block);
-      if (faces.length) terrain.set(block.key, mesh(faces));
+      if (!lagoon) {
+        terrain.get(block.key)?.buffer.destroy();
+        terrain.delete(block.key);
+        if (faces.length) terrain.set(block.key, mesh(faces));
+        continue;
+      }
+      const pageKey = block.coordinates.map(value => Math.floor(value / 4)).join(",");
+      let page = landscapePages.get(pageKey);
+      if (!page) {
+        if (!faces.length) continue;
+        page = new Map();
+        landscapePages.set(pageKey, page);
+      }
+      if (faces.length) page.set(block.key, faces);
+      else page.delete(block.key);
+      dirtyPages.add(pageKey);
+    }
+    for (const pageKey of dirtyPages) {
+      const page = landscapePages.get(pageKey)!;
+      terrain.get(pageKey)?.buffer.destroy();
+      terrain.delete(pageKey);
+      if (!page.size) {
+        landscapePages.delete(pageKey);
+        continue;
+      }
+      let length = 0;
+      for (const faces of page.values()) length += faces.length;
+      const merged = new Float32Array(length);
+      let offset = 0;
+      for (const faces of page.values()) {
+        merged.set(faces, offset);
+        offset += faces.length;
+      }
+      terrain.set(pageKey, mesh(merged));
     }
     geometryBundle = terrainBundle();
   }

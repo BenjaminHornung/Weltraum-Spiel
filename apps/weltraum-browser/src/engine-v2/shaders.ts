@@ -42,6 +42,7 @@ struct Body {
 @group(1) @binding(0) var<uniform> object: Object;
 
 override lagoonMode: bool = false;
+override reuseStableLight: bool = false;
 override traceBodies: bool = true;
 override traceTerrain: bool = true;
 override rejectDirtyHistory: bool = true;
@@ -247,13 +248,14 @@ fn compatible(point: vec4f, candidate: vec4f, normal: vec3f, candidateNormal: ve
   if (point.w == 0.0) { return vec4f(0); }
   if (point.w > 1.5) { return vec4f(1, 1, 0, 1); }
   let normal = textureLoad(normals, sample, 0).xyz;
-  let light = lighting(point.xyz, normal);
   if (frame.control.y != 0.0) {
     let oldSample = samplePixel(halfPixel, (phase + 3u) % 4u);
     let previous = textureLoad(history, halfPixel, 0);
     let oldPoint = textureLoad(oldPositions, oldSample, 0);
     let oldNormal = textureLoad(oldNormals, oldSample, 0).xyz;
-    if (previous.w == 0.0 || !compatible(point, oldPoint, normal, oldNormal)) { return vec4f(light, 0, 1); }
+    if (previous.w == 0.0 || !compatible(point, oldPoint, normal, oldNormal)) {
+      return vec4f(lighting(point.xyz, normal), 0, 1);
+    }
     // History contains all four phases, including surfaces that were just removed.
     if (rejectDirtyHistory && frame.control.w != 0.0) {
       let sunInverse = inverseDirection(frame.sun.xyz);
@@ -262,13 +264,18 @@ fn compatible(point: vec4f, candidate: vec4f, normal: vec3f, candidateNormal: ve
         let before = textureLoad(oldPositions, previousPixel, 0);
         let after = textureLoad(positions, previousPixel, 0);
         if (invalidatedAt(before, sunInverse) || (any(before != after) && invalidatedAt(after, sunInverse))) {
-          return vec4f(light, 0, 1);
+          return vec4f(lighting(point.xyz, normal), 0, 1);
         }
       }
     }
-    return vec4f(mix(previous.xy, light, 0.25), 0, 1);
+    // Four identical samples cover the entire rotating 2x2 pattern. Dirty receivers
+    // and changed views take the fresh-light path above before they can reuse it.
+    if (reuseStableLight && previous.z >= 4.) { return previous; }
+    let light = lighting(point.xyz, normal);
+    let streak = select(0., previous.z + 1., reuseStableLight && all(previous.xy == light));
+    return vec4f(mix(previous.xy, light, .25), streak, 1);
   }
-  return vec4f(light, 0, 1);
+  return vec4f(lighting(point.xyz, normal), 0, 1);
 }
 
 fn upsample(pixel: vec2i, point: vec4f, normal: vec3f) -> vec2f {
