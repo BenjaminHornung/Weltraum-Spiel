@@ -313,7 +313,7 @@ Jedes Gelände ist eine feste, wiederholbar erzeugte Welt mit eigener Adresse im
   - D3: Sichtbare Flächen werden als Meshes dargestellt (Variante A).
   - D4: Sonnenschatten und Umgebungsverdeckung rechnen in halber Auflösung mit gezieltem Zurücksetzen (Verfahren 2b aus V3b). Der Speicher pro Voxelfläche (Verfahren 3) dient als Stufe für schwache Grafikkarten und später als Träger für indirektes Licht.
   - D5: Festes Material bricht entlang eines vorgegebenen Bruchmusters je Stoff (Fugen aus einem Voronoi-Raster, aus einem Startwert wiederholbar erzeugt). Eine Änderung löst die Fugen in ihrer Schadenszone.
-  - D6: Die Physik wird aus Quellen mit Lockfile gebaut (Rapier 0.36.0, Parry 0.31.1 aus den archivierten R03-Quellen). Dieser Bau ist künftig die Referenz.
+  - D6: Die Physik wird aus Quellen mit Lockfile gebaut (Rapier 0.36.0, Parry 0.31.1 aus den archivierten R03-Quellen). Dieser Bau ist künftig die Referenz. **Ergänzt am 30.11.2026 (Eigentümer, Paket 2.3c):** Referenz ist die archivierte R03-Quelle plus ein minimaler, dokumentierter Patch für gezieltes Wecken in einer eigenen Kopie unter `engine/hestia-core/vendor/`; das Archiv unter `handoff/` bleibt unverändert.
   - D7: Der alte Schnittpfad wird nicht weiterentwickelt. Er bleibt startbar, bis Phase 3 abgenommen ist.
   - Budgets ab Phase 2 (ersetzen die Budgettabelle oben, die damit **abgelöst** ist; gelten für den Laptop und werden nach einem Desktop-Lauf ergänzt, nicht ersetzt):
 
