@@ -18,6 +18,12 @@ Zum Rückbau die Kern-Aufrufe von `delegate_collider_change_wake` und `finish_co
 
 ## Bit-identische Beschleunigung der Voxel-Voxel-Kontaktberechnung (Parry)
 
+Der geprüfte Einsatzbereich ist Hestias Zellkante von 0,125 m mit Parrys Standard-Dispatcher für Voxel-Voxel-Kontakte. Andere Zellgrößen und eigene Dispatcher benötigen eigene Kontaktvergleiche.
+
+Die Patch-Dateien und ihre betroffenen Rust-Quellen verwenden LF. Die Regeln stehen in der benachbarten `.gitattributes` und gelten auch beim Checkout unter Windows.
+
+Für den direkten Kontaktvergleich im Repository-Stamm `python3 engine/hestia-core/tests/compare_voxel_contacts.py` ausführen. Das Skript benötigt Python 3, Git und die Rust-Toolchain für den Kern. Die Umgebungsvariablen `GIT` und `CARGO` können auf die jeweiligen Programme zeigen. Es nimmt beide Patches in einer temporären Kopie zurück und prüft, ob sie sich wieder anwenden lassen. Anschließend vergleicht es die vollständigen geordneten Kontaktdatensätze der Testgeometrien mit und ohne Parry-Patch.
+
 Der [Patch](parry3d-voxels-narrow-phase.patch) vergleicht `vendor/parry3d` direkt mit der unveränderten Parry-0.31.1-Kopie aus R03. Er ändert vier Dateien unter `parry3d/src/`:
 
 - `shape/voxels/voxels.rs`: ersetzt die Euklidische Division in `voxel_to_chunk_key` bei Zweierpotenz-Chunkgröße (8 in 3D, 16 in 2D) durch arithmetischen Rechtsshift und ergänzt `for_each_voxel_in_range` mit Einzel-Chunk-Schnellpfad (`span == 1` ohne BVH-Durchlauf, Cache des letzten Chunks) sowie Vorfilterung auf `VoxelState` vor dem Aufbau von `VoxelData` bei unveränderter Traversierungsreihenfolge (`(lx, ly, lz)` bzw. exakte BVH-Blattfolge für `span > 1`).
