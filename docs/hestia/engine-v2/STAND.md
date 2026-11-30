@@ -149,6 +149,34 @@ Folgeauftrag 3.1 (Bildqualität Lagune) ist geschrieben: Schatten überall, zehn
 | Gelände Revision 2 (30.11.) | Formen passen im Maßstab | Niedrige Inseln (Gipfel 25,5 bis 29,5 m), Stufen 0,5 bis 1,5 m, breite Sandbänke, gewundener Fluss; drei Ausschnitte 64×64 m als Blockdateien | Weiter regelmäßige Terrassen, keine Überhänge; eigene Stoffnummern (0 Luft, 1 Kalkfels, 2 Sand, 3 Boden, 4 Grasnarbe, 5 Wasser) brauchen eine Zuordnung; Einlesen in die Engine fehlt |
 | Gemeinsames Oberflächenbudget (30.11.) | brauchbare Modellrechnung | Feiner Bereich 64 m, fünf Stufen 0,125 bis 2 m bis 1.024 m; Obergrenzen 640 MiB Hauptspeicher und 512 MiB Grafikspeicher als Startwert | Baumzahlen: rechnet mit 3 Varianten und 13.960 Flächen; die gelieferten 45 Modelle haben 980.378 Flächen in voller Feinheit. Grobe Stufen kosten in der Rechnung 290 von 348 MiB, obwohl sie nach dem Vermeshen verworfen werden könnten |
 
+| 90 weitere Pflanzenmodelle P16–P45 (30.11.) | gut, Dateien vom Planer gelesen | Zusammen mit P01–P15 jetzt 45 Vorlagen, 135 Varianten; Anker für Boden, Wasserfläche, Gewässergrund und Wand; Stamm und Laub als getrennte Dateien | Kronen von P16, P20, P22, P24 sind geschlossene Klumpen, weniger offen als in den Zielbildern. Keine Teilnummern je Voxel (Ast, Laubgruppe), die für Windbewegung nötig wären |
+
+Vom Planer nachgemessen an P16–P45: 1.198.934 Außenflächen bei 0,0625 m, 308.790 bei 0,125 m, 83.434 bei 0,25 m, 22.874 bei 0,5 m; 3.117 Blöcke, rund 24,4 MiB. Der hängende Uferbaum P19 ist mit 89.000 bis 96.000 Flächen das teuerste Modell.
+
+### Bildvorlagen aus dem ChatGPT-Bildwerkzeug (30.11., zwölf Bilder, 1.672 × 941)
+
+Vorlagen sind Gestaltungsvorgaben, keine Belege für das, was die Engine kann.
+
+| Bild | Inhalt | Wofür |
+|---|---|---|
+| 1, 3, 4, 5, 9, 10 | Dieselbe Lagune aus derselben Kamera: Morgennebel, Abendlicht, Regen, Gewitter, Wind, Schnee | Abnahmereihe für Wetter (Phase 5) und Licht (Phase 6). Bild 3 ohne Wetter auch als Zielbild für 3.1 |
+| 2 | Teilzerfallenes hohles Haus, Mauerwerk und Holzbalken, zwei Geschosse, Öffnungen | Vorlage für das Testhaus |
+| 6, 12 | Kippender Turm trifft Terrasse; Turm liegt nach Aufprall | Nur für die Kippphase. Der Turm bleibt in beiden Bildern fast ganz; das ist nicht das Bruchziel |
+| 7 | Steinhaufen aus gedrehten Bruchstücken, kleinen Würfeln und Sand | Haufen-Szene, Schutt |
+| 8, 11 | Derselbe Krater zweimal: mit losem Material, Staub und Schrägen (8) und streng im Raster gestuft (11) | 11 ist das Ziel für den heutigen Kern, 8 das Ziel mit loser Schuttschicht |
+
+Nicht aus den Bildern übernehmen: glatte schräge Balken und Erdböschungen (liegen nicht im Raster), sichtbare Blockgröße von 0,3 bis 0,5 m (die Engine rechnet mit 0,125 m), unverformte Bäume im Windbild.
+
+### Fremdprojekt jamescatania1/voxel-raymarching (vom Eigentümer genannt, Quelltext vom Planer gelesen, Stand 15.04.2026, MIT)
+
+- Rust und wgpu 28, läuft als eigenes Programm, nicht im Browser. Die Shader sind WGSL und damit grundsätzlich übertragbar.
+- Voxel in einem dünn besetzten Baum mit 4×4×4 Kindern je Knoten (64-Bit-Maske plus Kindzeiger). Der Baum wird vorab aus glTF-Szenen gebaut und zur Laufzeit nicht verändert. Keine Zerstörung, keine bewegten Körper.
+- Licht: Schattenstrahlen, Umgebungslicht mit Wiederverwendung über die Zeit, Lichtsonden im Raster, Spiegelungen, Entrauschen, zeitliche Kantenglättung. Licht wird je sichtbarem Voxel gespeichert, nicht je Bildpunkt.
+- Angabe des Autors, nicht gemessen: 20 Millionen Voxel in 1080p in 0,6 bis 0,85 ms auf einer RTX 3080.
+- Urteil: Kandidat für die Suchstruktur der Lichtstrahlen und für Licht je Voxelfläche in Phase 6. Ein Block mit 16³ Zellen entspricht genau zwei Ebenen dieses Baums, also ließe sich je Block ein kleiner Teilbaum nachführen. Kein Grund, D3 (sichtbare Flächen als Meshes) zu ändern. Vorher messen: Kosten des Nachführens nach einer Explosion und Strahlkosten auf dem Laptop.
+
+Vom Eigentümer außerdem genannt, vom Planer nicht einsehbar (Netz gesperrt): YouTube-Video `tt_1eD-JSaA` und ein Reddit-Video zu Baumformen und Wind (Medienkennung `sj10jacz616f1`, vermutlich „Windy voxel forest", r/VoxelGameDev, Juni 2025; nicht bestätigt).
+
 Widersprüche zwischen Recherchen:
 
 - Feiner Bereich 16 m (Speicherformat) gegen 64 m (Fernsicht). Es gilt 64 m; das gemeinsame Budget vom 30.11. bestätigt das und zieht die 16 m zurück.
@@ -156,7 +184,7 @@ Widersprüche zwischen Recherchen:
 
 Vom Planer nachgemessen an den 45 Pflanzenmodellen: zusammen 4.032.723 Voxel in 3.388 Blöcken (rund 26,5 MiB bei 2 Byte je Zelle). Außenflächen aller Modelle je Feinheit: 980.378 bei 0,0625 m, 259.044 bei 0,125 m, 71.710 bei 0,25 m, 20.332 bei 0,5 m. Jede gröbere Stufe kostet also rund ein Viertel.
 
-Erledigte Folgeaufträge an ChatGPT: Gelände passend zu den Bildern, Pflanzen als Voxeldateien, Standprüfung als Rechenprobe, einheitliches Speicherbudget. Offen: Gegenprüfung nach jedem Paket mit dem WASM (wartet auf 2.3c), Bildvorlagen für Wetter, Zerstörung, Testhaus und Wasser.
+Erledigte Folgeaufträge an ChatGPT: Gelände passend zu den Bildern, Pflanzen als Voxeldateien, Standprüfung als Rechenprobe, einheitliches Speicherbudget. Offen: Gegenprüfung nach jedem Paket mit dem WASM (wartet auf 2.3c). Vorgeschlagen: Teilnummern und Drehpunkte je Pflanzenmodell für Wind; Bewertung des Fremdprojekts für Browser und veränderliche Welt.
 
 ## 7. Was läuft und was als Nächstes kommt
 
