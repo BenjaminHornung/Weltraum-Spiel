@@ -1,5 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
+mod lagoon;
+
 #[cfg(test)]
 use serde::Deserialize;
 

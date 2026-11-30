@@ -341,6 +341,21 @@ impl World {
             TerrainKind::Halle => einsturz::hall(),
             TerrainKind::Turm => einsturz::tower(),
         };
+        Self::from_terrain(config, terrain, haufen)
+    }
+
+    pub fn lagoon(seed: u64, heights: &[u8]) -> Result<Self, &'static str> {
+        let terrain = Terrain::lagoon(heights)?;
+        // The lagoon uses the same destruction, release and load rules as the Sprengplatz.
+        let config = WorldConfig {
+            terrain: TerrainKind::Sprengplatz,
+            seed,
+            haufen_count: 0,
+        };
+        Ok(Self::from_terrain(config, terrain, None))
+    }
+
+    fn from_terrain(config: WorldConfig, terrain: Terrain, haufen: Option<Haufen>) -> Self {
         let mut limits = WorkLimits::for_terrain(config.terrain);
         if let Some(haufen) = &haufen {
             limits.active_limit = haufen.stock.len();

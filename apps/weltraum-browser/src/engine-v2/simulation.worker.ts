@@ -1,6 +1,8 @@
 import { clockMs, plannedMinimumTimeScale, sphereEdit, stepIntervalMs, type Changes, type EditKind, type Poses,
   type StepReport, type TimeScaleSample, type WorkerCommand, type WorkerUpdate } from "./protocol";
 
+import { lagoonDefaultSeed, lagoonHeightmap } from "./lagoonTerrain";
+
 interface WasmChanges {
   block_keys(): Int32Array;
   block_bits(): Uint8Array;
@@ -33,8 +35,11 @@ interface WasmWorld {
 }
 
 interface WasmModule {
-  default(): Promise<unknown>;
-  World: new (seed: bigint, terrain: number, haufenCount: number) => WasmWorld;
+  default(): Promise<{ memory: WebAssembly.Memory }>;
+  World: {
+    new (seed: bigint, terrain: number, haufenCount: number): WasmWorld;
+    lagoon(seed: bigint, heights: Uint8Array): WasmWorld;
+  };
 }
 
 const worker = self as unknown as {
@@ -76,16 +81,19 @@ const pendingEdits: Extract<WorkerCommand, { type: "edit" }>[] = [];
 const reportError = (error: unknown) =>
   worker.postMessage({ type: "error", message: error instanceof Error ? error.message : String(error) });
 
-async function start({ wasmUrl, terrain, haufenCount, workBudgetMs, measure, sphereSchedule }: Extract<WorkerCommand, { type: "start" }>) {
+async function start({ wasmUrl, terrain, haufenCount, workBudgetMs, measure, sphereSchedule,
+  seed = lagoonDefaultSeed }: Extract<WorkerCommand, { type: "start" }>) {
   const module: WasmModule = await import(/* @vite-ignore */ wasmUrl);
-  await module.default();
-  const terrainId = { sprengplatz: 0, haufen: 1, halle: 2, turm: 3 }[terrain];
-  const world = new module.World(17845293n, terrainId, haufenCount);
+  const { memory } = await module.default();
+  const terrainIds = { sprengplatz: 0, haufen: 1, halle: 2, turm: 3 };
+  const world = terrain === "lagune" ? module.World.lagoon(BigInt(seed), lagoonHeightmap(seed))
+    : new module.World(17845293n, terrainIds[terrain], haufenCount);
+  const measureMemory = measure && terrain === "lagune";
   if (workBudgetMs !== undefined) {
     // Retain the kernel defaults for the other two limits when varying only the work budget.
     world.configure_work(workBudgetMs, 8, 150);
   }
-  publish({ type: "ready", changes: takeChanges(world) });
+  publish({ type: "ready", changes: takeChanges(world), coreMemoryBytes: measureMemory ? memory.buffer.byteLength : undefined });
 
   let deadline = performance.now() + stepIntervalMs;
   let secondStart = clockMs(), stepsInSecond = 0;
@@ -126,7 +134,8 @@ async function start({ wasmUrl, terrain, haufenCount, workBudgetMs, measure, sph
         }
         stepsInSecond++;
       }
-      publish({ type: "step", report, startedAt, endedAt, states: readPoses(world), changes: takeChanges(world), edits, timeScale });
+      publish({ type: "step", report, startedAt, endedAt, states: readPoses(world), changes: takeChanges(world), edits, timeScale,
+        coreMemoryBytes: measureMemory ? memory.buffer.byteLength : undefined });
 
       // Preserve phase through timer jitter. During overload, drop elapsed slots and yield to the browser.
       const publishedAt = performance.now();

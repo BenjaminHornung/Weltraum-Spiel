@@ -13,9 +13,9 @@ const { values } = parseArgs({ options: {
   "queue-limit": { type: "string" },
 } });
 const { suite } = values;
-assert(!values.case || suite, "--case requires a 2.2b suite");
-assert(!suite || ["light", "budget", "light-parity", "startup", "present", "gpu-calibrate", "gpu-load", "gpu-visual"].includes(suite),
-  "Unknown 2.2b suite");
+assert(!values.case || suite, "--case requires a suite");
+assert(!suite || ["light", "budget", "light-parity", "startup", "present", "gpu-calibrate", "gpu-load", "gpu-visual", "lagune"].includes(suite),
+  "Unknown measurement suite");
 const queueLimit = values["queue-limit"] === undefined ? undefined : Number(values["queue-limit"]);
 assert(queueLimit === undefined || queueLimit === 1 || queueLimit === 2, "Specify --queue-limit=1 or 2");
 
@@ -26,6 +26,16 @@ function configuredGpuLoad(gpu) {
 }
 
 function measurementCases(repeat) {
+  if (suite === "lagune") {
+    const adapters = repeat % 2 ? ["rtx", "arc"] : ["arc", "rtx"];
+    return adapters.flatMap(gpu => {
+      const base = { kind: "lagune", gpu, simd: 1, fps: "", present: "default" };
+      return [
+        { ...base, label: `${gpu}-lagune`, steps: 300 },
+        { ...base, label: `${gpu}-lagune-sichtbar`, steps: 120, captureLagoon: true },
+      ];
+    });
+  }
   if (!suite) return casesInRound(repeat).map(variant => variant.gpuLoad
     ? { ...variant, gpuLoad: configuredGpuLoad(variant.gpu), queueLimit: queueLimit ?? variant.queueLimit } : variant);
   const profiles = ["full", "no-bodies", "no-terrain", "no-dirty-history", "no-rays-or-dirty-history"];
@@ -57,7 +67,8 @@ const repeats = Number(values.repeats);
 assert(/^[1-9]\d*$/.test(values.repeats) && Number.isSafeInteger(repeats), "repeats must be a positive integer");
 const app = fileURLToPath(new URL("../../", import.meta.url));
 const root = path.resolve(app, "../..");
-const output = path.join(root, "docs/hestia/engine-v2/phase-2/2.3b", tag);
+const reportRoot = suite === "lagune" ? "phase-3/3.0" : "phase-2/2.3b";
+const output = path.join(root, "docs/hestia/engine-v2", reportRoot, tag);
 const pwsh = "C:/IFI_SourceCode/Utils/PowerShell/pwsh.exe";
 const git = "C:/Program Files/Git/cmd/git.exe";
 const host = fileURLToPath(new URL("host.ps1", import.meta.url));
@@ -419,6 +430,7 @@ async function runCase(variant, repeat, position) {
       HESTIA_V2_STEP_COUNT: fixedSteps === undefined ? "" : String(fixedSteps),
       HESTIA_V2_GPU_LOAD: gpuLoad ? String(gpuLoad) : "",
       HESTIA_V2_QUEUE_LIMIT: queueLimit ? String(queueLimit) : "",
+      HESTIA_V2_LAGOON: kind === "lagune" ? (variant.captureLagoon ? "capture" : "timing") : "",
       HESTIA_V2_CASE_DIR: directory },
     stdio: "inherit",
   });
@@ -466,12 +478,46 @@ async function runCase(variant, repeat, position) {
   assert.equal(browser.runs[0].kind, kind);
   assert.equal(browser.runs[0].count, count);
   assert.equal(browser.runs[0].workBudgetMs, workBudgetMs);
-  assert.equal(browser.runs[0].measurements.queueLimit, queueLimit ?? 2);
+  assert.equal(browser.runs[0].measurements.queueLimit, queueLimit ?? (kind === "lagune" ? 1 : 2));
   if (fixedSteps !== undefined) assert.equal(browser.runs[0].stepCount, fixedSteps);
   assert.equal(browser.runs[0].measurements.adapter?.device.toLowerCase(), dxgi.Device, "WebGPU does not match the expected DXGI adapter");
   item.luidObservedInWddm = item.host.some(sample => sample.gpuRows.some(row =>
     row?.Name.toLowerCase().includes(dxgi.Luid.toLowerCase())));
   item.result = evaluate(browser.runs[0], fps);
+  if (kind === "lagune") {
+    const run = browser.runs[0];
+    const experiment = browser.lagoon;
+    const budgetMs = gpu === "rtx" ? 8 : 16;
+    const timedPasses = {};
+    const frames = run.measurements.frames.filter(frame =>
+      frame.frame >= experiment.firstBudgetFrame && frame.frame <= experiment.lastBudgetFrame);
+    const gpuTimes = frames.flatMap(frame => frame.gpu ? [frame.gpu] : []);
+    assert(gpuTimes.length >= (variant.captureLagoon ? 30 : 360), "GPU observation window too short");
+    for (const frame of frames.filter(frame => frame.gpu && frame.completedAt !== undefined)) {
+      assert(frame.gpu.frameMs <= frame.completedAt - frame.renderStartedAt + 2,
+        `GPU timestamp span exceeds encode-to-fence interval in frame ${frame.frame}`);
+    }
+    for (const pass of ["frameMs", "rasterMs", "plantsMs", "waterMs", "halfLightMs", "composeMs"]) {
+      const times = gpuTimes.map(times => times[pass]);
+      assert(times.every(time => Number.isFinite(time) && time >= 0), `Invalid ${pass} timestamp`);
+      timedPasses[pass] = { p50: percentile(times, 0.5), p95: percentile(times, 0.95), max: Math.max(...times) };
+    }
+    const aboveBudget = gpuTimes.filter(frame => frame.frameMs > budgetMs).length;
+    const explosion = item.result.changes.find(change => change.step === run.firstStep);
+    assert(explosion, "Explosion never reached a completed scene frame");
+    item.result.lagoon = {
+      ...experiment, timedPasses, timedFrames: gpuTimes.length, framesWithoutTimestamps: frames.length - gpuTimes.length,
+      budgetMs, framesOverBudget: aboveBudget, explosion,
+      acceptance: {
+        allTimedFramesWithinBudget: aboveBudget === 0,
+        visibleTerrainAtOneKm: experiment.scene.visibleTerrainMeters >= 1000,
+        sphereStepsWithinBudget: item.result.above16_7 === 0 && item.result.worst60.meanMs <= 8,
+        withinTwoCompletedFrames: explosion.framesToCompletion <= 2,
+        withinTwoCapturedFrames: browser.compositor ? browser.compositor.framesToChange !== null &&
+          browser.compositor.framesToChange <= 2 : null,
+      },
+    };
+  }
   if (suite) {
     const { measurements } = browser.runs[0];
     const settled = measurements.frames.filter(frame => frame.step >= 520 && frame.gpu);
@@ -493,6 +539,7 @@ try {
     timeout = setTimeout(() => reject(new Error("Power/lock monitor did not start")), 15_000);
   })]);
   clearTimeout(timeout);
+  if (suite === "lagune") await mkdir(path.dirname(output), { recursive: true });
   await mkdir(output);
   opened = true;
   const adapters = await execChild(pwsh, ["-NoProfile", "-NonInteractive", "-File", dxgiProbe]).result;

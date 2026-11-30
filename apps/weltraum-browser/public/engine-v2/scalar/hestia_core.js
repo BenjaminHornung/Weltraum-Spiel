@@ -156,6 +156,12 @@ export class ChangeSnapshot {
 if (Symbol.dispose) ChangeSnapshot.prototype[Symbol.dispose] = ChangeSnapshot.prototype.free;
 
 export class World {
+    static __wrap(ptr) {
+        const obj = Object.create(World.prototype);
+        obj.__wbg_ptr = ptr;
+        WorldFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
     __destroy_into_raw() {
         const ptr = this.__wbg_ptr;
         this.__wbg_ptr = 0;
@@ -183,6 +189,21 @@ export class World {
         if (ret[1]) {
             throw takeFromExternrefTable0(ret[0]);
         }
+    }
+    /**
+     * @param {bigint} seed
+     * @param {Uint8Array | number[]} heights
+     * @returns {World}
+     */
+    static lagoon(seed, heights) {
+        const val2 = BigInt.asIntN(64, seed);
+        const ptr0 = passArray8ToWasm0(heights, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.world_lagoon(val2, ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return World.__wrap(ret[0]);
     }
     /**
      * @param {bigint} seed
@@ -368,6 +389,13 @@ function isLikeNone(x) {
     return x === undefined || x === null;
 }
 
+function passArray8ToWasm0(arg, malloc) {
+    const ptr = malloc(arg.length * 1, 1) >>> 0;
+    getUint8ArrayMemory0().set(arg, ptr / 1);
+    WASM_VECTOR_LEN = arg.length;
+    return ptr;
+}
+
 function takeFromExternrefTable0(idx) {
     const value = wasm.__wbindgen_externrefs.get(idx);
     wasm.__externref_table_dealloc(idx);
@@ -387,6 +415,8 @@ function decodeText(bytes) {
     }
     return cachedTextDecoder.decode(bytes);
 }
+
+let WASM_VECTOR_LEN = 0;
 
 let wasmModule, wasmInstance, wasm;
 function __wbg_finalize_init(instance, module) {

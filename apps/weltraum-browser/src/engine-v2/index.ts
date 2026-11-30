@@ -4,6 +4,7 @@ import { clockMs, plannedMinimumTimeScale, type Changes, type EngineEdit, type H
 import { createRenderer, type GpuTimes, type LightProfile } from "./renderer";
 import { TerrainProjection } from "./terrain";
 import { createParticles } from "./particles";
+import { lagoonDefaultSeed } from "./lagoonTerrain";
 import "./sprengplatz.css";
 
 type StepSample = Pick<Extract<WorkerUpdate, { type: "step" }>, "report" | "startedAt" | "endedAt" | "edits"> &
@@ -29,6 +30,9 @@ export interface FrameSample {
 export interface EngineV2Measurement {
   adapter?: Awaited<ReturnType<typeof createRenderer>>["adapterInfo"];
   queueLimit: 1 | 2;
+  coreMemoryBytes?: number;
+  lagoon?: ReturnType<Awaited<ReturnType<typeof createRenderer>>["lagoonStats"]>;
+  cameraPosition?: number[];
   steps: StepSample[];
   frames: FrameSample[];
   timeScale: TimeScaleSample[];
@@ -51,8 +55,11 @@ export async function startEngineV2(params: URLSearchParams) {
   const route = params.get("engineV2");
   // Halle und Turm laufen über die bestehende Route einsturz; main.ts bleibt unverändert.
   const terrain: TerrainKind = route === "einsturz" ? (params.get("bauwerk") === "turm" ? "turm" : "halle") :
-    route === "haufen" ? route : "sprengplatz";
-  const name = { sprengplatz: "Sprengplatz", haufen: "Haufen", halle: "Halle", turm: "Turm" }[terrain];
+    route === "haufen" || route === "lagune" ? route : "sprengplatz";
+  const seedParam = params.get("seed");
+  const lagoonSeed = seedParam && /^\d{1,10}$/.test(seedParam) && Number(seedParam) <= 0xffffffff
+    ? Number(seedParam) : lagoonDefaultSeed;
+  const name = { sprengplatz: "Sprengplatz", haufen: "Haufen", halle: "Halle", turm: "Turm", lagune: "Lagune" }[terrain];
   const structure = terrain === "halle" || terrain === "turm";
   const count = Number(params.get("count"));
   const haufenCount: HaufenCount = terrain === "haufen" && (count === 400 || count === 800) ? count : 200;
@@ -71,7 +78,7 @@ export async function startEngineV2(params: URLSearchParams) {
   title.textContent = name;
   const help = document.createElement("p");
   help.textContent = "WASD bewegen · Leertaste / Umschalt Höhe · Rechts ziehen dreht" +
-    (terrain === "sprengplatz" ? " · X wechselt Modus · Linksklick ändert Gelände"
+    (terrain === "sprengplatz" || terrain === "lagune" ? " · X wechselt Modus · Linksklick ändert Gelände"
       : structure ? " · X löst die Explosion aus" : "");
   const mode = document.createElement("button");
   mode.type = "button";
@@ -87,7 +94,7 @@ export async function startEngineV2(params: URLSearchParams) {
 
   const measure = params.get("measure") === "1";
   const diagnostic = measure ? window.__engineV2Diagnostic : undefined;
-  const queueLimit = diagnostic?.queueLimit ?? 2;
+  const queueLimit = diagnostic?.queueLimit ?? (terrain === "lagune" ? 1 : 2);
   const measurement: EngineV2Measurement | undefined = measure
     ? { steps: [], frames: [], inputs: [], timeScale: [], plannedMinimumTimeScale, queueLimit } : undefined;
   if (measurement) window.__engineV2 = measurement;
@@ -108,7 +115,7 @@ export async function startEngineV2(params: URLSearchParams) {
     if (measurement) measurement.fatal = message;
   };
   const projection = new TerrainProjection();
-  let selected: TerrainEdit["kind"] = "grenade";
+  let selected: TerrainEdit["kind"] = terrain === "lagune" ? "sphere" : "grenade";
   const sendEdit = (edit: EngineEdit) => {
     if (!worker || root.dataset.state !== "ready") return false;
     measurement?.inputs.push({ ...edit, at: clockMs() });
@@ -134,7 +141,7 @@ export async function startEngineV2(params: URLSearchParams) {
     if (terrain !== "haufen" && event.code === "KeyX" && !event.repeat) mode.click();
   });
   const camera = createCamera(canvas, terrain, (origin, ray) => {
-    if (terrain !== "sprengplatz") return;
+    if (terrain !== "sprengplatz" && terrain !== "lagune") return;
     const cell = projection.pick(origin, ray);
     if (cell) sendEdit({ kind: selected, cell });
   });
@@ -145,8 +152,15 @@ export async function startEngineV2(params: URLSearchParams) {
 
   try {
     const renderer = await createRenderer(canvas, Boolean(measurement), fail,
-      params.get("gpu") === "arc" ? undefined : "high-performance", cacheScene, diagnostic);
-    if (measurement) measurement.adapter = renderer.adapterInfo;
+      params.get("gpu") === "arc" ? undefined : "high-performance", cacheScene, { ...diagnostic, queueLimit },
+      terrain === "lagune" ? lagoonSeed : undefined);
+    if (measurement) {
+      measurement.adapter = renderer.adapterInfo;
+      if (terrain === "lagune") Object.defineProperties(measurement, {
+        lagoon: { enumerable: true, get: renderer.lagoonStats },
+        cameraPosition: { enumerable: true, get: () => camera.view.eye.toArray() },
+      });
+    }
     worker = new Worker(new URL("./simulation.worker.ts", import.meta.url), { type: "module" });
     const wasmVariant = params.get("simd") === "0" ? "scalar" : "simd";
     const requestedBudget = Number(params.get("workBudget"));
@@ -155,7 +169,7 @@ export async function startEngineV2(params: URLSearchParams) {
     const options: WorkerCommand = {
       type: "start",
       wasmUrl: new URL(`${import.meta.env.BASE_URL}engine-v2/${wasmVariant}/hestia_core.js`, location.href).href,
-      terrain, haufenCount, workBudgetMs, measure: Boolean(measurement),
+      terrain, haufenCount, workBudgetMs, measure: Boolean(measurement), seed: terrain === "lagune" ? lagoonSeed : undefined,
     };
     worker.onerror = event => fail(event.message);
     const bodyChanges: Changes[] = [];
@@ -175,6 +189,7 @@ export async function startEngineV2(params: URLSearchParams) {
         fail(data.message);
         return;
       }
+      if (measurement && data.coreMemoryBytes !== undefined) measurement.coreMemoryBytes = data.coreMemoryBytes;
       projection.apply(data.changes);
       if (!diagnostic?.omitDynamicProjection && (data.changes.bodyIds.length || data.changes.removedIds.length)) {
         bodyChanges.push(data.changes);
@@ -236,6 +251,7 @@ export async function startEngineV2(params: URLSearchParams) {
         particles.render(camera.view, latest?.report.step ?? 0);
       }
       const frame = renderer.render(camera.view);
+
       nextFrameAt = nextFrameAt > 0 && now - nextFrameAt < frameInterval
         ? nextFrameAt + frameInterval
         : now + frameInterval;

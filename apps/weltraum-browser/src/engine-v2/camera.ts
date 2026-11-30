@@ -8,6 +8,10 @@ export function initialView(terrain: TerrainKind = "sprengplatz"): View {
   const eye = new Vector3();
   const forward = new Vector3();
   switch (terrain) {
+    case "lagune":
+      eye.set(10, 10.5, 3);
+      forward.set(13, 5.1, 54).sub(eye);
+      break;
     case "halle":
       eye.set(-7, 5.5, -13);
       forward.set(10, 2.5, 8).sub(eye);

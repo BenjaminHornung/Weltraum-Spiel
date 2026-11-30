@@ -41,6 +41,7 @@ struct Body {
 @group(0) @binding(10) var<storage, read> bodyBounds: array<BoundsNode>;
 @group(1) @binding(0) var<uniform> object: Object;
 
+override lagoonMode: bool = false;
 override traceBodies: bool = true;
 override traceTerrain: bool = true;
 override rejectDirtyHistory: bool = true;
@@ -84,7 +85,7 @@ fn faceVertex(index: u32, origin: vec4f, size: vec2f) -> Vertex {
   let relative = vertex.point - frame.eye.xyz;
   let z = dot(relative, frame.forward.xyz);
   vertex.clip = vec4f(dot(relative, frame.right.xyz) / (frame.screen.z * frame.screen.w),
-    dot(relative, frame.up.xyz) / frame.screen.z, z * 1.0005 - 0.08, z);
+    dot(relative, frame.up.xyz) / frame.screen.z, z * select(1.0005, 1.0000714, lagoonMode) - 0.08, z);
   return vertex;
 }
 
@@ -94,7 +95,8 @@ struct Surface {
 }
 
 @fragment fn meshFragment(vertex: Vertex) -> Surface {
-  return Surface(vec4f(vertex.point, 1), vec4f(vertex.normal, vertex.body));
+  let layer = select(select(1.0, 2.0, vertex.body >= 2.0), 3.0, vertex.body >= 8.0);
+  return Surface(vec4f(vertex.point, layer), vec4f(vertex.normal, vertex.body));
 }
 
 @vertex fn fullScreen(@builtin(vertex_index) index: u32) -> @builtin(position) vec4f {
@@ -243,6 +245,7 @@ fn compatible(point: vec4f, candidate: vec4f, normal: vec3f, candidateNormal: ve
   let sample = samplePixel(halfPixel, phase);
   let point = textureLoad(positions, sample, 0);
   if (point.w == 0.0) { return vec4f(0); }
+  if (point.w > 1.5) { return vec4f(1, 1, 0, 1); }
   let normal = textureLoad(normals, sample, 0).xyz;
   let light = lighting(point.xyz, normal);
   if (frame.control.y != 0.0) {

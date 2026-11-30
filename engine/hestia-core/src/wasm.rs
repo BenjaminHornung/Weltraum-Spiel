@@ -42,6 +42,10 @@ impl WasmWorld {
         })))
     }
 
+    pub fn lagoon(seed: u64, heights: &[u8]) -> Result<WasmWorld, JsError> {
+        World::lagoon(seed, heights).map(Self).map_err(JsError::new)
+    }
+
     pub fn submit_remove_supports(&mut self) {
         self.submit_structure_blast();
     }

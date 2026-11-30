@@ -3,7 +3,7 @@ export type TerrainEdit = { kind: "cut" | "grenade" | "sphere"; cell: Cell };
 export type EngineEdit = TerrainEdit | { kind: "structure-blast" };
 export type EditKind = EngineEdit["kind"];
 export type StructureKind = "halle" | "turm";
-export type TerrainKind = "sprengplatz" | "haufen" | StructureKind;
+export type TerrainKind = "sprengplatz" | "haufen" | "lagune" | StructureKind;
 export type HaufenCount = 200 | 400 | 800;
 
 export interface ScheduledSphere {
@@ -107,7 +107,7 @@ export interface TimeScaleSample {
 
 export type WorkerCommand =
   | { type: "start"; wasmUrl: string; terrain: TerrainKind; haufenCount: HaufenCount; workBudgetMs?: number; measure: boolean;
-    sphereSchedule?: ScheduledSphere[] }
+    seed?: number; sphereSchedule?: ScheduledSphere[] }
   | ({ type: "edit" } & EngineEdit);
 
 export interface Changes {
@@ -130,7 +130,7 @@ export interface Poses {
 }
 
 export type WorkerUpdate =
-  | { type: "ready"; changes: Changes }
+  | { type: "ready"; changes: Changes; coreMemoryBytes?: number }
   | { type: "step"; report: StepReport; endedAt: number; startedAt: number; states: Poses; changes: Changes;
-    edits: EditKind[]; timeScale: TimeScaleSample[] }
+    edits: EditKind[]; timeScale: TimeScaleSample[]; coreMemoryBytes?: number }
   | { type: "error"; message: string };
