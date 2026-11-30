@@ -16,5 +16,7 @@ Für den zweiten Halt zuerst die vier Stoffe projizieren und im echten G-Puffer 
 ## Nachfolgende Haltepunkte
 Der zweite Bildhalt umfasst die vier Stoffe, Felsformen und sechs Baumvorlagen. Der [Bericht und die Bildvergleiche](HALT-2.md) dokumentieren die Ergebnisse. Für Wasser, Ferninseln und den Vordergrund (6–8) ist die nächste Bildfreigabe des Eigentümers vorgesehen.
 
+Der [Zwischenstand für Bildhalt 3](HALT-3.md) dokumentiert den korrigierten Ufer-Tiefentest aus Schritt 6 und den V4.1-Pflanzen-Nachtrag. Die zwei Uferbereiche sind auf der RX 7900 XTX geprüft. Der Nachweis auf RTX und Arc steht aus.
+
 ## Nachweise
 Das Browserbild muss aus derselben Startkamera stammen. Eine Pflanzen-ID zählt im Bild, sobald sie mindestens ein sichtbares Pixel belegt. Die separate Zeitmessung umfasst Gelände, Pflanzen, Licht, Wasser und geänderte Schattenkarten. Stand und Zahlen kommen in den Zwischenbericht.

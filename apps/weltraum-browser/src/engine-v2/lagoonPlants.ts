@@ -1,5 +1,6 @@
 import { lagoonWaterY } from "./lagoonTerrain";
 import type { LagoonPlantModel, LagoonPlantShape } from "./lagoonPlantModels";
+import plantModels from "./lagoon-plant-models.json";
 
 export function lagoonRandom(seed: number) {
   let state = seed >>> 0;
@@ -12,14 +13,24 @@ export function lagoonRandom(seed: number) {
 const speciesCount = 8;
 export const plantPitch = 1 / 32;
 const boxTriangles = [0, 1, 2, 2, 1, 3];
-const treeModels = [
-  { id: "P01_v02", canopy: { height: 7.4, radius: 3.6 } },
-  { id: "P02_v03", canopy: { height: 7.7, radius: 3.6 } },
-  { id: "P03_v02", canopy: { height: 6.3, radius: 2.7 } },
-  { id: "P16_v02", canopy: { height: 5.1, radius: 2.3 } },
-  { id: "P18_v01", canopy: { height: 6.4, radius: 3.4 } },
-  { id: "P19_v01", canopy: { height: 6.5, radius: 3.2 } },
-] as const;
+
+interface TreeModel { id: LagoonPlantModel; canopy: { height: number; radius: number } }
+
+function v41Tree(id: LagoonPlantModel): TreeModel {
+  const model = plantModels.models[id];
+  if (!("canopy" in model)) throw Error(`Missing canopy bounds for ${id}`);
+  return { id, canopy: model.canopy };
+}
+
+const treeForms: readonly { mature: readonly TreeModel[]; young: TreeModel }[] = [
+  { mature: [{ id: "P01_v02", canopy: { height: 7.4, radius: 3.6 } }], young: v41Tree("P01_v04") },
+  { mature: [{ id: "P02_v03", canopy: { height: 7.7, radius: 3.6 } }], young: v41Tree("P02_v04") },
+  { mature: [{ id: "P03_v02", canopy: { height: 6.3, radius: 2.7 } }], young: v41Tree("P03_v04") },
+  { mature: [v41Tree("P16_v06"), v41Tree("P16_v07")], young: v41Tree("P16_v08") },
+  { mature: [{ id: "P18_v01", canopy: { height: 6.4, radius: 3.4 } }], young: v41Tree("P18_v04") },
+  { mature: [{ id: "P19_v01", canopy: { height: 6.5, radius: 3.2 } }], young: v41Tree("P19_v04") },
+];
+const treeModels = treeForms.flatMap(({ mature, young }) => [...mature, young]);
 
 const accentModels = new Map<number, { id: LagoonPlantModel; scale: number }>([
   [2, { id: "P10_v01", scale: .30 }],
@@ -261,7 +272,7 @@ export function lagoonPlants(seed: number, surface: (x: number,z: number)=>numbe
     }
   }
   // Small exposed shelves support low growth. Large crowns need soil around the trunk.
-  const treeGroups = treeModels.map(() => Array.from({ length: 4 }, () => [] as number[]));
+  const treeGroups = new Map(treeModels.map(model => [model, Array.from({ length: 4 }, () => [] as number[])]));
   for (const [group, sites] of groups.slice(0, 6).entries()) {
     for (let i = 0; i < sites.length; i += 6) {
       const [x, y, z, scale, cos, sin] = sites.slice(i, i + 6);
@@ -271,17 +282,17 @@ export function lagoonPlants(seed: number, surface: (x: number,z: number)=>numbe
         groups[7 * 3 + 1].push(x, y, z, scale, cos, sin);
         continue;
       }
-      const tree = treeAt(seed, x, z, rootHeight - lagoonWaterY);
+      const { mature, young } = treeForms[treeAt(seed, x, z, rootHeight - lagoonWaterY)];
+      const variant = (Math.floor(x * 16) ^ Math.floor(z * 16)) >>> 0;
+      const model = group < 3 ? mature[variant % mature.length] : young;
       const distance = Math.hypot(x - 32, z - 32);
       // Fixed zones allow both shadow maps and the camera to use the same mesh.
       const detail = reduced ? (distance < 46 ? 1 : distance < 120 ? 2 : 3)
         : distance < 44 ? 0 : distance < 105 ? 1 : distance < 250 ? 2 : 3;
-      const treeScale = scale * (group < 3 ? .92 : .67);
-      treeGroups[tree][detail].push(x, rootHeight, z, treeScale, cos, sin);
+      treeGroups.get(model)![detail].push(x, rootHeight, z, 1, cos, sin);
     }
   }
-  const drawGroups: PlantGroup[] = treeGroups.flatMap((levels, tree) => {
-    const { id, canopy } = treeModels[tree];
+  const drawGroups: PlantGroup[] = [...treeGroups].flatMap(([{ id, canopy }, levels]) => {
     return levels.flatMap((sites, detail) => sites.length ? [{
       treeTemplate: id, canopy, vertices: shape(id, detail), instances: new Float32Array(sites),
     }] : []);

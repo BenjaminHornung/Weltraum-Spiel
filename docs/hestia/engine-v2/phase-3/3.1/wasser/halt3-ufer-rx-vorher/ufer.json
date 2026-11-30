@@ -1,0 +1,114 @@
+{
+  "tag": "halt3-ufer-rx-vorher",
+  "gpu": "rx",
+  "seed": 17845293,
+  "resolution": [
+    2560,
+    1440
+  ],
+  "poses": [
+    {
+      "frame": 64,
+      "eye": [
+        11.728,
+        10.792317528786173,
+        3.896
+      ],
+      "forward": [
+        0.0820602654685925,
+        -0.1125031521059046,
+        0.9902571148936319
+      ]
+    },
+    {
+      "frame": 65,
+      "eye": [
+        11.754999999999999,
+        10.793669570437073,
+        3.91
+      ],
+      "forward": [
+        0.08243594518207946,
+        -0.11255708215669648,
+        0.9902197827746664
+      ]
+    }
+  ],
+  "waterTime": 12,
+  "regions": [
+    {
+      "name": "Sandbank gegenüber",
+      "rect": [
+        655,
+        760,
+        1110,
+        258
+      ]
+    },
+    {
+      "name": "Nahes Ufer",
+      "rect": [
+        1300,
+        1020,
+        520,
+        320
+      ]
+    }
+  ],
+  "shaderSha256": "57318d9882a1bfec4fd86876266711702a1e0939f6f9406dddecfea106482c25",
+  "browser": "158.0.8127.37",
+  "adapter": {
+    "vendor": "amd",
+    "device": "0x744c",
+    "architecture": "rdna-3",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false,
+    "timestampQuery": true
+  },
+  "checks": [
+    {
+      "name": "Sandbank gegenüber",
+      "coplanarBoth": 24355,
+      "switches": 12294,
+      "waterOverSand": [
+        10652,
+        13251
+      ],
+      "submerged": [
+        100113,
+        100082
+      ],
+      "opaque": [
+        161521,
+        161510
+      ],
+      "otherVisibilityChanges": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Nahes Ufer",
+      "coplanarBoth": 6680,
+      "switches": 3100,
+      "waterOverSand": [
+        3956,
+        4531
+      ],
+      "submerged": [
+        49460,
+        48825
+      ],
+      "opaque": [
+        109575,
+        110329
+      ],
+      "otherVisibilityChanges": [
+        0,
+        0
+      ]
+    }
+  ],
+  "status": "FAIL",
+  "error": "AssertionError [ERR_ASSERTION]: Sandbank gegenüber: 12294 Wasser/Sand-Wechsel.\n\n12294 !== 0\n"
+}

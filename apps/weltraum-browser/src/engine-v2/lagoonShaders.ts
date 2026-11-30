@@ -149,7 +149,8 @@ fn plantGeometry(local:vec4f,origin:vec4f,rotation:vec2f)->PlantVertexOutput {
   if(t<=0. || t>1080.){discard;}
   let p=frame.eye.xyz+ray*t;
   let floorPoint=textureLoad(positions,vec2i(coord.xy),0);
-  if(floorPoint.w>0. && dot(floorPoint.xyz-frame.eye.xyz,ray)<t){discard;}
+  // Opaque surfaces win the tie at the water plane, within raster precision.
+  if(floorPoint.w>0. && (floorPoint.y-waterY)*sign(ray.y)<=.0001){discard;}
   let waterDepth=select(8.,max(0.,waterY-floorPoint.y),floorPoint.w>0.);
   let time=frame.eye.w;
   let ripple=sin(p.z*4.8 + sin(p.x*2.3+.37*time)*1.8+.8*time) +
