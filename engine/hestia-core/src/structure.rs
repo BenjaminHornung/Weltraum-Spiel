@@ -368,6 +368,9 @@ impl Terrain {
             slots: Box::new([0; BLOCK_CELLS]),
             components: Vec::new(),
         };
+        let origin = key.origin();
+        let width = WIDTH as usize;
+        let strides = [1, width, width * width];
         let mut queue = Vec::new();
         for index in 0..BLOCK_CELLS {
             if block.slots[index] == 0 || labels.slots[index] != 0 {
@@ -376,26 +379,40 @@ impl Terrain {
             let label = labels.components.len() as u16 + 1;
             let mut component = Component::default();
             labels.slots[index] = label;
-            queue.push(Cell::from_index(index, key.origin()));
-            while let Some(cell) = queue.pop() {
+            queue.push(index);
+            while let Some(index) = queue.pop() {
+                let cell = Cell::from_index(index, origin);
                 component.anchored |= cell.0[1] == 0;
                 component.members.push(Voxel {
                     cell,
-                    material_id: block.slots[cell.index()],
+                    material_id: block.slots[index],
                 });
-                for (neighbor, face) in neighbors(cell) {
-                    if neighbor.block() != key {
-                        component.boundary.push((neighbor, face));
-                        continue;
-                    }
-                    let slot = neighbor.index();
-                    let released = block
-                        .released_faces
-                        .as_ref()
-                        .is_some_and(|flags| flags[face.lower.index()] & (1 << face.axis) != 0);
-                    if labels.slots[slot] == 0 && block.slots[slot] != 0 && !released {
-                        labels.slots[slot] = label;
-                        queue.push(neighbor);
+                for (axis, stride) in strides.into_iter().enumerate() {
+                    let local = (index / stride) % width;
+                    for (direction, edge) in [(-1, local == 0), (1, local == width - 1)] {
+                        if edge {
+                            let neighbor = cell.offset(axis, direction);
+                            let lower = if direction == -1 { neighbor } else { cell };
+                            component.boundary.push((neighbor, Face { lower, axis }));
+                            continue;
+                        }
+                        let slot = if direction == -1 {
+                            index - stride
+                        } else {
+                            index + stride
+                        };
+                        if labels.slots[slot] != 0 || block.slots[slot] == 0 {
+                            continue;
+                        }
+                        let lower = index.min(slot);
+                        let released = block
+                            .released_faces
+                            .as_ref()
+                            .is_some_and(|flags| flags[lower] & (1 << axis) != 0);
+                        if !released {
+                            labels.slots[slot] = label;
+                            queue.push(slot);
+                        }
                     }
                 }
             }
@@ -432,7 +449,9 @@ impl Terrain {
         let Some(block) = self.blocks.get(&key) else {
             return true;
         };
-        let charge = 80 + block.occupied.div_ceil(4);
+        // Within a block the flood follows slot indices. Only seam entries
+        // need world coordinates and face records.
+        let charge = 80 + block.occupied.div_ceil(8);
         budget.try_charge(charge.min(budget.limit().saturating_sub(1)))
     }
 
@@ -617,6 +636,40 @@ impl ConnectivitySearch {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn filled_column_only_supports_the_upper_blocks_across_an_intact_seam() {
+        let mut terrain = Terrain::default();
+        let size = Cell([WIDTH, 3 * WIDTH, WIDTH]);
+        let origin = Cell([0, 0, 0]);
+        let voxel = |cell| Voxel {
+            cell,
+            material_id: 1,
+        };
+        for cell in cells(origin, size) {
+            terrain.insert(voxel(cell));
+        }
+        let top_seed = Cell([0, 2 * WIDTH, 0]);
+        let search = |terrain: &mut Terrain| {
+            ConnectivitySearch::new(&AppliedChanges::default(), vec![top_seed])
+                .advance(terrain, &mut crate::work::WorkBudget::new(usize::MAX))
+                .unwrap()
+        };
+        assert!(search(&mut terrain).fragments.is_empty());
+
+        terrain.apply(&Changes {
+            released_faces: cells(Cell([0, WIDTH - 1, 0]), Cell([WIDTH, 1, WIDTH]))
+                .map(|lower| Face { lower, axis: 1 })
+                .collect(),
+            ..Changes::default()
+        });
+        let result = search(&mut terrain);
+        assert_eq!(result.status, Status::Ready);
+        let expected: Vec<_> = cells(Cell([0, WIDTH, 0]), Cell([WIDTH, 2 * WIDTH, WIDTH]))
+            .map(voxel)
+            .collect();
+        assert_eq!(result.fragments, vec![expected]);
+    }
 
     #[test]
     fn releasing_a_face_detaches_an_otherwise_anchored_neighbor() {
