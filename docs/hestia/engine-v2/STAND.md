@@ -201,6 +201,21 @@ Der Agent nennt ihn „Bildhalt 3"; er ist nicht der vollständige Bildhalt 3 au
 - **Mangel, vom Eigentümer gemeldet: Untergrund braun und matschig.** Ursachen laut Planer: (1) Zu wenig Bewuchs. Der Agent misst 36,3 % Pflanzenanteil über trockenem Boden im Startbild und 8,3 % in der Nahaufnahme; grobe Farbzählung des Planers: Pflanzenanteil an der Landfläche im Zielbild 12463 rund 55 %, in Bildhalt 2 rund 72 %, in Bildhalt 3 rund 42 %. Der Richtwert „höchstens die Hälfte" aus der Freigabe des Planers hat das mitverursacht. (2) Felswände sind braun: `stoneFace` (0,79 0,70 0,59) mit gelblichem Sonnenlicht `sunTint` (0,73 0,75 0,58) ergibt besonnt etwa (181,158,122), im Schatten etwa (105,89,79); besonnter Boden im Bild (205,193,148) gegen (241,226,179) im Zielbild. (3) Durchlaufende dunkle Schichtlinien und graubrauner Dunst in der Ferne. Eine kühlgraue Farbprobe des Agenten gefiel dem Eigentümer noch weniger.
 - Nicht gemessen: RTX PRO 500, Arc Pro 140T, Kern bei unter 10 % fremder Last.
 
+### Paket 3.1, Nachbesserung des Untergrunds (30.11., Tischrechner, Überlagerung auf `73d0419f`)
+
+- Geändert: mehr niedriger Bewuchs auf den Terrassenoberseiten und Ranken an Stufenkanten; Steinfarben heller (`stoneTop` 0,97 0,90 0,72; `stoneFace` 0,89 0,78 0,57), Sonne fast weiß (`sunTint` 0,95 0,92 0,84), kühleres Umgebungslicht, Dunst wieder blau. Eine Zwischenprobe mit aufgemalten Blockumrandungen hat der Eigentümer abgelehnt; sie ist entfernt.
+- Messung des Agenten (Landmaske aus dem G-Puffer): Bewuchs 50,2 % im Startbild und 35,6 % in der Nahaufnahme; hellstes Drittel des Bodens 243/219/181.
+- Gegenmessung des Planers mit derselben groben Farbzählung wie zuvor:
+
+| Bild | Pflanzenanteil | Hellstes Drittel | Dunkelstes Drittel | Örtlicher Kontrast auf nacktem Boden |
+|---|---:|---:|---:|---:|
+| Zielbild 12463 | 55 % | 241,226,179 | 104,96,86 | 0,160 |
+| Bildhalt 3 vorher | 42 % | 205,193,148 | 103,94,77 | 0,070 |
+| Nachbesserung | 52 % | 246,226,188 | 132,115,95 | 0,079 |
+
+- Urteil: Braun und Matsch sind behoben; Bewuchs und heller Stein treffen das Zielbild. Verbleibende Lücke: Die Felsflächen sind glatt. Der örtliche Kontrast ist halb so hoch wie im Zielbild, und die dunklen Stellen sind zu hell. Es fehlen raue Steinformen mit tiefen Fugen; das ist Geometrie und Licht, keine Farbe.
+- RX 7900 XTX unverändert schnell: 4K, Stufe 3, Kamerafahrt 5,09 ms p95. Wasserkante weiter 0 Wechsel.
+
 ## 6. Recherche (ChatGPT Pro) und Urteil des Planers
 
 | Ergebnis | Urteil | Übernehmen | Nicht übernehmen |
@@ -314,7 +329,7 @@ Erledigte Folgeaufträge an ChatGPT: Gelände passend zu den Bildern, Pflanzen a
 
 Paket 2.3c ist geliefert und vom Planer geprüft (30.11.). Offen sind Einchecken, Push und die formale Abnahme bei ruhigem Rechner. Nächster Kernauftrag: 2.3d „Korrektheit unter Dauerlast".
 
-Paket 3.1: Bildhalt 3 liegt vollständig vor (Tischrechner). Offen: Nachbesserung des Untergrunds (Bewuchsanteil, Steinfarbe, Licht, Fugenbild, Dunst), Messung auf RTX und Arc, Kern bei ruhigem Rechner. Danach Zusammenführen mit dem Kern aus 2.3c.
+Paket 3.1: Bildhalt 3 mit nachgebessertem Untergrund liegt vor (Tischrechner). Offen: letzter Schritt „raue Felsflächen", Einchecken und Push, Messung auf RTX und Arc, Kern bei ruhigem Rechner. Danach Zusammenführen mit dem Kern aus 2.3c.
 
 Messversuch V3c: Tischrechner gemessen (30.11.), Laptop-Karten RTX PRO 500 und Arc Pro 140T stehen aus. Danach: Pflanzen und Ferne in die Strahlstruktur, Glättung, Spiegelungen (eigener Auftrag, Phase 6).
 
