@@ -1,6 +1,6 @@
 # Formale Abnahme 2.3c
 
-Der Paketstand ist `a38f7a4dd8bed7b3bee478129410be43e01d02d7`. Der ergänzte Messläufer ist `25681601ec35e657a75df8f984ad927b6fadfdbf`. Für jeden gültigen Fall sind Netzbetrieb, die Messsperre, der erwartete Hardwareadapter und höchstens 15 % fremde Prozessorlast in den Stichproben vor, während und nach dem Fall erforderlich. Fehlversuche zählen separat.
+Der Paketstand ist `a38f7a4dd8bed7b3bee478129410be43e01d02d7`. Die Versuche mit dem Messläufer `25681601ec35e657a75df8f984ad927b6fadfdbf` verlangten höchstens 15 % Fremdlast. Am 30. November 2026 hat der Eigentümer diese Grenze für die weitere Abnahme aufgehoben. Ab `abnahme-23c-04` dokumentiert der Läufer die tatsächliche Fremdlast vor, während und nach jedem Fall. Er startet bei jeder Last. Netzbetrieb, exklusive Messsperre, Hardwareadapter, Wiederholungen und die Grenzwerte der Simulation gelten weiterhin. Die frühere Wertung jedes Versuchs bleibt erhalten.
 
 Die Hauptreihe ist unter `abnahme-23c-01` angelegt. Die separate Zusatzreihe verwendet `abnahme-23c-halb-01`. Pro GPU sind ein Lauf für die Halle und einer für das Haus vorgesehen. Der Helfer begrenzt den Simulations-Worker mit abwechselnden Lauf- und Wartezeiten von je 1 ms. Eine Rechenprobe auf diesem Thread muss vor und nach dem Lauf eine Verlangsamung von Faktor 1,8 bis 2,2 belegen. Die gemessenen Faktoren und Rohwerte stehen bei einem gültigen Fall in `worker-cpu.json`.
 
