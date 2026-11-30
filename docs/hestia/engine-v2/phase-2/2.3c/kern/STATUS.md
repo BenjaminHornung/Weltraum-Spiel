@@ -123,5 +123,49 @@ Die 25-ms-Grenze und die Überlastregel im Browser misst der Controller. Die ein
 
 | Bauart | SHA-256 |
 |---|---|
-| Scalar | `3e194bd4de1864081328711d8e94bfe5a0145633147cb2cb18cc43e91a166f06` |
-| SIMD | `25de82c3f1b95cacadd3398e903810582ac625e745e8f957f7a68ec392c21498` |
+| Scalar | `6a6f42f7352b76819755f2c124d7c0b6caa8cf6aad7b22770e39f64bac70741b` |
+| SIMD | `004a11f2c049cdae7ff820b1d94b6569ebaac23bc3c843c6b9c22c4582097718` |
+
+## Teilauftrag Ruheübergang und Schrittzeit · 30.11.2026
+
+Schlafende Körper mit aktivem Kontakt bilden einen Verbund. Der Kern rastert ihn von unten nach oben gegen eine gemeinsame Belegung und bereitet die Collider der geänderten Blöcke budgetiert vor. Ändern sich Pose, Schlafzustand, benachbarte Körper oder Gelände in der Vorbereitung, verwirft der Kern den Plan. Körper bleiben bis zur gemeinsamen Übergabe im Besitz von Rapier. Ab 8.193 Zellen bleibt ein Körper schlafend liegen. Bei dieser Größe kann die Rasterung einer gedrehten Fläche eine sichtbare Treppe erzeugen und viel Rasterarbeit binden. Kleinere Körper bleiben ebenfalls liegen, wenn weniger als 75 % ihrer Zellen abgestützt ins Raster passen. `retirement_diagnostics()` nennt den Grund pro Körper.
+
+Der Ruhezähler toleriert kurze Ausreißer. Die Schlafbewertung nutzt die gleitende Bewegung des Schwerpunkts und berücksichtigt Korrekturen an der Hülle bei niedriger Restgeschwindigkeit. Kontaktreibung und Dämpfung wirken über Rapier. Der Kern setzt beim Übergang weder Posen noch Geschwindigkeiten. Die neuen Berichtsfelder für Ruhefenster, Abschluss, stabile Schritte und verbliebene Körper stehen in der [Schnittstelle](../SCHNITTSTELLE.md#ruhebeobachtung--30112026).
+
+Rapiers Weckpfad bleibt Teil der eingebundenen R03-Quelle und liegt außerhalb der Schreibgrenze für diesen Teilauftrag. Die Gruppierung reduziert die Zahl der Übergaben. Der Austausch eines Terrain-Colliders kann weiterhin Körper wecken, die denselben Block an einer anderen Stelle berühren.
+
+Aus den 320 aufgezeichneten Browser-Schritten über 25 ms im Zehn-Kugel-Fall entfielen 309 auf Physik als größten gemeldeten Anteil. Der langsamste RTX-Schritt brauchte 83,7 ms, davon 81,8 ms Physik bei einem Teilschritt und 186 wachen Körpern. Beim Haus dominierte die Physik in 43 von 52 langen Schritten. Zwei aufeinanderfolgende Arc-Schritte brauchten 114,6 und 218,4 ms, davon 109,7 bzw. 217,5 ms in jeweils zwei Physik-Teilschritten. Beim langsamen Plattenschritt von 171,3 ms entfielen 137,7 ms auf die Freigabe mit 113.806 Arbeitseinheiten.
+
+Der Kern berechnet die Kollision des großen Körpers und die verbleibenden Geländeformen über mehrere Schritte. Auch beim ersten Aufprall bereitet er die Bruchstück-Collider großer Körper über mehrere Schritte vor. Der Elternkörper kollidiert bis zur gemeinsamen Übergabe an seiner aktuellen Pose. Der Kern bucht neue Zusammenhangslabels nach Blockbelegung ab. In dichten Kontakten begrenzt er die Freigabe auf wenige neue Körper und reserviert die Hälfte des konfigurierten Budgets ab 80 wachen Körpern im vorherigen Schritt. Laufzeiten fließen dabei nur in die Berichte ein.
+
+Fehlerproben. Ohne gemeinsame Stapelübergabe meldete der Stapeltest nur einen statt zwei Körper in einem Schritt. Bei absichtlich auf 600 Schritte verlängerter Wartezeit meldete der Haustest den Abschluss 1.234 Schritte nach dem ersten Ruhefenster und nur 388 stabile Schritte. Ohne gestaffelten Aufbau überschritt der Plattentest das Budget mit 113.372 statt höchstens 6.000 Arbeitseinheiten. Ohne Vorbereitung der Bruchstück-Collider meldete der Hallentest beim ersten Bruch 105.852 statt höchstens 6.000 Arbeitseinheiten. Alle Tests bestehen auf der wiederhergestellten Fassung.
+
+Die Bauarten entstehen unter Windows mit `engine/hestia-core/build.ps1 test`, `native`, `wasm-scalar` und `wasm-simd`. `engine/hestia-core/target/release/sprengplatz.exe haus repeat` prüft die Wiederholung nativ. `node engine/hestia-core/wasm-repeat.mjs simd` prüft alle vier Fälle zweimal auf dem gleichen WASM-Build. Für Scalar steht `scalar` an derselben Stelle. `node engine/hestia-core/wasm-calibrate.mjs simd repeat-sphere 3481 6 probe` gibt Teilzeiten und Ruhemarken eines ungetakteten Diagnoselaufs aus. Die Browser-Messreihe und der Nachweis der Zeitlupe bleiben beim Controller.
+
+| Szene | Nativ | Scalar | SIMD |
+| --- | ---: | ---: | ---: |
+| Halle | 97 | 96 | 101 |
+| Turm | 28 | 0 | 0 |
+| Haus | 85 | 12 | **360** |
+| Zehn Kugeln | 0 | 0 | 0 |
+
+Die Tabelle zählt Schritte vom Ende des ersten 30er-Ruhefensters bis zum Beginn der endgültigen Ruhephase. Ziel sind höchstens 120 Schritte. Ab dem angegebenen Abschluss blieben in allen Wiederholungen mindestens 600 weitere Schritte ohne Bewegung über 1 mm/s, Rückführung oder Belegungsänderung. Beim nativen Haus sank die Zahl der Weckwellen von 17 im alten Diagnoselauf auf vier, die Zahl der Restkörper von elf auf drei. Beim SIMD-Haus wurde die 120-Schritte-Frist weiterhin verfehlt. Nach der ersten großen Stapelübergabe blieben Körper wach, weil Rapier die unmittelbaren Kontaktpartner und deren Insel weiter aktiviert. Welcher Anteil davon tatsächlich eine geänderte Zelle berührt, ist offen.
+
+23 Kerntests und 72/72 Referenzfälle bestanden. Halle, Turm, Haus und zehn Kugeln wurden pro Bauart zweimal mit identischen Endzuständen ausgeführt. Die Zell- und Massenbilanz blieb in jedem Schritt exakt. Die größte Eindringtiefe in den Bauwerken lag bei 0,1255 m. Im Zehn-Kugel-Fall wurden 612 von 65.232 Bruchstückzellen zu Partikeln (0,94 %). Die Freigabewarteschlangen waren zum Ende leer. Beide WASM-Smokes bestätigten den Dachfall um rund vier Meter, den Turmkontakt am Schaft und die ungebrochene Platte nach 0,498 m Absenkung. Die M-Welle war nach 57 Schritten vollständig freigegeben, die einzelne Kugel nach 64.
+
+### Schrittzeit in kurzen Diagnoseläufen
+
+| Szene und Bauart | Vorher, längster Schritt | Jetzt, längster Schritt | Schritte über 25 ms jetzt |
+| --- | ---: | ---: | ---: |
+| Platte nativ | 22,0–28,6 ms | 9,62 ms | 0 |
+| Haus nativ | 14,5–28,2 ms | 7,96 ms | 0 |
+| Zehn Kugeln nativ | 24,6–30,8 ms | 27,40 ms | 1 |
+| Platte WASM | 44–171 ms | 21,15 ms | 0 |
+| Haus WASM | bis 218 ms | 14,18 ms | 0 |
+| Halle WASM | 21,6–24,3 ms | 20,16 ms | 0 |
+| Turm WASM | 15,5–29,4 ms | 12,98 ms | 0 |
+| Zehn Kugeln WASM | bis 84 ms | 25,43 ms | 1 |
+
+Die Vorher-Spalten stammen aus `native-01` und den gültigen regulären Läufen in `paket-23c-02`. Die neuen Werte stammen aus je einem ungetakteten lokalen Diagnosefall, bei WASM aus Node mit SIMD. Sie messen den Kern. Der Vergleich umfasst unterschiedliche Laufumgebungen. Beim Plattenübergang fielen 3.360 Arbeitseinheiten an. Der erste Bruch der Halle belegte 4.268 Einheiten. Dort entfielen 1,68 ms auf die Übergabe und 18,35 ms auf Physik. Vor dem gestaffelten Collider-Aufbau lagen diese Anteile im Diagnosefall bei 9,41 und 19,49 ms.
+
+Im Zehn-Kugel-Fall entfielen im längsten Schritt 25,06 ms nativ und 22,62 ms in SIMD auf je einen Physikschritt. In SIMD kamen 2,63 ms Freigabe hinzu. Die 25-ms-Grenze ist in diesem Fall weiterhin offen. Die längste Freigabewartezeit lag bei 67 Schritten nativ und 26 in SIMD. Der Nachweis für Zeitlupe ≥ 0,5 unter Browser-Last steht aus.

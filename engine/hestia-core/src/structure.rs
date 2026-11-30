@@ -185,15 +185,28 @@ impl Terrain {
 
     pub fn weld_insert(&mut self, voxel: Voxel) {
         self.insert(voxel);
-        for (_, face) in neighbors(voxel.cell) {
-            let key = face.lower.block();
+        let key = voxel.cell.block();
+        let local = voxel.cell.local();
+        if let Some(flags) = self.blocks.get_mut(&key).unwrap().released_faces.as_mut() {
+            flags[local.index()] = 0;
+            for axis in 0..3 {
+                if local.0[axis] > 0 {
+                    flags[local.offset(axis, -1).index()] &= !(1 << axis);
+                }
+            }
+        }
+        for axis in 0..3 {
+            if local.0[axis] != 0 {
+                continue;
+            }
+            let neighbor = key.offset(axis, -1);
             if let Some(flags) = self
                 .blocks
-                .get_mut(&key)
+                .get_mut(&neighbor)
                 .and_then(|block| block.released_faces.as_mut())
             {
-                flags[face.lower.index()] &= !(1 << face.axis);
-                self.labels.remove(&key);
+                flags[voxel.cell.offset(axis, -1).index()] &= !(1 << axis);
+                self.labels.remove(&neighbor);
             }
         }
     }
@@ -376,6 +389,18 @@ impl Terrain {
         (label != 0).then_some(Vertex { block, label })
     }
 
+    fn pay_for_labels(&self, cell: Cell, budget: &mut crate::work::WorkBudget) -> bool {
+        let key = cell.block();
+        if self.labels.contains_key(&key) {
+            return true;
+        }
+        let Some(block) = self.blocks.get(&key) else {
+            return true;
+        };
+        let charge = 80 + block.occupied.div_ceil(4);
+        budget.try_charge(charge.min(budget.limit().saturating_sub(1)))
+    }
+
     fn component(&self, vertex: Vertex) -> &Component {
         &self.labels[&vertex.block].components[vertex.label as usize - 1]
     }
@@ -465,10 +490,14 @@ impl ConnectivitySearch {
                         fragments: std::mem::take(&mut self.fragments),
                     });
                 };
-                self.cursor += 1;
                 if !terrain.contains(seed) {
+                    self.cursor += 1;
                     continue;
                 }
+                if !terrain.pay_for_labels(seed, budget) {
+                    return None;
+                }
+                self.cursor += 1;
                 if let Some(start) = terrain.vertex(seed)
                     && !self.anchored.contains(&start)
                     && !self.detached.contains(&start)
@@ -511,17 +540,22 @@ impl ConnectivitySearch {
                 walk.boundary = 0;
                 continue;
             };
-            walk.boundary += 1;
             if terrain.face_released(face) {
+                walk.boundary += 1;
                 continue;
             }
             if terrain
                 .grid_size
                 .is_some_and(|size| !neighbor.in_grid(size))
             {
+                walk.boundary += 1;
                 walk.unknown = true;
                 continue;
             }
+            if !terrain.pay_for_labels(neighbor, budget) {
+                return None;
+            }
+            walk.boundary += 1;
             if let Some(next) = terrain.vertex(neighbor)
                 && walk.seen.insert(next)
             {

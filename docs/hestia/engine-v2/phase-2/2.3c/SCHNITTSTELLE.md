@@ -20,12 +20,18 @@ Paket- und Lockdateien, Vite- und TS-Konfiguration und der alte Schnittpfad blei
 - `world.submit_structure_blast()` entfernt beim Haus eine Erdgeschosswand. Der gleichwertige Aufruf `world.submit_house_side_blast()` und der alternative Aufruf `world.submit_house_wall_hole()` erwarten keine Argumente. Die beiden hausbezogenen Aufrufe wirken nur in Gelände 4. Der nächste Simulationsschritt verarbeitet die Eingabe.
 - `world.state_hash(): string` berechnet bei Bedarf einen hexadezimalen 64-Bit-Hash über Gelände, Körpergeometrie und Körperposen. Vergleiche den Wert am gleichen Simulationsschritt im gleichen Build. Der Aufruf gehört außerhalb der Schrittzeitmessung.
 - `world.configure_work(6, 8, 150)` verwendet denselben Aufruf wie bisher. Der erste Wert stellt das deterministische Arbeitsbudget ein. Der zweite Wert ist fest 8. Schrittzeiten im Bericht dienen dem Worker als Messwerte.
-- `StepReport.workUnits` meldet geleistete Arbeitseinheiten im Schritt. `workBudgetUnits` meldet das konfigurierte Budget.
+- `StepReport.workUnits` meldet geleistete Arbeitseinheiten im Schritt. `workBudgetUnits` meldet das konfigurierte Budget. `workAvailableUnits` meldet die nach Physikreserve verfügbaren Einheiten. Ab 80 wachen Körpern im vorherigen Schritt reserviert der Kern die Hälfte des Budgets für laufende Kontakte. Die Haufenkalibrierung behält ihr konfiguriertes Budget.
 - `StepReport.stabilityMs` misst die Laufzeit der Standprüfung. `returnTransfers[].removedCells`, `removedMassKg` sowie die gleichnamigen Summen in `returnStats` erfassen Zellen ohne Platz bei der Rückführung. Diese Zellen sind in `directRemovedCellsTotal` und `directRemovedMassKg` enthalten.
 - `StepReport.maxTerrainPenetrationM` meldet die größte Eindringtiefe in Metern über alle Physik-Teilschritte eines Bauwerksschritts. Der Wert berücksichtigt aktive Körper-Gelände-Kontakte und prüft belegte Körperecken zusätzlich gegen den Fundamentboden. Für Halle, Turm, Haus und Platte gilt höchstens 0,25 m. `StepReport.physicsSubsteps` meldet die Anzahl der Physik-Teilschritte. Der äußere Takt bleibt bei 60 Hz.
 - `StepReport.fragmentCellsTotal` und `fragmentParticleCellsTotal` zählen kumulativ freigegebene Bruchstückzellen und deren Teilmenge mit direktem Übergang in Partikel. Direkt entfernte Zellen und Partikel aus der späteren Rückführung zählen darin nicht. Der Quotient aus beiden Feldern ergibt den Partikelanteil.
 - `StepReport.stabilityReleasedCells` zählt in diesem Schritt durch die Standprüfung abgetrennte Zellen.
 - `StepReport.quietAwakeBodies` zählt wache Körper unter der Bewegungsgrenze des Berichts. `maxQuietPoseDeltaMmPerSecond` gibt die auf eine Sekunde hochgerechnete maximale Posenänderung ruhiger oder schlafender Körper zwischen zwei Schritten an. `maxPoseDeltaMmPerSecond` erfasst alle Körper. `changedTerrainBlocks` und `unchangedDirtyBlocksSuppressed` zählen Blöcke mit sichtbarer Belegungsänderung bzw. unterdrückte Meldungen ohne Änderung.
+
+### Ruhebeobachtung · 30.11.2026
+
+- `restQuietWindowEndStep` ist der letzte Schritt des ersten Fensters aus 30 Schritten mit höchstens 10 mm/s Hüllrate. Neue Edits und neue Bruchkörper starten die Beobachtung erneut. Solange Brucharbeit offen ist, beginnt kein Fenster.
+- `restSettledStep` ist der erste Schritt der laufenden Ruhephase ohne wache Körper, Rückführungen oder geänderte Geländeblöcke und mit höchstens 1 mm/s Hüllrate. `restStableSteps` zählt aufeinanderfolgende Schritte dieser Phase. Beide Schrittmarken sind bis zum ersten Treffer `null`.
+- `retirementWakeWaves` zählt Rückführungsschritte, in denen die Zahl wacher Körper von null auf einen positiven Wert steigt. `restRetainedLargeBodies` und `restRetainedGeometryBodies` zählen schlafende Körper, die wegen ihrer Größe oder wegen der beim Rastern verlorenen bzw. nicht abgestützten Geometrie liegen bleiben. `retirement_diagnostics()` liefert den Grund je Körper.
 
 ## Fachliche Regeln
 

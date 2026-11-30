@@ -20,7 +20,7 @@ function run(scenario) {
   try {
     world.take_changes().free();
     const reports = [];
-    const steps = spheres ? 3481 : scenario === "haus" ? 3600 : 1200;
+    const steps = spheres ? 3481 : scenario === "haus" ? 3600 : 1320;
     for (let step = 0; step < steps; step++) {
       if (spheres && step % 120 === 0 && centers[step / 120]) {
         world.submit_sphere(...centers[step / 120], 14, 2);
@@ -63,6 +63,12 @@ for (const scenario of selected.length ? selected : [...Object.keys(buildingIds)
     maxTerrainPenetrationM: Math.max(...first.reports.map(report => report.maxTerrainPenetrationM)),
     maxPhysicsSubsteps: Math.max(...first.reports.map(report => report.physicsSubsteps)),
     lastPoseChangeStep: first.reports.findLast(report => report.maxPoseDeltaMmPerSecond > 1)?.step ?? 0,
+    restQuietWindowEndStep: last.restQuietWindowEndStep,
+    restSettledStep: last.restSettledStep,
+    restStableSteps: last.restStableSteps,
+    retirementWakeWaves: last.retirementWakeWaves,
+    restRetainedLargeBodies: last.restRetainedLargeBodies,
+    restRetainedGeometryBodies: last.restRetainedGeometryBodies,
     finalSecondPoseDeltaMmPerSecond: Math.max(...tail.map(report => report.maxPoseDeltaMmPerSecond)),
     finalSecondQuietAwake: Math.max(...tail.map(report => report.quietAwakeBodies)),
     finalSecondBlockChanges: tail.reduce((total, report) => total + report.changedTerrainBlocks, 0),

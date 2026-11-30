@@ -40,7 +40,7 @@ impl Case {
         } else if matches!(self, Self::Haus) {
             3600
         } else {
-            1200
+            1320
         };
         let mut world = World::new(WorldConfig {
             terrain,
@@ -119,12 +119,24 @@ pub struct Digest {
     pub final_second_quiet_awake: usize,
     pub final_second_block_changes: usize,
     pub final_second_suppressed_block_changes: usize,
+    pub rest_quiet_window_end_step: Option<u64>,
+    pub rest_settled_step: Option<u64>,
+    pub rest_stable_steps: u64,
+    pub retirement_wake_waves: u64,
+    pub rest_retained_large_bodies: usize,
+    pub rest_retained_geometry_bodies: usize,
     trace_hash: u64,
 }
 
 impl Digest {
     fn record(&mut self, report: &StepReport, final_second: bool) {
         self.steps = report.step;
+        self.rest_quiet_window_end_step = report.rest_quiet_window_end_step;
+        self.rest_settled_step = report.rest_settled_step;
+        self.rest_stable_steps = report.rest_stable_steps;
+        self.retirement_wake_waves = report.retirement_wake_waves;
+        self.rest_retained_large_bodies = report.rest_retained_large_bodies;
+        self.rest_retained_geometry_bodies = report.rest_retained_geometry_bodies;
         self.max_physics_substeps = self.max_physics_substeps.max(report.physics_substeps);
         self.max_terrain_penetration_m = self
             .max_terrain_penetration_m

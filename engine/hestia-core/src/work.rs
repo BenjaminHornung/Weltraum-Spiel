@@ -12,6 +12,10 @@ impl WorkBudget {
         self.limit.saturating_sub(self.used)
     }
 
+    pub(crate) fn limit(&self) -> usize {
+        self.limit
+    }
+
     pub(crate) fn used(&self) -> usize {
         self.used
     }
