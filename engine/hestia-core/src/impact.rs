@@ -127,14 +127,13 @@ pub fn sample(
                 force += impulse / step_dt;
                 if impulse > peak {
                     peak = impulse;
-                    witness = Some(
-                        manifold
-                            .data
-                            .solver_contact_world_points(contact, &world.bodies),
-                    );
+                    witness = Some(contact);
                 }
             }
-            let Some((p1, p2)) = witness else { continue };
+            let Some(witness) = witness else { continue };
+            let (p1, p2) = manifold
+                .data
+                .solver_contact_world_points(witness, &world.bodies);
             let v1 = previous[0].map_or(Vector::ZERO, |motion| motion.at(p1));
             let v2 = previous[1].map_or(Vector::ZERO, |motion| motion.at(p2));
             let closing_speed = (v1 - v2).dot(normal);

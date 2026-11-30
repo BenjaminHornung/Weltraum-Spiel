@@ -360,3 +360,67 @@ Alle Angaben in Schritten ab Ende des ersten Ruhefensters bzw. ab Ruheabschluss.
 
 1. **25 ms und Zeitlupe ≥ 0,5** · 1–2 Arbeitstage Kernarbeit für kleinere Kontaktkosten oder enger auf Kontaktgruppen begrenzte Teilschritte. Die formale Browserprüfung braucht zusätzlich rund eine Stunde auf einem möglichst freien Rechner.
 2. **M in höchstens 18 Schritten** · ½–1 Arbeitstag. Volle und gelöste Auflagen gezielt prüfen und Arbeit bei Zusammenhangsprüfung oder Collider-Übergabe einsparen. M braucht derzeit 20 Schritte. Die Einzelkugel erfüllt die Vorgabe.
+
+## Physikspitzen nach `0a23ce9a` · 30.11.2026
+
+Nach jedem notwendigen Kollisions-Teilschritt prüft der Kern die Hüllen und die Geländevoxel für den Rest des laufenden 60-Hz-Schritts erneut. Bremst der Kontakt den schnellen Körper, kann Rapier den verbleibenden Zeitraum in einem Durchlauf lösen. Die Obergrenze bleibt bei acht Teilschritten. Jeder benötigte Teilschritt löst weiterhin die Kontakte der gemeinsamen Physikwelt. Der volle Zeitschritt und der Bezugszeitraum für Aufprallkräfte bleiben gleich.
+
+Nach anhaltendem Kontakt bei kleiner Geschwindigkeit und kleiner Schwerpunktsdrift kann eine Rapier-Insel nach 125 statt 250 ms natürlich einschlafen. Die Zahl der Schritte zur Kontaktqualifikation bleibt gleich. Der Kern schreibt Dämpfung und Schlafparameter nur bei Änderungen in den Rapier-Körper. Für die Aufprallprüfung berechnet er die Weltpunkte einmal am stärksten Kontaktimpuls eines Manifolds. Die Zulassung zählt weiterhin die tatsächlich wachen Körper und nutzt die vorhergesagte Physiklast. M-Freigabe, Zusammenhang und Collider-Übergabe liegen im parallelen Auftrag.
+
+Der Versuch mit einer geringeren Solver-Auflösung für ruhige Kontaktgruppen wurde verworfen. In SIMD stiegen bei zehn Kugeln die Summen wacher Körper von 93.846 auf 139.188 und die wachen Kontaktpaare von 434.067 auf 685.274. Am Ende blieben 218 statt 1.814 stabile Schritte übrig. Der Endstand verwendet wieder die bisherige Solver-Auflösung.
+
+### Arbeit je Fall
+
+Die Zahlen vergleichen `0a23ce9a` mit dem Endstand. Summen über 3.600 Schritte für Haus und 3.481 für zehn Kugeln. Die Körper- und Paarzahlen sind jeweils über die Schritte summiert. Teilschritte zählen alle Rapier-Durchläufe einschließlich des ersten Durchlaufs je Simulationsschritt.
+
+| Fall | Bauart | Arbeitseinheiten | Physikschritte | Wache Körper | Ruhige wache Körper | Wache Kontaktpaare |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Haus | Nativ | 1.369.530 → 800.770 | 4.394 → 4.036 | 39.477 → 16.403 | 27.123 → 10.390 | 102.407 → 39.653 |
+| Haus | SIMD | 816.341 → 1.091.600 | 4.407 → 4.277 | 36.372 → 30.741 | 24.724 → 20.456 | 87.010 → 75.876 |
+| Zehn Kugeln | Nativ | 2.472.498 → 1.462.217 | 3.481 → 3.481 | 59.306 → 55.799 | 48.287 → 45.853 | 284.343 → 274.234 |
+| Zehn Kugeln | SIMD | 2.088.697 → 1.711.836 | 3.481 → 3.481 | 93.846 → 69.662 | 80.583 → 58.326 | 434.067 → 336.706 |
+
+Die native Hausprobe spart 358 Physikdurchläufe. Die SIMD-Hausprobe spart 130 Durchläufe, während die Arbeit für Bruch und Rückführung insgesamt zunimmt. Bei zehn Kugeln sinkt die maximale Wachzahl nativ von 88 auf 81. In SIMD bleibt das Maximum 124, bei rund 22 % weniger wachen Kontaktpaaren über den Lauf.
+
+### Wandzeit der abschließenden Laufpaare
+
+Je Fall und Bauart liefen zwei kurze Kernproben nacheinander unter der gemeinsamen Messsperre. Beide Läufe lieferten denselben Endhash und dieselben Schrittberichte ohne Zeitfelder. Die Tabelle verwendet den Lauf mit dem kleineren Maximum. Die erfasste Hintergrundlast lag bei allen Läufen über 15 %. Die Zeiten bleiben Entwicklungsdiagnosen.
+
+| Fall | Bauart | Kleinere Spitze | Physik an der Spitze | Teilschritte | Wache Körper vor Physik | Wache Kontaktpaare | Schritte über 25 ms | Hintergrundlast max. |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Haus | Nativ | 12,06 ms | 11,89 ms | 2 | 60 | 153 | 0 | 87,0 % |
+| Haus | SIMD | 19,05 ms | 12,81 ms | 1 | 2 | 8 | 0 | 71,1 % |
+| Zehn Kugeln | Nativ | 24,72 ms | 20,22 ms | 1 | 35 | 176 | 0 | 84,9 % |
+| Zehn Kugeln | SIMD | 64,52 ms | 64,27 ms | 1 | 40 | 194 | 21 | 87,4 % |
+
+Die SIMD-Spitze bei zehn Kugeln fiel auf Schritt 18 ohne neu eingefügten Körper und mit einem Physikschritt. Die Wachzahl und die Kontaktzahl blieben unter den Laufmaxima von 124 und 590. In der Entwicklungsprobe desselben Endstands lag das Maximum bei 24,91 ms. Davon entfielen 24,87 ms auf die Standprüfung, während noch kein Körper wach war. Die unterschiedlichen Spitzen geben bei dieser Rechnerlast keinen Nachweis für die 25-ms-Grenze.
+
+Für 30 aufeinanderfolgende Schritte liegt das längste aufsummierte Zeitfenster im jeweils ausgewerteten Lauf bei 500,0 bis 725,6 ms. Je Schritt zählen mindestens 16,67 ms und bei Überschreitung die Kernzeit plus 1 ms. Das ist eine Untergrenze für den Worker-Takt. Nachrichten, Timer und Rendering fehlen. Die Browser-Abnahme für Zeitlupe ≥ 0,5 bleibt offen.
+
+### Abschlussprüfungen und Artefakte
+
+`build.ps1 test` meldet 26 bestandene Kerntests und 72/72 Referenzfälle. Die Fehlerprobe im isolierten Prüfcrate setzte die feste Teilschrittfolge aus `0a23ce9a` wieder ein. Der erweiterte Sweep-Test schlug bei der Erwartung fehl, dass ein abgebremster Körper weniger Teilschritte benötigt. Auf den Enddateien besteht der Test.
+
+Der unabhängige Opus-Review fand keine Korrektheitsregression bei Gesamtzeit, Impulsberechnung oder Schlaf. Die Eindringgrenze bleibt bei 0,25 m. Der Kern prüft dafür auch die belegten Körperecken gegen die Geländeoberkante, unabhängig vom Zustand der Kontaktpaare.
+
+`build.ps1 native`, `build.ps1 wasm-scalar` und `build.ps1 wasm-simd` bauten erfolgreich. Beide WASM-Smokes bestätigten den Dach- und Schaftaufprall und die ungebrochene Platte nach 0,498 m Absenkung. M und Einzelkugel lagen bei 20 und 16 Schritten.
+
+Halle, Turm, Haus und zehn Kugeln lieferten je zwei identische Wiederholungen in allen drei Bauarten. Zellzahl und Masse waren in jedem Schritt exakt. Das größte Eindringen in Gelände betrug 0,1255 m. Die zehn Kugeln blieben bei höchstens 0,95 % Partikelzellen der Bruchstückzellen. Die Warteschlangen waren am Ende leer.
+
+| Fall | Nativ bis Ruhe / danach stabil | Scalar bis Ruhe / danach stabil | SIMD bis Ruhe / danach stabil |
+| --- | ---: | ---: | ---: |
+| Halle | 26 / 1.015 | 26 / 1.023 | 26 / 1.004 |
+| Turm | 0 / 918 | 0 / 1.025 | 0 / 899 |
+| Haus | 0 / 3.224 | 14 / 2.956 | 11 / 3.097 |
+| Zehn Kugeln | 0 / 1.985 | 0 / 2.141 | 0 / 2.190 |
+
+| Endzustand | Halle | Turm | Haus | Zehn Kugeln |
+| --- | --- | --- | --- | --- |
+| Nativ | `e18033786fd4f447` | `313a0e977674787d` | `a4da50c410242e14` | `718446edf918be81` |
+| Scalar | `1ab63e866480c911` | `ed4868609f296c16` | `a508f11f8d6a80cb` | `058ae958c2b2ebf9` |
+| SIMD | `c501a47e6b2d5ad7` | `844594df491d91d8` | `e3cf1d42aaaff459` | `f5a8ca79e8a14aa0` |
+
+| WASM-Bauart | SHA-256 |
+| --- | --- |
+| Scalar | `5d050575430321e559ddca40a59cceb8a4fec6f51c5c5c28e36b79950641a4f3` |
+| SIMD | `3041448ef3d1340ffe63f566d77405899da0c9fcdc24e112b5f6541bcdfae4ef` |

@@ -27,9 +27,10 @@ const WORLD_ORIGIN: Cell = Cell([0; 3]);
 const RETURN_AFTER_STEPS: u64 = 12;
 const QUIET_CONTACT_STEPS: u32 = 8;
 const QUIET_CONTACT_GRACE_STEPS: u64 = 30;
-const QUIET_SLEEP_SECONDS: f32 = 0.25;
+const QUIET_SLEEP_SECONDS: f32 = 0.125;
 const MOVING_LINEAR_MPS: f32 = 0.05;
 const MOVING_ANGULAR_RADPS: f32 = 0.1;
+const MAX_COLLISION_SUBSTEPS: usize = 8;
 const MAX_ATTACHED_WAIT_STEPS: u64 = 60;
 const LARGE_FALLBACK_CELLS: usize = 64;
 const LARGE_FALLBACK_WAIT_STEPS: u64 = 180;
@@ -275,6 +276,14 @@ struct FragmentBody {
 }
 
 impl FragmentBody {
+    fn quiet_in_contact(&self, step: u64, linear: f32, angular: f32) -> bool {
+        self.quiet_contact_steps >= QUIET_CONTACT_STEPS
+            && self.last_active_contact == Some(step)
+            && linear <= MOVING_LINEAR_MPS
+            && angular <= MOVING_ANGULAR_RADPS
+            && self.center_drift_per_step.length() * 60.0 <= MOVING_LINEAR_MPS
+    }
+
     fn update_sleep_threshold(
         &mut self,
         physics: &mut PhysicsWorld,
@@ -331,30 +340,33 @@ impl FragmentBody {
         };
         let threshold = CELL_SIZE + allowance;
         if !rigid.is_sleeping() {
-            let rigid = &mut physics.bodies[self.handle];
-            if rigid.activation().normalized_linear_threshold != threshold {
-                rigid.activation_mut().normalized_linear_threshold = threshold;
-            }
-            let sleep_time = if self.quiet_contact_steps >= QUIET_CONTACT_STEPS
-                && self.last_active_contact == Some(step)
-                && linear <= MOVING_LINEAR_MPS
-                && angular <= MOVING_ANGULAR_RADPS
-                && self.center_drift_per_step.length() * 60.0 <= MOVING_LINEAR_MPS
-            {
+            let sleep_time = if self.quiet_in_contact(step, linear, angular) {
                 QUIET_SLEEP_SECONDS
             } else {
                 RigidBodyActivation::default_time_until_sleep()
             };
-            if rigid.activation().time_until_sleep != sleep_time {
-                rigid.activation_mut().time_until_sleep = sleep_time;
-            }
             let damping = if supported {
                 (1.0 - (linear / 0.16).max(angular / 0.45)).clamp(0.0, 1.0)
             } else {
                 0.0
             };
-            rigid.set_linear_damping(0.35 + 5.0 * damping);
-            rigid.set_angular_damping(debris_angular_damping(self.members.len()) + 8.0 * damping);
+            let linear_damping = 0.35 + 5.0 * damping;
+            let angular_damping = debris_angular_damping(self.members.len()) + 8.0 * damping;
+            let retune_sleep = rigid.activation().normalized_linear_threshold != threshold
+                || rigid.activation().time_until_sleep != sleep_time;
+            if retune_sleep
+                || rigid.linear_damping() != linear_damping
+                || rigid.angular_damping() != angular_damping
+            {
+                let rigid = &mut physics.bodies[self.handle];
+                if retune_sleep {
+                    let activation = rigid.activation_mut();
+                    activation.normalized_linear_threshold = threshold;
+                    activation.time_until_sleep = sleep_time;
+                }
+                rigid.set_linear_damping(linear_damping);
+                rigid.set_angular_damping(angular_damping);
+            }
         }
     }
 }
@@ -955,21 +967,31 @@ impl World {
 
     fn step_physics(&mut self, structure: bool, report: &mut StepReport) {
         let dt = self.physics.integration_parameters.dt;
-        let substeps = self.physics_substeps(structure, dt);
-        report.physics_substeps = substeps;
-        self.physics.integration_parameters.dt = dt / substeps as f32;
-        for _ in 0..substeps {
+        let mut remaining = dt;
+        for remaining_slots in (1..=MAX_COLLISION_SUBSTEPS).rev() {
+            let parts = self
+                .physics_substeps(structure, remaining)
+                .min(remaining_slots);
+            let slice = remaining / parts as f32;
+            self.physics.integration_parameters.dt = slice;
             let previous_motion = self.impact_motion();
             let start = now_ms();
             self.physics.step();
             self.physics.narrow_phase.finish_collider_change_wakes();
             report.physics_ms += now_ms() - start;
+            report.physics_substeps += 1;
             self.observe_impacts(&previous_motion, dt);
             if structure {
                 report.max_terrain_penetration_m = report
                     .max_terrain_penetration_m
                     .max(self.measure_terrain_penetration());
             }
+            if parts == 1 {
+                break;
+            }
+            // A contact can stop the fast body in this slice. Check the
+            // remaining path before repeating the collision pass.
+            remaining -= slice;
         }
         self.physics.integration_parameters.dt = dt;
     }
@@ -1009,7 +1031,7 @@ impl World {
                 } else {
                     (surface_speed(rigid) * dt / (CELL_SIZE * 0.5)).ceil() as usize
                 };
-                (needed.clamp(1, 8), swept)
+                (needed.clamp(1, MAX_COLLISION_SUBSTEPS), swept)
             })
             .collect();
         sweeps
@@ -3707,11 +3729,16 @@ mod tests {
             world.physics_substeps(true, dt) > 1,
             "intersecting body sweep"
         );
-        world.physics.bodies[fast].set_translation(Vector::new(0.5, 0.40, 0.5), true);
+        world.physics.bodies[fast].set_translation(Vector::new(0.5, 0.25, 0.5), true);
+        let before_contact = world.physics_substeps(true, dt);
+        assert!(before_contact > 1, "sweep to the foundation");
+        let mut report = StepReport::default();
+        world.step_physics(true, &mut report);
         assert!(
-            world.physics_substeps(true, dt) > 1,
-            "sweep to the foundation"
+            report.physics_substeps < before_contact,
+            "a stopped body no longer needs the remaining substeps"
         );
+        assert!(report.max_terrain_penetration_m <= 0.25);
     }
 
     #[test]
