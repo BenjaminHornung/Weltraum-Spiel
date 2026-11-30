@@ -1,0 +1,21 @@
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+const root = process.argv[2], want = process.argv[3];
+const files = [];
+(function walk(d){ for (const n of readdirSync(d)) { const p = join(d,n); if (statSync(p).isDirectory()) walk(p); else if (n==='browser.json' && p.includes(want)) files.push(p);} })(root);
+const buckets = {}; let prevNew=0, prevRet=0;
+const cls = {after_release:[], same_release:[], after_return:[], none:[]};
+const perBody = [];
+for (const f of files) { const j = JSON.parse(readFileSync(f,'utf8'));
+  for (const run of j.runs) { let prev=null; for (const s of run.measurements.steps) { const r=s.report; if(!r) continue;
+    const b = Math.floor(r.activeBodies/40)*40; (buckets[b] ??= []).push(r.physicsMs/r.physicsSubsteps);
+    if (r.activeBodies>20) perBody.push(r.physicsMs/r.physicsSubsteps/r.activeBodies);
+    const k = r.releasedBodies>0 ? 'same_release' : prev && prev.releasedBodies>0 ? 'after_release' : (prev && prev.returnedBodies>0) || r.returnedBodies>0 ? 'after_return' : 'none';
+    if (r.activeBodies>=100) cls[k].push(r.physicsMs);
+    prev=r; } } }
+const q=(a,p)=>{a=[...a].sort((x,y)=>x-y);return a.length? a[Math.min(a.length-1,Math.floor(p*a.length))].toFixed(1):'-'};
+console.log('physics per substep by active bodies (bucket: n p50 p95 max)');
+for (const [b,a] of Object.entries(buckets).sort((x,y)=>x[0]-y[0])) console.log(b, a.length, q(a,.5), q(a,.95), q(a,.999));
+console.log('active>=100, physicsMs by class (n p50 p95 max)');
+for (const [k,a] of Object.entries(cls)) console.log(k, a.length, q(a,.5), q(a,.95), q(a,1));
+console.log('ms per active body per substep p50/p95', q(perBody,.5), q(perBody,.95));
