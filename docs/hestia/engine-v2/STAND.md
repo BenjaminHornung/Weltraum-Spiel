@@ -128,6 +128,21 @@ Aus dem unabhängigen Gutachten zum Stand 2.3b; fünf Punkte vom Planer in Code 
 - Tabellen des Browserlaufs aus den Rohdaten nachgerechnet: stimmen. Reaktion ab Eingriff bis zum ersten Körper: Granate 5 Schritte, Haus 8, Turm 28 (467 ms), Halle und Platte 49 (817 ms).
 - Auf dem langsameren Prüfrechner (Xeon 2,3 GHz) hatte die Halle 5 Schritte über 25 ms, längster 31,7 ms bei 0,26 ms Physik. Das feste Arbeitsbudget von 6.000 Einheiten passt sich nicht an langsamere Prozessoren an.
 
+### Unabhängige Gegenprüfung von 2.3c durch ChatGPT (30.11.; zwei Kernaussagen vom Planer mit eigenem Skript an der gelieferten WASM-Datei nachgestellt)
+
+Urteil der Gegenprüfung zu den zehn Befunden: 2 behoben (Uhr, hängender Bruch), 4 teilweise (Dauereingriff, Brucharbeit in Portionen, innere Risse, Tragfähigkeit und Verschweißen), 4 offen (Speicher des Zusammenhangsindex, Ladezustände, Partikelmasse nur als Summe, Messung der sichtbaren Ausgabe).
+
+- **Dauereingriff, nachgestellt:** Nach dem Sprengen der Hallenstützen entsteht der Dachkörper ohne weitere Eingaben in Schritt 50. Mit 240 fernen Bodenschnitten, einer je Schritt, entsteht er erst in Schritt 293 (Gegenprüfung: 294). Das Dach hängt vier Sekunden in der Luft. Es wird aber nicht mehr zu Partikeln.
+- **Fehlauslösung, nachgestellt:** Die Ausgangshalle erfüllt ihre eigene Standregel nicht (entfernteste Dachzelle 8,4 m von der Aufstandsfläche, Kraglänge 7 m). Ohne Eingriff passiert nichts; ein einzelner kleiner Dachschnitt bei `[80,38,64]` (64 Zellen) löst 7.776 Zellen in den entfernten Dachecken, vier Körper fallen ab.
+- **Standprüfung prüft nicht nach:** Bricht ein Überhang ab, wird der Rest nicht erneut geprüft. Im Rechenmodell der Gegenprüfung bleibt ein Rest stehen, dessen Schwerpunkt neben der Stütze liegt. Im echten Kern noch nicht gezeigt.
+- **Rückführung bei teilweisem Stützverlust:** Für einen schlafenden Körper genügt „irgendein Stützkontakt bleibt". Senkt sich eine von zwei Stützen beim Einrastern (im Modell um 10 cm), wird nicht geweckt. Im echten Kern noch nicht gezeigt; in den vorgegebenen Szenen wurde kein schwebender Schläfer gefunden.
+- **Keine Tragfähigkeit:** Eine Brücke aus schwachem Füllstoff hält im Modell auch 250 m freie Spannweite; zwei Stützzellen tragen 11,5 t. Bekannte Grenze des Vertrags.
+- **Parry-Patch:** Für die Zellgröße 0,125 m und den Standardweg keine Abweichung gefunden. Bei anderen Zellgrößen (zum Beispiel 0,1 m) rechnet er anders; das gehört in den Patchvertrag. Die Browserdaten enthalten keine Zustandsprüfsummen; die fehlende Gegenprobe mit zwei Bauten vor und nach dem Patch hat der Planer geliefert (Zustands- und Ablaufprüfsumme identisch in vier Fällen).
+- **Wiederholbarkeit:** Uhr-Abhängigkeit behoben, auch mit künstlich verstellten Uhren. Skalar- und SIMD-Bau liefern verschiedene Welten (Abweichung ab Schritt 107). Die Zustandsprüfsumme enthält keine Geschwindigkeiten, Warteschlangen und Partikel.
+- **Körpergrenze 1:** Der Bruch kommt zu Ende, aber 93,4 % der Dachzellen werden Partikel.
+- **Sichtbarkeit:** In 41 von 497 Änderungen braucht die Anzeige drei statt zwei fertige Bilder.
+- Der Rückbau beider Patches scheitert unter Linux an Zeilenenden (auch vom Planer so erlebt).
+
 ### Neue Punkte aus Paket 2.3c
 
 - Zwei Patches in der eingebundenen Physikbibliothek: `rapier-r03-wake.patch` (der Kern entscheidet beim Rückführen selbst, wen er weckt) und `parry3d-voxels-narrow-phase.patch` (schnellere Kontaktberechnung zwischen Voxelkörpern; sie machte 90 bis 95 % der Physikzeit aus). Beide sind dokumentiert und rückbaubar; sie müssen bei jedem Wechsel der Bibliothek neu geprüft werden.
@@ -264,6 +279,9 @@ Erste Messung überhaupt auf dem Tischrechner. Laptop-Karten sind in diesem Vers
 - Eigene Prüfung an 8 Modellen: Teile ergeben genau das Modell, jedes Teil hängt zusammen und berührt sein Elternteil. Laut Lieferung liegen 15 Modelle über dem Teilebudget und 19 haben mehrere Wurzeln (Gruppenpflanzen).
 - Windfolgen für P01, P05, P19 mit je 8 Bildern, eigene Prüfung: Bild 7 ist bytegleich mit Bild 0, alle Teile bleiben verbunden. Aber: Zwischen zwei Bildern ändern sich 8 bis 47 % der Voxel, bei 7 Bildern auf 4 Sekunden ist das ein Ruckeln; die Oberfläche wächst in Bewegung um 25 bis 60 %, 1 bis 4 % der Voxel gehen verloren, im Inneren entstehen Löcher. Als Datenformat brauchbar, als Bewegung noch nicht.
 - Fünf neue offene Kronen (P05_v04, P16_v05, P20_v05, P22_v05, P24_v05): Himmelsanteil 42 bis 52 % statt 5 bis 15 %. Urteil: über das Ziel hinaus, wenige glatte Polster an kahlen Ästen. Ziel liegt dazwischen, mit vielen kleinen, unregelmäßigen Laubgruppen.
+
+| Pflanzen-Nachtrag 4.1 (30.11.) | gut, Stichprobe vom Planer geprüft | Zehn dichtere Kronen (20 bis 30 % Himmel, unregelmäßige Laubgruppen, Nadelbaum mit sechs Aststockwerken und kahlem unterem Drittel), sechs Jungbäume 2,75 bis 3,75 m im selben Raster. Bestand jetzt 160 Modelle mit 1.529 Teilen | – |
+| Windfolgen 4.1 (30.11.) | Grenzen eingehalten, Bewegung zu klein | Vier Folgen mit je 24 Bildern; vom Planer nachgemessen: höchstens 2,6 % Änderung je Bild, Zellzahl mindestens 99,65 %, Flächen höchstens 104,8 %, keine Hohlräume, Schleife schließt | Auslenkung der Kronenspitze: P01 14 cm, im Sturm 26 cm, P05 und P19 unter 3 cm. Das ist kaum sichtbar. Keine weiteren Folgen bestellen; die Entscheidung fällt im Engine-Versuch |
 
 Widersprüche zwischen Recherchen:
 
