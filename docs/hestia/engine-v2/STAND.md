@@ -240,6 +240,24 @@ Nicht aus den Bildern übernehmen: glatte schräge Balken und Erdböschungen (li
 - Offene Fallen laut Gutachten: Abbruch nach 256 Schritten darf nicht als freie Sicht gelten; Schatten von Objekten außerhalb des Bildes; alte Lichtwerte nach Zerstörung ungültig machen; Laub braucht Durchlässigkeit statt Ja/Nein.
 - Folgerung: Nächster Schritt ist ein Messversuch im Zielbrowser (Auftrag V3c), auf Laptop und Tischrechner.
 
+### Messversuch V3c auf dem Tischrechner (30.11., RX 7900 XTX, Ryzen 9 7950X3D, Chrome 158, Basis `73d0419f`; Tabellen vom Planer aus den Rohdaten nachgerechnet)
+
+Erste Messung überhaupt auf dem Tischrechner. Laptop-Karten sind in diesem Versuch noch nicht gemessen.
+
+| Auflösung | Ganzes Lagunenbild heute (Median, Kamerafahrt) | Licht 2b (p95) | Stufe 3: Sonne je Bildpunkt + Umgebungsverdeckung 4 Strahlen (p95) | Stufe 4: Sonne + 8 Strahlen + indirektes Licht (p95) |
+|---|---:|---:|---:|---:|
+| 1920 × 1080 | 1,0 bis 2,0 ms | 0,88 ms | 1,56 ms | 3,33 ms |
+| 2560 × 1440 | 2,4 bis 2,5 ms | 1,05 ms | 2,51 ms | 4,97 ms |
+| 3840 × 2160 | 3,6 bis 3,7 ms | 1,75 ms | 4,90 ms | 8,47 ms |
+
+- Höchstwerte über 0, 50 und 270 Versuchskörper und beide Kameramodi. Durchsatz 2,6 bis 6,9 Milliarden Sonnenstrahlen je Sekunde Grafikkartenzeit.
+- Richtigkeit: 10.000 Strahlen gegen eine Prozessor-Referenz, null Abweichungen, bei 0, 50 und 270 Körpern.
+- Explosion: 8 Blöcke, 5.468 Byte Übertragung, 0,2 bis 1,0 ms Prozessorzeit, Schatten nach 2 bis 3 Bildern richtig, null abweichende Bildpunkte gegenüber einem Neuaufbau. Das deckt sich mit der Rechenprobe (5.480 Byte).
+- Urteil des Planers zur Zeit: Auf dieser Karte passt Stufe 4 auch in 4K in ein Bild bei 60 Hz (rund 11 ms mit dem übrigen Bild), in 1440p in rund 7 ms. Der Agent rät für 4K zum alten Verfahren, weil er sich selbst 5 ms Lichtbudget gesetzt hat; dieses Budget ist nicht aus dem Bildbudget abgeleitet.
+- Urteil des Planers zum Bild: noch kein sichtbarer Gewinn. Das Vergleichsbild ist fast gleich, an schattigen Stufen körnig. Gründe: Im Baum stecken nur der 64-m-Kern und Versuchskörper, keine Pflanzen und keine Ferne; das indirekte Licht hat einen Strahl, eine feste Rückstrahlfarbe und keine Glättung. Der Versuch belegt Kosten und Richtigkeit, nicht Bildqualität.
+- Messgrenzen: Lauf über Windows-Fernzugriff (Anzeige mit 32 Hz), 100 Bilder je Fall, fremde Prozessorlast 5 bis 36 % (vom Eigentümer freigegeben). Zeiten sind Grafikkartenzeiten je Durchgang und eher zu hoch als zu niedrig; Aussagen zur Bildausgabe sind über Fernzugriff nicht möglich.
+- **Gefundener Fehler in der Lagune (Wasserkante):** Sandflächen genau auf Wasserhöhe (3 m) flimmern. Der Wasser-Shader vergleicht zwei unterschiedlich gerechnete Tiefen; bei Gleichstand entscheidet Rundung. Zwischen zwei aufeinanderfolgenden Bildern wechselten 12.294 von 24.355 betroffenen Bildpunkten (gegenüberliegende Sandbank) und 3.100 von 6.680 (nahes Ufer). Mit einem Höhenvergleich, bei dem Sand bei Gleichstand deckt, sind es 0. Die Korrektur ist nur im Versuch geprüft und gehört in Paket 3.1, Schritt 6. Das erklärt die eckigen Wasserflecken aus den Bildhalten.
+
 ### Pflanzen V4: Teile, Windfolgen, offene Kronen (ChatGPT, 30.11.; Stichprobe vom Planer geprüft)
 
 - 144 statische Modelle mit Teilnummern je Voxel (1.100 Teile), dazu je Teil Elternteil, Drehpunkt, Zellzahl, Stoff, Windfläche. Die Lieferung „Teile V3" ist darin bytegleich enthalten und damit überholt.
@@ -262,7 +280,7 @@ Paket 2.3c ist geliefert und vom Planer geprüft (30.11.). Offen sind Einchecken
 
 Wartet: Paket 3.1 nach Bildhalt 2 (Stand `73d0419f`). Empfehlung des Planers: Freigabe für die Schritte 6 bis 8 mit vier Pflichtkorrekturen (Raster ohne Skalierung, Bodenbewuchs aus echten Modellen, Terrassen brechen, Qualitätsstufen statt Herstellerprofil).
 
-Neu vorgeschlagen: Messversuch V3c (Lichtstrahlen im 64er-Baum, Qualitätsstufen 3 und 4), auf Laptop und erstmals auf dem Tischrechner.
+Messversuch V3c: Tischrechner gemessen (30.11.), Laptop-Karten RTX PRO 500 und Arc Pro 140T stehen aus. Danach: Pflanzen und Ferne in die Strahlstruktur, Glättung, Spiegelungen (eigener Auftrag, Phase 6).
 
 Reihenfolge danach:
 
