@@ -1,8 +1,11 @@
+import type { ReferenceSceneKind } from "./referenceScenes";
+
 export type Cell = [number, number, number];
 export type TerrainEdit = { kind: "cut" | "grenade" | "sphere"; cell: Cell };
-export type EngineEdit = TerrainEdit | { kind: "structure-blast" } | { kind: "house-wall-hole" };
+export type EngineEdit = TerrainEdit | { kind: "structure-blast" } | { kind: "house-wall-hole" }
+  | { kind: "remove-support"; index: number };
 export type EditKind = EngineEdit["kind"];
-export type StructureKind = "halle" | "turm" | "haus" | "platte";
+export type StructureKind = "halle" | "turm" | "haus" | "platte" | ReferenceSceneKind;
 export type TerrainKind = "sprengplatz" | "haufen" | StructureKind;
 export type HaufenCount = 200 | 400 | 800;
 
@@ -128,7 +131,8 @@ export interface TimeScaleSample {
 export type WorkerCommand =
   // Legacy start callers may send workBudgetMs. The worker uses the kernel's work units.
   | { type: "start"; wasmUrl: string; terrain: TerrainKind; haufenCount: HaufenCount; workBudgetMs?: number; measure: boolean;
-    scheduledEdits?: ScheduledEdit[]; stateHashStep?: number }
+    scheduledEdits?: ScheduledEdit[]; stateHashStep?: number; manualSteps?: boolean }
+  | { type: "advance-step" }
   | { type: "observe-rest" }
   | ({ type: "edit" } & EngineEdit);
 

@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use rapier3d::math::{Pose, Vector};
 use rapier3d::parry::bounding_volume::Aabb;
@@ -9,7 +9,7 @@ use serde::Serialize;
 use crate::material::Stock;
 use crate::physics::local_meters;
 use crate::sprengplatz::SIZE_CELLS;
-use crate::structure::{CELL_METERS, Cell, Terrain, Voxel, cells, neighbors};
+use crate::structure::{CELL_METERS, Cell, Face, Terrain, Voxel, cells, neighbors};
 use crate::work::WorkBudget;
 
 const CELL_SIZE: f32 = CELL_METERS as f32;
@@ -49,14 +49,17 @@ impl Blocker<'_> {
     }
 }
 
+#[derive(serde::Serialize)]
 pub(crate) struct Placement {
     pub terrain: Vec<Voxel>,
+    pub released_faces: Vec<Face>,
     pub particles: Vec<Voxel>,
     pub no_room_cells: usize,
 }
 
 pub(crate) fn rasterize(
     source: &[Voxel],
+    released_faces: &BTreeSet<Face>,
     source_origin: Cell,
     pose: Pose,
     terrain: &Terrain,
@@ -65,6 +68,7 @@ pub(crate) fn rasterize(
     Rasterization::default()
         .advance(
             source,
+            released_faces,
             source_origin,
             pose,
             terrain,
@@ -75,12 +79,15 @@ pub(crate) fn rasterize(
         .unwrap()
 }
 
-#[derive(Default)]
+#[derive(serde::Serialize, Default)]
 pub(crate) struct Rasterization {
-    occupied: HashSet<Cell>,
+    #[serde(serialize_with = "crate::checksum::sorted_map")]
+    source_at: HashMap<Cell, Cell>,
+    released_faces: Vec<Face>,
     proposed: Vec<Voxel>,
     rejected: Vec<Voxel>,
     placed: Vec<Voxel>,
+    #[serde(serialize_with = "crate::checksum::sorted_set")]
     supported: HashSet<Cell>,
     stack: Vec<Cell>,
     processed: usize,
@@ -93,6 +100,7 @@ impl Rasterization {
     pub(crate) fn advance(
         &mut self,
         source: &[Voxel],
+        source_faces: &BTreeSet<Face>,
         origin: Cell,
         pose: Pose,
         terrain: &Terrain,
@@ -107,12 +115,12 @@ impl Rasterization {
             }
             self.processed += 1;
             let center = pose * (local_meters(voxel.cell, origin) + Vector::splat(0.5 * CELL_SIZE));
-            let Some(cell) = nearest_free(center, fixed, &self.occupied, blockers) else {
+            let Some(cell) = nearest_free(center, fixed, &self.source_at, blockers) else {
                 self.rejected.push(voxel);
                 self.no_room += 1;
                 continue;
             };
-            self.occupied.insert(cell);
+            self.source_at.insert(cell, voxel.cell);
             self.proposed.push(Voxel { cell, ..voxel });
         }
         // Trace the load path into terrain or a lower, already rasterized
@@ -134,24 +142,37 @@ impl Rasterization {
             }
             self.stack.pop();
             for (neighbor, _) in neighbors(cell) {
-                if self.occupied.contains(&neighbor) && self.supported.insert(neighbor) {
+                if self.source_at.contains_key(&neighbor) && self.supported.insert(neighbor) {
                     self.stack.push(neighbor);
                 }
             }
         }
         while let Some(&voxel) = self.proposed.get(self.checked) {
-            if !budget.try_charge(1) {
+            if !budget.try_charge(3) {
                 return None;
             }
             self.checked += 1;
             if self.supported.contains(&voxel.cell) {
                 self.placed.push(voxel);
+                let source = self.source_at[&voxel.cell];
+                for (neighbor, face) in neighbors(voxel.cell) {
+                    if fixed(neighbor) {
+                        // Contact with an older body or the ground transmits no tensile bond.
+                        self.released_faces.push(face);
+                    } else if face.lower == voxel.cell && self.supported.contains(&neighbor) {
+                        let old_face = Face::between(source, self.source_at[&neighbor]);
+                        if old_face.is_none_or(|old| source_faces.contains(&old)) {
+                            self.released_faces.push(face);
+                        }
+                    }
+                }
             } else {
                 self.rejected.push(voxel);
             }
         }
         Some(Placement {
             terrain: std::mem::take(&mut self.placed),
+            released_faces: std::mem::take(&mut self.released_faces),
             particles: std::mem::take(&mut self.rejected),
             no_room_cells: self.no_room,
         })
@@ -161,7 +182,7 @@ impl Rasterization {
 fn nearest_free(
     position: Vector,
     fixed: impl Fn(Cell) -> bool,
-    occupied: &HashSet<Cell>,
+    occupied: &HashMap<Cell, Cell>,
     blockers: &[Blocker<'_>],
 ) -> Option<Cell> {
     if !position.is_finite() {
@@ -188,7 +209,7 @@ fn nearest_free(
             .zip(SIZE_CELLS)
             .any(|(value, size)| !(0..size).contains(&value))
             || fixed(cell)
-            || occupied.contains(&cell)
+            || occupied.contains_key(&cell)
         {
             return false;
         }

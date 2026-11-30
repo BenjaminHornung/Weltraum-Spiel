@@ -1,0 +1,21 @@
+   Compiling hestia-core v0.1.0 (C:\IFI_SourceCode\Temp\Hestia\.worktrees\hestia-engine-v2-phase-2-3d\engine\hestia-core)
+warning: linker stdout:    Bibliothek "C:\IFI_SourceCode\Temp\Hestia\.worktrees\hestia-engine-v2-phase-2-3d\engine\hestia-core\target\release\deps\hestia_core.dll.lib" und Objekt "C:\IFI_SourceCode\Temp\Hestia\.worktrees\hestia-engine-v2-phase-2-3d\engine\hestia-core\target\release\deps\hestia_core.dll.exp" werden erstellt.
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `hestia-core` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 53.28s
+     Running tests\continuous_damage.rs (engine\hestia-core\target\release\deps\continuous_damage-e5e420e6af57b37f.exe)
+
+running 3 tests
+test distant_cuts_and_empty_commands_allow_roof_release_and_impact ... remote y=None release=Some(15) fracture=Some(104) hash=d034ebe2a6fddfae
+remote y=Some(64) release=Some(15) fracture=Some(104) hash=d034ebe2a6fddfae
+remote y=Some(0) release=Some(15) fracture=Some(182) hash=63860f997436ea3d
+ok
+test large_fracture_finishes_without_borrowing_work_from_a_future_step ... budget=1250 step=249 children=25 body_cells=100351 particle_cells=1 hash=b530aa311b9b9552
+ok
+test one_slot_replaces_the_broken_roof_with_a_smaller_child_and_debris ... limit=1 step=104 parent=100352 child=6584 particles=93768 hash=897f0b27e626dcde
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+

@@ -58,7 +58,12 @@ fn main() -> Result<(), String> {
             200,
         ),
         "repeat-sphere" => (TerrainKind::Sprengplatz, None, 200),
-        "halle" | "einsturz" => (TerrainKind::Halle, Some(Edit::StructureBlast), 200),
+        "halle"
+        | "einsturz"
+        | "hall-continuous"
+        | "hall-empty-commands"
+        | "hall-impact-pressure" => (TerrainKind::Halle, Some(Edit::StructureBlast), 200),
+        "hall-roof-cuts" | "hall-spheres" => (TerrainKind::Halle, None, 200),
         "turm" => (TerrainKind::Turm, Some(Edit::StructureBlast), 200),
         "haus" => (TerrainKind::Haus, Some(Edit::HouseSideBlast), 200),
         "haus-hole" => (TerrainKind::Haus, Some(Edit::HouseWallHole), 200),
@@ -76,7 +81,17 @@ fn main() -> Result<(), String> {
         + (REPEAT_SPHERE_CENTERS.len() - 1) * REPEAT_SPHERE_INTERVAL_STEPS
         + REPEAT_SPHERE_REST_STEPS;
     let steps = if probe {
-        if repeated {
+        if case == "hall-spheres" {
+            // 20 seconds of input plus ten seconds to drain pending work.
+            1800
+        } else if case == "hall-impact-pressure" {
+            900
+        } else if matches!(
+            case.as_str(),
+            "hall-continuous" | "hall-empty-commands" | "hall-roof-cuts"
+        ) {
+            600
+        } else if repeated {
             repeat_end
         } else if matches!(terrain, TerrainKind::Haus) {
             3600
@@ -136,6 +151,38 @@ fn main() -> Result<(), String> {
                 std::thread::sleep(wait);
             }
             let entered_at = Instant::now();
+            if let Some(index) = step.checked_sub(edit_step) {
+                let remote = match case.as_str() {
+                    "hall-continuous" | "hall-empty-commands" if (1..=240).contains(&index) => {
+                        Some(index - 1)
+                    }
+                    "hall-impact-pressure" if (79..=360).contains(&index) => Some(index - 79),
+                    _ => None,
+                };
+                if let Some(i) = remote {
+                    let xs = [0, 4, 8, 12, 16, 20, 140, 144, 148, 152, 156];
+                    let y = if case == "hall-empty-commands" { 64 } else { 0 };
+                    world.submit(Edit::Cut {
+                        cell: [xs[i / 36], y, (i % 36) as i32 * 4],
+                    });
+                } else if case == "hall-roof-cuts" && index < 600 {
+                    // Two passes cut through both halves of the eight-cell roof.
+                    world.submit(Edit::Cut {
+                        cell: [
+                            24 + 4 * (index % 28) as i32,
+                            34 + 4 * ((index / 28) % 2) as i32,
+                            8 + 8 * (index / 56) as i32,
+                        ],
+                    });
+                } else if case == "hall-spheres" && index < 1200 && index % 10 == 0 {
+                    let i = index / 10;
+                    world.submit(Edit::Sphere {
+                        center: [28 + 9 * (i % 12) as i32, 37, 12 + 10 * (i / 12) as i32],
+                        radius: 5,
+                        impulse: 2.0,
+                    });
+                }
+            }
             if step == edit_step
                 && let Some(edit) = edit
             {
@@ -210,6 +257,9 @@ fn main() -> Result<(), String> {
                 "impactBodyCells": reports.iter().map(|report| report.impact_body_cells).sum::<usize>(),
                 "impactTerrainCells": reports.iter().map(|report| report.impact_terrain_cells).sum::<usize>(),
                 "firstReleaseWaveSteps": release_wave_steps.first(), "releaseWaveSteps": release_wave_steps,
+                "firstMovingStep": reports.iter().find(|r| r.moving_bodies > 0).map(|r|r.step),
+                "firstReturnStep": reports.iter().find(|r| r.returned_bodies > 0).map(|r|r.step),
+                "stepsOverWorkBudget": reports.iter().filter(|r|r.work_units > r.work_available_units).count(),
                 "longestMs": longest_ms,
                 "stepsAbove25Ms": reports.iter().filter(|report| report.total_ms > 25.0).count(),
                 "restQuietWindowEndStep": last.rest_quiet_window_end_step,

@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory)][int]$RunnerPid,
     [string]$MainsLock,
-    [switch]$Admission
+    [switch]$Admission,
+    [switch]$AllowBattery
 )
 $ErrorActionPreference = 'Stop'
 
@@ -30,13 +31,15 @@ if ($MainsLock) {
     try {
         $announced = $false
         while (Get-Process -Id $RunnerPid -ErrorAction SilentlyContinue) {
-            $power = Read-Power
-            if (-not $power.read -or $power.acLineStatus -ne 1) {
-                Write-Output 'OFF'
-                exit 1
+            if (-not $AllowBattery) {
+                $power = Read-Power
+                if (-not $power.read -or $power.acLineStatus -ne 1) {
+                    Write-Output 'OFF'
+                    exit 1
+                }
             }
             if (-not $announced) {
-                Write-Output 'AC'
+                if ($AllowBattery) { Write-Output 'LOCKED' } else { Write-Output 'AC' }
                 $announced = $true
             }
             Start-Sleep -Milliseconds 500

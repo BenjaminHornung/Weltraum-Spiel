@@ -1,3 +1,5 @@
+mod bauwerke;
+mod checksum;
 mod einsturz;
 mod fragment;
 mod haufen;
@@ -18,6 +20,7 @@ mod wasm;
 #[cfg(test)]
 mod reference;
 
+pub use bauwerke::BuildingScene;
 pub use physics::{
     BlockChange, BodyState, BodyStates, Edit, NewBody, Particle, StepReport, TerrainKind,
     WorkLimits, World, WorldChanges, WorldConfig,

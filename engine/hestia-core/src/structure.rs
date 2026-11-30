@@ -5,10 +5,23 @@ use serde::Deserialize;
 
 pub const WIDTH: i32 = 16;
 const BLOCK_CELLS: usize = 4096;
+// Rock provenance and a verified vertical path to bedrock are independent.
+// Neither role travels with a detached body.
+const ROCK: u8 = 0x80;
+const BEDROCK_COLUMN: u8 = 0x40;
+const MATERIAL: u8 = !(ROCK | BEDROCK_COLUMN);
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum GroundRole {
+    Structure,
+    Rock,
+    BedrockColumn,
+}
 pub const CELL_METERS: f64 = 0.125;
 
-#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-#[cfg_attr(test, derive(Deserialize), serde(transparent))]
+#[derive(serde::Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[cfg_attr(test, derive(Deserialize))]
+#[serde(transparent)]
 pub struct Cell(pub [i32; 3]);
 
 impl Cell {
@@ -63,13 +76,79 @@ pub fn cells(min: Cell, size: Cell) -> impl Iterator<Item = Cell> {
         .flat_map(move |z| (y..y + sy).flat_map(move |y| (x..x + sx).map(move |x| Cell([x, y, z]))))
 }
 
-#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+/// Many neighboring cuts seed the same lattice sites. Enumerating occupied
+/// bits in z/y/x order gives the same cursor sequence as sorting all copies.
+pub(crate) fn sort_unique_seeds(seeds: &mut Vec<Cell>) {
+    if seeds.len() >= 2048 {
+        let mut min = seeds[0].0;
+        let mut max = min;
+        for cell in seeds.iter() {
+            for axis in 0..3 {
+                min[axis] = min[axis].min(cell.0[axis]);
+                max[axis] = max[axis].max(cell.0[axis]);
+            }
+        }
+        let span: [u64; 3] =
+            std::array::from_fn(|axis| u64::from(max[axis].abs_diff(min[axis])) + 1);
+        let row_words = span[0].div_ceil(64);
+        // A sparse or unbounded fixture never allocates a world-sized grid.
+        if let Some(word_count) = row_words
+            .checked_mul(span[1])
+            .and_then(|n| n.checked_mul(span[2]))
+            && word_count <= seeds.len() as u64
+        {
+            let row_words = row_words as usize;
+            let height = span[1] as usize;
+            let mut bits = vec![0_u64; word_count as usize];
+            for cell in seeds.iter() {
+                let [x, y, z]: [usize; 3] =
+                    std::array::from_fn(|axis| cell.0[axis].abs_diff(min[axis]) as usize);
+                bits[(z * height + y) * row_words + x / 64] |= 1_u64 << (x % 64);
+            }
+            seeds.clear();
+            for (index, mut word) in bits.into_iter().enumerate() {
+                if word == 0 {
+                    continue;
+                }
+                let row = index / row_words;
+                let z = (i64::from(min[2]) + (row / height) as i64) as i32;
+                let y = (i64::from(min[1]) + (row % height) as i64) as i32;
+                let left = i64::from(min[0]) + (index % row_words * 64) as i64;
+                while word != 0 {
+                    seeds.push(Cell([
+                        (left + i64::from(word.trailing_zeros())) as i32,
+                        y,
+                        z,
+                    ]));
+                    word &= word - 1;
+                }
+            }
+            return;
+        }
+    }
+    seeds.sort_unstable_by_key(|cell| cell.order_zyx());
+    seeds.dedup();
+}
+
+#[derive(serde::Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct Face {
     pub lower: Cell,
     pub axis: usize,
 }
 
 impl Face {
+    pub(crate) fn between(a: Cell, b: Cell) -> Option<Self> {
+        let offset: [i32; 3] = std::array::from_fn(|axis| b.0[axis] - a.0[axis]);
+        if offset.iter().map(|n| n.abs()).sum::<i32>() != 1 {
+            return None;
+        }
+        let axis = offset.iter().position(|&n| n != 0).unwrap();
+        Some(Self {
+            lower: if offset[axis] > 0 { a } else { b },
+            axis,
+        })
+    }
+
     pub fn upper(self) -> Cell {
         self.lower.offset(self.axis, 1)
     }
@@ -85,8 +164,9 @@ pub(crate) fn neighbors(cell: Cell) -> impl Iterator<Item = (Cell, Face)> {
     })
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[cfg_attr(test, derive(Deserialize), serde(rename_all = "camelCase"))]
+#[derive(serde::Serialize, Clone, Copy, Debug, Eq, PartialEq)]
+#[cfg_attr(test, derive(Deserialize))]
+#[serde(rename_all = "camelCase")]
 pub struct Voxel {
     pub cell: Cell,
     pub material_id: u8,
@@ -109,7 +189,7 @@ impl Default for Block {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+#[derive(serde::Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 struct Vertex {
     block: Cell,
     label: u16,
@@ -133,13 +213,13 @@ pub struct Changes {
     pub released_faces: Vec<Face>,
 }
 
-#[derive(Default)]
+#[derive(serde::Serialize, Default)]
 pub struct AppliedChanges {
     pub removed: Vec<Cell>,
     pub released_faces: Vec<Face>,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(serde::Serialize, Clone, Copy, Debug, Eq, PartialEq)]
 #[cfg_attr(test, derive(Deserialize))]
 pub enum Status {
     Ready,
@@ -147,6 +227,7 @@ pub enum Status {
     UnknownBoundary,
 }
 
+#[derive(serde::Serialize)]
 pub struct Connectivity {
     pub status: Status,
     pub fragments: Vec<Vec<Voxel>>,
@@ -171,16 +252,63 @@ impl Terrain {
     }
 
     pub fn insert(&mut self, voxel: Voxel) {
+        self.insert_with_role(voxel, voxel.cell.0[1] == 0);
+    }
+
+    pub(crate) fn insert_ground(&mut self, voxel: Voxel) {
+        self.insert_with_role(voxel, true);
+    }
+
+    fn insert_with_role(&mut self, voxel: Voxel, ground: bool) {
+        let bedrock_column = ground
+            && (voxel.cell.0[1] == 0
+                || (self.has_ground_column(voxel.cell.offset(1, -1))
+                    && !self.face_released(Face {
+                        lower: voxel.cell.offset(1, -1),
+                        axis: 1,
+                    })));
         let key = voxel.cell.block();
         let block = self.blocks.entry(key).or_default();
         let slot = &mut block.slots[voxel.cell.index()];
         if *slot != 0 {
-            self.material_counts[*slot as usize] -= 1;
+            self.material_counts[(*slot & MATERIAL) as usize] -= 1;
         }
         self.material_counts[voxel.material_id as usize] += 1;
         block.occupied += usize::from(*slot == 0);
-        *slot = voxel.material_id;
+        *slot = voxel.material_id
+            | if ground { ROCK } else { 0 }
+            | if bedrock_column { BEDROCK_COLUMN } else { 0 };
         self.labels.remove(&key);
+    }
+
+    fn has_ground_column(&self, cell: Cell) -> bool {
+        self.blocks
+            .get(&cell.block())
+            .is_some_and(|block| block.slots[cell.index()] & BEDROCK_COLUMN != 0)
+    }
+
+    pub(crate) fn structure_cells(&self) -> Vec<Cell> {
+        let mut cells = Vec::new();
+        for key in self.block_keys() {
+            let origin = key.origin();
+            for (index, &slot) in self.blocks[&key].slots.iter().enumerate() {
+                if slot != 0 && slot & BEDROCK_COLUMN == 0 {
+                    cells.push(Cell::from_index(index, origin));
+                }
+            }
+        }
+        cells
+    }
+
+    fn interrupt_ground_column(&mut self, mut cell: Cell) {
+        while let Some(block) = self.blocks.get_mut(&cell.block()) {
+            let slot = &mut block.slots[cell.index()];
+            if *slot & BEDROCK_COLUMN == 0 {
+                break;
+            }
+            *slot &= !BEDROCK_COLUMN;
+            cell = cell.offset(1, 1);
+        }
     }
 
     pub fn weld_insert(&mut self, voxel: Voxel) {
@@ -234,6 +362,13 @@ impl Terrain {
         }
     }
 
+    pub(crate) fn cached_label_keys(&self) -> Vec<Cell> {
+        // Cached labels save work units when the next search reaches a block.
+        let mut keys: Vec<_> = self.labels.keys().copied().collect();
+        keys.sort_unstable();
+        keys
+    }
+
     pub fn block_cells(&self, key: Cell) -> impl Iterator<Item = Cell> + '_ {
         self.blocks.get(&key).into_iter().flat_map(move |block| {
             block
@@ -284,8 +419,19 @@ impl Terrain {
     }
 
     pub fn material_at(&self, cell: Cell) -> Option<u8> {
+        self.material_and_ground(cell).map(|(material, _)| material)
+    }
+
+    pub(crate) fn material_and_ground(&self, cell: Cell) -> Option<(u8, GroundRole)> {
         let id = self.blocks.get(&cell.block())?.slots[cell.index()];
-        (id != 0).then_some(id)
+        let role = if id & BEDROCK_COLUMN != 0 {
+            GroundRole::BedrockColumn
+        } else if id & ROCK != 0 {
+            GroundRole::Rock
+        } else {
+            GroundRole::Structure
+        };
+        (id != 0).then_some((id & MATERIAL, role))
     }
 
     pub fn stock(&self) -> crate::material::Stock {
@@ -298,10 +444,14 @@ impl Terrain {
     }
 
     pub(crate) fn face_released(&self, face: Face) -> bool {
+        self.released_mask(face.lower) & (1 << face.axis) != 0
+    }
+
+    pub(crate) fn released_mask(&self, lower: Cell) -> u8 {
         self.blocks
-            .get(&face.lower.block())
+            .get(&lower.block())
             .and_then(|block| block.released_faces.as_ref())
-            .is_some_and(|flags| flags[face.lower.index()] & (1 << face.axis) != 0)
+            .map_or(0, |flags| flags[lower.index()])
     }
 
     pub fn remove(&mut self, cell: Cell) -> bool {
@@ -313,13 +463,17 @@ impl Terrain {
         if *slot == 0 {
             return false;
         }
-        self.material_counts[*slot as usize] -= 1;
+        let was_ground = *slot & BEDROCK_COLUMN != 0;
+        self.material_counts[(*slot & MATERIAL) as usize] -= 1;
         *slot = 0;
         block.occupied -= 1;
         if block.occupied == 0 {
             self.blocks.remove(&key);
         }
         self.labels.remove(&key);
+        if was_ground {
+            self.interrupt_ground_column(cell.offset(1, 1));
+        }
         true
     }
 
@@ -342,6 +496,9 @@ impl Terrain {
                 flags[face.lower.index()] |= 1 << face.axis;
                 self.labels.remove(&key);
                 released_faces.push(face);
+                if face.axis == 1 && self.has_ground_column(face.lower) {
+                    self.interrupt_ground_column(face.upper());
+                }
             }
         }
         AppliedChanges {
@@ -385,7 +542,7 @@ impl Terrain {
                 component.anchored |= cell.0[1] == 0;
                 component.members.push(Voxel {
                     cell,
-                    material_id: block.slots[index],
+                    material_id: block.slots[index] & MATERIAL,
                 });
                 for (axis, stride) in strides.into_iter().enumerate() {
                     let local = (index / stride) % width;
@@ -472,17 +629,22 @@ impl Terrain {
     }
 }
 
+#[derive(serde::Serialize)]
 pub struct ConnectivitySearch {
     seeds: Vec<Cell>,
     cursor: usize,
     walk: Option<Walk>,
+    #[serde(serialize_with = "crate::checksum::sorted_set")]
     anchored: HashSet<Vertex>,
+    #[serde(serialize_with = "crate::checksum::sorted_set")]
     detached: HashSet<Vertex>,
     fragments: Vec<Vec<Voxel>>,
 }
 
+#[derive(serde::Serialize)]
 struct Walk {
     queue: Vec<Vertex>,
+    #[serde(serialize_with = "crate::checksum::sorted_set")]
     seen: HashSet<Vertex>,
     cursor: usize,
     boundary: usize,
@@ -490,6 +652,24 @@ struct Walk {
 }
 
 impl ConnectivitySearch {
+    pub(crate) fn touches_blocks(&self, blocks: &HashSet<Cell>) -> bool {
+        self.anchored
+            .iter()
+            .chain(&self.detached)
+            .chain(self.walk.iter().flat_map(|walk| &walk.seen))
+            .any(|vertex| blocks.contains(&vertex.block))
+    }
+
+    pub(crate) fn is_detached(&self, terrain: &Terrain, cell: Cell) -> bool {
+        let block = cell.block();
+        terrain.labels.get(&block).is_some_and(|labels| {
+            self.detached.contains(&Vertex {
+                block,
+                label: labels.slots[cell.index()],
+            })
+        })
+    }
+
     pub fn new(changes: &AppliedChanges, mut seeds: Vec<Cell>) -> Self {
         seeds.extend(
             changes
@@ -503,8 +683,7 @@ impl ConnectivitySearch {
                 .iter()
                 .flat_map(|face| [face.lower, face.upper()]),
         );
-        seeds.sort_unstable_by_key(|cell| cell.order_zyx());
-        seeds.dedup();
+        sort_unique_seeds(&mut seeds);
         Self {
             seeds,
             cursor: 0,
@@ -636,6 +815,16 @@ impl ConnectivitySearch {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dense_seed_rows_keep_lattice_order_across_negative_coordinates_and_word_seams() {
+        let expected: Vec<_> = cells(Cell([-67, -2, -1]), Cell([134, 5, 4]))
+            .filter(|cell| (cell.0[0] + cell.0[2]) % 5 != 0)
+            .collect();
+        let mut seeds: Vec<_> = expected.iter().rev().chain(&expected).copied().collect();
+        sort_unique_seeds(&mut seeds);
+        assert_eq!(seeds, expected);
+    }
 
     #[test]
     fn filled_column_only_supports_the_upper_blocks_across_an_intact_seam() {

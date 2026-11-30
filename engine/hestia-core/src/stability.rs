@@ -2,13 +2,17 @@ use std::collections::{HashMap, HashSet};
 
 use crate::material::{cell_mass, material};
 use crate::sprengplatz::material_region;
-use crate::structure::{AppliedChanges, CELL_METERS, Cell, Face, Terrain, Voxel, neighbors};
+use crate::structure::{
+    AppliedChanges, CELL_METERS, Cell, Face, GroundRole, Terrain, Voxel, neighbors,
+};
 use crate::work::WorkBudget;
 
-#[derive(Default)]
+#[derive(serde::Serialize, Default)]
 pub(crate) struct Separation {
     pub faces: Vec<Face>,
     pub cells: usize,
+    pub unsupported_cells: usize,
+    pub remainder: Vec<Cell>,
 }
 
 pub(crate) struct StructureRegions {
@@ -22,12 +26,10 @@ struct StructureCellRegions {
 }
 
 impl StructureRegions {
-    pub(crate) fn prepare(terrain: &Terrain, seed: u64, foundation_top: i32) -> Self {
+    pub(crate) fn prepare(terrain: &Terrain, seed: u64) -> Self {
         let cells = terrain
-            .block_keys()
+            .structure_cells()
             .into_iter()
-            .flat_map(|key| terrain.block_cells(key))
-            .filter(|cell| cell.0[1] >= foundation_top)
             .map(|cell| {
                 let material_id = terrain.material_at(cell).unwrap();
                 let voxel = Voxel { cell, material_id };
@@ -51,19 +53,41 @@ impl StructureRegions {
     }
 }
 
+#[derive(serde::Serialize)]
 pub(crate) struct StabilitySearch {
-    foundation_top: i32,
     seed: u64,
     seeds: Vec<Cell>,
     next_seed: usize,
+    #[serde(serialize_with = "crate::checksum::sorted_set")]
     visited: HashSet<Cell>,
+    ground: GroundSearch,
     component: Option<Component>,
     result: Separation,
 }
 
 impl StabilitySearch {
-    pub(crate) fn new(changes: &AppliedChanges, foundation_top: i32, seed: u64) -> Self {
-        let mut seeds: Vec<_> = changes
+    pub(crate) fn retain_seeds(&mut self, mut retain: impl FnMut(Cell) -> bool) {
+        self.seeds.retain(|&cell| retain(cell));
+    }
+
+    pub(crate) fn touches(&self, cell: Cell) -> bool {
+        self.visited.contains(&cell)
+            || self.ground_depends_on(cell)
+            || neighbors(cell).any(|(neighbor, _)| self.visited.contains(&neighbor))
+    }
+
+    pub(crate) fn ground_depends_on(&self, cell: Cell) -> bool {
+        let [x, y, z] = cell.0;
+        self.ground.component.contains_key(&cell)
+            || self
+                .ground
+                .columns
+                .get(&[x, z])
+                .is_some_and(|&top| (0..=top).contains(&y))
+    }
+
+    pub(crate) fn new(changes: &AppliedChanges, seed: u64) -> Self {
+        let seeds = changes
             .removed
             .iter()
             .flat_map(|&cell| neighbors(cell).map(|(neighbor, _)| neighbor))
@@ -73,16 +97,18 @@ impl StabilitySearch {
                     .iter()
                     .flat_map(|face| [face.lower, face.upper()]),
             )
-            .filter(|cell| cell.0[1] >= foundation_top)
             .collect();
-        seeds.sort_unstable_by_key(|cell| cell.order_zyx());
-        seeds.dedup();
+        Self::from_seeds(seeds, seed)
+    }
+
+    pub(crate) fn from_seeds(mut seeds: Vec<Cell>, seed: u64) -> Self {
+        crate::structure::sort_unique_seeds(&mut seeds);
         Self {
-            foundation_top,
             seed,
             seeds,
             next_seed: 0,
             visited: HashSet::new(),
+            ground: GroundSearch::default(),
             component: None,
             result: Separation::default(),
         }
@@ -99,32 +125,121 @@ impl StabilitySearch {
                 let separation = component.advance(
                     terrain,
                     work,
-                    self.foundation_top,
                     self.seed,
                     regions,
                     &mut self.visited,
+                    &mut self.ground,
                 )?;
                 self.result.faces.extend(separation.faces);
                 self.result.cells += separation.cells;
+                self.result.unsupported_cells += separation.unsupported_cells;
+                self.result.remainder.extend(separation.remainder);
                 self.component = None;
             }
             let Some(&cell) = self.seeds.get(self.next_seed) else {
                 return Some(std::mem::take(&mut self.result));
             };
-            if !work.try_charge(1) {
+            if self.ground.frontier.is_empty() && !work.try_charge(1) {
                 return None;
             }
-            self.next_seed += 1;
-            if let Some(material_id) = terrain.material_at(cell)
+            if let Some((material_id, role)) = terrain.material_and_ground(cell)
+                && !self.ground.resolve(cell, role, terrain, work)?
                 && self.visited.insert(cell)
             {
                 self.component = Some(Component::new(Voxel { cell, material_id }));
             }
+            self.next_seed += 1;
         }
     }
 }
 
-#[derive(Clone, Copy, Eq, Hash, PartialEq)]
+// Each search sees one terrain revision. A solid vertical column proves a
+// bedrock path immediately. For side-attached rock, follow intact rock faces.
+#[derive(serde::Serialize, Default)]
+struct GroundSearch {
+    #[serde(serialize_with = "crate::checksum::sorted_map")]
+    component: HashMap<Cell, usize>,
+    #[serde(serialize_with = "crate::checksum::sorted_map")]
+    columns: HashMap<[i32; 2], i32>,
+    anchored: Vec<bool>,
+    frontier: Vec<Cell>,
+}
+
+impl GroundSearch {
+    fn record_column(&mut self, cell: Cell) {
+        let [x, y, z] = cell.0;
+        let top = self.columns.entry([x, z]).or_insert(y);
+        *top = (*top).max(y);
+    }
+
+    fn known(&self, cell: Cell, role: GroundRole) -> bool {
+        match role {
+            GroundRole::BedrockColumn => true,
+            GroundRole::Structure => false,
+            GroundRole::Rock => self.anchored[self.component[&cell]],
+        }
+    }
+
+    fn resolve(
+        &mut self,
+        start: Cell,
+        role: GroundRole,
+        terrain: &Terrain,
+        budget: &mut WorkBudget,
+    ) -> Option<bool> {
+        if role != GroundRole::Rock {
+            if role == GroundRole::BedrockColumn {
+                self.record_column(start);
+            }
+            return Some(role == GroundRole::BedrockColumn);
+        }
+        if self.frontier.is_empty() {
+            if self.component.contains_key(&start) {
+                return Some(self.known(start, role));
+            }
+            self.component.insert(start, self.anchored.len());
+            self.anchored.push(false);
+            self.frontier.push(start);
+        }
+        // The owner resumes at the same seed or neighbor until this walk ends.
+        let current = self.component[&start];
+        while !self.frontier.is_empty() {
+            if !budget.try_charge(1) {
+                return None;
+            }
+            let cell = self.frontier.pop().unwrap();
+            for (next, face) in neighbors(cell) {
+                if terrain.face_released(face) {
+                    continue;
+                }
+                match terrain.material_and_ground(next) {
+                    Some((_, GroundRole::BedrockColumn)) => {
+                        self.record_column(next);
+                        self.anchored[current] = true;
+                    }
+                    Some((_, GroundRole::Rock)) => {
+                        if let Some(&other) = self.component.get(&next) {
+                            if self.anchored[other] {
+                                self.anchored[current] = true;
+                            }
+                        } else {
+                            self.component.insert(next, current);
+                            self.frontier.push(next);
+                        }
+                    }
+                    _ => {}
+                }
+                if self.anchored[current] {
+                    self.frontier.clear();
+                    return Some(true);
+                }
+            }
+        }
+        Some(false)
+    }
+}
+
+#[derive(serde::Serialize, Clone, Copy, Eq, Hash, Ord, PartialEq, PartialOrd)]
 struct Region {
     material: u8,
     tile: Cell,
@@ -145,16 +260,21 @@ impl Region {
     }
 }
 
+#[derive(serde::Serialize)]
 struct Component {
     members: Vec<Voxel>,
     explored: usize,
+    next_neighbor: usize,
     mass: f64,
     moment: [f64; 2],
-    contacts: Vec<Face>,
+    contacts: Vec<(Face, Voxel)>,
     footprint: Option<Vec<[i32; 2]>>,
     measured: usize,
+    #[serde(serialize_with = "crate::checksum::sorted_map")]
     tile_membership: HashMap<Cell, Region>,
+    #[serde(serialize_with = "crate::checksum::sorted_set")]
     overhang: HashSet<Region>,
+    #[serde(serialize_with = "crate::checksum::sorted_set")]
     supported: HashSet<Region>,
     separated: usize,
     result: Separation,
@@ -165,6 +285,7 @@ impl Component {
         Self {
             members: vec![first],
             explored: 0,
+            next_neighbor: 0,
             mass: 0.0,
             moment: [0.0; 2],
             contacts: Vec::new(),
@@ -182,54 +303,52 @@ impl Component {
         &mut self,
         terrain: &Terrain,
         work: &mut WorkBudget,
-        foundation_top: i32,
         seed: u64,
         regions: Option<&StructureRegions>,
         visited: &mut HashSet<Cell>,
+        ground: &mut GroundSearch,
     ) -> Option<Separation> {
         while let Some(&voxel) = self.members.get(self.explored) {
-            if !work.try_charge(1) {
+            if self.next_neighbor == 0 && ground.frontier.is_empty() && !work.try_charge(1) {
                 return None;
             }
+            for (cell, face) in neighbors(voxel.cell).skip(self.next_neighbor) {
+                if !terrain.face_released(face)
+                    && let Some((material_id, role)) = terrain.material_and_ground(cell)
+                {
+                    if ground.resolve(cell, role, terrain, work)? {
+                        self.contacts.push((face, voxel));
+                    } else if visited.insert(cell) {
+                        self.members.push(Voxel { cell, material_id });
+                    }
+                }
+                self.next_neighbor += 1;
+            }
+            self.next_neighbor = 0;
             self.explored += 1;
             let mass = cell_mass(voxel.material_id);
             self.mass += mass;
             let [x, z] = projected_center(voxel.cell);
             self.moment[0] += mass * x;
             self.moment[1] += mass * z;
-            for (cell, face) in neighbors(voxel.cell) {
-                if terrain.face_released(face) {
-                    continue;
-                }
-                if cell.0[1] < foundation_top {
-                    if terrain.contains(cell) {
-                        self.contacts.push(face);
-                    }
-                } else if !visited.contains(&cell)
-                    && let Some(material_id) = terrain.material_at(cell)
-                {
-                    visited.insert(cell);
-                    self.members.push(Voxel { cell, material_id });
-                }
-            }
         }
         if self.contacts.is_empty() {
             // The connectivity index handles components with no contact.
-            return Some(Separation::default());
+            return Some(Separation {
+                unsupported_cells: self.members.len(),
+                ..Separation::default()
+            });
         }
         let footprint = self.footprint.get_or_insert_with(|| {
             convex_hull(
                 self.contacts
                     .iter()
-                    .flat_map(|face| {
-                        let [x, _, z] = face.lower.0;
-                        [[x, z], [x + 1, z], [x + 1, z + 1], [x, z + 1]]
-                    })
+                    .flat_map(|(face, _)| projected_face(*face))
                     .collect(),
             )
         });
         if !contains(footprint, self.moment.map(|moment| moment / self.mass)) {
-            return self.separate_tipping_component(terrain, work, seed, regions);
+            return self.separate_tipping_component(terrain, work, seed, regions, ground);
         }
 
         while let Some(&voxel) = self.members.get(self.measured) {
@@ -251,17 +370,8 @@ impl Component {
             return Some(Separation::default());
         }
         if self.separated == 0 {
-            for face in &self.contacts {
-                let cell = face.upper();
-                self.supported.insert(Region::at(
-                    seed,
-                    Voxel {
-                        cell,
-                        material_id: terrain.material_at(cell).unwrap(),
-                    },
-                    1,
-                    regions,
-                ));
+            for &(_, voxel) in &self.contacts {
+                self.supported.insert(Region::at(seed, voxel, 1, regions));
             }
         }
         while let Some(&voxel) = self.members.get(self.separated) {
@@ -278,15 +388,18 @@ impl Component {
             }
             self.result.cells += 1;
             for (cell, face) in neighbors(voxel.cell) {
-                if cell.0[1] < foundation_top || terrain.face_released(face) {
+                if terrain.face_released(face) {
                     continue;
                 }
-                if let Some(material_id) = terrain.material_at(cell) {
+                if let Some((material_id, role)) = terrain.material_and_ground(cell)
+                    && !ground.known(cell, role)
+                {
                     let other = *self.tile_membership.entry(cell).or_insert_with(|| {
                         Region::at(seed, Voxel { cell, material_id }, 1, regions)
                     });
                     if !self.overhang.contains(&other) || self.supported.contains(&other) {
                         self.result.faces.push(face);
+                        self.result.remainder.push(cell);
                     }
                 }
             }
@@ -300,9 +413,12 @@ impl Component {
         work: &mut WorkBudget,
         seed: u64,
         regions: Option<&StructureRegions>,
+        ground: &GroundSearch,
     ) -> Option<Separation> {
         if self.result.faces.is_empty() {
-            self.result.faces.extend(&self.contacts);
+            self.result
+                .faces
+                .extend(self.contacts.iter().map(|(face, _)| *face));
             self.result.cells = self.members.len();
         }
         let scale = if self.members.len() >= 3_000 { 4 } else { 1 };
@@ -329,7 +445,9 @@ impl Component {
                     continue;
                 }
                 let cell = face.upper();
-                if let Some(material_id) = terrain.material_at(cell) {
+                if let Some((material_id, role)) = terrain.material_and_ground(cell)
+                    && !ground.known(cell, role)
+                {
                     let other = *self.tile_membership.entry(cell).or_insert_with(|| {
                         Region::at(seed, Voxel { cell, material_id }, scale, regions)
                     });
@@ -347,6 +465,18 @@ fn projected_center(cell: Cell) -> [f64; 2] {
     [f64::from(cell.0[0]) + 0.5, f64::from(cell.0[2]) + 0.5]
 }
 
+fn projected_face(face: Face) -> [[i32; 2]; 4] {
+    let [x, _, z] = face.lower.0;
+    let min_x = x + i32::from(face.axis == 0);
+    let min_z = z + i32::from(face.axis == 2);
+    [
+        [min_x, min_z],
+        [x + 1, min_z],
+        [x + 1, z + 1],
+        [min_x, z + 1],
+    ]
+}
+
 fn cross(a: [i32; 2], b: [i32; 2], c: [f64; 2]) -> f64 {
     let [ax, az] = a.map(f64::from);
     let [bx, bz] = b.map(f64::from);
@@ -356,6 +486,9 @@ fn cross(a: [i32; 2], b: [i32; 2], c: [f64; 2]) -> f64 {
 fn convex_hull(mut points: Vec<[i32; 2]>) -> Vec<[i32; 2]> {
     points.sort_unstable();
     points.dedup();
+    if points.len() <= 2 {
+        return points;
+    }
     fn half(points: impl Iterator<Item = [i32; 2]>) -> Vec<[i32; 2]> {
         let mut result = Vec::new();
         for point in points {
@@ -385,6 +518,9 @@ fn edges(hull: &[[i32; 2]]) -> impl Iterator<Item = ([i32; 2], [i32; 2])> + '_ {
 }
 
 fn contains(hull: &[[i32; 2]], point: [f64; 2]) -> bool {
+    if hull.len() <= 2 {
+        return hull_distance_squared(hull, point) == 0.0;
+    }
     edges(hull).all(|(a, b)| cross(a, b, point) >= 0.0)
 }
 
@@ -394,7 +530,11 @@ fn hull_distance_squared(hull: &[[i32; 2]], [x, z]: [f64; 2]) -> f64 {
             let [ax, az] = a.map(f64::from);
             let [bx, bz] = b.map(f64::from);
             let [dx, dz] = [bx - ax, bz - az];
-            let fraction = (((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)).clamp(0.0, 1.0);
+            let length_squared = dx * dx + dz * dz;
+            if length_squared == 0.0 {
+                return (x - ax).powi(2) + (z - az).powi(2);
+            }
+            let fraction = (((x - ax) * dx + (z - az) * dz) / length_squared).clamp(0.0, 1.0);
             (x - ax - fraction * dx).powi(2) + (z - az - fraction * dz).powi(2)
         })
         .fold(f64::INFINITY, f64::min)
@@ -416,7 +556,7 @@ mod tests {
             removed,
             released_faces: Vec::new(),
         });
-        let mut stability = StabilitySearch::new(&applied, 1, 17845293);
+        let mut stability = StabilitySearch::new(&applied, 17845293);
         let separation = loop {
             if let Some(separation) = stability.advance(terrain, &mut WorkBudget::new(16), None) {
                 break separation;
@@ -452,6 +592,102 @@ mod tests {
             };
             let detached = fragments(&mut terrain, removed);
             assert_eq!(detached, if lose_support { 32 } else { 0 });
+        }
+    }
+
+    #[test]
+    fn raised_rock_supports_contribute_at_their_actual_contacts() {
+        for remove_left in [false, true] {
+            let mut terrain = Terrain::default();
+            for cell in cells(Cell([0; 3]), Cell([24, 3, 2])) {
+                terrain.insert_ground(Voxel {
+                    cell,
+                    material_id: 1,
+                });
+            }
+            for (x, height) in [(2, 6), (19, 3)] {
+                for cell in cells(Cell([x, 3, 0]), Cell([1, height, 2])) {
+                    terrain.insert_ground(Voxel {
+                        cell,
+                        material_id: 1,
+                    });
+                }
+            }
+            fill(&mut terrain, [19, 6, 0], [1, 3, 2], 5);
+            fill(&mut terrain, [2, 9, 0], [18, 1, 2], 5);
+            fill(&mut terrain, [10, 10, 0], [1; 3], 5);
+            let remove = if remove_left {
+                vec![Cell([2, 8, 0]), Cell([2, 8, 1]), Cell([10, 10, 0])]
+            } else {
+                vec![Cell([10, 10, 0])]
+            };
+            assert_eq!(
+                fragments(&mut terrain, remove),
+                if remove_left { 42 } else { 0 }
+            );
+        }
+    }
+
+    #[test]
+    fn a_side_attached_rock_ledge_supports_a_beam_until_its_last_rock_face_opens() {
+        for open_face in [false, true] {
+            let mut terrain = Terrain::default();
+            fill(&mut terrain, [0; 3], [20, 1, 1], 1);
+            for cell in cells(Cell([0, 1, 0]), Cell([1, 8, 1]))
+                .chain(cells(Cell([1, 8, 0]), Cell([16, 1, 1])))
+            {
+                terrain.insert_ground(Voxel {
+                    cell,
+                    material_id: 1,
+                });
+            }
+            fill(&mut terrain, [3, 9, 0], [14, 1, 1], 5);
+            fill(&mut terrain, [16, 1, 0], [1, 7, 1], 5);
+            let joint = Face {
+                lower: Cell([0, 8, 0]),
+                axis: 0,
+            };
+            if open_face {
+                terrain.apply(&Changes {
+                    removed: vec![],
+                    released_faces: vec![joint],
+                });
+            }
+
+            let mut search = StabilitySearch::from_seeds(vec![Cell([8, 9, 0])], 17_845_293);
+            let separation = loop {
+                let mut budget = WorkBudget::new(8);
+                if let Some(result) = search.advance(&terrain, &mut budget, None) {
+                    break result;
+                }
+            };
+            if open_face {
+                assert_eq!(
+                    separation.cells, 37,
+                    "rock, beam and remaining strut must tip together"
+                );
+                assert!(separation.faces.contains(&Face {
+                    lower: Cell([16, 0, 0]),
+                    axis: 1
+                }));
+            } else {
+                assert!(
+                    separation.faces.is_empty(),
+                    "intact rock ledge supports the beam"
+                );
+                assert!(
+                    search.ground_depends_on(Cell([0, 2, 0])),
+                    "deep edit invalidates the vertical certificate"
+                );
+                assert!(
+                    search.ground_depends_on(Cell([3, 8, 0])),
+                    "the horizontal rock path also participates"
+                );
+                assert!(
+                    !search.ground_depends_on(Cell([1, 1, 0])),
+                    "an unrelated column cannot restart this search"
+                );
+            }
         }
     }
 

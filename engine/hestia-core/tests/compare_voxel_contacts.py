@@ -32,7 +32,8 @@ def main():
         subprocess.run([git, "init", "--quiet"], cwd=scratch, check=True)
         vendor = scratch / "engine/hestia-core/vendor"
         shutil.copytree(core / "vendor/parry3d", vendor / "parry3d")
-        for patch in sorted((core / "vendor").glob("*.patch")):
+        for patch_name in ("rapier-r03-wake.patch", "parry3d-voxels-narrow-phase.patch"):
+            patch = core / "vendor" / patch_name
             patch_bytes = patch.read_bytes()
             if b"\r" in patch_bytes:
                 raise ValueError(f"CR in {patch.name}")
@@ -40,7 +41,9 @@ def main():
             if not paths:
                 raise ValueError(f"No patch targets in {patch.name}")
             for name in paths:
-                source = root / name
+                source = (root / name).resolve()
+                if not source.is_relative_to(core / "vendor"):
+                    raise ValueError(f"Unexpected patch target: {name}")
                 if b"\r" in source.read_bytes():
                     raise ValueError(f"CR in {name}")
                 copy = scratch / name

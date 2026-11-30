@@ -38,7 +38,7 @@ pub fn terrain() -> Terrain {
     for (min, size) in [
         ([0, 0, 0], [512, 32, 512]),
         (CUT_CELL, [4, 4, 4]),
-        ([35, 36, 35], [8, 6, 8]),
+        ([34, 36, 34], [8, 6, 8]),
         ([80, 32, 48], [74, 9, 66]),
         ([134, 41, 59], [8, 3, 43]),
         ([91, 44, 59], [51, 8, 43]),
@@ -46,16 +46,21 @@ pub fn terrain() -> Terrain {
         ([448, 56, 448], [32, 72, 32]),
     ] {
         for cell in cells(Cell(min), Cell(size)) {
-            terrain.insert(Voxel {
+            let voxel = Voxel {
                 cell,
                 material_id: STONE,
-            });
+            };
+            if min == [0; 3] {
+                terrain.insert_ground(voxel);
+            } else {
+                terrain.insert(voxel);
+            }
         }
     }
     terrain
 }
 
-#[derive(Clone, Copy)]
+#[derive(serde::Serialize, Clone, Copy)]
 pub(crate) struct RegionBox {
     min: Cell,
     size: Cell,
@@ -105,7 +110,10 @@ impl RegionBox {
 
 pub(crate) fn plan(terrain: &Terrain, seed: u64, edit: Edit) -> Option<FracturePlan> {
     let hit = Cell(match edit {
-        Edit::StructureBlast | Edit::HouseSideBlast | Edit::HouseWallHole => return None,
+        Edit::StructureBlast
+        | Edit::HouseSideBlast
+        | Edit::HouseWallHole
+        | Edit::SupportGroup { .. } => return None,
         Edit::Cut { cell } | Edit::Grenade { cell } | Edit::Impact { cell, .. } => cell,
         Edit::Sphere { center, .. } => center,
     });
@@ -125,7 +133,10 @@ pub(crate) fn plan(terrain: &Terrain, seed: u64, edit: Edit) -> Option<FractureP
     };
     let impact_chip_radius = (impact_radius / 10).max(1);
     let (cut, mut damage, release_border) = match edit {
-        Edit::StructureBlast | Edit::HouseSideBlast | Edit::HouseWallHole => return None,
+        Edit::StructureBlast
+        | Edit::HouseSideBlast
+        | Edit::HouseWallHole
+        | Edit::SupportGroup { .. } => return None,
         Edit::Cut { cell } => (
             RegionBox::new(cell, [4, 4, 4]),
             RegionBox::new(cell.map(|v| v - 1), [6, 6, 6]),
@@ -241,6 +252,7 @@ pub(crate) fn plan(terrain: &Terrain, seed: u64, edit: Edit) -> Option<FractureP
     })
 }
 
+#[derive(serde::Serialize)]
 pub(crate) struct FracturePlan {
     damage: RegionBox,
     pub(crate) removed: Vec<Cell>,
@@ -256,6 +268,52 @@ pub(crate) struct FracturePlan {
     faces: Vec<Face>,
 }
 
+impl FracturePlan {
+    pub(crate) fn intersects(&self, members: &[Voxel]) -> bool {
+        let [x, y, z] = self.damage.min.0;
+        let [width, height, depth] = self.damage.size.0;
+        let Some(first) = members.first() else {
+            return false;
+        };
+        let first_z = z.max(first.cell.0[2]);
+        let last_z = (z + depth - 1).min(members.last().unwrap().cell.0[2]);
+        if first_z > last_z {
+            return false;
+        }
+        let rows = (last_z - first_z + 1) * height;
+        if members.len() <= rows as usize {
+            return members
+                .iter()
+                .any(|voxel| self.damage.index(voxel.cell).is_some());
+        }
+        for z in first_z..=last_z {
+            for y in y..y + height {
+                let i = members.partition_point(|voxel| voxel.cell.order_zyx() < [z, y, x]);
+                if members
+                    .get(i)
+                    .is_some_and(|voxel| voxel.cell.order_zyx() < [z, y, x + width])
+                {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    pub(crate) fn affected_blocks(&self) -> impl Iterator<Item = Cell> {
+        let first = self.damage.min.block();
+        let last = Cell(std::array::from_fn(|axis| {
+            self.damage.min.0[axis] + self.damage.size.0[axis] - 1
+        }))
+        .block();
+        cells(
+            first,
+            Cell(std::array::from_fn(|axis| last.0[axis] - first.0[axis] + 1)),
+        )
+    }
+}
+
+#[derive(serde::Serialize)]
 struct ImpactLoad {
     force_n: f32,
     energy_j_kg: f32,
@@ -430,6 +488,7 @@ fn fill_sparse_cut(
     nearby.into_iter().take(missing)
 }
 
+#[derive(serde::Serialize)]
 pub(crate) struct Voronoi {
     tiles: RegionBox,
     seeds: Vec<Cell>,
@@ -570,7 +629,7 @@ mod tests {
     #[test]
     fn grenade_on_sparse_overhang_repeats_its_fracture_pattern_for_the_same_seed() {
         let terrain = terrain();
-        let hit = [42, 41, 42];
+        let hit = [41, 41, 41];
         let edit = Edit::Grenade { cell: hit };
         let first = changes(&terrain, DEFAULT_SEED, edit);
         let repeat = changes(&terrain, DEFAULT_SEED, edit);

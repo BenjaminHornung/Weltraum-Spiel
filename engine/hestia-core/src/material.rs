@@ -29,7 +29,7 @@ pub fn cell_mass(id: u8) -> f64 {
     material(id).density_kg_m3 * CELL_METERS.powi(3)
 }
 
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(serde::Serialize, Clone, Copy, Debug, Default)]
 pub struct Stock {
     pub cells: usize,
     pub mass_kg: f64,

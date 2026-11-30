@@ -74,14 +74,11 @@ const hostArgs = ["-NoProfile", "-NonInteractive", "-File", host, "-RunnerPid", 
 const cli = path.join(app, "node_modules/@playwright/test/cli.js");
 const sha256 = async file => createHash("sha256").update(await readFile(file)).digest("hex");
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-const quietCpuLimitPercent = 15;
-const quietWindowMs = 30_000;
-const cpuWaitLimitMs = 120_000;
 const foreignBrowserWaitLimitMs = 600_000;
 const hostSampleIntervalMs = 1_500;
 let record = { tag, repeats, startedUtc: new Date().toISOString(), commit: gitRead("rev-parse", "HEAD"),
   status: gitRead("status", "--short"), node: process.version, wasm: {}, cases: [], throttlePairs: [],
-  hostPolicy: { quietCpuLimitPercent, quietWindowMs, cpuWaitLimitMs, foreignBrowserWaitLimitMs, allCaseSamplesRequired: true } };
+  hostPolicy: { backgroundCpu: "report-only", foreignBrowserWaitLimitMs, allCaseSamplesRequired: true } };
 const timingsByLabel = new Map();
 
 record.wasm.simd = {};
@@ -164,7 +161,6 @@ function foreignBrowserProcesses(sample) {
 
 async function waitForHost(sample, plan) {
   const startedAt = performance.now();
-  let quietSince;
   let lastBlockedAt;
   let measurement = await sample("admission");
   for (;;) {
@@ -173,33 +169,17 @@ async function waitForHost(sample, plan) {
     if (lastBlockedAt !== undefined) plan.foreignWaitMs += now - lastBlockedAt;
     lastBlockedAt = outsiders.length ? now : undefined;
     if (outsiders.length) {
-      if (measurement.phase === "before") return { waitedMs: now - startedAt, quietWindowMet: false,
+      if (measurement.phase === "before") return { waitedMs: now - startedAt, browserClear: false,
         reason: "Concurrent Chrome/Playwright before case", foreignWaitMs: plan.foreignWaitMs };
       if (plan.foreignWaitMs >= foreignBrowserWaitLimitMs) {
         throw new Error(`Concurrent Chrome/Playwright wait limit for ${plan.variant.label}: ${JSON.stringify(outsiders)}`);
       }
-      quietSince = undefined;
     } else {
-      const cpu = measurement.backgroundCpuPercent;
-      quietSince = Number.isFinite(cpu) && cpu >= 0 && cpu <= quietCpuLimitPercent ? quietSince ?? now : undefined;
-      const quietWindowMet = quietSince !== undefined && now - quietSince >= quietWindowMs;
-      if (quietWindowMet) {
-        if (measurement.phase === "before") {
-          return { waitedMs: now - startedAt, quietWindowMet, foreignWaitMs: plan.foreignWaitMs };
-        }
-        measurement = await sample("before");
-        continue;
-      }
-      if (measurement.phase === "before") return { waitedMs: now - startedAt, quietWindowMet: false,
-        reason: `Invalid before background CPU: ${cpu ?? "missing"}%`, foreignWaitMs: plan.foreignWaitMs };
-      if (now - startedAt >= cpuWaitLimitMs) {
-        throw new Error(`No quiet CPU window for ${plan.variant.label}: ${cpu ?? "missing"}%, limit ${quietCpuLimitPercent}%`);
-      }
+      if (measurement.phase === "before") return { waitedMs: now - startedAt, browserClear: true, foreignWaitMs: plan.foreignWaitMs };
+      measurement = await sample("before");
+      continue;
     }
-    const cpuRemaining = cpuWaitLimitMs - (now - startedAt);
-    const remaining = outsiders.length ? foreignBrowserWaitLimitMs - plan.foreignWaitMs
-      : Math.min(cpuRemaining, quietSince === undefined ? Infinity : quietWindowMs - (now - quietSince));
-    await delay(Math.min(hostSampleIntervalMs, remaining));
+    await delay(Math.min(hostSampleIntervalMs, foreignBrowserWaitLimitMs - plan.foreignWaitMs));
     measurement = await sample("admission");
   }
 }
@@ -521,12 +501,12 @@ async function runCase(plan, position) {
   };
   await mkdir(directory, { recursive: true });
   item.admission = await waitForHost(sample, plan);
-  if (!item.admission.quietWindowMet) {
+  if (!item.admission.browserClear) {
     item.invalid = item.admission.reason;
     console.log(`${label}, repeat ${repeat}, attempt ${attempt}: ${item.invalid}`);
     return false;
   }
-  console.log(`${label}, repeat ${repeat}, attempt ${attempt}: quiet window met`);
+  console.log(`${label}, repeat ${repeat}, attempt ${attempt}: background CPU before case ${item.host.at(-1).backgroundCpuPercent ?? "missing"}%`);
   const testStartedAt = performance.now();
   const { child, result } = execChild(process.execPath,
     [cli, "test", "--config", "playwright.engine-v2.config.ts", "--grep", `^.*Messfall ${kind}${count ? ` ${count}` : ""}$`], {
@@ -577,7 +557,7 @@ async function runCase(plan, position) {
   }
   const raw = files.find(folder => folder.files.includes("browser.json"));
   if (raw) item.browserPath = path.join(relativeDir, raw.name, "browser.json");
-  const invalidCpu = invalidCaseCpu(item.host, quietCpuLimitPercent);
+  const invalidCpu = invalidCaseCpu(item.host);
   if (outsiders.size || invalidCpu) {
     if (outsiders.size) {
       plan.foreignWaitMs += performance.now() - testStartedAt;
@@ -644,7 +624,7 @@ async function runWithRoundRetries(runs, runAttempt) {
       throw new Error(`Concurrent Chrome/Playwright retry limit for ${plan.variant.label}, repeat ${plan.repeat}`);
     }
     if (++plan.sessionAttempts > 3) {
-      throw new Error(`Three invalid attempts for ${plan.variant.label}, repeat ${plan.repeat}. Resume with --resume after the host is quiet.`);
+      throw new Error(`Three invalid attempts for ${plan.variant.label}, repeat ${plan.repeat}. See the recorded cause before resuming with --resume.`);
     }
     plan.attempt++;
     return runAttempt(plan, ++position);
@@ -697,7 +677,7 @@ try {
   for (const item of record.cases.filter(item => !item.invalid)) {
     const key = caseKey(item);
     assert(expectedKeys.has(key) && !completed.has(key), `Unexpected or duplicated accepted case: ${key}`);
-    assert(item.result && item.admission.quietWindowMet && !invalidCaseCpu(item.host, quietCpuLimitPercent), `Invalid retained case: ${key}`);
+    assert(item.result && item.admission.browserClear && !invalidCaseCpu(item.host), `Invalid retained case: ${key}`);
     const browser = JSON.parse(await readFile(path.join(output, item.browserPath), "utf8"));
     const run = browser.runs[0];
     const timings = timingsByLabel.get(item.label) ?? [];

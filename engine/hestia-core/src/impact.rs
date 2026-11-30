@@ -1,11 +1,11 @@
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 
 use rapier3d::math::{Pose, Vector};
 use rapier3d::prelude::{ColliderHandle, PhysicsWorld, RigidBodyHandle};
 
 use crate::material::material;
 use crate::sprengplatz::{RegionBox, Voronoi};
-use crate::structure::{CELL_METERS, Cell, Voxel, neighbors};
+use crate::structure::{CELL_METERS, Cell, Face, Voxel, neighbors};
 use crate::work::WorkBudget;
 
 const MIN_CLOSING_SPEED: f32 = 0.75;
@@ -24,13 +24,13 @@ impl Motion {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(serde::Serialize, Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Target {
     Terrain { cell: Cell, material: u8 },
     Body { id: u32, cell: Cell },
 }
 
-#[derive(Clone, Copy)]
+#[derive(serde::Serialize, Clone, Copy)]
 pub struct PendingImpact {
     pub target: Target,
     pub force_n: f32,
@@ -190,6 +190,7 @@ pub fn sample(
     loads
 }
 
+#[derive(serde::Serialize)]
 pub(crate) struct BodyFracture {
     pub body_id: u32,
     impact_cell: Cell,
@@ -198,6 +199,7 @@ pub(crate) struct BodyFracture {
     region_box: RegionBox,
     scale: i32,
     patterns: [Option<Voronoi>; crate::material::COUNT],
+    #[serde(serialize_with = "crate::checksum::sorted_map")]
     regions: HashMap<Cell, AssignedVoxel>,
     classified: usize,
     next_member: usize,
@@ -208,11 +210,13 @@ pub(crate) struct BodyFracture {
     chip: Option<Voxel>,
 }
 
+#[derive(serde::Serialize)]
 struct AssignedVoxel {
     material: u8,
     region: usize,
 }
 
+#[derive(serde::Serialize)]
 pub(crate) struct BodySplit {
     pub body_id: u32,
     pub chip: Option<Voxel>,
@@ -264,6 +268,7 @@ impl BodyFracture {
     pub(crate) fn advance(
         &mut self,
         members: &[Voxel],
+        released_faces: &BTreeSet<Face>,
         work: &mut WorkBudget,
     ) -> Option<BodySplit> {
         while self.classified < members.len() {
@@ -304,7 +309,7 @@ impl BodyFracture {
             for _ in 0..4 {
                 if let Some(&voxel) = self.component.get(self.visited) {
                     self.visited += 1;
-                    self.visit_neighbors(voxel.cell);
+                    self.visit_neighbors(voxel.cell, released_faces);
                     continue;
                 }
                 if !self.component.is_empty() {
@@ -330,12 +335,13 @@ impl BodyFracture {
         None
     }
 
-    fn visit_neighbors(&mut self, cell: Cell) {
-        for (neighbor, _) in neighbors(cell) {
+    fn visit_neighbors(&mut self, cell: Cell, released_faces: &BTreeSet<Face>) {
+        for (neighbor, face) in neighbors(cell) {
             if self
                 .regions
                 .get(&neighbor)
                 .is_some_and(|voxel| voxel.region == self.current_region)
+                && !released_faces.contains(&face)
             {
                 let voxel = self.regions.remove(&neighbor).unwrap();
                 self.component.push(Voxel {

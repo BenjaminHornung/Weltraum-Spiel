@@ -11,6 +11,7 @@ import { locateEditInCompositorFrames, recordCompositorFrames, type CompositorFr
 import { installMeshCounter, observeRest } from "./rest-observation";
 import { installSceneFrameReadback } from "./scene-frames";
 import { prepareHalfCpuWorker } from "./half-cpu";
+import { recordWorkerReplay, verifyWorkerReplay } from "./replay";
 
 const smoke = process.env.HESTIA_V2_SERIES !== "1";
 const simd = process.env.HESTIA_V2_SIMD === "0" ? "0" : "1";
@@ -111,6 +112,7 @@ const structure = structureBlast || intactHouse || houseHole;
 const editKind: EditKind | undefined = structureBlast ? "structure-blast" : houseHole ? "house-wall-hole"
   : kind === "sphere" || kind === "grenade" ? kind : undefined;
 test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, testInfo) => {
+  await recordWorkerReplay(page);
   const repeatedSpheres = kind === "repeat-sphere";
   const requiredRestObservation = unedited || repeatedSpheres;
   const restObservation = requiredRestObservation || requestedRestObservation;
@@ -445,6 +447,8 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
     expect(measurements.frames.some(({ step, gpu: timings }) => step >= firstStep && timings &&
       timings.rasterMs > 0 && timings.halfLightMs > 0 && timings.composeMs > 0)).toBe(true);
   }
+  testInfo.setTimeout(testInfo.timeout + 120_000);
+  await verifyWorkerReplay(page, testInfo);
 });
 }
 
