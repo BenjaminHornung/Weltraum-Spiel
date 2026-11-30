@@ -183,6 +183,16 @@ Folgeauftrag 3.1 (Bildqualität Lagune) ist geschrieben: Schatten überall, zehn
 - Die Baumstufen wechseln nach Abstand zum Mittelpunkt des Simulationsausschnitts, nicht zur Kamera (bekannte Grenze, Thema von Paket 2.4).
 - Flächenzahlen des Agenten nach Zusammenfassen gleichfarbiger Flächen: P01 3.016, P02 4.796, P03 3.365 Rechtecke in voller Feinheit; P18 und P19 rund 35.000. Die Arc zeigt Bäume nie feiner als 25 cm.
 
+### Paket 3.1, Zwischenstand „Wasserkante und V4.1-Pflanzen" (30.11., auf dem Tischrechner erarbeitet, als Überlagerung auf `73d0419f` geliefert)
+
+Der Agent nennt ihn „Bildhalt 3"; er ist nicht der vollständige Bildhalt 3 aus der Freigabe.
+
+- Erledigt: Wasserkante. Eine Zeile im Wasser-Shader vergleicht jetzt Höhen statt Tiefen, bei Gleichstand (0,1 mm) deckt die feste Fläche. Auf der RX 7900 XTX 0 Wechsel statt 12.294 von 24.355 und 3.100 von 6.680; keine andere Sichtbarkeitsentscheidung geändert.
+- Erledigt: Alle 723 Bauminstanzen im Maßstab 1; sechs Jungbäume und zwei dichtere P16-Kronen aus dem Nachtrag 4.1 eingebaut (vom Planer im Quelltext bestätigt). 22 Vorlagen, 110 sichtbare Bäume, 8.168 sichtbare Pflanzen.
+- Offen aus der Freigabe nach Bildhalt 2: Akzentpflanzen und Bodenbewuchs werden weiter skaliert (0,24 bis 0,46 und 0,36 bis 1,55), alle Pflanzen weiter beliebig gedreht; der Teppich aus grünen Quadern im Vordergrund, die Terrassenbänder, die Auswahl der Grafikstufe nach Hersteller, Wasserbild, Ferne und Vordergrund sind unverändert. Der ExecPlan des Agenten enthält die vier Korrekturen nicht; die Freigabe ist dort offenbar nicht angekommen.
+- Nicht gemessen: RTX PRO 500 und Arc Pro 140T (Laptop derzeit nicht verfügbar).
+- Grafikspeicher laut Renderer bei 2.560 × 1.440 auf der RX: 455 MiB. Die vorgeschlagene Obergrenze von 512 MiB war für 1.080p gerechnet; Speichergrenzen müssen je Auflösung gelten.
+
 ## 6. Recherche (ChatGPT Pro) und Urteil des Planers
 
 | Ergebnis | Urteil | Übernehmen | Nicht übernehmen |
@@ -296,7 +306,7 @@ Erledigte Folgeaufträge an ChatGPT: Gelände passend zu den Bildern, Pflanzen a
 
 Paket 2.3c ist geliefert und vom Planer geprüft (30.11.). Offen sind Einchecken, Push und die formale Abnahme bei ruhigem Rechner. Nächster Kernauftrag: 2.3d „Korrektheit unter Dauerlast".
 
-Wartet: Paket 3.1 nach Bildhalt 2 (Stand `73d0419f`). Empfehlung des Planers: Freigabe für die Schritte 6 bis 8 mit vier Pflichtkorrekturen (Raster ohne Skalierung, Bodenbewuchs aus echten Modellen, Terrassen brechen, Qualitätsstufen statt Herstellerprofil).
+Paket 3.1: Zwischenstand „Wasserkante und V4.1-Pflanzen" liegt vor. Offen: Rest von Korrektur 1 (Akzentpflanzen, Bodenbewuchs, Drehung), Korrekturen 2 bis 4, Schritte 6 bis 8, Messung auf RTX und Arc. Der Planer hat dafür einen zusammengefassten Auftrag geschrieben (30.11.).
 
 Messversuch V3c: Tischrechner gemessen (30.11.), Laptop-Karten RTX PRO 500 und Arc Pro 140T stehen aus. Danach: Pflanzen und Ferne in die Strahlstruktur, Glättung, Spiegelungen (eigener Auftrag, Phase 6).
 
