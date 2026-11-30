@@ -70,6 +70,9 @@ for (const budget of budgets) {
     const summary = {
       variant, scenario, population, budget, stepCount: steps,
       releaseWaveSteps: releaseWaves[0] ?? null, releaseWaves, elapsedMs,
+      firstNewBodyStep: reports.find(report => report.newBodies > 0)?.step ?? null,
+      generationSteps: reports.filter(report => report.generationPending > 0).length,
+      releasePreparedBlocks: reports.reduce((total, report) => total + (report.releasePreparedBlocks ?? 0), 0),
       timeScale: (steps / 60) / (elapsedMs / 1000),
       longestMs: Math.max(...reports.map(report => report.totalMs)),
       stepsAbove25Ms: reports.filter(report => report.totalMs > 25).length,

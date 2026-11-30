@@ -20,6 +20,8 @@ function run(scenario) {
   try {
     world.take_changes().free();
     const reports = [];
+    let longestStep;
+    let above25 = 0;
     const steps = spheres ? 3481 : scenario === "haus" ? 3600 : 1320;
     for (let step = 0; step < steps; step++) {
       if (spheres && step % 120 === 0 && centers[step / 120]) {
@@ -28,6 +30,10 @@ function run(scenario) {
         world.submit_structure_blast();
       }
       const report = JSON.parse(world.step());
+      if (!longestStep || report.totalMs > longestStep.totalMs) {
+        longestStep = report;
+      }
+      above25 += Number(report.totalMs > 25);
       assert.ok(report.maxTerrainPenetrationM <= 0.25,
         `${scenario} penetrated ${report.maxTerrainPenetrationM} m in step ${report.step}`);
       assert.equal(report.terrainCells + report.bodyCells + report.particleCells + report.directRemovedCellsTotal,
@@ -37,7 +43,7 @@ function run(scenario) {
       reports.push(Object.fromEntries(Object.entries(report).filter(([name]) => !name.endsWith("Ms"))));
       world.take_changes().free();
     }
-    return { stateHash: world.state_hash(), reports };
+    return { stateHash: world.state_hash(), reports, longestStep, above25 };
   } finally {
     world.free();
   }
@@ -69,6 +75,9 @@ for (const scenario of selected.length ? selected : [...Object.keys(buildingIds)
     retirementWakeWaves: last.retirementWakeWaves,
     restRetainedLargeBodies: last.restRetainedLargeBodies,
     restRetainedGeometryBodies: last.restRetainedGeometryBodies,
+    longestStepMs: first.longestStep.totalMs, stepsAbove25Ms: first.above25,
+    longestStepPhysicsMs: first.longestStep.physicsMs,
+    releaseWaitMaxSteps: last.releaseWaitMaxSteps,
     finalSecondPoseDeltaMmPerSecond: Math.max(...tail.map(report => report.maxPoseDeltaMmPerSecond)),
     finalSecondQuietAwake: Math.max(...tail.map(report => report.quietAwakeBodies)),
     finalSecondBlockChanges: tail.reduce((total, report) => total + report.changedTerrainBlocks, 0),

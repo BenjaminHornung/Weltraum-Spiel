@@ -245,6 +245,28 @@ impl Terrain {
         })
     }
 
+    pub(crate) fn occupied_in_box(&self, min: Cell, max: Cell) -> bool {
+        let min_block = min.block();
+        let max_block = max.block();
+        let block_size = Cell(std::array::from_fn(|axis| {
+            max_block.0[axis] - min_block.0[axis] + 1
+        }));
+        cells(min_block, block_size).any(|key| {
+            let Some(block) = self.blocks.get(&key) else {
+                return false;
+            };
+            if block.occupied == BLOCK_CELLS {
+                return true;
+            }
+            let origin = key.origin();
+            let first = Cell(std::array::from_fn(|axis| min.0[axis].max(origin.0[axis])));
+            let size = Cell(std::array::from_fn(|axis| {
+                max.0[axis].min(origin.0[axis] + WIDTH - 1) - first.0[axis] + 1
+            }));
+            cells(first, size).any(|cell| block.slots[cell.index()] != 0)
+        })
+    }
+
     pub fn block_bits(&self, key: Cell) -> [u8; BLOCK_CELLS / 8] {
         let mut bits = [0; BLOCK_CELLS / 8];
         if let Some(block) = self.blocks.get(&key) {
@@ -380,6 +402,19 @@ impl Terrain {
             labels.components.push(component);
         }
         self.labels.insert(key, labels);
+    }
+
+    fn solid_ground_column(&self, key: Cell) -> bool {
+        if !(0..=1).contains(&key.0[1]) {
+            return false;
+        }
+        (0..=key.0[1]).all(|y| {
+            self.blocks
+                .get(&Cell([key.0[0], y, key.0[2]]))
+                .is_some_and(|block| {
+                    block.occupied == BLOCK_CELLS && block.released_faces.is_none()
+                })
+        })
     }
 
     fn vertex(&mut self, cell: Cell) -> Option<Vertex> {
@@ -532,6 +567,19 @@ impl ConnectivitySearch {
             };
             let component = terrain.component(vertex);
             if component.anchored || self.anchored.contains(&vertex) {
+                self.anchored.extend(self.walk.take().unwrap().seen);
+                continue;
+            }
+            // A full, uncut column down to y=0 proves support without
+            // building its labels or visiting the surrounding blocks.
+            if walk.boundary == 0
+                && component.boundary.iter().any(|&(neighbor, face)| {
+                    neighbor.0[1] < vertex.block.origin().0[1]
+                        && terrain.grid_size.is_none_or(|size| neighbor.in_grid(size))
+                        && !terrain.face_released(face)
+                        && terrain.solid_ground_column(neighbor.block())
+                })
+            {
                 self.anchored.extend(self.walk.take().unwrap().seen);
                 continue;
             }

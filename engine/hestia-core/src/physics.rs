@@ -15,9 +15,10 @@ use crate::impact::{self, BodyFracture, BodySplit, Motion, PendingImpact, Target
 use crate::material::Stock;
 use crate::retirement::{self, BodyRetirementStatus, Placement, Stats, Transfer};
 use crate::sprengplatz;
-use crate::stability::StabilitySearch;
+use crate::stability::{StabilitySearch, StructureRegions};
 use crate::structure::{
     AppliedChanges, CELL_METERS, Cell, Changes, ConnectivitySearch, Status, Terrain, Voxel, WIDTH,
+    neighbors,
 };
 use crate::work::WorkBudget;
 
@@ -26,6 +27,7 @@ const WORLD_ORIGIN: Cell = Cell([0; 3]);
 const RETURN_AFTER_STEPS: u64 = 12;
 const QUIET_CONTACT_STEPS: u32 = 8;
 const QUIET_CONTACT_GRACE_STEPS: u64 = 30;
+const QUIET_SLEEP_SECONDS: f32 = 0.25;
 const MOVING_LINEAR_MPS: f32 = 0.05;
 const MOVING_ANGULAR_RADPS: f32 = 0.1;
 const MAX_ATTACHED_WAIT_STEPS: u64 = 60;
@@ -45,6 +47,9 @@ const SPRENGPLATZ_BODY_LIMIT: usize = 150;
 const MAX_PENDING_IMPACTS: usize = 96;
 const FIRST_RELEASE_BODY_LIMIT: usize = 2;
 const RELEASE_BODIES_PER_STEP: usize = 3;
+const LOW_LOAD_RELEASE_BODIES_PER_STEP: usize = 5;
+const RELEASE_STEP_LOAD_LIMIT: usize = 17_000;
+const MAX_FORECAST_WAIT_STEPS: u64 = 12;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn now_ms() -> f64 {
@@ -107,10 +112,16 @@ pub struct StepReport {
     pub apply_ms: f64,
     pub connectivity_ms: f64,
     pub stability_ms: f64,
+    pub stability_work_units: usize,
+    pub connectivity_work_units: usize,
     pub formation_ms: f64,
     pub rapier_transfer_ms: f64,
     pub physics_ms: f64,
     pub physics_substeps: usize,
+    pub active_bodies_before_physics: usize,
+    pub contact_pairs: usize,
+    pub awake_contact_pairs: usize,
+    pub awake_contact_points: usize,
     pub max_terrain_penetration_m: f32,
     pub physics_reserve_ms: f64,
     pub removed_cells: usize,
@@ -133,6 +144,10 @@ pub struct StepReport {
     pub return_stats: Stats,
     pub release_ms: f64,
     pub release_collider_ms: f64,
+    pub release_prepare_ms: f64,
+    pub release_prepared_blocks: usize,
+    pub release_predicted_physics_units: usize,
+    pub release_deferred_steps: usize,
     pub return_ms: f64,
     pub return_collider_ms: f64,
     pub escaped_debris_bodies: usize,
@@ -320,6 +335,19 @@ impl FragmentBody {
             if rigid.activation().normalized_linear_threshold != threshold {
                 rigid.activation_mut().normalized_linear_threshold = threshold;
             }
+            let sleep_time = if self.quiet_contact_steps >= QUIET_CONTACT_STEPS
+                && self.last_active_contact == Some(step)
+                && linear <= MOVING_LINEAR_MPS
+                && angular <= MOVING_ANGULAR_RADPS
+                && self.center_drift_per_step.length() * 60.0 <= MOVING_LINEAR_MPS
+            {
+                QUIET_SLEEP_SECONDS
+            } else {
+                RigidBodyActivation::default_time_until_sleep()
+            };
+            if rigid.activation().time_until_sleep != sleep_time {
+                rigid.activation_mut().time_until_sleep = sleep_time;
+            }
             let damping = if supported {
                 (1.0 - (linear / 0.16).max(angular / 0.45)).clamp(0.0, 1.0)
             } else {
@@ -361,6 +389,54 @@ struct QueuedFragment {
     members: Vec<Voxel>,
     detached_step: u64,
     distance_squared: i32,
+}
+
+struct ReleaseColliderPreview {
+    revision: u64,
+    removed: Vec<Cell>,
+    shape: Option<SharedShape>,
+}
+
+struct ReleasePhysicsLoad {
+    awake: usize,
+    substeps: usize,
+    contact_points: usize,
+    admitted_faces: usize,
+}
+
+impl ReleasePhysicsLoad {
+    fn with_new_body(&self, faces: usize) -> usize {
+        // Browser traces separate the awake-set baseline from contact work.
+        // The table leaves headroom for the high cost of a newly touching pair.
+        const AWAKE_COST: [(usize, usize); 6] = [
+            (0, 0),
+            (32, 2_400),
+            (64, 6_400),
+            (96, 11_200),
+            (128, 16_800),
+            (160, 23_000),
+        ];
+        let awake = self.awake + 1;
+        let per_step = AWAKE_COST
+            .windows(2)
+            .find_map(|pair| {
+                let [(lo, lo_cost), (hi, hi_cost)] = [pair[0], pair[1]];
+                (awake <= hi).then(|| lo_cost + (awake - lo) * (hi_cost - lo_cost) / (hi - lo))
+            })
+            .unwrap_or_else(|| 23_000 + (awake - 160) * 200);
+        self.substeps * (per_step + 4 * self.contact_points + 5 * (self.admitted_faces + faces))
+    }
+
+    fn admit(&mut self, faces: usize) {
+        self.awake += 1;
+        self.admitted_faces += faces;
+    }
+}
+
+impl ReleaseColliderPreview {
+    fn matches(&self, revision: u64, removed: &[Cell]) -> bool {
+        self.revision == revision && self.removed == removed
+    }
 }
 
 #[derive(Default)]
@@ -440,6 +516,13 @@ struct RetirementBatch {
     rejected: Vec<SleepingMember>,
     changed_blocks: BTreeMap<Cell, Vec<Cell>>,
     prepared_shapes: Vec<(Cell, Option<SharedShape>)>,
+    wakes: Option<Vec<RigidBodyHandle>>,
+    retained_supports: Vec<SleepingMember>,
+}
+
+struct RetirementContacts {
+    wakes: Vec<RigidBodyHandle>,
+    supports_to_keep: HashSet<RigidBodyHandle>,
 }
 
 #[derive(Default)]
@@ -514,6 +597,7 @@ impl PreparedFragment {
 pub struct World {
     config: WorldConfig,
     terrain: Terrain,
+    structure_regions: Option<StructureRegions>,
     physics: PhysicsWorld,
     terrain_colliders: HashMap<Cell, ColliderHandle>,
     bodies: Vec<FragmentBody>,
@@ -528,6 +612,8 @@ pub struct World {
     damage: DamageWork,
     release_queue: VecDeque<QueuedFragment>,
     large_release: Option<LargeRelease>,
+    release_collider_previews: BTreeMap<Cell, ReleaseColliderPreview>,
+    terrain_block_revisions: HashMap<Cell, u64>,
     queued_blocks: BTreeSet<Cell>,
     release_wait: ReleaseWait,
     return_stats: Stats,
@@ -541,6 +627,8 @@ pub struct World {
     limits: WorkLimits,
     haufen: Option<Haufen>,
     physics_reserve_ms: f64,
+    previous_awake_contact_points: usize,
+    previous_physics_substeps: usize,
     initial_stock: Stock,
     unspawned_stock: Stock,
     direct_removed: Stock,
@@ -566,6 +654,8 @@ impl World {
             TerrainKind::Platte => einsturz::plate(),
         };
         let mut limits = WorkLimits::for_terrain(config.terrain);
+        let structure_regions = matches!(config.terrain, TerrainKind::Haus)
+            .then(|| StructureRegions::prepare(&terrain, config.seed, 2));
         if let Some(haufen) = &haufen {
             limits.active_limit = haufen.stock.len();
         }
@@ -597,6 +687,7 @@ impl World {
         Self {
             config,
             terrain,
+            structure_regions,
             physics,
             terrain_colliders,
             bodies: Vec::new(),
@@ -611,6 +702,8 @@ impl World {
             damage: DamageWork::default(),
             release_queue: VecDeque::new(),
             large_release: None,
+            release_collider_previews: BTreeMap::new(),
+            terrain_block_revisions: HashMap::new(),
             queued_blocks: BTreeSet::new(),
             release_wait: ReleaseWait::default(),
             return_stats: Stats::default(),
@@ -624,6 +717,8 @@ impl World {
             limits,
             haufen,
             physics_reserve_ms: 0.0,
+            previous_awake_contact_points: 0,
+            previous_physics_substeps: 1,
             initial_stock,
             unspawned_stock,
             direct_removed: Stock::default(),
@@ -766,6 +861,8 @@ impl World {
                 }
             }
         }
+        self.prepare_queued_release_colliders(&mut work, &mut report);
+        report.active_bodies_before_physics = self.awake_bodies();
         self.step_physics(structure, &mut report);
         self.physics_reserve_ms = report
             .physics_ms
@@ -811,6 +908,7 @@ impl World {
             }
         }
         self.observe_haufen_exits(&mut report);
+        self.report_contacts(&mut report);
         report.body_count = self.bodies.len();
         report.release_queue_length = self.release_queue.len();
         report.release_wait_max_steps = self.release_wait.max_steps;
@@ -857,27 +955,14 @@ impl World {
 
     fn step_physics(&mut self, structure: bool, report: &mut StepReport) {
         let dt = self.physics.integration_parameters.dt;
-        let substeps = if structure {
-            self.bodies
-                .iter()
-                .map(|body| {
-                    let rigid = &self.physics.bodies[body.handle];
-                    let surface_speed = rigid.linvel().length()
-                        + rigid.angvel().length() * rigid.mass_properties().max_extent();
-                    (surface_speed * dt / (CELL_SIZE * 0.5)).ceil() as usize
-                })
-                .max()
-                .unwrap_or(1)
-                .clamp(1, 8)
-        } else {
-            1
-        };
+        let substeps = self.physics_substeps(structure, dt);
         report.physics_substeps = substeps;
         self.physics.integration_parameters.dt = dt / substeps as f32;
         for _ in 0..substeps {
             let previous_motion = self.impact_motion();
             let start = now_ms();
             self.physics.step();
+            self.physics.narrow_phase.finish_collider_change_wakes();
             report.physics_ms += now_ms() - start;
             self.observe_impacts(&previous_motion, dt);
             if structure {
@@ -887,6 +972,96 @@ impl World {
             }
         }
         self.physics.integration_parameters.dt = dt;
+    }
+
+    fn physics_substeps(&self, structure: bool, dt: f32) -> usize {
+        if !structure {
+            return 1;
+        }
+        let surface_speed = |rigid: &RigidBody| {
+            rigid.linvel().length() + rigid.angvel().length() * rigid.mass_properties().max_extent()
+        };
+        if self.bodies.iter().all(|body| {
+            let rigid = &self.physics.bodies[body.handle];
+            rigid.is_sleeping() || surface_speed(rigid) * dt <= CELL_SIZE * 0.5
+        }) {
+            return 1;
+        }
+        let sweeps: Vec<_> = self
+            .bodies
+            .iter()
+            .map(|body| {
+                let rigid = &self.physics.bodies[body.handle];
+                let (min, max) = box_envelope(*rigid.position(), body.size);
+                let motion = if rigid.is_sleeping() {
+                    Vector::ZERO
+                } else {
+                    rigid.linvel() * dt
+                };
+                let turn = rigid.angvel().length() * rigid.mass_properties().max_extent() * dt;
+                let margin = Vector::splat(turn + 0.01) + self.physics.gravity.abs() * dt * dt;
+                let swept = Aabb::new(
+                    min.min(min + motion) - margin,
+                    max.max(max + motion) + margin,
+                );
+                let needed = if rigid.is_sleeping() {
+                    1
+                } else {
+                    (surface_speed(rigid) * dt / (CELL_SIZE * 0.5)).ceil() as usize
+                };
+                (needed.clamp(1, 8), swept)
+            })
+            .collect();
+        sweeps
+            .iter()
+            .enumerate()
+            .filter_map(|(index, (needed, swept))| {
+                if *needed == 1 {
+                    return None;
+                }
+                let min = grid_cell_at(swept.mins);
+                let max = grid_cell_at(swept.maxs);
+                let near_terrain = self.terrain.occupied_in_box(min, max);
+                let near_body = !near_terrain
+                    && sweeps.iter().enumerate().any(|(other, (_, bounds))| {
+                        index != other
+                            && (0..3).all(|axis| {
+                                swept.mins[axis] <= bounds.maxs[axis]
+                                    && bounds.mins[axis] <= swept.maxs[axis]
+                            })
+                    });
+                (near_terrain || near_body).then_some(*needed)
+            })
+            .max()
+            .unwrap_or(1)
+    }
+
+    fn report_contacts(&mut self, report: &mut StepReport) {
+        for pair in self
+            .physics
+            .contact_pairs()
+            .filter(|pair| pair.has_any_active_contact())
+        {
+            report.contact_pairs += 1;
+            let awake = [pair.collider1, pair.collider2].into_iter().any(|handle| {
+                self.physics
+                    .colliders
+                    .get(handle)
+                    .and_then(Collider::parent)
+                    .and_then(|parent| self.physics.bodies.get(parent))
+                    .is_some_and(|body| body.is_dynamic() && !body.is_sleeping())
+            });
+            if awake {
+                report.awake_contact_pairs += 1;
+                report.awake_contact_points += pair
+                    .solver_manifolds()
+                    .iter()
+                    .map(|manifold| manifold.data.solver_contacts.len())
+                    .sum::<usize>();
+            }
+        }
+        self.previous_awake_contact_points = report.awake_contact_points;
+        self.previous_physics_substeps = report.physics_substeps;
     }
 
     fn measure_terrain_penetration(&self) -> f32 {
@@ -1098,6 +1273,17 @@ impl World {
         if self.damage.applied.removed.is_empty() || work.remaining() == 0 {
             return;
         }
+        // With no awake bodies, more visits can use the budget otherwise
+        // needed for contacts. The rates remain fixed for a given state.
+        let (stability_rate, connectivity_rate) = if self.awake_bodies() == 0 {
+            match self.config.terrain {
+                TerrainKind::Sprengplatz => (6, 3),
+                TerrainKind::Haus => (3, 2),
+                _ => (1, 1),
+            }
+        } else {
+            (1, 1)
+        };
         if !self.damage.stability_complete {
             let foundation_top = match self.config.terrain {
                 TerrainKind::Sprengplatz => 32,
@@ -1111,7 +1297,13 @@ impl World {
                 StabilitySearch::new(&self.damage.applied, foundation_top, self.config.seed)
             });
             let start = now_ms();
-            let separation = search.advance(&self.terrain, work);
+            let separation = work.advance_at_rate(stability_rate, |budget| {
+                let before = budget.used();
+                let separation =
+                    search.advance(&self.terrain, budget, self.structure_regions.as_ref());
+                report.stability_work_units += budget.used() - before;
+                separation
+            });
             report.stability_ms += now_ms() - start;
             let Some(separation) = separation else {
                 return;
@@ -1132,7 +1324,12 @@ impl World {
         let search = self.damage.search.get_or_insert_with(|| {
             ConnectivitySearch::new(&self.damage.applied, self.damage.seeds.clone())
         });
-        let result = search.advance(&mut self.terrain, work);
+        let result = work.advance_at_rate(connectivity_rate, |budget| {
+            let before = budget.used();
+            let result = search.advance(&mut self.terrain, budget);
+            report.connectivity_work_units += budget.used() - before;
+            result
+        });
         report.connectivity_ms += now_ms() - start;
         let Some(result) = result else { return };
         assert_ne!(result.status, Status::UnknownBoundary);
@@ -1180,6 +1377,7 @@ impl World {
         let mut admitted_bodies = 0;
         let mut rebuild = BTreeSet::new();
         let mut prepared_terrain = None;
+        let mut load = self.release_physics_load(awake_at_start);
         while let Some(first) = self.release_queue.front() {
             let at_limit = awake_at_start + admitted_bodies >= self.limits.active_limit;
             let expired = self.step - first.detached_step >= MAX_ATTACHED_WAIT_STEPS;
@@ -1206,11 +1404,7 @@ impl World {
             let wants_body = fragment.members.len() >= self.limits.particle_threshold;
             let overload_particle = wants_body && fallback.is_some();
             let makes_body = wants_body && !overload_particle;
-            let batch_limit = if self.first_release_pending {
-                FIRST_RELEASE_BODY_LIMIT
-            } else {
-                RELEASE_BODIES_PER_STEP
-            };
+            let batch_limit = self.release_batch_limit();
             if makes_body && admitted_bodies >= batch_limit {
                 break;
             }
@@ -1282,11 +1476,25 @@ impl World {
             // New contacts grow with the current awake set. The block cost
             // also includes neighbors whose voxel faces have to be rejoined.
             let awake = awake_at_start + admitted_bodies;
-            let charge = if makes_body {
-                220 + 5 * awake + fragment.members.len()
+            let charge =
+                release_work_charge(makes_body, awake, fragment.members.len(), additional_blocks);
+            let faces = if makes_body {
+                release_contact_faces(&self.terrain, &fragment.members)
             } else {
-                60 + fragment.members.len().div_ceil(4)
-            } + additional_blocks * COLLIDER_BLOCK_UNITS;
+                0
+            };
+            if makes_body {
+                let forecast = load.with_new_body(faces);
+                report.release_predicted_physics_units = forecast;
+                if !self.is_structure_scene()
+                    && load.awake > 0
+                    && forecast + charge > RELEASE_STEP_LOAD_LIMIT
+                    && (waited_steps < MAX_FORECAST_WAIT_STEPS || admitted_bodies > 0)
+                {
+                    report.release_deferred_steps += 1;
+                    break;
+                }
+            }
             if !work.try_charge(charge) {
                 // Ownership transfer and collider replacement are indivisible.
                 let forced = at_limit && expired && batch.is_empty()
@@ -1298,6 +1506,9 @@ impl World {
             }
             rebuild.append(&mut fragment_blocks);
             admitted_bodies += usize::from(makes_body);
+            if makes_body {
+                load.admit(faces);
+            }
             let members = self.release_queue.remove(index).unwrap().members;
             if index == 0 {
                 self.large_release = None;
@@ -1326,7 +1537,28 @@ impl World {
         if let Some(shapes) = prepared_terrain {
             self.install_terrain_colliders(shapes);
         } else {
-            self.rebuild_terrain_colliders(rebuild);
+            let mut removed = cells_by_block(
+                batch
+                    .iter()
+                    .flat_map(|release| release.members.iter().map(|voxel| voxel.cell)),
+            );
+            let shapes = rebuild
+                .into_iter()
+                .map(|key| {
+                    let mut removed = removed.remove(&key).unwrap_or_default();
+                    removed.sort_unstable();
+                    let revision = self.terrain_block_revision(key);
+                    let shape = match self.release_collider_previews.remove(&key) {
+                        Some(preview) if preview.matches(revision, &removed) => {
+                            report.release_prepared_blocks += 1;
+                            preview.shape
+                        }
+                        _ => terrain_shape(&self.terrain, key),
+                    };
+                    (key, shape)
+                })
+                .collect();
+            self.install_terrain_colliders(shapes);
         }
         report.release_collider_ms += now_ms() - collider_started;
         for release in batch {
@@ -1371,6 +1603,124 @@ impl World {
         }
         report.rapier_transfer_ms += now_ms() - after_prepare;
         report.release_ms = now_ms() - start;
+    }
+
+    fn terrain_block_revision(&self, key: Cell) -> u64 {
+        self.terrain_block_revisions.get(&key).copied().unwrap_or(0)
+    }
+
+    fn release_batch_limit(&self) -> usize {
+        if self.first_release_pending {
+            FIRST_RELEASE_BODY_LIMIT
+        } else if self.is_structure_scene() {
+            RELEASE_BODIES_PER_STEP
+        } else {
+            LOW_LOAD_RELEASE_BODIES_PER_STEP
+        }
+    }
+
+    fn release_physics_load(&self, awake: usize) -> ReleasePhysicsLoad {
+        ReleasePhysicsLoad {
+            awake,
+            substeps: self.previous_physics_substeps,
+            contact_points: self.previous_awake_contact_points,
+            admitted_faces: 0,
+        }
+    }
+
+    fn prepare_queued_release_colliders(&mut self, work: &mut WorkBudget, report: &mut StepReport) {
+        if self.release_queue.is_empty() {
+            self.release_collider_previews.clear();
+            return;
+        }
+        let block_cost = STAGED_COLLIDER_BLOCK_UNITS.min(work.limit());
+        if work.remaining() < block_cost || self.large_release.is_some() {
+            return;
+        }
+        let start = now_ms();
+        let already_awake = self.awake_bodies();
+        let mut admitted = 0;
+        let mut next_step = WorkBudget::new(work.limit());
+        let mut blocks = BTreeSet::new();
+        let mut selected = Vec::new();
+        let batch_limit = self.release_batch_limit();
+        let mut load = self.release_physics_load(already_awake);
+        for fragment in self.release_queue.iter().take(64) {
+            if fragment.members.len() >= LARGE_STRUCTURE_CELLS {
+                break;
+            }
+            let makes_body = fragment.members.len() >= self.limits.particle_threshold;
+            if makes_body
+                && (admitted == batch_limit || already_awake + admitted >= self.limits.active_limit)
+            {
+                break;
+            }
+            let mut fragment_blocks = BTreeSet::new();
+            for voxel in &fragment.members {
+                self.collect_collider_blocks(voxel.cell, &mut fragment_blocks);
+            }
+            let charge = release_work_charge(
+                makes_body,
+                already_awake + admitted,
+                fragment.members.len(),
+                fragment_blocks.difference(&blocks).count(),
+            );
+            if makes_body {
+                let faces = release_contact_faces(&self.terrain, &fragment.members);
+                if !self.is_structure_scene()
+                    && load.awake > 0
+                    && load.with_new_body(faces) + charge > RELEASE_STEP_LOAD_LIMIT
+                    && (self.step + 1 - fragment.detached_step < MAX_FORECAST_WAIT_STEPS
+                        || admitted > 0)
+                {
+                    break;
+                }
+                load.admit(faces);
+            }
+            if !next_step.try_charge(charge) && !selected.is_empty() {
+                break;
+            }
+            blocks.append(&mut fragment_blocks);
+            selected.push(fragment);
+            admitted += usize::from(makes_body);
+        }
+        let mut removed = cells_by_block(
+            selected
+                .into_iter()
+                .flat_map(|fragment| fragment.members.iter().map(|voxel| voxel.cell)),
+        );
+        self.release_collider_previews
+            .retain(|key, _| blocks.contains(key));
+        for key in blocks {
+            let mut removed = removed.remove(&key).unwrap_or_default();
+            removed.sort_unstable();
+            let revision = self.terrain_block_revision(key);
+            if self
+                .release_collider_previews
+                .get(&key)
+                .is_some_and(|shape| shape.matches(revision, &removed))
+            {
+                continue;
+            }
+            if !work.try_charge(block_cost) {
+                break;
+            }
+            let shape = terrain_shape_from_cells(
+                key,
+                self.terrain
+                    .block_cells(key)
+                    .filter(|cell| removed.binary_search(cell).is_err()),
+            );
+            self.release_collider_previews.insert(
+                key,
+                ReleaseColliderPreview {
+                    revision,
+                    removed,
+                    shape,
+                },
+            );
+        }
+        report.release_prepare_ms += now_ms() - start;
     }
 
     fn overload_candidate(&self) -> Option<usize> {
@@ -1815,6 +2165,9 @@ impl World {
         else {
             return;
         };
+        // Sleeping islands leave the contact solver idle. Raster projection can
+        // use that headroom while collider construction keeps its own rate.
+        let raster_rate = if self.awake_bodies() == 0 { 3 } else { 1 };
         while let Some(member) = batch.members.get(batch.current).copied() {
             let index = self
                 .bodies
@@ -1834,15 +2187,18 @@ impl World {
             }
             let body = &self.bodies[index];
             let blockers = self.retirement_blockers(index, staged);
-            let Some(placement) = batch.raster.advance(
+            let mut raster_work = WorkBudget::new(work.remaining() * raster_rate);
+            let placement = batch.raster.advance(
                 &body.members,
                 body.origin,
                 member.pose,
                 &self.terrain,
                 &batch.staged_cells,
                 &blockers,
-                work,
-            ) else {
+                &mut raster_work,
+            );
+            work.charge(raster_work.used().div_ceil(raster_rate));
+            let Some(placement) = placement else {
                 self.retirement_batch = Some(batch);
                 return;
             };
@@ -1880,6 +2236,32 @@ impl World {
             }
             batch.placements.push((member, placement));
         }
+        if batch.wakes.is_none() {
+            let contacts = self.retirement_contacts(&batch);
+            if !contacts.supports_to_keep.is_empty() {
+                // Keep the old load path when the raster cannot carry an
+                // unconverted sleeper at its current pose. Replan the rest
+                // against those unchanged colliders before publishing.
+                batch.retained_supports.extend(
+                    batch
+                        .members
+                        .iter()
+                        .copied()
+                        .filter(|member| contacts.supports_to_keep.contains(&member.handle)),
+                );
+                batch
+                    .members
+                    .retain(|member| !contacts.supports_to_keep.contains(&member.handle));
+                batch.current = 0;
+                batch.staged_cells.clear();
+                batch.placements.clear();
+                batch.rejected.clear();
+                batch.changed_blocks.clear();
+                self.retirement_batch = Some(batch);
+                return;
+            }
+            batch.wakes = Some(contacts.wakes);
+        }
         let collider_start = now_ms();
         while !batch.changed_blocks.is_empty() {
             if !work.try_charge(STAGED_COLLIDER_BLOCK_UNITS.min(work.limit())) {
@@ -1893,6 +2275,12 @@ impl World {
             batch.prepared_shapes.push((key, shape));
         }
         report.return_collider_ms += now_ms() - collider_start;
+        for (member, _) in &batch.placements {
+            let collider = self.physics.bodies[member.handle].colliders()[0];
+            self.physics
+                .narrow_phase
+                .delegate_collider_change_wake(collider);
+        }
         for (member, placement) in batch.placements {
             let index = self
                 .bodies
@@ -1906,10 +2294,21 @@ impl World {
             self.bodies
                 .retain(|body| self.physics.bodies.contains(body.handle));
             let start = now_ms();
+            let rebuilt_keys: Vec<_> = batch.prepared_shapes.iter().map(|(key, _)| *key).collect();
             self.install_terrain_colliders(batch.prepared_shapes);
+            for key in rebuilt_keys {
+                if let Some(&handle) = self.terrain_colliders.get(&key) {
+                    self.physics
+                        .narrow_phase
+                        .delegate_collider_change_wake(handle);
+                }
+            }
+            for handle in batch.wakes.unwrap_or_default() {
+                self.physics.wake_up(handle, true);
+            }
             report.return_collider_ms += now_ms() - start;
         }
-        for member in batch.rejected {
+        for member in batch.rejected.into_iter().chain(batch.retained_supports) {
             if let Some(body) = self
                 .bodies
                 .iter_mut()
@@ -1918,6 +2317,96 @@ impl World {
                 body.return_attempts += 1;
                 body.raster_rejected_at = Some(self.terrain_revision);
             }
+        }
+    }
+
+    fn retirement_contacts(&self, batch: &RetirementBatch) -> RetirementContacts {
+        let retiring: HashSet<_> = batch
+            .placements
+            .iter()
+            .map(|(member, _)| self.physics.bodies[member.handle].colliders()[0])
+            .collect();
+        let mut support_chain = Vec::new();
+        let tolerance = self.physics.integration_parameters.allowed_linear_error();
+        let wakes = batch
+            .nearby
+            .iter()
+            .filter_map(|member| {
+                let body = self
+                    .bodies
+                    .iter()
+                    .find(|body| body.handle == member.handle)?;
+                let rigid = &self.physics.bodies[member.handle];
+                let collider_handle = rigid.colliders()[0];
+                if !rigid.is_sleeping() || retiring.contains(&collider_handle) {
+                    return None;
+                }
+                let collider = &self.physics.colliders[collider_handle];
+                let pose = *collider.position();
+                let (min, max) = box_envelope(pose, body.size);
+                let hull = retirement::Blocker {
+                    world_bounds: Aabb::new(min, max),
+                    world_to_local: pose.inverse(),
+                    voxels: collider.shape().as_voxels().unwrap(),
+                    tolerance,
+                };
+                let overlaps_new_cell = batch.staged_cells.iter().any(|&cell| hull.overlaps(cell));
+                let mut removed_support = Vec::new();
+                let mut remaining_support = false;
+                for pair in self.physics.contact_pairs_with(collider_handle) {
+                    if !pair.has_any_active_contact() {
+                        continue;
+                    }
+                    let first = pair.collider1 == collider_handle;
+                    let (other, sign) = if first {
+                        (pair.collider2, -1.0)
+                    } else {
+                        (pair.collider1, 1.0)
+                    };
+                    for manifold in pair.solver_manifolds().iter().filter(|manifold| {
+                        sign * manifold.data.normal.y > 0.25
+                            && !manifold.data.solver_contacts.is_empty()
+                    }) {
+                        if !retiring.contains(&other) {
+                            remaining_support = true;
+                            continue;
+                        }
+                        removed_support.push(other);
+                        let into_support = manifold.data.normal * (-sign * tolerance.max(0.002));
+                        remaining_support |= manifold.data.solver_contacts.iter().any(|contact| {
+                            let (a, b) = manifold
+                                .data
+                                .solver_contact_world_points(contact, &self.physics.bodies);
+                            let witness = if first { b } else { a };
+                            let cell = Cell(
+                                ((witness + into_support) / CELL_SIZE)
+                                    .floor()
+                                    .to_array()
+                                    .map(|v| v as i32),
+                            );
+                            batch.staged_cells.contains(&cell) || self.terrain.contains(cell)
+                        });
+                    }
+                }
+                if !remaining_support {
+                    support_chain.extend(removed_support);
+                }
+                overlaps_new_cell.then_some(member.handle)
+            })
+            .collect();
+        let mut supports_to_keep = HashSet::new();
+        while let Some(collider) = support_chain.pop() {
+            let handle = self.physics.colliders[collider].parent().unwrap();
+            if supports_to_keep.insert(handle) {
+                support_chain.extend(
+                    support_contacts(&self.physics, collider)
+                        .filter(|other| retiring.contains(other)),
+                );
+            }
+        }
+        RetirementContacts {
+            wakes,
+            supports_to_keep,
         }
     }
 
@@ -2004,6 +2493,8 @@ impl World {
             rejected: Vec::new(),
             changed_blocks: BTreeMap::new(),
             prepared_shapes: Vec::new(),
+            wakes: None,
+            retained_supports: Vec::new(),
         })
     }
 
@@ -2312,6 +2803,8 @@ impl World {
         self.terrain_revision += u64::from(!shapes.is_empty());
         let rebuild: BTreeSet<_> = shapes.iter().map(|(key, _)| *key).collect();
         for (key, shape) in shapes {
+            self.terrain_block_revisions
+                .insert(key, self.terrain_revision);
             match (self.terrain_colliders.get(&key).copied(), shape) {
                 (Some(handle), Some(shape)) => self.physics.colliders[handle].set_shape(shape),
                 (None, Some(shape)) => {
@@ -2487,8 +2980,12 @@ fn pose_delta_mm_per_second(before: Pose, after: Pose, size: Vector) -> f32 {
     (translation + 2.0 * quaternion_delta * size.length()) * 60_000.0
 }
 
+fn grid_cell_at(position: Vector) -> Cell {
+    Cell((position / CELL_SIZE).floor().to_array().map(|v| v as i32))
+}
+
 fn surface_voxel(position: Vector, material_at: impl Fn(Cell) -> Option<u8>) -> Option<(Cell, u8)> {
-    let cell = Cell((position / CELL_SIZE).floor().to_array().map(|v| v as i32));
+    let cell = grid_cell_at(position);
     if let Some(material) = material_at(cell) {
         return Some((cell, material));
     }
@@ -2596,6 +3093,39 @@ fn fragment_velocity(cells: &[Voxel], impulses: &[SphereImpulse]) -> Vector {
 
 fn terrain_shape(terrain: &Terrain, key: Cell) -> Option<SharedShape> {
     terrain_shape_from_cells(key, terrain.block_cells(key))
+}
+
+fn release_work_charge(makes_body: bool, awake: usize, cells: usize, blocks: usize) -> usize {
+    let fragment_cost = if makes_body {
+        220 + 5 * awake + cells
+    } else {
+        60 + cells.div_ceil(4)
+    };
+    fragment_cost + blocks * COLLIDER_BLOCK_UNITS
+}
+
+fn release_contact_faces(terrain: &Terrain, members: &[Voxel]) -> usize {
+    members
+        .iter()
+        .map(|voxel| {
+            neighbors(voxel.cell)
+                .filter(|(cell, _)| {
+                    terrain.contains(*cell)
+                        && members
+                            .binary_search_by_key(&cell.order_zyx(), |voxel| voxel.cell.order_zyx())
+                            .is_err()
+                })
+                .count()
+        })
+        .sum()
+}
+
+fn cells_by_block(cells: impl Iterator<Item = Cell>) -> BTreeMap<Cell, Vec<Cell>> {
+    let mut blocks = BTreeMap::<Cell, Vec<Cell>>::new();
+    for cell in cells {
+        blocks.entry(cell.block()).or_default().push(cell);
+    }
+    blocks
 }
 
 fn terrain_shape_from_cells(key: Cell, cells: impl Iterator<Item = Cell>) -> Option<SharedShape> {
@@ -3143,6 +3673,48 @@ mod tests {
     }
 
     #[test]
+    fn a_fast_body_substeps_only_if_its_sweep_can_touch_terrain_or_a_body() {
+        let mut world = World::new(WorldConfig {
+            terrain: TerrainKind::Halle,
+            seed: sprengplatz::DEFAULT_SEED,
+            haufen_count: 200,
+        });
+        let make_cells = || {
+            crate::structure::cells(Cell([0, 0, 0]), Cell([2, 2, 2]))
+                .map(|cell| Voxel {
+                    cell,
+                    material_id: 1,
+                })
+                .collect::<Vec<_>>()
+        };
+        let cells = make_cells();
+        let fast = world.insert_fragment(
+            PreparedFragment::new(&cells),
+            cells,
+            Pose::from_translation(Vector::new(0.5, 4.0, 0.5)),
+            -Vector::Y * 12.0,
+        );
+        let dt = world.physics.integration_parameters.dt;
+        assert_eq!(world.physics_substeps(true, dt), 1, "free flight");
+        let cells = make_cells();
+        world.insert_fragment(
+            PreparedFragment::new(&cells),
+            cells,
+            Pose::from_translation(Vector::new(0.5, 3.6, 0.5)),
+            Vector::ZERO,
+        );
+        assert!(
+            world.physics_substeps(true, dt) > 1,
+            "intersecting body sweep"
+        );
+        world.physics.bodies[fast].set_translation(Vector::new(0.5, 0.40, 0.5), true);
+        assert!(
+            world.physics_substeps(true, dt) > 1,
+            "sweep to the foundation"
+        );
+    }
+
+    #[test]
     fn actual_drop_breaks_only_with_enough_energy_and_contact_force() {
         for (side, height, must_break) in [(8, 0.5, false), (2, 4.0, false), (8, 4.0, true)] {
             let mut world = World::new(WorldConfig {
@@ -3360,6 +3932,103 @@ mod tests {
         );
         assert!(last_report.release_wait_max_steps >= MAX_ATTACHED_WAIT_STEPS);
         assert!(placed_rotated_cells, "rotated sleepers must rejoin terrain");
+    }
+
+    #[test]
+    fn release_discards_prepared_collider_after_a_change_in_its_block() {
+        let mut world = World::new(WorldConfig {
+            terrain: TerrainKind::Sprengplatz,
+            seed: sprengplatz::DEFAULT_SEED,
+            haufen_count: 200,
+        });
+        let separate_hole = Cell([207, 30, 300]);
+        let block = separate_hole.block();
+        let members: Vec<_> = crate::structure::cells(Cell([200, 30, 300]), Cell([2, 2, 2]))
+            .map(|cell| Voxel {
+                cell,
+                material_id: world.terrain.material_at(cell).unwrap(),
+            })
+            .collect();
+        world.release_queue.push_back(QueuedFragment {
+            members,
+            detached_step: 0,
+            distance_squared: 0,
+        });
+        world.prepare_queued_release_colliders(
+            &mut WorkBudget::new(6000),
+            &mut StepReport::default(),
+        );
+        assert!(world.release_collider_previews.contains_key(&block));
+        assert!(world.terrain.remove(separate_hole));
+        world.rebuild_terrain_colliders(BTreeSet::from([block]));
+        let mut report = StepReport::default();
+        world.release_fragments(&mut WorkBudget::new(6000), &mut report);
+        assert_eq!(report.released_bodies, 1);
+        let shape = world.physics.colliders[world.terrain_colliders[&block]]
+            .shape()
+            .as_voxels()
+            .unwrap();
+        assert!(
+            shape
+                .voxel_state(grid_offset(separate_hole, block.origin()))
+                .is_none_or(|state| state.is_empty()),
+            "a prepared collider restored a separately removed cell"
+        );
+    }
+
+    #[test]
+    fn retiring_a_fragment_leaves_unaffected_sleeper_on_same_block_asleep() {
+        let mut world = World::new(WorldConfig {
+            terrain: TerrainKind::Sprengplatz,
+            seed: sprengplatz::DEFAULT_SEED,
+            haufen_count: 200,
+        });
+        let mut handles = Vec::new();
+        for x in [200, 205] {
+            let origin = Cell([x, 32, 300]);
+            let members: Vec<_> = crate::structure::cells(origin, Cell([2, 2, 2]))
+                .map(|cell| Voxel {
+                    cell,
+                    material_id: 1,
+                })
+                .collect();
+            world.initial_stock.add(Stock::from_voxels(&members));
+            handles.push(world.insert_fragment(
+                PreparedFragment::new(&members),
+                members,
+                Pose::from_translation(local_meters(origin, WORLD_ORIGIN)),
+                Vector::ZERO,
+            ));
+        }
+        let affected = handles[0];
+        let sleeper = handles[1];
+        for _ in 0..120 {
+            let report = world.step();
+            if report.returned_bodies == 0 {
+                continue;
+            }
+            assert_eq!(report.returned_bodies, 1);
+            assert!(!world.physics.bodies.contains(affected));
+            assert!(
+                world.physics.bodies[sleeper].is_sleeping(),
+                "return changed a seam of the sleeper's floor block, far from its support"
+            );
+
+            // A later cut into the actual support must still wake the body.
+            let mut rebuild = BTreeSet::new();
+            for cell in crate::structure::cells(Cell([205, 30, 300]), Cell([2, 2, 2])) {
+                assert!(world.terrain.remove(cell));
+                world.collect_collider_blocks(cell, &mut rebuild);
+            }
+            world.rebuild_terrain_colliders(rebuild);
+            world.physics.step();
+            assert!(
+                !world.physics.bodies[sleeper].is_sleeping(),
+                "the actual support is gone"
+            );
+            return;
+        }
+        panic!("no retirement in the fixture");
     }
 
     #[test]

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 
 const scenarios = ["halle", "turm", "platte", "haus", "haus-unbeschaedigt", "haus-wandloch", "sprengplatz-unberuehrt", "repeat-sphere"];
 const requiredRestCases = new Set(["haus-unbeschaedigt", "sprengplatz-unberuehrt", "repeat-sphere"]);
@@ -37,8 +38,80 @@ export function restControlRuns() {
     label: `${variant.label}-rest-light-control`, lightProfile: "no-rays-or-dirty-history", restControlFor: variant.label } }));
 }
 
+const coreWorkNames = { workUnits: "workUnits", activeBodies: "awakeBodies",
+  activeBodiesBeforePhysics: "awakeBodiesBeforePhysics", physicsSubsteps: "physicsSubsteps",
+  contactPairs: "contactPairs", awakeContactPairs: "awakeContactPairs", awakeContactPoints: "awakeContactPoints" };
+
+export function evaluateCoreWork(steps) {
+  return Object.fromEntries(Object.keys(coreWorkNames).map(key => {
+    const values = steps.map(({ report }) => report[key]).filter(Number.isFinite).sort((a, b) => a - b);
+    return [key, values.length ? {
+      samples: values.length,
+      mean: values.reduce((sum, value) => sum + value, 0) / values.length,
+      p95: values[Math.ceil(values.length * 0.95) - 1],
+      max: values.at(-1),
+    } : null];
+  }));
+}
+
+export function evaluateEditResponse(steps) {
+  const index = steps.findIndex(({ edits }) => edits.length > 0);
+  if (index === -1) return null;
+  const afterEdit = steps.slice(index);
+  const firstBody = afterEdit.findIndex(({ changes }) => changes.createdBodies > 0);
+  const firstMovement = afterEdit.findIndex(({ report }) => report.movingBodies > 0);
+  return { step: afterEdit[0].report.step, kind: afterEdit[0].edits[0],
+    stepsToFirstBody: firstBody === -1 ? null : firstBody,
+    stepsToFirstMovement: firstMovement === -1 ? null : firstMovement };
+}
+
+export function stepTimingSeries(steps) {
+  return steps.map(({ report, edits, changes }) => {
+    // Rest observations can start at different wall-clock times. Compare the kernel reports instead.
+    const state = Object.entries(report).filter(([key]) => key !== "step" && key !== "restPoseDelta" && !key.endsWith("Ms"));
+    const signature = createHash("sha256").update(JSON.stringify([state, edits, changes])).digest("hex");
+    return { signature, totalMs: report.totalMs };
+  });
+}
+
+export function fastestStepsByCase(timingsByLabel, stepBudgetMs, peakStepLimitMs) {
+  return Object.fromEntries([...timingsByLabel].map(([label, runs]) => {
+    const samples = runs.map(({ repeat, firstStep, steps }) => ({ repeat, firstStep, stepCount: steps.length }));
+    const commonStepCount = Math.min(...samples.map(({ stepCount }) => stepCount));
+    const fastest = [];
+    for (let offset = 0; offset < commonStepCount; offset++) {
+      const baseline = runs[0].steps[offset];
+      // After a divergence, equal counters later do not establish a common history again.
+      if (runs.some(({ steps }) => steps[offset].signature !== baseline.signature)) break;
+      const winner = runs.reduce((best, run) => run.steps[offset].totalMs < best.steps[offset].totalMs ? run : best);
+      fastest.push({ repeat: winner.repeat, totalMs: winner.steps[offset].totalMs });
+    }
+    const times = fastest.map(({ totalMs }) => totalMs);
+    const sumMs = times.length ? times.reduce((sum, time) => sum + time, 0) : null;
+    return [label, { samples, commonStepCount, matchedStepCount: fastest.length,
+      firstDivergentOffset: fastest.length < commonStepCount ? fastest.length : null,
+      // Index 0 is the first observed step in each repetition.
+      fastest,
+      sumMs, meanMs: times.length ? sumMs / times.length : null,
+      longestMs: times.length ? Math.max(...times) : null,
+      above16_7: times.filter(time => time > stepBudgetMs).length,
+      above25: times.filter(time => time > peakStepLimitMs).length }];
+  }));
+}
+
 function metrics({ worst60, editStepToImage, shownSteps, debris, ...result }) {
   return {
+    backgroundCpuBeforePercent: result.backgroundCpu?.beforePercent,
+    backgroundCpuMeanPercent: result.backgroundCpu?.meanPercent,
+    backgroundCpuMaxPercent: result.backgroundCpu?.maxPercent,
+    backgroundCpuAfterPercent: result.backgroundCpu?.afterPercent,
+    backgroundCpuSamplesAbove40Percent: result.backgroundCpu?.samplesAbove40Percent,
+    stepsToFirstBody: result.editResponse?.stepsToFirstBody,
+    stepsToFirstMovement: result.editResponse?.stepsToFirstMovement,
+    ...Object.fromEntries(Object.entries(coreWorkNames).flatMap(([key, name]) => {
+      const metric = result.coreWork?.[key];
+      return [[`${name}Mean`, metric?.mean], [`${name}P95`, metric?.p95], [`${name}Max`, metric?.max]];
+    })),
     changedPixels: result.changedPixels,
     meanMs: result.meanMs,
     above16_7: result.above16_7,
@@ -156,7 +229,7 @@ function range(values) {
   return { median, min: sorted[0], max: sorted.at(-1), samples: sorted.length };
 }
 
-export function summarizeCases(runs, repeats) {
+export function summarizeCases(runs, repeats, fastestByLabel) {
   return cases.map(metadata => {
     const group = runs.filter(item => item.label === metadata.label);
     assert.equal(new Set(group.map(item => item.repeat)).size, repeats, `Missing repeats: ${metadata.label}`);
@@ -175,6 +248,8 @@ export function summarizeCases(runs, repeats) {
       totalRepeats: group.length,
     } : undefined;
     return { ...metadata, acceptance, hallRepeatability, terrainPenetration, restStability,
+      fastestSteps: fastestByLabel[metadata.label],
+      backgroundCpuByRepeat: group.map(({ repeat, result }) => ({ repeat, ...result.backgroundCpu })),
       metrics: Object.fromEntries(Object.keys(all[0]).map(key => [key, range(all.map(item => item[key]))])) };
   });
 }

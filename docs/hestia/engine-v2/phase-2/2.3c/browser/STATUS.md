@@ -62,3 +62,13 @@ Build, Smoke und Endmessung starten aus `apps/weltraum-browser`. `$node` zeigt a
 & $node ./node_modules/@playwright/test/cli.js test --config playwright.engine-v2.config.ts
 & $node ./tests/engine-v2/run.mjs --tag=paket-23c-01 --repeats=3
 ```
+
+### Hintergrundlast und Schritte vergleichen
+
+Vor jedem Fall sucht der Messläufer bis zu zwei Minuten lang nach 30 Sekunden mit Stichproben unter 15 % Hintergrund-CPU. Er zieht die Last des eigenen Prozessbaums ab. Nach Ablauf der Frist startet der Fall bei beliebiger CPU-Last. `backgroundCpuByRepeat` zeigt die Last vor und nach jedem gültigen Versuch sowie Mittel und Maximum der Stichproben währenddessen. Die Stichproben und Top-Prozesse bleiben in `raw.json`.
+
+Bei fremdem Chrome oder Playwright wartet der Messläufer weiter. Findet eine Stichprobe einen fremden Prozess während eines Falls, bleibt der Versuch mit Begründung und eigenen Rohdaten erhalten. Der Messläufer wiederholt den Fall am Rundenende. Die Obergrenze von zehn Minuten je Fall umfasst die Wartezeit auf die fremden Prozesse und die durch sie ungültigen Versuche. Die Auswertung verwendet die gültigen Versuche.
+
+Die Bauwerkseingriffe starten im Messmodus in Schritt 241. Die Schrittantwort zählt ab dem ersten im Worker angewandten Eingriff. Ein bereits im Eingriffsschritt erzeugter Körper oder gemeldeter bewegter Körper ergibt 0. Ohne Ereignis bleibt der Wert leer. Arbeitseinheiten, wache Körper, Physik-Teilschritte und verfügbare Kontaktzähler stammen aus den Kernberichten. Je Fall stehen Mittel, p95 und Maximum dieser Zähler in der Auswertung.
+
+`fastestSteps` wählt je Schritt die kleinste Zeit der gültigen Wiederholungen und nennt die Wiederholung. Index 0 entspricht dem ersten Beobachtungsschritt der jeweiligen Wiederholung. Die Auswahl endet, sobald sich Kernberichte oder Änderungsmeldungen unterscheiden. Sie ist eine Untergrenze aus beobachteten Zeiten.

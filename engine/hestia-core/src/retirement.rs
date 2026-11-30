@@ -24,7 +24,7 @@ pub(crate) struct Blocker<'a> {
 }
 
 impl Blocker<'_> {
-    fn overlaps(&self, cell: Cell) -> bool {
+    pub(crate) fn overlaps(&self, cell: Cell) -> bool {
         let min = local_meters(cell, Cell([0; 3]));
         let max = min + Vector::splat(CELL_SIZE);
         if !(0..3).all(|axis| {

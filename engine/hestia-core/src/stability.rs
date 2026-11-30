@@ -11,6 +11,46 @@ pub(crate) struct Separation {
     pub cells: usize,
 }
 
+pub(crate) struct StructureRegions {
+    cells: HashMap<Cell, StructureCellRegions>,
+}
+
+struct StructureCellRegions {
+    material_id: u8,
+    fine: Cell,
+    coarse: Cell,
+}
+
+impl StructureRegions {
+    pub(crate) fn prepare(terrain: &Terrain, seed: u64, foundation_top: i32) -> Self {
+        let cells = terrain
+            .block_keys()
+            .into_iter()
+            .flat_map(|key| terrain.block_cells(key))
+            .filter(|cell| cell.0[1] >= foundation_top)
+            .map(|cell| {
+                let material_id = terrain.material_at(cell).unwrap();
+                let voxel = Voxel { cell, material_id };
+                (
+                    cell,
+                    StructureCellRegions {
+                        material_id,
+                        fine: material_region(seed, voxel, 1),
+                        coarse: material_region(seed, voxel, 4),
+                    },
+                )
+            })
+            .collect();
+        Self { cells }
+    }
+
+    fn get(&self, voxel: Voxel) -> Option<&StructureCellRegions> {
+        self.cells
+            .get(&voxel.cell)
+            .filter(|entry| entry.material_id == voxel.material_id)
+    }
+}
+
 pub(crate) struct StabilitySearch {
     foundation_top: i32,
     seed: u64,
@@ -52,6 +92,7 @@ impl StabilitySearch {
         &mut self,
         terrain: &Terrain,
         work: &mut WorkBudget,
+        regions: Option<&StructureRegions>,
     ) -> Option<Separation> {
         loop {
             if let Some(component) = &mut self.component {
@@ -60,6 +101,7 @@ impl StabilitySearch {
                     work,
                     self.foundation_top,
                     self.seed,
+                    regions,
                     &mut self.visited,
                 )?;
                 self.result.faces.extend(separation.faces);
@@ -89,10 +131,16 @@ struct Region {
 }
 
 impl Region {
-    fn at(seed: u64, voxel: Voxel, scale: i32) -> Self {
+    fn at(seed: u64, voxel: Voxel, scale: i32, regions: Option<&StructureRegions>) -> Self {
+        let tile = regions.and_then(|regions| regions.get(voxel)).map_or_else(
+            || material_region(seed, voxel, scale),
+            |entry| {
+                if scale == 4 { entry.coarse } else { entry.fine }
+            },
+        );
         Self {
             material: voxel.material_id,
-            tile: material_region(seed, voxel, scale),
+            tile,
         }
     }
 }
@@ -136,6 +184,7 @@ impl Component {
         work: &mut WorkBudget,
         foundation_top: i32,
         seed: u64,
+        regions: Option<&StructureRegions>,
         visited: &mut HashSet<Cell>,
     ) -> Option<Separation> {
         while let Some(&voxel) = self.members.get(self.explored) {
@@ -180,7 +229,7 @@ impl Component {
             )
         });
         if !contains(footprint, self.moment.map(|moment| moment / self.mass)) {
-            return self.separate_tipping_component(terrain, work, seed);
+            return self.separate_tipping_component(terrain, work, seed, regions);
         }
 
         while let Some(&voxel) = self.members.get(self.measured) {
@@ -193,7 +242,7 @@ impl Component {
             if !contains(footprint, point)
                 && hull_distance_squared(footprint, point) > limit * limit
             {
-                let region = Region::at(seed, voxel, 1);
+                let region = Region::at(seed, voxel, 1, regions);
                 self.overhang.insert(region);
                 self.tile_membership.insert(voxel.cell, region);
             }
@@ -211,6 +260,7 @@ impl Component {
                         material_id: terrain.material_at(cell).unwrap(),
                     },
                     1,
+                    regions,
                 ));
             }
         }
@@ -222,7 +272,7 @@ impl Component {
             let region = *self
                 .tile_membership
                 .entry(voxel.cell)
-                .or_insert_with(|| Region::at(seed, voxel, 1));
+                .or_insert_with(|| Region::at(seed, voxel, 1, regions));
             if !self.overhang.contains(&region) || self.supported.contains(&region) {
                 continue;
             }
@@ -232,10 +282,9 @@ impl Component {
                     continue;
                 }
                 if let Some(material_id) = terrain.material_at(cell) {
-                    let other = *self
-                        .tile_membership
-                        .entry(cell)
-                        .or_insert_with(|| Region::at(seed, Voxel { cell, material_id }, 1));
+                    let other = *self.tile_membership.entry(cell).or_insert_with(|| {
+                        Region::at(seed, Voxel { cell, material_id }, 1, regions)
+                    });
                     if !self.overhang.contains(&other) || self.supported.contains(&other) {
                         self.result.faces.push(face);
                     }
@@ -250,6 +299,7 @@ impl Component {
         terrain: &Terrain,
         work: &mut WorkBudget,
         seed: u64,
+        regions: Option<&StructureRegions>,
     ) -> Option<Separation> {
         if self.result.faces.is_empty() {
             self.result.faces.extend(&self.contacts);
@@ -257,14 +307,19 @@ impl Component {
         }
         let scale = if self.members.len() >= 3_000 { 4 } else { 1 };
         while let Some(&voxel) = self.members.get(self.separated) {
-            if !work.try_charge(6) {
+            let cost = if regions.and_then(|regions| regions.get(voxel)).is_some() {
+                2
+            } else {
+                6
+            };
+            if !work.try_charge(cost) {
                 return None;
             }
             self.separated += 1;
             let region = *self
                 .tile_membership
                 .entry(voxel.cell)
-                .or_insert_with(|| Region::at(seed, voxel, scale));
+                .or_insert_with(|| Region::at(seed, voxel, scale, regions));
             for axis in 0..3 {
                 let face = Face {
                     lower: voxel.cell,
@@ -275,10 +330,9 @@ impl Component {
                 }
                 let cell = face.upper();
                 if let Some(material_id) = terrain.material_at(cell) {
-                    let other = *self
-                        .tile_membership
-                        .entry(cell)
-                        .or_insert_with(|| Region::at(seed, Voxel { cell, material_id }, scale));
+                    let other = *self.tile_membership.entry(cell).or_insert_with(|| {
+                        Region::at(seed, Voxel { cell, material_id }, scale, regions)
+                    });
                     if other != region {
                         self.result.faces.push(face);
                     }
@@ -364,7 +418,7 @@ mod tests {
         });
         let mut stability = StabilitySearch::new(&applied, 1, 17845293);
         let separation = loop {
-            if let Some(separation) = stability.advance(terrain, &mut WorkBudget::new(16)) {
+            if let Some(separation) = stability.advance(terrain, &mut WorkBudget::new(16), None) {
                 break separation;
             }
         };

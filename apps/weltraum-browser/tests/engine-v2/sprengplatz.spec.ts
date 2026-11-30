@@ -37,7 +37,7 @@ const repeatedSphereCells: Cell[] = [
 ];
 const sphereSchedule: ScheduledEdit[] = repeatedSphereCells.map((cell, index) => ({ kind: "sphere", cell, step: 61 + index * 120 }));
 const repeatedSpheresEndStep = sphereSchedule.at(-1)!.step + 2400;
-const hallBlastStep = 241;
+const structureEditStep = 241;
 const hallObservationSteps = 3600;
 const towerCaptureTiltDegrees = 75;
 const towerNearHorizontalDegrees = 89;
@@ -114,12 +114,15 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
   const requiredRestObservation = unedited || repeatedSpheres;
   const restObservation = requiredRestObservation || requestedRestObservation;
   const deterministicHall = kind === "halle" && !smoke;
+  // Start edited structures from the same physics history in every measurement repetition.
+  const scheduledStructureEdit = !smoke && (structureBlast || houseHole) ? editKind : undefined;
   const caseFixedSteps = deterministicHall ? fixedSteps ?? hallObservationSteps : fixedSteps;
-  const hashStep = deterministicHall ? hallBlastStep + caseFixedSteps! - 1 : undefined;
+  const hashStep = deterministicHall ? structureEditStep + caseFixedSteps! - 1 : undefined;
   if (repeatedSpheres && smoke) test.setTimeout(restObservation ? 210_000 : 160_000);
-  if (repeatedSpheres || deterministicHall || restObservation) {
+  if (repeatedSpheres || scheduledStructureEdit || restObservation) {
     const scheduledEdits: ScheduledEdit[] | undefined = repeatedSpheres ? sphereSchedule
-      : deterministicHall ? [{ kind: "structure-blast", step: hallBlastStep }] : undefined;
+      : scheduledStructureEdit === "structure-blast" || scheduledStructureEdit === "house-wall-hole"
+        ? [{ kind: scheduledStructureEdit, step: structureEditStep }] : undefined;
     await page.addInitScript(settings => {
       const postMessage = Worker.prototype.postMessage;
       Worker.prototype.postMessage = function (this: Worker,
@@ -203,8 +206,8 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
     before = await page.screenshot({ path: testInfo.outputPath(`${kind}-before.png`) });
     const capturedAt = await page.evaluate(() => window.__engineV2!.frames.length);
     await page.waitForFunction(count => (window.__engineV2?.frames.length ?? 0) >= count, capturedAt + (smoke ? 3 : 30));
-    if (deterministicHall) expect(await page.evaluate(() => window.__engineV2!.steps.some(({ edits }) =>
-      edits.includes("structure-blast")))).toBe(false);
+    if (scheduledStructureEdit) expect(await page.evaluate(edit => window.__engineV2!.steps.some(({ edits }) =>
+      edits.includes(edit)), scheduledStructureEdit)).toBe(false);
   }
 
   const minimumSteps = untouchedSite ? 120 : smoke ? (kind === "turm" ? 360 : kind === "grenade" || structure ? 240 : 90)
@@ -215,7 +218,7 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
   let duringCapture: { shownStep: number; requestedAt: number; finishedAt: number } | undefined;
   try {
     if (structureBlast) {
-      if (!deterministicHall) await page.getByRole("button", { name: kind === "haus" ? "Erdgeschossseite sprengen" : "Explosion auslösen" }).click();
+      if (!scheduledStructureEdit) await page.getByRole("button", { name: kind === "haus" ? "Erdgeschossseite sprengen" : "Explosion auslösen" }).click();
       const captureFrame = await page.waitForFunction(({ kind, towerCaptureTiltDegrees }) => {
         const probe = window.__engineV2!;
         if (probe.fatal) throw new Error(probe.fatal);
@@ -230,9 +233,9 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
       await page.screenshot({ path: testInfo.outputPath(`${kind}-during.png`) });
       const finishedAt = await page.evaluate(() => performance.timeOrigin + performance.now());
       duringCapture = { shownStep, requestedAt, finishedAt };
-    } else if (houseHole) {
+    } else if (houseHole && !scheduledStructureEdit) {
       await page.getByRole("button", { name: "Wandloch sprengen" }).click();
-    } else if (!pile && !repeatedSpheres && !unedited) {
+    } else if (!pile && !repeatedSpheres && !unedited && !houseHole) {
       await page.getByLabel("Sprengplatz", { exact: true }).click({ position });
     }
     const end = await page.waitForFunction(({ kind, structure, unedited, editKind, count, minimumSteps,
@@ -278,6 +281,7 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
     if (stopCapture) compositorFrames = await stopCapture();
   }
   const { firstStep, stepCount } = observation;
+  if (scheduledStructureEdit) expect(firstStep).toBe(structureEditStep);
   const after = await page.screenshot({ path: testInfo.outputPath(pile ? "haufen.png" : `${kind}-after.png`) });
   // A collapsing building can leave the center crop entirely. Exclude the controls from the wider comparison.
   const controls = structure ? await page.locator(".sprengplatz-controls").boundingBox() : undefined;
@@ -376,16 +380,13 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
     expect(steps.every(({ report }) => report.terrainCells === report.initialCells && report.bodyCount === 0 &&
       report.stabilityReleasedCells === 0)).toBe(true);
   } else if (houseHole) {
-    expect(measurements.inputs.map(input => input.kind)).toEqual(["house-wall-hole"]);
+    expect(measurements.inputs.map(input => input.kind)).toEqual(scheduledStructureEdit ? [] : ["house-wall-hole"]);
     expect(steps.reduce((sum, { report }) => sum + report.removedCells, 0)).toBe(72);
     expect(steps.every(({ report }) => report.stabilityReleasedCells === 0 && report.movingBodies === 0)).toBe(true);
   } else if (structureBlast) {
+    expect(measurements.inputs.map(input => input.kind)).toEqual(scheduledStructureEdit ? [] : ["structure-blast"]);
     if (deterministicHall) {
-      expect(measurements.inputs).toHaveLength(0);
-      expect(firstStep).toBe(hallBlastStep);
       expect(steps.at(-1)!.report.stateHash).toMatch(/^[0-9a-f]{16}$/i);
-    } else {
-      expect(measurements.inputs.map(input => input.kind)).toEqual(["structure-blast"]);
     }
     const removed = steps.reduce((sum, { report }) => sum + report.removedCells, 0);
     if (kind === "haus") {

@@ -278,24 +278,30 @@ impl FracturePlan {
         budget: &mut crate::work::WorkBudget,
     ) -> Option<Vec<Face>> {
         let volume = self.regions.len();
+        // A region or face visit costs about 0.03–0.06 µs in the browser.
+        // Charge groups of cells and keep the ordering of both passes.
+        const FRACTURE_VISITS_PER_UNIT: usize = 16;
         while self.cursor < 2 * volume {
             if !budget.try_charge(1) {
                 return None;
             }
-            if self.cursor == volume {
-                self.rim.sort_unstable();
-                for &(_, index) in self.rim.iter().take(RIM_CHIPS) {
-                    self.regions[index] = usize::MAX / 2 + index;
+            let visits = (2 * volume - self.cursor).min(FRACTURE_VISITS_PER_UNIT);
+            for _ in 0..visits {
+                if self.cursor == volume {
+                    self.rim.sort_unstable();
+                    for &(_, index) in self.rim.iter().take(RIM_CHIPS) {
+                        self.regions[index] = usize::MAX / 2 + index;
+                    }
                 }
+                let index = self.cursor % volume;
+                let cell = self.damage.cell_at(index);
+                if self.cursor < volume {
+                    self.assign_region(terrain, cell, index);
+                } else {
+                    self.release_faces(terrain, cell, index);
+                }
+                self.cursor += 1;
             }
-            let index = self.cursor % volume;
-            let cell = self.damage.cell_at(index);
-            if self.cursor < volume {
-                self.assign_region(terrain, cell, index);
-            } else {
-                self.release_faces(terrain, cell, index);
-            }
-            self.cursor += 1;
         }
         Some(std::mem::take(&mut self.faces))
     }

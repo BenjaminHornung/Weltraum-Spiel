@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { casesInRound, compareMedians, compareRestControls, defaultGpuLoad, gpuLoadCases, orderedRuns, restControlRuns,
-  summarizeCases, throttlePairs } from "./summaries.mjs";
+  evaluateCoreWork, evaluateEditResponse, fastestStepsByCase, stepTimingSeries, summarizeCases, throttlePairs } from "./summaries.mjs";
 
 const { values } = parseArgs({ options: {
   tag: { type: "string" }, repeats: { type: "string", default: "3" }, suite: { type: "string" }, case: { type: "string" },
@@ -71,8 +71,15 @@ const hostArgs = ["-NoProfile", "-NonInteractive", "-File", host, "-RunnerPid", 
 const cli = path.join(app, "node_modules/@playwright/test/cli.js");
 const sha256 = async file => createHash("sha256").update(await readFile(file)).digest("hex");
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+const quietCpuLimitPercent = 15;
+const quietWindowMs = 30_000;
+const cpuWaitLimitMs = 120_000;
+const foreignBrowserWaitLimitMs = 600_000;
+const hostSampleIntervalMs = 1_500;
 const record = { tag, repeats, startedUtc: new Date().toISOString(), commit: gitRead("rev-parse", "HEAD"),
-  status: gitRead("status", "--short"), node: process.version, wasm: {}, cases: [], throttlePairs: [] };
+  status: gitRead("status", "--short"), node: process.version, wasm: {}, cases: [], throttlePairs: [],
+  hostPolicy: { quietCpuLimitPercent, quietWindowMs, cpuWaitLimitMs, foreignBrowserWaitLimitMs } };
+const timingsByLabel = new Map();
 
 record.wasm.simd = {};
 for (const name of ["hestia_core.js", "hestia_core_bg.wasm"]) {
@@ -119,7 +126,7 @@ function execChild(executable, args, options = {}) {
 }
 
 async function hostSample(phase) {
-  const result = await execChild(pwsh, hostArgs).result;
+  const result = await execChild(pwsh, phase === "admission" ? [...hostArgs, "-Admission"] : hostArgs).result;
   if (result.error || result.code !== 0) throw new Error(`Host sample ${phase} failed: ${result.error ?? result.stderr}`);
   return { phase, ...JSON.parse(result.stdout) };
 }
@@ -127,10 +134,61 @@ async function hostSample(phase) {
 function verifyHost(sample) {
   if (monitorError) throw monitorError;
   assert(sample.power.read && sample.power.acLineStatus === 1, `AC power missing: ${sample.phase}`);
+}
+
+function foreignBrowserProcesses(sample) {
   // The PowerShell command that launched this runner can contain its script name.
-  const outsiders = sample.processes.filter(proc => !proc.own && ["chrome", "benchmark"].includes(proc.kind) &&
+  return sample.processes.filter(proc => !proc.own && ["chrome", "playwright"].includes(proc.kind) &&
     !(proc.pid === process.ppid && /^(pwsh|powershell)(\.exe)?$/i.test(proc.name)));
-  assert(outsiders.length === 0, `Concurrent Chrome/Playwright/benchmark: ${JSON.stringify(outsiders)}`);
+}
+
+async function waitForHost(sample, plan) {
+  const startedAt = performance.now();
+  let quietSince;
+  let lastBlockedAt;
+  let measurement = await sample("admission");
+  for (;;) {
+    const now = performance.now();
+    const outsiders = foreignBrowserProcesses(measurement);
+    if (lastBlockedAt !== undefined) plan.foreignWaitMs += now - lastBlockedAt;
+    lastBlockedAt = outsiders.length ? now : undefined;
+    if (outsiders.length) {
+      if (plan.foreignWaitMs >= foreignBrowserWaitLimitMs) {
+        throw new Error(`Concurrent Chrome/Playwright wait limit for ${plan.variant.label}: ${JSON.stringify(outsiders)}`);
+      }
+      quietSince = undefined;
+    } else {
+      const cpu = measurement.backgroundCpuPercent;
+      quietSince = Number.isFinite(cpu) && cpu < quietCpuLimitPercent ? quietSince ?? now : undefined;
+      const quietWindowMet = quietSince !== undefined && now - quietSince >= quietWindowMs;
+      if (quietWindowMet || now - startedAt >= cpuWaitLimitMs) {
+        if (measurement.phase === "before") {
+          return { waitedMs: now - startedAt, quietWindowMet, foreignWaitMs: plan.foreignWaitMs };
+        }
+        measurement = await sample("before");
+        continue;
+      }
+    }
+    const cpuRemaining = cpuWaitLimitMs - (now - startedAt);
+    const remaining = outsiders.length ? foreignBrowserWaitLimitMs - plan.foreignWaitMs
+      : Math.min(cpuRemaining, quietSince === undefined ? Infinity : quietWindowMs - (now - quietSince));
+    await delay(Math.min(hostSampleIntervalMs, remaining));
+    measurement = await sample("admission");
+  }
+}
+
+function summarizeBackgroundCpu(samples) {
+  const during = samples.filter(({ phase }) => phase === "during");
+  const values = during.map(({ backgroundCpuPercent }) => backgroundCpuPercent).filter(Number.isFinite);
+  return {
+    beforePercent: samples.findLast(({ phase }) => phase === "before")?.backgroundCpuPercent ?? null,
+    afterPercent: samples.findLast(({ phase }) => phase === "after")?.backgroundCpuPercent ?? null,
+    samples: values.length,
+    missingSamples: during.length - values.length,
+    meanPercent: values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null,
+    maxPercent: values.length ? Math.max(...values) : null,
+    samplesAbove40Percent: values.filter(value => value > 40).length,
+  };
 }
 
 function percentile(values, fraction) {
@@ -281,11 +339,15 @@ function completedChanges(completed, steps) {
     }));
 }
 
-function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshMs, changedPixels,
-  settled, observationLimitReached, duringCollapse, sphereSchedule, rest, plateDropM }, fps) {
+function observedSteps({ firstStep, stepCount, measurements }) {
   const steps = measurements.steps.filter(({ report }) => report.step >= firstStep && report.step < firstStep + stepCount);
   assert.equal(steps.length, stepCount);
   assert(steps.every(({ report }, index) => report.step === firstStep + index && Number.isFinite(report.totalMs)));
+  return steps;
+}
+
+function evaluate({ kind, firstStep, measurements, stationaryRefreshMs, changedPixels,
+  settled, observationLimitReached, duringCollapse, sphereSchedule, rest, plateDropM }, fps, steps) {
   const values = steps.map(({ report }) => report.totalMs);
   const above16_7 = values.filter(value => value > stepBudgetMs).length;
   const above25 = values.filter(value => value > peakStepLimitMs).length;
@@ -339,6 +401,7 @@ function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshM
   const last = steps.at(-1).report;
   return {
     kind, changedPixels, adapter: measurements.adapter, steps: steps.length, worst60: worst,
+    coreWork: evaluateCoreWork(steps), editResponse: evaluateEditResponse(steps),
     durationMs, settled, observationLimitReached, duringCollapse, seconds, rest, plateDropM,
     maxTerrainPenetrationM: deepest.maxTerrainPenetrationM, maxTerrainPenetrationStep: deepest.step,
     terrainPenetrationLimitM, terrainPenetrationOverLimitSteps,
@@ -410,21 +473,26 @@ async function stopTestTree(child) {
   await execChild(path.join(process.env.SystemRoot, "System32/taskkill.exe"), ["/PID", String(child.pid), "/T", "/F"]).result;
 }
 
-async function runCase(variant, repeat, position) {
+async function runCase(plan, position) {
+  const { variant, repeat, attempt } = plan;
   const { label, gpu, kind, count, simd, fps, present, lightProfile, trace, steps, gpuLoad, queueLimit } = variant;
-  const relativeDir = path.join(`repeat-${String(repeat).padStart(2, "0")}`, label);
+  const directoryName = attempt === 1 ? label : `${label}-attempt-${String(attempt).padStart(2, "0")}`;
+  const relativeDir = path.join(`repeat-${String(repeat).padStart(2, "0")}`, directoryName);
   const directory = path.join(output, relativeDir);
   const dxgi = record.dxgi.find(adapter => adapter.Device === deviceIds[gpu]);
-  const item = { ...variant, repeat, position, dxgi, host: [] };
+  const item = { ...variant, repeat, attempt, position, directory: relativeDir, dxgi, host: [] };
   const fixedSteps = steps ?? (suite ? (kind === "haufen" ? 1800 : 300) : undefined);
   record.cases.push(item);
   const sample = async phase => {
     const measurement = await hostSample(phase);
     item.host.push(measurement);
     verifyHost(measurement);
+    return measurement;
   };
-  await sample("before");
   await mkdir(directory, { recursive: true });
+  item.admission = await waitForHost(sample, plan);
+  console.log(`${label}, repeat ${repeat}, attempt ${attempt}: ${item.admission.quietWindowMet ? "quiet window met" : "CPU wait limit reached"}`);
+  const testStartedAt = performance.now();
   const { child, result } = execChild(process.execPath,
     [cli, "test", "--config", "playwright.engine-v2.config.ts", "--grep", `^.*Messfall ${kind}${count ? ` ${count}` : ""}$`], {
     env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: "C:/IFI_SourceCode/Utils/ms-playwright",
@@ -442,12 +510,13 @@ async function runCase(variant, repeat, position) {
   });
   let active = true;
   let testResult;
+  const outsiders = new Map();
   const monitorCase = result.then(() => { active = false; });
   try {
     while (active) {
       if (monitorError) throw monitorError;
-      await sample("during");
-      const nextSample = Date.now() + 1500;
+      for (const proc of foreignBrowserProcesses(await sample("during"))) outsiders.set(proc.pid, proc);
+      const nextSample = Date.now() + hostSampleIntervalMs;
       while (active && Date.now() < nextSample) {
         if (monitorError) throw monitorError;
         await Promise.race([monitorCase, delay(250)]);
@@ -458,6 +527,7 @@ async function runCase(variant, repeat, position) {
   } finally {
     await stopTestTree(child);
     await sample("after");
+    item.backgroundCpu = summarizeBackgroundCpu(item.host);
   }
   const folders = await readdir(directory, { withFileTypes: true }).catch(error => {
     if (error.code === "ENOENT" && testResult.code !== 0) return [];
@@ -471,6 +541,13 @@ async function runCase(variant, repeat, position) {
   }
   const raw = files.find(folder => folder.files.includes("browser.json"));
   if (raw) item.browserPath = path.join(relativeDir, raw.name, "browser.json");
+  if (outsiders.size) {
+    plan.foreignWaitMs += performance.now() - testStartedAt;
+    item.foreignBrowserProcesses = [...outsiders.values()];
+    item.invalid = "Concurrent Chrome/Playwright during case";
+    console.log(`${label}, repeat ${repeat}: ${item.invalid}. Retry at the end of the round.`);
+    return false;
+  }
   assert.equal(testResult.code, 0, `Playwright failed for repeat ${repeat}, ${label}: ${testResult.signal ?? testResult.code}`);
   assert(raw, `Missing browser.json for ${label}`);
   const browser = JSON.parse(await readFile(path.join(output, item.browserPath), "utf8"));
@@ -490,7 +567,12 @@ async function runCase(variant, repeat, position) {
   assert.equal(browser.runs[0].measurements.adapter?.device.toLowerCase(), dxgi.Device, "WebGPU does not match the expected DXGI adapter");
   item.luidObservedInWddm = item.host.some(sample => sample.gpuRows.some(row =>
     row?.Name.toLowerCase().includes(dxgi.Luid.toLowerCase())));
-  item.result = evaluate(browser.runs[0], fps);
+  const run = browser.runs[0];
+  const observed = observedSteps(run);
+  item.result = { ...evaluate(run, fps, observed), backgroundCpu: item.backgroundCpu };
+  const timings = timingsByLabel.get(label) ?? [];
+  timings.push({ repeat, firstStep: run.firstStep, steps: stepTimingSeries(observed) });
+  timingsByLabel.set(label, timings);
   if (suite) {
     const { measurements } = browser.runs[0];
     const settled = measurements.frames.filter(frame => frame.step >= 520 && frame.gpu);
@@ -502,6 +584,36 @@ async function runCase(variant, repeat, position) {
     item.result.skippedGpuBusy = completed.reduce((sum, frame) => sum + frame.skipped.gpuBusy, 0);
     item.result.skippedThrottle = completed.reduce((sum, frame) => sum + frame.skipped.throttle, 0);
     item.result.submitGapsOver100Ms = completed.filter(frame => frame.cpuIntervalMs > 100).length;
+  }
+  return true;
+}
+
+async function runWithRoundRetries(runs, runAttempt) {
+  const batch = ({ variant, repeat }) => variant.restControlFor ? "rest-controls" : repeat;
+  const lastInBatch = new Map(runs.map((plan, index) => [batch(plan), index]));
+  const retries = new Map();
+  let position = 0;
+  async function attempt(plan) {
+    if (plan.foreignWaitMs >= foreignBrowserWaitLimitMs) {
+      throw new Error(`Concurrent Chrome/Playwright retry limit for ${plan.variant.label}, repeat ${plan.repeat}`);
+    }
+    plan.attempt++;
+    return runAttempt(plan, ++position);
+  }
+  for (const [index, run] of runs.entries()) {
+    const round = batch(run);
+    const pending = retries.get(round) ?? [];
+    const plan = { ...run, attempt: 0, foreignWaitMs: 0 };
+    if (!await attempt(plan)) pending.push(plan);
+    if (index === lastInBatch.get(round)) {
+      while (pending.length) {
+        const retry = pending.shift();
+        if (!await attempt(retry)) pending.push(retry);
+      }
+      retries.delete(round);
+    } else {
+      retries.set(round, pending);
+    }
   }
 }
 
@@ -522,25 +634,29 @@ try {
   }
   const runs = orderedRuns(repeats, measurementCases, values.case);
   if (!suite) runs.push(...restControlRuns());
-  for (const [index, { variant, repeat }] of runs.entries()) {
+  await runWithRoundRetries(runs, async (plan, position) => {
     try {
-      await runCase(variant, repeat, index + 1);
+      return await runCase(plan, position);
     } catch (error) {
       record.cases.at(-1).invalid = error.message;
       throw error;
     } finally {
       await writeFile(path.join(output, "raw.json"), JSON.stringify(record, null, 2));
     }
-  }
+  });
   if (monitorError) throw monitorError;
+  const accepted = record.cases.filter(item => !item.invalid);
+  const fastestByLabel = fastestStepsByCase(timingsByLabel, stepBudgetMs, peakStepLimitMs);
   if (!suite) {
     for (let repeat = 1; repeat <= repeats; repeat++) {
-      const round = record.cases.filter(item => item.repeat === repeat);
+      const round = accepted.filter(item => item.repeat === repeat);
       record.throttlePairs.push(...throttlePairs(round).map(pair => ({ repeat, ...pair })));
     }
-    record.summaries = summarizeCases(record.cases, repeats);
+    record.summaries = summarizeCases(accepted, repeats, fastestByLabel);
     record.differences = compareMedians(record.summaries);
-    record.restComparisons = compareRestControls(record.cases);
+    record.restComparisons = compareRestControls(accepted);
+  } else {
+    record.fastestStepsByLabel = fastestByLabel;
   }
   record.finishedUtc = new Date().toISOString();
 } catch (error) {
