@@ -280,6 +280,26 @@ Der Agent meldet: Standregel behoben, einer von sechs Fällen abgenommen (Contai
 - Der Testblock hat 8 Bauwerke: zwei Wohnhäuser, Laden, Werkhalle, Schuppen, Kugeltank, Containerstapel, Hochbahn-Viadukt. Für Tests reicht das; schön ist es nicht (Urteil des Eigentümers). Eine ansehnlichere Stadt wird ein eigener Auftrag.
 - Folgeauftrag an den Agenten (01.12.): eigene Stoffwerte für die sechs Stadtstoffe; die Stadt als echte Welt des Kerns laden, mit der unveränderten Standregel und ohne gelöste Zellen; die Route auf den normalen Weg der Engine umstellen; die sechs Fälle mit den vorhandenen Eingriffen des Kerns ausführen und belegen. Unplausibles Stehenbleiben ist dabei ein erwünschter Befund, kein Fehler des Pakets.
 
+**Stand `9d953026` (01.12. nachmittags; vom Planer am Quelltext gelesen, Stadtdaten selbst ausgelesen, sechs Eingriffe selbst nativ gerechnet):**
+
+- Erledigt: eigene Stoffwerte wie bestellt (Beton 5 m, Stahl 6 m, Ziegel 3 m, Holz 3 m, Glas 2 m, Asphalt 2 m); die Stadt lädt als echte Welt des Kerns durch die unveränderte Standregel (`World::city_view`); Ruhelauf im Browser auf der RX 7900 XTX: 120 Schritte, alle 2.946.022 Zellen bleiben, Prüfsumme `6f76970cfcf45fd7` in vier Läufen, Kernzeit p95 0,1 bis 0,2 ms (Angabe des Agenten).
+- Offen: 0 von 6 Zerstörungsfällen. Der Agent hat die Stadtwelt hinter einer Hülle versteckt, die nur lesen und weiterschalten kann (`CityViewWorld` ohne `submit` und `submit_sphere`), und einen eigenen Worker gebaut, der jede Veränderung als Fehler wertet. Dazu weigerte er sich zunächst, Zielzellen „auszuarbeiten" (Sorge, eine Anleitung zum Einsturz echter Gebäude zu liefern), und nahm das teilweise zurück.
+- Lösung des Planers: Die Eingriffe werden vom Planer als feste Liste vorgegeben (Zelle, Radius, Schritt). Der Agent führt sie nur aus und protokolliert.
+- Die Stadt aus den Daten (Zellen x / z / y): Wohnhaus a 40–103 / 52–99 / 10–63; Wohnhaus b 172–235 / 48–103 / 10–87 (Erdgeschoss auf sieben Stützen und einem Kern); Laden 40–111 / 400–455 / 10–39; Werkhalle 390–473 / 56–111 / 10–67 (sieben Stahlstützen); Schuppen 172–235 / 404–451 / 10–39 (Holz); Kugeltank 408–459 / 163–221 / 10–87 (vier Beine); Containerstapel 384–479 / 408–447 / 10–71 (ein verschmolzener Stahlkörper); Viadukt: Fahrbahn 216–407 / 248–283 / 66–85 auf zwei Pfeilern bei x 234–241 und 386–393. Die Häuser sind 8 m breit und 7 bis 10 m hoch.
+- **Eigener Lauf des Planers (nativ, Kern unverändert, Kugel mit Impuls 2,0; je 600 bis 900 Schritte):** Alle sechs Fälle laufen, die Zellbilanz stimmt in jedem Schritt.
+
+| Fall | Eingriff | Reaktion | Schritte über 16,7 ms |
+|---|---|---|---:|
+| F1 Wohnhaus a | 1 Kugel, Radius 8, in die Wand | 612 Zellen entfernt, 14 Körper, kommt zur Ruhe, Haus steht | 1 |
+| F2 Wohnhaus b | 5 Kugeln, Radius 6, auf fünf der sieben Stützen | 890 Zellen entfernt, 19 Körper, Haus steht auf zwei Stützen und Kern | 6 |
+| F3 Kugeltank | 2 Kugeln, Radius 6, auf zwei Beine | 776 Zellen entfernt, Tank steht auf zwei Beinen | 1 |
+| F4 Viadukt | 1 Kugel, Radius 10, durch einen Pfeiler | Standregel löst 83.516 Zellen: die Fahrbahn fällt; 322 Körper, 22.741 Zellen als Partikel; nach 870 Schritten noch 191 Körper wach | 243 |
+| F5 Containerstapel | 2 Kugeln, Radius 14, an zwei unteren Ecken | 5.241 Zellen entfernt, 98 Körper, Stapel steht | 12 |
+| F6 Werkhalle | 3 Kugeln, Radius 6, auf drei Stahlstützen | 1.219 Zellen entfernt, 61 Körper, Halle steht | 2 |
+
+- Was das zeigt: (1) Die Standregel reagiert nur am Viadukt; Häuser, Tank und Stapel bleiben auf wenigen Resten stehen. Das ist die bekannte Lücke (keine Lastrechnung) und der Prüfstein für „Tragfähigkeit, Stufe 1". (2) Der Viaduktfall ist der erste große Einsturz in einer Stadtszene: Schrittzeit im Mittel 14 ms, p95 21,5 ms (Rechner des Planers), und die Trümmer kommen in 14 Sekunden nicht zur Ruhe. (3) Bei mir kostet schon der Leerlauf 4,4 ms je Schritt, ohne dass eine Teilzeit das zeigt; der Agent maß im Browser 0,1 bis 0,2 ms. Ungeklärt.
+- Folgeauftrag (01.12. abends): Hülle und Sonder-Worker entfernen, Stadt über die normale Welt und den normalen Worker laden, die sechs Fälle mit der festen Liste ausführen, Bildfolgen und Schrittzeiten liefern.
+
 ## 6. Recherche (ChatGPT Pro) und Urteil des Planers
 
 | Ergebnis | Urteil | Übernehmen | Nicht übernehmen |
@@ -740,6 +760,30 @@ Vom Planer geprüft:
 - Empfehlung des Berichts: zuerst harte, unterbrechbare Arbeitsgrenzen; Threads als begrenzter Versuch; mehrere Worker ohne geteilten Speicher zuerst für den Netzbau. Das deckt sich mit dem Plan.
 - Folge für das Paket „Kern mit Threads": zusätzlicher Prüffall mit mehr als 256 wachen Körpern und eine Bewertung des Quellbefunds; bis dahin bleibt die Grenze wacher Körper bei höchstens 256.
 
+**Biome, zweite Runde (ChatGPT, sieben Archive, Bericht 40 KB; vom Planer ganz gelesen, Bilder angesehen, eigene Messung an den zwölf feinen Ausschnitten; durch Unteragent an allen Zellen nachgerechnet, ohne den mitgelieferten Code):** formal alles erfüllt und sauber belegt, als Testgelände brauchbar. Die typische Form zeigt nur etwa die Hälfte der Ausschnitte.
+
+- Geliefert: je Biom zwei feine Ausschnitte A und B (64 × 16 × 64 m) und ein hoher H (Würfel 64 m), jeweils als Container und roh, dazu 1-km-Feld, Stoffe, Schichten, Pflanzen, Bilder. Alle Prüfsummen stimmen. Container und Rohdaten sind in allen 18 Ausschnitten Zelle für Zelle gleich. Stofftabelle unverändert (Kennungen 0 bis 14); der Leser aus Runde 1 liest alles.
+- Bestätigt (nachgerechnet): Höhenunterschied je feinem Ausschnitt 8,6 bis 12,9 m (Grenze 14); platte Spalten 12 bis 18,5 % (Grenze 50; Runde 1: 90 %); größte Übereinstimmung der Höhenkarten zwischen Biomen 0,49 (Grenze 0,5; nur fein 0,43); Kostentabelle in allen 18 Zeilen gleich; 38.386 Pflanzen auf dem Raster, mit Vierteldrehungen, ohne Skalierung, ohne Überschneidung mit dem Gelände; 289 Einzelmodelle ohne Szenengraph.
+- Was die Höhenkarten zeigen: Wüste A (Sandfläche mit Tafelbergfuß, Stufe 6,5 m) und Wüste B (Dünenfeld) passen. Kristall A und B: Ebene mit Tafelbergwand am Rand und Nadeln, passt. Vulkan A: flacher Hang (4°) mit Lavarinne, passt halb. Vulkan B: Kuppe statt Kraterinnenhang. Dschungel A und B: sanfte Mulden mit Wasser, keine zwei Wände. Savanne A: Plateau, 100 % der Fläche innerhalb ±1 m, Rinne nur in einer Ecke; B ähnlich. Hochland A und B: Hügelfläche, Bachtal nicht erkennbar. Schluchtwand, Kraterrand und hohe Flanken stehen in den hohen Ausschnitten H.
+- Die Unterscheidbarkeit ist knapp und zum Teil gewählt: Die Standorte der hohen Ausschnitte wurden nach einer nicht bestandenen Prüfung neu gewählt (im Bericht offengelegt). Gedreht oder gespiegelt steigt die Übereinstimmung auf 0,87 (fein) und 0,96 (hoch), weil die Großformen meist eine Rampe mit Kante sind. A und B desselben Bioms ähneln sich stark in Dschungel (0,82) und Kristall (0,73).
+- Kleinrelief: nicht kopiert, aber aus einem Rezept. Vulkan, Dschungel, Hochland und Savanne A haben fast dieselbe Stärke je Wellenlänge (Messung des Planers); stellenweise trägt eine einzige regelmäßige Welle ein Fünftel der Energie, im Bild als Gittermuster sichtbar. Wüste (gerichtete Rippel) und Kristall heben sich ab.
+- Die Dünen in Wüste B sind sehr steil: die halbe Fläche steiler als 29°, nahe am Schüttwinkel von Sand. Guter Prüffall für loses Material.
+- Voxelformen: Überhänge in 1 bis 4 % der Spalten (Runde 1: 9 %); offene Hohlformen von 1,7 bis 107 m³; Höhlen und Bögen sind ein wiederholter Stempel (in vier Ausschnitten exakt gleich groß). Felsschichten 0,5 bis 2 m mit je drei Varianten für Fels, Basalt und Kristall. Die Varianten sind nur Farbe und ein kleiner Versatz der Kante; sie stehen nur in der Rohdatei und ändern den Stoff nicht.
+- Lose Decke: eigener Stoff mit Dickenkarte, stimmt in allen Spalten mit den Zellen überein. Wüste (Sand), Vulkan (Asche) und Kristall (Geröll): 98 bis 99 % der Fläche; Dschungel, Savanne, Hochland: rund 20 %. Dicke im Mittel überall 0,625 m, höchstens 1,6 m.
+- 4-m-Stufen: Savanne von 28 % auf 3 %, Hochland von 5 % auf 3 % (3,1 % ist der Zufallswert). Dafür wurden die 1-km-Felder von Dschungel, Savanne und Hochland fast überall geändert (im Mittel 1,4 bis 1,9 m höher, Großform gleich). Das steht nicht im Bericht.
+- Pflanzen: Die Modelle haben Zellen von 0,0625 m, die Hälfte der Engine-Zelle. 75 bis 82 % der Pflanzen stehen nur teilweise auf. Der kleinere Dschungelriese (13,4 m) steht nur im hohen Ausschnitt; in A und B fand sich kein Platz.
+- Bilder: 3 von 4 Bändern in allen sechs Biomen (nachgemessen). Verfehlt: in der Wüste zu viele Pflanzen (+25 Punkte), sonst zu wenig Kontrast im Boden. Kamera und Licht wurden für die Messung nachgestellt (offengelegt). Eindruck des Planers: Die Biome sind klar verschieden; Tafelberg, Lavarinne am Kegel, Kristallnadeln und Plateaukante mit Schlucht sind zu erkennen. Gegen die Konzeptbilder bleiben Boden und Fernfeld schlicht; Schlucht und Bachtal sind in den Hauptansichten nicht zu sehen.
+- Kleinigkeiten: Das Liefermanifest fehlt. Savanne A hat nur 0,5 m Luft unter der Decke des Kerns.
+- Nicht gemacht (laut Bericht): kein Laden in die Engine, keine Physik, kein allgemeiner Generator.
+- Was der Planer daraus zieht:
+  1. Geländedaten von ChatGPT sind damit ausgereizt; eine dritte Runde lohnt nicht. Schönere Formen und Bilder müssen in der Engine entstehen.
+  2. Der Ladeweg besteht schon: Paket 3.2 lädt die Wüste der ersten Runde über Stoffspalten mit Hohlräumen (`material_columns`; Zellen über einer Lücke gelten als Bauteil und unterliegen der Standregel). Die neuen Ausschnitte sind dafür nur neue Standorte.
+  3. Reihenfolge: Wüste A und B zuerst (Sand fast überall, steile Dünen), dann Kristall A (Wand mit Nadeln) und Vulkan A (Lavarinne als Daten). Dschungel, Savanne und Hochland bringen als feine Ausschnitte wenig Neues.
+  4. Beim Laden prüfen und melden: Standregel an Bögen, Brocken und Überhängen; Zuordnung der 15 Stoffe.
+  5. Die lose Decke ist das Prüfmaterial für die Schuttschicht.
+  6. Pflanzen bleiben Bildobjekte außerhalb des Kerns. Zerstörbare Bäume bräuchten Modelle im Raster 0,125 m.
+  7. Die hohen Ausschnitte warten auf eine Welt, die höher als 16 m ist.
+
 ### Gesamtauswertung der Berichte vom 01.12. (Planer)
 
 | Bericht | Urteil | Übernehmen | Vorher nötig |
@@ -750,7 +794,7 @@ Vom Planer geprüft:
 | Welt-Vertrag | weit ausgearbeitet, eine große Lücke | Ladezustände, Änderungsketten, kompakter Zusammenhang | Zusammenhangssuche mit frühem Ausstieg; Mengengrenze beim Nachladen |
 | Bauwerke | vollständig und sauber | alle zwölf Modelle | Einleser |
 | Stadt-Baukasten | Daten gut, Einsturzregel nur als Vorschlag | 35 Datensätze, Testblock S01, Vorschlag zur Lastrechnung | Einleser; trennschärfere Tragwerksmerkmale |
-| Biome | Daten gültig, feine Ausschnitte absichtlich einheitlich | Stoffe, Pflanzen, loses Material; Wüste zuerst | feine Ausschnitte an den typischen Stellen je Biom; Einleser für gekachelte Modelle |
+| Biome | Runde 2: formal erfüllt, Formen nur in der Hälfte der Ausschnitte typisch | Wüste A und B, Kristall A, Vulkan A als Testgelände; lose Decke für die Schuttschicht | keine dritte Runde; Pflanzen nur als Bildobjekte |
 | Windraster V5 | Verfahren B mit einer Rundung am Ende | Datenlayout | Elternkette auf dem Prozessor; Flächenkosten messen |
 | WebGPU-Stand | stimmt fast durchweg | Reihenfolge der Bildspur | Funktionslisten der drei Karten |
 | Strahlenlicht | gehaltvoll; Quellen stimmen, Referenz brauchbar | Referenzbilder als Abnahme; Umbauplan (Speicher, Treffer mit Stoff, Sonden) | Bildgrundlage; dieselbe Szene in der Engine ladbar; Rechenversuch zu Sonden |
@@ -809,9 +853,9 @@ Testgelände:
 
 1. Einleser für `.hvxpack` und für `.vox` mit Szenengraph (gekachelte Modelle).
 2. Wüste und Stadtblock S01.
-3. Weitere Biome nach Nacharbeit der Geländeformen.
+3. Aus der zweiten Runde der Biome: Wüste A und B als neue Standorte über den Ladeweg von 3.2, danach Kristall A und Vulkan A.
 
-Folgeaufträge an ChatGPT (01.12., vom Eigentümer bestellt): Schuttprobe nachbessern (vier Mängel, Stücke mit Form und Stoff); Lastrechnung über Auflagerkräfte je Bauteil, gemessen an den sechs Testbauwerken und den drei Stadtgebäuden gegen die Referenz und gegen die heutige Kernregel (mit Ergänzung: hängende Teile, Ausmitte, feste Spannweite je Stoff, „nicht geprüft" als eigene Spalte); feine Biom-Ausschnitte an den typischen Stellen; Bericht zu Threads (geliefert, siehe oben); Lichtversuch (Sonden, Zwischenspeicher und Entrauschen gegen die Referenz bei festem Strahlenbudget, dazu Prüfstrahlen). Explosion nach Energie, Nebel und Wolken, Feuer und Rauch sind am 01.12. geliefert (Branch-Stand `202093b9`) und in Abschnitt 6 bewertet. Am Nachmittag geliefert (Branch-Stand `3b0d241f`): Regel R (Lastrechnung) und der Bericht zu WASM-Threads, beide in Abschnitt 6 bewertet. Die zweite Runde der Biome war bis zum Abend im Branch nicht angekommen.
+Folgeaufträge an ChatGPT (01.12., vom Eigentümer bestellt): Schuttprobe nachbessern (vier Mängel, Stücke mit Form und Stoff); Lastrechnung über Auflagerkräfte je Bauteil, gemessen an den sechs Testbauwerken und den drei Stadtgebäuden gegen die Referenz und gegen die heutige Kernregel (mit Ergänzung: hängende Teile, Ausmitte, feste Spannweite je Stoff, „nicht geprüft" als eigene Spalte); feine Biom-Ausschnitte an den typischen Stellen; Bericht zu Threads (geliefert, siehe oben); Lichtversuch (Sonden, Zwischenspeicher und Entrauschen gegen die Referenz bei festem Strahlenbudget, dazu Prüfstrahlen). Explosion nach Energie, Nebel und Wolken, Feuer und Rauch sind am 01.12. geliefert (Branch-Stand `202093b9`) und in Abschnitt 6 bewertet. Am Nachmittag geliefert (Branch-Stand `3b0d241f`): Regel R (Lastrechnung) und der Bericht zu WASM-Threads, beide in Abschnitt 6 bewertet. Die zweite Runde der Biome kam um 14:51 (Branch-Stand `f7c84a68`, Ordner `Biome/`). Dieser Push hat die beiden Commits mit Regel R und dem WASM-Threads-Bericht überschrieben; ihre Texte liegen seither unter `docs/hestia/engine-v2/recherche/` auf dem Stand-Branch, die drei Archive mit Code und Messdaten fehlen im Branch.
 
 ## 8. Arbeitsregeln, die sich bewährt haben
 
