@@ -593,7 +593,31 @@ Vom Planer geprüft:
   - 600 Dachschnitte (längster Schritt 55 ms): Die Physik macht 7 % der langsamen Schritte aus. 85 % sind eigene Schadensarbeit, vor allem das Einreihen abgetrennter Teile (72 %). Threads in der Physik bringen hier nichts.
   - 120 Kugeln (längster Schritt 46 ms): Die Physik macht 92 % der langsamen Schritte aus, bei 246 bis 622 wachen Kontaktpaaren (Mittel rund 500) mit 4,5 Kontaktpunkten je Paar und rund 230 wachen Körpern. Das sind viele kleine Paare, also der Fall, den die Paketverteilung abdeckt (8 bis 10 Pakete).
 - Folge: Der Dachschnittfall braucht die harte Grenze für eigene Arbeit, keine Threads. Im Kugelfall ist paralleles Rapier ein echter Kandidat; rechnerische Obergrenze bei 92 % Physikanteil und 4 Threads ist das 3,2-Fache, real weniger.
-- Nächster Schritt ist klein und braucht keinen Browser: den Kern nativ mit `parallel` bauen und den Kugelfall mit 1, 2, 4 und 6 Threads laufen lassen (Prüfsumme und Schrittzeiten). Erst wenn das trägt, lohnt der Bau mit Threads für den Browser.
+- **Eigener Messversuch (Planer, 01.12., nativ unter Linux, Stand `d9a4b2dc`, einzige Änderung: Merkmal `parallel` an der Physikbibliothek):**
+  - Die Prüfsumme der Welt ist in allen neun Messfällen gleich zwischen seriellem Bau und parallelem Bau mit 2 und 4 Threads, im Kugelfall auch mit 1 Thread. Die Zusage der Bibliothek hält also auch mit unseren beiden Patches.
+  - Kugelfall, 1.800 Schritte: Physikzeit in Summe 12,8 s seriell, 9,8 s mit 2 Threads, 8,9 s mit 4 Threads. 95-%-Wert der Physik 24,5, dann 15,1, dann 13,5 ms. Schritte über 16,7 ms: rund 280, dann 66, dann 22. Schritte über 25 ms: rund 90, dann 1, dann 2. Schlechteste Sekunde 27, dann 15,6, dann 15,2 ms.
+  - Mit nur einem Thread ist der parallele Bau 20 % langsamer als der serielle. Der Rückfall ohne Threads bleibt deshalb der serielle Bau.
+  - Dachschnittfall: kein Gewinn (längster Schritt 57 ms mit und ohne Threads), wie erwartet.
+  - Einschränkung: gemeinsam genutzter Rechner mit 4 Kernen, während der Messung von anderen Aufgaben belastet; je ein Lauf; nativ, nicht im Browser. Die Richtung ist belastbar, die Höhe nicht.
+- Folge: Paralleles Rapier erfüllt im Kugelfall die Freigaberegel des Berichts (mehr als 25 % und 1 ms im 95-%-Wert, keine Abweichung). Nächster Schritt: derselbe Versuch auf den Zielrechnern durch den Kern-Agenten (eine Zeile in `Cargo.toml`, Threadzahl über `RAYON_NUM_THREADS`), danach der Browser-Bau mit Threads. Für den Dachschnittfall ändert das nichts.
+
+**Nebel, Wolken und wandernde Sonne (Bericht 44 KB und Paket; vom Planer ganz gelesen; durch Unteragent geprüft: Rechnungen nachgerechnet, C++-Probe gebaut, eigene Grenzfälle):** ein gründlicher Entwurf mit vier Standbildern vom Prozessor. Kein Shader, keine Messung auf einer Grafikkarte.
+
+- Geliefert ist ein C++-Programm, das Nebel und Wolken in ein fertiges Bild rechnet (die Oberflächen kommen aus Blender), vier Wetterlagen bei gleicher Kamera und Rechenblätter für Speicher und Arbeit. Es gibt kein WGSL und keinen neuen TypeScript-Code; die 18 TypeScript-Dateien im Paket sind Kopien unseres Renderers als Beleg. Der Sonnenstand besteht aus vier fest gesetzten Richtungen, eine Rechnung für die Tageszeit fehlt. Wetterwechsel sind nur beschrieben.
+- Nachgerechnet und richtig: alle Speicher- und Arbeitszahlen (Nebelraster 160 × 90 × 64 mit vier Volumen 28,1 MiB; Gesamtspeicher je Stufe 43 bis 320 MiB; Schatten einer 2.000 m hohen Wolke bei 10° Sonnenhöhe 11,3 km versetzt). Die Prüfung des Rechenkerns besteht. Die Bilder ließen sich nicht neu erzeugen, weil die Zwischendaten aus Blender fehlen.
+- Vorschlag: ein gemeinsames Lichtmodell mit zwei Abtastungen. Nebel in einem Raster im Sichtkegel bis 256 m (32 Byte je Zelle), Lichtstrahlen über die vorhandenen Sonnenschattenkarten. Wolken als eigenes Volumen in geringerer Auflösung mit zeitlicher Wiederverwendung; blockige Formen in Stufen von 8 bis 32 m, die mit dem Wind wandern. Wolkenschatten über eine eigene Karte. Eine gemeinsame Sonne für alles; Schattenkarten werden in Generationen verteilt erneuert.
+- Stufentabelle: zusätzliche Grafikkartenzeit 2 bis 5 ms (niedrig) bis 6 bis 12 ms (4K sehr hoch). **Das sind ausdrücklich Annahmen ohne Messung.** Die Stufen passen nicht zu unseren vier; für die Arc und die RTX PRO 500 ist nichts benannt. Auch der Entwicklungsaufwand (25 bis 49 Arbeitstage) ist eine Annahme.
+- Mängel aus der Prüfung:
+  - Der Nebel kennt weder Gelände noch Wände; seine Dichte hängt nur von der Höhe ab. Er füllt geschlossene Räume und Höhlen.
+  - Das Umgebungslicht im Nebel hat keine Verdeckung; ein dunkler Raum wird nicht dunkel.
+  - Lichtlecks: Ein Texel der Sonnenkarte ist 1,56 m groß, eine Wand 0,25 m. Im Versuch fällt je nach Lage Sonnenlicht in überdachte Räume von 2 bis 3 m Breite.
+  - Der Nebel endet bei 256 m; ein Übergang in die Ferne bis 1 km fehlt im Code.
+  - Wolkenschatten sind sehr grob (Zellen von rund 250 m).
+  - Rauschen: Mit 8 Schritten liegt der Fehler gegen die Sonne bei 10 %, mit 48 bei 1,7 %. Die zeitliche Glättung, die das beheben soll, ist nicht gebaut.
+  - Drei der vier Bilder wirken flach; nur der Morgennebel zeigt Tiefe und Lichtstrahlen. Am Rand des Wolkenkastens steht eine harte waagerechte Kante.
+- Die Quellen ließen sich nicht öffnen (Netzsperre); die Angaben zu WebGPU-Funktionen sind nur teilweise über die Suche bestätigt.
+- Brauchbar: die Rechenregeln (Abschnittsformel, Vorzeichen der Streufunktion, Zusammenfassen von Dichten), die Speicherrechnung, die Regeln zu Sonne und Schattengenerationen und der Hinweis, dass das Wetterfeld weit über die Sichtweite hinausreichen muss.
+- Was der Planer daraus zieht: Nebel und Wolken bleiben Schritt 6 der Bildspur, nach linearen Farben. Davor braucht es einen kleinen Versuch auf der Grafikkarte, weil alle Zeiten geraten sind. Der Nebel muss die Belegung der Voxelwelt kennen, sonst füllt er Häuser und Höhlen. Dasselbe Raster soll später Rauch und Staub aufnehmen.
 
 ### Gesamtauswertung der Berichte vom 01.12. (Planer)
 
