@@ -175,7 +175,7 @@ Eigene Prüfung: veröffentlichten Stand `9aa0f08d` ausgecheckt, Lieferung darü
 
 ### Gegenprüfung von 2.3d durch ChatGPT (01.12.; durch Unteragent an der 2.3d-Lieferung nachgestellt, eigene Läufe mit WASM und nativem Bau)
 
-Vorab: Die Gegenprüfung hat 2.3d nie ausgeführt. Ihre „selbst ausgeführten" Zahlen stammen von den WASM-Dateien aus 2.3c (`351686ed…`, `b32e6377…`). Ihre Lektüre des Quelltexts von 2.3d trifft dagegen zu. Die Behauptung, die 2.3d-Lieferung enthalte WASM aus 2.3c, stimmt für das Paket nicht (Prüfsummen `61cc6c09…` und `524350e7…` passen). Zu prüfen bleibt der GitHub-Branch, sobald 2.3d dort liegt.
+Vorab, am 01.12. vom Planer auf GitHub nachgeprüft: Die Gegenprüfung hat mit ihrem Lieferfehler recht. Auf dem Branch `feature/hestia-engine-v2-phase-2-3d` (`d9a4b2dc`) liegen unter `apps/weltraum-browser/public/engine-v2/` noch die WASM-Dateien aus 2.3c (SHA-256 `b32e6377…` und `351686ed…`). Die ZIP an den Planer enthielt die richtigen (`524350e7…`, `61cc6c09…`). Wer den Branch im Browser startet, bekommt den alten Kern; neue Aufrufe wie `scene_version` fehlen dort. Die Gegenprüfung hat ihre WASM-Läufe deshalb auf dem alten Kern gemacht und das so gekennzeichnet; ihre Zahlen zu 2.3d stammen aus den veröffentlichten nativen Messarchiven und aus dem Quelltext. Zu tun: richtige WASM-Dateien auf dem Branch einchecken. Der Branch der Zusammenführung `feature/hestia-engine-v2-integration-1` (`8810aafa`) hat neue WASM-Dateien (`d0eff7ab…`, `90db01e7…`); gegen einen eigenen Bau noch nicht geprüft.
 
 An 2.3d bestätigte Mängel, jeweils mit Rezept nachgestellt:
 
@@ -187,6 +187,8 @@ An 2.3d bestätigte Mängel, jeweils mit Rezept nachgestellt:
 6. Zurückgeführter Schutt hat keine Druckauflage: Schneidet man die unterste zurückgeführte Zelle weg, lösen sich alle 320 Zellen erneut.
 7. Eine dünne Felsverbindung trägt beliebig weit (Lippe 20 m lang, Querschnitt 4 × 2 Zellen, hält an ihrem Ende; Fels umgeht die Kraglänge). Die Aufstandsfläche ist nur eine Draufsicht: Auch ein Kontakt von oben zählt als Stütze.
 8. Wiedergabe gilt nur je WASM-Datei; kein Speichern und Laden; der Impuls von `submit_sphere` ist unbegrenzt.
+
+Ergänzungen aus dem Bericht (vom Planer nachgelesen): Von 32.637 Partikelzellen im Kugellauf entstehen 28.211 erst in den zehn Sekunden nach dem Beschuss, wenn wartende Stücke keinen Körperplatz bekommen und nach 60 oder 180 Schritten umgewandelt werden. Eine andere Reihenfolge allein spart nachweislich nichts (0 Zellen bei gleichen Kandidaten; höchstens 15.607 mit Blick in die Zukunft). Eine Grenze von 800 Körpern senkt die Partikel auf 2.710 Zellen, lässt aber 470 wache Körper und 3.875 Ablösungen offen. Neue Haufenkörper entstehen nur in Schritten ohne direkten Eingriff, unter Dauerbeschuss also nie. Bruchpläne warten bis zu 848 Schritte (14 s). Der Bericht verlangt außerdem getrennte Budgets für Kontakt- und Hüllenarbeit, Kollisionsformen und das Veröffentlichen von Änderungen.
 
 Nicht nachstellbar: Durchtunneln über den Drehradius. Kleiner Fehler in der Lieferung: Koordinaten in `RISSE.md` um eine Zelle versetzt.
 
@@ -427,6 +429,7 @@ Erste Lieferung (`bb183e98`, 20 Dateien): Gegenprüfung 2.3d mit Schuttschicht, 
 - Fehler im Bericht beim nativen Weg: wgpu hat Strahlabfragen experimentell auch unter DX12, nicht nur Vulkan; für DLSS gibt es eine gepflegte Anbindung (`dlss_wgpu`), aber nur unter Vulkan. Das widerspricht der Empfehlung „DX12 als Grundlage": XeSS und FSR-Zwischenbilder wollen DX12, DLSS über die Anbindung Vulkan.
 - Nicht prüfbar: Verhalten der Ausgabe mit großem Helligkeitsumfang auf den drei Testgeräten; tatsächliche Funktionslisten der drei Grafikkarten.
 - Reihenfolge für die Bildspur: 1 Funktionslisten der drei Karten auslesen, 2 lineare Farben mit Tonwertkurve, 3 Tiefe und Bewegungsvektoren ohne Zittern, 4 zeitliche Kantenglättung, 5 Strahlenlicht in Rechenshadern (im Bericht ausgelassen, obwohl sein Entrauschen 3 und 4 braucht), 6 zeitliche Hochskalierung, 7 nativer Bau, 8 Zwischenbilder.
+- Nachtrag (vom Planer nachgelesen): AMD bietet seit dem 28.10.2026 die Hochskalierung FSR 4.1.2 auch für die RX 7900 XTX an (laut AMD 3,07 ms bei 4K im Leistungsmodus, nativ gemessen); die Zwischenbilder von FSR 4 verlangen weiter eine RX 9000. Das zählt erst im nativen Bau. Zwischenbilder im Browser sind als eigenes Verfahren möglich, aber die Seite kann nicht steuern, wann ein Bild erscheint. Der Bericht rät, vorher die einfachere Bauart zu prüfen: Simulation mit 60 Schritten je Sekunde, Darstellung mit 120 echten Bildern, die zwischen zwei Simulationsständen interpolieren. Abschnitt 2 (Farbkette in fünf Schritten) und Abschnitt 4 (Bewegungsvektoren je Geometrieart mit Fehlerfällen) sind die Vorlage für den Auftrag „Bildgrundlage".
 
 **Welt-Vertrag „Große Welt" (Python-Referenz, geprüft durch Unteragent: 157 Tests selbst ausgeführt, alle bestanden; eigene Grenzfälle):** gut und weit ausgearbeitet, mit einer großen Lücke.
 
@@ -466,6 +469,7 @@ Erste Lieferung (`bb183e98`, 20 Dateien): Gegenprüfung 2.3d mit Schuttschicht, 
 - Alles Bestellte liegt vor: je Biom ein Höhenfeld über 1 km (8.001 × 8.001 Stützstellen), drei Ausschnitte 64 × 64 m in voller Feinheit, ein Würfel 64 m, Stofftabelle, Pflanzen, Verteilung. Alle 24 Ausschnitte sind lesbar (Prüfsummen stimmen); Stoffkennungen passen zu einer Tabelle mit 15 Zeilen. Höhenunterschied je Ausschnitt höchstens 11,4 m, passt also in den Kern von 16 m.
 - Überhänge sind echte Voxel (rund 24.000 Spalten je Ausschnitt, 9 %); 18 bis 24 % mehr Außenflächen als ein reines Höhenfeld.
 - **Hauptmangel:** Die 64-m-Ausschnitte aller sechs Biome haben dieselbe Form, eine Felsstufe neben einer Ebene. Ihre Höhenkarten stimmen zwischen den Biomen zu 98 bis 99,8 % überein (vom Planer an allen drei Ausschnitten und am Würfel nachgerechnet). Die 1-km-Höhenfelder unterscheiden sich dagegen (Übereinstimmung 0,07 bis 0,70). In den Ausschnitten unterscheiden sich die Biome also nur durch Stoffe und Pflanzen.
+- Der Bericht nennt das selbst als Absicht (vom Planer nachgelesen): ein einheitlicher Teststreifen (x 384 bis 576 m, z 448 bis 512 m) mit vergleichbaren Felskanten in allen Biomen. Die biomtypischen Großformen (Tafelberge, Kegel mit Krater, Schluchtwände) stehen nur im 1-km-Höhenfeld und sind dort nicht als feine Voxel ausgearbeitet. Die eigene Bildabnahme des Berichts erfüllt je Biom 0 bis 3 von 4 Zielbändern (Wüste 1, Hochland 0, Savanne 1, Dschungel 2, Vulkan 3, Kristall 3).
 - Ebenen zu 90 % völlig flach. Terrassenstufen in den 1-km-Feldern (Savanne: 27 % der Stützstellen auf 4-m-Stufen). Der Würfel ist Ausschnitt 2 mit 24 m Fels darunter. Stoffe haben je zwei Flächenfarben, keine Schichtung.
 - Loses Material: Wüste rund 1,0 Mio. Zellen Sand, Vulkan 0,25 bis 0,38 Mio. Asche, Kristall 0,65 Mio. Geröll. Das sind Testdaten für die Schuttschicht.
 - Pflanzen: 288 Modelle (8 Vorlagen × 6 je Biom), alle gültig (Teile ergeben das Modell, hängen zusammen, berühren das Elternteil, haben Anker), Raster stimmt. Nur 1 von 288 ist eine reine Umfärbung. Verteilung auf dem Raster mit Vierteldrehungen, ohne Skalierung.
@@ -475,7 +479,7 @@ Erste Lieferung (`bb183e98`, 20 Dateien): Gegenprüfung 2.3d mit Schuttschicht, 
 - Vorschaubilder weit von den Konzeptbildern entfernt: keine Tafelberge, kein Vulkankegel, keine Schlucht, keine Kristallnadeln; Kontrast 2 bis 7 gegen 9 bis 15 in den Vorlagen.
 - Kostenangaben exakt nachgerechnet (Wüste, Ausschnitt 1: 34.070.098 Zellen, 1.725 gemischte Blöcke, 464.490 Flächen).
 - Rangfolge für die Engine: 1 Wüste, 2 Hochland, 3 Savanne, 4 Kristall, 5 Dschungel, 6 Vulkan.
-- Folge: Stoffe, Pflanzen und loses Material sind übernehmbar. Die Geländeformen brauchen je Biom eine Nacharbeit (Tafelberge, Kegel, Schlucht, Nadeln), bevor der Auftrag „Testgelände als Daten" mehr als die Wüste aufnimmt.
+- Folge: Stoffe, Pflanzen und loses Material sind übernehmbar. Für die Geländeformen braucht es feine Ausschnitte an den typischen Stellen des jeweiligen 1-km-Felds (Tafelberg, Kraterrand, Schluchtwand, Kristallgruppe) statt im Teststreifen, bevor der Auftrag „Testgelände als Daten" mehr als die Wüste aufnimmt.
 
 **Stadt-Baukasten (geprüft durch Unteragent: alle 35 Datensätze mit eigenem Leser, 52 gelieferte Tests ausgeführt, eigene Rechenprobe zu Druck und Spannweite):** als Testdaten für Zerstörung brauchbar; die Einsturzregel fehlt.
 
@@ -483,7 +487,8 @@ Erste Lieferung (`bb183e98`, 20 Dateien): Gegenprüfung 2.3d mit Schuttschicht, 
 - 8 kleine Gebäude (30.800 bis 79.600 Zellen, bis 3 Geschosse), 6 mittlere (215.000 bis 429.000 Zellen, 4 bis 7 Geschosse), Einzelobjekte (Kugeltank 31.650, Stehtank 44.814, Containerstapel 74.240, Portalkran 55.496, Viadukt 87.936, Startturm 65.072, dazu Fußgängerbrücke, Schornstein, Laterne, Fahrzeuge), 9 Regelteile. Große Gebäude nur als Entwurf (Hochhaus geschätzt 2,58 und 3,93 Mio. Zellen).
 - **Testblock S01:** 512 × 512 × 128 Zellen, genau die Größe des Kerns. 2.946.022 feste Zellen (Erde 2,336 Mio., Beton 357.000, Stahl 124.000), 8 Bauwerke, jedes zellgleich mit seiner Quelle. Außenflächen 856.490 bei 0,125 m und 214.340 / 51.214 / 12.234 bei 0,25 / 0,5 / 1 m. Ein Plan für ein Viertel von 256 m liegt bei.
 - Tragwerksdaten sind lesbar (Gruppen, Abschnitte, Fugen), aber wenig trennscharf: 133 von 156 Gruppen sind als „tragend" markiert. Entfernt man nur die Stützen im Erdgeschoss, bleibt der Rest zu 100 % verbunden.
-- **Der bestellte Punkt „geschossweiser Einsturz" ist nur ein Vorschlag auf Papier**, ohne Code, Test oder Beleg.
+- **Der bestellte Punkt „geschossweiser Einsturz" ist nicht gerechnet**, kein Code, kein Test. Der Vorschlag selbst ist aber konkret und brauchbar (vom Planer nachgelesen): ein Lastkonto je Deckenfeld und begrenzte Auflagerkräfte. Je Deckenfeld drei Gleichungen (Summe der Auflagerkräfte gleich Gewicht, Momente um zwei Achsen); jede Auflagerkraft liegt zwischen 0 und ihrer Tragkraft; die Lasten der Geschosse darüber kommen dazu. Ohne Obergrenze ist das genau die heutige Schwerpunktregel, mit Obergrenze erkennt sie überlastete Stützen. Das ist der Kandidat für die Lastrechnung im Kern.
+- Rechenprobe des Berichts an drei Gebäuden gegen den Referenzlöser (Stützenfüße werden der Reihe nach entfernt; Zahl ist der erste Eingriff mit Befund): Wohnhaus B auf Stützen: Schwerpunktregel 6, mit Kraglänge 1, Referenz 9. Werkhalle A: 14, 14, Referenz 11. Wohnblock A: 15, 9, Referenz 12. Die heutige Kernregel (Schwerpunkt und Kraglänge) meldet also zweimal zu früh, einmal schon beim ersten Schnitt, weil ein hängender Stützenrest als ungestützt gilt, und einmal zu spät.
 - Eigene Rechenprobe des Unteragenten: Die Druckregel schlägt nie an (höchste Auslastung 0,82). Die Spannweitenregel mit den Abständen des Baukastens (Beton 3 m) meldet unversehrte Gebäude als gebrochen. Mit rund 5 m (Beton 5,4, Stahl 6, Ziegel 3,25, Holz 3; das Viadukt braucht 10,5 m) und einer Schwelle von 10 % ungestützter Masse trifft sie die exakte Referenz bei 2 von 3 Gebäuden. Das ist eine Eichung, keine Bestätigung. Heraus kommt ein fleckiger, gleichzeitiger Bruch, kein Einsturz Geschoss für Geschoss. Dafür braucht es eine Lastrechnung von oben nach unten.
 - Mängel: Tanks mit 3 Zellen Wandstärke wiegen 470 bis 660 t; der Portalkran ist kein Portalkran; das Bild ist weit von den Konzeptbildern entfernt (Kästen; Kanal ohne Wasser).
 
@@ -513,19 +518,56 @@ Erste Lieferung (`bb183e98`, 20 Dateien): Gegenprüfung 2.3d mit Schuttschicht, 
 - Übertragung auf 0,125 m: gleiche Entscheidungen, 4-mal so viele Schnitte, 16-mal so viele Streifen. Stoffwerte als Vorschlag (Stein 0,8 MPa und k 8, Mauerwerk 0,6 und 6, Beton 1,2 und 10, Stahl 10 und 20, Holz 0,4 und 12, Füllstoff 0,15 und 0); nur Stein und Mauerwerk sind an den Testbauwerken geprüft.
 - Einsturz Geschoss für Geschoss: nur eine Rechnung mit drei vorab getrennten Geschossen und angenommener Bremsstrecke, kein Voxelversuch. Die Aussage dahinter trägt: Eine Formel für das ganze Gebäude erzeugt keinen solchen Einsturz. Nötig ist eine Regel, die die Bruchstelle liefert; danach fällt der obere Teil als Körper, und der vorhandene Aufprallbruch erledigt den Rest.
 - Kein Enginecode, keine Kostenmessung. Die drei Rust-Dateien im Paket sind Kopien aus 2.3d.
-- Folge: D übernehmen als örtliche Prüfung, die den überlasteten Querschnitt zerdrückt (das Material wird Schutt). S nur als Spielregel, falls der Eigentümer sie will (k 8 bricht die Testbrücke früher als die Referenz, k 13 nicht). Für Momente und Lastverteilung fehlt weiter ein billiges Verfahren.
+- Folge: D übernehmen als örtliche Prüfung, die den überlasteten Querschnitt zerdrückt (das Material wird Schutt). S nur als Spielregel, falls der Eigentümer sie will (k 8 bricht die Testbrücke früher als die Referenz, k 13 nicht). Für Momente und Lastverteilung ist der Vorschlag aus dem Stadt-Bericht (Auflagerkräfte je Deckenfeld) der nächste Kandidat; er ist noch nicht gerechnet.
 
-**Strahlenlicht mit Referenzbild (fünf Archive; Bilddaten vom Planer nachgerechnet, Bilder angesehen, Bericht gelesen; Pfadverfolger nicht selbst gebaut):** die Referenz ist brauchbar und beantwortet die wichtigste Frage mit Zahlen.
+**Strahlenlicht, Speicherbedarf und Referenzbild (fünf Archive, Bericht 57 KB; vom Planer vollständig gelesen, Bilddaten nachgerechnet, Angaben zum eigenen Renderer am Quelltext geprüft, 21 Quellenaussagen durch Unteragent im Web geprüft):** der gehaltvollste Bericht der Lieferung. Er enthält drei Teile: eine Einordnung der neuen DirectX-Funktionen vom Oktober, einen Umbauplan für unser Strahlenlicht mit Speicherrechnung, und das Referenzbild.
+
+Teil 1, neue DirectX-Funktionen (Anlass war die Meldung „220-mal schneller"):
+
+- Am 28.10.2026 hat Microsoft drei Funktionen als Vorschau gezeigt: Geometrie in kleinen Gruppen (CLAS), eine in Bereiche geteilte oberste Suchstruktur (PTLAS) und Bauaufträge direkt von der Grafikkarte. Bestätigt.
+- Die 220-fache Beschleunigung steckt allein im Neubau der Suchstruktur (720 ms gegen 1,0 ms); das Strahlenschießen selbst wurde etwas langsamer (1,8 gegen 2,0 ms). Der Vergleich ist künstlich: Die alte Variante baut für jede Kopie eine eigene Struktur, obwohl man sie teilen könnte. Das steht in Microsofts eigenem Beispieltext (bestätigt).
+- Für uns: Im Browser nicht erreichbar. WebGPU hat keine Strahlverfolgung der Hardware; die Normung hat im Oktober 2026 erst begonnen (bestätigt). Nativ laufen die neuen Funktionen auf allen RTX-Karten und auf Radeon RX 9000; die RX 7900 XTX ist nicht gelistet, für die Arc 140T fand sich kein Eintrag. Die RTX PRO 500 hat 6 GB und 35 bis 75 W.
+- Die Ideen dahinter hat Hestia schon oder kann sie selbst bauen: kleine wiederverwendbare Blöcke, nur geänderte Bereiche neu bauen, eine Pflanzenvorlage für viele Exemplare, früh entscheiden, ob ein Block leer oder voll ist.
+
+Teil 2, Umbauplan für unser Strahlenlicht:
+
+- Befund am eigenen Renderer (vom Planer am Quelltext von 3.1 bestätigt): Der Lichtdurchgang schießt einen Sonnenstrahl bis 64 m und vier kurze Strahlen bis 1,5 m und erfährt nur „getroffen oder nicht". Er kennt weder Farbe noch Stoff des Treffers; farbiges Rückstrahllicht ist so nicht möglich. Pflanzen und Ferne fehlen in der Strahlstruktur.
+- **Speicher:** Die Bildpuffer sind das Große, nicht die Voxel. Zwei Positionsbilder mit 16 Byte je Bildpunkt und zwei Normalenbilder, dazu der Zwischenspeicher für Pflanzen: 150 MiB bei 1080p, 601 MiB bei 4K. Die Strahlstruktur des Geländes braucht 4 MiB. Vorschlag: statt der Position nur die Tiefe speichern (4 statt 16 Byte) und die Position zurückrechnen; spart 285 MiB bei 4K. Gerechnet (vom Planer nachgerechnet), nicht gemessen. Wichtig für die Arc, die sich den Arbeitsspeicher teilt, und für die RTX PRO 500.
+- Stoff je Treffer sparsam speichern: 8 Byte je Block und 4.096 Byte nur je gemischtem Block ergeben 6,75 MiB für das Gelände (1.710 von 9.216 Blöcken sind gemischt) und 33 MiB für alle 160 Pflanzenmodelle.
+- Pflanzen: Geometrie je Vorlage einmal, jedes Exemplar nur mit seiner Lage. Licht je Pflanzenfläche zu speichern ist zu teuer (ein Baum hat 46.646 Flächen; 1.000 Bäume wären 356 MiB). Also nur ein begrenzter Nahbereich, Startwert 32 bis 64 MiB.
+- Eine Schnittstelle für alle Lichtverfahren mit drei Abfragen: nächster Treffer mit Stoff, „verdeckt ja oder nein", Durchlass. Darunter darf die Suchstruktur wechseln, ohne dass sich das Licht ändert.
+- Rückstrahllicht: Lichtsonden im Raster als Grundlage (2-m-Raster im Kern: 9.801 Sonden, 14,5 MiB, 1,25 Mio. Strahlen für eine volle Auffrischung), dazu wenige Detailstrahlen und ein zeitlicher Filter. Als Gegenversuch ein räumlicher Zwischenspeicher nach dem Vorbild SHaRC (20 bis 40 MiB). Wiederverwendung von Stichproben (ReSTIR) erst bei vielen Lampen.
+- Acht Regeln für Explosionen und Wind, unter anderem: Bild, Stoff, Strahlstruktur und Körperlage gehören zum selben Stand; neue Flächen bekommen sofort direktes Licht und verwerfen alte Bildgeschichte; eine entfernte Wand ändert Schatten weit weg; bei Wind kommen Bild und Strahlgeometrie aus derselben Stellung; fehlende Geometrie darf nie „freie Sicht" melden.
+- Stufentabelle des Berichts: Basis bis 1 Mio. Strahlen je Bild (Schattenkarten, Umgebungsverdeckung, grobe Sonden mit 4 bis 8 m), Standard 1 bis 2 Mio. (Sonden mit 2 m im Nahbereich), Hoch 2 bis 4 Mio. (Detailstrahlen, begrenzter Flächenspeicher). Vorschläge ohne Messung.
+- Fremdprojekte als Lesevorlagen (Existenz und Lizenz bestätigt): voxolith/renderer (Browser, MIT; passendste Datenhaltung), dubiousconst282/VoxelRT (MIT; Vergleich der Suchstrukturen: Der Sieger bei Kamerastrahlen gewinnt bei Rückstrahlung nicht), jamescatania1/voxel-raymarching (MIT), wistrand/voxler (Apache-2.0), dust-engine/dust (MPL-2.0). SHaRC steht unter einer NVIDIA-Lizenz, die offene Weitergabe und abgeleitete Werke einschränkt: als Idee nutzbar, nicht als Code.
+- Teardown rechnet nach Auskunft seines Entwicklers kein echtes Rückstrahllicht, sondern weiche Schatten, Umgebungsverdeckung und Verdeckung der Spiegelungen.
+- Kleine Fehler im Bericht (Webprüfung): „SHaRC v1.8.3" ist kein Veröffentlichungsstand, nur ein Zwischenstand; der Name „Tuxedo-Engine" ist nicht belegt; eine Quelle zur Arc 140T ist unpassend. Nicht erwähnt: Die RTX PRO 500 ist vor allem durch ihre Speicherbandbreite begrenzt; WGSL kennt keine 64-Bit-Zähler, ein Nachbau von SHaRC braucht den langsameren Sperrweg.
+- Eine fertige offene Umsetzung in WGSL für Lichtsonden, Zwischenspeicher oder Entrauscher wurde nicht gefunden (nur ein npm-Paket `speedball-gi` für three.js, das von sich sagt, es neige zu Lichtlecks). Wir bauen das selbst.
+
+Teil 3, Referenzbild:
 
 - Szene: die echte Lagune aus `lagoon_64m.hvxpack` (laut Bericht alle 9.216 Blöcke geprüft) mit 128 Pflanzen aus 23 Originalmodellen; 1,3 Mio. Dreiecke, 137 Stoffe. Einschränkungen: Das Gelände ist das ursprüngliche Paket mit Terrassen, nicht die in 3.1 umgeformte Lagune, und die Pflanzen wurden für dieses Bild neu verteilt. Für einen Vergleich muss die Engine genau diese Szene laden. Kamera, Sonne, Himmel und Belichtung liegen als Daten bei.
 - Verfahren: Pfadverfolgung auf dem Prozessor (Embree), bis zu 8 Streuungen, Laub mit 35 % Durchlass, Wasser als glatte brechende Fläche mit Absorption. Kein Entrauschen, keine Begrenzung heller Ausreißer. Stoffhelligkeiten, Laubdurchlass und Wasserwerte sind Annahmen.
 - Sieben Bilder mit vollem Helligkeitsumfang, 1.280 × 720: Referenz mit 2.048 Pfaden je Bildpunkt, Vorstufen mit 512 und 1.024, nur direktes Licht (Sonne und Himmel), dazu 1, 2 und 4 Pfade. Alle ohne ungültige Werte.
 - Nachgerechnet und gleich dem Bericht: Die beiden unabhängigen Hälften der Referenz unterscheiden sich im Anzeigebild im Mittel um 1,008 von 255 Stufen; 99 % der Abweichungen liegen unter 0,0102, der größte Ausreißer bei 95,6. Der Fehler fällt wie erwartet mit der Wurzel der Pfadzahl (Verhältnis 1,41). Üblicher Restfehler der Referenz 0,9 %; 97,7 % der Bildpunkte unter 5 %. Rund 400 Bildpunkte sind helle Ausreißer von Sonnenwegen über das Wasser (bis zum 200-Fachen der mittleren Helligkeit). Für Vergleiche diese Punkte ausnehmen oder den Median benutzen.
-- **Wie viel bringt Rückstrahllicht?** Im ganzen Bild 9 % der Helligkeit. In den Schatten (34 % der Bildpunkte) 43 %, und es ist wärmer: Dort stammen 53 % des roten, 43 % des grünen und 27 % des blauen Lichts aus Rückstrahlung. Sichtbar an den Terrassenwänden und unter Pflanzen. Rückstrahllicht lohnt sich also genau dort, wo das Bild heute flach und kalt wirkt.
-- **Was kostet es?** Ein Pfad je Bildpunkt braucht 6,1 Strahlabfragen (1 Kamerastrahl, 1,9 Folgestrahlen, 1,3 Schattenstrahlen, 2,0 Fortsetzungen durch Laub und Wasser). Ohne Kamerastrahl wären das bei 1080p rund 10,7 Mio. Strahlen je Bild, gegen ein Budget von 1 bis 4 Mio. Volle Pfadverfolgung je Bild scheidet damit auf allen Stufen aus. Rückstrahllicht muss gespeichert werden (Lichtsonden oder Flächenspeicher) und wird mit wenigen Strahlen je Bild aufgefrischt.
-- Bild mit 1 Pfad: stark verrauscht (mittlerer Fehler 21 von 255 Stufen), mit 4 Pfaden 10. Ein Entrauschversuch fehlt in der Lieferung.
-- Der Bericht enthält darüber hinaus einen Verfahrensvergleich (Lichtsonden als Grundlage, Flächenspeicher nur nah, ReSTIR erst bei vielen Lampen, schlanker zeitlicher Filter) mit eigenen Speicherrechnungen (Sonden im 2-m-Raster für den Kern: 9.801 Sonden, 14,5 MiB, 1,25 Mio. Strahlen für eine volle Auffrischung) und eine Stufentabelle. Das sind Vorschläge ohne Messung. Hinweis daraus: Teardown rechnet nach Auskunft seines Entwicklers kein echtes Rückstrahllicht, sondern weiche Schatten, Umgebungsverdeckung und Verdeckung der Spiegelungen.
-- Folge: Die Reihenfolge der Bildspur bleibt (Bildgrundlage zuerst). Der Auftrag zum Strahlenlicht bekommt drei feste Abnahmen gegen diese Referenz: dieselbe Szene laden, direktes Licht gegen `direct_512spp`, Gesamtbild gegen `reference_2048spp` (ohne die Ausreißerpunkte).
+- **Wie viel bringt Rückstrahllicht?** Im ganzen Bild 9 % der Helligkeit. In den Schatten (34 % der Bildpunkte) 43 %, und es ist wärmer: Dort stammen 53 % des roten, 43 % des grünen und 27 % des blauen Lichts aus Rückstrahlung. Sichtbar an den Terrassenwänden und unter Pflanzen.
+- **Was kostet es?** Ein Pfad je Bildpunkt braucht 6,1 Strahlabfragen (1 Kamerastrahl, 1,9 Folgestrahlen, 1,3 Schattenstrahlen, 2,0 Fortsetzungen durch Laub und Wasser). Ohne Kamerastrahl wären das bei 1080p rund 10,7 Mio. Strahlen je Bild, gegen ein Budget von 1 bis 4 Mio. Volle Pfadverfolgung je Bild scheidet auf allen Stufen aus; Rückstrahllicht muss gespeichert und mit wenigen Strahlen aufgefrischt werden.
+- Bild mit 1 Pfad: stark verrauscht (mittlerer Fehler 21 von 255 Stufen), mit 4 Pfaden 10. Ein Versuch zum Entrauschen oder zu Lichtsonden fehlt in der Lieferung.
+
+Was der Planer daraus zieht (Reihenfolge in Abschnitt 7):
+
+1. Zuerst messen und entschlacken, nicht mehr Strahlen: Speicherinventar und Zeiten je Durchgang auf allen drei Karten, Tiefe statt Position in den Bildpuffern. Das gehört in den Auftrag „Bildgrundlage".
+2. Die Engine muss in linearen Farben mit derselben Tonwertkurve rechnen wie die Referenz, sonst ist kein Zahlenvergleich möglich. Erste Abnahme: das heutige direkte Licht gegen `direct_512spp`. Das ergibt den Ausgangswert.
+3. Dann der Treffer mit Stoff und die Pflanzen in der Strahlstruktur (der 64er-Baum aus V3c ist die Basis). Ohne das bleibt jeder Rückstrahlversuch farblos wie in V3c.
+4. Dann gespeichertes Rückstrahllicht. Ob Sonden oder Zwischenspeicher, entscheidet ein Rechenversuch von ChatGPT mit dem gelieferten Pfadverfolger bei festem Strahlenbudget, bevor ein lokaler Agent etwas baut.
+5. Die neuen DirectX-Funktionen sind für den Browser ohne Bedeutung und laufen nativ auf zwei der drei Testkarten nicht. Kein Arbeitspaket.
+
+**Threads im Kern:** Die Datei `Bericht_parallel_threads.md` ist auf dem Branch leer (0 Byte, in beiden Lieferungen), und in keinem anderen Bericht steht etwas dazu. Es gibt nichts zu bewerten; der Auftrag wird neu gestellt. Einschätzung des Planers ohne Bericht:
+
+- Nichts im Plan hängt heute an Threads. Die beiden verfehlten Zeitabnahmen von 2.3d (längster Schritt 37 ms) entstehen bei vielen wachen Körpern in der Kontaktberechnung der Physikbibliothek.
+- Genau dort sind Threads heikel: Die Wiedergabe muss je WASM-Datei bitgleich bleiben, und eine parallel rechnende Physikbibliothek garantiert das nach bisherigem Wissen nicht. Das muss der Bericht klären.
+- Unkritisch wären eigene, gut teilbare Arbeiten mit fester Aufteilung und geordnetem Zusammenführen (Standprüfung je Gruppe, Bruchplanung, Schuttschicht, Netzbau).
+- Vor echten Threads steht die billigere Frage, ob die Arbeit im Schritt begrenzt ist (Mängel 2 bis 4 der Gegenprüfung). Erst wenn der Kern trotz harter Grenzen den Takt verfehlt, lohnt der Aufwand (Vorabversion von Rust, besondere Serverkopfzeilen für die ganze Anwendung).
 
 ### Gesamtauswertung der Berichte vom 01.12. (Planer)
 
@@ -533,14 +575,14 @@ Erste Lieferung (`bb183e98`, 20 Dateien): Gegenprüfung 2.3d mit Schuttschicht, 
 |---|---|---|---|
 | Gegenprüfung 2.3d | Quelltext richtig gelesen, Läufe auf altem Stand; acht Mängel an 2.3d bestätigt | Mängelliste als Abnahmepunkte | – |
 | Schuttschicht | Vertrag und Bilanz gut, vier Regeln unreif | Einheit, Zellregeln, Buchführung, Prüfgeschirr | festsitzendes Material, endlose Bewegung, Budget, runde Hügel; Daten aus 2.3d mit Stoff und Form |
-| Regeln D und S | ehrlich, Ergebnis negativ | D als örtliche Druckprüfung | Verfahren für Momente und Lastverteilung |
+| Regeln D und S | ehrlich, Ergebnis negativ | D als örtliche Druckprüfung | Lastrechnung über Auflagerkräfte je Deckenfeld (Vorschlag im Stadt-Bericht) rechnen |
 | Welt-Vertrag | weit ausgearbeitet, eine große Lücke | Ladezustände, Änderungsketten, kompakter Zusammenhang | Zusammenhangssuche mit frühem Ausstieg; Mengengrenze beim Nachladen |
 | Bauwerke | vollständig und sauber | alle zwölf Modelle | Einleser |
-| Stadt-Baukasten | Daten gut, Einsturzregel fehlt | 35 Datensätze, Testblock S01 | Einleser; trennschärfere Tragwerksmerkmale |
-| Biome | Daten gültig, Formen nicht biomtypisch | Stoffe, Pflanzen, loses Material; Wüste zuerst | Geländeformen je Biom neu; Einleser für gekachelte Modelle |
+| Stadt-Baukasten | Daten gut, Einsturzregel nur als Vorschlag | 35 Datensätze, Testblock S01, Vorschlag zur Lastrechnung | Einleser; trennschärfere Tragwerksmerkmale |
+| Biome | Daten gültig, feine Ausschnitte absichtlich einheitlich | Stoffe, Pflanzen, loses Material; Wüste zuerst | feine Ausschnitte an den typischen Stellen je Biom; Einleser für gekachelte Modelle |
 | Windraster V5 | Verfahren B mit einer Rundung am Ende | Datenlayout | Elternkette auf dem Prozessor; Flächenkosten messen |
 | WebGPU-Stand | stimmt fast durchweg | Reihenfolge der Bildspur | Funktionslisten der drei Karten |
-| Strahlenlicht | Referenz brauchbar | Referenzbilder als Abnahme; gespeichertes Rückstrahllicht | Bildgrundlage; dieselbe Szene in der Engine ladbar |
+| Strahlenlicht | gehaltvoll; Quellen stimmen, Referenz brauchbar | Referenzbilder als Abnahme; Umbauplan (Speicher, Treffer mit Stoff, Sonden) | Bildgrundlage; dieselbe Szene in der Engine ladbar; Rechenversuch zu Sonden |
 | Threads | leer geliefert (0 Byte) | – | neu ausgeben |
 
 Übergreifende Befunde:
@@ -574,10 +616,11 @@ Kernspur:
 
 Bildspur:
 
-1. Abschluss 3.1 (raue Felsflächen, Messung auf RTX und Arc).
-2. Bildgrundlage: Funktionslisten der drei Karten, lineare Farben mit Tonwertkurve, Bewegungsvektoren, zeitliche Kantenglättung.
-3. Strahlenlicht mit gespeichertem Rückstrahllicht, abgenommen gegen das Referenzbild.
-4. Nebel, Wolken, Tageszeit. 5. Hochskalierung. 6. Nativer Bau.
+1. Abschluss 3.1 (raue Felsflächen, Messung auf RTX und Arc) und Zusammenführung.
+2. „Bildgrundlage": Funktionslisten und Speicherinventar der drei Karten; lineare Farben mit derselben Tonwertkurve wie das Referenzbild; Tiefe statt Position in den Bildpuffern; Bewegungsvektoren je Geometrieart; zeitliche Kantenglättung. Abnahme: Referenzansicht laden und das direkte Licht der Engine gegen `direct_512spp` messen.
+3. „Treffer mit Stoff": eine Strahl-Schnittstelle mit drei Abfragen, Stoff je Treffer sparsam gespeichert, Pflanzen je Vorlage in der Strahlstruktur. Abnahme mit Prüfstrahlen aus dem Pfadverfolger.
+4. „Rückstrahllicht": Lichtsonden oder räumlicher Zwischenspeicher, entschieden durch den Rechenversuch von ChatGPT; zeitlicher Filter. Abnahme gegen das Referenzbild, getrennt für Schatten, und Reaktionszeit nach einem Durchbruch.
+5. Detailstrahlen, Spiegelungen, Wasser, leuchtende Stoffe. 6. Nebel, Wolken, Tageszeit. 7. Hochskalierung. 8. Nativer Bau.
 
 Testgelände:
 
@@ -585,7 +628,7 @@ Testgelände:
 2. Wüste und Stadtblock S01.
 3. Weitere Biome nach Nacharbeit der Geländeformen.
 
-Folgeaufträge an ChatGPT (Vorschlag des Planers, 01.12.): Schuttprobe nachbessern (vier Mängel) mit Daten aus 2.3d; billiges Verfahren für Momente und Lastverteilung, gemessen an den sechs Testbauwerken und drei Stadtgebäuden gegen die Referenz, mit der heutigen Kernregel als Vergleich; Geländeformen der sechs Biome; Bericht zu Threads neu ausgeben; Entrauschversuch an den gelieferten Bildern mit 1, 2 und 4 Pfaden. Weiter ausstehend: Explosion nach Energie, Nebel und Wolken, Feuer und Rauch.
+Folgeaufträge an ChatGPT (01.12., vom Eigentümer bestellt): Schuttprobe nachbessern (vier Mängel, Stücke mit Form und Stoff); Lastrechnung über Auflagerkräfte je Bauteil, gemessen an den sechs Testbauwerken und den drei Stadtgebäuden gegen die Referenz und gegen die heutige Kernregel; feine Biom-Ausschnitte an den typischen Stellen; Bericht zu Threads neu; Lichtversuch (Sonden, Zwischenspeicher und Entrauschen gegen die Referenz bei festem Strahlenbudget, dazu Prüfstrahlen). Weiter ausstehend: Explosion nach Energie, Nebel und Wolken, Feuer und Rauch.
 
 ## 8. Arbeitsregeln, die sich bewährt haben
 
@@ -597,6 +640,7 @@ Folgeaufträge an ChatGPT (Vorschlag des Planers, 01.12.): Schuttprobe nachbesse
 - Ergebnisse kommen als ZIP unter 30 MB mit Bericht, Rohdaten und Bildern.
 - Rechercheergebnisse gelten erst nach Prüfung gegen Code oder Messung.
 - Unteragenten des Planers laufen mit Sonnet 5.5 auf mittlerer Stufe (Vorgabe des Eigentümers vom 01.12., wegen des Kontingents). Der Planer prüft die Kernaussagen selbst gegen.
+- Berichte, aus denen Aufträge entstehen, liest der Planer selbst vollständig; Unteragenten rechnen nach und prüfen Quellen. Eine Zusammenfassung gilt erst, wenn die Gliederung des Berichts gegen den Eintrag abgeglichen ist.
 - Das GitHub-Repository ist öffentlich (am 01.12. festgestellt). Große Archive gehören in ein eigenes Repository, nicht in dieses.
 
 ## 9. Korrekturen an früheren Aussagen des Planers
@@ -609,3 +653,7 @@ Folgeaufträge an ChatGPT (Vorschlag des Planers, 01.12.): Schuttprobe nachbesse
 - Der Auftrag zu Paket 3.0 hat das Bild nicht abgenommen.
 - Der Richtwert „höchstens die Hälfte der Vordergrundfläche von Pflanzen bedeckt" in der Freigabe nach Bildhalt 2 war falsch gesetzt. Das Zielbild hat rund 55 % Pflanzenanteil an der Landfläche; der Agent ging auf 36 % und 8 % herunter, und der braune Fels wurde sichtbar.
 - „Lastweitergabe über einen groben Graphen übernehmen" war voreilig. Der Planer hat die Regel aus dem Einsturzbericht eingeplant, bevor sie gerechnet war; die Rechenprobe hat sie widerlegt.
+- 01.12.: Der Bericht zum Strahlenlicht wurde zuerst nur zur Hälfte gelesen und trotzdem eingetragen (es fehlten Speicher, Fremdprojekte, DirectX-Einordnung und der Vertrag für Explosionen). Nach Rückfrage des Eigentümers vollständig gelesen und neu eingetragen.
+- 01.12.: „Für Momente und Lastverteilung fehlt ein Verfahren" stimmte nicht. Der Stadt-Bericht enthält einen konkreten Vorschlag (Auflagerkräfte je Deckenfeld), der in der Zusammenfassung nur als „Papier" vorkam.
+- 01.12.: Die gleiche Form der Biom-Ausschnitte wurde als verdeckter Mangel dargestellt; der Bericht nennt sie als Absicht (Teststreifen).
+- 01.12.: Die Aussage der Gegenprüfung, auf dem 2.3d-Branch lägen alte WASM-Dateien, wurde als „für das Paket nicht zutreffend" geführt. Für GitHub stimmt sie.
