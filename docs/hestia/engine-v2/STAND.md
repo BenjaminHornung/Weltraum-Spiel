@@ -629,7 +629,16 @@ Vom Planer geprüft:
   - Dachschnittfall: kein Gewinn. In jedem Lauf 16 Schritte über 16,7 ms, 13 bis 16 über 25 ms, längster 42 bis 56 ms; die Physik macht dort unter 1 ms aus. Auffällig: Das ist schlechter als in der Zeitabnahme von 2.3d (2 Schritte über 25 ms, längster 37 ms). Der Messlauf hier startet ohne Vorlauf und ohne Takt, und der Rechner war mit 10 bis 27 % Fremdlast belegt; die Zahlen sind deshalb nicht direkt vergleichbar.
   - Die Prüfsumme des Kugelfalls ist unter Windows eine andere als unter Linux (`63ce09bc…` gegen `c7805eb5…`); die des Dachschnittfalls ist gleich. Das verletzt den Vertrag nicht (bitgleich je Binärdatei), zeigt aber, dass native Läufe verschiedener Rechnerarten nicht vergleichbar sind.
   - Einschränkung: Energieprofil „Ausbalanciert", Fremdlast 10 bis 27 % (ein Lauf 56 %, mit Ausreißern).
-- Stand der Entscheidung: Nativ ist der Gewinn groß und sicher (Freigaberegel des Berichts klar erfüllt, schon mit 2 Threads). Bitgleich in allen Versuchen. Im Browser ist der Weg gangbar, der Gewinn aber erst auf dem Prüfrechner gemessen (rund 25 % mit 4 Threads). Offen: Messung im Browser auf dem Tischrechner, beide Bauarten (ohne und mit SIMD), und der Laptop. Die Dachschnitte bleiben Sache der harten Grenzen.
+- **Messung im Browser auf dem Tischrechner (01.12., lokaler Agent, Chrome 158 und Edge 158, vier Bauarten; Bericht wörtlich unter `docs/hestia/engine-v2/recherche/Messbericht_WASM_Threads_Browser_Tischrechner_2026-12-01.md`; Stichproben der Übersichtstabelle vom Planer aus den Einzelzeilen nachgerechnet):**
+  - Prüfsumme je Bauart in allen Läufen gleich, seriell und mit 1 bis 8 Threads: ohne SIMD `dba8cf55d2eee0b0` (50 Läufe; dieselbe wie auf dem Linux-Prüfrechner des Planers), mit SIMD `56158ea3a33131c3` (50 Läufe).
+  - 95-%-Wert der Physik in Chrome: ohne SIMD 17,1 ms seriell, 9,5 mit 4 Threads, 8,9 mit 6. Mit SIMD 12,65 ms seriell, 6,2 mit 4 Threads (minus 51 %), 5,6 mit 6 (minus 56 %). Edge gleich.
+  - Schlechteste Sekunde des ganzen Schritts (Ziel 8 ms aus 2.3d): ohne SIMD mit keiner Threadzahl erreicht (bestenfalls 9,8 ms). Mit SIMD seriell 14,4 bis 14,9 ms, mit 4 Threads 6,9 bis 7,5, mit 6 Threads 6,6 bis 7,0. Das Ziel wird also im Browser mit SIMD und mindestens 4 Threads erreicht.
+  - Mit einem Thread ist die Bauart mit Threads praktisch so schnell wie die serielle.
+  - Nur die Kopfzeile `Document-Isolation-Policy` genügt in Chrome und Edge. Ohne Kopfzeilen scheitert der Start der Threads mit klarer Meldung; die serielle Bauart läuft.
+  - Start der Threads 8 bis 26 ms; Speicher 45 bis 70 MiB, je Thread rund 2 MiB mehr.
+  - Der längste einzelne Schritt bleibt bei 18 bis 22 ms, auch mit Threads. Das ist eigene Arbeit des Kerns, keine Physik.
+  - Einschränkung: Browser ohne sichtbares Fenster, Fremdlast 10 bis 20 %; Edge je ein Lauf.
+- Stand der Entscheidung (01.12. abends): Threads lohnen sich, nativ und im Browser, und die Wiedergabe bleibt bitgleich. Zusammen mit SIMD erfüllen sie die verfehlte Zeitabnahme des Kugelfalls. Die Dachschnitte bleiben Sache der harten Grenzen.
 - **Wann Threads benutzen? (Frage des Eigentümers am 01.12. nach einem „Klassifizierer"; Kurzversuch des Planers, nativ, ruhiger Prüfrechner):**
   - Threads werden nicht je Schritt erzeugt. Der Pool entsteht einmal beim Start (im Browser 17 bis 33 ms) und schläft; teuer ist nur das Wecken.
   - Die Entscheidung je Schritt trifft die Bibliothek schon selbst: Kontakte werden erst ab mehr als 64 anstehenden Paaren verteilt, darunter rechnet ein Thread.
@@ -638,7 +647,7 @@ Vom Planer geprüft:
   - Weil die Welt für jede Threadzahl bitgleich ist, darf die Wahl von gemessener Zeit abhängen, ohne die Wiedergabe zu gefährden. Vorschlag: Beim Start prüft der Kern die Voraussetzungen (isoliertes Dokument, mindestens 4 Kerne) und macht einen kurzen Eichlauf mit einer festen schweren Szene, seriell gegen Threads; er lädt die schnellere Bauart mit der besten Threadzahl bis höchstens 6. Das entspricht der Stufenwahl der Darstellung nach gemessener Grafikkartenzeit.
   - Ein gelernter Klassifizierer ist nicht nötig; es gibt nur zwei wirksame Merkmale (Zahl der Kontaktpaare, Zahl der Kerne), und beide Schwellen sind messbar.
   - Der Eigentümer hat das am 01.12. so entschieden (E8).
-- Empfehlung des Planers: Threads als zweite, wahlweise geladene Bauart des Kerns einplanen, mit 4 bis 6 Threads und seriellem Rückfall, nach dem Paket „Stoffe, harte Grenzen und Schuttschicht". Preis: Die Bauart mit Threads braucht die Vorabversion von Rust in der Baukette, und es werden vier WASM-Dateien statt zwei. Das entscheidet der Eigentümer nach der Browser-Messung.
+- Umsetzung: eigenes kleines Kernpaket „Kern mit Threads" (vier Bauarten, Wahl je Gerät nach E8, serieller Rückfall), unabhängig von der Schuttschicht. Preis: die Vorabversion von Rust nur für die Bauarten mit Threads, vier WASM-Dateien statt zwei, eine Server-Kopfzeile. Auftrag vom Planer am 01.12. geschrieben.
 
 **Nebel, Wolken und wandernde Sonne (Bericht 44 KB und Paket; vom Planer ganz gelesen; durch Unteragent geprüft: Rechnungen nachgerechnet, C++-Probe gebaut, eigene Grenzfälle):** ein gründlicher Entwurf mit vier Standbildern vom Prozessor. Kein Shader, keine Messung auf einer Grafikkarte.
 
