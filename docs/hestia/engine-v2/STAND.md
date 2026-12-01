@@ -173,6 +173,25 @@ Eigene Prüfung: veröffentlichten Stand `9aa0f08d` ausgecheckt, Lieferung darü
 - Vom Planer zusätzlich gefunden: Beim Dauerfeuer werden 45 % der Bruchstückzellen zu Partikeln; am Ende sind 22 % aller Zellen der Szene Partikel. Partikel verschwinden aus dem Bild und liegen nicht als Material in der Welt. Das ist der stärkste Grund für die Schuttschicht als nächstes Kernpaket.
 - An der eingebundenen Physikbibliothek wurde nichts weiter geändert (geprüft; nur Zeilenenden und Dokumentation).
 
+### Gegenprüfung von 2.3d durch ChatGPT (01.12.; durch Unteragent an der 2.3d-Lieferung nachgestellt, eigene Läufe mit WASM und nativem Bau)
+
+Vorab: Die Gegenprüfung hat 2.3d nie ausgeführt. Ihre „selbst ausgeführten" Zahlen stammen von den WASM-Dateien aus 2.3c (`351686ed…`, `b32e6377…`). Ihre Lektüre des Quelltexts von 2.3d trifft dagegen zu. Die Behauptung, die 2.3d-Lieferung enthalte WASM aus 2.3c, stimmt für das Paket nicht (Prüfsummen `61cc6c09…` und `524350e7…` passen). Zu prüfen bleibt der GitHub-Branch, sobald 2.3d dort liegt.
+
+An 2.3d bestätigte Mängel, jeweils mit Rezept nachgestellt:
+
+1. Die Standprüfung beginnt bei jedem berührenden Eingriff neu. Halle im Rezept des Prüfers: Dach löst sich in Schritt 120; mit einem Schnitt je Schritt im Dachbereich (224 Schritte lang) erst in Schritt 326. Ferne Schnitte stören nicht mehr (siehe oben).
+2. Keine Obergrenze für direkte Eingriffe je Schritt. 20 Kugeln mit Radius 16 in einem Schritt: 244.092 Arbeitseinheiten statt 6.000, 133 bis 215 ms. Das Arbeitsbudget ist keine harte Grenze (eine Kugel: 17.076 von 6.000). Der Aufbau einer Szene rechnet die Standprüfung unbegrenzt (Halle 144 ms, Sprengplatz 2.176 ms).
+3. Der Ausweichweg bei Überlast macht beliebig große Stücke zu einem einzigen Partikel (ein Partikel mit 8.364 Zellen; bei Grenze 1 sogar 93.767 Zellen). 74,7 % der Partikel entstehen aus Mangel an Körperplätzen. Mehr erlaubte Körper senken den Partikelanteil (240 / 480 / 800 aktive Körper: 34.380 / 29.669 / 20.920 Zellen), kosten aber Schrittzeit (95-%-Wert 24,5 / 34,2 / 44,8 ms).
+4. Bruchplanung und Rückführung kommen unter wartendem Schaden nur in jedem vierten Schritt an die Reihe. Das ist die Ursache des verzögerten Aufprallbruchs (104 gegen 182). Die Messgröße für die Wartezeit zeigt 0, während ein Plan 635 Schritte alt ist.
+5. Material verschwindet ohne Ereignis: Reste ab 8 Zellen werden bei der Rückführung als entfernt gebucht (1.224 Zellen, 4.303 kg in 12 von 25 Rückführungen); dazu Zellen, die über den Rand der Bodenplatte fallen.
+6. Zurückgeführter Schutt hat keine Druckauflage: Schneidet man die unterste zurückgeführte Zelle weg, lösen sich alle 320 Zellen erneut.
+7. Eine dünne Felsverbindung trägt beliebig weit (Lippe 20 m lang, Querschnitt 4 × 2 Zellen, hält an ihrem Ende; Fels umgeht die Kraglänge). Die Aufstandsfläche ist nur eine Draufsicht: Auch ein Kontakt von oben zählt als Stütze.
+8. Wiedergabe gilt nur je WASM-Datei; kein Speichern und Laden; der Impuls von `submit_sphere` ist unbegrenzt.
+
+Nicht nachstellbar: Durchtunneln über den Drehradius. Kleiner Fehler in der Lieferung: Koordinaten in `RISSE.md` um eine Zelle versetzt.
+
+Folge: Die Punkte 2 bis 6 gehören in den Kernauftrag „Schuttschicht" (Obergrenze für Eingriffe je Schritt, faire Bedienung von Bruchplanung und Rückführung, Größengrenze im Partikel-Ausweichweg, jedes verschwundene Material als Ereignis, Auflage für liegenden Schutt). Punkt 7 gehört zur Tragfähigkeit.
+
 ### Neue Punkte aus Paket 2.3c
 
 - Zwei Patches in der eingebundenen Physikbibliothek: `rapier-r03-wake.patch` (der Kern entscheidet beim Rückführen selbst, wen er weckt) und `parry3d-voxels-narrow-phase.patch` (schnellere Kontaktberechnung zwischen Voxelkörpern; sie machte 90 bis 95 % der Physikzeit aus). Beide sind dokumentiert und rückbaubar; sie müssen bei jedem Wechsel der Bibliothek neu geprüft werden.
@@ -380,7 +399,7 @@ Reihenfolge laut Planer: ChatGPT erarbeitet Biompakete und einen Stadt-Baukasten
 |---|---|---|
 | Gewicht und Härte der Stoffe | Im Kern: Dichte, Festigkeit, Bruchenergie, Bruchmuster, Kraglänge je Stoff; Masse je Körper exakt; Aufprallbruch und Kugelschaden hängen von der Bruchenergie ab | Reibung ist für alle Stoffe 0,8; keine Stoffe für Stahl, Glas, Holz, Beton; Schnitt und Granate nehmen feste Formen weg |
 | Standfestigkeit | Schwerpunkt über der Aufstandsfläche, Kraglänge, Wiederholung bis stabil (2.3d) | Keine Lasten: Eine Stütze unter dem Schwerpunkt trägt ein ganzes Haus; beliebige Spannweiten zwischen zwei Stützen |
-| Loses Material | Rechenprobe von ChatGPT | Nichts im Kern; Partikel verschwinden |
+| Loses Material | Rechenprobe von ChatGPT mit exakter Bilanz und Wiederholung (01.12. geprüft, vier Regeln unreif) | Nichts im Kern; Partikel verschwinden |
 | Wasser | Rechenprobe von ChatGPT (Rohrmodell, eine Wassersäule je Spalte); in der Engine nur eine Wasserfläche als Bild | Simulation im Kern, Kopplung an Krater und Schutt, mehrere Schichten für Höhlen |
 | Strahlenlicht | Messversuch V3c auf dem Tischrechner: Sonne, Umgebungsverdeckung, ein indirekter Strahl; richtig und bezahlbar; noch kein Bildgewinn | Pflanzen und Ferne in der Strahlstruktur, Glättung, farbiges Rückstrahllicht, Spiegelungen, leuchtende Stoffe, Laptop-Werte |
 | Bildgrundlage | Beleuchtung rechnet in Anzeigefarben | Lineare Farben mit großem Helligkeitsumfang und Tonwertkurve, Bewegungsvektoren, zeitliche Kantenglättung; Voraussetzung für Entrauschen und Hochskalierung |
@@ -393,9 +412,9 @@ Vom Planer zusätzlich genannt, weil sie zu einem Stand der Technik gehören: Fe
 
 Vom Planer am 01.12. an ChatGPT vorgeschlagene Aufträge (Ergebnisse stehen aus): Gegenprüfung 2.3d; Schuttschicht mit echten Partikelströmen; Welt-Vertrag als Referenz; Wind in ganzen Zellschritten; Bauwerke als Voxelmodelle; Biompakete (sechs Biome); Stadt-Baukasten; Tragfähigkeit (Druck und Spannweite) an den sechs Testbauwerken; Bildgrundlage, Hochskalierung und Zwischenbilder im Browser (aktueller Stand); Strahlenlicht mit Referenzbild durch Pfadverfolgung aus eigenen Daten; Explosion nach Energie mit Druckwelle und Stoffwerten; Nebel, Wolken und Tageszeit; Threads im Kern (aktueller Stand); Feuer und Rauch.
 
-### Berichte von ChatGPT vom 01.12. (Branch `research/hestia-reports-2026-12-01`, 20 Dateien, 239 MB)
+### Berichte von ChatGPT vom 01.12. (Branch `research/hestia-reports-2026-12-01`, Stand `dbcbde32`, 27 Dateien, 351 MB)
 
-Geliefert: Gegenprüfung 2.3d mit Schuttschicht, Bauwerke, sechs Biome, Welt-Vertrag, Stadt-Baukasten, WebGPU-Stand, Windraster V5. Leer geliefert: Bericht zu Threads (0 Byte). Noch nicht geliefert: Tragfähigkeit, Strahlenlicht mit Referenzbild, Explosion nach Energie, Nebel und Wolken, Feuer und Rauch. Die Prüfung läuft über Unteragenten; Urteile werden hier nachgetragen.
+Erste Lieferung (`bb183e98`, 20 Dateien): Gegenprüfung 2.3d mit Schuttschicht, Bauwerke, sechs Biome, Welt-Vertrag, Stadt-Baukasten, WebGPU-Stand, Windraster V5. Zweite Lieferung (`dbcbde32`, 7 Dateien): Tragfähigkeit als „Regeln D und S“, Strahlenlicht mit Referenzbild (fünf Archive); Prüfung läuft. Leer geliefert: Bericht zu Threads (0 Byte). Noch nicht geliefert: Explosion nach Energie, Nebel und Wolken, Feuer und Rauch. Die Prüfung läuft über Unteragenten; Urteile werden hier nachgetragen. Das Urteil zur Gegenprüfung 2.3d steht in Abschnitt 4.
 
 **WebGPU-Stand (Bericht geprüft durch Unteragent mit Webquellen, 25 Aussagen):** Die Browser-Seite stimmt fast durchweg; zehn zufällig gezogene Quellenangaben existieren und sagen, was der Bericht behauptet.
 
@@ -441,6 +460,47 @@ Geliefert: Gegenprüfung 2.3d mit Schuttschicht, Bauwerke, sechs Biome, Welt-Ver
 - Außenflächen in voller Feinheit: 6.500 bis 58.000 je Modell.
 - Abweichung vom Vorlagenbild: Das Bild zeigt ein halb eingestürztes Haus, geliefert ist ein unversehrtes. Für Zerstörungstests ist das richtig so. Das Dach ist als Treppe gestuft.
 - Offen: Ein in der Lieferung genannter Ordner mit Prüfbelegen fehlt. Die Brücke steht nach der geometrischen Regel auch ohne Mittelpfeiler; das ist die bekannte Lücke der Standregel, kein Fehler der Modelle.
+
+**Sechs Biompakete (geprüft durch Unteragent mit eigenem Leser; Hauptaussage vom Planer nachgerechnet):** als Daten vollständig, aber die Geländeformen sind nicht biomtypisch.
+
+- Alles Bestellte liegt vor: je Biom ein Höhenfeld über 1 km (8.001 × 8.001 Stützstellen), drei Ausschnitte 64 × 64 m in voller Feinheit, ein Würfel 64 m, Stofftabelle, Pflanzen, Verteilung. Alle 24 Ausschnitte sind lesbar (Prüfsummen stimmen); Stoffkennungen passen zu einer Tabelle mit 15 Zeilen. Höhenunterschied je Ausschnitt höchstens 11,4 m, passt also in den Kern von 16 m.
+- Überhänge sind echte Voxel (rund 24.000 Spalten je Ausschnitt, 9 %); 18 bis 24 % mehr Außenflächen als ein reines Höhenfeld.
+- **Hauptmangel:** Die 64-m-Ausschnitte aller sechs Biome haben dieselbe Form, eine Felsstufe neben einer Ebene. Ihre Höhenkarten stimmen zwischen den Biomen zu 98 bis 99,8 % überein (vom Planer an allen drei Ausschnitten und am Würfel nachgerechnet). Die 1-km-Höhenfelder unterscheiden sich dagegen (Übereinstimmung 0,07 bis 0,70). In den Ausschnitten unterscheiden sich die Biome also nur durch Stoffe und Pflanzen.
+- Ebenen zu 90 % völlig flach. Terrassenstufen in den 1-km-Feldern (Savanne: 27 % der Stützstellen auf 4-m-Stufen). Der Würfel ist Ausschnitt 2 mit 24 m Fels darunter. Stoffe haben je zwei Flächenfarben, keine Schichtung.
+- Loses Material: Wüste rund 1,0 Mio. Zellen Sand, Vulkan 0,25 bis 0,38 Mio. Asche, Kristall 0,65 Mio. Geröll. Das sind Testdaten für die Schuttschicht.
+- Pflanzen: 288 Modelle (8 Vorlagen × 6 je Biom), alle gültig (Teile ergeben das Modell, hängen zusammen, berühren das Elternteil, haben Anker), Raster stimmt. Nur 1 von 288 ist eine reine Umfärbung. Verteilung auf dem Raster mit Vierteldrehungen, ohne Skalierung.
+- **Falle für den Einleser:** Jede `.vox`-Datei ist in 4 Kacheln zerlegt (der Dschungelriese in 8) und nutzt einen Szenengraphen. Wer nur das erste Modell liest, erhält ein Viertel.
+- Der Dschungelriese ist 19,9 m hoch, mehr als der Kern von 16 m.
+- Besonderheiten (Lava, Leuchten, Kristallbruch) sind nur Daten und Regeltext; nichts davon wurde simuliert.
+- Vorschaubilder weit von den Konzeptbildern entfernt: keine Tafelberge, kein Vulkankegel, keine Schlucht, keine Kristallnadeln; Kontrast 2 bis 7 gegen 9 bis 15 in den Vorlagen.
+- Kostenangaben exakt nachgerechnet (Wüste, Ausschnitt 1: 34.070.098 Zellen, 1.725 gemischte Blöcke, 464.490 Flächen).
+- Rangfolge für die Engine: 1 Wüste, 2 Hochland, 3 Savanne, 4 Kristall, 5 Dschungel, 6 Vulkan.
+- Folge: Stoffe, Pflanzen und loses Material sind übernehmbar. Die Geländeformen brauchen je Biom eine Nacharbeit (Tafelberge, Kegel, Schlucht, Nadeln), bevor der Auftrag „Testgelände als Daten" mehr als die Wüste aufnimmt.
+
+**Stadt-Baukasten (geprüft durch Unteragent: alle 35 Datensätze mit eigenem Leser, 52 gelieferte Tests ausgeführt, eigene Rechenprobe zu Druck und Spannweite):** als Testdaten für Zerstörung brauchbar; die Einsturzregel fehlt.
+
+- 35 Datensätze als Voxeldaten, alle gültig: je ein zusammenhängendes Stück, Palettenindex gleich Stoffkennung 1 bis 7, Wände mindestens 2 Zellen, Decken, erreichbare Treppen.
+- 8 kleine Gebäude (30.800 bis 79.600 Zellen, bis 3 Geschosse), 6 mittlere (215.000 bis 429.000 Zellen, 4 bis 7 Geschosse), Einzelobjekte (Kugeltank 31.650, Stehtank 44.814, Containerstapel 74.240, Portalkran 55.496, Viadukt 87.936, Startturm 65.072, dazu Fußgängerbrücke, Schornstein, Laterne, Fahrzeuge), 9 Regelteile. Große Gebäude nur als Entwurf (Hochhaus geschätzt 2,58 und 3,93 Mio. Zellen).
+- **Testblock S01:** 512 × 512 × 128 Zellen, genau die Größe des Kerns. 2.946.022 feste Zellen (Erde 2,336 Mio., Beton 357.000, Stahl 124.000), 8 Bauwerke, jedes zellgleich mit seiner Quelle. Außenflächen 856.490 bei 0,125 m und 214.340 / 51.214 / 12.234 bei 0,25 / 0,5 / 1 m. Ein Plan für ein Viertel von 256 m liegt bei.
+- Tragwerksdaten sind lesbar (Gruppen, Abschnitte, Fugen), aber wenig trennscharf: 133 von 156 Gruppen sind als „tragend" markiert. Entfernt man nur die Stützen im Erdgeschoss, bleibt der Rest zu 100 % verbunden.
+- **Der bestellte Punkt „geschossweiser Einsturz" ist nur ein Vorschlag auf Papier**, ohne Code, Test oder Beleg.
+- Eigene Rechenprobe des Unteragenten: Die Druckregel schlägt nie an (höchste Auslastung 0,82). Die Spannweitenregel mit den Abständen des Baukastens (Beton 3 m) meldet unversehrte Gebäude als gebrochen. Mit rund 5 m (Beton 5,4, Stahl 6, Ziegel 3,25, Holz 3; das Viadukt braucht 10,5 m) und einer Schwelle von 10 % ungestützter Masse trifft sie die exakte Referenz bei 2 von 3 Gebäuden. Das ist eine Eichung, keine Bestätigung. Heraus kommt ein fleckiger, gleichzeitiger Bruch, kein Einsturz Geschoss für Geschoss. Dafür braucht es eine Lastrechnung von oben nach unten.
+- Mängel: Tanks mit 3 Zellen Wandstärke wiegen 470 bis 660 t; der Portalkran ist kein Portalkran; das Bild ist weit von den Konzeptbildern entfernt (Kästen; Kanal ohne Wasser).
+
+**Schuttschicht (C++-Rechenprobe; geprüft durch Unteragent: alle 11 Tests und der Lauf über 1.800 Schritte selbst ausgeführt, eigene Grenzfälle und 400 Zufallsszenen):** Datenvertrag und Bilanz sind übernehmbar; vier Regeln sind noch nicht reif.
+
+- Einheit: Eine Zelle fasst 16.711.680 Volumenteile (255 × 65.536; deckt die bisherigen Teiler für loses Material und Wasser ab). Loses Material und Wasser teilen sich diesen Raum; eine feste Zelle enthält nichts anderes. Auflockerung je Stoff als Bruch (zum Beispiel 2/3, also 1,5-faches Volumen); der Rest der Ganzzahldivision wird je Quelle mitgeführt.
+- Speicher: Referenz 40 Byte je Zelle. Vorschlag kompakt 12 Byte je Zelle, 50.240 Byte je Block. Das ist nur gerechnet, nicht gebaut; gemischte Stoffe in einer Zelle brauchen einen Nebenspeicher, der nicht beschrieben ist.
+- Nachgestellt: Wiederholung bitgleich (zwei Läufe und ein Wiederaufsetzen ab Schritt 1.500, Prüfsumme `b626e1c6…`). Erhaltung in allen 1.800 Schritten exakt (aus den Rohdaten nachgerechnet). Block- und Vorzeichengrenzen exakt und symmetrisch. 400 Zufallsszenen ohne Bilanzfehler und ohne schwebendes Material.
+- Einschränkung der „echten Daten": Die Partikel stammen aus 2.3c (35.123 Zellen in 5.685 Gruppen), nicht aus 2.3d, und tragen alle die Stoffkennung „unbekannt". Eine einzige Gruppe mit 8.364 Zellen (24 % der Menge) kommt als ein Punkt an; ihre Grundfläche ist geraten. Deshalb sind am Ende des Laufs erst 48 % abgelegt.
+- **Mangel 1, festsitzendes Material:** Aus einer Punktquelle bleiben 1 bis 8 % dauerhaft auf einem Wartekonto, obwohl daneben Platz ist (Grenze der Reichweite je Paket). In der Bilanz erhalten, im Bild unsichtbar: das alte Problem in klein.
+- **Mangel 2, endlose Bewegung:** 10 von 400 Zufallsszenen kommen nie zur Ruhe (zwei davon über 420.000 Schritte geprüft). Betroffen sind Gemische aus Stoffen mit verschiedenen Böschungswinkeln auf unebenem Grund.
+- **Mangel 3, Budget:** Die Arbeit an den Warteschlangen wird nicht gezählt (rund 4,4 ungezählte Schritte je Auftrag). Eine Explosion mit Radius 12 stellt 7.153 Änderungen auf einmal ein. Das Budget ist keine harte Zeitgrenze.
+- **Mangel 4, Böschung:** Der Hügel ist nicht rund: rund 26° entlang der Achsen, rund 35° über die Diagonalen.
+- Weitere Grenzen: Die Gruppe mit 8.364 Zellen braucht 5.847 Schritte (97 s) bis zur Ruhe. Material, das unter die Welt fällt, wird nur archiviert, ohne Rückweg. Explosionen werfen Material höchstens 1 bis 2 Zellen weit.
+- Darstellung nur als Vorschlag gerechnet: je lose Zelle ein Quader mit Füllhöhe, nur Außenflächen; 56.686 Rechtecke für 29.665 lose Zellen. Zeit für Netzbau und Hochladen nicht gemessen.
+- Zeit: 4.096 Zellbesuche je Schritt kosten im 95-%-Wert 2,6 ms, höchstens 10,9 ms (Prüfrechner); im Bericht 4,1 bis 17,6 ms.
+- Fehlt für den Kernauftrag: Stoff und Form der Partikel aus dem Kern (die Schnittstelle liefert heute keins von beiden); Rust-Layout mit Speichermessung; Kosten des Netzbaus; Wasserfluss und Poren; bewegte Körper als verdrängendes Volumen; ein gemeinsamer Schreibvorgang für Gelände und Schutt.
 
 Vorschlag des Planers: zwei Spuren nebeneinander wie bisher. Kernspur: Zusammenführung, Schuttschicht mit Tragfähigkeit, Große Welt, Wasser, Wetter. Bildspur: Bildgrundlage, Strahlenlicht, Nebel und Wolken mit Tageszeit, Hochskalierung; zuletzt nativer Bau mit Hersteller-Verfahren und Zwischenbildern.
 
