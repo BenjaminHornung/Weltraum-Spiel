@@ -41,6 +41,12 @@ Vier unabhängige Starts auf der RX 7900 XTX durchliefen je 120 geprüfte Ruhesc
 
 Die Zeiten stammen aus dem WASM-Kern im Browser-Worker. Das p95 ist der aufsteigend sortierte 114. Messwert von 120. Die Zellbilanz und die Ruhebedingungen wurden bei jedem Schritt geprüft.
 
+### Native Gegenmessung zum Leerlauf (D3)
+
+Die Windows-Release-Messung am Kernstand `9d953026` reproduziert die Größenordnung von 4,4 ms, wenn der erste Gelände-Snapshot aussteht. In zwei Läufen blieb er bis einschließlich Schritt 60 im Kern. In jedem dieser Schritte prüfte `World::step()` die Belegungsmasken aller 1.534 ausstehenden Blöcke erneut. Dieser Aufwand steckt in `totalMs`, außerhalb der Physik-Teilzeit. Das p95 lag bei 4,432 und 4,597 ms. Nach dem einmaligen `take_changes()` sank es in denselben Welten für die Schritte 61–120 auf 0,0012 und 0,0008 ms. Der Browser holt die Anfangsblöcke schon vor Schritt 1 ab. Zwei native Kontrollläufe mit dieser Reihenfolge ergaben die reguläre Endprüfsumme `6f76970cfcf45fd7`. In beiden verzögerten Läufen blieb die Zellbilanz exakt, die Ruheerkennung registrierte den stabilen Zustand jedoch erst in Schritt 61 statt 30 und ging damit anders in die Prüfsumme ein (`72feb2719bf25c51`). Ob der Linux-Lauf des Planers den Snapshot ebenfalls ausstehen ließ, geht aus seinem Vergleichswert allein nicht hervor. [480 native Einzelmessungen](nachpruefung/s01-leerlauf-handoff.ndjson)
+
+Wiederholbar im Ordner `engine/hestia-core` mit `cargo test --release --locked --lib structure::voxel_scene::tests::measure_idle_snapshot_handoff -- --exact --ignored --nocapture`. Die äußere Wanduhr umschließt nur `world.step()`. Die Abholung des ersten Snapshots dauerte separat 6,17 bis 7,38 ms.
+
 ## Sechs Stadtfälle
 
 | Nr. | Fall | Nachweis in der Stadtwelt |

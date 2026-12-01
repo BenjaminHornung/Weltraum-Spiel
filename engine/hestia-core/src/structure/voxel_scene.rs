@@ -210,6 +210,56 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "native S01 timing experiment; run explicitly in release mode"]
+    fn measure_idle_snapshot_handoff() {
+        use std::time::Instant;
+        let bytes = include_bytes!("../../../../apps/weltraum-browser/src/engine-v2/city/city-block.bin");
+        let mut delayed_hash = None;
+        // Reverse the order in the second pair to reduce warm-up bias.
+        for (run, publish_after) in [0, 60, 60, 0].into_iter().enumerate() {
+            let mut world = crate::World::city_view(crate::DEFAULT_SEED, bytes).unwrap();
+            let mut samples = Vec::new();
+            let mut first_snapshot_ms = 0.0;
+            let mut first_blocks = 0;
+            for completed in 0..=120 {
+                if completed >= publish_after {
+                    let start = Instant::now();
+                    let changes = world.take_changes();
+                    if completed == publish_after {
+                        first_snapshot_ms = start.elapsed().as_secs_f64() * 1000.0;
+                        first_blocks = changes.blocks.len();
+                        assert!(first_blocks > 0);
+                    } else {
+                        assert!(changes.blocks.is_empty());
+                    }
+                }
+                if completed == 120 { break; }
+                let start = Instant::now();
+                let report = world.step();
+                let wall_ms = start.elapsed().as_secs_f64() * 1000.0;
+                assert_eq!((report.initial_cells, report.terrain_cells), (2_946_022, 2_946_022));
+                assert_eq!((report.body_cells, report.particle_cells, report.stability_released_cells), (0, 0, 0));
+                samples.push(serde_json::json!({
+                    "step": report.step, "wallMs": wall_ms, "totalMs": report.total_ms,
+                    "physicsMs": report.physics_ms, "physicsStepMs": report.physics_step_ms,
+                    "pendingBlocks": report.changed_terrain_blocks,
+                    "settledStep": report.rest_settled_step
+                }));
+            }
+            let hash = world.state_hash();
+            if publish_after == 0 {
+                assert_eq!(hash, "6f76970cfcf45fd7");
+            } else {
+                assert_eq!(delayed_hash.get_or_insert_with(|| hash.clone()), &hash);
+            }
+            println!("{}", serde_json::json!({
+                "run": run + 1, "publishAfter": publish_after, "firstBlocks": first_blocks,
+                "firstSnapshotMs": first_snapshot_ms, "stateHash": hash, "samples": samples
+            }));
+        }
+    }
+
+    #[test]
     fn delivered_scene_preserves_occupied_cells_and_floor_connection() {
         let bytes = include_bytes!("../../../../apps/weltraum-browser/src/engine-v2/city/city-block.bin");
         let scene = VoxelScene::read(bytes).unwrap();
