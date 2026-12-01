@@ -15,6 +15,7 @@ Entscheidungen des Eigentümers:
 | E1 | Architektur frei, Bedingung: läuft im Browser und ist mit Playwright testbar. |
 | E2 | 0,125 m ist die kleinste Simulationszelle; feinere Details in Darstellung und Vorlagen. |
 | E3–E5 | Großes Ausmaß live; Wasser, Wetter, Lichtstufen; Zielbilder sind Vorlagen für Testgelände. |
+| E7 (01.12.) | Weitere Biome und eine Stadt kommen als Testgelände dazu. Alles bleibt Engine-Test. Die Stadt dient dazu, Zerstörung wirklich gut zu prüfen. Biome werden zunächst von Hand angelegt wie die Lagune; ein Biomgenerator wird später an diesen Beispielen „richtig" gebaut. Der Eigentümer ordnet das als Erweiterung ein, nicht als Kern. |
 | E6 (30.11.) | Die Engine muss beides können: auf starken Geräten gute Grafik mit Strahlverfolgung, besonderen Effekten und Shadern; auf schwächerer Hardware werden die Anforderungen gesenkt. |
 
 Architekturentscheidungen (Planer, auf Grundlage von E1):
@@ -353,6 +354,25 @@ Widersprüche zwischen Recherchen:
 Vom Planer nachgemessen an den 45 Pflanzenmodellen: zusammen 4.032.723 Voxel in 3.388 Blöcken (rund 26,5 MiB bei 2 Byte je Zelle). Außenflächen aller Modelle je Feinheit: 980.378 bei 0,0625 m, 259.044 bei 0,125 m, 71.710 bei 0,25 m, 20.332 bei 0,5 m. Jede gröbere Stufe kostet also rund ein Viertel.
 
 Erledigte Folgeaufträge an ChatGPT: Gelände passend zu den Bildern, Pflanzen als Voxeldateien, Standprüfung als Rechenprobe, einheitliches Speicherbudget. Offen: Gegenprüfung nach jedem Paket mit dem WASM (wartet auf 2.3c). Vorgeschlagen: Teilnummern und Drehpunkte je Pflanzenmodell für Wind; Bewertung des Fremdprojekts für Browser und veränderliche Welt.
+
+### Spur „Testgelände" (ab 01.12., Erweiterung neben dem Kern)
+
+Vorlagen des Eigentümers (Konzeptbilder, Gestaltungsvorgabe, kein Beleg): Übersicht mit fünf Biomen (Wüstenebene, Hochland-Wald, Vulkanlandschaft, Kristallfelder, Savannen-Plateau), eine Dschungelschlucht mit Wasserbecken und Leuchtpflanzen, drei Stadtbilder (Industrie und Raumhafen, Gartenstadt mit Kanälen, dichte Hochhausstadt).
+
+| Gelände | Was es in der Engine prüft | Voraussetzung im Kern |
+|---|---|---|
+| Wüstenebene | Sand als loses Material, Fernsicht | Schuttschicht für den Sand |
+| Hochland-Wald | sehr viele Bäume, Wind, Baumbruch | Windversuch |
+| Savannen-Plateau | Bodenbewuchs in großer Fläche, Schluchten | – |
+| Dschungelschlucht | Licht in Schluchten, leuchtende Stoffe, Wasser | mehr als 16 m Höhe (Große Welt), Lichtstufen |
+| Vulkanlandschaft | leuchtende Stoffe, zweite Flüssigkeit, Dampf | Wasser, Lichtstufen |
+| Kristallfelder | durchscheinender, spröder Stoff | Lichtstufen |
+| Stadtblock 64 m | Zerstörung an hohlen Gebäuden mit Stützen, Decken, mehreren Stoffen | Zusammenführung, Einleser für Bauwerke |
+| Stadtviertel, Hochhäuser | Einsturz großer Gebäude | Große Welt, Schuttschicht, Standregel mit Lasten |
+
+Grenzen heute: Der zerstörbare Kern ist 64 × 16 × 64 m. Der größte geprüfte Einzelkörper hat rund 100.000 Zellen; ein Hochhaus hätte Millionen. Die Standregel kennt keine Lasten, dünne Stützen tragen alles. Die Stadt wird das sichtbar machen und ist damit der Prüfstein für die nächsten Kernpakete.
+
+Reihenfolge laut Planer: ChatGPT erarbeitet Biompakete und einen Stadt-Baukasten. In der Engine zuerst „Testgelände als Daten" mit der Lagune als erstem Beispiel und der Wüste als zweitem, dann der Stadtblock.
 
 ## 7. Was läuft und was als Nächstes kommt
 
