@@ -374,6 +374,25 @@ Grenzen heute: Der zerstörbare Kern ist 64 × 16 × 64 m. Der größte geprüft
 
 Reihenfolge laut Planer: ChatGPT erarbeitet Biompakete und einen Stadt-Baukasten. In der Engine zuerst „Testgelände als Daten" mit der Lagune als erstem Beispiel und der Wüste als zweitem, dann der Stadtblock.
 
+### Stand je Merkmal (01.12., auf Frage des Eigentümers nach „State of the Art")
+
+| Merkmal | Stand | Fehlt |
+|---|---|---|
+| Gewicht und Härte der Stoffe | Im Kern: Dichte, Festigkeit, Bruchenergie, Bruchmuster, Kraglänge je Stoff; Masse je Körper exakt; Aufprallbruch und Kugelschaden hängen von der Bruchenergie ab | Reibung ist für alle Stoffe 0,8; keine Stoffe für Stahl, Glas, Holz, Beton; Schnitt und Granate nehmen feste Formen weg |
+| Standfestigkeit | Schwerpunkt über der Aufstandsfläche, Kraglänge, Wiederholung bis stabil (2.3d) | Keine Lasten: Eine Stütze unter dem Schwerpunkt trägt ein ganzes Haus; beliebige Spannweiten zwischen zwei Stützen |
+| Loses Material | Rechenprobe von ChatGPT | Nichts im Kern; Partikel verschwinden |
+| Wasser | Rechenprobe von ChatGPT (Rohrmodell, eine Wassersäule je Spalte); in der Engine nur eine Wasserfläche als Bild | Simulation im Kern, Kopplung an Krater und Schutt, mehrere Schichten für Höhlen |
+| Strahlenlicht | Messversuch V3c auf dem Tischrechner: Sonne, Umgebungsverdeckung, ein indirekter Strahl; richtig und bezahlbar; noch kein Bildgewinn | Pflanzen und Ferne in der Strahlstruktur, Glättung, farbiges Rückstrahllicht, Spiegelungen, leuchtende Stoffe, Laptop-Werte |
+| Bildgrundlage | Beleuchtung rechnet in Anzeigefarben | Lineare Farben mit großem Helligkeitsumfang und Tonwertkurve, Bewegungsvektoren, zeitliche Kantenglättung; Voraussetzung für Entrauschen und Hochskalierung |
+| Nebel und Wolken | Entfernungsdunst und gemalte Wolken; Wetterentwurf von ChatGPT | Volumetrischer Nebel mit Lichtstrahlen, volumetrische Wolken, Tageszeit mit wandernder Sonne |
+| Hochskalierung | nichts | Eigenes zeitliches Verfahren im Browser; Verfahren der Hersteller erst im nativen Bau |
+| Zwischenbilder | nichts | Verfahren der Hersteller nur nativ; eine eigene Zwischenbildberechnung im Browser ist denkbar, nie gemessen |
+| Wind | Teilnummern für 160 Pflanzenmodelle, Referenzvideo ausgewertet | Bewegung in der Engine, Bruch von Ästen |
+
+Vom Planer zusätzlich genannt, weil sie zu einem Stand der Technik gehören: Feuer und Rauch, Druckwelle mit Impuls und Glasbruch, Gelenke und Seile zwischen Körpern, mehrere Threads, Speichern und Laden, Nässe und Schnee auf Stoffen, Ton.
+
+Vorschlag des Planers: zwei Spuren nebeneinander wie bisher. Kernspur: Zusammenführung, Schuttschicht mit Tragfähigkeit, Große Welt, Wasser, Wetter. Bildspur: Bildgrundlage, Strahlenlicht, Nebel und Wolken mit Tageszeit, Hochskalierung; zuletzt nativer Bau mit Hersteller-Verfahren und Zwischenbildern.
+
 ## 7. Was läuft und was als Nächstes kommt
 
 Paket 2.3c ist abgeschlossen und auf GitHub. Paket 2.3d ist geliefert und vom Planer nachgeprüft (01.12.): fachlich erfüllt, Zeitabnahme in zwei Dauerlastfällen verfehlt. Offen: Einchecken und Push von 2.3d. Danach Zusammenführen von Kern (2.3d) und Lagune (3.1), dann Schuttschicht.
