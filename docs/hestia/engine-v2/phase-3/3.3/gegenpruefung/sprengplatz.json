@@ -1,0 +1,152 @@
+[
+  {
+    "directory": "light-stability-Lichtruhe-Haus",
+    "changed": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "gpuSamples": 120,
+    "gpuP95": {
+      "lightMs": 0.00844,
+      "composeMs": 0.05008,
+      "lightAndComposeMs": 0.05832,
+      "frameMs": 0.15628
+    },
+    "referenceGpuP95": {
+      "lightMs": 0.03852,
+      "composeMs": 0.06352,
+      "lightAndComposeMs": 0.14036,
+      "frameMs": 0.222
+    },
+    "adapter": {
+      "vendor": "amd",
+      "device": "0x744c",
+      "architecture": "rdna-3",
+      "description": "AMD Radeon RX 7900 XTX",
+      "isFallbackAdapter": false,
+      "timestampQuery": true
+    }
+  },
+  {
+    "directory": "light-stability-Lichtruhe-Sprengplatz",
+    "changed": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "gpuSamples": 120,
+    "gpuP95": {
+      "lightMs": 0.00884,
+      "composeMs": 0.05324,
+      "lightAndComposeMs": 0.06215999999999999,
+      "frameMs": 0.34912
+    },
+    "referenceGpuP95": {
+      "lightMs": 0.05064,
+      "composeMs": 0.12868,
+      "lightAndComposeMs": 0.13904,
+      "frameMs": 0.355
+    },
+    "adapter": {
+      "vendor": "amd",
+      "device": "0x744c",
+      "architecture": "rdna-3",
+      "description": "AMD Radeon RX 7900 XTX",
+      "isFallbackAdapter": false,
+      "timestampQuery": true
+    }
+  },
+  {
+    "directory": "light-stability-Lichtruhe-Sprengplatz-flacher-Fernblick",
+    "changed": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "gpuSamples": 120,
+    "gpuP95": {
+      "lightMs": 0.00868,
+      "composeMs": 0.05,
+      "lightAndComposeMs": 0.058359999999999995,
+      "frameMs": 0.32392
+    },
+    "referenceGpuP95": {
+      "lightMs": 0.06156,
+      "composeMs": 0.08496,
+      "lightAndComposeMs": 0.17604,
+      "frameMs": 0.46888
+    },
+    "adapter": {
+      "vendor": "amd",
+      "device": "0x744c",
+      "architecture": "rdna-3",
+      "description": "AMD Radeon RX 7900 XTX",
+      "isFallbackAdapter": false,
+      "timestampQuery": true
+    }
+  },
+  {
+    "directory": "sprengplatz-Messfall-grenade",
+    "kind": "grenade",
+    "comparedPixelsChanged": 6156,
+    "referencePixelsChanged": 6156,
+    "steps": 241,
+    "firstStep": 76,
+    "replay": {
+      "endStep": 399,
+      "recorded": "b8fbbf6ae6d86645",
+      "repeated": "b8fbbf6ae6d86645",
+      "wasmSha256": "ab4f36a5f8f4cf0bfeadbe011aba91916fabdf06ca287d8f1e5c38afb12cf210"
+    },
+    "commandCount": 1
+  },
+  {
+    "directory": "sprengplatz-Messfall-repeat-sphere",
+    "kind": "repeat-sphere",
+    "comparedPixelsChanged": null,
+    "referencePixelsChanged": null,
+    "steps": 3541,
+    "firstStep": 1,
+    "replay": {
+      "endStep": 4348,
+      "recorded": "111554e7a52aabdf",
+      "repeated": "111554e7a52aabdf",
+      "wasmSha256": "ab4f36a5f8f4cf0bfeadbe011aba91916fabdf06ca287d8f1e5c38afb12cf210"
+    },
+    "commandCount": 10
+  },
+  {
+    "directory": "sprengplatz-Messfall-sphere",
+    "kind": "sphere",
+    "comparedPixelsChanged": 6681,
+    "referencePixelsChanged": 6681,
+    "steps": 102,
+    "firstStep": 75,
+    "replay": {
+      "endStep": 210,
+      "recorded": "f9a76e6cebd2e86c",
+      "repeated": "f9a76e6cebd2e86c",
+      "wasmSha256": "ab4f36a5f8f4cf0bfeadbe011aba91916fabdf06ca287d8f1e5c38afb12cf210"
+    },
+    "commandCount": 1
+  },
+  {
+    "directory": "sprengplatz-Messfall-sprengplatz-unberuehrt",
+    "kind": "sprengplatz-unberuehrt",
+    "comparedPixelsChanged": 0,
+    "referencePixelsChanged": 0,
+    "steps": 127,
+    "firstStep": 1,
+    "replay": {
+      "endStep": 790,
+      "recorded": "a2f5bb429961f569",
+      "repeated": "a2f5bb429961f569",
+      "wasmSha256": "ab4f36a5f8f4cf0bfeadbe011aba91916fabdf06ca287d8f1e5c38afb12cf210"
+    },
+    "commandCount": 0
+  }
+]

@@ -37,5 +37,11 @@ describe("city material meshes", () => {
     const block = [...remesh][0];
     expect(new Set(materialsOf(projection.mesh(block)))).toEqual(new Set([4, 5]));
     expect(new Set(materialsOf(new TerrainProjection().mesh(block)))).toEqual(new Set([0]));
+
+    const updated = values.slice();
+    updated[0] = 6;
+    projection.apply({ ...changes, blockKeys: new Int32Array(), blockBits: new Uint8Array(), materialBlockValues: updated });
+    expect([...projection.drain().remesh].map(block => new Set(materialsOf(projection.mesh(block)))))
+      .toEqual([new Set([5, 6])]);
   });
 });

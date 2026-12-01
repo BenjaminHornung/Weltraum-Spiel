@@ -30,6 +30,8 @@ export class TerrainProjection {
         const key = blockKey(materialBlockKeys[3 * index], materialBlockKeys[3 * index + 1], materialBlockKeys[3 * index + 2]);
         const [start, end] = [materialBlockOffsets[index], materialBlockOffsets[index + 1]];
         this.materials.set(key, end - start === 1 ? materialBlockValues[start] : materialBlockValues.slice(start, end));
+        const block = this.blocks.get(key);
+        if (block) this.changed.set(key, block);
       }
     }
     for (let index = 0; index < blockKeys.length; index += 3) {

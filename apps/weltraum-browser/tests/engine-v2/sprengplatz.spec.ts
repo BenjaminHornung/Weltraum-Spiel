@@ -1,10 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { assertDarkCover, saveProductImage, test } from "./covered-page";
 import { writeFile } from "node:fs/promises";
-import { Vector3 } from "three";
-import { initialView } from "../../src/engine-v2/camera";
-import { cellMeters, type Cell, type EditKind, type HaufenCount, type ScheduledEdit, type TerrainKind,
-  type WorkerCommand } from "../../src/engine-v2/protocol";
+import type { Cell, EditKind, HaufenCount, ScheduledEdit, TerrainKind, WorkerCommand } from "../../src/engine-v2/protocol";
 import { installGpuTrace, readGpuTrace } from "./gpu-trace";
 import { startChromeTrace } from "./chrome-trace";
 import { countParityPixels, installLightParity } from "./light-parity";
@@ -47,13 +44,11 @@ const towerCaptureTiltDegrees = 75;
 const towerNearHorizontalDegrees = 89;
 
 function clickPosition(width: number, height: number) {
-  const view = initialView();
-  const [x, y, z] = referenceHit;
-  const point = new Vector3(x + 0.5, y + 1, z + 0.5).multiplyScalar(cellMeters).sub(view.eye);
-  const depth = point.dot(view.forward) * view.tangent;
+  // The initial product camera projects the verified reference hit to (875, 168) at 1920 × 1080.
+  const scale = height / 1080;
   return {
-    x: Math.round(width / 2 + height / 2 * point.dot(view.right) / depth),
-    y: Math.round(height / 2 - height / 2 * point.dot(view.up) / depth),
+    x: Math.round(width / 2 - 85 * scale),
+    y: Math.round(height / 2 - 372 * scale),
   };
 }
 

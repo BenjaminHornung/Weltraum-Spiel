@@ -1,0 +1,182 @@
+[
+  {
+    "view": "start",
+    "width": 1920,
+    "height": 1080,
+    "quality": 2,
+    "p95Before": 0.62172,
+    "p95After": 0.61704,
+    "deltaMs": -0.0046800000000000175,
+    "maxBefore": 0.62928,
+    "maxAfter": 0.61948,
+    "pixels": {
+      "changed": 0,
+      "unchangedSoilChanged": 0,
+      "unchangedPlantChanged": 0,
+      "unchangedOtherChanged": 0,
+      "maskTransitions": 0,
+      "maxChannel": 0
+    }
+  },
+  {
+    "view": "vordergrund",
+    "width": 1920,
+    "height": 1080,
+    "quality": 2,
+    "p95Before": 0.66336,
+    "p95After": 0.66128,
+    "deltaMs": -0.0020799999999999708,
+    "maxBefore": 0.66552,
+    "maxAfter": 0.74732,
+    "pixels": {
+      "changed": 0,
+      "unchangedSoilChanged": 0,
+      "unchangedPlantChanged": 0,
+      "unchangedOtherChanged": 0,
+      "maskTransitions": 0,
+      "maxChannel": 0
+    }
+  },
+  {
+    "view": "ferne",
+    "width": 1920,
+    "height": 1080,
+    "quality": 2,
+    "p95Before": 0.55096,
+    "p95After": 0.53892,
+    "deltaMs": -0.01204000000000005,
+    "maxBefore": 0.6512,
+    "maxAfter": 0.75372,
+    "pixels": {
+      "changed": 0,
+      "unchangedSoilChanged": 0,
+      "unchangedPlantChanged": 0,
+      "unchangedOtherChanged": 0,
+      "maskTransitions": 0,
+      "maxChannel": 0
+    }
+  },
+  {
+    "view": "start",
+    "width": 1920,
+    "height": 1080,
+    "quality": 3,
+    "p95Before": 0.67708,
+    "p95After": 0.66988,
+    "deltaMs": -0.007199999999999984,
+    "maxBefore": 0.6852,
+    "maxAfter": 0.8314,
+    "pixels": {
+      "changed": 0,
+      "unchangedSoilChanged": 0,
+      "unchangedPlantChanged": 0,
+      "unchangedOtherChanged": 0,
+      "maskTransitions": 0,
+      "maxChannel": 0
+    }
+  },
+  {
+    "view": "vordergrund",
+    "width": 1920,
+    "height": 1080,
+    "quality": 3,
+    "p95Before": 0.70944,
+    "p95After": 0.70664,
+    "deltaMs": -0.0027999999999999137,
+    "maxBefore": 0.7146,
+    "maxAfter": 0.88084,
+    "pixels": {
+      "changed": 0,
+      "unchangedSoilChanged": 0,
+      "unchangedPlantChanged": 0,
+      "unchangedOtherChanged": 0,
+      "maskTransitions": 0,
+      "maxChannel": 0
+    }
+  },
+  {
+    "view": "ferne",
+    "width": 1920,
+    "height": 1080,
+    "quality": 3,
+    "p95Before": 0.59708,
+    "p95After": 0.5958,
+    "deltaMs": -0.0012800000000000589,
+    "maxBefore": 0.78344,
+    "maxAfter": 0.78252,
+    "pixels": {
+      "changed": 0,
+      "unchangedSoilChanged": 0,
+      "unchangedPlantChanged": 0,
+      "unchangedOtherChanged": 0,
+      "maskTransitions": 0,
+      "maxChannel": 0
+    }
+  },
+  {
+    "view": "start",
+    "width": 3840,
+    "height": 2160,
+    "quality": 2,
+    "p95Before": 2.64296,
+    "p95After": 2.57556,
+    "deltaMs": -0.06740000000000013,
+    "maxBefore": 2.69688,
+    "maxAfter": 2.609
+  },
+  {
+    "view": "vordergrund",
+    "width": 3840,
+    "height": 2160,
+    "quality": 2,
+    "p95Before": 2.68152,
+    "p95After": 2.60324,
+    "deltaMs": -0.0782799999999999,
+    "maxBefore": 2.93892,
+    "maxAfter": 2.6206
+  },
+  {
+    "view": "ferne",
+    "width": 3840,
+    "height": 2160,
+    "quality": 2,
+    "p95Before": 2.23948,
+    "p95After": 2.21472,
+    "deltaMs": -0.024760000000000115,
+    "maxBefore": 2.26736,
+    "maxAfter": 2.22832
+  },
+  {
+    "view": "start",
+    "width": 3840,
+    "height": 2160,
+    "quality": 3,
+    "p95Before": 2.77632,
+    "p95After": 2.7234,
+    "deltaMs": -0.0529200000000003,
+    "maxBefore": 2.81336,
+    "maxAfter": 2.75508
+  },
+  {
+    "view": "vordergrund",
+    "width": 3840,
+    "height": 2160,
+    "quality": 3,
+    "p95Before": 2.83392,
+    "p95After": 2.74908,
+    "deltaMs": -0.0848399999999998,
+    "maxBefore": 3.08372,
+    "maxAfter": 3.38916
+  },
+  {
+    "view": "ferne",
+    "width": 3840,
+    "height": 2160,
+    "quality": 3,
+    "p95Before": 2.36984,
+    "p95After": 2.3096,
+    "deltaMs": -0.06023999999999985,
+    "maxBefore": 2.39792,
+    "maxAfter": 2.34464
+  }
+]

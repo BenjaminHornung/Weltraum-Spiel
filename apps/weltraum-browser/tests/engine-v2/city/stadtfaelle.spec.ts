@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { test } from "../covered-page";
 import { expectRx7900Xtx } from "../rx-adapter";
@@ -12,6 +12,7 @@ const reference = fileURLToPath(new URL("../../../../../docs/hestia/engine-v2/ph
 // Imageless mode (HESTIA_CITY_BILDLOS=1, dev server only) drives the normal simulation worker with the city WASM directly.
 // It is the fallback where the renderer cannot start, for example on SwiftShader.
 const imageless = process.env.HESTIA_CITY_BILDLOS === "1";
+const rx = !soft && !imageless && process.env.HESTIA_V2_GPU === "rx";
 const restHash = "6f76970cfcf45fd7";
 const cityCells = 2_946_022;
 // Native reference values of the planner (directly removed cells, cells released by the standing rule).
@@ -50,7 +51,14 @@ interface Row {
   step: number; totalMs: number; physicsMs: number; callMs: number; initial: number; terrain: number; bodyCells: number;
   particleCells: number; removed: number; unspawned: number; released: number; bodyCount: number; active: number;
   queue: number; hash?: string;
+  phases?: Record<Phase, number>;
 }
+
+const phases = ["generateMs", "applyMs", "connectivityMs", "stabilityMs", "formationMs", "rapierTransferMs",
+  "directEditsMs", "damageMs", "searchSetupMs", "queueDisconnectedMs", "invalidateReleasesMs", "releaseMs",
+  "releaseColliderMs", "returnMs", "returnColliderMs", "physicsStepMs", "physicsSweepMs", "impactObservationMs",
+  "penetrationCheckMs"] as const;
+type Phase = typeof phases[number];
 
 const percentile = (sorted: number[], p: number) => sorted[Math.max(0, Math.ceil(sorted.length * p) - 1)];
 function summary(values: number[]) {
@@ -87,12 +95,13 @@ async function picture(page: import("@playwright/test").Page, step: number, path
   await page.screenshot({ path });
 }
 
-const rows = (page: import("@playwright/test").Page) => page.evaluate(() => window.__engineV2!.steps.map(({ report: r, startedAt, endedAt }) => ({
+const rows = (page: import("@playwright/test").Page, includePhases = false): Promise<Row[]> => page.evaluate(fields => window.__engineV2!.steps.map(({ report: r, startedAt, endedAt }) => ({
   step: r.step, totalMs: r.totalMs, physicsMs: r.physicsMs, callMs: endedAt - startedAt, initial: r.initialCells,
   terrain: r.terrainCells, bodyCells: r.bodyCells, particleCells: r.particleCells, removed: r.directRemovedCellsTotal,
   unspawned: r.unspawnedCells, released: r.stabilityReleasedCells, bodyCount: r.bodyCount, active: r.activeBodies,
-  queue: r.releaseQueueLength, hash: (r as { stateHash?: string }).stateHash,
-})));
+  queue: r.releaseQueueLength, hash: r.stateHash,
+  phases: fields.length ? Object.fromEntries(fields.map(field => [field, (r as typeof r & Record<Phase, number>)[field]])) as Record<Phase, number> : undefined,
+})), includePhases ? phases : []);
 
 function balance(list: Row[]) {
   return list.filter(r => r.initial !== r.terrain + r.bodyCells + r.particleCells + r.removed + r.unspawned)
@@ -104,7 +113,8 @@ for (const variant of ["scalar", "simd"] as const) {
     test(`Stadtfall ${id} ${variant}`, async ({ page }, testInfo) => {
       test.setTimeout(1_800_000);
       const spec = id === "ruhe" ? undefined : cityCases[id];
-      const folder = `${reference}${id}/${imageless ? "software-bildlos/" : soft ? "software/" : ""}`;
+      const folder = `${reference}${id}/${imageless ? "software-bildlos/" : soft ? "software/" : rx ? "rx/" : ""}`;
+      const runName = rx ? `${variant}-${testInfo.repeatEachIndex + 1}` : variant;
       await mkdir(folder, { recursive: true });
       const errors: string[] = [];
       page.on("pageerror", error => errors.push(String(error)));
@@ -135,10 +145,14 @@ for (const variant of ["scalar", "simd"] as const) {
       }
       expect(await page.evaluate(() => window.__engineV2?.fatal)).toBeUndefined();
       const adapter = imageless ? undefined : await page.evaluate(() => window.__engineV2?.adapter);
-      if (!soft && process.env.HESTIA_V2_GPU === "rx") expectRx7900Xtx(adapter);
+      if (rx) {
+        expectRx7900Xtx(adapter);
+        expect(adapter?.timestampQuery).toBe(true);
+        expect(await page.evaluate(() => document.visibilityState)).toBe("visible");
+      }
       const pictures: { name: string; step: number; file: string }[] = [];
       const take = async (name: string, step: number) => {
-        const file = `${variant}-${name}.png`;
+        const file = `${runName}-${name}.png`;
         await advance(page, step);
         if (imageless) return;
         await picture(page, step, `${folder}${file}`);
@@ -154,6 +168,11 @@ for (const variant of ["scalar", "simd"] as const) {
         await take("nach-1", first);
         await take("nach-30", first + 29);
         await take("nach-120", first + 119);
+      } else if (rx) {
+        await take("start", 0);
+        await take("schritt-1", 1);
+        await take("schritt-30", 30);
+        await take("schritt-119", cityRestSteps - 1);
       }
       await advance(page, endStep);
       if (id === "F4") {
@@ -171,7 +190,20 @@ for (const variant of ["scalar", "simd"] as const) {
         if (capturedRow.hash) endHash = { step: capturedRow.step, hash: capturedRow.hash };
       }
       await take("ende", endStep);
-      const list = await rows(page);
+      if (rx) {
+        await page.waitForFunction(step => window.__engineV2!.frames.some(frame => frame.step === step && frame.gpu),
+          endStep, { timeout: 15_000 });
+      }
+      const frames = imageless ? [] : await page.evaluate(end => {
+        const firstFrameAtStep = new Map<number, { frame: number; step: number; frameMs: number | null }>();
+        for (const { frame, step, gpu } of window.__engineV2!.frames) {
+          if (step < 1 || step > end) continue;
+          const previous = firstFrameAtStep.get(step);
+          if (!previous || (previous.frameMs === null && gpu)) firstFrameAtStep.set(step, { frame, step, frameMs: gpu?.frameMs ?? null });
+        }
+        return [...firstFrameAtStep.values()];
+      }, endStep);
+      const list = await rows(page, id === "F4");
       expect(list.map(r => r.step)).toEqual(Array.from({ length: list.length }, (_, i) => i + 1));
       const violations = balance(list);
       const fixed = list.find(r => r.step === (id === "ruhe" ? cityRestSteps : spec!.steps));
@@ -183,7 +215,7 @@ for (const variant of ["scalar", "simd"] as const) {
         run = summarizeCityRun(list.map(r => ({ step: r.step, totalMs: r.totalMs, physicsMs: r.physicsMs, stateHash: r.hash,
           initialCells: r.initial, terrainCells: r.terrain, bodyCells: r.bodyCells, particleCells: r.particleCells,
           directRemovedCellsTotal: r.removed, unspawnedCells: r.unspawned, activeBodies: r.active, bodyCount: r.bodyCount })),
-        [], list.length, list[0].initial);
+        frames, endStep, cityCells);
       } catch (error) { runError = String(error); }
       const quietFrom = (test: (r: Row) => boolean) => {
         let from: number | null = null;
@@ -195,7 +227,8 @@ for (const variant of ["scalar", "simd"] as const) {
         return from;
       };
       const result = {
-        fall: id, objekt: spec?.object ?? "Ruhelauf ohne Eingriff", bauart: variant, software: soft || imageless, ohneBild: imageless,
+        fall: id, objekt: spec?.object ?? "Ruhelauf ohne Eingriff", bauart: variant, wiederholung: testInfo.repeatEachIndex + 1,
+        software: soft || imageless, ohneBild: imageless,
         hinweis: soft ? "Software-Renderer (SwiftShader). Bilder und Zeiten sind kein Beleg fuer die RX 7900 XTX." : undefined,
         adapter, viewport: page.viewportSize(), schrittweise: "Schritte laufen von Hand hintereinander, nicht im 60-Hz-Takt.",
         eingriffe: spec?.shots.map(s => ({ ...s, impuls: 2 })) ?? [], schritte: lastRow.step,
@@ -210,23 +243,42 @@ for (const variant of ["scalar", "simd"] as const) {
           direktEntferntGleich: lastRow.removed === planner[id as CityCaseId].removed } : undefined,
         schrittzeit: { gesamtMs: run?.coreMs, physikMs: run?.physicsMs, aufrufMs: summary(list.map(r => r.callMs)),
           schritteUeber16_7Ms: run?.stepsOver16_7Ms,
-          schlechtesteSekunde: run && { abSchritt: run.worstSimulatedSecond.firstStep, summeMs: run.worstSimulatedSecond.totalCoreMs } },
+          schlechtesteSekunde: run && { abSchritt: run.worstSimulatedSecond.firstStep, bisSchritt: run.worstSimulatedSecond.lastStep,
+            summeMs: run.worstSimulatedSecond.totalCoreMs } },
+        gpu: { zeitMs: run?.gpuMs, fehlendeZeitstempel: run?.missingGpuFrames, bilder: frames },
+        teilzeiten: id === "F4" ? Object.fromEntries(phases.map(phase => {
+          const values = list.map(row => row.phases![phase]);
+          expect(values.every(value => Number.isFinite(value) && value >= 0), phase).toBe(true);
+          return [phase, { ...summary(values), jeSchritt: values }];
+        })) : undefined,
         pruefungLaufdaten: runError ?? "ok",
-        keinKoerperWachAbSchritt: spec ? quietFrom(r => r.active === 0 && r.queue === 0) : null,
+        keinKoerperWachAbSchritt: quietFrom(r => r.active === 0 && r.queue === 0),
         keineKoerperUndPartikelAbSchritt: spec ? quietFrom(r => r.active === 0 && r.queue === 0 && r.particleCells === 0) : null,
-        pruefsumme: fixed?.hash ? { schritt: fixed.step, hash: fixed.hash } : null, pruefsummeEnde: endHash ?? null,
+        pruefsumme: fixed?.hash ? { schritt: fixed.step, hash: fixed.hash } : null,
+        pruefsummeEnde: endHash ?? (lastRow.hash ? { schritt: lastRow.step, hash: lastRow.hash } : null),
         bilder: pictures,
         verlauf: { schritt: list.map(r => r.step), gesamtMs: list.map(r => r.totalMs), physikMs: list.map(r => r.physicsMs),
           koerperzellen: list.map(r => r.bodyCells), partikelzellen: list.map(r => r.particleCells), koerper: list.map(r => r.bodyCount),
-          wach: list.map(r => r.active) },
+          wach: list.map(r => r.active), gelaende: list.map(r => r.terrain), direktEntfernt: list.map(r => r.removed),
+          nichtErzeugt: list.map(r => r.unspawned), geloest: list.map(r => r.released), warteschlange: list.map(r => r.queue) },
         seitenfehler: errors,
       };
-      await writeFile(`${folder}${variant}.json`, JSON.stringify(result, null, 1));
+      await writeFile(`${folder}${runName}.json`, JSON.stringify(result, null, 1));
       testInfo.annotations.push({ type: "ergebnis", description: `${id} ${variant}: Bilanz ${result.zellbilanz.ok ? "ok" : "VERLETZT"}` });
 
       expect(runError, "Laufdaten").toBeUndefined();
       expect(errors).toEqual([]);
       expect(violations, "Zellbilanz in jedem Schritt").toEqual([]);
+      if (rx) {
+        expect(pictures).toHaveLength(5);
+        expect(run?.gpuMs?.p50).toBeGreaterThan(0);
+        expect(result.pruefsummeEnde?.hash).toMatch(/^[0-9a-f]{16}$/);
+        if (testInfo.repeatEachIndex === 1) {
+          const previous: typeof result = JSON.parse(await readFile(`${folder}${variant}-1.json`, "utf8"));
+          expect(result.pruefsumme, "Prüfsumme am festen Schritt").toEqual(previous.pruefsumme);
+          expect(result.pruefsummeEnde, "Prüfsumme am Ende").toEqual(previous.pruefsummeEnde);
+        }
+      }
       if (id === "ruhe") {
         for (const row of list) {
           expect(row.terrain).toBe(cityCells);
@@ -240,18 +292,35 @@ for (const variant of ["scalar", "simd"] as const) {
   }
 }
 
-test("Stadtblock: normaler Mausklick setzt die normale Kugel", async ({ page }) => {
+test("Stadtblock: normaler Mausklick setzt die normale Kugel", async ({ page }, testInfo) => {
   test.skip(imageless, "Needs the renderer.");
   test.setTimeout(600_000);
   await page.goto("/?engineV2=stadtblock&measure=1&simd=1");
   await page.waitForFunction(() => document.querySelector(".sprengplatz[data-state=ready], .sprengplatz[data-state=error]"),
     undefined, { timeout: 240_000 });
   expect(await page.evaluate(() => window.__engineV2?.fatal)).toBeUndefined();
+  if (rx) expectRx7900Xtx(await page.evaluate(() => window.__engineV2?.adapter));
   await expect(page.getByRole("button", { name: "Kugelexplosion" })).toBeVisible();
   const { width, height } = page.viewportSize()!;
-  await page.getByLabel("Stadtblock", { exact: true }).click({ position: { x: width / 2, y: height / 2 } });
+  await page.screenshot({ path: testInfo.outputPath("stadt-vor-linksklick.png") });
+  // Front of Wohnhaus a in the normal overview, using a real canvas click.
+  await page.getByLabel("Stadtblock", { exact: true }).click({ position: { x: width * 0.5291, y: height * 0.7910 } });
   await page.waitForFunction(() => window.__engineV2!.inputs.length > 0 &&
     window.__engineV2!.steps.some(({ report }) => report.directRemovedCellsTotal > 0), undefined, { timeout: 120_000 });
   const input = await page.evaluate(() => window.__engineV2!.inputs[0]);
   expect(input.kind).toBe("sphere");
+  await page.waitForFunction(() => window.__engineV2!.frames.some(frame => frame.completedAt && frame.editSteps.length));
+  await page.screenshot({ path: testInfo.outputPath("stadt-nach-linksklick.png") });
+  await page.waitForFunction(() => {
+    const steps = window.__engineV2!.steps;
+    const hit = steps.find(({ edits }) => edits.includes("sphere"));
+    return hit && steps.at(-1)!.report.step >= hit.report.step + 30;
+  });
+  await page.screenshot({ path: testInfo.outputPath("stadt-truemmer.png") });
+  await writeFile(testInfo.outputPath("stadt-linksklick.json"), JSON.stringify(await page.evaluate(() => {
+    const probe = window.__engineV2!;
+    return { adapter: probe.adapter, input: probe.inputs[0], steps: probe.steps.map(({ report }) => ({
+      step: report.step, removed: report.directRemovedCellsTotal, bodies: report.bodyCount, particleCells: report.particleCells,
+    })) };
+  }), null, 2));
 });

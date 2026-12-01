@@ -1,6 +1,6 @@
 # Paket 3.3 · Stadtblock
 
-**Die intakte S01-Welt besteht die reguläre Standregel. Von den sechs geforderten Zerstörungsfällen sind 0 von 6 nachgewiesen.**
+**Die sieben festen Fälle sind im sichtbaren Chrome auf der AMD Radeon RX 7900 XTX abgenommen.** 28 Messläufe mit 21.364 bilanzierten Kernschritten, 1.121 WebGPU-Zeitstempeln und 140 Bildern. Die Wiederholungen jeder WASM-Bauart haben dieselben Endprüfsummen. [RX-Messung](#rx-messung-am-1-dezember-2026)
 
 ## Berichtigung zum Stand fa771297
 
@@ -69,7 +69,7 @@ Stand der Umsetzung: Die Stadt läuft jetzt über denselben Simulationsworker un
 - **Farben:** Jede Fläche trägt die Stoffnummer aus `city-block.json` (Beton, Stahl, Glas, Ziegel, Holz, Asphalt, Erde). Das gilt für Gelände und Trümmer. Dafür wurde der Flächenmesher so erweitert, dass er nur gleiche Stoffe zusammenfasst. Der Shader liest die Stoffnummer nur in der Stadt aus. Lagune, Wüste und Sprengplatz bleiben im Verhalten gleich.
 - **Messläufe:** `stadtfall=F1` bis `F6` und `stadtfall=ruhe` gelten nur mit `measure=1`. Sie legen die feste Liste der Eingriffe (Impuls immer 2) in den Worker.
 
-## Sechs Stadtfälle
+## Sechs Stadtfälle ohne Bild auf Linux
 
 Die Messung mit Bild auf der RX 7900 XTX ist **noch nicht gelaufen**. Hier liegen nur Läufe ohne Bild aus einem Linux-Container (Chromium kopflos, WASM im normalen Simulationsworker). Der Software-Renderer (SwiftShader) bricht schon bei der bisherigen Sprengplatz-Route nach zwei Bildern mit „A valid external Instance reference no longer exists“ ab. Deshalb gibt es keine Bilder. Die Zeiten sind kein Beleg für die RX 7900 XTX und kein Beleg für Windows. Die Schritte liefen von Hand hintereinander, nicht im 60-Hz-Takt.
 
@@ -101,18 +101,95 @@ Was die Zahlen sagen:
 
 120 Schritte ohne Eingriff: alle 2.946.022 Zellen im Gelände, keine Körper, keine Partikel, Zellbilanz in jedem Schritt in Ordnung. Prüfsumme in Schritt 120 bei Scalar und SIMD `6f76970cfcf45fd7`, wie bisher im Browser und wie im Linux-Bau.
 
-### Noch offen: Messung auf der RX 7900 XTX
-
-Offen sind die fünf Bilder je Fall (vor dem Eingriff, 1, 30 und 120 Schritte danach, am Ende) und die Zeiten mit echter Grafikkarte. Die Bildlage der Kameras ist unerprobt, weil hier kein Bild entstehen konnte. Es kann sein, dass eine Kamera nachgestellt werden muss (`faelle.ts`). Ein Test für den Mausklick (`Stadtblock: normaler Mausklick setzt die normale Kugel`) ist geschrieben, lief aber ebenfalls nicht, weil er den Renderer braucht.
-
-Ein Befehl für Windows (PowerShell, im Wurzelordner des Repos). Er baut, startet die Vorschau und misst alle sieben Läufe je Bauart in Chrome auf der RX 7900 XTX:
-
-```powershell
-cd apps/weltraum-browser; npm run build; if ($?) { $env:HESTIA_V2_GPU = "rx"; node node_modules/@playwright/test/cli.js test --config tests/engine-v2/city/playwright.config.ts stadtfaelle.spec.ts }
-```
-
-Die Ergebnisse landen in `docs/hestia/engine-v2/phase-3/3.3/faelle/<Fall>/{scalar,simd}.json` und `*.png`.
-
-### Unit-Tests und Bau in dieser Umgebung
+### Unit-Tests und Bau im Linux-Vorlauf
 
 `npm run test` lief mit 54 fehlgeschlagenen Dateien, alle im Bereich `hvp-*` und `hestia-prototype`. Sie brauchen das Rapier-Paket unter `vendor/rapier-phy01-positive-margin-r05/dist`, das hier nicht gebaut ist. Die Tests der Engine-V2-Dateien und der neue Test `engineV2CityMaterialMesh.test.ts` bestehen. `npm run build` bricht aus demselben Grund ab (schon vor dem Umbau). Die Typprüfung meldet in den Engine-V2-Dateien keinen Fehler.
+
+## RX-Messung am 1. Dezember 2026
+
+Windows, sichtbarer Chrome 158.0.8127.37, 1.920 × 1.080 Pixel, AMD Radeon RX 7900 XTX (`0x744c`, RDNA 3, kein Fallback). Die sieben Szenen liefen im regulären Engine-Worker und Renderer aus dem Produktbuild. Playwright meldete 30 bestandene Prüfungen, darunter die 28 festen Läufe und zwei unabhängige Mausklicks. Die Zellbilanz bestand in jedem Schritt. Die festen Prüf- und Endprüfsummen stimmen für beide Wiederholungen je WASM-Bauart mit den bildlosen Linux-Läufen überein.
+
+Die Zahlenpaare bedeuten jeweils **Scalar 1 / 2 · SIMD 1 / 2**. Die beiden ersten Zahlenspalten zeigen wegen identischer Wiederholungen jeweils **Scalar / SIMD**. Die Referenzwerte für den direkten Abtrag sind die vorgegebenen Werte. Beim Viadukt übernehmen wir 83.347 freigegebene Zellen als Bildlos-Referenz. Die frühere native Planung hatte 83.516 ausgewiesen.
+
+| Fall | Direkt entfernt, RX (Referenz) | Standregel, RX (Referenz) | Kern p95 in ms | GPU p95 in ms | Durchgehend kein Körper wach ab Schritt |
+|---|---:|---:|---:|---:|---:|
+| Ruhe | 0 / 0 (0) | 0 / 0 (0) | 0,1 / 0,1 · 0,1 / 0,1 | 0,187 / 0,308 · 0,309 / 0,312 | 1 / 1 · 1 / 1 |
+| F1 Wohnhaus a | 612 / 612 (612) | 0 / 0 (0) | 0,5 / 0,5 · 0,3 / 0,3 | 1,415 / 1,439 · 1,444 / 1,460 | 122 / 122 · 121 / 121 |
+| F2 Wohnhaus b | 890 / 890 (890) | 0 / 0 (0) | 2,6 / 2,5 · 2,7 / 2,6 | 1,671 / 1,733 · 1,517 / 1,578 | 377 / 377 · 392 / 392 |
+| F3 Kugeltank | 776 / 776 (776) | 0 / 0 (0) | 0,3 / 0,3 · 0,2 / 0,2 | 1,888 / 2,427 · 1,871 / 2,139 | 284 / 284 · 301 / 301 |
+| F4 Viadukt | 1.738 / 1.730 (1.730) | 83.347 / 83.347 (83.347) | 8,2 / 8,2 · 7,3 / 7,2 | 2,674 / 2,692 · 2,588 / 2,610 | 919 / 919 · 1.107 / 1.107 |
+| F5 Containerstapel | 5.241 / 5.328 (5.241) | 0 / 0 (0) | 4,9 / 5,4 · 5,0 / 5,4 | 2,889 / 2,895 · 2,894 / 2,575 | offen / offen · 319 / 319 |
+| F6 Werkhalle | 1.219 / 1.219 (1.219) | 0 / 0 (0) | 3,0 / 2,8 · 2,5 / 2,6 | 1,969 / 1,949 · 2,025 / 1,921 | 385 / 385 · 375 / 375 |
+
+Die Abweichungen zur vorgegebenen Abtragszahl sind +8 Zellen in F4 Scalar und +87 in F5 SIMD. Beide sind identisch zum jeweiligen bildlosen Linux-Lauf. Die Spalte verwendet in allen Läufen den bilanzierten Endwert `directRemovedCellsTotal`. Der Containerstapel löste in keiner Bauart Zellen durch die Standregel. Scalar meldete beim vorgesehenen Ende in Schritt 900 noch wache Körper. Die Prüfsumme der Ruhe beträgt `6f76970cfcf45fd7` in allen vier Läufen.
+
+### Einzeldaten und Bildfolgen
+
+Jede JSON-Datei enthält alle Summanden der Zellbilanz, Körper, wache Körper, Partikelzellen, Warteschlange und Kernzeit pro Schritt. Enthalten sind p50, p95, p99, Maximum, die Zahl der Schritte über 16,7 ms, die teuersten 60 aufeinanderfolgenden Schritte, GPU-Zeitstempel sowie beide Prüfsummen bei verlängertem F4. Der Ordner jeder Zeile enthält die fünf PNGs pro Lauf. Die Bilder nach 1, 30 und 120 Schritten zählen den Schritt mit dem ersten Eingriff mit. Im Ruhelauf sind die fünf Bilder bei 0, 1, 30, 119 und 120.
+
+| Fall | Rohdaten Scalar | Rohdaten SIMD | Bildfolgen |
+|---|---|---|---|
+| Ruhe | [1](faelle/ruhe/rx/scalar-1.json) · [2](faelle/ruhe/rx/scalar-2.json) | [1](faelle/ruhe/rx/simd-1.json) · [2](faelle/ruhe/rx/simd-2.json) | [Ordner](faelle/ruhe/rx/) · [Start](faelle/ruhe/rx/simd-1-start.png) |
+| F1 | [1](faelle/F1/rx/scalar-1.json) · [2](faelle/F1/rx/scalar-2.json) | [1](faelle/F1/rx/simd-1.json) · [2](faelle/F1/rx/simd-2.json) | [Ordner](faelle/F1/rx/) · [Vorher](faelle/F1/rx/simd-1-vorher.png) |
+| F2 | [1](faelle/F2/rx/scalar-1.json) · [2](faelle/F2/rx/scalar-2.json) | [1](faelle/F2/rx/simd-1.json) · [2](faelle/F2/rx/simd-2.json) | [Ordner](faelle/F2/rx/) · [Vorher](faelle/F2/rx/simd-1-vorher.png) |
+| F3 | [1](faelle/F3/rx/scalar-1.json) · [2](faelle/F3/rx/scalar-2.json) | [1](faelle/F3/rx/simd-1.json) · [2](faelle/F3/rx/simd-2.json) | [Ordner](faelle/F3/rx/) · [Vorher](faelle/F3/rx/simd-1-vorher.png) |
+| F4 | [1](faelle/F4/rx/scalar-1.json) · [2](faelle/F4/rx/scalar-2.json) | [1](faelle/F4/rx/simd-1.json) · [2](faelle/F4/rx/simd-2.json) | [Ordner](faelle/F4/rx/) · [Vorher](faelle/F4/rx/simd-1-vorher.png) · [Nach 120](faelle/F4/rx/simd-1-nach-120.png) · [Ende](faelle/F4/rx/simd-1-ende.png) |
+| F5 | [1](faelle/F5/rx/scalar-1.json) · [2](faelle/F5/rx/scalar-2.json) | [1](faelle/F5/rx/simd-1.json) · [2](faelle/F5/rx/simd-2.json) | [Ordner](faelle/F5/rx/) · [Vorher](faelle/F5/rx/simd-1-vorher.png) |
+| F6 | [1](faelle/F6/rx/scalar-1.json) · [2](faelle/F6/rx/scalar-2.json) | [1](faelle/F6/rx/simd-1.json) · [2](faelle/F6/rx/simd-2.json) | [Ordner](faelle/F6/rx/) · [Vorher](faelle/F6/rx/simd-1-vorher.png) |
+
+Der Worker wurde in Folgen bis zu 30 Einzelschritten angestoßen. Er hielt für die Bilder am vorgegebenen Schritt. Die GPU-Auswertung nimmt pro tatsächlich gerendertem Kernschritt das erste Bild mit Zeitstempel. Sie enthält daher 4–5 GPU-Messwerte je Ruhelauf, 131–147 je F4 und insgesamt 1.121 gültige Messwerte. Die Kernstatistik erfasst jeden ausgeführten Schritt. Die Zeitwerte messen Kernarbeit und GPU-Pässe unter diesem Ablauf. Für den regulären 60-Hz-Spielbetrieb wurde keine durchgehende Zeitreihe erhoben.
+
+### F4 · Teilzeiten des Viadukts
+
+In Scalar waren höchstens 182 Körper gleichzeitig vorhanden, in SIMD 192. Das unterscheidet sich von den über 300 Körpern der nativen Planung. Scalar endete in Schritt 931 bei `ee13dc00ec2d9393`, SIMD in Schritt 1.111 bei `e3f714c2ae4ca55e`.
+
+| Lauf | Kern p50 / p95 / p99 / Max. in ms | Über 16,7 ms | Teuerste 60 Schritte und Summe | Rapier darin | Körperbildung / Freigabe darin |
+|---|---:|---:|---|---:|---:|
+| Scalar 1 | 3,4 / 8,2 / 11,6 / 18,2 | 3 | 145–204, 465,4 ms | 372,4 ms | 0,0 / 0,0 ms |
+| Scalar 2 | 3,5 / 8,2 / 12,2 / 18,2 | 3 | 154–213, 438,7 ms | 355,8 ms | 0,0 / 0,0 ms |
+| SIMD 1 | 3,4 / 7,3 / 10,7 / 15,4 | 0 | 47–106, 396,7 ms | 132,9 ms | 131,8 / 159,8 ms |
+| SIMD 2 | 3,3 / 7,2 / 11,1 / 18,9 | 1 | 47–106, 406,7 ms | 139,9 ms | 132,4 / 162,7 ms |
+
+Rapier liegt bei p95 zwischen 5,5 und 6,3 ms. In den teuersten Scalar-Fenstern entfallen rund 80 Prozent der Kernzeit auf Rapier. Die teuersten SIMD-Fenster liegen früher und enthalten zusätzlich die Körperbildung und Freigabe. Die Freigabezeit enthält weitere Teilzeiten. `teilzeiten` weist unter anderem Standregel, Zusammenhangsuche, Körperbildung, Freigabe, Rückführung, Rapier-Transfer, Rapier-Schritthülle, Sweep und Stoßbeobachtung je Schritt aus. Verschachtelte Zeitfelder können sich überlappen. Das native Vergleichs-p95 beträgt 18 ms. An den Arbeitsgrenzen oder an der Physik wurde für diese Messung nichts optimiert.
+
+### Darstellung und normaler Linksklick
+
+Der volle Stadtblock, der Boden und die acht Objekte waren sichtbar. Die Oberflächen nutzen die sieben Einträge aus `city-block.json`. Die RGB-Werte sind die Grundfarben vor Schatten, Beleuchtung und Entfernungsmischung. Die Stadt verwendet die gemeinsame Beleuchtung und Schattenverfolgung des Sprengplatzes. Die Fallkameras richten sich nach den belegten Objektgrenzen. Insbesondere liegen beim Tank und Stapel keine Nachbarobjekte mehr vor dem Ziel, und beide Viaduktstützen sind im Bild. Die festen Kugeln behalten Zelle, Radius und Schritt.
+
+Ein belegter Stadtblock erhält jetzt auch bei einem reinen Materialwechsel ein neues Mesh. Der erweiterte Unit-Test scheiterte zuvor mit einer leeren Remesh-Liste und prüft nach der Korrektur beide Flächenstoffe. Maßgeblich für die Trümmerfarben sind weiterhin die vom Kern gelieferten Stoff-IDs der Körperzellen.
+
+Der normale Linksklick auf Wohnhaus a traf `(72, 24, 52)` und entfernte in Schritt 48 genau 2.161 Zellen. Innerhalb des erfassten Verlaufs erschienen bis zu 36 Körper und 45 Partikelzellen. [Vor dem Klick](browser/stadt-route-rx/stadt-vor-linksklick.png) · [Nach dem Klick](browser/stadt-route-rx/stadt-nach-linksklick.png) · [Trümmerbild](browser/stadt-route-rx/stadt-truemmer.png) · [Kernverlauf](browser/stadt-route-rx/stadt-linksklick.json)
+
+**Offen bleibt die Stofffarbe der Partikel.** Der Kern liefert Stoffe für Trümmerkörper und Gelände. Für Partikel enthält die unveränderte WASM-Ausgabe nur Position, Geschwindigkeit und Zellzahl. Der Canvas zeichnet die Partikel deshalb weiterhin in seiner bestehenden Einheitsfarbe. Eine eindeutige Stoffzuordnung erfordert zusätzliche Daten aus dem Kern.
+
+Wiederholung aus `apps/weltraum-browser` in PowerShell:
+
+```powershell
+npm run build
+if ($LASTEXITCODE -eq 0) {
+    $env:HESTIA_V2_GPU = 'rx'
+    node node_modules/@playwright/test/cli.js test --config tests/engine-v2/city/playwright.config.ts stadtfaelle.spec.ts --repeat-each=2
+}
+```
+
+## Gegenprüfung der bestehenden Routen
+
+### Build und Unit-Tests
+
+- **PASS** `npm ci` und `npm run build` in `apps/weltraum-browser`. Der Build erzeugte `engine-v2-DNGRPOhA.js` mit SHA-256 `363e3be0cf2606327a53c8bb4cab7fdf9cfa6067143a6dea84783744fa568d3f`.
+- **PASS** `npm run test -- tests/unit/engineV2CityMaterialMesh.test.ts tests/unit/engineV2LightBounds.test.ts tests/unit/site-plants.test.ts`. Sechs Tests bestanden.
+- **FAIL** `npm run test -- --maxWorkers=4 --reporter=default`. 3.454 Tests bestanden, 51 schlugen fehl und 24 wurden übersprungen. Die Fehler betreffen unter anderem die HVP-Save-Sperre, die R05-Quellbindung, Windows-Pfadannahmen in HVP-Prüfwerkzeugen und den Tragwerk-Dichtepfad. Die gezielte Gegenprüfung auf `058f2437` reproduzierte 16 der Fehler in sieben Testdateien. Für die übrigen Unit-Fehler liegt hier keine separate Basis-Reproduktion vor.
+
+### Lagune
+
+PASS. Der bestehende Vergleich mit drei Kameras, zwei Qualitätsstufen und zwei Auflösungen absolvierte alle zwölf GPU-Messungen. In den sechs 1080p-Bildpaaren und Landmasken unterscheiden sich **0 von 12.441.600 Pixeln** vom Paket-3.2-Abschlusslauf. GPU-p95 lag bei 0,539–0,707 ms in 1080p und 2,215–2,749 ms in 4K. Die Differenzen zum Referenz-p95 lagen zwischen −0,085 und −0,001 ms. [Bild- und Zeitvergleich](gegenpruefung/lagune-bild-und-zeit.json) · [Messdaten](gegenpruefung/lagune-messung.json)
+
+### Wüste
+
+PASS. Alle zehn Produktfälle liefen auf der RX. Der normale Mausklick traf dieselbe Sandzelle `(213, 41, 180)`, entfernte 6.213 Zellen und änderte im Bildausschnitt dieselben 1.455 Pixel gemäß der bisherigen Vergleichsschwelle. Alle sechs Pflanzen- und Landmasken sind pixelgleich. Vier frühe Farbbilder wichen vom 3.2-Archiv um 18, 34, 28 und 17 Pixel ab. Der Gegenlauf mit dem Produktbuild vor dem Stadtumbau (`058f2437`) und demselben öffentlichen SIMD-WASM zeigte im selben frühen Messfenster 23, 33, 32 und 18 abweichende Pixel zum Archiv. Nach nachgewiesener Kernruhe stimmen aktuelle und frühere Produktbilder in Q2/1080p **in allen 2.073.600 Pixeln** überein. Das frühe Aufnahmefenster weicht damit auch beim Kontrollbuild ab. Der stabile Vergleich belegt die Bildgleichheit der geprüften Ruhepose.
+
+Die GPU-p95 bei fester Kamera lagen in allen vier Fällen unter dem 3.2-Archiv. In der Fahrt sank Q2/4K von 9,206 auf 8,619 ms. Q3 stieg von 2,396 auf 2,535 ms in 1080p und von 7,875 auf 8,315 ms in 4K. Die Fahrmessungen verwenden 100 Frames bei gehaltener Taste. In Q3 lagen die gemessenen Endpositionen rund 0,19 m bzw. 0,56 m vor denen des Archivs. Pro Konfiguration liegt eine Fahrtmessung vor. [Bildvergleich, Eingriff und Zeitwerte](gegenpruefung/wueste.json)
+
+### Sprengplatz
+
+PASS. Kugel, Granate, wiederholte Kugeln, unberührter Sprengplatz und drei Lichtkontrollen bestanden. Alle vier Wiederholungen im frischen Worker bestätigten ihre aufgezeichnete Endprüfsumme. Die Kugel änderte 6.681 Pixel, die Granate 6.156 und der unberührte Lauf 0. Das entspricht dem bisherigen Vergleich. Alle drei Lichtkontrollen meldeten `[0,0,0,0]` geänderte Pixel. Der erste Start scheiterte beim Laden der Testdatei, weil Playwright den Vite-spezifischen Kameraimport nicht auswerten konnte. Der Test verwendet jetzt dieselbe projizierte Klickposition und prüft nach wie vor die getroffene Kernzelle. [Wiederholungen und Lichtmesswerte](gegenpruefung/sprengplatz.json)
