@@ -9,6 +9,7 @@ crate-type = ["rlib", "cdylib"]
 
 [features]
 threads = ["rapier3d/parallel", "dep:wasm-bindgen-rayon"]
+# Identifies the isolated builds for the 480/800 admission-limit tests.
 threads-stress-test = []
 
 [dependencies]

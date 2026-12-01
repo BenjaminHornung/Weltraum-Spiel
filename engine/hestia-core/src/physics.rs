@@ -257,11 +257,6 @@ pub struct Particle {
 }
 
 pub(crate) const MAX_SPHERE_RADIUS: u32 = 16;
-const THREAD_RESIDENT_LIMIT: usize = if cfg!(all(feature = "threads", not(feature = "threads-stress-test"))) {
-    256
-} else {
-    usize::MAX
-};
 
 #[derive(serde::Serialize, Clone, Copy)]
 #[serde(rename_all = "camelCase")]
@@ -882,7 +877,7 @@ impl World {
             }
         }
         if let Some(haufen) = &haufen {
-            limits.active_limit = haufen.stock.len().min(THREAD_RESIDENT_LIMIT);
+            limits.active_limit = haufen.stock.len();
         }
         let keys = terrain.block_keys();
         let mut unspawned_stock = Stock::default();
@@ -971,7 +966,6 @@ impl World {
             || !(0.25..=12.0).contains(&limits.work_budget_ms)
             || limits.particle_threshold != DEFAULT_PARTICLE_THRESHOLD
             || !(1..=haufen::MAX_POPULATION).contains(&limits.active_limit)
-            || limits.active_limit > THREAD_RESIDENT_LIMIT
         {
             return false;
         }
@@ -1754,14 +1748,12 @@ impl World {
         let start = now_ms();
         let mut batch = Vec::new();
         let awake_at_start = self.awake_bodies();
-        let resident_slots = self.resident_slots();
         let mut admitted_bodies = 0;
         let mut rebuild = BTreeSet::new();
         let mut prepared_terrain = None;
         let mut load = self.release_physics_load(awake_at_start);
         while let Some(first) = self.release_queue.front() {
-            let at_limit = awake_at_start + admitted_bodies >= self.limits.active_limit
-                || admitted_bodies >= resident_slots;
+            let at_limit = awake_at_start + admitted_bodies >= self.limits.active_limit;
             let expired = self.step - first.detached_step >= MAX_ATTACHED_WAIT_STEPS;
             let fallback = if at_limit && expired {
                 self.overload_candidate()
@@ -2059,7 +2051,6 @@ impl World {
         }
         let start = now_ms();
         let already_awake = self.awake_bodies();
-        let resident_slots = self.resident_slots();
         let mut admitted = 0;
         let mut next_step = WorkBudget::new(work.limit());
         let mut blocks = BTreeSet::new();
@@ -2072,8 +2063,7 @@ impl World {
             }
             let makes_body = fragment.members.len() >= self.limits.particle_threshold;
             if makes_body
-                && (admitted == batch_limit || already_awake + admitted >= self.limits.active_limit
-                    || admitted >= resident_slots)
+                && (admitted == batch_limit || already_awake + admitted >= self.limits.active_limit)
             {
                 break;
             }
@@ -2168,10 +2158,6 @@ impl World {
             .iter()
             .filter(|body| !self.physics.bodies[body.handle].is_sleeping())
             .count()
-    }
-
-    fn resident_slots(&self) -> usize {
-        THREAD_RESIDENT_LIMIT.saturating_sub(self.physics.bodies.len())
     }
 
     fn retire_escaped_debris(&mut self, report: &mut StepReport) {
@@ -2405,10 +2391,7 @@ impl World {
         let replaced_awake = usize::from(!rigid.is_sleeping());
         let awake = self.awake_bodies();
         let free = self.limits.active_limit.saturating_sub(awake);
-        // The parent is removed before inserting its replacements, including when it was asleep.
-        let allowed = child_count
-            .min(free + replaced_awake)
-            .min(self.resident_slots().saturating_add(1));
+        let allowed = child_count.min(free + replaced_awake);
         let charge = if large {
             200 + 100 * allowed + body.members.len().div_ceil(64)
         } else {
@@ -2508,7 +2491,7 @@ impl World {
     }
 
     fn spawn_haufen_body(&mut self, report: &mut StepReport) {
-        if self.awake_bodies() >= self.limits.active_limit || self.resident_slots() == 0 {
+        if self.awake_bodies() >= self.limits.active_limit {
             return;
         }
         let haufen = self.haufen.as_mut().unwrap();
@@ -3362,7 +3345,6 @@ impl World {
         pose: Pose,
         velocity: Vector,
     ) -> RigidBodyHandle {
-        assert!(self.resident_slots() > 0, "threaded resident body limit exceeded");
         cells.sort_unstable_by_key(|voxel| voxel.cell.order_zyx());
         let mass = precise_inertia(fragment.mass);
         let mut body = RigidBodyBuilder::dynamic()

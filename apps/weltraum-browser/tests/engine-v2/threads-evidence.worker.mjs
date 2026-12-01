@@ -28,17 +28,12 @@ self.onmessage = async ({ data: { build, threads, jobs } }) => {
       poolInitMs = performance.now() - start;
     }
     const cases = [];
-    for (const { name, replay, timing, stressLimit, capProbe } of jobs) {
+    for (const { name, replay, timing, stressLimit } of jobs) {
       const world = new pkg.World(BigInt(replay.seed), replay.terrainId, replay.haufenCount);
       try {
-        if (capProbe) {
-          const limits = JSON.parse(world.work_limits());
-          if (limits.activeLimit !== 256) throw new Error("Missing hard cap on initialization");
-          let rejected = false;
-          try { world.configure_work(limits.workBudgetMs, limits.particleThreshold, 480); }
-          catch { rejected = true; }
-          if (!rejected) throw new Error("Product build accepted the stress capacity");
-        } else if (stressLimit) {
+        if (stressLimit !== undefined) {
+          if (stressLimit !== 480 && stressLimit !== 800) throw new Error("Unexpected stress admission limit");
+          if (threads && !build.startsWith("stress-")) throw new Error("Stress limit requires the test artifact");
           const limits = JSON.parse(world.work_limits());
           world.configure_work(limits.workBudgetMs, limits.particleThreshold, stressLimit);
           if (JSON.parse(world.work_limits()).activeLimit !== stressLimit) throw new Error("Stress limit did not take effect");
@@ -53,7 +48,7 @@ self.onmessage = async ({ data: { build, threads, jobs } }) => {
         for (let step = 1; step <= replay.endStep; step++) {
           while (replay.commands[next]?.step === step) submit(world, replay.commands[next++]);
           const report = world.step();
-          if (timing || stressLimit || capProbe) {
+          if (timing || stressLimit) {
             const parsed = JSON.parse(report);
             awakePeak = Math.max(awakePeak, parsed.activeBodiesBeforePhysics, parsed.activeBodies);
             residentPeak = Math.max(residentPeak, parsed.bodyCount);
@@ -67,10 +62,9 @@ self.onmessage = async ({ data: { build, threads, jobs } }) => {
           if (!replay.probe) world.take_changes().free();
         }
         if (next !== replay.commands.length) throw new Error(`Unused inputs in ${name}`);
-        if (capProbe && (residentPeak !== 256 || awakePeak > 256)) throw new Error("Capacity control did not reach or exceeded 256");
         cases.push({ name, hash, start: before, end: new Date().toISOString(),
-          memoryBytes: memory.buffer.byteLength, ...(timing ? { totalMs, physicsStepMs, awakePeak } : {}),
-          ...(stressLimit ? { stressLimit, awakePeak } : {}), ...(capProbe ? { awakePeak, residentPeak } : {}) });
+          memoryBytes: memory.buffer.byteLength, ...(timing ? { totalMs, physicsStepMs, awakePeak, residentPeak } : {}),
+          ...(stressLimit ? { stressLimit, awakePeak, residentPeak } : {}) });
       } finally {
         world.free();
       }

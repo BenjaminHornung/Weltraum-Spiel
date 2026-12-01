@@ -8,10 +8,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
-def main(binaries, out):
+def main(binaries, out, repeats):
     out.mkdir(parents=True, exist_ok=True)
     tasks = [(lanes, limit, threads, repeat) for lanes in (4, 8)
-             for limit in (480, 800) for threads in (0, 2, 4, 6) for repeat in range(1, 11)]
+             for limit in (480, 800) for threads in (0, 2, 4, 6) for repeat in range(1, repeats + 1)]
     modules = {}
     for lanes in (4, 8):
         for variant in ("serial", "threaded"):
@@ -42,7 +42,7 @@ def main(binaries, out):
     for lanes in (4, 8):
         for limit in (480, 800):
             group = [r for r in rows if r["simdLanes"] == lanes and r["limit"] == limit]
-            assert len(group) == 40
+            assert len(group) == 4 * repeats
             hashes = sorted({r["hash"] for r in group})
             minimum = min(r["awakePeak"] for r in group)
             print(f"SIMD{lanes} limit {limit}: {len(group)} runs, min awake peak {minimum}, hashes {hashes}", flush=True)
@@ -50,4 +50,4 @@ def main(binaries, out):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 10)

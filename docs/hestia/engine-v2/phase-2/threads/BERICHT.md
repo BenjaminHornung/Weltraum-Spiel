@@ -1,5 +1,96 @@
 # E8 · Kern mit Threads
 
+## Nachtrag 2 · Entfernung des 256er-Deckels
+
+Basis `491501d1`. BenniPC, sichtbarer Chrome 158.0.8127.37, am
+01.12.2026 von 16:48:25 bis 16:57:07 MEZ.
+Netzbetrieb und gemeinsame Messsperre. Die Fremdlast stammt aus den
+Windows-Systemzeiten abzüglich Leerlauf und CPU-Zeit des Messprozesses.
+
+`physics.rs` entspricht nach der Entfernung des residenten Limits wieder
+bytegenau dem Stand `aa1893ca`. Die vorhandenen Aufnahmegrenzen und die
+Stoffe bleiben erhalten. Die zwei korrigierten Rapier-Schleifen bleiben
+seriell. Rayon wird weiterhin innerhalb Rapier genutzt. Die beiden
+Thread-WASM wurden neu gebaut. Die ausgelieferten seriellen Dateien und
+die stabile serielle Referenz aus dem E8-Bau sind identisch zu den
+jeweiligen Fassungen der vorherigen Messreihe.
+
+### Prüfsummen
+
+**PASS.** 0 Abweichungen in 372 Läufen.
+Der frühere Deckel für residente Körper änderte die Kugelfall-Welt. Ohne ihn stimmen die Endhashes wieder überein.
+
+| SIMD-Art | Bauart | Fälle | Kugelfall | Abweichungen | Ergebnis |
+|---|---|---:|---|---:|---|
+| scalar | seriell, ausgeliefert | 31 | `dba8cf55d2eee0b0` | 0 | PASS |
+| scalar | seriell, Referenzbuild | 31 | `dba8cf55d2eee0b0` | 0 | PASS |
+| scalar | 1 Threads | 31 | `dba8cf55d2eee0b0` | 0 | PASS |
+| scalar | 2 Threads | 31 | `dba8cf55d2eee0b0` | 0 | PASS |
+| scalar | 4 Threads | 31 | `dba8cf55d2eee0b0` | 0 | PASS |
+| scalar | 6 Threads | 31 | `dba8cf55d2eee0b0` | 0 | PASS |
+| simd | seriell, ausgeliefert | 31 | `56158ea3a33131c3` | 0 | PASS |
+| simd | seriell, Referenzbuild | 31 | `56158ea3a33131c3` | 0 | PASS |
+| simd | 1 Threads | 31 | `56158ea3a33131c3` | 0 | PASS |
+| simd | 2 Threads | 31 | `56158ea3a33131c3` | 0 | PASS |
+| simd | 4 Threads | 31 | `56158ea3a33131c3` | 0 | PASS |
+| simd | 6 Threads | 31 | `56158ea3a33131c3` | 0 | PASS |
+| Beide | Gesamt | 372 | – | 0 | **PASS** · Entfernung des 256er-Bestandsdeckels stellt die Parität wieder her |
+
+### Zeitgrenzen im sichtbaren Chrome mit SIMD
+
+**PASS Kugelfall bei 6 Threads.** Physik-p95-Median 11,73 → 5,34 ms, Rückgang 54,5 %. Schlechtestes gleitendes 60-Schritte-Mittel des gesamten Schritts 6,44 ms. Residente Spitze auf BenniPC 314 seriell und 314 mit 6 Threads.
+**PASS Poolstart** mit höchstens 31,29 ms. **PASS Mehrspeicher** mit höchstens 14,12 MiB linearem WASM-Speicher.
+Der Dachschnitt ist als Vergleichsfall protokolliert. Die Zeitwerte stammen aus dem Mess-Worker.
+
+| Fall | Threads | Lauf | Physik Σ / p95 / max (ms) | Gesamt Σ / p95 / max (ms) | Schlechteste 60 Gesamt (ms) | Fremdlast (%) |
+|---|---:|---:|---:|---:|---:|---:|
+| hall-spheres | 0 | 1 | 8735,28 / 11,89 / 17,63 | 10297,98 / 12,53 / 23,33 | 13,99 | 6,6–12,0 |
+| hall-spheres | 0 | 2 | 8720,70 / 11,73 / 17,82 | 10256,51 / 12,62 / 18,65 | 13,63 | 6,7–8,4 |
+| hall-spheres | 0 | 3 | 8825,41 / 11,61 / 20,44 | 10408,21 / 12,85 / 21,25 | 14,36 | 6,6–13,0 |
+| hall-spheres | 2 | 1 | 6564,00 / 8,04 / 12,18 | 8164,34 / 9,29 / 20,35 | 9,77 | 6,6–14,3 |
+| hall-spheres | 4 | 1 | 5184,23 / 6,14 / 10,13 | 6682,06 / 7,18 / 18,14 | 7,45 | 7,2–14,3 |
+| hall-spheres | 6 | 1 | 4732,92 / 5,28 / 9,45 | 6184,81 / 6,21 / 17,79 | 6,35 | 6,6–8,7 |
+| hall-spheres | 6 | 2 | 4755,41 / 5,34 / 9,31 | 6220,06 / 6,42 / 17,75 | 6,22 | 6,9–9,1 |
+| hall-spheres | 6 | 3 | 4757,27 / 5,38 / 9,38 | 6212,40 / 6,29 / 19,79 | 6,44 | 7,1–10,5 |
+| hall-roof-cuts | 0 | 1 | 85,31 / 0,52 / 7,20 | 2355,89 / 5,72 / 33,05 | 7,45 | 7,3–8,5 |
+| hall-roof-cuts | 0 | 2 | 89,65 / 0,57 / 9,48 | 2442,50 / 5,62 / 32,92 | 8,01 | 7,0–12,1 |
+| hall-roof-cuts | 0 | 3 | 87,85 / 0,52 / 7,62 | 2361,01 / 5,31 / 33,98 | 7,48 | 7,2–7,6 |
+| hall-roof-cuts | 2 | 1 | 62,14 / 0,45 / 3,22 | 2246,28 / 4,71 / 30,60 | 7,45 | 7,3–8,1 |
+| hall-roof-cuts | 4 | 1 | 54,86 / 0,38 / 2,77 | 2234,13 / 4,99 / 30,59 | 7,29 | 6,9–8,4 |
+| hall-roof-cuts | 6 | 1 | 73,93 / 0,40 / 8,79 | 2364,16 / 5,16 / 35,67 | 8,14 | 7,3–8,1 |
+| hall-roof-cuts | 6 | 2 | 70,96 / 0,42 / 8,06 | 2373,72 / 5,07 / 29,62 | 7,68 | 10,8–12,1 |
+| hall-roof-cuts | 6 | 3 | 74,21 / 0,48 / 7,39 | 2364,43 / 5,70 / 32,86 | 8,40 | 7,2–9,6 |
+
+### Haufen-800 im Produkt
+
+**PASS** im normalen Einstieg der Vite-Vorschau nach 3600 Schritten mit SIMD. Beide Läufe verwenden die reguläre Aufnahmegrenze 800.
+
+| Threads | Wache Spitze | Residente Spitze | Endhash |
+|---:|---:|---:|---|
+| 0 | 797 | 800 | `021396dd45e84792` |
+| 6 | 797 | 800 | `021396dd45e84792` |
+
+### Separate Stressprüfung
+
+Je Bauart und Aufnahmegrenze ein Lauf pro Einstellung seriell, 2, 4 und 6 Threads. Die 480/800-Varianten verwenden separate Testartefakte. Rapier kann während des Schritts weitere Körper aufwecken.
+
+| Laufzeit | Bauart | Aufnahmegrenze | Endhash | Wache Spitze | Ergebnis |
+|---|---|---:|---|---:|---|
+| Chrome | scalar | 480 | `0599c7ff7867b70d` | 491–491 | PASS |
+| Chrome | scalar | 800 | `158c8f843ff477cf` | 822–822 | PASS |
+| Chrome | simd | 480 | `aef058c5d93d4ddd` | 495–495 | PASS |
+| Chrome | simd | 800 | `2b42bbd41739b2f3` | 810–810 | PASS |
+| nativ | SIMD4 | 480 | `9dc3783c5d045197` | 504–504 | PASS |
+| nativ | SIMD4 | 800 | `0c258a6e1b98544d` | 822–822 | PASS |
+| nativ | SIMD8 | 480 | `54113ffb01776f72` | 502–502 | PASS |
+| nativ | SIMD8 | 800 | `0d523598317fbe84` | 821–821 | PASS |
+
+**NOT RUN Laptop.** Für diese Runde war kein Laptop verfügbar. Offen sind Startwahl, Eichzeit und der Kugelfall-Vergleich samt Endhashes.
+
+Die Rohdaten des Nachtrags sind im [ZIP](ROHDATEN.zip) zusätzlich zur vorherigen Messreihe enthalten.
+
+## Frühere Messreihe mit vorläufigem 256er-Deckel
+
 Basis `aa1893ca`, BenniPC mit Ryzen 9 7950X3D (16 Kerne, 32 logische Prozessoren),
 Windows 11 und sichtbarem Chrome 158.0.8127.37. Gemessen am 01.12.2026
 von 15:30:50 bis 15:38:11 MEZ. Netzbetrieb, gemeinsame
@@ -58,7 +149,7 @@ Der Haufen-800-Kontrollfall erreichte in beiden regulären Thread-Builds
 Beide regulären Builds lehnten das Setzen der Aufnahmegrenze 480 ab.
 Der 256er-Deckel bleibt auf Entscheidung des Auftraggebers im Produkt.
 
-## Prüfsummen
+### Prüfsummen der gekappten Messreihe
 
 **FAIL** für die Parität je SIMD-Art.
 Pro Bauart wurden die vier 3.2-Basisreplays, die 26 archivierten Befehlsfolgen

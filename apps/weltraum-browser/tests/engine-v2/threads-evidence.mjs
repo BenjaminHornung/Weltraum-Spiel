@@ -13,7 +13,7 @@ const target = path.resolve(app, "../../engine/hestia-core/target-e8-output");
 const git = (...args) => execFileSync("git", args, { cwd: app, encoding: "utf8", maxBuffer: 8 * 2 ** 20 });
 const out = path.resolve(process.argv[2]);
 const mode = process.argv[3] ?? "all";
-assert.ok(["all", "smoke", "bench", "stress", "stress-probe", "patch-perf"].includes(mode));
+assert.ok(["all", "smoke", "bench", "uncapped", "stress", "stress-once", "stress-probe", "patch-perf"].includes(mode));
 await mkdir(out, { recursive: true });
 const candidate = {
   scalar: path.join(app, "public/engine-v2/scalar"),
@@ -106,6 +106,44 @@ async function previewCheck() {
     assert.equal(entry.isolated, true);
     assert.equal(entry.core.threads, 6);
     console.log("preview threaded", JSON.stringify(entry.core));
+    if (mode === "uncapped") {
+      await page.addInitScript(() => {
+        const post = Worker.prototype.postMessage;
+        Worker.prototype.postMessage = function (message, ...options) {
+          if (message?.type === "start" && message.terrain === "haufen" && message.haufenCount === 800) {
+            message = { ...message, stateHashStep: 3600 };
+          }
+          return Reflect.apply(post, this, [message, ...options]);
+        };
+      });
+      for (const threads of [0, 6]) {
+        const begin = new Date().toISOString();
+        await page.goto(origin + `/?engineV2=haufen&count=800&measure=1&kernThreads=${threads}`);
+        await page.bringToFront();
+        await page.waitForFunction(() => window.__engineV2?.fatal ||
+          window.__engineV2?.steps.some(({ report }) => report.step === 3600 && report.stateHash), null, { timeout: 240_000 });
+        const result = await page.evaluate(() => {
+          const data = window.__engineV2;
+          if (data.fatal) return { fatal: data.fatal };
+          const reports = data.steps.slice(0, 3600).map(sample => sample.report);
+          const end = reports.at(-1);
+          return {
+            visible: document.visibilityState === "visible", crossOriginIsolated: self.crossOriginIsolated,
+            steps: reports.length, hash: end.stateHash, core: data.core, replay: end.replay,
+            awakePeak: Math.max(...reports.map(report => Math.max(report.activeBodies, report.activeBodiesBeforePhysics))),
+            residentPeak: Math.max(...reports.map(report => report.bodyCount)),
+          };
+        });
+        await write(`product-haufen800-${threads}`, { ...result, begin, end: new Date().toISOString() });
+        assert.equal(result.fatal, undefined);
+        assert.equal(result.visible, true);
+        assert.equal(result.crossOriginIsolated, true);
+        assert.equal(result.steps, 3600);
+        assert.equal(result.core.threads, threads);
+        assert.equal(result.replay.workLimits.activeLimit, 800);
+        console.log("product haufen800", threads, result.hash, "awake", result.awakePeak, "resident", result.residentPeak);
+      }
+    }
   } finally {
     await ctx.close();
     server.httpServer.closeAllConnections();
@@ -188,7 +226,7 @@ async function bench() {
     }
     if (mode === "patch-perf") {
       for (let i = 1; i <= 3; i++) {
-        await measure(`patch-perf-${i}`, "stress-simd", 6, [{ ...spheres, timing: true }]);
+        await measure(`patch-perf-${i}`, "threaded-simd", 6, [{ ...spheres, timing: true }]);
       }
       return;
     }
@@ -197,7 +235,7 @@ async function bench() {
       for (const simd of ["scalar", "simd"]) {
         for (const limit of [480, 800]) {
           for (const count of mode === "stress-probe" ? [0] : [0, 2, 4, 6]) {
-            const jobs = Array.from({ length: mode === "stress-probe" ? 1 : 10 }, (_, i) =>
+            const jobs = Array.from({ length: mode === "stress" ? 10 : 1 }, (_, i) =>
               ({ ...spheres, name: "hall-spheres-" + i, replay: { ...spheres.replay, probe: false }, stressLimit: limit }));
             tasks.push(() => measure(`stress-${simd}-${limit}-${count}`, count ? `stress-${simd}` : `rebuilt-${simd}`, count, jobs));
           }
@@ -209,17 +247,16 @@ async function bench() {
       }
       return;
     }
-    const scenarios = [spheres, ...canonical.simd.slice(0, 3), roof].map(job => ({ ...job, timing: true }));
+    const jobsToTime = mode === "uncapped" ? [spheres, roof] : [spheres, ...canonical.simd.slice(0, 3), roof];
+    const scenarios = jobsToTime.map(job => ({ ...job, timing: true }));
     for (let repeat = 1; repeat <= 3; repeat++) {
       for (const scenario of scenarios) {
-        for (const threads of [0, 6]) {
+        for (const threads of mode === "uncapped" && repeat === 1 ? [0, 6, 2, 4] : [0, 6]) {
           await measure(`timing-${scenario.name}-${threads}-${repeat}`, threads ? "threaded-simd" : "simd", threads, [scenario]);
         }
       }
     }
     for (const simd of ["scalar", "simd"]) {
-      await measure(`cap-${simd}`, `threaded-${simd}`, 6, [{ name: "haufen800-cap", capProbe: true,
-        replay: { seed: "17845293", terrainId: 1, haufenCount: 800, endStep: 960, commands: [] } }]);
       const jobs = [...canonical[simd], ...older, spheres];
       await measure(`parity-${simd}-0`, simd, 0, jobs);
       await measure(`parity-${simd}-rebuilt`, "rebuilt-" + simd, 0, jobs);
@@ -233,7 +270,7 @@ async function bench() {
 
 try {
   if (mode === "all" || mode === "smoke") await productChecks();
-  if (mode === "all" || mode === "smoke" || mode === "bench") await previewCheck();
+  if (["all", "smoke", "bench", "uncapped"].includes(mode)) await previewCheck();
   if (mode !== "smoke") await bench();
 } finally {
   await chrome.close();
