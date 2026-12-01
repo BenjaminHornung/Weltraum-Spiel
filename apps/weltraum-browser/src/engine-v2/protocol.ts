@@ -7,7 +7,7 @@ export type EngineEdit = TerrainEdit | { kind: "structure-blast" } | { kind: "ho
   | { kind: "remove-support"; index: number };
 export type EditKind = EngineEdit["kind"];
 export type StructureKind = "halle" | "turm" | "haus" | "platte" | ReferenceSceneKind;
-export type TerrainKind = "sprengplatz" | "haufen" | TerrainSiteId | StructureKind;
+export type TerrainKind = "sprengplatz" | "haufen" | "stadtblock" | TerrainSiteId | StructureKind;
 export type HaufenCount = 200 | 400 | 800;
 
 export type ScheduledEdit = EngineEdit & { step: number };
@@ -132,7 +132,9 @@ export interface TimeScaleSample {
 export type WorkerCommand =
   // Legacy start callers may send workBudgetMs. The worker uses the kernel's work units.
   | { type: "start"; wasmUrl: string; terrain: TerrainKind; haufenCount: HaufenCount; workBudgetMs?: number; measure: boolean;
-    seed?: number; scheduledEdits?: ScheduledEdit[]; stateHashStep?: number; manualSteps?: boolean }
+    seed?: number; scheduledEdits?: ScheduledEdit[]; stateHashStep?: number; manualSteps?: boolean;
+    /** WASM binary location when it does not sit next to the module (bundled city core). */
+    wasmBinaryUrl?: string }
   | { type: "advance-step" }
   | { type: "observe-rest" }
   | ({ type: "edit" } & EngineEdit);

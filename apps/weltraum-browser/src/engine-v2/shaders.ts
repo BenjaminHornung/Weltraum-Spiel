@@ -169,16 +169,20 @@ fn rotate(v: vec3f, q: vec4f) -> vec3f {
 fn faceVertex(index: u32, origin: vec4f, size: vec2f) -> Vertex {
   let corners = array<vec2f, 6>(
     vec2f(0, 0), vec2f(1, 0), vec2f(0, 1), vec2f(0, 1), vec2f(1, 0), vec2f(1, 1));
-  let axis = u32(origin.w) / 2u;
-  let positive = u32(origin.w) % 2u == 1u;
+  let side = ${paletteShader ? "u32(origin.w) & 7u" : "u32(origin.w)"};
+  let axis = side / 2u;
+  let positive = side % 2u == 1u;
   let uv = corners[select(5u - index, index, positive)] * size;
   var point = origin.xyz;
   point[(axis + 1u) % 3u] += uv.x;
   point[(axis + 2u) % 3u] += uv.y;
   var normal = vec3f(0);
   normal[axis] = select(-1.0, 1.0, positive);
+  ${paletteShader ? `// Faces of a city world carry their palette ID above the side bits; other faces use the object tag.
+  let faceMaterial = u32(origin.w) >> 3u;
+  let owner = select(object.origin.w, -f32(faceMaterial), faceMaterial != 0u);` : "let owner = object.origin.w;"}
   return Vertex(vec4f(0), rotate(point, object.rotation) + object.origin.xyz,
-    rotate(normal, object.rotation), object.origin.w);
+    rotate(normal, object.rotation), owner);
 }
 
 @vertex fn meshVertex(@builtin(vertex_index) index: u32, @location(0) origin: vec4f, @location(1) size: vec2f) -> Vertex {

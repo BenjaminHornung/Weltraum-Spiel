@@ -1,14 +1,9 @@
 import { Vector3 } from "three";
 import stack from "../city/container-stack.json" with { type: "json" };
-import scalarModule from "../city/scalar/hestia_core.js?url";
-import scalarWasm from "../city/scalar/hestia_core_bg.wasm?url";
-import simdModule from "../city/simd/hestia_core.js?url";
-import simdWasm from "../city/simd/hestia_core_bg.wasm?url";
 import "../sprengplatz.css";
 import type { View } from "../renderer";
 import { buildCityMesh, fetchCityBlockBytes, type CityMesh } from "./stadtblock";
 import { exhibitOrigin, type CityScene } from "./cityDraw";
-import type { CityIdleStep, CityViewStart, CityViewUpdate } from "./cityView.worker";
 
 interface ToyContainer {
   release(): void;
@@ -34,7 +29,7 @@ interface ToyCore {
 interface Graphics {
   adapterInfo: unknown;
   canRender(): boolean;
-  render(view: View, options: { recordGpuTime: boolean }): { done: Promise<unknown>; gpu?: Promise<{frameMs:number}> };
+  render(view: View, options: { recordGpuTime: false }): { done: Promise<unknown> };
   updateToyPose(index: number, pose: Float32Array): void;
   dispose(): void;
 }
@@ -64,7 +59,7 @@ function framing(min: number[], max: number[], direction: Vector3) {
 }
 
 export async function startStadtblock(params: URLSearchParams, graphicsFactory: GraphicsFactory, cameraFactory: CameraFactory) {
-  const exhibit = params.get("greifer") === "1";
+  const exhibit = true; // The city world itself runs on the normal engine route; only the container exhibit lives here.
   const root = document.createElement("main");
   root.className = "sprengplatz";
   root.dataset.state = "loading";
@@ -109,22 +104,17 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
   const variant = params.get("simd") === "0" ? "scalar" : "simd";
   let mode: CameraMode = "overview", frames = 0, renderedStep = 0, stopped = false, raf = 0;
   let action: "push" | "rotateAndRelease" | undefined, showReleasePose = false;
-  let graphics: Graphics | undefined, toy: ToyContainer | undefined, cityWorker: Worker | undefined;
+  let graphics: Graphics | undefined, toy: ToyContainer | undefined;
   const measure = params.get("measure") === "1";
   let renderedCamera: CameraMode | undefined;
   const stepSamples: { step: number; coreMs: number; callMs: number }[] = [];
   let fault: string | undefined, view: View | undefined;
-  let city: { occupiedCells: number; step: number } | undefined;
-  let cityStepPending = false;
-  const idleSamples: CityIdleStep[] = [];
-  const gpuFrames: {frame:number;step:number;frameMs:number|null}[] = [];
-  let pendingGpuFrames = 0;
   function snapshot() {
     return { state:root.dataset.state, error:fault, frames, renderedStep, renderedCamera, camera:mode, eye:view?.eye.toArray(),
       projection:view && { forward:view.forward.toArray(), right:view.right.toArray(), up:view.up.toArray(),
         tangent:view.tangent, aspect:canvas.clientWidth/Math.max(1,canvas.clientHeight) },
-      adapter:graphics?.adapterInfo, variant, city, exhibitOrigin:exhibit ? exhibitOrigin : undefined,
-      stepSamples:stepSamples.slice(), idleSamples:idleSamples.slice(), gpuFrames:gpuFrames.slice(), pendingGpuFrames,
+      adapter:graphics?.adapterInfo, variant, exhibitOrigin:exhibit ? exhibitOrigin : undefined,
+      stepSamples:stepSamples.slice(),
       toy:toy && { action, released:toy.released, moving:toy.moving, settled:toy.settled, step:toy.stepCount,
         cells:toy.cellCount, particleCells:toy.particleCells, instances:toy.instanceCount,
         poses:Array.from({length:toy.instanceCount},(_,i)=>Array.from(toy!.pose(i))) } };
@@ -135,8 +125,6 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
   function stop() {
     stopped = true;
     cancelAnimationFrame(raf);
-    cityWorker?.terminate();
-    cityWorker = undefined;
     canvas.inert = true;
     release.disabled = true;
     rotate.disabled = true;
@@ -156,7 +144,7 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
   window.addEventListener("pagehide",stop,{once:true});
   window.addEventListener("pageshow",event => { if (event.persisted) location.reload(); });
   try {
-    let mesh: CityMesh, close: ReturnType<typeof framing> | undefined;
+    let mesh!: CityMesh, close: ReturnType<typeof framing> | undefined;
     const toyCells: Uint8Array[] = [], toyMaterials: Uint8Array[] = [];
     if (exhibit) {
       const coreUrl = new URL(`${import.meta.env.BASE_URL}engine-v2/${variant}/hestia_core.js`,location.href);
@@ -179,35 +167,6 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
       const [min,max] = stack.cityPlacement.occupiedBounds.map(row=>row.map(v=>v*stack.cellMeters));
       close = framing(min,max,new Vector3(.65,.62,1));
       standing.textContent = "Containerexponat · Stadtgeometrie als Kulisse";
-    } else {
-      const worker = new Worker(new URL("./cityView.worker.ts",import.meta.url),{type:"module"});
-      cityWorker = worker;
-      const update = await new Promise<Extract<CityViewUpdate,{type:"ready"}>>((resolve,reject) => {
-        worker.onmessage = ({ data }: MessageEvent<CityViewUpdate>) => {
-          if (data.type === "ready") resolve(data);
-          else if (data.type === "error") reject(new Error(data.message));
-        };
-        worker.onerror = event => {
-          event.preventDefault();
-          reject(new Error(event.message || "Der Stadt-Worker konnte nicht geladen werden."));
-        };
-        const [module, wasm] = variant === "scalar" ? [scalarModule,scalarWasm] : [simdModule,simdWasm];
-        const start: CityViewStart = { moduleUrl:new URL(module,location.href).href, wasmUrl:new URL(wasm,location.href).href, measure };
-        worker.postMessage(start);
-      });
-      if (stopped) return;
-      mesh = update.mesh;
-      city = { occupiedCells:update.occupiedCells, step:update.step };
-      worker.onerror = event => fail(event.message || "Stadt-Worker beendet.");
-      worker.onmessage = ({ data }: MessageEvent<CityViewUpdate>) => {
-        if (stopped || !city) return;
-        if (data.type === "error") return fail(data.message);
-        if (data.type !== "advanced") return fail("Unerwartete Antwort des Stadt-Workers.");
-        city.step = data.step;
-        idleSamples.push(...data.samples);
-        cityStepPending = false;
-      };
-      standing.textContent = "Standprüfung der Ausgangsszene bestanden.";
     }
     const session = await graphicsFactory(canvas,{city:mesh,toyCells,toyMaterials},fail);
     if (stopped) { session.dispose(); return; }
@@ -255,15 +214,6 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
         overview.view.tangent = 1.10 * Math.max(overview.vertical, overview.horizontal / aspect);
         if (close) close.view.tangent = 1.35 * Math.max(close.vertical, close.horizontal / aspect);
         view = mode === "free" ? fly.view : mode === "container" && close ? close.view : overview.view;
-        if (cityWorker && !document.hidden) {
-          carry = Math.min(0.1, carry + dt);
-          const steps = Math.floor(carry * 60);
-          if (!cityStepPending && steps > 0) {
-            cityStepPending = true;
-            carry -= steps / 60;
-            cityWorker.postMessage(steps);
-          }
-        }
         if (toy?.released && !toy.settled && !showReleasePose) {
           carry += dt;
           while (carry >= 1/60 && !toy.settled) {
@@ -282,21 +232,9 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
           status.textContent = "Stapel zur Ruhe gekommen.";
         }
         if (!document.hidden && graphics.canRender()) {
-          const step = toy?.stepCount ?? city?.step ?? 0;
-          const recordGpuTime = measure && !!city && step >= 1 && step <= 120;
-          const frame = graphics.render(view,{recordGpuTime});
-          void frame.done.catch(error => fail(String(error)));
+          void graphics.render(view,{recordGpuTime:false}).done.catch(error => fail(String(error)));
           frames++;
-          if (recordGpuTime) {
-            const sample: {frame:number; step:number; frameMs:number|null} = {frame:frames, step, frameMs:null};
-            gpuFrames.push(sample);
-            if (frame.gpu) {
-              pendingGpuFrames++;
-              void frame.gpu.then(times => { sample.frameMs = times.frameMs; })
-                .catch(error => fail(String(error))).finally(() => pendingGpuFrames--);
-            }
-          }
-          renderedStep = step;
+          renderedStep = toy?.stepCount ?? 0;
           renderedCamera = mode;
           showReleasePose = false;
         }

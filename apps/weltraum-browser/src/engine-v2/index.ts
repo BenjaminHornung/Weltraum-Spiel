@@ -7,6 +7,11 @@ import { TerrainProjection } from "./terrain";
 import { createParticles } from "./particles";
 import { isTerrainSite, terrainSite } from "./terrains/sites";
 import { lagoonQualityProfiles, qualityFromProbe, requestedLagoonQuality, type LagoonQuality } from "./lagoonQuality";
+import { cityRestSteps, cityScheduledEdits, cityCases, cityView, isCityCase, type CityCaseId } from "./stadtblock/faelle";
+import cityScalarModule from "./city/scalar/hestia_core.js?url";
+import cityScalarWasm from "./city/scalar/hestia_core_bg.wasm?url";
+import citySimdModule from "./city/simd/hestia_core.js?url";
+import citySimdWasm from "./city/simd/hestia_core_bg.wasm?url";
 import "./sprengplatz.css";
 
 type StepSample = Pick<Extract<WorkerUpdate, { type: "step" }>, "report" | "startedAt" | "endedAt" | "edits"> &
@@ -56,7 +61,8 @@ declare global {
 
 export async function startEngineV2(params: URLSearchParams) {
   const route = params.get("engineV2");
-  if (route === "stadtblock") {
+  // The container exhibit keeps its own static city route. The city world itself runs on the normal engine below.
+  if (route === "stadtblock" && params.get("greifer") === "1") {
     const { startStadtblock } = await import("./stadtblock/route");
     return startStadtblock(params, async (canvas, mesh, fail) => {
       const renderer = await createRenderer(canvas, params.get("measure") === "1", fail,
@@ -68,7 +74,11 @@ export async function startEngineV2(params: URLSearchParams) {
   const building = params.get("bauwerk");
   const terrain: TerrainKind = route === "einsturz"
     ? (isReferenceScene(building) || building === "haus" || building === "turm" || building === "platte" ? building : "halle") :
-    route === "haufen" || isTerrainSite(route) ? route : "sprengplatz";
+    route === "haufen" || route === "stadtblock" || isTerrainSite(route) ? route : "sprengplatz";
+  const city = terrain === "stadtblock";
+  // `stadtfall` only exists in measurements: F1..F6 are the fixed destruction cases, "ruhe" is the untouched check.
+  const caseParam = params.get("measure") === "1" && city ? params.get("stadtfall") : null;
+  const cityCase: CityCaseId | undefined = isCityCase(caseParam) ? caseParam : undefined;
   const siteId = isTerrainSite(terrain) ? terrain : undefined;
   const site = siteId && terrainSite(siteId);
   const seedParam = params.get("seed");
@@ -76,7 +86,7 @@ export async function startEngineV2(params: URLSearchParams) {
     ? Number(seedParam) : site?.defaultSeed;
   const reference = isReferenceScene(terrain) ? referenceScenes[terrain] : undefined;
   const name = isTerrainSite(terrain) ? terrainSite(terrain).title : isReferenceScene(terrain) ? referenceScenes[terrain].name :
-    { sprengplatz: "Sprengplatz", haufen: "Haufen", halle: "Halle", turm: "Turm", haus: "Haus", platte: "Platte" }[terrain];
+    { sprengplatz: "Sprengplatz", haufen: "Haufen", stadtblock: "Stadtblock", halle: "Halle", turm: "Turm", haus: "Haus", platte: "Platte" }[terrain];
   const structure = route === "einsturz";
   const count = Number(params.get("count"));
   const haufenCount: HaufenCount = terrain === "haufen" && (count === 400 || count === 800) ? count : 200;
@@ -95,7 +105,7 @@ export async function startEngineV2(params: URLSearchParams) {
   title.textContent = name;
   const help = document.createElement("p");
   help.textContent = "WASD bewegen · Leertaste / Umschalt Höhe · Rechts ziehen dreht" +
-    (terrain === "sprengplatz" || site ? " · X wechselt Modus · Linksklick ändert Gelände"
+    (terrain === "sprengplatz" || site || city ? " · X wechselt Modus · Linksklick ändert Gelände"
       : reference ? " · X entfernt das gewählte Auflager"
       : terrain === "haus" ? " · X sprengt eine Erdgeschossseite" : structure ? " · X löst die Explosion aus" : "");
   const mode = document.createElement("button");
@@ -146,8 +156,8 @@ export async function startEngineV2(params: URLSearchParams) {
     root.dataset.state = "error";
     if (measurement) measurement.fatal = message;
   };
-  const projection = new TerrainProjection();
-  let selected: TerrainEdit["kind"] = site ? "sphere" : "grenade";
+  const projection = new TerrainProjection(city);
+  let selected: TerrainEdit["kind"] = site || city ? "sphere" : "grenade";
   const sendEdit = (edit: EngineEdit) => {
     if (!worker || root.dataset.state !== "ready") return false;
     measurement?.inputs.push({ ...edit, at: clockMs() });
@@ -189,10 +199,10 @@ export async function startEngineV2(params: URLSearchParams) {
   });
   const cameraTerrain = reference?.view ?? (terrain === "haus" ? "sprengplatz" : terrain === "platte" ? "halle" : terrain);
   const camera = createCamera(canvas, cameraTerrain, (origin, ray) => {
-    if (terrain !== "sprengplatz" && !site) return;
+    if (terrain !== "sprengplatz" && !site && !city) return;
     const cell = projection.pick(origin, ray);
     if (cell) sendEdit({ kind: selected, cell });
-  }, params.get("kamera"));
+  }, params.get("kamera"), city ? cityView(cityCase) : undefined);
   if (reference) {
     camera.view.eye.set(...reference.center).addScaledVector(camera.view.forward, -reference.distance);
   } else if (terrain === "haus") {
@@ -210,7 +220,7 @@ export async function startEngineV2(params: URLSearchParams) {
     let quality = forcedQuality ?? 2;
     const makeRenderer = (level: LagoonQuality, probeQuality = false) => createRenderer(canvas, measure, fail,
       params.get("gpu") === "arc" ? undefined : "high-performance", cacheScene,
-      { ...diagnostic, queueLimit, quality: level, probeQuality }, siteId ? siteSeed : undefined, siteId);
+      { ...diagnostic, queueLimit, quality: level, probeQuality }, siteId ? siteSeed : undefined, siteId, undefined, city);
     let renderer = await makeRenderer(quality, autoQuality);
     if (measurement) {
       measurement.adapter = renderer.adapterInfo;
@@ -226,9 +236,20 @@ export async function startEngineV2(params: URLSearchParams) {
       ? requestedBudget : undefined;
     const options: WorkerCommand = {
       type: "start",
-      wasmUrl: new URL(`${import.meta.env.BASE_URL}engine-v2/${wasmVariant}/hestia_core.js`, location.href).href,
+      wasmUrl: city ? new URL(wasmVariant === "scalar" ? cityScalarModule : citySimdModule, location.href).href
+        : new URL(`${import.meta.env.BASE_URL}engine-v2/${wasmVariant}/hestia_core.js`, location.href).href,
+      wasmBinaryUrl: city ? new URL(wasmVariant === "scalar" ? cityScalarWasm : citySimdWasm, location.href).href : undefined,
       terrain, haufenCount, workBudgetMs, measure: Boolean(measurement), seed: siteId ? siteSeed : undefined,
     };
+    if (measurement && city && caseParam) {
+      const rest = caseParam === "ruhe";
+      Object.assign(options, rest ? { scheduledEdits: [], stateHashStep: cityRestSteps }
+        : cityCase ? { scheduledEdits: cityScheduledEdits(cityCase), stateHashStep: cityCases[cityCase].steps } : {},
+        { manualSteps: params.get("stadtschritt") === "hand" });
+      // The core hash of the next step, for runs whose end is only known afterwards (F4).
+      Reflect.set(window, "__stadtblockCapture", () => worker!.postMessage({ type: "capture-replay" }));
+      Reflect.set(window, "__stadtblockStep", () => worker!.postMessage({ type: "advance-step" }));
+    }
     worker.onerror = event => fail(event.message);
     const bodyChanges: Changes[] = [];
     const editsForNextFrame: StepSample[] = [];

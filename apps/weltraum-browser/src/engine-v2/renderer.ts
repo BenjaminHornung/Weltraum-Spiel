@@ -90,7 +90,7 @@ export type LightProfile = "no-bodies" | "no-terrain" | "no-dirty-history" | "no
 export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean, fail: (message: string) => void,
   powerPreference?: GPUPowerPreference, cacheScene = false,
   diagnostic?: { lightProfile?: LightProfile; gpuLoad?: number; queueLimit?: 1 | 2; quality?: LagoonQuality; probeQuality?: boolean },
-  landscapeSeed?: number, siteId: TerrainSiteId = "lagune", city?: CityScene) {
+  landscapeSeed?: number, siteId: TerrainSiteId = "lagune", city?: CityScene, cityColors = Boolean(city)) {
   const { lightProfile, gpuLoad, queueLimit = 2 } = diagnostic ?? {};
   const adapter = await navigator.gpu?.requestAdapter(powerPreference ? { powerPreference } : undefined);
   if (!adapter) throw new Error("WebGPU-Adapter fehlt.");
@@ -173,10 +173,10 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     ],
   });
   const lightLayout = device.createPipelineLayout({ bindGroupLayouts: [lightingLayout] });
-  const module = device.createShaderModule({ label: city ? "Stadtblock" : lagoon ? site.title : "Sprengplatz",
+  const module = device.createShaderModule({ label: cityColors ? "Stadtblock" : lagoon ? site.title : "Sprengplatz",
     code: lagoon ? sprengplatzShader + (atlas ? terrainMaterialShader(atlas) : "") + landscapeShader(lagoon.appearance, reduced)
       + (measure ? plantVisibilityShader + (atlas ? blockMaterialProbeShader : groundMaterialProbeShader) : "")
-      : city ? createMeshShader(cityColorWGSL) : sprengplatzShader });
+      : cityColors ? createMeshShader(cityColorWGSL) : sprengplatzShader });
   const messages = (await module.getCompilationInfo()).messages.filter(message => message.type === "error");
   if (messages.length) throw new Error(messages.map(message => `${message.lineNum}: ${message.message}`).join("\n"));
   const traceOptions = {
@@ -383,7 +383,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     for (const [index, id] of bodyIds.entries()) {
       const cells = bodyCells.subarray(bodyOffsets[index] * 3, bodyOffsets[index + 1] * 3);
       if (!cells.length) continue;
-      const { faces, bounds, bits, size } = bodyMesh(cells);
+      const { faces, bounds, bits, size } = bodyMesh(cells, cityColors ? bodyMaterials?.subarray(bodyOffsets[index], bodyOffsets[index + 1]) : undefined);
       const object = uniform(materialGpu ? 64 : 32);
       const [x, y, z] = bodyOrigins.subarray(index * 3, index * 3 + 3);
       const position = new Vector3(x, y, z).multiplyScalar(cellMeters);

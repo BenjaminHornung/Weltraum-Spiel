@@ -6,6 +6,7 @@ import { isTerrainSite, terrainSite } from "./terrains/sites";
 import { siteProfile } from "./terrains/siteProfile";
 import { coreMaterialColumns, loadTerrainProfileAssets } from "./terrains/terrainProfile";
 import { isReferenceScene, referenceScenes } from "./referenceScenes";
+import cityCatalog from "./city/city-block.json" with { type: "json" };
 
 interface WorkLimits {
   workBudgetMs: number;
@@ -75,12 +76,13 @@ interface WasmWorld {
 }
 
 interface WasmModule {
-  default(options?: { module_or_path: ArrayBuffer }): Promise<{ memory: WebAssembly.Memory }>;
+  default(options?: { module_or_path: ArrayBuffer | string }): Promise<{ memory: WebAssembly.Memory }>;
   World: {
     new (seed: bigint, terrain: number, haufenCount: number): WasmWorld;
     heightfield(seed: bigint, terrain: Uint8Array, material: number): WasmWorld;
     material_id(name: string): number;
     material_columns(seed: bigint, offsets: Uint32Array, runs: Uint32Array, palette: Uint8Array): WasmWorld;
+    voxel_scene(seed: bigint, bytes: Uint8Array): WasmWorld;
   };
 }
 
@@ -207,7 +209,7 @@ async function start(command: Start) {
   let wasmSha256 = "";
   let wasmBytes: ArrayBuffer | undefined;
   if (recording) {
-    const response = await fetch(new URL("hestia_core_bg.wasm", wasmUrl));
+    const response = await fetch(command.wasmBinaryUrl ?? new URL("hestia_core_bg.wasm", wasmUrl));
     if (!response.ok) throw new Error(`WASM fetch failed: HTTP ${response.status}`);
     wasmBytes = await response.arrayBuffer();
     const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", wasmBytes));
@@ -216,11 +218,11 @@ async function start(command: Start) {
       throw new Error("Replay format or WASM SHA-256 mismatch");
     }
   }
-  const { memory } = await module.default(wasmBytes ? { module_or_path: wasmBytes } : undefined);
+  const { memory } = await module.default(wasmBytes ?? command.wasmBinaryUrl ? { module_or_path: wasmBytes ?? command.wasmBinaryUrl! } : undefined);
   const measureMemory = measure && Boolean(site);
   const manualSteps = command.manualSteps && !replay;
   const terrainId = isTerrainSite(terrain) ? 0 : isReferenceScene(terrain) ? referenceScenes[terrain].terrainId :
-    { sprengplatz: 0, haufen: 1, halle: 2, turm: 3, haus: 4, platte: 5 }[terrain];
+    { sprengplatz: 0, haufen: 1, stadtblock: 0, halle: 2, turm: 3, haus: 4, platte: 5 }[terrain];
   if (replay && terrainId !== replay.terrainId) throw new Error("Replay terrain ID mismatch");
   let world: WasmWorld;
   let sourceIds: Uint8Array | undefined;
@@ -243,6 +245,19 @@ async function start(command: Start) {
     } else {
       const id = module.World.material_id(site.ground.material);
       world = module.World.heightfield(BigInt(seed), encodeTerrainForProfile(Number(seed), profile), id);
+    }
+  } else if (terrain === "stadtblock") {
+    // The city file is loaded with the unchanged standing rule; only its floor group is ground.
+    const response = await fetch(new URL("./city/city-block.bin", import.meta.url));
+    if (!response.ok) throw new Error(`Stadtblock: HTTP ${response.status}`);
+    world = module.World.voxel_scene(BigInt(seed), new Uint8Array(await response.arrayBuffer()));
+    // The renderer colours by city palette ID. "Erde" is stone in the core.
+    sourceIds = new Uint8Array(256).fill(255);
+    sourceIds[0] = 0;
+    for (const { id, name } of cityCatalog.materials) {
+      const core = module.World.material_id(name === "Erde" ? "stone" : name);
+      if (sourceIds[core] !== 255) throw new Error(`Ambiguous core material ${name}`);
+      sourceIds[core] = id;
     }
   } else {
     world = new module.World(BigInt(seed), terrainId, haufenCount);
