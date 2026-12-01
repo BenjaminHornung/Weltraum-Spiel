@@ -409,6 +409,17 @@ Geliefert: Gegenprüfung 2.3d mit Schuttschicht, Bauwerke, sechs Biome, Welt-Ver
 - Nicht prüfbar: Verhalten der Ausgabe mit großem Helligkeitsumfang auf den drei Testgeräten; tatsächliche Funktionslisten der drei Grafikkarten.
 - Reihenfolge für die Bildspur: 1 Funktionslisten der drei Karten auslesen, 2 lineare Farben mit Tonwertkurve, 3 Tiefe und Bewegungsvektoren ohne Zittern, 4 zeitliche Kantenglättung, 5 Strahlenlicht in Rechenshadern (im Bericht ausgelassen, obwohl sein Entrauschen 3 und 4 braucht), 6 zeitliche Hochskalierung, 7 nativer Bau, 8 Zwischenbilder.
 
+**Welt-Vertrag „Große Welt" (Python-Referenz, geprüft durch Unteragent: 157 Tests selbst ausgeführt, alle bestanden; eigene Grenzfälle):** gut und weit ausgearbeitet, mit einer großen Lücke.
+
+- Direkt übernehmbar: vier Ladezustände (nicht geladen, bekannt leer, bekannt voll, geladen gemischt). An einer Grenze zu „nicht geladen" wird aufgeschoben, nie „abgelöst" gemeldet; ein voller Block ist für sich kein Anker. Arbeit in Bearbeitung hält ihre Blöcke fest; Entladen nur mit Sicherungspunkt; späte Ergebnisse eines alten Laufs werden abgewiesen; Weltänderung und Bruchstück-Übergabe in einem Schreibvorgang.
+- Direkt übernehmbar: Änderungsketten mit Abbildern und Rückgängig. Ein Krater (5.388 Zellen, 9 Blöcke) war nach Entladen, Neuladen, Verdichten und Rückgängig bytegleich, auf drei Geländen geprüft. Schwäche: Alte Historie wird nie gekürzt.
+- Direkt übernehmbar: kompakter Zusammenhang je Block, 64 Byte ohne und 8.256 Byte mit Kennungen; über 23.552 echte Geländeblöcke im Mittel 1.397 Byte je Block gegen heute 120.832 Byte, also rund 86-mal kleiner. Kennungen sind über Änderungen hinweg nicht stabil; das muss ergänzt werden.
+- **Größte Lücke:** Die Zusammenhangssuche findet auf großem verbundenem Gelände kein Ergebnis im Budget (freie Platte ab 37 × 37 Blöcken, Pfeiler auf einer Bodenplatte von 40 × 40 Blöcken, Oberfläche der ganzen Lagune). Es fehlt ein früher Ausstieg, sobald ein Anker in der Nähe erreicht ist, oder ein Verfahren über Hierarchiestufen.
+- Falsches Halten statt falschem Fallen: Eine Brücke, deren zweite Hälfte in einem nicht geladenen Block liegt, bleibt nach Verlust beider Pfeiler stehen, bis der Block geladen ist. Das ist die vorsichtige Wahl; die Regel für Physik an der Grenze fehlt noch.
+- Nachladen: 176 neue Spalten je 2 m Fahrt; bei Richtungswechsel mit 50 m/s bis 3.672 Spalten auf einmal. Es fehlt eine Mengenbegrenzung.
+- Speicher: Töpfe summieren sich auf 640 MiB; am Ende der Fahrt mit 50 m/s rund 398 MiB belegt, aber nur für dieses Gelände. Grobe Stufen bleiben im Speicher. Die Hierarchie bis 1 km unter Fahrt und Änderungen ist nicht gemessen. Alle Zeiten sind Python-Zeiten und liegen weit unter Echtzeit; sie sagen nichts über Rust.
+- Fehlt: Bruchstück in der Warteschlange über ein Entladen und einen Neustart hinweg; Speicheranbindung im Browser; Speichergrenze von WASM.
+
 Vorschlag des Planers: zwei Spuren nebeneinander wie bisher. Kernspur: Zusammenführung, Schuttschicht mit Tragfähigkeit, Große Welt, Wasser, Wetter. Bildspur: Bildgrundlage, Strahlenlicht, Nebel und Wolken mit Tageszeit, Hochskalierung; zuletzt nativer Bau mit Hersteller-Verfahren und Zwischenbildern.
 
 ## 7. Was läuft und was als Nächstes kommt
