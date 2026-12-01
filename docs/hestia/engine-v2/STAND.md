@@ -432,6 +432,16 @@ Geliefert: Gegenprüfung 2.3d mit Schuttschicht, Bauwerke, sechs Biome, Welt-Ver
 - Bedingung an die Engine: Pflanzen stehen auf dem Raster, ohne freie Drehung und ohne Skalierung (in 3.1 seit Bildhalt 3 erfüllt).
 - Datenlayout für einen Auftrag: je Teil 16 Byte fest (Kennung, Elternteil, drei Höhen, Klasse, drei Beiwerte), je Baum und Bild 32 Byte je Teil (Grundversatz und Neigung in x und z als Festkommazahlen, Ankerhöhe), je Eckpunkt Teilnummer und Schichthöhe.
 
+**Bauwerke als Voxelmodelle (geprüft durch Unteragent: alle 12 Dateien mit eigenem Leser geprüft, Prüfskript der Lieferung ausgeführt):** vollständig und sauber, für Zerstörungstests brauchbar.
+
+- Zwölf Modelle im Raster 0,125 m: Haus (45.533 und 56.297 Zellen, 9,1 und 9,9 m hoch), hohler Turm mit Treppe (35.904 und 52.154), Steinbrücke (45.980 und 59.756), Mauer (9.634 und 17.340), Holzscheune (29.831 und 34.013), Ruine (16.266 und 17.204). Jede Achse höchstens 127 Zellen, also je Modell eine Datei.
+- Stoff je Voxel als Palettenindex 1 bis 4 (Mauerwerk, Holz, Ziegel, Fundament); Teilnummern und Auflagergruppen stehen im JSON. Datei und JSON stimmen überein.
+- Jedes Modell ist ein zusammenhängendes Stück. Die Auflagergruppen sind echte Lastpfade: Entfernt man sie, trennen sich 24.000 bis 44.000 Zellen vom Sockel. Der Schwerpunkt liegt bei allen zwölf über der Aufstandsfläche; größte Auskragung 0,19 m.
+- Wände der Häuser 2 Zellen (0,25 m), der Türme 3 Zellen. Decken, Dachstuhl und Treppen sind vorhanden.
+- Außenflächen in voller Feinheit: 6.500 bis 58.000 je Modell.
+- Abweichung vom Vorlagenbild: Das Bild zeigt ein halb eingestürztes Haus, geliefert ist ein unversehrtes. Für Zerstörungstests ist das richtig so. Das Dach ist als Treppe gestuft.
+- Offen: Ein in der Lieferung genannter Ordner mit Prüfbelegen fehlt. Die Brücke steht nach der geometrischen Regel auch ohne Mittelpfeiler; das ist die bekannte Lücke der Standregel, kein Fehler der Modelle.
+
 Vorschlag des Planers: zwei Spuren nebeneinander wie bisher. Kernspur: Zusammenführung, Schuttschicht mit Tragfähigkeit, Große Welt, Wasser, Wetter. Bildspur: Bildgrundlage, Strahlenlicht, Nebel und Wolken mit Tageszeit, Hochskalierung; zuletzt nativer Bau mit Hersteller-Verfahren und Zwischenbildern.
 
 ## 7. Was läuft und was als Nächstes kommt
