@@ -12,6 +12,9 @@ pub(crate) struct Separation {
     pub faces: Vec<Face>,
     pub cells: usize,
     pub unsupported_cells: usize,
+    // Classification of the intact import. Legacy replay state hashes use the original fields.
+    #[serde(skip)]
+    pub center_outside_support: bool,
     pub remainder: Vec<Cell>,
 }
 
@@ -148,6 +151,7 @@ impl StabilitySearch {
                 self.result.faces.extend(separation.faces);
                 self.result.cells += separation.cells;
                 self.result.unsupported_cells += separation.unsupported_cells;
+                self.result.center_outside_support |= separation.center_outside_support;
                 self.result.remainder.extend(separation.remainder);
                 self.component = None;
             }
@@ -363,6 +367,7 @@ impl Component {
             )
         });
         if !contains(footprint, self.moment.map(|moment| moment / self.mass)) {
+            self.result.center_outside_support = true;
             return self.separate_tipping_component(terrain, work, seed, regions, ground);
         }
 
@@ -476,11 +481,11 @@ impl Component {
     }
 }
 
-fn projected_center(cell: Cell) -> [f64; 2] {
+pub(crate) fn projected_center(cell: Cell) -> [f64; 2] {
     [f64::from(cell.0[0]) + 0.5, f64::from(cell.0[2]) + 0.5]
 }
 
-fn projected_face(face: Face) -> [[i32; 2]; 4] {
+pub(crate) fn projected_face(face: Face) -> [[i32; 2]; 4] {
     let [x, _, z] = face.lower.0;
     let min_x = x + i32::from(face.axis == 0);
     let min_z = z + i32::from(face.axis == 2);
@@ -498,7 +503,7 @@ fn cross(a: [i32; 2], b: [i32; 2], c: [f64; 2]) -> f64 {
     (bx - ax) * (c[1] - az) - (bz - az) * (c[0] - ax)
 }
 
-fn convex_hull(mut points: Vec<[i32; 2]>) -> Vec<[i32; 2]> {
+pub(crate) fn convex_hull(mut points: Vec<[i32; 2]>) -> Vec<[i32; 2]> {
     points.sort_unstable();
     points.dedup();
     if points.len() <= 2 {
@@ -532,14 +537,14 @@ fn edges(hull: &[[i32; 2]]) -> impl Iterator<Item = ([i32; 2], [i32; 2])> + '_ {
         .zip(hull.iter().copied().cycle().skip(1))
 }
 
-fn contains(hull: &[[i32; 2]], point: [f64; 2]) -> bool {
+pub(crate) fn contains(hull: &[[i32; 2]], point: [f64; 2]) -> bool {
     if hull.len() <= 2 {
         return hull_distance_squared(hull, point) == 0.0;
     }
     edges(hull).all(|(a, b)| cross(a, b, point) >= 0.0)
 }
 
-fn hull_distance_squared(hull: &[[i32; 2]], [x, z]: [f64; 2]) -> f64 {
+pub(crate) fn hull_distance_squared(hull: &[[i32; 2]], [x, z]: [f64; 2]) -> f64 {
     edges(hull)
         .map(|(a, b)| {
             let [ax, az] = a.map(f64::from);
@@ -688,6 +693,7 @@ mod tests {
                     break result;
                 }
             };
+            assert_eq!(separation.center_outside_support, open_face);
             if open_face {
                 assert_eq!(
                     separation.cells, 37,

@@ -31,6 +31,9 @@ with ZipFile(sys.argv[1]) as source, ZipFile(io.BytesIO(source.read(prefix+".npz
     terrain = catalog["terrainGroupIds"]
     assert terrain == [1] and len(terrain) == len(set(terrain))
     assert all((g["id"] in terrain) == (g["role"] == "terrain") for g in meta["groups"])
+    attached = set(catalog["attachedGroupIds"])
+    assert len(attached) == 37 and attached.isdisjoint(terrain)
+    assert all((g["id"] in attached) == (not g["load_bearing"]) for g in meta["groups"])
     assert len(catalog["placementAnchors"]) == len(meta["meta"]["placements"])
     for anchor, original in zip(catalog["placementAnchors"], meta["meta"]["placements"]):
         x,z,y = original["origin_m_xyz"]

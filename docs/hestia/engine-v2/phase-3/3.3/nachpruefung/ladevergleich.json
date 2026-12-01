@@ -1,0 +1,39 @@
+{
+  "originalCommit": "59a656619e852a03a43c7db4401abac385790026",
+  "sceneSha256": "29c4a8695e4b7f6266da0bae25956f20362fc06f9f234f4b7ab00eb15130e46c",
+  "identicalGeometry": true,
+  "samples": [
+    {
+      "variant": "scalar",
+      "build": "original",
+      "wasmSha256": "18ebf35277173f1411b334d4b9bbfbdd47577dd49e888814c9d8944332b0188e",
+      "connected": true,
+      "accepted": false,
+      "durationMs": 1623.7568
+    },
+    {
+      "variant": "scalar",
+      "build": "withAssemblyGroups",
+      "wasmSha256": "daf901bb4b8939eb3afd9634a86f103f034b9c8b7011c8b58385abc10acdaa55",
+      "connected": true,
+      "accepted": true,
+      "durationMs": 1650.6450999999997
+    },
+    {
+      "variant": "simd",
+      "build": "original",
+      "wasmSha256": "3075ffd622b95cd9ab4b05bc7af20949228799688d26ca810278d6c700d657fe",
+      "connected": true,
+      "accepted": false,
+      "durationMs": 1656.0616999999997
+    },
+    {
+      "variant": "simd",
+      "build": "withAssemblyGroups",
+      "wasmSha256": "ab4f36a5f8f4cf0bfeadbe011aba91916fabdf06ca287d8f1e5c38afb12cf210",
+      "connected": true,
+      "accepted": true,
+      "durationMs": 1685.2906000000003
+    }
+  ]
+}

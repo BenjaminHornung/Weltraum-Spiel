@@ -287,6 +287,9 @@ export class ToyContainer {
         const ret = wasm.toycontainer_released(this.__wbg_ptr);
         return ret !== 0;
     }
+    rotateAndRelease() {
+        wasm.toycontainer_rotateAndRelease(this.__wbg_ptr);
+    }
     /**
      * @returns {boolean}
      */

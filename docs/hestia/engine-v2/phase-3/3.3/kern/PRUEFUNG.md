@@ -4,9 +4,9 @@ Der Rust-Import liest den HCIT-v1-Block S01 mit 512 × 128 × 512 möglichen Ras
 
 Die Zusammenhangsprüfung verfolgt Flächennachbarschaften bis zur Bodenebene. Sie besteht für den gesamten Block sowie für die separat aus dem Lieferarchiv konvertierten 14 Gebäudemodelle und 11 Props. Eine Testzelle mit ausschließlich diagonaler Verbindung zum Boden wird abgewiesen.
 
-**Standregel der gesamten Stadt: FAIL.** Die Route prüft beim Laden zusätzlich den vollständigen intakten S01-Block mit der mechanischen Anfangsprüfung des Spielkerns aus 2.3d. Sie verwendet den Standard-Seed und die Materialnamen des Imports. Die einzige als `terrain` ausgewiesene Gruppe ist Erde. Sie erhält das bestehende Kernprofil für festen Boden. Das Ergebnis gilt für diese Spielwerte. Die Geometrievorschau und der unabhängige P03-Versuch bleiben bedienbar. Die 25 Einzelvarianten wurden ausschließlich auf Bodenverbindung geprüft.
+**Die intakte Stadt besteht die gruppenbezogene Ladeprüfung.** Bei 59a65661 bestand der gemeinsame Schwerpunkt die Standregel, die geometrische Reichweite zum Untergrund fiel durch. Der Import kannte die Gruppen-ID, verwendete sie aber für die lokale Auflage nicht. Die aktuelle Prüfung behält das Ergebnis für den Schwerpunkt jeder Gesamtkomponente bei. Für die Reichweite wertet sie je zusammenhängendem Teil derselben Liefergruppe dessen wirkliche Kontaktflächen zu bereits getragenen Teilen aus. Angefügte Dekoration behält ihre Masse und kann kein weiteres Teil tragen. Eine freischwebende Gruppe oder ein gegenseitig schwebendes Paar scheitert. Die 25 Einzelmodelle wurden weiterhin separat auf Bodenverbindung geprüft.
 
-Für den unveränderten S01-Block gilt **Bodenverbindung PASS; mechanische Standregel 2.3d NICHT GEPRÜFT**. Das Liefermanifest kennzeichnet Gruppe 1 mit der Rolle `terrain`. Diese Zuordnung liefert für sich kein Ergebnis der mechanischen Standprüfung.
+## Vorheriger Messstand 59a65661
 
 Die Stadtroute verwendet den gelieferten Containerstapel P03. Der Kern liest alle fünf Gruppen aus dem HCIT-Payload. Jede Gruppe enthält 14.848 Voxel. Der native Regressionstest rekonstruiert aus den veröffentlichten lokalen Koordinaten und Anfangsposen alle 74.240 Zellpositionen und vergleicht ihre Stoff-IDs mit der Quelle.
 

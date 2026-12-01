@@ -1,4 +1,8 @@
-# Stadtblock · Endabnahme des P03-Containerstapels
+# Stadtblock · Browserabnahmen
+
+**Aktueller Endstand:** Beide Produkttests bestanden auf der RX 7900 XTX. Die Ausgangsszene bestand die Standregel. Der sanfte Schubs und der 45°-Greifer sind mit getrennten Bildfolgen sowie tatsächlichen Kernposen und Schrittzeiten belegt. [Finaler Bericht mit den beiden Aktionen](p03-greifer-final/ABNAHME.md)
+
+## Früherer Produktlauf vor dem Greifer und der aktualisierten Standregel
 
 **Standregel der Stadt: nicht bestanden.** Beim Laden des unveränderten S01 lieferte die Flächenverbindungsprüfung `coreSupported: true` und die mechanische Standprüfung `standingRulePassed: false`. Das Bedienfeld zeigt dauerhaft „Geometrievorschau · Standregel der Stadt nicht bestanden. Nur der Containerstapel wird simuliert.“ Der Hinweis war beim Start, nach Ruhe und nach der BFCache-Rückkehr sichtbar. [Bedienfeld im sichtbaren Chrome](p03-endstand-02/stadtblock-Stadtblock-Über-7187b-egung-Ruhe-und-freie-Kamera/stadtfenster.png)
 

@@ -4,13 +4,13 @@ import { createHash } from "node:crypto";
 import { test, assertDarkCover } from "../covered-page";
 import { expectRx7900Xtx } from "../rx-adapter";
 
-type Capture = "uebersicht" | "vorher" | "bewegung" | "ruhe";
+type Capture = "uebersicht" | "vorher" | "gedreht" | "bewegung" | "ruhe";
 interface CitySnapshot {
   state:string; frames:number; renderedStep:number; renderedCamera:string; eye:number[];
   projection:{forward:number[];right:number[];up:number[];tangent:number;aspect:number};
   variant:string; adapter:Parameters<typeof expectRx7900Xtx>[0]; coreSupported:boolean; standingRulePassed:boolean;
   stepSamples:{step:number;coreMs:number;callMs:number}[];
-  toy:{ moving:boolean; released:boolean; settled:boolean; step:number; instances:number;
+  toy:{ action?:"push"|"rotateAndRelease"; moving:boolean; released:boolean; settled:boolean; step:number; instances:number;
     cells:number; particleCells:number; poses:number[][] };
 }
 declare global {
@@ -46,6 +46,7 @@ test("Stadtblock: Übersicht, echte Kistenbewegung, Ruhe und freie Kamera",async
       if (state.renderedCamera==="overview") tag="uebersicht";
       else if (state.renderedCamera!=="container") return;
       else if (!state.toy.released && state.renderedStep===0) tag="vorher";
+      else if (state.toy.action==="rotateAndRelease" && state.toy.step===0 && state.renderedStep===0) tag="gedreht";
       else if (state.toy.settled && state.renderedStep===state.toy.step) tag="ruhe";
       else if (state.toy.moving && state.renderedStep===state.toy.step && state.renderedStep>=4) tag="bewegung";
       else return;
@@ -74,8 +75,8 @@ test("Stadtblock: Übersicht, echte Kistenbewegung, Ruhe und freie Kamera",async
     expect(Math.abs(dot(up)/(depth*tangent))).toBeLessThan(1);
   }
   expect(original.coreSupported).toBe(true);
-  expect(original.standingRulePassed).toBe(false);
-  const standing=page.getByText("Geometrievorschau · Standregel der Stadt nicht bestanden. Nur der Containerstapel wird simuliert.",{exact:true});
+  expect(original.standingRulePassed).toBe(true);
+  const standing=page.getByText("Standregel der Ausgangsszene bestanden. Der Containerstapel ist beweglich.",{exact:true});
   await expect(standing).toBeVisible();
   expect(original.variant).toBe(variant);
   expect(original.toy.instances).toBe(5);
@@ -105,6 +106,7 @@ test("Stadtblock: Übersicht, echte Kistenbewegung, Ruhe und freie Kamera",async
   expect(frames.bewegung.step).toBeLessThan(frames.ruhe.step);
   expect(frames.bewegung.poses).not.toEqual(frames.vorher.poses);
   expect(settled.toy.settled).toBe(true);
+  expect(settled.toy.action).toBe("push");
   expect(settled.toy.particleCells).toBe(0);
   expect(settled.toy.cells).toBe(original.toy.cells);
   const samples=settled.stepSamples;
@@ -145,11 +147,48 @@ test("Stadtblock: Übersicht, echte Kistenbewegung, Ruhe und freie Kamera",async
   expect(restored.events).toContainEqual(expect.objectContaining({event:"pagehide",persisted:true}));
   expect(restored.events).toContainEqual(expect.objectContaining({event:"pageshow",persisted:true}));
   expect(restored.current.toy.step).toBe(0);
-  await page.getByRole("button",{name:"Stapel anstoßen"}).click();
-  await page.waitForFunction(()=>window.__stadtblock?.toy.settled===true);
+  await page.getByRole("button",{name:"Container ansehen"}).click();
+  await page.waitForFunction(()=>window.__cityPictures?.vorher);
+  await page.getByRole("button",{name:"Stapel drehen und loslassen"}).click();
+  await expect(page.getByRole("button",{name:"Stapel anstoßen"})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"Stapel drehen und loslassen"})).toBeDisabled();
+  await page.waitForFunction(()=>window.__cityPictures?.ruhe,null,{timeout:45000});
   const afterReturn=await page.evaluate(()=>window.__stadtblock!);
   expect(afterReturn.toy.released).toBe(true);
-  expect(afterReturn.standingRulePassed).toBe(false);
+  expect(afterReturn.toy.action).toBe("rotateAndRelease");
+  expect(afterReturn.toy.settled).toBe(true);
+  expect(afterReturn.toy.particleCells).toBe(0);
+  const gripImages=await page.evaluate(()=>window.__cityPictures!);
+  const gripFrames:typeof frames={};
+  for(const name of ["vorher","gedreht","bewegung","ruhe"] as const){
+    const shot=gripImages[name];
+    expect(shot,`Greiferbild: ${name}`).toBeDefined();
+    const png=Buffer.from(shot!.png,"base64");
+    await writeFile(testInfo.outputPath("greifer-"+name+".png"),png);
+    gripFrames[name]={sha256:createHash("sha256").update(png).digest("hex"),step:shot!.step,poses:shot!.poses};
+  }
+  expect(new Set(Object.values(gripFrames).map(f=>f.sha256)).size).toBe(4);
+  expect(gripFrames.gedreht.step).toBe(0);
+  expect(gripFrames.bewegung.step).toBeGreaterThan(0);
+  expect(gripFrames.bewegung.step).toBeLessThan(gripFrames.ruhe.step);
+  expect(gripFrames.ruhe.poses).not.toEqual(gripFrames.gedreht.poses);
+  for (const p of gripFrames.gedreht.poses) {
+    const upY=1-2*(p[3]**2+p[5]**2);
+    expect(upY).toBeCloseTo(Math.SQRT1_2,3);
+  }
+  const orientations=gripFrames.ruhe.poses.map((end,i)=>{
+    const start=gripFrames.gedreht.poses[i];
+    const tilt=(p:number[])=>Math.acos(Math.max(-1,Math.min(1,1-2*(p[3]**2+p[5]**2))))*180/Math.PI;
+    const dot=end.slice(3).reduce((sum,v,j)=>sum+v*start[j+3],0);
+    return {instance:i,releaseTiltDegrees:tilt(start),restTiltDegrees:tilt(end),
+      rotationAfterReleaseDegrees:2*Math.acos(Math.min(1,Math.abs(dot)))*180/Math.PI};
+  });
+  const gripSamples=afterReturn.stepSamples;
+  expect(gripSamples.length).toBe(afterReturn.toy.step);
+  expect(gripSamples.every((s,i)=>s.step===i+1 && [s.callMs,s.coreMs].every(ms=>Number.isFinite(ms)&&ms>=0))).toBe(true);
+  await writeFile(testInfo.outputPath("greifer.json"),JSON.stringify({frames:gripFrames,orientations,settled:afterReturn,
+    coreMs:summary(gripSamples.map(s=>s.coreMs)),wasmCallMs:summary(gripSamples.map(s=>s.callMs))},null,2));
+  expect(afterReturn.standingRulePassed).toBe(true);
   await expect(standing).toBeVisible();
   expect(afterReturn.toy.cells).toBe(original.toy.cells);
   expect(errors).toEqual([]);

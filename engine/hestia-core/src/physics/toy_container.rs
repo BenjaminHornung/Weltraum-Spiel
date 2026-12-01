@@ -1,7 +1,7 @@
 use super::{now_ms, CELL_SIZE};
 use crate::checksum::Checksum;
 use crate::structure::voxel_scene::VoxelScene;
-use rapier3d::math::Vector;
+use rapier3d::math::{Pose, Rotation, Vector};
 use rapier3d::prelude::*;
 use std::collections::BTreeMap;
 #[cfg(target_arch = "wasm32")]
@@ -117,6 +117,32 @@ impl ToyContainer {
         self.released = true;
     }
 
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen(js_name = rotateAndRelease))]
+    pub fn rotate_and_release(&mut self) {
+        if self.released {
+            return;
+        }
+        let mut min = Vector::splat(f32::INFINITY);
+        let mut max = Vector::splat(f32::NEG_INFINITY);
+        for c in &self.containers {
+            let center = self.physics.bodies[c.body].position().translation;
+            min = min.min(center - c.half_size);
+            max = max.max(center + c.half_size);
+        }
+        let pivot = (max + min) * 0.5;
+        let angle = std::f32::consts::FRAC_PI_4;
+        let rotation = Rotation::from_rotation_x(angle);
+        let half = (max - min) * 0.5;
+        let vertical_half_span = angle.cos() * half.y + angle.sin() * half.z;
+        let drop_center = Vector::new(pivot.x, vertical_half_span + 4.0 * CELL_SIZE, pivot.z);
+        for c in &self.containers {
+            let body = &mut self.physics.bodies[c.body];
+            let center = drop_center + rotation * (body.position().translation - pivot);
+            body.set_position(Pose::from_parts(center, rotation), true);
+        }
+        self.released = true;
+    }
+
     pub fn step(&mut self) {
         if !self.released || self.settled {
             return;
@@ -178,6 +204,48 @@ impl ToyContainer {
 mod tests {
     use super::*;
     const P03: &[u8] = include_bytes!("../../../../apps/weltraum-browser/src/engine-v2/city/container-stack.bin");
+
+    #[test]
+    fn gripper_rotates_the_selection_then_gravity_drops_it_onto_contacts() {
+        let mut toy = ToyContainer::new(P03).unwrap();
+        let centers = |toy: &ToyContainer| -> Vec<_> {
+            toy.containers.iter().map(|c| toy.physics.bodies[c.body].position().translation).collect()
+        };
+        let before = centers(&toy);
+        toy.rotate_and_release();
+        let released = centers(&toy);
+        let rotation = Rotation::from_rotation_x(std::f32::consts::FRAC_PI_4);
+        for c in &toy.containers {
+            assert!((toy.physics.bodies[c.body].rotation() * Vector::Y).y > 0.3);
+        }
+        for i in 1..before.len() {
+            let relative = rotation * (before[i] - before[0]);
+            assert!((relative - (released[i] - released[0])).length() < 0.0001);
+        }
+        assert_eq!(toy.step_count(), 0);
+        let mut first_tipped_step = None;
+        for _ in 0..1200 {
+            toy.step();
+            if toy.containers.iter().any(|c| (toy.physics.bodies[c.body].rotation() * Vector::Y).y < 0.3) {
+                first_tipped_step.get_or_insert(toy.step_count());
+            }
+            if toy.settled() { break; }
+        }
+        assert!(toy.settled());
+        let final_centers = centers(&toy);
+        let mut tipped = 0;
+        for (i, c) in toy.containers.iter().enumerate() {
+            let body = &toy.physics.bodies[c.body];
+            assert!(released[i].y - final_centers[i].y > CELL_SIZE);
+            let collider = body.colliders()[0];
+            assert!(toy.physics.contact_pairs_with(collider).any(|p| p.has_any_active_contact()));
+            tipped += usize::from((body.rotation() * Vector::Y).y < 0.3);
+        }
+        assert!(tipped > 0 && first_tipped_step.is_some());
+        let mean_drop = released.iter().zip(final_centers).map(|(r, f)| r.y - f.y).sum::<f32>()
+            / toy.instance_count() as f32;
+        eprintln!("P03 gripper: {tipped}/5 tipped, first tipped step {first_tipped_step:?}, mean center drop {mean_drop} m, {} steps to sleep", toy.step_count());
+    }
 
     #[test]
     fn delivered_groups_preserve_source_cells_and_settle_after_the_game_action() {

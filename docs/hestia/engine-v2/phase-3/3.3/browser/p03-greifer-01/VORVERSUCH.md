@@ -1,0 +1,7 @@
+# P03 · erster Greiferversuch
+
+Der sichtbare Produkttest bestand auf der Radeon RX 7900 XTX mit Chrome 158.0.8127.37. Die erste Aktion war ein sanfter Schubs. Alle fünf Container kamen nach 189 Schritten aufrecht zur Ruhe. Die zweite Aktion begann nach der Browser-Rückkehr mit einem frischen, aufrechten Stapel. Der virtuelle Greifer drehte die fünf Container aktiv um 90° und ließ sie los. Bereits bei Schritt 0 waren sie seitlich orientiert. Nach 302 frei simulierten Schritten standen ihre ursprünglichen Hochachsen bei rund 90°, 90°, 180°, 90° und 90°. Vier Container lagen auf einer Seite, einer stand kopfüber.
+
+[Vor der Greiferaktion](stadtblock-Stadtblock-Über-7187b-egung-Ruhe-und-freie-Kamera/greifer-vorher.png) · [Aktiv gedreht, Schritt 0](stadtblock-Stadtblock-Über-7187b-egung-Ruhe-und-freie-Kamera/greifer-gedreht.png) · [In Bewegung, Schritt 5](stadtblock-Stadtblock-Über-7187b-egung-Ruhe-und-freie-Kamera/greifer-bewegung.png) · [Ruhe, Schritt 302](stadtblock-Stadtblock-Über-7187b-egung-Ruhe-und-freie-Kamera/greifer-ruhe.png)
+
+Der Greiferlauf erreichte p95 0,10 ms und maximal 0,20 ms Kernzeit. Der sanfte Schubs erreichte p95 0,20 ms und maximal 15,50 ms. Das geprüfte SIMD-WASM hatte SHA-256 `68d72e7a868607a612c29ebe5ff09da795da820aa3caf0cbeaf2f9ea6f52ce42`. [Greiferprotokoll](stadtblock-Stadtblock-Über-7187b-egung-Ruhe-und-freie-Kamera/greifer.json) · [Schubsprotokoll](stadtblock-Stadtblock-Über-7187b-egung-Ruhe-und-freie-Kamera/stadtblock.json)

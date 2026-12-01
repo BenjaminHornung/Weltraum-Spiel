@@ -1,0 +1,40 @@
+[
+  {
+    "mode": "traceTerrain",
+    "eye": "overview",
+    "floorY": 1.25,
+    "worldXZ": [
+      0,
+      64,
+      0,
+      64
+    ],
+    "common": 157055,
+    "becameLit": 33479,
+    "becameDark": 0,
+    "example": [
+      1027,
+      446
+    ],
+    "overrides": 2
+  },
+  {
+    "mode": "traceBodies",
+    "eye": "container",
+    "floorY": 1.25,
+    "worldXZ": [
+      45.5,
+      62.5,
+      47,
+      60
+    ],
+    "common": 239167,
+    "becameLit": 43235,
+    "becameDark": 0,
+    "example": [
+      1320,
+      647
+    ],
+    "overrides": 2
+  }
+]

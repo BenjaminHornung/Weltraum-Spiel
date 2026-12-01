@@ -1,15 +1,37 @@
-# Paket 3.3 · Stadtblock und Containerstapel
+# Paket 3.3 · Stadtblock
 
-Unter `/?engineV2=stadtblock` lädt der Browser den gelieferten S01-Block mit 64 × 64 m Grundfläche. Die Übersicht zeigt den ganzen Block. Die Containerkamera verfolgt den Stapel aus der Nähe, die freie Kamera erlaubt die eigene Sichtprüfung. Die Szene verwendet den WebGPU-Renderer der Engine.
+Die Stadtroute `/?engineV2=stadtblock` lädt den originalen S01 mit 64 × 64 m Grundfläche. Die Ausgangsszene besteht die Standregel in Scalar und SIMD. Von den sechs vorgesehenen Spielfällen ist der Containerstapel im sichtbaren Chrome auf der RX 7900 XTX physikalisch geprüft.
 
-| Teil der Abnahme | Ergebnis |
-|---|---|
-| VOX und Gruppen | Der Konverter liest die VOX-Geometrie und die zugehörigen Gruppen. Das Laufzeitformat HCIT enthält 2.946.022 belegte Zellen und 286 Gruppen. Alle 33.554.432 Rasterpositionen stimmen in Material und Gruppe mit der unabhängigen Lieferung überein. [Import und Datenkontrolle](importe/STADTBLOCK.md) |
-| Stoffe | Beton, Stahl, Glas, Ziegel, Holz und Asphalt haben eigene IDs in der Kernstofftabelle. Dichte, Festigkeit, Bruchenergie und Kraglänge sind Spielwerte. Die Stadtdatei enthält außerdem die Farbklasse Erde. Für alle fünf beweglichen Container weist das Quellmodell Stahl aus. |
-| Laden | **Standregel der unberührten Stadt: FAIL.** Der gesamte S01-Block besteht die mechanische Anfangsprüfung aus 2.3d mit den Spielmaterialien nicht. Die Stadt bleibt deshalb eine Geometrievorschau. Die einfachere Prüfung auf Flächenverbindung zum Boden besteht für den Block und alle 25 gelieferten Einzelvarianten. |
-| Containerstapel | Der getrennte Spielversuch verwendet die fünf starren Stahlcontainer des Originalmodells P03 an ihrem Platz in S01. Sie enthalten zusammen 74.240 Zellen. Beim Anstoßen neigen sie sich um bis zu 12,1°. Alle fünf stehen in der Endlage wieder aufrecht. Es entstehen keine Partikel. Das geforderte Umwerfen ist damit nicht erreicht. [Kernlauf und Spielreaktion](kern/PRUEFUNG.md) |
-| Gebäude- und Infrastrukturfälle | Die Bauwerke erscheinen als statische Voxelgeometrie. Für die fünf angeforderten Fälle an Haus, Stützen, Tank, Viadukt und Fassade liegen weder eine simulierte Reaktion noch eine Bildfolge oder belastbare Schrittzeiten vor. Das Kollapsverhalten ist offen. |
+## Ursache beim Laden
 
-Die statische Stadt enthält nach dem Herauslösen des Stapels 2.871.782 belegte Zellen. Zusammen mit den beweglichen Containern ergibt das wieder die vollständige Belegung des Imports. Das ursprüngliche Fundament bleibt an seinem Ort. Die früheren Aufnahmen mit zwei kleinen Holzkisten gehören zu einem separaten Vorversuch. [Browsernachweis und Bildfolgen](browser/ABNAHME.md)
+Im Stand `59a65661` stimmten Bodenverbindung und Gesamtmassenschwerpunkt. Beim Prüfen der lokalen Reichweite behandelte der Import sämtliche verbundenen Teile als eine einzige Gruppe. Dadurch war der Bezug für ein Bauteil der Fußabdruck am Untergrund, auch wenn ein benachbartes, bereits getragenes Teil es auf seiner eigenen Höhe berührte. Eine gesonderte Prüfung des Untergrunds bestand. Im Gesamtmodell schlug die bisherige Reichweitenregel anschließend weiter fehl.
 
-Im sichtbaren Chrome auf der RX 7900 XTX ruht P03 nach 189 Kernschritten. Die CPU-Zeit im Kern beträgt 0,10 ms beim 95. Perzentil und 11,50 ms in der Spitze. Die fünf Endpositionen weichen um 1,7 bis 28,1 cm vom Ausgangszustand ab. In der Nahansicht erschweren die einheitlich stahlblauen Flächen die Unterscheidung der fünf Container. Das kräftige Schieben bei geringer bleibender Neigung ist als Spielreaktion dokumentiert. [Messwerte und Vorher-nachher-Bilder](browser/ABNAHME.md)
+Der Import erhält jetzt zusätzlich die Kennzeichnung der 37 angefügten Gruppen. Der Kern prüft die wirklichen Kontaktflächen jedes zusammenhängenden Teilstücks. Ein angefügtes Teil kann kein weiteres Teil tragen. Eine Gruppe ohne Verbindung zu einem bereits getragenen Teil oder zum Boden bleibt unbestätigt. Der Gesamtschwerpunkt berücksichtigt weiterhin alle Zellmassen. Die geometrische Prüfung gilt für das unberührte Originalmodell beim Laden.
+
+| Gleiche Eingabe | Vorher | Jetzt |
+|---|---|---|
+| Belegte Zellen / Gruppen | 2.946.022 / 286 | 2.946.022 / 286 |
+| Bodenverbindung Scalar / SIMD | ja / ja | ja / ja |
+| Standregel Scalar / SIMD | nein / nein | ja / ja |
+
+Der Vergleich verwendete die veröffentlichten alten WASM-Dateien und die neuen Module mit derselben HCIT-Datei. Geometrie, Materialwerte und Seed sind identisch. 53 native Bibliothekstests und drei Integrationstests bestanden. Die acht Replay-Endprüfsummen blieben erhalten. [Ladevergleich](nachpruefung/ladevergleich.json) · [Native Tests](nachpruefung/native.txt) · [Importnachweis](importe/STADTBLOCK.md)
+
+## Spielfälle im sichtbaren Chrome
+
+| Fall | Abnahme | Ergebnis |
+|---|---|---|
+| Granate im Erdgeschoss | NOT RUN | Kein physischer Stadtlauf oder Bildnachweis. |
+| Hausstützen einzeln entfernen | NOT RUN | Kein physischer Stadtlauf oder Bildnachweis. |
+| Tank sprengen | NOT RUN | Kein physischer Stadtlauf oder Bildnachweis. |
+| Viaduktstütze entfernen | NOT RUN | Kein physischer Stadtlauf oder Bildnachweis. |
+| Containerstapel umwerfen | PASS mit virtuellem Greifer | Drei der fünf frei simulierten Container kippten nach der Freigabe. |
+| Dauerfeuer auf eine Fassade | NOT RUN | Kein physischer Stadtlauf oder Bildnachweis. |
+
+Die Gebäude sind im Browser statische Voxelgeometrie. Für die fünf offenen Fälle gibt es keine Schrittzeiten, Partikelanteile oder Aussagen zum Einsturzverhalten.
+
+| P03 · fünf Originalcontainer | Kern p95 | Kern max. | Schritte bis Ruhe | Endlage |
+|---|---:|---:|---:|---|
+| Sanfter Schubs | 0,20 ms | 13,50 ms | 189 | Fünf aufrecht |
+| Virtueller Greifer, bei 45° losgelassen | 0,20 ms | 0,20 ms | 220 | Zwei seitlich, einer kopfüber, zwei überwiegend aufrecht |
+
+Alle 74.240 Stahlzellen blieben erhalten. Die fünf starren Spielkörper haben eine vereinfachte Hüllbox und dieselbe fiktive Masse. Der Partikelanteil beträgt in diesem Modus konstruktionsbedingt 0 %. Der Greifer legt nur die Freigabepose fest. Anschließend berechnet Rapier Fall, Kontakte und Endlagen. Im SIMD-Kernlauf überschritt der erste Container die Kippschwelle im 81. Schritt. Der Vorversuch mit Freigabe bei 90° zeigte nur den Fall bereits gedrehter Körper und ist separat abgelegt. [Finale Bildfolgen und Einzelzeiten](browser/p03-greifer-final/ABNAHME.md) · [Scalar und SIMD](nachpruefung/wasm-city.ndjson) · [90°-Vorversuch](browser/p03-greifer-01/VORVERSUCH.md)

@@ -7,6 +7,7 @@ import { exhibitOrigin, type CityScene } from "./cityDraw";
 
 interface ToyContainer {
   release(): void;
+  rotateAndRelease(): void;
   step(): void;
   pose(index: number): Float32Array;
   cells(index: number): Uint8Array;
@@ -74,6 +75,9 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
   const release = document.createElement("button");
   release.textContent = "Stapel anstoßen";
   release.disabled = true;
+  const rotate = document.createElement("button");
+  rotate.textContent = "Stapel drehen und loslassen";
+  rotate.disabled = true;
   const modes = new Map<CameraMode, HTMLButtonElement>();
   const choices = document.createElement("div");
   choices.setAttribute("role","group");
@@ -91,13 +95,14 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
   standing.hidden = true;
   status.setAttribute("aria-live","polite");
   status.textContent = "Lade Stadtblock und Simulationskern …";
-  panel.append(title,standing,choices,release,instructions,status);
+  panel.append(title,standing,choices,release,rotate,instructions,status);
   root.append(canvas,panel);
   document.body.replaceChildren(root);
 
   const variant = params.get("simd") === "0" ? "scalar" : "simd";
   const coreUrl = new URL(`${import.meta.env.BASE_URL}engine-v2/${variant}/hestia_core.js`,location.href);
   let mode: CameraMode = "overview", frames = 0, renderedStep = 0, stopped = false, raf = 0;
+  let action: "push" | "rotateAndRelease" | undefined, showReleasePose = false;
   let graphics: Graphics | undefined, toy: ToyContainer | undefined;
   const measure = params.get("measure") === "1";
   let renderedCamera: CameraMode | undefined;
@@ -110,7 +115,7 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
         tangent:view.tangent, aspect:canvas.clientWidth/Math.max(1,canvas.clientHeight) },
       adapter:graphics?.adapterInfo, variant, coreSupported, standingRulePassed, exhibitOrigin,
       stepSamples:stepSamples.slice(),
-      toy:toy && { released:toy.released, moving:toy.moving, settled:toy.settled, step:toy.stepCount,
+      toy:toy && { action, released:toy.released, moving:toy.moving, settled:toy.settled, step:toy.stepCount,
         cells:toy.cellCount, particleCells:toy.particleCells, instances:toy.instanceCount,
         poses:Array.from({length:toy.instanceCount},(_,i)=>Array.from(toy!.pose(i))) } };
   }
@@ -121,6 +126,7 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
     stopped = true;
     cancelAnimationFrame(raf);
     release.disabled = true;
+    rotate.disabled = true;
     for (const button of modes.values()) button.disabled = true;
     graphics?.dispose();
     graphics = undefined;
@@ -148,7 +154,7 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
     if (!coreSupported) throw new Error("Stadtblock enthält eine Gruppe ohne Verbindung zum Boden.");
     standingRulePassed = module.validateCityStandingRule(cityBytes);
     standing.textContent = standingRulePassed
-      ? "Geometrievorschau · Standregel der Stadt bestanden. Nur der Containerstapel wird simuliert."
+      ? "Standregel der Ausgangsszene bestanden. Der Containerstapel ist beweglich."
       : "Geometrievorschau · Standregel der Stadt nicht bestanden. Nur der Containerstapel wird simuliert.";
     standing.hidden = false;
     const mesh = buildCityMesh(bytes,[0,0,0],true,new Set(Object.values(stack.cityPlacement.groupMap)));
@@ -171,6 +177,7 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
     root.dataset.state = "ready";
     status.textContent = "Der Stapel steht bereit.";
     release.disabled = false;
+    rotate.disabled = false;
     for (const [next,button] of modes) {
       button.disabled = false;
       button.onclick = () => {
@@ -181,12 +188,19 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
         if (next === "free") canvas.focus();
       };
     }
-    release.onclick = () => {
+    function activate(selected: "push" | "rotateAndRelease") {
       if (!toy || toy.released) return;
-      toy.release();
-      release.disabled = toy.released;
-      if (toy.released) status.textContent = "Stapel angestoßen.";
-    };
+      if (selected === "push") toy.release();
+      else toy.rotateAndRelease();
+      if (!toy.released) return;
+      action = selected;
+      release.disabled = rotate.disabled = true;
+      showReleasePose = selected === "rotateAndRelease";
+      if (showReleasePose) for (let i=0;i<toy.instanceCount;i++) session.updateToyPose(i,toy.pose(i));
+      status.textContent = showReleasePose ? "Stapel gedreht und losgelassen." : "Stapel angestoßen.";
+    }
+    release.onclick = () => activate("push");
+    rotate.onclick = () => activate("rotateAndRelease");
     let before = performance.now(), carry = 0, settled = false;
     function frame(now: number) {
       if (stopped || !toy || !graphics) return;
@@ -198,7 +212,7 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
         overview.view.tangent = 1.10 * Math.max(overview.vertical, overview.horizontal / aspect);
         close.view.tangent = 1.35 * Math.max(close.vertical, close.horizontal / aspect);
         view = mode === "free" ? fly.view : mode === "overview" ? overview.view : close.view;
-        if (toy.released && !toy.settled) {
+        if (toy.released && !toy.settled && !showReleasePose) {
           carry += dt;
           while (carry >= 1/60 && !toy.settled) {
             const start = measure ? performance.now() : 0;
@@ -220,6 +234,7 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
           frames++;
           renderedStep = toy.stepCount;
           renderedCamera = mode;
+          showReleasePose = false;
         }
         raf = requestAnimationFrame(frame);
       } catch (error) { fail(String(error)); }

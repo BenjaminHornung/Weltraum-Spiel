@@ -126,6 +126,7 @@ def build(archive, asset=SCENE):
             "placementAnchors":placements,"inputSha256":inputs,"gameDataSha256":sha(encoded)}
     if asset == SCENE:
         info["terrainGroupIds"] = sorted(g["id"] for g in metadata["groups"] if g["role"] == "terrain")
+        info["attachedGroupIds"] = sorted(g["id"] for g in metadata["groups"] if not g["load_bearing"])
     if placed:
         info["cityPlacement"] = {"instance":placed["instance_id"],"originCells":y_up(placed["origin_cells_xyz"]),
             "occupiedBounds":[y_up(v) for v in placed["occupied_aabb_cells_xyz"]],

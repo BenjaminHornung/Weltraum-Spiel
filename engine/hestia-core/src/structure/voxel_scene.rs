@@ -1,5 +1,7 @@
 //! HCIT v1 stores occupied X runs in (Z,Y,X) order on the game's 0.125 m grid.
 
+mod assembly;
+
 const HEADER: usize = 24;
 const RECORD: usize = 11;
 
@@ -43,7 +45,12 @@ pub fn validate_city_standing_rule(bytes: &[u8]) -> Result<bool, String> {
     }
     #[derive(serde::Deserialize)]
     #[serde(rename_all = "camelCase")]
-    struct Catalog { materials: Vec<CatalogMaterial>, terrain_group_ids: Vec<u16> }
+    struct Catalog {
+        materials: Vec<CatalogMaterial>,
+        terrain_group_ids: Vec<u16>,
+        attached_group_ids: Vec<usize>,
+        group_count: usize,
+    }
     #[derive(serde::Deserialize)]
     struct CatalogMaterial { id: usize, name: String }
     let catalog: Catalog = serde_json::from_str(include_str!(
@@ -57,8 +64,9 @@ pub fn validate_city_standing_rule(bytes: &[u8]) -> Result<bool, String> {
             material_id(&row.name).ok_or("unknown city material")?
         };
     }
+    let scene = VoxelScene::read(bytes)?;
     let mut terrain = Terrain::default();
-    for run in VoxelScene::read(bytes)?.runs() {
+    for run in scene.runs() {
         let ground = catalog.terrain_group_ids.contains(&run.group);
         let material = palette[usize::from(run.material)];
         if material == 0 { return Err("unmapped city material".into()); }
@@ -71,7 +79,13 @@ pub fn validate_city_standing_rule(bytes: &[u8]) -> Result<bool, String> {
         }
     }
     let (_, result) = crate::stability::initial_standing_check(&terrain, crate::sprengplatz::DEFAULT_SEED, None);
-    Ok(result.faces.is_empty() && result.unsupported_cells == 0)
+    if result.center_outside_support || result.unsupported_cells != 0 { return Ok(false); }
+    let mut bearing = vec![true; catalog.group_count + 1];
+    bearing[0] = false;
+    for id in catalog.attached_group_ids {
+        *bearing.get_mut(id).ok_or("unknown attached city group")? = false;
+    }
+    Ok(assembly::has_supported_parts(&scene, &bearing, &palette))
 }
 
 impl<'a> VoxelScene<'a> {
@@ -166,10 +180,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn connected_s01_is_kept_in_preview_when_it_fails_the_standing_rule() {
+    fn original_s01_passes_the_standing_rule_with_its_assembly_groups() {
         let scene = include_bytes!("../../../../apps/weltraum-browser/src/engine-v2/city/city-block.bin");
         assert!(VoxelScene::read(scene).unwrap().is_floor_connected());
-        assert!(!validate_city_standing_rule(scene).unwrap());
+        assert!(validate_city_standing_rule(scene).unwrap());
         assert!(validate_city_standing_rule(&scene[1..]).is_err());
     }
 

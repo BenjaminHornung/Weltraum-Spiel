@@ -51,7 +51,7 @@ Die Zahlen beschreiben den Import und das CPU-Mesh. Der vollständige Stadtblock
 
 ## Produktanbindung
 
-Der [Stadteinstieg](../../../../../../apps/weltraum-browser/src/engine-v2/stadtblock/route.ts) ist unter `?engineV2=stadtblock` in die gemeinsame Engine eingebunden. Die Kamera, der G-Puffer, die Beleuchtung und der abschließende Farbpass stammen aus dem vorhandenen WebGPU-Renderer. Beim Laden prüft `validateVoxelScene` die Flächenverbindung zum Boden. S01 besteht diese Prüfung. Die zusätzliche mechanische Anfangsprüfung `validateCityStandingRule` ergibt für die unberührte Stadt `false`. Der Browser kennzeichnet sie deshalb als Geometrievorschau. Der Containerstapel läuft separat im Kern.
+Der [Stadteinstieg](../../../../../../apps/weltraum-browser/src/engine-v2/stadtblock/route.ts) nutzt den vorhandenen WebGPU-Renderer. Beim Laden prüft `validateVoxelScene` die Flächenverbindung, `validateCityStandingRule` den Gesamtmassenschwerpunkt und die lokale Reichweite über die ursprünglichen Baugruppen. Der unveränderte S01 besteht beide Prüfungen. Die zusätzlichen Metadaten kennzeichnen die 37 angefügten Gruppen. Geometrie, Materialpalette und Platzierungen stammen aus derselben Lieferung. Der Containerstapel läuft separat im Kern.
 
 **Übersicht** ist der Startmodus. Der Bildwinkel berücksichtigt die acht Eckpunkte des gesamten Stadtblocks und das Seitenverhältnis. **Container ansehen** rahmt die tatsächliche belegte P03-Geometrie am Lieferanker ein. **Freie Kamera** gibt die Bewegung mit WASD, Höhenwechsel mit Leertaste/Shift und Blicksteuerung per rechter Maustaste frei. Die Darstellung übernimmt die tatsächlichen Zelltripel, Materialien und Posen aus dem Kern.
 

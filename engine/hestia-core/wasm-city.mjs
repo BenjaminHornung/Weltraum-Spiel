@@ -6,7 +6,7 @@ import { join } from "node:path";
 const block = await readFile(new URL("../../apps/weltraum-browser/src/engine-v2/city/city-block.bin", import.meta.url));
 const containers = await readFile(new URL("../../apps/weltraum-browser/src/engine-v2/city/container-stack.bin", import.meta.url));
 
-function tip(ToyContainer) {
+function tip(ToyContainer, gripper = false) {
   const toy = new ToyContainer(containers);
   try {
     const poses = createHash("sha256");
@@ -23,9 +23,19 @@ function tip(ToyContainer) {
     assert.deepEqual(instances.map(i => toy.pose(i)), held);
     assert.equal(toy.released, false);
     assert.equal(toy.stepCount, 0);
-    toy.release();
+    if (gripper) toy.rotateAndRelease();
+    else toy.release();
+    const releasePoses = instances.map(i => toy.pose(i));
+    assert.equal(toy.stepCount, 0);
+    if (gripper) {
+      for (const pose of releasePoses) {
+        const up = 1 - 2 * (pose[3] ** 2 + pose[5] ** 2);
+        assert.ok(Math.abs(up - Math.SQRT1_2) < 0.0001 && up > 0.3);
+      }
+    }
     let movingSteps = 0;
     let maxTiltDeg = 0;
+    let firstTippedStep = null;
     const durations = [];
     for (let i = 0; i < 1200 && !toy.settled; i++) {
       toy.step();
@@ -34,6 +44,7 @@ function tip(ToyContainer) {
         assert.equal(pose.length, 7);
         assert.ok(pose.every(Number.isFinite));
         const up = 1 - 2 * (pose[3] ** 2 + pose[5] ** 2);
+        if (up < 0.3) firstTippedStep ??= toy.stepCount;
         maxTiltDeg = Math.max(maxTiltDeg, Math.acos(Math.max(-1, Math.min(1, up))) * 180 / Math.PI);
         poses.update(new Uint8Array(pose.buffer, pose.byteOffset, pose.byteLength));
       }
@@ -46,12 +57,15 @@ function tip(ToyContainer) {
       return 1 - 2 * (pose[3] ** 2 + pose[5] ** 2) < 0.3;
     }).length;
     assert.ok(maxTiltDeg > 1);
-    assert.equal(tipped, 0);
+    if (gripper) assert.ok(tipped > 0 && firstTippedStep > 0);
+    else assert.equal(tipped, 0);
+    const meanOriginDropM = instances.reduce((sum, i) => sum + releasePoses[i][1] - toy.pose(i)[1], 0) / instances.length;
+    if (gripper) assert.ok(meanOriginDropM > 0.125);
     assert.equal(toy.particleCells, 0);
     assert.ok(durations.every(ms => Number.isFinite(ms) && ms >= 0));
     durations.sort((a, b) => a - b);
     return {
-      instances: toy.instanceCount, tipped, maxTiltDeg, steps: toy.stepCount, movingSteps, cells, particleCells: toy.particleCells,
+      instances: toy.instanceCount, tipped, firstTippedStep, maxTiltDeg, meanOriginDropM, steps: toy.stepCount, movingSteps, cells, particleCells: toy.particleCells,
       poseTraceSha256: poses.digest("hex"), p95StepMs: durations[Math.ceil(durations.length * 0.95) - 1],
     };
   } finally {
@@ -66,7 +80,7 @@ for (const variant of ["scalar", "simd"]) {
   await init({ module_or_path: wasm });
   assert.equal(validateVoxelScene(block), true);
   const standingRulePassed = validateCityStandingRule(block);
-  assert.equal(standingRulePassed, false, "regression: original S01 must enter the geometry preview");
+  assert.equal(standingRulePassed, true, "original S01 must pass both initial standing checks");
   assert.throws(() => validateVoxelScene(block.subarray(0, 23)), /header/);
   assert.throws(() => new ToyContainer(block), /expected the delivered P03/);
   if (process.argv[2]) {
@@ -79,5 +93,7 @@ for (const variant of ["scalar", "simd"]) {
   }
   const first = tip(ToyContainer);
   assert.equal(tip(ToyContainer).poseTraceSha256, first.poseTraceSha256);
-  console.log(JSON.stringify({ variant, wasmSha256: createHash("sha256").update(wasm).digest("hex"), standingRulePassed, ...first }));
+  const gripper = tip(ToyContainer, true);
+  assert.equal(tip(ToyContainer, true).poseTraceSha256, gripper.poseTraceSha256);
+  console.log(JSON.stringify({ variant, wasmSha256: createHash("sha256").update(wasm).digest("hex"), standingRulePassed, ...first, gripper }));
 }
