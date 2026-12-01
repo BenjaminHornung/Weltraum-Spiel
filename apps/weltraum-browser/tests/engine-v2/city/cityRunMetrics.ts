@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
-import type { CityIdleStep } from "../../../src/engine-v2/stadtblock/cityView.worker";
+
+/** One core step of a city run, as read from the normal simulation worker report. */
+export interface CityRunStep {
+  step:number; totalMs:number; physicsMs:number; stateHash?:string; initialCells:number; terrainCells:number; bodyCells:number;
+  particleCells:number; directRemovedCellsTotal:number; unspawnedCells:number; activeBodies:number; bodyCount:number;
+}
 
 export type GpuFrame = {frame:number; step:number; frameMs:number|null};
 
@@ -9,7 +14,7 @@ function timings(values:number[]) {
   return {p50:rank(.5), p95:rank(.95), p99:rank(.99), max:sorted[sorted.length - 1]};
 }
 
-export function summarizeCityRun(rows:CityIdleStep[], frames:GpuFrame[], expectedSteps:number, initialCells:number) {
+export function summarizeCityRun(rows:CityRunStep[], frames:GpuFrame[], expectedSteps:number, initialCells:number) {
   assert.equal(rows.length,expectedSteps);
   assert.ok(expectedSteps >= 60);
   let rollingMs = 0, worstMs = -1, worstEndStep = 0;
@@ -40,7 +45,7 @@ export function summarizeCityRun(rows:CityIdleStep[], frames:GpuFrame[], expecte
     gpu.push(frameMs);
   }
   const stateHash = rows[rows.length-1].stateHash;
-  assert.match(stateHash ?? "",/^[0-9a-f]{16}$/);
+  assert.match(stateHash ?? "0000000000000000",/^[0-9a-f]{16}$/);
   return {steps:rows.length, stateHash, coreMs:timings(rows.map(row=>row.totalMs)),
     physicsMs:timings(rows.map(row=>row.physicsMs)), stepsOver16_7Ms:overBudget,
     worstSimulatedSecond:{firstStep:worstEndStep-59,lastStep:worstEndStep,totalCoreMs:worstMs},

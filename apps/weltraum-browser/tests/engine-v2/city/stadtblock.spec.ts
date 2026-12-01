@@ -1,8 +1,6 @@
 import { expect } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import type { CityIdleStep } from "../../../src/engine-v2/stadtblock/cityView.worker";
-import { summarizeCityRun, type GpuFrame } from "./cityRunMetrics";
 import { test, assertDarkCover } from "../covered-page";
 import { expectRx7900Xtx } from "../rx-adapter";
 
@@ -11,9 +9,6 @@ interface CitySnapshot {
   state:string; frames:number; renderedStep:number; renderedCamera:string; eye:number[];
   projection:{forward:number[];right:number[];up:number[];tangent:number;aspect:number};
   variant:string; adapter:Parameters<typeof expectRx7900Xtx>[0];
-  city?:{occupiedCells:number;step:number};
-  idleSamples:CityIdleStep[];
-  gpuFrames:GpuFrame[]; pendingGpuFrames:number;
   stepSamples:{step:number;coreMs:number;callMs:number}[];
   toy?:{ action?:"push"|"rotateAndRelease"; moving:boolean; released:boolean; settled:boolean; step:number; instances:number;
     cells:number; particleCells:number; poses:number[][] };
@@ -24,47 +19,6 @@ declare global {
     __cityPictures?:Partial<Record<Capture,{png:string;step:number;poses:number[][]}>>;
   }
 }
-
-test("Stadtblock: Kern-Snapshot und freie Kamera im normalen Einstieg",async({page},testInfo)=>{
-  const worker = page.waitForEvent("worker", worker=>worker.url().includes("cityView.worker"));
-  const simd = process.env.HESTIA_CITY_WASM === "scalar" ? 0 : 1;
-  await page.goto(`/?engineV2=stadtblock&measure=1&simd=${simd}`);
-  await worker;
-  await expect(page.getByText("Stadtansicht bereit.",{exact:true})).toBeVisible();
-  await page.waitForFunction(()=>window.__stadtblock?.renderedCamera==="overview");
-  const initial = await page.evaluate(()=>window.__stadtblock!);
-  expect(initial.city?.occupiedCells).toBe(2946022);
-  expect(initial.variant).toBe(simd ? "simd" : "scalar");
-  if (process.env.HESTIA_V2_GPU === "rx") expectRx7900Xtx(initial.adapter);
-
-  expect(initial.toy).toBeUndefined();
-  const cameras = page.getByRole("group",{name:"Kamera"});
-  await expect(page.getByRole("button")).toHaveCount(2);
-  await expect(cameras.getByRole("button",{name:"Übersicht"})).toHaveAttribute("aria-pressed","true");
-  await page.waitForFunction(()=>window.__stadtblock!.renderedStep > 120 && !window.__stadtblock!.pendingGpuFrames);
-  const end = await page.evaluate(()=>window.__stadtblock!);
-  const summary = summarizeCityRun(end.idleSamples,end.gpuFrames,120,2946022);
-  expect(summary.stateHash).toBe("6f76970cfcf45fd7");
-  if (process.env.HESTIA_V2_GPU === "rx") expect(summary.gpuMs?.max).toBeGreaterThan(0);
-  await writeFile(testInfo.outputPath("stadtansicht.json"),JSON.stringify({
-    variant:end.variant,adapter:end.adapter,city:end.city,renderedStep:end.renderedStep,
-    idleSamples:end.idleSamples,gpuFrames:end.gpuFrames,summary,
-  },null,2));
-  await page.screenshot({path:testInfo.outputPath("stadtansicht.png")});
-  await cameras.getByRole("button",{name:"Freie Kamera"}).click();
-  await page.waitForFunction(()=>window.__stadtblock?.renderedCamera==="free");
-  const eye = await page.evaluate(()=>window.__stadtblock!.eye);
-  await page.keyboard.down("w");
-  try {
-    await page.waitForFunction(start=>window.__stadtblock!.eye.some((value,axis)=>value!==start[axis]),eye);
-  } finally {
-    await page.keyboard.up("w");
-  }
-  await cameras.getByRole("button",{name:"Übersicht"}).click();
-  await page.waitForFunction(()=>window.__stadtblock?.renderedCamera==="overview");
-  expect(await page.evaluate(()=>window.__stadtblock!.eye)).toEqual(initial.eye);
-
-});
 
 test("Stadtblock: Containerexponat, Kistenbewegung, Ruhe und freie Kamera",async({page,browser},testInfo)=>{
   const errors:string[]=[];

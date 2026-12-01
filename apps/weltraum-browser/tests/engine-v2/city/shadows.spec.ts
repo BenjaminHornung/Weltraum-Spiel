@@ -69,7 +69,7 @@ test("Stadt und Kisten werfen messbare Schatten auf den Boden",async({page},test
     };
   });
   async function read(near:boolean,control="normal"){
-    await page.goto("/?engineV2=stadtblock&measure=1&simd=1"+(near?"&greifer=1":"")+"&shadowControl="+control);
+    await page.goto("/?engineV2=stadtblock&measure=1&simd=1&greifer=1"+"&shadowControl="+control);
     await page.waitForFunction(()=>window.__stadtblock?.renderedCamera==="overview" && window.__stadtblock.frames>5);
     if(near){
       await page.getByRole("button",{name:"Container ansehen"}).click();
@@ -79,7 +79,8 @@ test("Stadt und Kisten werfen messbare Schatten auf den Boden",async({page},test
     return page.evaluate(near=>window.__readCityLight!(near),near);
   }
   const results=[];
-  for(const near of [false,true]){
+  // The overview without the container exhibit now runs on the normal engine route and has no static city light to compare.
+  for(const near of [true]){
     const mode=near?"traceBodies":"traceTerrain";
     const normal=await read(near), control=await read(near,mode);
     const [f0,f1,s0,s1]=[normal.floor,control.floor,normal.shadow,control.shadow].map(s=>Buffer.from(s,"base64"));
