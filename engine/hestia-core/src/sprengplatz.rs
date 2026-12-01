@@ -261,7 +261,7 @@ pub(crate) struct FracturePlan {
     sphere_limit: Option<(Cell, i32)>,
     impact_load: Option<ImpactLoad>,
     seed: u64,
-    patterns: [Option<Voronoi>; crate::material::COUNT],
+    patterns: [Option<Voronoi>; crate::material::REGION_SLOTS],
     regions: Vec<usize>,
     rim: Vec<(u64, usize)>,
     cursor: usize,
@@ -383,7 +383,7 @@ impl FracturePlan {
         {
             return;
         }
-        let id = material_id as usize;
+        let id = crate::material::region_slot(material_id);
         let pattern = self.patterns[id].get_or_insert_with(|| {
             Voronoi::new(
                 self.seed,
@@ -391,7 +391,7 @@ impl FracturePlan {
                 crate::material::material(material_id).fracture_cells,
             )
         });
-        self.regions[index] = pattern.region(cell) * crate::material::COUNT + id;
+        self.regions[index] = pattern.region(cell) * crate::material::REGION_SLOTS + id;
         if self.release_border
             && (0..3).any(|axis| {
                 [-1, 1]

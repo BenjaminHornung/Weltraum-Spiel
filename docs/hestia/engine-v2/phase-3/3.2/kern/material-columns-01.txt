@@ -1,0 +1,14 @@
+file:///E:/DEV/Weltraum-Spiel/Paket-3-2-3-3/apps/weltraum-browser/public/engine-v2/scalar/hestia_core.js:440
+            const ret = Error(getStringFromWasm0(arg0, arg1));
+                        ^
+
+Error: material columns have unstable initial geometry
+    at __wbg_Error_208446807d0d1e30 (file:///E:/DEV/Weltraum-Spiel/Paket-3-2-3-3/apps/weltraum-browser/public/engine-v2/scalar/hestia_core.js:440:25)
+    at hestia_core.wasm.wasm_bindgen[6e2f4760db4c7a9e]::__wbindgen_error_new::__wbg_Error_208446807d0d1e30 externref shim (wasm://wasm/hestia_core.wasm-00c2ad3e:wasm-function[2104]:0x27e0c8)
+    at hestia_core.wasm.wasm_bindgen[6e2f4760db4c7a9e]::__wbindgen_error_new (wasm://wasm/hestia_core.wasm-00c2ad3e:wasm-function[2302]:0x27eeec)
+    at hestia_core.wasm.world_material_columns (wasm://wasm/hestia_core.wasm-00c2ad3e:wasm-function[1297]:0x262c51)
+    at hestia_core.wasm.world_material_columns multivalue shim (wasm://wasm/hestia_core.wasm-00c2ad3e:wasm-function[1954]:0x27c820)
+    at World.material_columns (file:///E:/DEV/Weltraum-Spiel/Paket-3-2-3-3/apps/weltraum-browser/public/engine-v2/scalar/hestia_core.js:248:26)
+    at file:///E:/DEV/Weltraum-Spiel/Paket-3-2-3-3/engine/hestia-core/wasm-material-columns.mjs:21:23
+
+Node.js v26.13.0

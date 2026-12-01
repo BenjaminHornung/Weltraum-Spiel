@@ -1,9 +1,11 @@
-import { lagoonProfiles as profiles, lagoonProfileWarpMeters, type RockProfile } from "./lagoonProfiles.ts";
+import sites from "./terrains/sites.json" with { type: "json" };
+import { createBlockTerrain } from "./terrains/materialTerrain.ts";
+import { lagoonProfile, type TerrainProfile, type StratifiedTerrainProfile, type RockProfile } from "./terrains/terrainProfile.ts";
 import { buildLagoonRocks, lagoonCoreCells, type RockSpan } from "./lagoonRocks.ts";
 import { cellMeters as pitch } from "./protocol.ts";
 
-export const lagoonWaterY = 3;
-export const lagoonDefaultSeed = 17845293;
+export const lagoonWaterY = sites.lagune.water.levelMeters;
+export const lagoonDefaultSeed = sites.lagune.defaultSeed;
 const rockSpansVersion = [0x4c, 0x47, 0x4e, 1]; // LGN version 1
 
 function noiseCorner(x: number, z: number, seed: number) {
@@ -34,146 +36,114 @@ function inlet(mouthX: number, mouthZ: number, tipX: number, tipZ: number, width
   return { x: mouthX, z: mouthZ, dx: dx / length, dz: dz / length, length, width, depth };
 }
 
-function inletDepth(x: number, z: number, cut: ReturnType<typeof inlet>) {
+type IslandShape = StratifiedTerrainProfile["near"]["shape"];
+
+function inletDepth(x: number, z: number, cut: ReturnType<typeof inlet>, shape: IslandShape) {
   const dx = x - cut.x, dz = z - cut.z;
   const distance = dx * cut.dx + dz * cut.dz;
   if (distance < -cut.width || distance >= cut.length) return 0;
-  const taper = 1 - smoothstep(cut.length * .25, cut.length, distance);
+  const taper = 1 - smoothstep(cut.length * shape.inletTaperStart, cut.length, distance);
   const bank = Math.abs(dx * cut.dz - dz * cut.dx);
   const mouth = smoothstep(-cut.width, 0, distance);
-  return cut.depth * mouth * taper * (1 - smoothstep(0, cut.width * (.5 + .5 * taper), bank));
+  return cut.depth * mouth * taper * (1 - smoothstep(0, cut.width * (shape.inletTipWidth + (1 - shape.inletTipWidth) * taper), bank));
 }
 
-function island(profile: RockProfile, x: number, z: number, rx: number, rz: number, datum = lagoonWaterY,
+function island(profile: RockProfile, x: number, z: number, rx: number, rz: number, datum: number, shape: IslandShape,
   inlets: readonly ReturnType<typeof inlet>[] = []) {
   return { profile, x, z, rx, rz, datum, inlets, cos: Math.cos(profile.angle), sin: Math.sin(profile.angle),
-    reach: 1.7 * Math.max(rx, rz) + profile.shelf + 32 };
+    reach: shape.reachMultiplier * Math.max(rx, rz) + profile.shelf + shape.reachMargin };
 }
 
-// Composition stays in the existing coordinate system. The central island lies
-// beyond the shallow channel, between the two banks seen from the start view.
-const islands = [
-  island(profiles.easternShore, 34, 4, 16, 15, lagoonWaterY, [
-    inlet(15, 27, 30, 11, 5, .38),
-    inlet(9, 13, 24, 8, 4, .28),
-    inlet(36, -8, 36, 16, 1.2, .58),
-  ]),
-  island(profiles.centralIsland, 11, 52, 11, 14, lagoonWaterY, [
-    inlet(1, 48, 10, 53, 4, .36),
-    inlet(25, 46, 15, 53, 4.5, .46),
-    inlet(8, 71, 9, 54, 4.5, .51),
-  ]),
-  island(profiles.centralLobe, 17, 60, 7, 8, 2.125, [
-    inlet(15, 70, 12, 57, 3.5, .4),
-  ]),
-  island(profiles.westernShore, -29, 44, 24, 32, lagoonWaterY, [
-    inlet(-5, 43, -28, 49, 7, .5),
-    inlet(-5, 65, -28, 57, 5, .39),
-    inlet(-16, 17, -34, 30, 6, .32),
-    inlet(-31, 34.35, -4, 35.85, 2.5, 1.2),
-  ]),
-  island(profiles.easternShore, -17, 32, 7, 9, 2.625),
-  island(profiles.centralLobe, -18, 54, 8, 7, 2.625),
-  island(profiles.easternIsland, 67, 92, 18, 19),
-  island(profiles.headland, -64, 137, 47, 37, lagoonWaterY, [
-    inlet(-12, 90, -47, 126, 12, .55),
-    inlet(-42, 84, -53, 122, 10, .68),
-    inlet(-72, 87, -63, 120, 12, .56),
-  ]),
-  island(profiles.westernShore, -26, 112, 13, 17, 2.75),
-  island(profiles.foregroundBench, 15, 11, 4, 5, 3.375),
-  island(profiles.foregroundBench, 21, 18, 5, 4, 3.25),
-  island(profiles.outerBench, 14, 20, 4, 2.5, 2.875),
-  island(profiles.outerBench, -8, 29, 5, 3, 3.125),
-  island(profiles.outerBench, 8, 27, 12, 4, 1.25),
-  island(profiles.innerBench, -9, 32, 6, 11, 1.75),
-];
+function compileIslands(data: StratifiedTerrainProfile) {
+  return data.islands.map(({ profile, x, z, rx, rz, datum, inlets }) =>
+    island(data.profiles[profile], x, z, rx, rz, datum, data.near.shape, inlets.map(cut =>
+      inlet(cut.mouthX, cut.mouthZ, cut.tipX, cut.tipZ, cut.width, cut.depth))));
+}
 
-function horizonMound(x: number, z: number, cx: number, cz: number, rx: number, rz: number, height: number) {
+function horizonMound(x: number, z: number, { x: cx, z: cz, rx, rz, height }: StratifiedTerrainProfile["horizon"]["ridges"][number]) {
   const dx = (x - cx) / rx, dz = (z - cz) / rz;
   return height * Math.max(0, 1 - dx * dx - dz * dz) ** 2;
 }
 
-function horizonHeight(x: number, z: number, seed: number, distance: number) {
-  const broad = noise(x, z, 19, seed);
-  const fine = noise(x, z, 3.5, seed + 97);
-  const fold = noise(x, z, 8, seed + 173);
-  const hills = noise(x, z, 124, seed + 718) * .75 + noise(x, z, 48, seed + 81) * .25;
-  const ridge = Math.max(0, hills - .46);
-  const channel = Math.min(1, Math.abs(Math.sin(x / 78 + z / 152 + hills)) * 1.6);
-  const background = ridge * ridge * channel * channel * Math.min(320, (distance - 75) * .82);
-  const ridgeLine = Math.max(
-    horizonMound(x, z, 152, 539, 92, 64, 70),
-    horizonMound(x, z, -303, 650, 116, 88, 92),
-    horizonMound(x, z, 82, 490, 150, 90, 30),
-    horizonMound(x, z, -265, 600, 160, 112, 34),
-  );
-  const spires = horizonMound(x, z, 164, 551, 12, 22, 44);
-  const islands = horizonMound(x, z, -180, 936, 112, 70, 126)
-    + horizonMound(x, z, 325, 976, 112, 46, 156);
-  const relief = Math.max(background, islands * (.46 + hills + .34 * noise(x, z, 36, seed + 91)),
-    ridgeLine * (.16 + .70 * hills + .42 * noise(x, z, 17, seed + 3)) + spires);
-  const surface = .76 + 1.1 * broad + .42 * fine + relief;
-  if (surface <= 4) return surface;
-  const bedding = (broad - .5) * 1.3 + (fold - .5) * .8;
-  const thickness = .56 + .48 * broad;
-  const joint = Math.max(0, .28 - Math.abs(fine - .5)) * 2.4;
-  const ledge = Math.floor((surface - 4 - bedding + .38 * fine) / thickness);
-  return Math.max(4, 4 + bedding + ledge * thickness - joint);
+function horizonHeight(x: number, z: number, seed: number, distance: number, h: StratifiedTerrainProfile["horizon"]) {
+  const broad = noise(x, z, h.broad.scale, seed + h.broad.salt);
+  const fine = noise(x, z, h.fine.scale, seed + h.fine.salt);
+  const fold = noise(x, z, h.fold.scale, seed + h.fold.salt);
+  const hills = noise(x, z, h.hillBroad.scale, seed + h.hillBroad.salt) * h.hillBroad.weight
+    + noise(x, z, h.hillFine.scale, seed + h.hillFine.salt) * h.hillFine.weight;
+  const ridge = Math.max(0, hills - h.hillThreshold);
+  const channel = Math.min(1, Math.abs(Math.sin(x / h.channelX + z / h.channelZ + hills)) * h.channelGain);
+  const background = ridge * ridge * channel * channel * Math.min(h.maxRelief, (distance - h.reliefStart) * h.reliefSlope);
+  let ridgeLine = 0, spires = 0, peaks = 0;
+  for (const mound of h.ridges) ridgeLine = Math.max(ridgeLine, horizonMound(x, z, mound));
+  for (const mound of h.spires) spires += horizonMound(x, z, mound);
+  for (const mound of h.peaks) peaks += horizonMound(x, z, mound);
+  const relief = Math.max(background, peaks * (h.peakBias + hills + h.peakNoise.weight * noise(x, z, h.peakNoise.scale, seed + h.peakNoise.salt)),
+    ridgeLine * (h.ridgeBias + h.ridgeGain * hills + h.ridgeNoise.weight * noise(x, z, h.ridgeNoise.scale, seed + h.ridgeNoise.salt)) + spires);
+  const surface = h.floor + h.broad.weight * broad + h.fine.weight * fine + relief;
+  if (surface <= h.ledgeFloor) return surface;
+  const bedding = (broad - .5) * h.bedding + (fold - .5) * h.fold.weight;
+  const thickness = h.bedThickness + h.bedVariation * broad;
+  const joint = Math.max(0, h.jointWidth - Math.abs(fine - .5)) * h.jointDepth;
+  const ledge = Math.floor((surface - h.ledgeFloor - bedding + h.ledgeVariation * fine) / thickness);
+  return Math.max(h.ledgeFloor, h.ledgeFloor + bedding + ledge * thickness - joint);
 }
 
-function rawBaseHeight(x: number, z: number, seed: number) {
-  const distanceSquared = (x - 10) ** 2 + (z - 8) ** 2;
-  if (distanceSquared >= 350 ** 2) {
-    return Math.round(horizonHeight(x, z, seed, Math.sqrt(distanceSquared)) / pitch) * pitch;
+function rawBaseHeight(x: number, z: number, seed: number, data: StratifiedTerrainProfile, islands: ReturnType<typeof compileIslands>) {
+  const n = data.near, shape = n.shape;
+  const distanceSquared = (x - n.centerX) ** 2 + (z - n.centerZ) ** 2;
+  if (distanceSquared >= n.blendEnd ** 2) {
+    return Math.round(horizonHeight(x, z, seed, Math.sqrt(distanceSquared), data.horizon) / pitch) * pitch;
   }
-  const wx = x + lagoonProfileWarpMeters * (2 * noise(x, z, 73, seed + 301) - 1)
-    + 1.25 * (2 * noise(x, z, 17, seed + 307) - 1);
-  const wz = z + lagoonProfileWarpMeters * (2 * noise(x, z, 83, seed + 503) - 1)
-    + 1.25 * (2 * noise(x, z, 19, seed + 509) - 1);
-  const joints = 2 * noise(wx, wz, 15, seed + 701) - 1;
-  const chips = 2 * noise(wx, wz, 4.5, seed + 709) - 1;
-  const shelfNoise = 2 * noise(wx, wz, 43, seed + 809) - 1;
-  let surface = .875 + .75 * noise(x, z, 19, seed) + .25 * noise(x, z, 3.5, seed + 97);
+  const wx = x + n.warpMeters * (2 * noise(x, z, n.warpX.scale, seed + n.warpX.salt) - 1)
+    + n.warpFineMeters * (2 * noise(x, z, n.warpFineX.scale, seed + n.warpFineX.salt) - 1);
+  const wz = z + n.warpMeters * (2 * noise(x, z, n.warpZ.scale, seed + n.warpZ.salt) - 1)
+    + n.warpFineMeters * (2 * noise(x, z, n.warpFineZ.scale, seed + n.warpFineZ.salt) - 1);
+  const joints = 2 * noise(wx, wz, n.joints.scale, seed + n.joints.salt) - 1;
+  const chips = 2 * noise(wx, wz, n.chips.scale, seed + n.chips.salt) - 1;
+  const shelfNoise = 2 * noise(wx, wz, n.shelf.scale, seed + n.shelf.salt) - 1;
+  let surface = n.floor + n.broad.weight * noise(x, z, n.broad.scale, seed + n.broad.salt)
+    + n.fine.weight * noise(x, z, n.fine.scale, seed + n.fine.salt);
   for (const { profile, x, z, rx, rz, datum, cos, sin, reach, inlets } of islands) {
     const dx = wx - x, dz = wz - z;
     if (Math.abs(dx) >= reach || Math.abs(dz) >= reach) continue;
     let across = (cos * dx + sin * dz) / rx;
     let along = (-sin * dx + cos * dz) / rz;
-    across += .18 * Math.sin(2.4 * along + profile.phase);
-    along += .14 * Math.sin(2.8 * across - profile.phase);
+    across += shape.bendAcross * Math.sin(shape.frequencyAcross * along + profile.phase);
+    along += shape.bendAlong * Math.sin(shape.frequencyAlong * across - profile.phase);
     const angle = Math.atan2(along, across);
     const main = (Math.abs(across) ** profile.power + Math.abs(along) ** profile.power) ** (1 / profile.power);
-    const firstLobe = Math.hypot((across - .62) / .72, (along + .27) / .64);
-    const secondLobe = Math.hypot((across + .43) / .65, (along - .55) / .66);
+    const firstLobe = Math.hypot((across - shape.firstLobe.x) / shape.firstLobe.rx, (along - shape.firstLobe.z) / shape.firstLobe.rz);
+    const secondLobe = Math.hypot((across - shape.secondLobe.x) / shape.secondLobe.rx, (along - shape.secondLobe.z) / shape.secondLobe.rz);
     let radius = Math.min(main, firstLobe, secondLobe)
-      / (1 + .12 * Math.sin(3 * angle + profile.phase) + .07 * Math.cos(5 * angle - profile.phase))
-      + .10 * joints + .035 * chips;
-    for (const cut of inlets) radius += inletDepth(wx, wz, cut);
+      / (1 + shape.radiusSin * Math.sin(shape.sinFrequency * angle + profile.phase) + shape.radiusCos * Math.cos(shape.cosFrequency * angle - profile.phase))
+      + n.joints.weight * joints + n.chips.weight * chips;
+    for (const cut of inlets) radius += inletDepth(wx, wz, cut, shape);
     const inland = 1 - radius;
-    if (inland > .07) {
+    if (inland > n.shoreThreshold) {
       // Joints offset the bedding and make the angular lobes vary across the profile.
       let layer = 0;
       while (layer < profile.thresholds.length && inland >= profile.thresholds[layer]) layer++;
       surface = Math.max(surface, datum + profile.levels[layer] * pitch);
     } else if (inland > 0) {
-      surface = Math.max(surface, datum + .125 + .375 * smoothstep(0, .07, inland));
+      surface = Math.max(surface, datum + n.shoreLip + n.shoreRise * smoothstep(0, n.shoreThreshold, inland));
     } else {
       const distance = -inland * Math.min(rx, rz);
-      const shelf = profile.shelf * (1 + .18 * shelfNoise);
-      const seabed = .125 - 1.625 * smoothstep(0, shelf, distance) - 3.7 * smoothstep(shelf, shelf + 30, distance);
+      const shelf = profile.shelf * (1 + n.shelf.weight * shelfNoise);
+      const seabed = n.shoreLip - n.shelfDrop * smoothstep(0, shelf, distance) - n.deepDrop * smoothstep(shelf, shelf + n.deepWidth, distance);
       surface = Math.max(surface, datum + seabed);
     }
   }
-  if (distanceSquared > 250 ** 2) {
+  if (distanceSquared > n.blendStart ** 2) {
     const distance = Math.sqrt(distanceSquared);
-    const blend = smoothstep(250, 350, distance);
-    surface += blend * (horizonHeight(x, z, seed, distance) - surface);
+    const blend = smoothstep(n.blendStart, n.blendEnd, distance);
+    surface += blend * (horizonHeight(x, z, seed, distance, data.horizon) - surface);
   }
   return Math.round(surface / pitch) * pitch;
 }
 
 export interface LagoonTerrain {
+  materialAt?(x: number, y: number, z: number): number | undefined;
   placementSurface(x: number, z: number): number;
   placementRockTile(x: number, z: number): boolean;
   baseHeight(x: number, z: number): number;
@@ -182,12 +152,23 @@ export interface LagoonTerrain {
   surface(x: number, z: number): number;
 }
 
-let cached: { seed: number; terrain: LagoonTerrain } | undefined;
+let cached: { seed: number; profile: TerrainProfile; terrain: LagoonTerrain } | undefined;
 
-export function lagoonTerrain(seed: number): LagoonTerrain {
-  if (cached?.seed === seed) return cached.terrain;
-  const height = (x: number, z: number) => rawBaseHeight(x, z, seed);
-  const rocks = buildLagoonRocks(height, (x, z, salt) => noiseCorner(x, z, seed + salt));
+export function terrainForProfile(seed: number, profile: TerrainProfile): LagoonTerrain {
+  if (cached?.seed === seed && cached.profile === profile) return cached.terrain;
+  if (profile.kind === "material-blocks") {
+    const terrain = createBlockTerrain(profile);
+    cached = { seed, profile, terrain };
+    return terrain;
+  }
+  if (profile.kind === "plane") {
+    const height = () => profile.heightMeters;
+    return { baseHeight: height, surface: height, placementSurface: height, placementRockTile: () => false,
+      rockColumn: () => undefined, rockTile: () => false };
+  }
+  const islands = compileIslands(profile);
+  const height = (x: number, z: number) => rawBaseHeight(x, z, seed, profile, islands);
+  const rocks = buildLagoonRocks(height, (x, z, salt) => noiseCorner(x, z, seed + salt), profile.rocks);
   const terrain = {
     baseHeight: rocks.baseHeight,
     placementSurface: rocks.placementSurface,
@@ -199,8 +180,12 @@ export function lagoonTerrain(seed: number): LagoonTerrain {
       return column ? column[column.length - 1].top : rocks.baseHeight(x, z);
     },
   };
-  cached = { seed, terrain };
+  cached = { seed, profile, terrain };
   return terrain;
+}
+
+export function lagoonTerrain(seed: number) {
+  return terrainForProfile(seed, lagoonProfile);
 }
 
 export function lagoonHeight(x: number, z: number, seed: number) {
@@ -209,7 +194,12 @@ export function lagoonHeight(x: number, z: number, seed: number) {
 }
 
 export function encodeLagoonTerrain(seed: number) {
-  const terrain = lagoonTerrain(seed);
+  return encodeTerrainForProfile(seed, lagoonProfile);
+}
+
+export function encodeTerrainForProfile(seed: number, profile: TerrainProfile) {
+  if (profile.kind === "material-blocks") throw new Error("Use coreMaterialColumns for a material block terrain");
+  const terrain = terrainForProfile(seed, profile);
   const heights = new Uint8Array(lagoonCoreCells ** 2);
   const records: [column: number, bottom: number, top: number][] = [];
   for (let z = 0; z < lagoonCoreCells; z++) {

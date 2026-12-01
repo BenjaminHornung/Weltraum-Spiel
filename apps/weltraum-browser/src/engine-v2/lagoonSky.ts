@@ -34,7 +34,7 @@ export function lagoonSky(device:GPUDevice, seed:number, appearance: BiomeAppear
       const angle=((x+.5)/width-.5)*Math.PI*2;
       const radial=Math.sqrt(1-elevation*elevation);
       const horizontal=Math.cos(angle)*radial, forward=Math.sin(angle)*radial;
-      const glow=Math.pow(Math.max(0,sun[0]*horizontal+sun[1]*elevation+sun[2]*forward),20)*.09;
+      const glow=Math.pow(Math.max(0,sun[0]*horizontal+sun[1]*elevation+sun[2]*forward),20)*appearance.sunGlow;
       const offset=(x+y*width)*4;
       for (let c=0;c<3;c++) pixels[offset+c]=255*clamp(base[c]+glow);
       pixels[offset+3]=255;
@@ -80,7 +80,7 @@ export function lagoonSky(device:GPUDevice, seed:number, appearance: BiomeAppear
   }
 
   for(let layer=0;layer<3;layer++) {
-    const count=[27,13,7][layer], spacing=width/count;
+    const count=Math.round([27,13,7][layer]*appearance.cloudCover), spacing=width/count;
     for(let bank=0;bank<count;bank++) {
       const center=(bank+.12+.70*random())*spacing;
       const base=height*([.012,.042,.14][layer]+random()*[.024,.062,.15][layer]);

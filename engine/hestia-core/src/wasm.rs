@@ -47,6 +47,26 @@ impl WasmWorld {
         World::lagoon(seed, heights).map(Self).map_err(JsError::new)
     }
 
+    pub fn heightfield(seed: u64, heights: &[u8], base_material: f64) -> Result<WasmWorld, JsError> {
+        let id = base_material as u8;
+        if f64::from(id) != base_material {
+            return Err(JsError::new("expected an integer solid heightfield material ID"));
+        }
+        World::heightfield(seed, heights, id).map(Self).map_err(JsError::new)
+    }
+
+    pub fn terrain_material_at(&self, x: i32, y: i32, z: i32) -> u8 {
+        self.0.terrain_material_at(x, y, z)
+    }
+
+    pub fn material_columns(seed: u64, offsets: &[u32], runs: &[u32], palette: &[u8]) -> Result<WasmWorld, JsError> {
+        World::material_columns(seed, offsets, runs, palette).map(Self).map_err(|error| JsError::new(&error))
+    }
+
+    pub fn material_id(name: &str) -> Result<u8, JsError> {
+        crate::material::material_id(name).ok_or_else(|| JsError::new("unknown material name"))
+    }
+
     pub fn submit_remove_supports(&mut self) {
         self.submit_structure_blast();
     }
@@ -193,6 +213,8 @@ impl BodySnapshot {
 pub struct ChangeSnapshot {
     block_keys: Vec<i32>,
     block_bits: Vec<u8>,
+    material_blocks: crate::structure::MaterialBlocks,
+    body_materials: Vec<u8>,
     body_ids: Vec<u32>,
     body_origins: Vec<i32>,
     body_offsets: Vec<u32>,
@@ -209,6 +231,8 @@ impl From<WorldChanges> for ChangeSnapshot {
         let mut snapshot = Self {
             block_keys: Vec::with_capacity(3 * changes.blocks.len()),
             block_bits: Vec::with_capacity(512 * changes.blocks.len()),
+            material_blocks: changes.material_blocks,
+            body_materials: changes.body_materials,
             body_ids: Vec::with_capacity(body_count),
             body_origins: Vec::with_capacity(3 * body_count),
             body_offsets: Vec::with_capacity(body_count + 1),
@@ -248,6 +272,22 @@ impl ChangeSnapshot {
 
     pub fn block_bits(&mut self) -> Vec<u8> {
         std::mem::take(&mut self.block_bits)
+    }
+
+    pub fn material_block_keys(&mut self) -> Vec<i32> {
+        std::mem::take(&mut self.material_blocks.keys)
+    }
+
+    pub fn material_block_offsets(&mut self) -> Vec<u32> {
+        std::mem::take(&mut self.material_blocks.offsets)
+    }
+
+    pub fn material_block_values(&mut self) -> Vec<u8> {
+        std::mem::take(&mut self.material_blocks.values)
+    }
+
+    pub fn body_materials(&mut self) -> Vec<u8> {
+        std::mem::take(&mut self.body_materials)
     }
 
     pub fn body_ids(&mut self) -> Vec<u32> {

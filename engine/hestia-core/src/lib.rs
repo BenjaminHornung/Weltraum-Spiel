@@ -21,6 +21,7 @@ mod wasm;
 mod reference;
 
 pub use bauwerke::BuildingScene;
+pub use material::material_id;
 pub use physics::{
     BlockChange, BodyState, BodyStates, Edit, NewBody, Particle, StepReport, TerrainKind,
     WorkLimits, World, WorldChanges, WorldConfig,

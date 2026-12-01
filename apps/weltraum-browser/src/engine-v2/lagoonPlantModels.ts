@@ -7,19 +7,32 @@ export type LagoonPlantShape = (model: LagoonPlantModel, detail: number) => Floa
 export const lagoonModelPalette = manifest.paletteRgb.map(([r, g, b]):
   readonly [number, number, number] => [r / 255, g / 255, b / 255]);
 
+export interface PlantMeshCatalog {
+  pitchMeters: number;
+  geometryBytes: number;
+  models: Record<string, {
+    anchorCells: number[];
+    lods: { offset: number; quads: number }[];
+  }>;
+}
+
 const quadBytes = 7;
 const corners = [0, 1, 2, 2, 1, 3];
 
 export async function loadLagoonPlantModels(paletteStart: number): Promise<LagoonPlantShape> {
-  const response = await fetch(geometryUrl);
-  if (!response.ok) throw new Error(`Lagoon plant geometry: HTTP ${response.status}`);
+  return loadPlantMeshes(manifest, geometryUrl, paletteStart);
+}
+
+export async function loadPlantMeshes(catalog: PlantMeshCatalog, url: string, paletteStart: number) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Plant geometry: HTTP ${response.status}`);
   const geometry = new Uint8Array(await response.arrayBuffer());
-  if (geometry.byteLength !== manifest.geometryBytes) throw new Error("Incomplete lagoon plant geometry");
+  if (geometry.byteLength !== catalog.geometryBytes) throw new Error("Incomplete plant geometry");
 
   const meshes = new Map<string, Float32Array<ArrayBuffer>>();
   // Shared LOD ranges return the same mesh so the scene can reuse one GPU buffer.
-  return (id, detail) => {
-    const model = manifest.models[id];
+  return (id: string, detail: number) => {
+    const model = catalog.models[id];
     const { offset, quads } = model.lods[detail];
     const key = `${offset}:${quads}`;
     const cached = meshes.get(key);
@@ -28,11 +41,11 @@ export async function loadLagoonPlantModels(paletteStart: number): Promise<Lagoo
     const vertices = new Float32Array(quads * 24);
     let cursor = 0;
     for (let q = offset; q < offset + quads * quadBytes; q += quadBytes) {
-      const x = (geometry[q] - ax) * manifest.pitchMeters;
-      const y = (geometry[q + 1] - ay) * manifest.pitchMeters;
-      const z = (geometry[q + 2] - az) * manifest.pitchMeters;
-      const width = geometry[q + 3] * manifest.pitchMeters;
-      const depth = geometry[q + 4] * manifest.pitchMeters;
+      const x = (geometry[q] - ax) * catalog.pitchMeters;
+      const y = (geometry[q + 1] - ay) * catalog.pitchMeters;
+      const z = (geometry[q + 2] - az) * catalog.pitchMeters;
+      const width = geometry[q + 3] * catalog.pitchMeters;
+      const depth = geometry[q + 4] * catalog.pitchMeters;
       const face = geometry[q + 5];
       const axis = face >> 1;
       const u = (axis + 1) % 3, v = (axis + 2) % 3;

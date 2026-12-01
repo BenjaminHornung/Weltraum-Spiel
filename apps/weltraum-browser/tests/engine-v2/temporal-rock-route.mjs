@@ -9,7 +9,7 @@ import { createServer } from "vite";
 const tag=process.argv[2];
 assert(/^[a-z0-9][a-z0-9-]{2,50}$/.test(tag??""),"Neuen Laufnamen angeben");
 const app=fileURLToPath(new URL("../../",import.meta.url));
-const out=path.resolve(app,"../../docs/hestia/engine-v2/integration-1/flimmern",tag);
+const out=path.resolve(app,process.argv[3]??"../../docs/hestia/engine-v2/integration-1/flimmern",tag);
 await mkdir(path.dirname(out),{recursive:true});await mkdir(out);
 const route="/?engineV2=lagune&measure=1&simd=1&qualitaet=2&gpu=rx&seed=17845293";
 const log={route,click:[969,584],series:{},status:"RUNNING"};

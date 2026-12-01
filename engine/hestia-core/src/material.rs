@@ -4,11 +4,20 @@ use serde::Deserialize;
 
 use crate::structure::{CELL_METERS, Voxel};
 
-pub const COUNT: usize = 8;
+pub const STONE: u8 = 1;
+pub const SAND: u8 = 8;
+pub const COUNT: usize = 9;
+// Region IDs and in-flight pattern arrays are serialized in state hashes.
+// The old air slot was never used by an occupied voxel.
+pub const REGION_SLOTS: usize = 8;
+pub fn region_slot(id: u8) -> usize {
+    if id == SAND { 0 } else { id as usize }
+}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Material {
+    name: String,
     density_kg_m3: f64,
     pub strength_n: f32,
     pub fracture_cells: [i32; 3],
@@ -18,11 +27,19 @@ pub struct Material {
     pub compression_strength_ratio: Option<f32>,
 }
 
-pub fn material(id: u8) -> &'static Material {
+fn table() -> &'static [Material; COUNT] {
     static TABLE: OnceLock<[Material; COUNT]> = OnceLock::new();
-    &TABLE.get_or_init(|| {
+    TABLE.get_or_init(|| {
         serde_json::from_str(include_str!("../materials.json")).expect("material table")
-    })[id as usize]
+    })
+}
+
+pub fn material(id: u8) -> &'static Material {
+    &table()[id as usize]
+}
+
+pub fn material_id(name: &str) -> Option<u8> {
+    table().iter().position(|row| row.name == name).map(|id| id as u8)
 }
 
 pub fn cell_mass(id: u8) -> f64 {

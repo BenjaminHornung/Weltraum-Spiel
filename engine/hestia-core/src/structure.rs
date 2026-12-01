@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 mod lagoon;
 
@@ -240,11 +240,48 @@ pub struct Terrain {
     blocks: HashMap<Cell, Block>,
     labels: HashMap<Cell, Labels>,
     material_counts: [usize; crate::material::COUNT],
+    changed_material_blocks: Option<BTreeSet<Cell>>,
     // Reference fixtures have unknown edges. The Sprengplatz is fully loaded.
     grid_size: Option<Cell>,
 }
 
+#[derive(Default)]
+pub struct MaterialBlocks {
+    pub keys: Vec<i32>,
+    pub offsets: Vec<u32>,
+    pub values: Vec<u8>,
+}
+
 impl Terrain {
+    pub(crate) fn track_material_changes(&mut self) {
+        self.changed_material_blocks = Some(BTreeSet::new());
+    }
+
+    pub(crate) fn tracks_material_changes(&self) -> bool {
+        self.changed_material_blocks.is_some()
+    }
+
+    pub(crate) fn take_material_blocks(&mut self) -> MaterialBlocks {
+        let mut result = MaterialBlocks::default();
+        let Some(changed) = &mut self.changed_material_blocks else { return result };
+        result.offsets.push(0);
+        for key in std::mem::take(changed) {
+            result.keys.extend(key.0);
+            if let Some(block) = self.blocks.get(&key) {
+                let first = block.slots[0] & MATERIAL;
+                if block.occupied == BLOCK_CELLS && block.slots.iter().all(|slot| slot & MATERIAL == first) {
+                    result.values.push(first);
+                } else {
+                    result.values.extend(block.slots.iter().map(|slot| slot & MATERIAL));
+                }
+            } else {
+                result.values.push(0);
+            }
+            result.offsets.push(result.values.len() as u32);
+        }
+        result
+    }
+
     #[cfg(test)]
     pub fn bounded(size: Cell) -> Self {
         Self {
@@ -272,6 +309,11 @@ impl Terrain {
         let key = voxel.cell.block();
         let block = self.blocks.entry(key).or_default();
         let slot = &mut block.slots[voxel.cell.index()];
+        if let Some(changed) = &mut self.changed_material_blocks
+            && *slot & MATERIAL != voxel.material_id
+        {
+            changed.insert(key);
+        }
         if *slot != 0 {
             self.material_counts[(*slot & MATERIAL) as usize] -= 1;
         }
@@ -464,6 +506,9 @@ impl Terrain {
         let slot = &mut block.slots[cell.index()];
         if *slot == 0 {
             return false;
+        }
+        if let Some(changed) = &mut self.changed_material_blocks {
+            changed.insert(key);
         }
         let was_ground = *slot & BEDROCK_COLUMN != 0;
         self.material_counts[(*slot & MATERIAL) as usize] -= 1;

@@ -1,17 +1,21 @@
 import { Vector3 } from "three";
 import type { View } from "./renderer";
 import type { TerrainKind } from "./protocol";
+import { isTerrainSite, terrainSite } from "./terrains/sites";
 
 const vertical = new Vector3(0, 1, 0);
 
-export function initialView(terrain: TerrainKind = "sprengplatz"): View {
+export function initialView(terrain: TerrainKind = "sprengplatz", cameraId?: string | null, aspect = 16/9): View {
   const eye = new Vector3();
   const forward = new Vector3();
-  switch (terrain) {
-    case "lagune":
-      eye.set(10, 10.5, 3);
-      forward.set(13, 5.1, 54).sub(eye);
-      break;
+  let tangent = Math.tan(50 * Math.PI / 360);
+  if (isTerrainSite(terrain)) {
+    const site = terrainSite(terrain);
+    const camera = cameraId && site.cameras && Object.hasOwn(site.cameras, cameraId) ? site.cameras[cameraId] : site.camera;
+    eye.fromArray(camera.eye);
+    forward.fromArray(camera.target).sub(eye);
+    if (camera.horizontalFovDegrees !== undefined) tangent = Math.tan(camera.horizontalFovDegrees * Math.PI / 360) / aspect;
+  } else switch (terrain) {
     case "halle":
       eye.set(-7, 5.5, -13);
       forward.set(10, 2.5, 8).sub(eye);
@@ -32,11 +36,21 @@ export function initialView(terrain: TerrainKind = "sprengplatz"): View {
   forward.normalize();
   const right = new Vector3().crossVectors(forward, vertical).normalize();
   const up = new Vector3().crossVectors(right, forward);
-  return { eye, forward, right, up, tangent: Math.tan(50 * Math.PI / 360) };
+  return { eye, forward, right, up, tangent };
 }
 
-export function createCamera(canvas: HTMLCanvasElement, terrain: TerrainKind, click: (origin: Vector3, ray: Vector3) => void) {
-  const view = initialView(terrain);
+export function createCamera(canvas: HTMLCanvasElement, terrain: TerrainKind, click: (origin: Vector3, ray: Vector3) => void,
+    cameraId?: string | null) {
+  const aspect = () => canvas.clientWidth / Math.max(1, canvas.clientHeight);
+  const view = initialView(terrain, cameraId, aspect());
+  if (isTerrainSite(terrain)) {
+    const site = terrainSite(terrain);
+    const pose = cameraId && site.cameras && Object.hasOwn(site.cameras, cameraId) ? site.cameras[cameraId] : site.camera;
+    if (pose.horizontalFovDegrees !== undefined) {
+      const halfWidth = Math.tan(pose.horizontalFovDegrees * Math.PI / 360);
+      new ResizeObserver(() => { view.tangent = halfWidth / aspect(); }).observe(canvas);
+    }
+  }
   let yaw = Math.atan2(view.forward.x, -view.forward.z);
   let pitch = Math.asin(view.forward.y);
   const updateVectors = () => {

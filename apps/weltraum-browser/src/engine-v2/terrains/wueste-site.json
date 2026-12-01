@@ -1,0 +1,57 @@
+{
+  "title": "Wüstenebene",
+  "defaultSeed": 2101,
+  "profile": "wueste-profile",
+  "plants": "wueste-plants",
+  "camera": { "eye": [10, 28, -30], "target": [37, 9, 55], "horizontalFovDegrees": 71.50777451 },
+  "cameras": {
+    "patch_01": { "eye": [-54, 28, -30], "target": [-27, 9, 55], "horizontalFovDegrees": 71.50777451 },
+    "patch_02": { "eye": [10, 28, -30], "target": [37, 9, 55], "horizontalFovDegrees": 71.50777451 },
+    "patch_03": { "eye": [74, 28, -30], "target": [101, 9, 55], "horizontalFovDegrees": 71.50777451 }
+  },
+  "exteriorBaseMeters": 0,
+  "ground": {
+    "material": "sand",
+    "surface": "materials",
+    "emission": [0, 0, 0],
+    "blockMaterials": {
+      "1": [0.66666667, 0.54509804, 0.36078431],
+      "3": [0.86274510, 0.73725490, 0.47450980]
+    },
+    "blockMaterialNames": { "1": "stone", "3": "sand" },
+    "colors": {
+      "sand": [0.86274510, 0.73725490, 0.47450980],
+      "wetSand": [0.37254902, 0.37647059, 0.27843137],
+      "stoneTop": [0.66666667, 0.54509804, 0.36078431],
+      "stoneFace": [0.28627451, 0.27843137, 0.21176471],
+      "mineralGrain": [0.60000000, 0.47450980, 0.30588235],
+      "wetStone": [0.28627451, 0.27843137, 0.21176471],
+      "highland": [0.66274510, 0.53725490, 0.30588235],
+      "grassTips": [0.62352941, 0.56078431, 0.16078431],
+      "floorGrowth": [0.42352941, 0.48235294, 0.15686275],
+      "floorGrowthEdge": [0.62352941, 0.56078431, 0.16078431]
+    }
+  },
+  "water": null,
+  "light": {
+    "sun": [-0.47314679, 0.74314483, 0.47314679],
+    "sunTint": [1, 0.94, 0.82],
+    "sunStrength": 2.4,
+    "sunAngularDiameterDegrees": 0.53,
+    "ambientBase": [0.105160926, 0.263626101, 0.385606041],
+    "ambientOpen": [0, 0, 0]
+  },
+  "haze": { "color": [0.47450980, 0.72156863, 0.85490196], "startMeters": 80, "density": 0.0015 },
+  "sky": {
+    "horizon": [0.47450980, 0.72156863, 0.85490196],
+    "low": [0.47450980, 0.72156863, 0.85490196],
+    "middle": [0.47450980, 0.72156863, 0.85490196],
+    "high": [0.47450980, 0.72156863, 0.85490196],
+    "cloudCover": 0,
+    "sunGlow": 0,
+    "cloudShade": [0.47450980, 0.72156863, 0.85490196],
+    "cloudBody": [0.47450980, 0.72156863, 0.85490196],
+    "cloudLit": [0.47450980, 0.72156863, 0.85490196]
+  },
+  "groundcoverPalette": []
+}

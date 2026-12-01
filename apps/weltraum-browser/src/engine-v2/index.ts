@@ -5,7 +5,7 @@ import { clockMs, plannedMinimumTimeScale, type Changes, type EngineEdit, type H
 import { createRenderer, type GpuTimes, type LightProfile } from "./renderer";
 import { TerrainProjection } from "./terrain";
 import { createParticles } from "./particles";
-import { lagoonDefaultSeed } from "./lagoonTerrain";
+import { isTerrainSite, terrainSite } from "./terrains/sites";
 import { lagoonQualityProfiles, qualityFromProbe, requestedLagoonQuality, type LagoonQuality } from "./lagoonQuality";
 import "./sprengplatz.css";
 
@@ -59,13 +59,15 @@ export async function startEngineV2(params: URLSearchParams) {
   const building = params.get("bauwerk");
   const terrain: TerrainKind = route === "einsturz"
     ? (isReferenceScene(building) || building === "haus" || building === "turm" || building === "platte" ? building : "halle") :
-    route === "haufen" || route === "lagune" ? route : "sprengplatz";
+    route === "haufen" || isTerrainSite(route) ? route : "sprengplatz";
+  const siteId = isTerrainSite(terrain) ? terrain : undefined;
+  const site = siteId && terrainSite(siteId);
   const seedParam = params.get("seed");
-  const lagoonSeed = seedParam && /^\d{1,10}$/.test(seedParam) && Number(seedParam) <= 0xffffffff
-    ? Number(seedParam) : lagoonDefaultSeed;
+  const siteSeed = seedParam && /^\d{1,10}$/.test(seedParam) && Number(seedParam) <= 0xffffffff
+    ? Number(seedParam) : site?.defaultSeed;
   const reference = isReferenceScene(terrain) ? referenceScenes[terrain] : undefined;
-  const name = isReferenceScene(terrain) ? referenceScenes[terrain].name :
-    { sprengplatz: "Sprengplatz", haufen: "Haufen", halle: "Halle", turm: "Turm", haus: "Haus", platte: "Platte", lagune: "Lagune" }[terrain];
+  const name = isTerrainSite(terrain) ? terrainSite(terrain).title : isReferenceScene(terrain) ? referenceScenes[terrain].name :
+    { sprengplatz: "Sprengplatz", haufen: "Haufen", halle: "Halle", turm: "Turm", haus: "Haus", platte: "Platte" }[terrain];
   const structure = route === "einsturz";
   const count = Number(params.get("count"));
   const haufenCount: HaufenCount = terrain === "haufen" && (count === 400 || count === 800) ? count : 200;
@@ -84,7 +86,7 @@ export async function startEngineV2(params: URLSearchParams) {
   title.textContent = name;
   const help = document.createElement("p");
   help.textContent = "WASD bewegen · Leertaste / Umschalt Höhe · Rechts ziehen dreht" +
-    (terrain === "sprengplatz" || terrain === "lagune" ? " · X wechselt Modus · Linksklick ändert Gelände"
+    (terrain === "sprengplatz" || site ? " · X wechselt Modus · Linksklick ändert Gelände"
       : reference ? " · X entfernt das gewählte Auflager"
       : terrain === "haus" ? " · X sprengt eine Erdgeschossseite" : structure ? " · X löst die Explosion aus" : "");
   const mode = document.createElement("button");
@@ -115,7 +117,7 @@ export async function startEngineV2(params: URLSearchParams) {
 
   const measure = params.get("measure") === "1";
   const diagnostic = measure ? window.__engineV2Diagnostic : undefined;
-  const queueLimit = diagnostic?.queueLimit ?? (terrain === "lagune" ? 1 : 2);
+  const queueLimit = diagnostic?.queueLimit ?? (site ? 1 : 2);
   const measurement: EngineV2Measurement | undefined = measure
     ? { steps: [], frames: [], inputs: [], timeScale: [], plannedMinimumTimeScale, queueLimit } : undefined;
   if (measurement) window.__engineV2 = measurement;
@@ -136,7 +138,7 @@ export async function startEngineV2(params: URLSearchParams) {
     if (measurement) measurement.fatal = message;
   };
   const projection = new TerrainProjection();
-  let selected: TerrainEdit["kind"] = terrain === "lagune" ? "sphere" : "grenade";
+  let selected: TerrainEdit["kind"] = site ? "sphere" : "grenade";
   const sendEdit = (edit: EngineEdit) => {
     if (!worker || root.dataset.state !== "ready") return false;
     measurement?.inputs.push({ ...edit, at: clockMs() });
@@ -178,10 +180,10 @@ export async function startEngineV2(params: URLSearchParams) {
   });
   const cameraTerrain = reference?.view ?? (terrain === "haus" ? "sprengplatz" : terrain === "platte" ? "halle" : terrain);
   const camera = createCamera(canvas, cameraTerrain, (origin, ray) => {
-    if (terrain !== "sprengplatz" && terrain !== "lagune") return;
+    if (terrain !== "sprengplatz" && !site) return;
     const cell = projection.pick(origin, ray);
     if (cell) sendEdit({ kind: selected, cell });
-  });
+  }, params.get("kamera"));
   if (reference) {
     camera.view.eye.set(...reference.center).addScaledVector(camera.view.forward, -reference.distance);
   } else if (terrain === "haus") {
@@ -192,14 +194,14 @@ export async function startEngineV2(params: URLSearchParams) {
   }
 
   try {
-    const lagoon = terrain === "lagune";
+    const lagoon = Boolean(site);
     const qualityParam = params.get("qualitaet");
     const forcedQuality = lagoon ? requestedLagoonQuality(qualityParam) : undefined;
     const autoQuality = lagoon && forcedQuality === undefined;
     let quality = forcedQuality ?? 2;
     const makeRenderer = (level: LagoonQuality, probeQuality = false) => createRenderer(canvas, measure, fail,
       params.get("gpu") === "arc" ? undefined : "high-performance", cacheScene,
-      { ...diagnostic, queueLimit, quality: level, probeQuality }, lagoon ? lagoonSeed : undefined);
+      { ...diagnostic, queueLimit, quality: level, probeQuality }, siteId ? siteSeed : undefined, siteId);
     let renderer = await makeRenderer(quality, autoQuality);
     if (measurement) {
       measurement.adapter = renderer.adapterInfo;
@@ -216,7 +218,7 @@ export async function startEngineV2(params: URLSearchParams) {
     const options: WorkerCommand = {
       type: "start",
       wasmUrl: new URL(`${import.meta.env.BASE_URL}engine-v2/${wasmVariant}/hestia_core.js`, location.href).href,
-      terrain, haufenCount, workBudgetMs, measure: Boolean(measurement), seed: terrain === "lagune" ? lagoonSeed : undefined,
+      terrain, haufenCount, workBudgetMs, measure: Boolean(measurement), seed: siteId ? siteSeed : undefined,
     };
     worker.onerror = event => fail(event.message);
     const bodyChanges: Changes[] = [];
@@ -233,7 +235,7 @@ export async function startEngineV2(params: URLSearchParams) {
     async function prepareView() {
       const probeGpuMs: number[] = [];
       if (autoQuality && renderer.adapterInfo.timestampQuery) {
-        status.textContent = "Messe Grafikkartenzeit der Lagune …";
+        status.textContent = `Messe Grafikkartenzeit · ${site?.title} …`;
         renderer.updateTerrain(projection);
         for (let index = 0; index < 9 && !failed; index++) {
           const eye = camera.view.eye.clone().addScaledVector(camera.view.right, 0.03 * Math.max(0, index - 3));
@@ -268,7 +270,7 @@ export async function startEngineV2(params: URLSearchParams) {
       }
       if (measurement && data.coreMemoryBytes !== undefined) measurement.coreMemoryBytes = data.coreMemoryBytes;
       projection.apply(data.changes);
-      if (!diagnostic?.omitDynamicProjection && (data.changes.bodyIds.length || data.changes.removedIds.length)) {
+      if (data.changes.materialBlockKeys?.length || (!diagnostic?.omitDynamicProjection && (data.changes.bodyIds.length || data.changes.removedIds.length))) {
         bodyChanges.push(data.changes);
       }
       if (data.type === "ready") {
@@ -323,7 +325,10 @@ export async function startEngineV2(params: URLSearchParams) {
       }
       const startedAt = clockMs();
       renderer.updateTerrain(projection);
-      for (const changes of bodyChanges.splice(0)) renderer.updateBodies(changes);
+      for (const changes of bodyChanges.splice(0)) {
+        renderer.updateMaterialBlocks(changes);
+        if (!diagnostic?.omitDynamicProjection) renderer.updateBodies(changes);
+      }
       if (!diagnostic?.omitDynamicProjection) {
         if (latest && latest.report.step !== lastPresentedStep) renderer.updatePoses(latest.states);
         particles.render(camera.view, latest?.report.step ?? 0);

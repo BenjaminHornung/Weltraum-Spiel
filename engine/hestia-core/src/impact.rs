@@ -198,7 +198,7 @@ pub(crate) struct BodyFracture {
     seed: u64,
     region_box: RegionBox,
     scale: i32,
-    patterns: [Option<Voronoi>; crate::material::COUNT],
+    patterns: [Option<Voronoi>; crate::material::REGION_SLOTS],
     #[serde(serialize_with = "crate::checksum::sorted_map")]
     regions: HashMap<Cell, AssignedVoxel>,
     classified: usize,
@@ -283,15 +283,14 @@ impl BodyFracture {
                     .map(|axis| (voxel.cell.0[axis] - self.impact_cell.0[axis]).pow(2))
                     .sum();
                 let region = if distance_squared as f32 <= self.depth_squared {
-                    let pattern =
-                        self.patterns[voxel.material_id as usize].get_or_insert_with(|| {
-                            let size = material(voxel.material_id)
-                                .fracture_cells
-                                .map(|n| n * self.scale);
-                            Voronoi::new(self.seed, self.region_box, size)
-                        });
-                    1 + pattern.region(voxel.cell) * crate::material::COUNT
-                        + voxel.material_id as usize
+                    let slot = crate::material::region_slot(voxel.material_id);
+                    let pattern = self.patterns[slot].get_or_insert_with(|| {
+                        let size = material(voxel.material_id)
+                            .fracture_cells
+                            .map(|n| n * self.scale);
+                        Voronoi::new(self.seed, self.region_box, size)
+                    });
+                    1 + pattern.region(voxel.cell) * crate::material::REGION_SLOTS + slot
                 } else {
                     0
                 };

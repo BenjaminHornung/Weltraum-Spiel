@@ -5,13 +5,13 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { createServer } from "vite";
 
-const [, , gpu, tag, display] = process.argv;
+const [, , gpu, tag, display, outputRoot] = process.argv;
 assert(display === undefined || display === "--ruhebild", "Option: --ruhebild");
 const covered = display === "--ruhebild";
 const adapters = { rtx: ["0x2db9", /RTX PRO 500/i], arc: ["0x7d51", /Arc.*Pro 140T/i], rx: ["0x744c", /RX 7900 XTX/i] };
 assert(Object.hasOwn(adapters, gpu), "GPU angeben: rtx, arc oder rx.");
 assert(/^[a-z0-9][a-z0-9-]{2,59}$/.test(tag ?? ""), "Neuen Laufnamen angeben.");
-const output = new URL(`../../../../docs/hestia/engine-v2/phase-3/3.1/wasser/${tag}/`, import.meta.url);
+const output = new URL(`${outputRoot ?? "../../../../docs/hestia/engine-v2/phase-3/3.1/wasser"}/${tag}/`, import.meta.url);
 await mkdir(new URL("../", output), { recursive: true });
 await mkdir(output);
 const width = 2560, height = 1440, seed = 17845293;

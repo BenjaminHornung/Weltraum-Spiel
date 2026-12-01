@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "labels": {
+    "0": "excluded_sky_smoke",
+    "1": "bare_ground_sample",
+    "2": "plant",
+    "3": "water",
+    "4": "lava",
+    "5": "crystal",
+    "6": "unclassified_land"
+  },
+  "color_space": "Decoded source RGB assumed sRGB, 0..255; no exposure or white balance correction; no ICC conversion",
+  "brightness_proxy": "Yprime = 0.2126 R_sRGB + 0.7152 G_sRGB + 0.0722 B_sRGB, encoded values 0..255; not physical linear luminance",
+  "optional_linear_luminance": "c=RGB/255; c_lin=c/12.92 for c<=0.04045 else ((c+0.055)/1.055)^2.4; Y=0.2126 R_lin+0.7152 G_lin+0.0722 B_lin, range 0..1",
+  "terciles": "Sort all label-1 pixels by encoded Yprime using stable row-major ties. k=floor(n/3). Average RGB of first k and last k separately. n<3 gives null.",
+  "neighbor_contrast": "Mean abs(Yprime(p)-Yprime(q)) for right and down neighbors with both endpoints label 1. Every unordered 4-connected pair counted once. No diagonal, wrap, bridge, Sobel or gamma linearization. Zero valid pairs gives null.",
+  "coverage": "100*count(label2)/count(labels1,2,6); projected visible non-liquid non-crystal land-scene pixels, not physical terrain area, not ground cover under canopies",
+  "plant_definition": "Grasses, leaves, shrubs, flowers and woody stems. Reference mask is manual polygons plus HSV candidates and uncertain, not ground truth.",
+  "ground_definition": "Exposed soil and rock including shaded faces. Reference label1 is a conservative hand-picked sample, not all bare terrain. No water, lava, crystals, sky, captions or smoke.",
+  "native_metrics": "At original source crop pixel resolution, no resampling",
+  "comparison_metrics": "Each image resized independently to width 480, aspect preserved; RGB BOX, labels nearest; reject mixed ground footprints. Horizontal sampling approximately aligned, camera and geometry are not.",
+  "mask_priority": "sky/exclusions; water/lava/crystals; human bare-ground sample; manual plant interiors and HSV candidates; otherwise unclassified land",
+  "sensitivity": "HSV limits changed ±5deg hue, ±0.05 saturation, ±0.03 value with ±1px plant boundary morphology; ground also remeasured after 1px erosion. Sensitivity is not uncertainty calibration.",
+  "suggested_tolerances": {
+    "plant_absolute_percentage_points": 10.0,
+    "tercile_rgb_euclidean_0_255": 35.0,
+    "neighbor_contrast_relative": 0.25,
+    "neighbor_contrast_absolute_floor_0_255": 1.0
+  },
+  "tolerance_status": "Analyst-proposed starting values, not user-approved or validated perceptual thresholds; RGB Euclidean distance is not DeltaE; numerical pass does not establish an artistic match"
+}

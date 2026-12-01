@@ -1,10 +1,12 @@
 import { buildLandscape, lagoonLod } from "./lagoonLandscape";
-import { lagoonTerrain, lagoonWaterY } from "./lagoonTerrain";
-import { lagoonPlants } from "./lagoonPlants";
+import { terrainForProfile } from "./lagoonTerrain";
+import { loadSitePlants } from "./sitePlants";
 import { lagoonSky } from "./lagoonSky";
 import { createCanopyShade } from "./canopyShade";
-import { lagoonAppearance, lagoonGroundcoverPalette } from "./biomeAppearance";
-import { loadLagoonPlantModels } from "./lagoonPlantModels";
+import { siteAppearance } from "./biomeAppearance";
+import { siteProfile } from "./terrains/siteProfile";
+import type { TerrainSite } from "./terrains/sites";
+import { loadTerrainProfileAssets, terrainBounds, blockTerrainAtlas } from "./terrains/terrainProfile";
 import type { View } from "./renderer";
 
 export const plantBuffers: GPUVertexBufferLayout[] = [
@@ -13,13 +15,16 @@ export const plantBuffers: GPUVertexBufferLayout[] = [
     {shaderLocation:2,offset:16,format:"float32x2"}] },
 ];
 
-export async function createLagoonScene(device:GPUDevice, seed:number, trackPlantIds = false, reduced = false) {
-  const plantShape = await loadLagoonPlantModels(lagoonGroundcoverPalette.length);
-  const terrain=lagoonTerrain(seed);
-  const land=buildLandscape(terrain, lagoonWaterY-8);
-  const plants=lagoonPlants(seed,land.placementSurface,plantShape,reduced,land.surface,terrain);
-  const sky=lagoonSky(device,seed,lagoonAppearance);
-  const canopy=createCanopyShade(device,plants.groups,lagoonAppearance.sun);
+export async function createLandscapeScene(device:GPUDevice, site:TerrainSite, seed:number, trackPlantIds = false, reduced = false) {
+  const appearance = siteAppearance(site);
+  const profile = siteProfile(site);
+  await loadTerrainProfileAssets(profile);
+  const terrain = terrainForProfile(seed, profile);
+  const land = buildLandscape(terrain, site.exteriorBaseMeters, terrainBounds(profile));
+  const plants = await loadSitePlants(site.plants, site.groundcoverPalette.length, site.water?.levelMeters ?? -Infinity,
+    seed, land.placementSurface, reduced, land.surface, terrain);
+  const sky=lagoonSky(device,seed,appearance);
+  const canopy=createCanopyShade(device,plants.groups,appearance.sun);
   function vertexBuffer(label:string, data:Float32Array<ArrayBuffer>) {
     const buffer=device.createBuffer({label, size:data.byteLength,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});
     device.queue.writeBuffer(buffer,0,data);
@@ -88,6 +93,7 @@ export async function createLagoonScene(device:GPUDevice, seed:number, trackPlan
     }
   }
   return {
+    appearance, materialAtlas: blockTerrainAtlas(profile),
     // The probe replays this frame's compacted draw list with stable source IDs.
     probeGroves: () => groves,
     sky, canopy, stats:{ plantCount:plants.count,templateCount:plants.templateCount,geometryBytes,plantBytes,

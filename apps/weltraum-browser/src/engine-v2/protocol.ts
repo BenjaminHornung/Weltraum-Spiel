@@ -1,4 +1,5 @@
 import type { ReferenceSceneKind } from "./referenceScenes";
+import type { TerrainSiteId } from "./terrains/sites";
 
 export type Cell = [number, number, number];
 export type TerrainEdit = { kind: "cut" | "grenade" | "sphere"; cell: Cell };
@@ -6,7 +7,7 @@ export type EngineEdit = TerrainEdit | { kind: "structure-blast" } | { kind: "ho
   | { kind: "remove-support"; index: number };
 export type EditKind = EngineEdit["kind"];
 export type StructureKind = "halle" | "turm" | "haus" | "platte" | ReferenceSceneKind;
-export type TerrainKind = "sprengplatz" | "haufen" | "lagune" | StructureKind;
+export type TerrainKind = "sprengplatz" | "haufen" | TerrainSiteId | StructureKind;
 export type HaufenCount = 200 | 400 | 800;
 
 export type ScheduledEdit = EngineEdit & { step: number };
@@ -137,6 +138,10 @@ export type WorkerCommand =
   | ({ type: "edit" } & EngineEdit);
 
 export interface Changes {
+  materialBlockKeys?: Int32Array;
+  materialBlockOffsets?: Uint32Array;
+  materialBlockValues?: Uint8Array;
+  bodyMaterials?: Uint8Array;
   blockKeys: Int32Array;
   blockBits: Uint8Array;
   bodyIds: Uint32Array;

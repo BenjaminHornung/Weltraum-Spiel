@@ -1,0 +1,324 @@
+{
+  "kind": "stratified",
+  "profiles": {
+    "westernShore": {
+      "angle": -0.490242,
+      "phase": 3.074097,
+      "power": 2.499046,
+      "shelf": 27.841592,
+      "levels": [4, 10, 19, 28, 38, 46, 53, 59, 70, 75, 79],
+      "thresholds": [0.09351, 0.190104, 0.24271, 0.269761, 0.300427, 0.331427, 0.355359, 0.378734, 0.405466, 0.440283]
+    },
+    "headland": {
+      "angle": -0.280975,
+      "phase": 5.016774,
+      "power": 2.439493,
+      "shelf": 18.901951,
+      "levels": [4, 12, 19, 24, 35, 40, 51, 59, 67, 78, 82, 89, 97, 109, 113, 125, 129],
+      "thresholds": [0.086686, 0.099173, 0.13715, 0.150577, 0.172032, 0.184542, 0.216698, 0.245633, 0.271046, 0.288541, 0.326348, 0.362544, 0.375026, 0.408622, 0.462642, 0.531456]
+    },
+    "easternShore": {
+      "angle": -0.900325,
+      "phase": 4.517044,
+      "power": 3.302734,
+      "shelf": 21.417566,
+      "levels": [4, 8, 18, 24, 29, 38, 45, 52],
+      "thresholds": [0.12706, 0.183854, 0.233504, 0.376634, 0.421825, 0.530968, 0.573048]
+    },
+    "centralIsland": {
+      "angle": 0.640564,
+      "phase": 0.800712,
+      "power": 2.42306,
+      "shelf": 16.542785,
+      "levels": [4, 15, 22, 33, 37, 39, 41, 43],
+      "thresholds": [0.100478, 0.158, 0.246, 0.354974, 0.49, 0.64, 0.76]
+    },
+    "easternIsland": {
+      "angle": -0.796778,
+      "phase": 0.626589,
+      "power": 2.392408,
+      "shelf": 21.578164,
+      "levels": [4, 13, 22, 26, 30, 37, 46, 55, 60],
+      "thresholds": [0.183788, 0.246583, 0.287045, 0.386396, 0.475961, 0.513718, 0.55107, 0.613869]
+    },
+    "centralLobe": {
+      "angle": -1.089331,
+      "phase": 0.873525,
+      "power": 3.100202,
+      "shelf": 30.606141,
+      "levels": [4, 14, 22, 27, 33, 39, 47],
+      "thresholds": [0.183717, 0.255828, 0.313929, 0.395422, 0.443995, 0.495615]
+    },
+    "outerBench": {
+      "angle": 1.156634,
+      "phase": 1.470061,
+      "power": 3.179419,
+      "shelf": 9.844317,
+      "levels": [4, 12],
+      "thresholds": [0.241606]
+    },
+    "foregroundBench": {
+      "angle": 0.455961,
+      "phase": 3.470238,
+      "power": 3.479432,
+      "shelf": 6.699681,
+      "levels": [4, 11, 16],
+      "thresholds": [0.223979, 0.525913]
+    },
+    "innerBench": {
+      "angle": -0.593416,
+      "phase": 4.114371,
+      "power": 3.101708,
+      "shelf": 9.337655,
+      "levels": [4, 8],
+      "thresholds": [0.46756]
+    }
+  },
+  "islands": [
+    {
+      "profile": "easternShore",
+      "x": 34,
+      "z": 4,
+      "rx": 16,
+      "rz": 15,
+      "datum": 3,
+      "inlets": [
+        { "mouthX": 15, "mouthZ": 27, "tipX": 30, "tipZ": 11, "width": 5, "depth": 0.38 },
+        { "mouthX": 9, "mouthZ": 13, "tipX": 24, "tipZ": 8, "width": 4, "depth": 0.28 },
+        { "mouthX": 36, "mouthZ": -8, "tipX": 36, "tipZ": 16, "width": 1.2, "depth": 0.58 }
+      ]
+    },
+    {
+      "profile": "centralIsland",
+      "x": 11,
+      "z": 52,
+      "rx": 11,
+      "rz": 14,
+      "datum": 3,
+      "inlets": [
+        { "mouthX": 1, "mouthZ": 48, "tipX": 10, "tipZ": 53, "width": 4, "depth": 0.36 },
+        { "mouthX": 25, "mouthZ": 46, "tipX": 15, "tipZ": 53, "width": 4.5, "depth": 0.46 },
+        { "mouthX": 8, "mouthZ": 71, "tipX": 9, "tipZ": 54, "width": 4.5, "depth": 0.51 }
+      ]
+    },
+    {
+      "profile": "centralLobe",
+      "x": 17,
+      "z": 60,
+      "rx": 7,
+      "rz": 8,
+      "datum": 2.125,
+      "inlets": [
+        { "mouthX": 15, "mouthZ": 70, "tipX": 12, "tipZ": 57, "width": 3.5, "depth": 0.4 }
+      ]
+    },
+    {
+      "profile": "westernShore",
+      "x": -29,
+      "z": 44,
+      "rx": 24,
+      "rz": 32,
+      "datum": 3,
+      "inlets": [
+        { "mouthX": -5, "mouthZ": 43, "tipX": -28, "tipZ": 49, "width": 7, "depth": 0.5 },
+        { "mouthX": -5, "mouthZ": 65, "tipX": -28, "tipZ": 57, "width": 5, "depth": 0.39 },
+        { "mouthX": -16, "mouthZ": 17, "tipX": -34, "tipZ": 30, "width": 6, "depth": 0.32 },
+        { "mouthX": -31, "mouthZ": 34.35, "tipX": -4, "tipZ": 35.85, "width": 2.5, "depth": 1.2 }
+      ]
+    },
+    {
+      "profile": "easternShore",
+      "x": -17,
+      "z": 32,
+      "rx": 7,
+      "rz": 9,
+      "datum": 2.625,
+      "inlets": []
+    },
+    {
+      "profile": "centralLobe",
+      "x": -18,
+      "z": 54,
+      "rx": 8,
+      "rz": 7,
+      "datum": 2.625,
+      "inlets": []
+    },
+    {
+      "profile": "easternIsland",
+      "x": 67,
+      "z": 92,
+      "rx": 18,
+      "rz": 19,
+      "datum": 3,
+      "inlets": []
+    },
+    {
+      "profile": "headland",
+      "x": -64,
+      "z": 137,
+      "rx": 47,
+      "rz": 37,
+      "datum": 3,
+      "inlets": [
+        { "mouthX": -12, "mouthZ": 90, "tipX": -47, "tipZ": 126, "width": 12, "depth": 0.55 },
+        { "mouthX": -42, "mouthZ": 84, "tipX": -53, "tipZ": 122, "width": 10, "depth": 0.68 },
+        { "mouthX": -72, "mouthZ": 87, "tipX": -63, "tipZ": 120, "width": 12, "depth": 0.56 }
+      ]
+    },
+    {
+      "profile": "westernShore",
+      "x": -26,
+      "z": 112,
+      "rx": 13,
+      "rz": 17,
+      "datum": 2.75,
+      "inlets": []
+    },
+    {
+      "profile": "foregroundBench",
+      "x": 15,
+      "z": 11,
+      "rx": 4,
+      "rz": 5,
+      "datum": 3.375,
+      "inlets": []
+    },
+    {
+      "profile": "foregroundBench",
+      "x": 21,
+      "z": 18,
+      "rx": 5,
+      "rz": 4,
+      "datum": 3.25,
+      "inlets": []
+    },
+    {
+      "profile": "outerBench",
+      "x": 14,
+      "z": 20,
+      "rx": 4,
+      "rz": 2.5,
+      "datum": 2.875,
+      "inlets": []
+    },
+    {
+      "profile": "outerBench",
+      "x": -8,
+      "z": 29,
+      "rx": 5,
+      "rz": 3,
+      "datum": 3.125,
+      "inlets": []
+    },
+    {
+      "profile": "outerBench",
+      "x": 8,
+      "z": 27,
+      "rx": 12,
+      "rz": 4,
+      "datum": 1.25,
+      "inlets": []
+    },
+    {
+      "profile": "innerBench",
+      "x": -9,
+      "z": 32,
+      "rx": 6,
+      "rz": 11,
+      "datum": 1.75,
+      "inlets": []
+    }
+  ],
+  "near": {
+    "shape": {
+      "bendAcross": 0.18, "bendAlong": 0.14, "frequencyAcross": 2.4, "frequencyAlong": 2.8,
+      "firstLobe": { "x": 0.62, "z": -0.27, "rx": 0.72, "rz": 0.64 },
+      "secondLobe": { "x": -0.43, "z": 0.55, "rx": 0.65, "rz": 0.66 },
+      "radiusSin": 0.12, "radiusCos": 0.07, "sinFrequency": 3, "cosFrequency": 5,
+      "reachMultiplier": 1.7, "reachMargin": 32, "inletTaperStart": 0.25, "inletTipWidth": 0.5
+    },
+    "centerX": 10,
+    "centerZ": 8,
+    "blendStart": 250,
+    "blendEnd": 350,
+    "warpMeters": 4.5,
+    "warpFineMeters": 1.25,
+    "warpX": { "scale": 73, "salt": 301 },
+    "warpZ": { "scale": 83, "salt": 503 },
+    "warpFineX": { "scale": 17, "salt": 307 },
+    "warpFineZ": { "scale": 19, "salt": 509 },
+    "joints": { "scale": 15, "salt": 701, "weight": 0.1 },
+    "chips": { "scale": 4.5, "salt": 709, "weight": 0.035 },
+    "shelf": { "scale": 43, "salt": 809, "weight": 0.18 },
+    "floor": 0.875,
+    "broad": { "scale": 19, "salt": 0, "weight": 0.75 },
+    "fine": { "scale": 3.5, "salt": 97, "weight": 0.25 },
+    "shoreThreshold": 0.07,
+    "shoreLip": 0.125,
+    "shoreRise": 0.375,
+    "shelfDrop": 1.625,
+    "deepDrop": 3.7,
+    "deepWidth": 30
+  },
+  "horizon": {
+    "broad": { "scale": 19, "salt": 0, "weight": 1.1 },
+    "fine": { "scale": 3.5, "salt": 97, "weight": 0.42 },
+    "fold": { "scale": 8, "salt": 173, "weight": 0.8 },
+    "hillBroad": { "scale": 124, "salt": 718, "weight": 0.75 },
+    "hillFine": { "scale": 48, "salt": 81, "weight": 0.25 },
+    "peakNoise": { "scale": 36, "salt": 91, "weight": 0.34 },
+    "ridgeNoise": { "scale": 17, "salt": 3, "weight": 0.42 },
+    "hillThreshold": 0.46,
+    "channelX": 78,
+    "channelZ": 152,
+    "channelGain": 1.6,
+    "maxRelief": 320,
+    "reliefStart": 75,
+    "reliefSlope": 0.82,
+    "peakBias": 0.46,
+    "ridgeBias": 0.16,
+    "ridgeGain": 0.7,
+    "floor": 0.76,
+    "ledgeFloor": 4,
+    "bedding": 1.3,
+    "bedThickness": 0.56,
+    "bedVariation": 0.48,
+    "jointWidth": 0.28,
+    "jointDepth": 2.4,
+    "ledgeVariation": 0.38,
+    "ridges": [
+      { "x": 152, "z": 539, "rx": 92, "rz": 64, "height": 70 },
+      { "x": -303, "z": 650, "rx": 116, "rz": 88, "height": 92 },
+      { "x": 82, "z": 490, "rx": 150, "rz": 90, "height": 30 },
+      { "x": -265, "z": 600, "rx": 160, "rz": 112, "height": 34 }
+    ],
+    "spires": [
+      { "x": 164, "z": 551, "rx": 12, "rz": 22, "height": 44 }
+    ],
+    "peaks": [
+      { "x": -180, "z": 936, "rx": 112, "rz": 70, "height": 126 },
+      { "x": 325, "z": 976, "rx": 112, "rz": 46, "height": 156 }
+    ]
+  },
+  "rocks": {
+    "ledge": { "reach": 6, "minDrop": 4, "widthBase": 6, "widthRange": 7, "lengthBase": 10, "lengthRange": 6, "riseBase": 2, "riseRange": 4 },
+    "boulder": { "rxBase": 3, "rxRange": 4, "rzBase": 3, "rzRange": 5, "riseBase": 4, "riseRange": 9, "maxSlope": 2 },
+    "wall": { "stoneChance": 0.42, "outwardThreshold": 0.18, "deepChance": 0.015, "shallowThreshold": 0.52, "riseBase": 2, "riseRange": 5, "chipThreshold": 0.55 },
+    "spacing": 28,
+    "minRow": -5,
+    "maxRow": 25,
+    "minColumn": -6,
+    "maxColumn": 25,
+    "ledgeChance": 0.6,
+    "boulderThreshold": 0.85,
+    "wallMinX": -320,
+    "wallMaxX": 800,
+    "wallMinZ": -128,
+    "wallMaxZ": 768,
+    "wallLow": 25,
+    "wallHigh": 34,
+    "ledgeMinHeight": 30,
+    "boulderMinHeight": 29
+  }
+}

@@ -1,0 +1,9 @@
+# Wüstenparameter im Spiel
+
+`wueste-site.json` verwendet dieselben drei Vorschaukameras wie die Lieferung. Der Profilursprung (448, 60, 448) m wird von Auge und Ziel abgezogen. Patch 2 ist die Startansicht. Die horizontale Bildöffnung von 71,50777451° ergibt sich aus 25 mm Brennweite und der Blender-Standard-Sensorbreite von 36 mm bei horizontaler Einpassung im Querformat. Der Export setzt die Brennweite explizit und übernimmt die Kamera-Standardeinstellung für den Sensor. Die Posen beschreiben die Lieferansichten. Für den Konzeptausschnitt ist die Kamerapose unbekannt.
+
+Die beiden belegten Blockmaterialien sind Fels (1) und Sand (3). Die Grundfarben entsprechen den Sonnen-RGB aus der Materialtabelle, komponentenweise geteilt durch 255. Die zusätzlichen Küstenfarbfelder des gemeinsamen Farbschemas verwenden Schattenfarben von Sand und Stein sowie Geröll, Boden, Gras und Laub aus derselben Tabelle. Die Wüste hat keine Wasserfläche. Die Pflanzen haben eine eigene, mit den Modellen gelieferte Palette.
+
+Der Himmel der gelieferten Vorschau ist ein einziger Hintergrundfarbton. Daher sind alle Himmelsstufen gleich und die Wolkendeckung ist null. Der Dunst beginnt bei 80 m mit Extinktion 0,0015/m. Die angegebene Sichtweite der Umgebung beträgt 1000 m. Cycles verwendet für die Vorschaukamera Clipping-Grenzen von 0,1 m und 1600 m.
+
+Der Shader linearisiert die RGB-Grundfarben von Boden und Pflanzen vor der Beleuchtung. Für diffuses Sonnenlicht verwendet er die gelieferte lineare Sonnenfarbe und Stärke 2,4, multipliziert mit Einfallswinkel, Sichtbarkeit und 1/π. Das Umgebungslicht folgt der Vorschau mit linearisiertem Himmels-RGB mal 0,55. Der Dunst mischt in linearem Licht, die Ausgabe erfolgt in sRGB. Die angegebene Sonnenscheibe von 0,53° ist im Datensatz erhalten. Die Engine verwendet ihren bestehenden Schattenkartenfilter mit fester Breite. Die Bild- und Maskenquellen sind in [HERKUNFT.md](HERKUNFT.md) belegt.

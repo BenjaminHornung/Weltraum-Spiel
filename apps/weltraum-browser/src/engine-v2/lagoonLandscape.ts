@@ -36,30 +36,42 @@ function emitSide(faces: number[], face: number, x: number, z: number, width: nu
   else faces.push(x, bottom, z, face, top - bottom, width);
 }
 
-export function buildLandscape(terrain: LagoonTerrain, exteriorBase: number) {
-  const tiles = new Array<{ side: number; start: number; rocks: boolean }>(tilesAcross ** 2);
+interface TerrainBounds { minX: number; minZ: number; maxX: number; maxZ: number }
+export function buildLandscape(terrain: LagoonTerrain, exteriorBase: number, bounds?: TerrainBounds) {
+  const tiles = new Array<{ side: number; start: number; rocks: boolean;
+    minU: number; maxU: number; minV: number; maxV: number } | undefined>(tilesAcross ** 2);
   let count = 0;
   for (let z = -extent; z < extent; z += edge) {
     for (let x = -extent; x < extent; x += edge) {
+      if (bounds && (x >= bounds.maxX || x + edge <= bounds.minX || z >= bounds.maxZ || z + edge <= bounds.minZ)) continue;
+      const partial = bounds && (x < bounds.minX || x + edge > bounds.maxX || z < bounds.minZ || z + edge > bounds.maxZ);
       const rocks = !inCore(x, z) && terrain.rockTile(x, z);
-      const side = edge / (rocks ? cellMeters : tileStep(x,z));
-      tiles[(x + extent) / edge + (z + extent) / edge * tilesAcross] = { side, start: count, rocks };
+      const step = rocks || partial ? cellMeters : tileStep(x,z), side = edge / step;
+      const minU = partial ? Math.max(0, (bounds.minX - x) / step) : 0;
+      const maxU = partial ? Math.min(side, (bounds.maxX - x) / step) : side;
+      const minV = partial ? Math.max(0, (bounds.minZ - z) / step) : 0;
+      const maxV = partial ? Math.min(side, (bounds.maxZ - z) / step) : side;
+      tiles[(x + extent) / edge + (z + extent) / edge * tilesAcross] = { side, start: count, rocks, minU, maxU, minV, maxV };
       count += side * side;
     }
   }
   const heights = new Float32Array(count);
   const tileAt = (x: number, z: number) => {
     if (Math.min(x,z) < -extent || Math.max(x,z) >= extent) return undefined;
+    if (bounds && (x < bounds.minX || x >= bounds.maxX || z < bounds.minZ || z >= bounds.maxZ)) return undefined;
     return tiles[Math.floor((x + extent) / edge) + tilesAcross * Math.floor((z + extent) / edge)];
   };
   for (let i = 0; i < tiles.length; i++) {
-    const { side, start } = tiles[i];
+    const tile = tiles[i];
+    if (!tile) continue;
+    const { side, start, minU, maxU, minV, maxV } = tile;
     const x = (i % tilesAcross) * edge - extent, z = Math.floor(i / tilesAcross) * edge - extent;
     if (inCore(x, z)) continue;
     const step = edge / side;
-    for (let v = 0; v < side; v++) {
-      for (let u = 0; u < side; u++) {
-        heights[start + u + side * v] = terrain.baseHeight(x + (u + .5) * step, z + (v + .5) * step);
+    for (let v = minV; v < maxV; v++) {
+      for (let u = minU; u < maxU; u++) {
+        const height = terrain.baseHeight(x + (u + .5) * step, z + (v + .5) * step);
+        heights[start + u + side * v] = Number.isFinite(height) ? height : exteriorBase;
       }
     }
   }
@@ -79,6 +91,8 @@ export function buildLandscape(terrain: LagoonTerrain, exteriorBase: number) {
   }
   const chunks = new Map<string, { x: number; z: number; halfWidth:number; minY:number; maxY:number; faces: number[] }>();
   for (let i = 0; i < tiles.length; i++) {
+    const tile = tiles[i];
+    if (!tile) continue;
     const x0 = (i % tilesAcross) * edge - extent, z0 = Math.floor(i / tilesAcross) * edge - extent;
     if (inCore(x0, z0)) continue;
     // Split the high-resolution collar into small culling units, without changing any faces.
@@ -91,11 +105,11 @@ export function buildLandscape(terrain: LagoonTerrain, exteriorBase: number) {
       chunks.set(id, chunk);
     }
     const faces = chunk.faces;
-    const { side, start, rocks } = tiles[i], step = edge / side;
-    for (let v = 0; v < side; v++) {
+    const { side, start, rocks, minU, maxU, minV, maxV } = tile, step = edge / side;
+    for (let v = minV; v < maxV; v++) {
       const z = z0 + v * step;
-      let rowStart = 0, rowTop = 0;
-      for (let u = 0; u < side; u++) {
+      let rowStart = minU, rowTop = 0;
+      for (let u = minU; u < maxU; u++) {
         const x = x0 + u * step, h = heights[start + u + v * side];
         const spans = rocks ? terrain.rockColumn(x + step / 2, z + step / 2) : undefined;
         const first = spans?.[0];
@@ -103,7 +117,7 @@ export function buildLandscape(terrain: LagoonTerrain, exteriorBase: number) {
         const groundTop = attached ? first.top : h;
         chunk.maxY=Math.max(chunk.maxY,spans ? spans[spans.length - 1].top : h);
         chunk.minY=Math.min(chunk.minY,h);
-        if (u > 0 && rowTop !== groundTop) {
+        if (u > minU && rowTop !== groundTop) {
           faces.push(x0 + rowStart * step, rowTop, z, 3, step, (u - rowStart) * step);
           rowStart = u;
         }
@@ -140,13 +154,15 @@ export function buildLandscape(terrain: LagoonTerrain, exteriorBase: number) {
           }
         }
       }
-      faces.push(x0 + rowStart * step, rowTop, z, 3, step, (side - rowStart) * step);
+      faces.push(x0 + rowStart * step, rowTop, z, 3, step, (maxU - rowStart) * step);
     }
   }
   function placementSurface(x: number, z: number) {
-    if (!tileAt(x, z)) return exteriorBase;
+    const tile = tileAt(x, z);
+    if (!tile) return exteriorBase;
     const tx = Math.floor(x / edge) * edge, tz = Math.floor(z / edge) * edge;
-    const step = inCore(x, z) || terrain.placementRockTile(tx, tz) ? cellMeters : tileStep(tx, tz);
+    const partial = tile.minU !== 0 || tile.maxU !== tile.side || tile.minV !== 0 || tile.maxV !== tile.side;
+    const step = partial || inCore(x, z) || terrain.placementRockTile(tx, tz) ? cellMeters : tileStep(tx, tz);
     const center = (value: number) => (Math.floor(value / step) + .5) * step;
     return terrain.placementSurface(center(x), center(z));
   }

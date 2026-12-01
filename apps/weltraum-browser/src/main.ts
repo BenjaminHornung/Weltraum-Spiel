@@ -3,6 +3,7 @@ import { DebugScene } from "./render/three/debugScene";
 import { createBrowserRuntime, createRuntimeShipForFlightCase } from "./runtime/browserRuntime";
 import { createGraphicsSettingsController, loadGraphicsSettings } from "./settings";
 import { isHvpQuery } from "./hvp/hvpQuery";
+import { isTerrainSite } from "./engine-v2/terrains/sites";
 import { startHvpRoute } from "./hvp/hvpRoute";
 import { startSurfaceLabRoute } from "./surface-lab/surfaceLabFailurePresenter";
 import { isSurfaceLabQuery } from "./surface-lab/surfaceLabQuery";
@@ -72,7 +73,7 @@ if (isSurfaceLabQuery(searchParams)) {
   void startSurfaceLabRoute(document, () => import("./surface-lab"));
 } else if (isHvpQuery(searchParams)) {
   void startHvpRoute(document, () => import("./hvp/hvpBootstrap"));
-} else if (["sprengplatz", "haufen", "einsturz", "lagune"].includes(searchParams.get("engineV2") ?? "")) {
+} else if (isTerrainSite(searchParams.get("engineV2")) || ["sprengplatz", "haufen", "einsturz"].includes(searchParams.get("engineV2") ?? "")) {
   void import("./engine-v2").then(({ startEngineV2 }) => startEngineV2(searchParams));
 } else {
   startNormalRuntime();

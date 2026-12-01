@@ -1,3 +1,4 @@
+import { lagoonProfile, type StratifiedTerrainProfile } from "./terrains/terrainProfile.ts";
 import { cellMeters } from "./protocol.ts";
 
 // All shape coordinates use the same integer lattice as the destructible core.
@@ -18,6 +19,7 @@ interface RockColumn extends RockSpan {
   z: number;
 }
 
+type RockSettings = StratifiedTerrainProfile["rocks"];
 type Height = (x: number, z: number) => number;
 type Random = (x: number, z: number, salt: number) => number;
 
@@ -25,19 +27,20 @@ const directions = [[1, 0], [0, 1], [-1, 0], [0, -1]] as const;
 const columnKey = (x: number, z: number) => x + z * keyStride;
 const inCore = (x: number, z: number) => x >= 0 && x < lagoonCoreCells && z >= 0 && z < lagoonCoreCells;
 
-function ledge(x: number, z: number, height: Height, random: Random): RockColumn[] {
-  const reach = 6;
+function ledge(x: number, z: number, height: Height, random: Random, settings: RockSettings): RockColumn[] {
+  const { ledge } = settings;
+  const reach = ledge.reach;
   const start = Math.floor(random(x, z, 6121) * directions.length);
   for (let direction = 0; direction < directions.length; direction++) {
     const [dx, dz] = directions[(start + direction) % directions.length];
     const rootX = x - dx * reach, rootZ = z - dz * reach;
     const high = height(rootX, rootZ);
     const low = height(x + dx * reach, z + dz * reach);
-    if (high < 30 || high - low < 4) continue;
+    if (high < settings.ledgeMinHeight || high - low < ledge.minDrop) continue;
 
-    const halfWidth = 6 + Math.floor(7 * random(x, z, 6127));
-    const length = 10 + Math.floor(6 * random(x, z, 6131));
-    const rise = 2 + Math.floor(4 * random(x, z, 6133));
+    const halfWidth = ledge.widthBase + Math.floor(ledge.widthRange * random(x, z, 6127));
+    const length = ledge.lengthBase + Math.floor(ledge.lengthRange * random(x, z, 6131));
+    const rise = ledge.riseBase + Math.floor(ledge.riseRange * random(x, z, 6133));
     const columns: RockColumn[] = [];
     let hasUndercut = false;
     for (let forward = -3; forward <= length; forward++) {
@@ -58,13 +61,14 @@ function ledge(x: number, z: number, height: Height, random: Random): RockColumn
   return [];
 }
 
-function boulder(x: number, z: number, height: Height, random: Random): RockColumn[] {
+function boulder(x: number, z: number, height: Height, random: Random, settings: RockSettings): RockColumn[] {
+  const { boulder } = settings;
   const base = height(x, z);
-  if (base < 29) return [];
-  const rx = 3 + Math.floor(4 * random(x, z, 6221));
-  const rz = 3 + Math.floor(5 * random(x, z, 6229));
-  const rise = 4 + Math.floor(9 * random(x, z, 6233));
-  if (directions.some(([dx, dz]) => Math.abs(base - height(x + dx * rx, z + dz * rz)) > 2)) return [];
+  if (base < settings.boulderMinHeight) return [];
+  const rx = boulder.rxBase + Math.floor(boulder.rxRange * random(x, z, 6221));
+  const rz = boulder.rzBase + Math.floor(boulder.rzRange * random(x, z, 6229));
+  const rise = boulder.riseBase + Math.floor(boulder.riseRange * random(x, z, 6233));
+  if (directions.some(([dx, dz]) => Math.abs(base - height(x + dx * rx, z + dz * rz)) > boulder.maxSlope)) return [];
 
   const columns: RockColumn[] = [];
   for (let v = -rz; v <= rz; v++) {
@@ -78,7 +82,8 @@ function boulder(x: number, z: number, height: Height, random: Random): RockColu
 }
 
 // Keep each new ledge solid down to the old ground and every new recess open to the sky.
-function wallStones(height: Height, random: Random, columns: Map<number, RockSpan[]>, tiles: Set<number>) {
+function wallStones(height: Height, random: Random, columns: Map<number, RockSpan[]>, tiles: Set<number>, settings: RockSettings) {
+  const { wall } = settings;
   const bases = new Map<number, number>();
   const facets: { x: number; z: number; high: number; sampleKey: number; sample: number; minimum: number; maximum: number }[] = [];
   const facetCenter = (coordinate: number, salt: number) => {
@@ -87,8 +92,8 @@ function wallStones(height: Height, random: Random, columns: Map<number, RockSpa
     return pair * 6 + (position < split ? Math.floor(split / 2) : Math.floor((split + 6) / 2));
   };
   // Process eight-metre strips to bound the height cache around the playable lagoon.
-  for (let minZ = -128; minZ < 768; minZ += cellsPerTile) {
-    const minX = -320, maxX = 800, maxZ = minZ + cellsPerTile;
+  for (let minZ = settings.wallMinZ; minZ < settings.wallMaxZ; minZ += cellsPerTile) {
+    const minX = settings.wallMinX, maxX = settings.wallMaxX, maxZ = Math.min(minZ + cellsPerTile, settings.wallMaxZ);
     const stride = maxX - minX + 10;
     const heights = new Uint16Array(stride * (maxZ - minZ + 10));
     const at = (x: number, z: number) => x - minX + 5 + stride * (z - minZ + 5);
@@ -108,17 +113,17 @@ function wallStones(height: Height, random: Random, columns: Map<number, RockSpa
           minimum = Math.min(minimum, heights[i + step], heights[i + 2 * step]);
           maximum = Math.max(maximum, heights[i + step], heights[i + 2 * step]);
         }
-        if (minimum >= 25 && maximum >= 34 && maximum - minimum >= 6
+        if (minimum >= settings.wallLow && maximum >= settings.wallHigh && maximum - minimum >= 6
           && inCore(x, z) === inCore(sampleX, sampleZ) && !columns.has(columnKey(x, z))) {
           facets.push({ x, z, high, sampleKey: columnKey(sampleX, sampleZ), sample, minimum, maximum });
         }
-        if (high < 34) continue;
+        if (high < settings.wallHigh) continue;
         for (const [dx, dz] of directions) {
           const low = heights[i + dx + dz * stride];
           if (high - low < 2) continue;
           const normalX = heights[i + 3] - heights[i - 3];
           const normalZ = heights[i + 3 * stride] - heights[i - 3 * stride];
-          if (low < 25) continue;
+          if (low < settings.wallLow) continue;
           const wallX = Math.abs(normalX) >= Math.abs(normalZ);
           const along = wallX ? z : x, across = wallX ? x : z;
           const band = Math.floor(high / 6) + Math.floor(across / 14) * 31;
@@ -127,11 +132,11 @@ function wallStones(height: Height, random: Random, columns: Map<number, RockSpa
           const split = 2 + Math.floor(random(pair, band, 7425) * 5);
           const stone = pair * 2 + Number(position >= split);
           const kind = random(stone, band, 7427);
-          if (kind > .42) continue;
-          const outward = kind >= .18;
-          const depth = kind < .015 ? 3 : 1 + Number(random(stone, band, 7429) > .52);
-          const rise = 2 + Math.floor(random(stone, band, 7431) * 5);
-          const chipped = (position === 0 || position === split) && random(stone, band, 7433) > .55;
+          if (kind > wall.stoneChance) continue;
+          const outward = kind >= wall.outwardThreshold;
+          const depth = kind < wall.deepChance ? 3 : 1 + Number(random(stone, band, 7429) > wall.shallowThreshold);
+          const rise = wall.riseBase + Math.floor(random(stone, band, 7431) * wall.riseRange);
+          const chipped = (position === 0 || position === split) && random(stone, band, 7433) > wall.chipThreshold;
           for (let n = 0; n < depth - Number(chipped && depth > 1); n++) {
             const offset = outward ? n + 1 : -n;
             const px = x + dx * offset, pz = z + dz * offset;
@@ -202,23 +207,23 @@ function registerRock(shape: RockColumn[], height: Height, columns: Map<number, 
   }
 }
 
-export function buildLagoonRocks(baseHeight: Height, random: Random) {
+export function buildLagoonRocks(baseHeight: Height, random: Random, settings: RockSettings = lagoonProfile.rocks) {
   const height = (x: number, z: number) => baseHeight((x + .5) * cellMeters, (z + .5) * cellMeters) / cellMeters;
   const spans = new Map<number, RockSpan[]>();
   const tiles = new Set<number>();
   // Sparse patches around the lagoon, including across the near/far seam.
-  const spacing = 28;
-  for (let row = -5; row < 25; row++) {
-    for (let column = -6; column < 25; column++) {
+  const spacing = settings.spacing;
+  for (let row = settings.minRow; row < settings.maxRow; row++) {
+    for (let column = settings.minColumn; column < settings.maxColumn; column++) {
       const x = column * spacing + Math.floor(spacing * random(column, row, 6007));
       const z = row * spacing + Math.floor(spacing * random(column, row, 6011));
       const choice = random(column, row, 6029);
-      if (choice < .60) registerRock(ledge(x, z, height, random), height, spans, tiles);
-      else if (choice > .85) registerRock(boulder(x, z, height, random), height, spans, tiles);
+      if (choice < settings.ledgeChance) registerRock(ledge(x, z, height, random, settings), height, spans, tiles);
+      else if (choice > settings.boulderThreshold) registerRock(boulder(x, z, height, random, settings), height, spans, tiles);
     }
   }
   const placementTiles = new Set(tiles);
-  const bases = wallStones(height, random, spans, tiles);
+  const bases = wallStones(height, random, spans, tiles, settings);
   for (const column of spans.values()) {
     column.sort((a, b) => a.bottom - b.bottom);
     let end = 0;

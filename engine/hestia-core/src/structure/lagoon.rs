@@ -1,8 +1,17 @@
 use super::{BEDROCK_COLUMN, Block, Cell, ROCK, Terrain, Voxel, WIDTH};
+use crate::material::{COUNT, SAND, STONE};
 use crate::sprengplatz::SIZE_CELLS;
 
+fn ground_slot(material: u8, column: bool) -> u8 {
+    // Sand loses its anchoring when vertical support is interrupted.
+    material | if column { BEDROCK_COLUMN } else { 0 } | if material == SAND { 0 } else { ROCK }
+}
+
 impl Terrain {
-    pub(crate) fn lagoon(data: &[u8]) -> Result<Self, &'static str> {
+    pub(crate) fn heightfield(data: &[u8], base: u8) -> Result<Self, &'static str> {
+        if base == 0 || usize::from(base) >= COUNT {
+            return Err("unknown solid heightfield material");
+        }
         let [width, ceiling, depth] = SIZE_CELLS.map(|size| size as usize);
         if data.len() < width * depth {
             return Err("lagoon heightmap must contain 512 x 512 columns");
@@ -20,7 +29,7 @@ impl Terrain {
                 .ok_or("invalid lagoon rock spans format")?
         };
 
-        const STONE: u8 = 1;
+        let column_slot = ground_slot(base, true);
         let side = WIDTH as usize;
         let mut terrain = Self::default();
         for z0 in (0..depth).step_by(side) {
@@ -38,7 +47,7 @@ impl Terrain {
                             let block = &mut layers[layer];
                             let count = (height - y0).min(side);
                             for y in 0..count {
-                                block.slots[x + side * (y + side * z)] = STONE | ROCK | BEDROCK_COLUMN;
+                                block.slots[x + side * (y + side * z)] = column_slot;
                             }
                             block.occupied += count;
                         }
@@ -46,7 +55,7 @@ impl Terrain {
                 }
                 for (y, block) in layers.into_iter().enumerate() {
                     let key = Cell([(x0 / side) as i32, y as i32, (z0 / side) as i32]);
-                    terrain.material_counts[STONE as usize] += block.occupied;
+                    terrain.material_counts[base as usize] += block.occupied;
                     terrain.blocks.insert(key, block);
                 }
             }
@@ -74,6 +83,59 @@ impl Terrain {
         }
         Ok(terrain)
     }
+
+    pub(crate) fn material_columns(offsets: &[u32], runs: &[u32], palette: &[u8]) -> Result<Self, &'static str> {
+        let [width, height, depth] = SIZE_CELLS.map(|n| n as usize);
+        if offsets.len() != width * depth + 1 || offsets[0] != 0
+            || offsets.last().copied().unwrap() as usize != runs.len()
+        {
+            return Err("invalid material column offsets");
+        }
+        if palette.first() != Some(&0) || palette.len() > 256 || palette.iter().any(|&id| usize::from(id) >= COUNT) {
+            return Err("invalid material column palette");
+        }
+        let side = WIDTH as usize;
+        let mut terrain = Self::default();
+        for (index, limits) in offsets.windows(2).enumerate() {
+            let column = runs.get(limits[0] as usize..limits[1] as usize).ok_or("invalid material column range")?;
+            let x = index % width;
+            let z = index / width;
+            let mut bottom = 0;
+            let mut grounded = true;
+            for &run in column {
+                let top = (run >> 8) as usize;
+                let source = (run & 255) as usize;
+                let &id = palette.get(source).ok_or("unmapped column material")?;
+                if top <= bottom || top > height {
+                    return Err("material run ends outside its column or out of order");
+                }
+                if source == 0 {
+                    grounded = false;
+                } else {
+                    if id == 0 {
+                        return Err("solid column material maps to air");
+                    }
+                    let slot = ground_slot(id, grounded);
+                    terrain.material_counts[id as usize] += top - bottom;
+                    while bottom < top {
+                        let end = top.min((bottom / side + 1) * side);
+                        let key = Cell([(x / side) as i32, (bottom / side) as i32, (z / side) as i32]);
+                        let block = terrain.blocks.entry(key).or_default();
+                        for y in bottom..end {
+                            block.slots[x % side + side * (y % side + side * (z % side))] = slot;
+                        }
+                        block.occupied += end - bottom;
+                        bottom = end;
+                    }
+                }
+                bottom = top;
+            }
+            if bottom != height {
+                return Err("material column does not cover its full height");
+            }
+        }
+        Ok(terrain)
+    }
 }
 
 #[cfg(test)]
@@ -82,6 +144,34 @@ mod tests {
     use crate::stability::StabilitySearch;
     use crate::structure::{Changes, Face};
     use crate::work::WorkBudget;
+
+    #[test]
+    fn material_updates_preserve_occupied_replacements_uniform_blocks_and_empty_blocks() {
+        let mut terrain = Terrain::default();
+        terrain.track_material_changes();
+        for cell in super::super::cells(Cell([0; 3]), Cell([WIDTH; 3])) {
+            terrain.insert_ground(Voxel { cell, material_id: STONE });
+        }
+        let full = terrain.take_material_blocks();
+        assert_eq!(full.keys, [0, 0, 0]);
+        assert_eq!(full.offsets, [0, 1]);
+        assert_eq!(full.values, [STONE]);
+        let before = terrain.block_bits(Cell([0; 3]));
+        let cell = Cell([1, 2, 3]);
+        terrain.weld_insert(Voxel { cell, material_id: SAND });
+        let mixed = terrain.take_material_blocks();
+        assert_eq!(before, terrain.block_bits(Cell([0; 3])));
+        assert_eq!(mixed.offsets, [0, 4096]);
+        assert_eq!(mixed.values[cell.index()], SAND);
+        assert_eq!(mixed.values.iter().filter(|&&id| id == STONE).count(), 4095);
+        for cell in super::super::cells(Cell([0; 3]), Cell([WIDTH; 3])) {
+            assert!(terrain.remove(cell));
+        }
+        let empty = terrain.take_material_blocks();
+        assert_eq!(empty.offsets, [0, 1]);
+        assert_eq!(empty.values, [0]);
+        assert!(terrain.take_material_blocks().values.is_empty());
+    }
 
     #[test]
     fn lagoon_rock_ledge_supports_building_until_its_last_terrain_face_opens() {
@@ -93,7 +183,7 @@ mod tests {
             data.extend_from_slice(&column.to_le_bytes());
             data.extend_from_slice(&[16, 17]);
         }
-        let mut terrain = Terrain::lagoon(&data).unwrap();
+        let mut terrain = Terrain::heightfield(&data, STONE).unwrap();
         let built = Cell([18, 17, 0]);
         terrain.insert(Voxel { cell: built, material_id: 1 });
         let assess = |terrain: &Terrain| {

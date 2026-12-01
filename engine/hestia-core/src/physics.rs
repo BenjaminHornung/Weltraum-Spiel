@@ -242,6 +242,8 @@ pub struct NewBody {
 #[derive(Default)]
 pub struct WorldChanges {
     pub blocks: Vec<BlockChange>,
+    pub material_blocks: crate::structure::MaterialBlocks,
+    pub body_materials: Vec<u8>,
     pub new_bodies: Vec<NewBody>,
     pub removed_ids: Vec<u32>,
     pub particles: Vec<Particle>,
@@ -415,6 +417,10 @@ struct DamageWork {
 }
 
 impl DamageWork {
+    fn pending(&self) -> bool {
+        !self.applied.removed.is_empty() || !self.applied.released_faces.is_empty() || !self.seeds.is_empty()
+    }
+
     fn invalidate(&mut self, cells: &[Cell], blocks: &HashSet<Cell>) -> bool {
         if self
             .search
@@ -736,6 +742,7 @@ pub struct World {
     dirty_blocks: BTreeSet<Cell>,
     published_block_bits: HashMap<Cell, [u8; 512]>,
     new_bodies: Vec<NewBody>,
+    new_body_materials: Vec<u8>,
     particles: Vec<Particle>,
     particle_history: crate::checksum::Checksum,
     removed_ids: Vec<u32>,
@@ -796,21 +803,48 @@ impl World {
     }
 
     pub fn lagoon(seed: u64, heights: &[u8]) -> Result<Self, &'static str> {
-        let terrain = Terrain::lagoon(heights)?;
-        // The lagoon uses the same destruction, release and load rules as the Sprengplatz.
+        Self::heightfield(seed, heights, crate::material::STONE)
+    }
+
+    pub fn terrain_material_at(&self, x: i32, y: i32, z: i32) -> u8 {
+        self.terrain.material_at(Cell([x, y, z])).unwrap_or(0)
+    }
+
+    pub fn heightfield(seed: u64, heights: &[u8], base: u8) -> Result<Self, &'static str> {
+        let terrain = Terrain::heightfield(heights, base)?;
+        Self::from_landscape(seed, terrain, false).map_err(|_| "lagoon terrain has unstable initial geometry")
+    }
+
+    pub fn material_columns(seed: u64, offsets: &[u32], runs: &[u32], palette: &[u8]) -> Result<Self, String> {
+        let mut terrain = Terrain::material_columns(offsets, runs, palette)?;
+        terrain.track_material_changes();
+        Self::from_landscape(seed, terrain, true).map_err(|(_, faces, unsupported)| {
+            format!("material columns have unstable initial geometry: {faces} released faces, {unsupported} unsupported cells")
+        })
+    }
+
+    fn from_landscape(seed: u64, terrain: Terrain, settle: bool) -> Result<Self, (TerrainKind, usize, usize)> {
         let config = WorldConfig {
             terrain: TerrainKind::Sprengplatz,
             seed,
             haufen_count: 0,
         };
-        Self::from_terrain(config, terrain, None)
-            .map_err(|_| "lagoon terrain has unstable initial geometry")
+        Self::initialize_terrain(config, terrain, None, settle)
     }
 
     fn from_terrain(
         config: WorldConfig,
         terrain: Terrain,
         haufen: Option<Haufen>,
+    ) -> Result<Self, (TerrainKind, usize, usize)> {
+        Self::initialize_terrain(config, terrain, haufen, false)
+    }
+
+    fn initialize_terrain(
+        config: WorldConfig,
+        mut terrain: Terrain,
+        haufen: Option<Haufen>,
+        settle: bool,
     ) -> Result<Self, (TerrainKind, usize, usize)> {
         let mut limits = WorkLimits::for_terrain(config.terrain);
         let structure_regions = matches!(config.terrain, TerrainKind::Haus)
@@ -823,8 +857,24 @@ impl World {
                 structure_regions.as_ref(),
             )
             .expect("initial stability check must finish");
+        let mut damage = DamageWork::default();
         if !initial.faces.is_empty() || initial.unsupported_cells != 0 {
-            return Err((config.terrain, initial.faces.len(), initial.unsupported_cells));
+            if !settle {
+                return Err((config.terrain, initial.faces.len(), initial.unsupported_cells));
+            }
+            // Import retains every occupied cell. The normal budgeted connectivity
+            // and release jobs handle detached geometry on subsequent steps.
+            if initial.unsupported_cells != 0 {
+                damage.seeds = validation.checked_structure_cells();
+            }
+            damage.applied = terrain.apply(&Changes {
+                removed: Vec::new(),
+                released_faces: initial.faces,
+            });
+            damage.stability_complete = initial.remainder.is_empty();
+            if !damage.stability_complete {
+                damage.stability = Some(StabilitySearch::from_seeds(initial.remainder, config.seed));
+            }
         }
         if let Some(haufen) = &haufen {
             limits.active_limit = haufen.stock.len();
@@ -866,11 +916,12 @@ impl World {
             dirty_blocks: keys.into_iter().collect(),
             published_block_bits: HashMap::new(),
             new_bodies: Vec::new(),
+            new_body_materials: Vec::new(),
             particles: Vec::new(),
             particle_history: Default::default(),
             removed_ids: Vec::new(),
             next_body_id: 1,
-            damage: DamageWork::default(),
+            damage,
             next_damage: DamageWork::default(),
             release_queue: VecDeque::new(),
             release_payment: None,
@@ -954,8 +1005,8 @@ impl World {
         }
         let structure = self.is_structure_scene();
         work.charge(report.removed_cells + report.impact_terrain_cells);
-        let competing_damage = !self.damage.applied.removed.is_empty()
-            || !self.next_damage.applied.removed.is_empty()
+        let competing_damage = self.damage.pending()
+            || self.next_damage.pending()
             || !self.release_queue.is_empty();
         if competing_damage && !self.bodies.is_empty() && self.haufen.is_none() {
             match self.step % 4 {
@@ -1001,7 +1052,7 @@ impl World {
                     }
                 }
             } else if report.released_bodies == 0
-                && self.damage.applied.removed.is_empty()
+                && !self.damage.pending()
                 && self.release_queue.is_empty()
             {
                 if structure {
@@ -1086,7 +1137,7 @@ impl World {
         report.fracture_plans_pending = self.damage.plans.len() + self.next_damage.plans.len();
         report.generation_pending = usize::from(report.fracture_plans_pending > 0);
         report.connectivity_pending = usize::from(
-            !self.damage.applied.removed.is_empty() || !self.next_damage.applied.removed.is_empty(),
+            self.damage.pending() || self.next_damage.pending(),
         );
         report.impact_pending = self.impacts.len();
         report.work_units = work.used();
@@ -1511,7 +1562,7 @@ impl World {
         if !self.release_queue.is_empty() {
             return;
         }
-        if self.damage.applied.removed.is_empty() {
+        if !self.damage.pending() {
             self.damage = std::mem::take(&mut self.next_damage);
         }
         while let Some(plan) = self.damage.plans.front_mut() {
@@ -1532,7 +1583,7 @@ impl World {
                 .extend(applied.released_faces);
             report.apply_ms += now_ms() - start;
         }
-        if self.damage.applied.removed.is_empty() || work.remaining() == 0 {
+        if !self.damage.pending() || work.remaining() == 0 {
             return;
         }
         // With no awake bodies, more visits can use the budget otherwise
@@ -1642,7 +1693,7 @@ impl World {
         assert_ne!(result.status, Status::UnknownBoundary);
         self.queue_disconnected(result.fragments, report);
         self.damage = DamageWork::default();
-        if self.release_queue.is_empty() && self.next_damage.applied.removed.is_empty() {
+        if self.release_queue.is_empty() && !self.next_damage.pending() {
             self.impulses.clear();
             self.edit_centers.clear();
             self.structure_launch = None;
@@ -1955,7 +2006,7 @@ impl World {
         }
         if self.release_queue.is_empty() {
             self.queued_blocks.clear();
-            if self.next_damage.applied.removed.is_empty() && self.damage.applied.removed.is_empty()
+            if !self.next_damage.pending() && !self.damage.pending()
             {
                 self.impulses.clear();
                 self.edit_centers.clear();
@@ -3166,6 +3217,8 @@ impl World {
             .collect();
         WorldChanges {
             blocks,
+            material_blocks: self.terrain.take_material_blocks(),
+            body_materials: std::mem::take(&mut self.new_body_materials),
             new_bodies: std::mem::take(&mut self.new_bodies),
             removed_ids: std::mem::take(&mut self.removed_ids),
             particles: std::mem::take(&mut self.particles),
@@ -3317,6 +3370,9 @@ impl World {
         }
         let id = self.next_body_id;
         self.next_body_id = id.checked_add(1).expect("fragment ID range");
+        if self.terrain.tracks_material_changes() {
+            self.new_body_materials.extend(cells.iter().map(|voxel| voxel.material_id));
+        }
         self.new_bodies.push(NewBody {
             id,
             origin: fragment.origin.0,

@@ -4,6 +4,39 @@ import { canopyOrigin, canopySpan } from "./canopyShade";
 
 export function landscapeShader(style: BiomeAppearance, reduced: boolean) {
   const rgb = (values: readonly number[]) => `vec3f(${values.join(",")})`;
+  const materialSurface = style.groundSurface === "materials";
+  const uniformSurface = style.groundSurface === "uniform" || materialSurface;
+  const leaves = style.foliage.length ? style.foliage : [[0, 0, 0]];
+  const blockEmission = Object.entries(style.blockEmission ?? {});
+  const materialLighting = materialSurface ? /* wgsl */ `
+fn srgbToLinear(c:vec3f)->vec3f {
+  return select(pow((c+.055)/1.055,vec3f(2.4)),c/12.92,c<=vec3f(.04045));
+}
+fn linearToSrgb(value:vec3f)->vec3f {
+  let c=max(vec3f(0),value);
+  return select(1.055*pow(c,vec3f(1./2.4))-.055,12.92*c,c<=vec3f(.0031308));
+}
+fn landscapeColor(pixel:vec2i,p:vec4f,surface:vec4f)->vec3f {
+  let normal=normalize(surface.xyz);
+  let visibility=sunVisibility(p.xyz,normal);
+  let skyVisibility=landscapeAmbient(p.xyz,normal,0.);
+  var light=vec2f(1.);
+  var albedo:vec3f;
+  var emission=vec3f(0);
+  if(surface.w>=8.) {
+    albedo=leaves[min(${leaves.length-1}u,u32(surface.w)-8u)];
+  } else {
+    let ground=blockSurface(visibleMaterial(p.xyz,normal,surface.w));
+    albedo=ground.albedo;
+    ${blockEmission.length ? "emission=materialEmission(ground.kind);" : ""}
+    if(p.w<1.5) { light=reconstructLight(pixel,p,surface); }
+  }
+  // Uniform sky radiance integrates to pi*L irradiance on an open Lambertian hemisphere.
+  let ambient=(${rgb(style.ambientBase)}+${rgb(style.ambientOpen)}*light.y)*skyVisibility;
+  let direct=${rgb(style.sunTint)}*f32(${style.directIrradiance})/3.14159265
+    *max(0.,dot(normal,frame.sun.xyz))*min(visibility,light.x);
+  return srgbToLinear(albedo)*(ambient+direct)+emission;
+}` : "";
   return /* wgsl */ `
 ${shadowCoordinates}
 ${landscapeShadowSampling(reduced)}
@@ -28,10 +61,11 @@ fn skyColor(dir: vec3f) -> vec3f {
 }
 fn fogColor(color:vec3f, point:vec3f) -> vec3f {
   let d=length(point-frame.eye.xyz);
-  let luminance = dot(color,vec3f(.2126,.7152,.0722));
+  ${materialSurface ? `let transmittance=exp(-max(0.,d-f32(${style.hazeStart}))*${style.hazeDensity});
+  return linearToSrgb(mix(srgbToLinear(${rgb(style.haze)}),color,transmittance));` : `let luminance = dot(color,vec3f(.2126,.7152,.0722));
   let graded = max(vec3f(0),mix(vec3f(luminance),color,1.12));
   let distanceHaze=1-exp(-max(0.,d-f32(${style.hazeStart}))*${style.hazeDensity});
-  return mix(graded,${rgb(style.haze)},.74*distanceHaze);
+  return mix(graded,${rgb(style.haze)},.74*distanceHaze);`}
 }
 fn grain(p:vec3f) -> f32 {
   let q=fract(p*vec3f(.1031,.1030,.0973));
@@ -48,7 +82,20 @@ fn sandShelf(height:f32) -> f32 {
   return smoothstep(-1.3,-.43,height)*(1.-smoothstep(.4,.96,height));
 }
 struct GroundSurface { albedo:vec3f, wash:f32, kind:u32 }
+${materialSurface ? `fn blockSurface(id:u32) -> GroundSurface {
+  switch id {
+    ${Object.entries(style.blockMaterials ?? {}).map(([id, color]) => `case ${Number(id)}u: { return GroundSurface(${rgb(color)},0.,${Number(id)}u); }`).join("\n")}
+    default: { return GroundSurface(${rgb(style.uniformAlbedo!)},0.,0u); }
+  }
+}` : ""}
+${materialSurface && blockEmission.length ? `fn materialEmission(id:u32) -> vec3f {
+  switch id {
+    ${blockEmission.map(([id, color]) => `case ${Number(id)}u: { return ${rgb(color)}; }`).join("\n")}
+    default: { return vec3f(0); }
+  }
+}` : ""}
 fn groundColor(point:vec3f,n:vec3f, planted: f32) -> GroundSurface {
+  ${uniformSurface ? `return GroundSurface(${rgb(style.uniformAlbedo!)},0.,1u);` : `
   let position=point-n*.002;
   let cell=floor(position*8);
   let grit=grain(cell);
@@ -90,10 +137,10 @@ fn groundColor(point:vec3f,n:vec3f, planted: f32) -> GroundSurface {
   }
   let substrate=select(1u,2u,stone>.5);
   let kind=select(select(substrate,3u,cover*.91>.5),4u,wash>.5);
-  return GroundSurface(mix(mineral,sod,cover*.91),wash,kind);
+  return GroundSurface(mix(mineral,sod,cover*.91),wash,kind);`}
 
 }
-const leaves=array<vec3f,${style.foliage.length}>(${style.foliage.map(rgb).join(",")});
+const leaves=array<vec3f,${leaves.length}>(${leaves.map(rgb).join(",")});
 
 struct PlantVertexOutput {
   @builtin(position) @invariant clip: vec4f,
@@ -118,16 +165,16 @@ fn plantGeometry(local:vec4f,origin:vec4f,rotation:vec2f)->PlantVertexOutput {
   return plantGeometry(local,origin,rotation);
 }
 
-fn landscapeColor(pixel:vec2i,p:vec4f,surface:vec4f)->vec3f {
+${materialSurface ? materialLighting : `fn landscapeColor(pixel:vec2i,p:vec4f,surface:vec4f)->vec3f {
   let n=surface.xyz;
-  let shore=select(sandShelf(p.y-seaLevel),0.,surface.w>=8.);
+  let shore=${uniformSurface ? "0." : "select(sandShelf(p.y-seaLevel),0.,surface.w>=8.)"};
   let lightNormal=normalize(n+vec3f(0,.92*shore,0));
   // Sand settles across the shallow risers. Bias their shadow receiver by up to one cell.
   let shadow=sunVisibility(p.xyz+vec3f(0,.125*shore,0),lightNormal);
   var color: vec3f;
   if(surface.w>=8.) {
     let ambient=landscapeAmbient(p.xyz,lightNormal,0.);
-    color=leaves[min(${style.foliage.length-1}u,u32(surface.w)-8u)]*(.86+.21*grain(floor(p.xyz*16.)));
+    color=leaves[min(${leaves.length-1}u,u32(surface.w)-8u)]*(.86+.21*grain(floor(p.xyz*16.)));
     let sunlight=max(0.,dot(n,frame.sun.xyz));
     color*=(vec3f(.40,.48,.52)+.19*n.y)*ambient+vec3f(.77,.69,.49)*sunlight*shadow;
   } else {
@@ -149,7 +196,7 @@ fn landscapeColor(pixel:vec2i,p:vec4f,surface:vec4f)->vec3f {
       +${rgb(style.sunTint)}*max(0.,dot(lightNormal,frame.sun.xyz))*sun;
     let halfVector=normalize(normalize(frame.eye.xyz-p.xyz)+frame.sun.xyz);
     color+=ground.wash*min(lit.x,shadow)*.24*pow(max(0.,dot(n,halfVector)),18.);
-    if(p.y<seaLevel) {
+    ${uniformSurface ? "" : `if(p.y<seaLevel) {
       let depth=seaLevel-p.y;
       let tile=floor(p.xz*2.)*.5;
       let bedPattern=.78*mineralNoise(tile*.13)+.22*mineralNoise(tile*.65);
@@ -160,10 +207,11 @@ fn landscapeColor(pixel:vec2i,p:vec4f,surface:vec4f)->vec3f {
       color=mix(color,bedColor*(.80+.25*grain(floor(p.xyz*8.))),growth*.95);
       let veins=sin(p.x*5.+sin(p.z*4.))+sin(p.z*6.+p.x*1.3);
       color=color*exp(-depth*${rgb(style.absorption)})+.10*pow(max(0.,1.-abs(veins)),8.);
-    }
+    }`}
+    ${style.emission.some(channel => channel > 0) ? `color+=${rgb(style.emission)};` : ""}
   }
   return color;
-}
+}`}
 
 @fragment fn composeLagoon(@builtin(position) coord:vec4f)->@location(0) vec4f {
   let pixel=vec2i(coord.xy);
@@ -187,7 +235,7 @@ fn screenReflection(origin:vec3f,direction:vec3f,waterY:f32)->vec4f {
         let hit=textureLoad(positions,pixel,0);
         let delta=depth-dot(hit.xyz-frame.eye.xyz,frame.forward.xyz);
         if(hit.w>0. && hit.y>=waterY && delta>=0. && delta<1.+(nextDistance-previousDistance)) {
-          return vec4f(landscapeColor(pixel,hit,textureLoad(normals,pixel,0)),1.);
+          return vec4f(${materialSurface ? "linearToSrgb(landscapeColor(pixel,hit,textureLoad(normals,pixel,0)))" : "landscapeColor(pixel,hit,textureLoad(normals,pixel,0))"},1.);
         }
       }
     }
@@ -227,7 +275,7 @@ fn screenReflection(origin:vec3f,direction:vec3f,waterY:f32)->vec4f {
   color=mix(color,vec3f(.91,.99,.90),foam);
   color+=.035*smoothstep(.97,1.30,ripple)*attenuation;
   let alpha=clamp(.15+.46*depthFade+.24*fresnel+.63*foam,.15,.98);
-  return vec4f(fogColor(color,p),alpha);
+  return vec4f(fogColor(${materialSurface ? "srgbToLinear(color)" : "color"},p),alpha);
 }
 `;
 }

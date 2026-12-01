@@ -1,5 +1,5 @@
-import { lagoonWaterY } from "./lagoonTerrain";
-import { lagoonModelPalette } from "./lagoonPlantModels";
+import type { TerrainSite } from "./terrains/sites";
+import { sitePlantPalette } from "./sitePlants";
 
 type Color = readonly [number, number, number];
 
@@ -17,6 +17,7 @@ export interface BiomeAppearance {
   wetStone: Color;
   grassTips: Color;
   sunTint: Color;
+  directIrradiance: number;
   ambientBase: Color;
   ambientOpen: Color;
   sky: { horizon: Color; low: Color; middle: Color; high: Color; cloudShade: Color; cloudBody: Color; cloudLit: Color };
@@ -27,39 +28,60 @@ export interface BiomeAppearance {
   deepWater: Color;
   absorption: Color;
   waterLevel: number;
+  cloudCover: number;
+  sunGlow: number;
+  groundSurface: "coast" | "uniform" | "materials";
+  blockMaterials?: Record<string, Color>;
+  blockEmission?: Record<string, Color>;
+  uniformAlbedo?: Color;
+  emission: Color;
   foliage: readonly Color[];
 }
 
-export const lagoonGroundcoverPalette: readonly Color[] = [
-    [0.55,0.43,0.21], [0.70,0.57,0.28], [0.15,0.31,0.13],
-    [0.34,0.44,0.13], [0.48,0.58,0.16], [0.30,0.56,0.58], [0.46,0.68,0.70],
-    [0.96,0.36,0.04], [1,0.65,0.11], [0.04,0.55,0.51], [0.29,0.81,0.63],
-    [0.15,0.45,0.27], [0.48,0.65,0.29], [0.44,0.20,0.48], [0.74,0.38,0.51],
-];
+function vector(values: readonly number[]): Color {
+  if (values.length !== 3 || !values.every(Number.isFinite)) throw new Error("Expected three finite components");
+  return [values[0], values[1], values[2]];
+}
 
-export const lagoonAppearance: BiomeAppearance = {
-  sun: [0.52, 0.76, -0.39],
-  haze: [0.39, 0.69, 0.92],
-  hazeStart: 40,
-  hazeDensity: 0.0042,
-  sand: [0.94, 0.87, 0.75],
-  wetSand: [0.86, 0.81, 0.70],
-  stoneTop: [0.97, 0.90, 0.72],
-  stoneFace: [0.89, 0.78, 0.57],
-  mineralGrain: [0.68,0.60,0.48],
-  wetStone: [0.43,0.43,0.38],
-  grassTips: [0.66,0.68,0.19],
-  sunTint: [0.95, 0.92, 0.84],
-  ambientBase: [0.27, 0.26, 0.32],
-  ambientOpen: [0.29, 0.26, 0.30],
-  sky: { horizon: [0.74,0.91,0.99], low: [0.55,0.83,0.99], middle: [0.44,0.77,0.99], high: [0.28,0.63,0.95],
-    cloudShade: [0.56,0.78,0.97], cloudBody: [0.91,0.97,0.99], cloudLit: [0.96,0.99,1] },
-  highland: [0.52, 0.58, 0.30],
-  floorGrowth: [0.12, 0.34, 0.30],
-  floorGrowthEdge: [0.43, 0.70, 0.54],
-  shallowWater: [0.30, 0.80, 0.74],
-  deepWater: [0.10, 0.45, 0.65],
-  absorption: [0.55, 0.20, 0.10],
-  waterLevel: lagoonWaterY,
-  foliage: [...lagoonGroundcoverPalette, ...lagoonModelPalette],
-};
+function color(values: readonly number[]): Color {
+  if (values.some(value => value < 0 || value > 1)) throw new Error("Color outside the RGB range");
+  return vector(values);
+}
+
+export function siteAppearance(site: TerrainSite): BiomeAppearance {
+  const { ground, water, sky, light, haze } = site;
+  if (ground.surface !== "coast" && ground.surface !== "uniform" && ground.surface !== "materials") throw new Error(`Unknown ground surface: ${ground.surface}`);
+  if (ground.surface === "materials" && (!ground.blockMaterials || !ground.blockMaterialNames)) throw new Error("Missing material palette");
+  for (const id of Object.keys(ground.blockMaterials ?? {})) {
+    const number = Number(id);
+    if (!Number.isInteger(number) || number <= 0 || number >= 255 || String(number) !== id || !ground.blockMaterialNames?.[id]) {
+      throw new Error(`Invalid terrain material ID: ${id}`);
+    }
+  }
+  if (Object.keys(ground.blockEmission ?? {}).some(id => !ground.blockMaterials?.[id])) throw new Error("Unknown emissive material");
+  const cloudCover = sky.cloudCover ?? 1;
+  if (!(cloudCover >= 0 && cloudCover <= 1)) throw new Error("Invalid cloud cover");
+  const directIrradiance = light.sunStrength ?? 1;
+  if (!Number.isFinite(directIrradiance) || directIrradiance < 0) throw new Error("Invalid sun strength");
+  if (ground.surface === "coast" && !water) throw new Error("Coastal shading requires a water level");
+  if (ground.surface === "uniform" && !ground.albedo) throw new Error("Uniform shading requires a material albedo");
+  if (!(haze.density >= 0 && Number.isFinite(haze.startMeters)) || !light.sun.some(Boolean)) throw new Error("Invalid haze or sun");
+  const colors = ground.colors;
+  return {
+    groundSurface: ground.surface, uniformAlbedo: ground.surface === "materials" ? color(ground.albedo ?? colors.sand) : ground.albedo && color(ground.albedo),
+    blockMaterials: ground.blockMaterials && Object.fromEntries(Object.entries(ground.blockMaterials).map(([id, value]) => [id, color(value)])),
+    blockEmission: ground.blockEmission && Object.fromEntries(Object.entries(ground.blockEmission).map(([id, value]) => [id, color(value)])),
+    emission: color(ground.emission), cloudCover, sunGlow: sky.sunGlow ?? .09,
+    sun: vector(light.sun), sunTint: color(light.sunTint), directIrradiance,
+    ambientBase: color(light.ambientBase), ambientOpen: color(light.ambientOpen),
+    haze: color(haze.color), hazeStart: haze.startMeters, hazeDensity: haze.density,
+    sky: { horizon: color(sky.horizon), low: color(sky.low), middle: color(sky.middle), high: color(sky.high),
+      cloudShade: color(sky.cloudShade), cloudBody: color(sky.cloudBody), cloudLit: color(sky.cloudLit) },
+    sand: color(colors.sand), wetSand: color(colors.wetSand), stoneTop: color(colors.stoneTop), stoneFace: color(colors.stoneFace),
+    mineralGrain: color(colors.mineralGrain), wetStone: color(colors.wetStone), highland: color(colors.highland),
+    grassTips: color(colors.grassTips), floorGrowth: color(colors.floorGrowth), floorGrowthEdge: color(colors.floorGrowthEdge),
+    shallowWater: color(water?.shallow ?? [0,0,0]), deepWater: color(water?.deep ?? [0,0,0]),
+    absorption: color(water?.absorption ?? [0,0,0]), waterLevel: water?.levelMeters ?? 0,
+    foliage: [...site.groundcoverPalette.map(color), ...sitePlantPalette(site.plants)],
+  };
+}

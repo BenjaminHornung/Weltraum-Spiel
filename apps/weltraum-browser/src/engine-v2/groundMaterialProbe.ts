@@ -11,7 +11,17 @@ export const groundMaterialProbeShader = /* wgsl */ `
   return groundColor(p.xyz,surface.xyz,vegetationMask(p.xyz).g).kind;
 }`;
 
-export async function createGroundMaterialProbe(device:GPUDevice,module:GPUShaderModule,layout:GPUPipelineLayout) {
+export const blockMaterialProbeShader = /* wgsl */ `
+@fragment fn groundMaterialId(@builtin(position) pixel:vec4f)->@location(0) u32 {
+  let xy=min(vec2i(pixel.xy)*4+2,vec2i(frame.screen.xy)-1);
+  let p=textureLoad(positions,xy,0);
+  let surface=textureLoad(normals,xy,0);
+  if(p.w==0. || surface.w>=8.){return 0u;}
+  return blockSurface(visibleMaterial(p.xyz,surface.xyz,surface.w)).kind;
+}`;
+
+export async function createGroundMaterialProbe(device:GPUDevice,module:GPUShaderModule,layout:GPUPipelineLayout,
+    blockNames?: Record<string, string>) {
   const pipeline=await device.createRenderPipelineAsync({layout,vertex:{module,entryPoint:"fullScreen"},
     fragment:{module,entryPoint:"groundMaterialId",targets:[{format:"r32uint"}]}});
   return (encoder:GPUCommandEncoder,width:number,height:number,group:GPUBindGroup)=>{
@@ -25,7 +35,8 @@ export async function createGroundMaterialProbe(device:GPUDevice,module:GPUShade
       try {
         await data.mapAsync(GPUMapMode.READ);
         const ids=new Uint32Array(data.getMappedRange());
-        const roles=["other","sand","rock","vegetated","wetRock"];
+        const roles=blockNames ? ["other"] : ["other","sand","rock","vegetated","wetRock"];
+        for(const [id, name] of Object.entries(blockNames ?? {})) roles[Number(id)]=name;
         const samples:GroundMaterialSample[]=roles.map(role=>({role,count:0,exampleX:0,exampleY:0}));
         const best=roles.map(()=>-1);
         for(let y=0;y<h;y++) for(let x=0;x<w;x++){
@@ -39,7 +50,7 @@ export async function createGroundMaterialProbe(device:GPUDevice,module:GPUShade
           const rank=score*(h+1)+y;
           if(rank>best[id]) {best[id]=rank;samples[id].exampleX=4*x+2;samples[id].exampleY=4*y+2;}
         }
-        return samples.slice(1);
+        return samples.slice(1).filter(Boolean);
       } finally {data.destroy();texture.destroy();}
     };
   };

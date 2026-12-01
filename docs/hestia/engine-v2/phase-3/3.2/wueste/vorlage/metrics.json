@@ -1,0 +1,132 @@
+{
+  "biome": "desert",
+  "status": "approximate_reference_measurement",
+  "source": {
+    "original_filename": "Hestia Biome-Konzepte Übersicht.webp",
+    "project_relative_source": "references/biome_overview.webp",
+    "source_resolution": "project_relative",
+    "sha256": "b647a89c72a13bcd201cebca884589638a6dbe560af291016b80a7da13a0cfd3",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "embedded_icc_present": false,
+    "crop_xyxy_exclusive": [
+      18,
+      101,
+      754,
+      467
+    ]
+  },
+  "annotation_note": "Dry desert: warm succulents and trunks need manual interiors because warm sand overlaps their hue. Green/purple candidates are heuristic. Ground includes lit sand, shaded sand and sandstone cliff faces. Distant vegetation is poorly resolved.",
+  "labels_sha256": "4012fdb72cbcfe16a5098ea22fb66fee95d7b64c3067e322d41596336c972006",
+  "native": {
+    "image_width": 736,
+    "image_height": 366,
+    "land_pixels": 198062,
+    "plant_pixels": 21886,
+    "plant_fraction_of_land_percent": 11.050075228968707,
+    "bare_ground_sample_fraction_of_land_percent": 5.5851198109682825,
+    "label_counts": {
+      "0": 71314,
+      "1": 11062,
+      "2": 21886,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 165114
+    },
+    "bare_ground": {
+      "pixels": 11062,
+      "tercile_pixels_each": 3687,
+      "darkest_third_rgb": [
+        108.7675617032818,
+        92.98942229454842,
+        77.32926498508272
+      ],
+      "brightest_third_rgb": [
+        252.5204773528614,
+        229.13534038513697,
+        169.7122321670735
+      ],
+      "mean_encoded_luma": 166.60446942686676,
+      "neighbor_abs_luma_mean": 9.057309244580269,
+      "neighbor_pairs": 20942,
+      "neighbor_abs_linear_luminance_mean": 0.04131688233057358
+    }
+  },
+  "normalized": {
+    "image_width": 480,
+    "image_height": 239,
+    "land_pixels": 84348,
+    "plant_pixels": 9328,
+    "plant_fraction_of_land_percent": 11.058946270213875,
+    "bare_ground_sample_fraction_of_land_percent": 5.2674633660549155,
+    "label_counts": {
+      "0": 30372,
+      "1": 4443,
+      "2": 9328,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 70577
+    },
+    "bare_ground": {
+      "pixels": 4443,
+      "tercile_pixels_each": 1481,
+      "darkest_third_rgb": [
+        110.88183659689399,
+        94.95543551654288,
+        78.56178257933828
+      ],
+      "brightest_third_rgb": [
+        252.52734638757596,
+        229.25050641458475,
+        169.85685347738016
+      ],
+      "mean_encoded_luma": 167.87325397254105,
+      "neighbor_abs_luma_mean": 10.997594431497609,
+      "neighbor_pairs": 8153,
+      "neighbor_abs_linear_luminance_mean": 0.05075543178001693
+    },
+    "normalization": {
+      "width": 480,
+      "aspect_ratio": "preserved",
+      "rgb_filter": "Pillow BOX",
+      "labels_filter": "nearest; discard ground where BOX ground occupancy < 255",
+      "meaning": "Same horizontal image sampling scale, not equal camera projection or world texel size"
+    }
+  },
+  "sensitivity": {
+    "kind": "Method sensitivity, not a confidence interval or guaranteed error bound",
+    "plant_lower_percent": 7.049307792509416,
+    "plant_upper_percent": 31.407337096464744,
+    "perturbation": "HSV hue limits ±5 degrees, saturation limits ±0.05, value limits ±0.03 plus one native-pixel 4-connected erosion/dilation; manual ground veto retained; fixed denominator",
+    "bare_ground_with_one_pixel_boundary_removed": {
+      "pixels": 9324,
+      "tercile_pixels_each": 3108,
+      "darkest_third_rgb": [
+        109.43629343629344,
+        93.82046332046332,
+        77.8024453024453
+      ],
+      "brightest_third_rgb": [
+        252.66763191763192,
+        229.5083655083655,
+        170.32464607464607
+      ],
+      "mean_encoded_luma": 167.6571392964393,
+      "neighbor_abs_luma_mean": 8.839250614754098,
+      "neighbor_pairs": 17568,
+      "neighbor_abs_linear_luminance_mean": 0.040307850248004186
+    },
+    "unmeasured_systematic_errors": [
+      "Semantic confusion of plant and soil",
+      "Opaque canopy hides soil",
+      "Polygon edge placement",
+      "Hand-picked ground samples are not a random area sample",
+      "Sky holes and atmospheric haze",
+      "Reference camera, illumination and tone mapping unknown"
+    ]
+  }
+}

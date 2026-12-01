@@ -66,6 +66,12 @@ pub(crate) struct StabilitySearch {
 }
 
 impl StabilitySearch {
+    pub(crate) fn checked_structure_cells(self) -> Vec<Cell> {
+        let mut cells: Vec<_> = self.visited.into_iter().collect();
+        crate::structure::sort_unique_seeds(&mut cells);
+        cells
+    }
+
     pub(crate) fn retain_seeds(&mut self, mut retain: impl FnMut(Cell) -> bool) {
         self.seeds.retain(|&cell| retain(cell));
     }
@@ -575,6 +581,18 @@ mod tests {
             .iter()
             .map(Vec::len)
             .sum()
+    }
+
+    #[test]
+    fn undercut_sand_separates_while_lateral_rock_stays_anchored() {
+        let mut heights = vec![0; 512 * 512];
+        heights[..32].fill(3);
+        for base in [crate::material::STONE, crate::material::SAND] {
+            let mut terrain = Terrain::heightfield(&heights, base).unwrap();
+            let removed = (1..32).map(|x| Cell([x, 1, 0])).collect();
+            let detached = fragments(&mut terrain, removed);
+            assert_eq!(detached > 0, base == crate::material::SAND, "base {base}");
+        }
     }
 
     #[test]

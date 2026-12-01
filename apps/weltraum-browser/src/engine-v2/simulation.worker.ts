@@ -1,7 +1,10 @@
 import { clockMs, plannedMinimumTimeScale, sphereEdit, stepIntervalMs, type Changes, type EditKind, type Poses, type RestPoseDelta,
   type Cell, type HaufenCount, type ScheduledEdit, type StepReport, type TerrainKind,
   type TimeScaleSample, type WorkerCommand, type WorkerUpdate } from "./protocol";
-import { encodeLagoonTerrain, lagoonDefaultSeed } from "./lagoonTerrain";
+import { encodeTerrainForProfile } from "./lagoonTerrain";
+import { isTerrainSite, terrainSite } from "./terrains/sites";
+import { siteProfile } from "./terrains/siteProfile";
+import { coreMaterialColumns, loadTerrainProfileAssets } from "./terrains/terrainProfile";
 import { isReferenceScene, referenceScenes } from "./referenceScenes";
 
 interface WorkLimits {
@@ -31,6 +34,10 @@ type Start = Extract<WorkerCommand, { type: "start" }> & { replay?: EngineReplay
 type Inbound = WorkerCommand | Start | { type: "capture-replay" };
 
 interface WasmChanges {
+  material_block_keys(): Int32Array;
+  material_block_offsets(): Uint32Array;
+  material_block_values(): Uint8Array;
+  body_materials(): Uint8Array;
   block_keys(): Int32Array;
   block_bits(): Uint8Array;
   body_ids(): Uint32Array;
@@ -71,7 +78,9 @@ interface WasmModule {
   default(options?: { module_or_path: ArrayBuffer }): Promise<{ memory: WebAssembly.Memory }>;
   World: {
     new (seed: bigint, terrain: number, haufenCount: number): WasmWorld;
-    lagoon(seed: bigint, terrain: Uint8Array): WasmWorld;
+    heightfield(seed: bigint, terrain: Uint8Array, material: number): WasmWorld;
+    material_id(name: string): number;
+    material_columns(seed: bigint, offsets: Uint32Array, runs: Uint32Array, palette: Uint8Array): WasmWorld;
   };
 }
 
@@ -80,10 +89,30 @@ const worker = self as unknown as {
   postMessage: (update: WorkerUpdate, transfer?: ArrayBuffer[]) => void;
 };
 
-function takeChanges(world: WasmWorld): Changes {
+function takeChanges(world: WasmWorld, sourceIds?: Uint8Array): Changes {
   const changes = world.take_changes();
   try {
+    const materialChanges: Partial<Changes> = {};
+    if (sourceIds) {
+      const translate = (ids: Uint8Array) => {
+        for (let i = 0; i < ids.length; i++) {
+          const source = sourceIds[ids[i]];
+          if (source === 255) throw new Error(`Unmapped engine material ${ids[i]}`);
+          ids[i] = source;
+        }
+        return ids;
+      };
+      const keys = changes.material_block_keys();
+      if (keys.length) {
+        materialChanges.materialBlockKeys = keys;
+        materialChanges.materialBlockOffsets = changes.material_block_offsets();
+        materialChanges.materialBlockValues = translate(changes.material_block_values());
+      }
+      const bodies = changes.body_materials();
+      if (bodies.length) materialChanges.bodyMaterials = translate(bodies);
+    }
     return {
+      ...materialChanges,
       blockKeys: changes.block_keys(), blockBits: changes.block_bits(),
       bodyIds: changes.body_ids(), bodyOrigins: changes.body_origins(), bodyOffsets: changes.body_offsets(),
       bodyCells: changes.body_cells(), removedIds: changes.removed_ids(),
@@ -172,7 +201,8 @@ async function start(command: Start) {
   const recording = stateHashStep !== undefined || command.recordReplay === true;
   const terrain = replay?.terrain ?? command.terrain;
   const haufenCount = replay?.haufenCount ?? command.haufenCount;
-  const seed = replay?.seed ?? (terrain === "lagune" ? String(command.seed ?? lagoonDefaultSeed) : "17845293");
+  const site = isTerrainSite(terrain) ? terrainSite(terrain) : undefined;
+  const seed = replay?.seed ?? (site ? String(command.seed ?? site.defaultSeed) : "17845293");
   const module: WasmModule = await import(/* @vite-ignore */ wasmUrl);
   let wasmSha256 = "";
   let wasmBytes: ArrayBuffer | undefined;
@@ -187,12 +217,36 @@ async function start(command: Start) {
     }
   }
   const { memory } = await module.default(wasmBytes ? { module_or_path: wasmBytes } : undefined);
-  const measureMemory = measure && terrain === "lagune";
+  const measureMemory = measure && Boolean(site);
   const manualSteps = command.manualSteps && !replay;
-  const terrainId = isReferenceScene(terrain) ? referenceScenes[terrain].terrainId : { sprengplatz: 0, lagune: 0, haufen: 1, halle: 2, turm: 3, haus: 4, platte: 5 }[terrain];
+  const terrainId = isTerrainSite(terrain) ? 0 : isReferenceScene(terrain) ? referenceScenes[terrain].terrainId :
+    { sprengplatz: 0, haufen: 1, halle: 2, turm: 3, haus: 4, platte: 5 }[terrain];
   if (replay && terrainId !== replay.terrainId) throw new Error("Replay terrain ID mismatch");
-  const world = terrain === "lagune" ? module.World.lagoon(BigInt(seed), encodeLagoonTerrain(Number(seed)))
-    : new module.World(BigInt(seed), terrainId, haufenCount);
+  let world: WasmWorld;
+  let sourceIds: Uint8Array | undefined;
+  if (site) {
+    const profile = siteProfile(site);
+    await loadTerrainProfileAssets(profile);
+    if (profile.kind === "material-blocks") {
+      const { offsets, runs } = coreMaterialColumns(profile);
+      const palette = new Uint8Array(Math.max(...profile.solidIds) + 1);
+      sourceIds = new Uint8Array(256).fill(255);
+      sourceIds[0] = 0;
+      for (const id of profile.solidIds) {
+        const name = site.ground.blockMaterialNames?.[id];
+        if (!name) throw new Error(`Missing material for block ID ${id}`);
+        palette[id] = module.World.material_id(name);
+        if (sourceIds[palette[id]] !== 255) throw new Error(`Ambiguous core material ${name}`);
+        sourceIds[palette[id]] = id;
+      }
+      world = module.World.material_columns(BigInt(seed), offsets, runs, palette);
+    } else {
+      const id = module.World.material_id(site.ground.material);
+      world = module.World.heightfield(BigInt(seed), encodeTerrainForProfile(Number(seed), profile), id);
+    }
+  } else {
+    world = new module.World(BigInt(seed), terrainId, haufenCount);
+  }
   if (replay) {
     if (world.scene_version() !== replay.sceneVersion || world.material_version() !== replay.materialVersion) {
       throw new Error("Replay scene or material version mismatch");
@@ -214,7 +268,7 @@ async function start(command: Start) {
     throw new Error("Invalid replay end step");
   }
   const commands: RecordedEdit[] = [];
-  publish({ type: "ready", changes: takeChanges(world), coreMemoryBytes: measureMemory ? memory.buffer.byteLength : undefined });
+  publish({ type: "ready", changes: takeChanges(world, sourceIds), coreMemoryBytes: measureMemory ? memory.buffer.byteLength : undefined });
 
   let deadline = performance.now() + stepIntervalMs;
   let secondStart = clockMs(), stepsInSecond = 0;
@@ -286,7 +340,7 @@ async function start(command: Start) {
         const upright = 1 - 2 * (x * x + z * z);
         report.towerTiltDegrees = Math.acos(Math.max(-1, Math.min(1, upright))) * 180 / Math.PI;
       }
-      publish({ type: "step", report, startedAt, endedAt, states, changes: takeChanges(world), edits, timeScale,
+      publish({ type: "step", report, startedAt, endedAt, states, changes: takeChanges(world, sourceIds), edits, timeScale,
         coreMemoryBytes: measureMemory ? memory.buffer.byteLength : undefined });
       if (playback) {
         playback.port1.close();
