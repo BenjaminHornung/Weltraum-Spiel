@@ -420,6 +420,18 @@ Geliefert: Gegenprüfung 2.3d mit Schuttschicht, Bauwerke, sechs Biome, Welt-Ver
 - Speicher: Töpfe summieren sich auf 640 MiB; am Ende der Fahrt mit 50 m/s rund 398 MiB belegt, aber nur für dieses Gelände. Grobe Stufen bleiben im Speicher. Die Hierarchie bis 1 km unter Fahrt und Änderungen ist nicht gemessen. Alle Zeiten sind Python-Zeiten und liegen weit unter Echtzeit; sie sagen nichts über Rust.
 - Fehlt: Bruchstück in der Warteschlange über ein Entladen und einen Neustart hinweg; Speicheranbindung im Browser; Speichergrenze von WASM.
 
+**Windraster V5 (geprüft durch Unteragent: 58 Tests und alle 20 Rechenfälle selbst ausgeführt, Ergebnisse identisch; eigene Nachrechnung):** Verfahren B ist die Grundlage, aber nicht wie geliefert.
+
+- Verfahren A (jedes Teil als Ganzes verschieben) scheidet aus: An den Gelenken reißen Lücken bis 6 Zellen (37,5 cm) auf.
+- Verfahren B (zusätzlich schichtweise Scherung): Lücken höchstens 1 Zelle. Auslenkung der Kronenspitze im Sturm 0,50 bis 0,90 m bei Bäumen von 6 bis 10 m, in der Brise 0,13 bis 0,19 m. Das Ziel ist erreicht, aber die Verstärkung wurde darauf eingestellt; es ist eine Eichung, kein Ergebnis der Physik.
+- Fehler im gelieferten Verfahren: Es rundet an jedem Glied der Elternkette. Dadurch springt ein Baum bis 4 Zellen (25 cm) zwischen zwei Bildern. Mit einer einzigen Rundung am Ende (vom Unteragenten nachgerechnet) höchstens 1 Zelle je Bild, weniger Lücken (bei P01 1.057 statt 2.534 offene Flächenpaare) und weniger Überlappungen, bei gleicher Auslenkung.
+- Es gibt keinen Shader, nur Python. Die Elternkette muss je Baum und Bild auf dem Prozessor gerechnet werden; im Shader bleibt nur der letzte ganzzahlige Schritt.
+- Hauptkosten: zusätzliche Flächen, weil Teile gegeneinander verschoben werden. Verfahren B braucht 171 bis 535 % mehr Rechtecke, bei P01 fast das 16-Fache. Nicht selbst nachgezählt.
+- Bildeindruck der GIFs: langsames, blockiges Neigen in starren Stücken, kein Schwanken von Laub. Der Wind wiederholt sich alle 4 Sekunden und kommt aus einer Richtung.
+- Bruchregel: nur ein Entwurf mit angenommenen Festigkeiten; Holz bricht darin nie.
+- Bedingung an die Engine: Pflanzen stehen auf dem Raster, ohne freie Drehung und ohne Skalierung (in 3.1 seit Bildhalt 3 erfüllt).
+- Datenlayout für einen Auftrag: je Teil 16 Byte fest (Kennung, Elternteil, drei Höhen, Klasse, drei Beiwerte), je Baum und Bild 32 Byte je Teil (Grundversatz und Neigung in x und z als Festkommazahlen, Ankerhöhe), je Eckpunkt Teilnummer und Schichthöhe.
+
 Vorschlag des Planers: zwei Spuren nebeneinander wie bisher. Kernspur: Zusammenführung, Schuttschicht mit Tragfähigkeit, Große Welt, Wasser, Wetter. Bildspur: Bildgrundlage, Strahlenlicht, Nebel und Wolken mit Tageszeit, Hochskalierung; zuletzt nativer Bau mit Hersteller-Verfahren und Zwischenbildern.
 
 ## 7. Was läuft und was als Nächstes kommt
