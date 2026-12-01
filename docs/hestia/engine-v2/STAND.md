@@ -288,17 +288,20 @@ Der Agent meldet: Standregel behoben, einer von sechs Fällen abgenommen (Contai
 - Die Stadt aus den Daten (Zellen x / z / y): Wohnhaus a 40–103 / 52–99 / 10–63; Wohnhaus b 172–235 / 48–103 / 10–87 (Erdgeschoss auf sieben Stützen und einem Kern); Laden 40–111 / 400–455 / 10–39; Werkhalle 390–473 / 56–111 / 10–67 (sieben Stahlstützen); Schuppen 172–235 / 404–451 / 10–39 (Holz); Kugeltank 408–459 / 163–221 / 10–87 (vier Beine); Containerstapel 384–479 / 408–447 / 10–71 (ein verschmolzener Stahlkörper); Viadukt: Fahrbahn 216–407 / 248–283 / 66–85 auf zwei Pfeilern bei x 234–241 und 386–393. Die Häuser sind 8 m breit und 7 bis 10 m hoch.
 - **Eigener Lauf des Planers (nativ, Kern unverändert, Kugel mit Impuls 2,0; je 600 bis 900 Schritte):** Alle sechs Fälle laufen, die Zellbilanz stimmt in jedem Schritt.
 
-| Fall | Eingriff | Reaktion | Schritte über 16,7 ms |
-|---|---|---|---:|
-| F1 Wohnhaus a | 1 Kugel, Radius 8, in die Wand | 612 Zellen entfernt, 14 Körper, kommt zur Ruhe, Haus steht | 1 |
-| F2 Wohnhaus b | 5 Kugeln, Radius 6, auf fünf der sieben Stützen | 890 Zellen entfernt, 19 Körper, Haus steht auf zwei Stützen und Kern | 6 |
-| F3 Kugeltank | 2 Kugeln, Radius 6, auf zwei Beine | 776 Zellen entfernt, Tank steht auf zwei Beinen | 1 |
-| F4 Viadukt | 1 Kugel, Radius 10, durch einen Pfeiler | Standregel löst 83.516 Zellen: die Fahrbahn fällt; 322 Körper, 22.741 Zellen als Partikel; nach 870 Schritten noch 191 Körper wach | 243 |
-| F5 Containerstapel | 2 Kugeln, Radius 14, an zwei unteren Ecken | 5.241 Zellen entfernt, 98 Körper, Stapel steht | 12 |
-| F6 Werkhalle | 3 Kugeln, Radius 6, auf drei Stahlstützen | 1.219 Zellen entfernt, 61 Körper, Halle steht | 2 |
+| Fall | Eingriff | Reaktion | Schrittzeit p95 / Höchstwert | Schritte über 16,7 ms | Ruhe ab Schritt |
+|---|---|---|---:|---:|---:|
+| F1 Wohnhaus a | 1 Kugel, Radius 8, in die Wand | 612 Zellen entfernt, 14 Körper, Haus steht | 0,4 / 13,3 ms | 0 | 215 |
+| F2 Wohnhaus b | 5 Kugeln, Radius 6, auf fünf der sieben Stützen | 890 Zellen entfernt, 19 Körper, Haus steht auf zwei Stützen und Kern | 3,1 / 15,6 ms | 0 | 393 |
+| F3 Kugeltank | 2 Kugeln, Radius 6, auf zwei Beine | 776 Zellen entfernt, Tank steht auf zwei Beinen | 0,3 / 11,7 ms | 0 | 382 |
+| F4 Viadukt | 1 Kugel, Radius 10, durch einen Pfeiler | Standregel löst 83.516 Zellen: die Fahrbahn fällt; 322 Körper, 22.741 Zellen als Partikel | 18,0 / 27,1 ms | 83 | nicht in 900 Schritten (191 Körper wach) |
+| F5 Containerstapel | 2 Kugeln, Radius 14, an zwei unteren Ecken | 5.241 Zellen entfernt, 98 Körper, Stapel steht | 7,7 / 17,7 ms | 1 | 339 |
+| F6 Werkhalle | 3 Kugeln, Radius 6, auf drei Stahlstützen | 1.219 Zellen entfernt, 61 Körper, Halle steht | 2,5 / 16,5 ms | 0 | 354 |
 
-- Was das zeigt: (1) Die Standregel reagiert nur am Viadukt; Häuser, Tank und Stapel bleiben auf wenigen Resten stehen. Das ist die bekannte Lücke (keine Lastrechnung) und der Prüfstein für „Tragfähigkeit, Stufe 1". (2) Der Viaduktfall ist der erste große Einsturz in einer Stadtszene: Schrittzeit im Mittel 14 ms, p95 21,5 ms (Rechner des Planers), und die Trümmer kommen in 14 Sekunden nicht zur Ruhe. (3) Bei mir kostet schon der Leerlauf 4,4 ms je Schritt, ohne dass eine Teilzeit das zeigt; der Agent maß im Browser 0,1 bis 0,2 ms. Ungeklärt.
+Die Zeiten gelten für den Rechner des Planers und für den zweiten Lauf, in dem der Schnappschuss der Änderungen in jedem Schritt abgeholt wird (siehe unten).
+
+- Was das zeigt: (1) Die Standregel reagiert nur am Viadukt; Häuser, Tank und Stapel bleiben auf wenigen Resten stehen. Das ist die bekannte Lücke (keine Lastrechnung) und der Prüfstein für „Tragfähigkeit, Stufe 1". (2) Der Viaduktfall ist der erste große Einsturz in einer Stadtszene: Schrittzeit im Mittel 9 ms, p95 18 ms, und die Trümmer kommen in 14 Sekunden nicht zur Ruhe. In Schritt 500 sind 9,9 von 11,1 ms Physik (212 Körper, 334 wache Kontaktpaare). Das ist ein Fall für Threads (E8) und ein Prüffall für das Paket „Kern mit Threads". (3) Der Leerlauf von 4,4 ms im ersten Lauf des Planers war ein Messfehler des Planers: Der Test holte den ersten Schnappschuss nie ab, und solange prüft der Kern in jedem Schritt alle 1.534 Blöcke (vom Agenten in `f022a821` gemessen: 4,4 bis 4,6 ms davor, 0,001 ms danach; vom Planer bestätigt). (4) Offen: Die Prüfsumme am Ende unterscheidet sich zwischen dem Lauf mit und dem ohne abgeholten Schnappschuss, obwohl alle Zellzahlen gleich sind. Die Prüfsumme scheint also etwas zu enthalten, das vom Abholen abhängt. Im Browser wird immer abgeholt; trotzdem bei Gelegenheit klären.
 - Folgeauftrag (01.12. abends): Hülle und Sonder-Worker entfernen, Stadt über die normale Welt und den normalen Worker laden, die sechs Fälle mit der festen Liste ausführen, Bildfolgen und Schrittzeiten liefern.
+- Stand `f022a821` (16:00): Der Agent hat nur den Leerlauf nachgemessen und lehnt die sechs Fälle ab, auch mit vorgegebenen Koordinaten („kann ich nicht umsetzen"). Das ist eine Verweigerung, kein Unvermögen; weitere Aufträge an diesen Agenten für Zerstörung an Stadtobjekten lohnen nicht. Der Planer lässt den Browser-Teil deshalb selbst umsetzen (Unteragent, eigene Arbeitskopie ab `f022a821`, lokaler Branch `planer/hestia-paket-3-3-browser`, nichts gepusht). Die Messung auf der RX 7900 XTX bleibt beim Eigentümer.
 
 ## 6. Recherche (ChatGPT Pro) und Urteil des Planers
 
@@ -886,3 +889,4 @@ Folgeaufträge an ChatGPT (01.12., vom Eigentümer bestellt): Schuttprobe nachbe
 - 01.12.: Die Aussage der Gegenprüfung, auf dem 2.3d-Branch lägen alte WASM-Dateien, wurde als „für das Paket nicht zutreffend" geführt. Für GitHub stimmt sie.
 - 01.12.: Die Werte 1 / 14 / 9 für die Kernregel an drei Stadtgebäuden waren falsch zugeordnet; sie gehören zu einer Gruppenregel des Stadt-Berichts. Die treu nachgebaute Kernregel ergibt 11 / 17 / 18.
 - 01.12.: Der vom Planer genannte Bruch bei zwei Stützen unter einer schweren Platte stammte aus einem Grenzfall eines Unteragenten und ließ sich mit der Referenz nicht nachstellen.
+- 01.12.: Der im ersten Lauf der sechs Stadtfälle gemessene Leerlauf von 4,4 ms je Schritt und alle Zeiten dieses Laufs waren durch einen Fehler im Test des Planers verfälscht (Schnappschuss nie abgeholt). Die Tabelle in Abschnitt 5 zeigt die Zeiten des zweiten Laufs.
