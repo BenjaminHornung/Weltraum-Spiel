@@ -110,7 +110,7 @@ fn plantGeometry(local:vec4f,origin:vec4f,rotation:vec2f)->PlantVertexOutput {
   let p=origin.xyz+origin.w*vec3f(c*local.x-s*local.z,local.y,s*local.x+c*local.z);
   let rel=p-frame.eye.xyz; let depth=dot(rel,frame.forward.xyz);
   let clip=vec4f(dot(rel,frame.right.xyz)/(frame.screen.z*frame.screen.w),
-    dot(rel,frame.up.xyz)/frame.screen.z,depth*1.0000714-.08,depth);
+    dot(rel,frame.up.xyz)/frame.screen.z,depth*clipScale(true)-clipNear,depth);
   return PlantVertexOutput(clip,p,vec3f(c*n.x-s*n.z,n.y,s*n.x+c*n.z),8.+floor(local.w/8.));
 }
 

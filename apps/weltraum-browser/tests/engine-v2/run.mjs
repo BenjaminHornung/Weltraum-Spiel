@@ -11,9 +11,10 @@ import { casesInRound, compareMedians, compareRestControls, defaultGpuLoad, gpuL
 const { values } = parseArgs({ options: {
   tag: { type: "string" }, repeats: { type: "string" }, suite: { type: "string" }, case: { type: "string" },
   "rtx-load": { type: "string" }, "arc-load": { type: "string" },
-  "queue-limit": { type: "string" }, resume: { type: "boolean" }, gpu: { type: "string" },
+  "queue-limit": { type: "string" }, resume: { type: "boolean" }, gpu: { type: "string" }, "preview-app": { type: "string" },
 } });
 const { suite } = values;
+assert(values["preview-app"] === undefined || suite === "lagune", "--preview-app requires --suite=lagune");
 assert(values.gpu === undefined || (suite === "lagune" && ["rx", "rtx", "arc"].includes(values.gpu)),
   "--gpu=rx|rtx|arc requires --suite=lagune");
 assert(!values.case || suite, "--case requires a suite");
@@ -71,6 +72,7 @@ const requestedRepeats = values.repeats ?? (suite === "half-cpu" ? "1" : "3");
 const repeats = Number(requestedRepeats);
 assert(/^[1-9]\d*$/.test(requestedRepeats) && Number.isSafeInteger(repeats), "repeats must be a positive integer");
 const app = fileURLToPath(new URL("../../", import.meta.url));
+const previewApp = values["preview-app"] ? path.resolve(values["preview-app"]) : app;
 const root = path.resolve(app, "../..");
 const reportRoot = suite === "lagune" ? "phase-3/3.1" : "phase-2/2.3c";
 const output = path.join(root, "docs/hestia/engine-v2", reportRoot, tag);
@@ -94,15 +96,18 @@ let record = { tag, repeats, startedUtc: new Date().toISOString(), commit: gitRe
   status: gitRead("status", "--short"), node: process.version, wasm: {}, cases: [], throttlePairs: [],
   hostPolicy: { backgroundCpu: "report-only", foreignBrowserWaitLimitMs, allCaseSamplesRequired: true } };
 const timingsByLabel = new Map();
+if (values["preview-app"]) {
+  record.preview = { app: previewApp, commit: gitRead("-C", previewApp, "rev-parse", "HEAD") };
+}
 
 record.wasm.simd = {};
 for (const name of ["hestia_core.js", "hestia_core_bg.wasm"]) {
   const relative = path.join("engine-v2", "simd", name);
-  const digest = await sha256(path.join(app, "dist", relative));
-  assert.equal(digest, await sha256(path.join(app, "public", relative)), `Rebuild before measuring: ${relative}`);
+  const digest = await sha256(path.join(previewApp, "dist", relative));
+  assert.equal(digest, await sha256(path.join(previewApp, "public", relative)), `Rebuild before measuring: ${relative}`);
   record.wasm.simd[name] = digest;
 }
-const assetDirectory = path.join(app, "dist/assets");
+const assetDirectory = path.join(previewApp, "dist/assets");
 record.browserAssets = Object.fromEntries(await Promise.all(
   (await readdir(assetDirectory)).filter(name => /^(engine-v2-|simulation\.worker-)/.test(name) && !name.endsWith(".map"))
     .map(async name => [name, await sha256(path.join(assetDirectory, name))]),
@@ -386,10 +391,12 @@ function evaluate({ kind, firstStep, measurements, stationaryRefreshMs, changedP
   const balance = evaluateBalance(steps);
   const debris = evaluateDebris(steps);
   const penetration = measurements.steps.filter(({ report }) => report.step >= firstStep).map(({ report }) => report);
-  assert(penetration.every(report => Number.isFinite(report.maxTerrainPenetrationM) && report.maxTerrainPenetrationM >= 0),
+  // The original 3.1 core predates the 2.3d penetration counter.
+  const hasPenetration = !record.preview || penetration.some(report => "maxTerrainPenetrationM" in report);
+  assert(!hasPenetration || penetration.every(report => Number.isFinite(report.maxTerrainPenetrationM) && report.maxTerrainPenetrationM >= 0),
     "Missing or invalid terrain penetration in WASM step report");
-  const deepest = penetration.reduce((max, report) => report.maxTerrainPenetrationM > max.maxTerrainPenetrationM ? report : max);
-  const terrainPenetrationOverLimitSteps = penetration.filter(report => report.maxTerrainPenetrationM > terrainPenetrationLimitM).length;
+  const deepest = hasPenetration ? penetration.reduce((max, report) => report.maxTerrainPenetrationM > max.maxTerrainPenetrationM ? report : max) : null;
+  const terrainPenetrationOverLimitSteps = hasPenetration ? penetration.filter(report => report.maxTerrainPenetrationM > terrainPenetrationLimitM).length : null;
   let worst;
   for (let start = 0; start + 60 <= values.length; start++) {
     const window = values.slice(start, start + 60);
@@ -434,7 +441,7 @@ function evaluate({ kind, firstStep, measurements, stationaryRefreshMs, changedP
     kind, changedPixels, adapter: measurements.adapter, steps: steps.length, worst60: worst,
     coreWork: evaluateCoreWork(steps), editResponse: evaluateEditResponse(steps),
     durationMs, settled, observationLimitReached, duringCollapse, seconds, rest, plateDropM,
-    maxTerrainPenetrationM: deepest.maxTerrainPenetrationM, maxTerrainPenetrationStep: deepest.step,
+    maxTerrainPenetrationM: deepest?.maxTerrainPenetrationM ?? null, maxTerrainPenetrationStep: deepest?.step ?? null,
     terrainPenetrationLimitM, terrainPenetrationOverLimitSteps,
     meanMs: values.reduce((sum, value) => sum + value, 0) / values.length,
     above16_7, above25, longestMs: Math.max(...values),
@@ -545,6 +552,7 @@ async function runCase(plan, position) {
       HESTIA_V2_GPU_LOAD: gpuLoad ? String(gpuLoad) : "",
       HESTIA_V2_QUEUE_LIMIT: queueLimit ? String(queueLimit) : "",
       HESTIA_V2_LAGOON: kind === "lagune" ? (variant.captureLagoon ? "capture" : "timing") : "",
+      HESTIA_V2_PREVIEW_APP: previewApp,
       HESTIA_V2_WORKER_CPU_RATE: variant.workerCpuRate ? String(variant.workerCpuRate) : "",
       HESTIA_V2_REST_OBSERVATION: suite && suite !== "half-cpu" ? "" : "1",
       HESTIA_V2_CASE_DIR: directory },
@@ -640,6 +648,7 @@ async function runCase(plan, position) {
         `GPU timestamp span exceeds encode-to-fence interval in frame ${frame.frame}`);
     }
     const passes = ["frameMs", "rasterMs", "plantsMs", "waterMs", "halfLightMs", "composeMs"];
+    if (gpuTimes.some(times => times.resolveMs !== undefined)) passes.push("resolveMs");
     if (gpuTimes.some(times => times.shadowUpdateMs !== undefined)) passes.push("shadowUpdateMs");
     for (const pass of passes) {
       const times = gpuTimes.map(times => times[pass]);
@@ -720,6 +729,7 @@ try {
   clearTimeout(timeout);
   if (values.resume) {
     const previous = JSON.parse(await readFile(recordPath, "utf8"));
+    assert.deepEqual(previous.preview, record.preview, "Cannot resume after a change to the preview app");
     for (const key of ["tag", "commit", "node", "wasm", "browserAssets", "measurementFiles", "hostPolicy", "plan"]) {
       assert.deepEqual(previous[key], JSON.parse(JSON.stringify(record[key])), `Cannot resume after a change to ${key}`);
     }

@@ -1,0 +1,502 @@
+{
+  "renderer": "engine-v2-CbBVmL_T.js",
+  "rendererSha256": "3ded0aefbe92571fb52a80d61db27a548feffaf7d99ef5429fe6a71c255a6f00",
+  "archive": "smokes-abschluss.zip",
+  "archiveSha256": "d2ae0ed2c091a990aed118b6eaaf15ca8808d71320e395aea4af26cb529f7417",
+  "archiveEntriesVerified": 98,
+  "passed": 18,
+  "failed": 0,
+  "tests": [
+    {
+      "directory": "lagune-produkt-ruhe-Lagune-1e4b2--und-gehaltenem-Kernschritt"
+    },
+    {
+      "directory": "light-stability-Lichtruhe-Haus",
+      "changed": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "gpuSamples": 120,
+      "gpuP95": {
+        "lightMs": 0.03852,
+        "composeMs": 0.06352,
+        "lightAndComposeMs": 0.14036,
+        "frameMs": 0.222
+      }
+    },
+    {
+      "directory": "light-stability-Lichtruhe-Sprengplatz",
+      "changed": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "gpuSamples": 120,
+      "gpuP95": {
+        "lightMs": 0.05064,
+        "composeMs": 0.12868,
+        "lightAndComposeMs": 0.13904,
+        "frameMs": 0.355
+      }
+    },
+    {
+      "directory": "light-stability-Lichtruhe-Sprengplatz-flacher-Fernblick",
+      "changed": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "gpuSamples": 120,
+      "gpuP95": {
+        "lightMs": 0.06156,
+        "composeMs": 0.08496,
+        "lightAndComposeMs": 0.17604,
+        "frameMs": 0.46888
+      }
+    },
+    {
+      "directory": "sprengplatz-Bisherige-Startpfade-und-Messschalter"
+    },
+    {
+      "directory": "sprengplatz-Messfall-grenade",
+      "endStep": 358,
+      "recorded": "5cdb745df94fc38b",
+      "repeated": "5cdb745df94fc38b",
+      "wasm": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106",
+      "kind": "grenade",
+      "steps": 241,
+      "changedPixels": 6156
+    },
+    {
+      "directory": "sprengplatz-Messfall-halle",
+      "endStep": 306,
+      "recorded": "e95d1126678aabda",
+      "repeated": "e95d1126678aabda",
+      "wasm": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106",
+      "kind": "halle",
+      "steps": 245,
+      "changedPixels": 144274
+    },
+    {
+      "directory": "sprengplatz-Messfall-haufen-200",
+      "endStep": 547,
+      "recorded": "36b5da9a24a9d50d",
+      "repeated": "36b5da9a24a9d50d",
+      "wasm": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106",
+      "kind": "haufen",
+      "steps": 504,
+      "changedPixels": null
+    },
+    {
+      "directory": "sprengplatz-Messfall-haufen-400",
+      "endStep": 584,
+      "recorded": "91fa77efa4cdb588",
+      "repeated": "91fa77efa4cdb588",
+      "wasm": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106",
+      "kind": "haufen",
+      "steps": 536,
+      "changedPixels": null
+    },
+    {
+      "directory": "sprengplatz-Messfall-haufen-800",
+      "endStep": 750,
+      "recorded": "463ca976b6f1461a",
+      "repeated": "463ca976b6f1461a",
+      "wasm": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106",
+      "kind": "haufen",
+      "steps": 694,
+      "changedPixels": null
+    },
+    {
+      "directory": "sprengplatz-Messfall-haus",
+      "endStep": 302,
+      "recorded": "8dfd6fe660e9c51f",
+      "repeated": "8dfd6fe660e9c51f",
+      "wasm": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106",
+      "kind": "haus",
+      "steps": 244,
+      "changedPixels": 261737
+    },
+    {
+      "directory": "sprengplatz-Messfall-haus-unbeschaedigt",
+      "endStep": 911,
+      "recorded": "1a608f705e347213",
+      "repeated": "1a608f705e347213",
+      "wasm": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106",
+      "kind": "haus-unbeschaedigt",
+      "steps": 244,
+      "changedPixels": 0,
+      "restChanged": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "directory": "sprengplatz-Messfall-haus-wandloch",
+      "endStep": 298,
+      "recorded": "67417d925ceae388",
+      "repeated": "67417d925ceae388",
+      "wasm": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106",
+      "kind": "haus-wandloch",
+      "steps": 241,
+      "changedPixels": 1758
+    },
+    {
+      "directory": "sprengplatz-Messfall-platte",
+      "endStep": 303,
+      "recorded": "5dce14d31aa11d55",
+      "repeated": "5dce14d31aa11d55",
+      "wasm": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106",
+      "kind": "platte",
+      "steps": 248,
+      "changedPixels": 124828
+    },
+    {
+      "directory": "sprengplatz-Messfall-repeat-sphere",
+      "endStep": 4349,
+      "recorded": "516ae09c20611a24",
+      "repeated": "516ae09c20611a24",
+      "wasm": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106",
+      "kind": "repeat-sphere",
+      "steps": 3541,
+      "changedPixels": null,
+      "restChanged": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "directory": "sprengplatz-Messfall-sphere",
+      "endStep": 206,
+      "recorded": "245556f76695f917",
+      "repeated": "245556f76695f917",
+      "wasm": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106",
+      "kind": "sphere",
+      "steps": 90,
+      "changedPixels": 6681
+    },
+    {
+      "directory": "sprengplatz-Messfall-sprengplatz-unberuehrt",
+      "endStep": 779,
+      "recorded": "f5dd23b6e6cdd251",
+      "repeated": "f5dd23b6e6cdd251",
+      "wasm": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106",
+      "kind": "sprengplatz-unberuehrt",
+      "steps": 121,
+      "changedPixels": 0,
+      "restChanged": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "directory": "sprengplatz-Messfall-turm",
+      "endStep": 431,
+      "recorded": "1020f10ad807d718",
+      "repeated": "1020f10ad807d718",
+      "wasm": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106",
+      "kind": "turm",
+      "steps": 369,
+      "changedPixels": 233668
+    }
+  ],
+  "images": [
+    {
+      "path": "light-stability-Lichtruhe-Haus/frame-n-1.png",
+      "bytes": 477881,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "66241b628aacd251dbb12224b19420ceb8efa84e03fede69147152df99645e96"
+    },
+    {
+      "path": "light-stability-Lichtruhe-Haus/frame-n.png",
+      "bytes": 477881,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "66241b628aacd251dbb12224b19420ceb8efa84e03fede69147152df99645e96"
+    },
+    {
+      "path": "light-stability-Lichtruhe-Sprengplatz/frame-n-1.png",
+      "bytes": 1088145,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "f49703c3cf58f99695a10418264c4ecd1d9ed39a2f4de87d7b75d84466252e18"
+    },
+    {
+      "path": "light-stability-Lichtruhe-Sprengplatz/frame-n.png",
+      "bytes": 1088145,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "f49703c3cf58f99695a10418264c4ecd1d9ed39a2f4de87d7b75d84466252e18"
+    },
+    {
+      "path": "light-stability-Lichtruhe-Sprengplatz-flacher-Fernblick/frame-n-1.png",
+      "bytes": 807619,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "1bb7da57730e171a471eba19bbabb30b818821685992d7882b261588450ce77e"
+    },
+    {
+      "path": "light-stability-Lichtruhe-Sprengplatz-flacher-Fernblick/frame-n.png",
+      "bytes": 807619,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "1bb7da57730e171a471eba19bbabb30b818821685992d7882b261588450ce77e"
+    },
+    {
+      "path": "sprengplatz-Bisherige-Startpfade-und-Messschalter/hestia-prototype.png",
+      "bytes": 2069935,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "0b764a4e5960ff7e73ce64170b30d99a8bafe6d7931da0cfc2e2c098eb8aa0ba"
+    },
+    {
+      "path": "sprengplatz-Bisherige-Startpfade-und-Messschalter/normal.png",
+      "bytes": 272634,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "dd00f8463f228d6481bdbc5795c85d5a74c5054533e02428f70e44159020a332"
+    },
+    {
+      "path": "sprengplatz-Bisherige-Startpfade-und-Messschalter/surface-lab.png",
+      "bytes": 262991,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "a7fd334189987885317b075d88c75acb643a7d899bbd62b41cd00378a117577e"
+    },
+    {
+      "path": "sprengplatz-Messfall-grenade/grenade-after.png",
+      "bytes": 1085552,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "13a4234caba60808370b197360d2ffa557ddc8d80f9320cb0bf79b5cb37b4f42"
+    },
+    {
+      "path": "sprengplatz-Messfall-grenade/grenade-before.png",
+      "bytes": 1088145,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "f49703c3cf58f99695a10418264c4ecd1d9ed39a2f4de87d7b75d84466252e18"
+    },
+    {
+      "path": "sprengplatz-Messfall-halle/halle-after.png",
+      "bytes": 253711,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "2e08ae62b1bcf902bd61739cfacdc7b898855206d518f9f18d39018ee9f6a973"
+    },
+    {
+      "path": "sprengplatz-Messfall-halle/halle-before.png",
+      "bytes": 252242,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "e3d444353fd653ea3a02f6df73c44a852a4a4529977f27a969d6f20625e7c54a"
+    },
+    {
+      "path": "sprengplatz-Messfall-halle/halle-during.png",
+      "bytes": 226479,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "493311d9c2ff7530f1b005554c87229fe1f7efb3c810b8525eb2b4c8ba87a5d1"
+    },
+    {
+      "path": "sprengplatz-Messfall-haufen-200/haufen.png",
+      "bytes": 551604,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "e56ebf5e6d2aa4406f1797486d1a63bee8dff8c8d92c004c55e12d928092766e"
+    },
+    {
+      "path": "sprengplatz-Messfall-haufen-400/haufen.png",
+      "bytes": 663198,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "a0a6855c6b919df908b71932c0395bb4527ebef50851f88d8b2aad3af8acd85f"
+    },
+    {
+      "path": "sprengplatz-Messfall-haufen-800/haufen.png",
+      "bytes": 687175,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "7bf5de0eef831ede9214361c70bebbf93eb31fad5a3b40c9deb4a1b43bee3ecb"
+    },
+    {
+      "path": "sprengplatz-Messfall-haus/haus-after.png",
+      "bytes": 485388,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "c821a907d8d82839e2a9a05a30a8db060c4cbcee1a56e6d77846bfb0a9dc8975"
+    },
+    {
+      "path": "sprengplatz-Messfall-haus/haus-before.png",
+      "bytes": 477881,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "66241b628aacd251dbb12224b19420ceb8efa84e03fede69147152df99645e96"
+    },
+    {
+      "path": "sprengplatz-Messfall-haus/haus-during.png",
+      "bytes": 479391,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "e3da399b284c5e41d22b6a589d8976948154f5e6f21eda77f446de219d0ea01f"
+    },
+    {
+      "path": "sprengplatz-Messfall-haus-unbeschaedigt/haus-unbeschaedigt-after.png",
+      "bytes": 477881,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "66241b628aacd251dbb12224b19420ceb8efa84e03fede69147152df99645e96"
+    },
+    {
+      "path": "sprengplatz-Messfall-haus-unbeschaedigt/haus-unbeschaedigt-before.png",
+      "bytes": 477881,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "66241b628aacd251dbb12224b19420ceb8efa84e03fede69147152df99645e96"
+    },
+    {
+      "path": "sprengplatz-Messfall-haus-unbeschaedigt/haus-unbeschaedigt-ruhe-1.png",
+      "bytes": 477881,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "66241b628aacd251dbb12224b19420ceb8efa84e03fede69147152df99645e96"
+    },
+    {
+      "path": "sprengplatz-Messfall-haus-unbeschaedigt/haus-unbeschaedigt-ruhe-2.png",
+      "bytes": 477881,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "66241b628aacd251dbb12224b19420ceb8efa84e03fede69147152df99645e96"
+    },
+    {
+      "path": "sprengplatz-Messfall-haus-wandloch/haus-wandloch-after.png",
+      "bytes": 477526,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "031cb26785f96d68a0c96447d39435a5c1e590006c22f05a262111ae7e800ed1"
+    },
+    {
+      "path": "sprengplatz-Messfall-haus-wandloch/haus-wandloch-before.png",
+      "bytes": 477881,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "66241b628aacd251dbb12224b19420ceb8efa84e03fede69147152df99645e96"
+    },
+    {
+      "path": "sprengplatz-Messfall-platte/platte-after.png",
+      "bytes": 220373,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "a0a06f61f3d03692426a6fe6b4d50b56e596b14cd0667997ef5b278e9977ae15"
+    },
+    {
+      "path": "sprengplatz-Messfall-platte/platte-before.png",
+      "bytes": 260688,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "32bd14f410dc19575b7f1f6b1c215eaa877f16195a6b4ebb78b42d8b02acf2cf"
+    },
+    {
+      "path": "sprengplatz-Messfall-platte/platte-during.png",
+      "bytes": 233956,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "dfcd93b2ac5ae2170654651aa22b3d6dd8921ca385a53933f3acb5ffe5fcaf91"
+    },
+    {
+      "path": "sprengplatz-Messfall-repeat-sphere/repeat-sphere-after.png",
+      "bytes": 1090570,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "5c37181ebd77f8fe207c0f4630148be07390fda8246f1a7415c08b52d0f8b0e0"
+    },
+    {
+      "path": "sprengplatz-Messfall-repeat-sphere/repeat-sphere-ruhe-1.png",
+      "bytes": 1090570,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "5c37181ebd77f8fe207c0f4630148be07390fda8246f1a7415c08b52d0f8b0e0"
+    },
+    {
+      "path": "sprengplatz-Messfall-repeat-sphere/repeat-sphere-ruhe-2.png",
+      "bytes": 1090570,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "5c37181ebd77f8fe207c0f4630148be07390fda8246f1a7415c08b52d0f8b0e0"
+    },
+    {
+      "path": "sprengplatz-Messfall-sphere/sphere-after.png",
+      "bytes": 1090257,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "b193fd6c1c5e56f332fca29f849842fbab65ecd31714358037490f941b65e95f"
+    },
+    {
+      "path": "sprengplatz-Messfall-sphere/sphere-before.png",
+      "bytes": 1088145,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "f49703c3cf58f99695a10418264c4ecd1d9ed39a2f4de87d7b75d84466252e18"
+    },
+    {
+      "path": "sprengplatz-Messfall-sprengplatz-unberuehrt/sprengplatz-unberuehrt-after.png",
+      "bytes": 1088145,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "f49703c3cf58f99695a10418264c4ecd1d9ed39a2f4de87d7b75d84466252e18"
+    },
+    {
+      "path": "sprengplatz-Messfall-sprengplatz-unberuehrt/sprengplatz-unberuehrt-before.png",
+      "bytes": 1088145,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "f49703c3cf58f99695a10418264c4ecd1d9ed39a2f4de87d7b75d84466252e18"
+    },
+    {
+      "path": "sprengplatz-Messfall-sprengplatz-unberuehrt/sprengplatz-unberuehrt-ruhe-1.png",
+      "bytes": 1088145,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "f49703c3cf58f99695a10418264c4ecd1d9ed39a2f4de87d7b75d84466252e18"
+    },
+    {
+      "path": "sprengplatz-Messfall-sprengplatz-unberuehrt/sprengplatz-unberuehrt-ruhe-2.png",
+      "bytes": 1088145,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "f49703c3cf58f99695a10418264c4ecd1d9ed39a2f4de87d7b75d84466252e18"
+    },
+    {
+      "path": "sprengplatz-Messfall-turm/turm-after.png",
+      "bytes": 396554,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "b46648d73608e3e8e8ed0a7f5371e03b3259ae0dcc5c568cc80bec18c3219521"
+    },
+    {
+      "path": "sprengplatz-Messfall-turm/turm-before.png",
+      "bytes": 462669,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "a4f87a58be5df54a3ac69859c51faf0d3f30bac0ed847f5847ed16333d239575"
+    },
+    {
+      "path": "sprengplatz-Messfall-turm/turm-during.png",
+      "bytes": 424658,
+      "width": 1920,
+      "height": 1080,
+      "sha256": "790c2f1c13f11ce9994461f184ae988ad6a75d24b9d0f147e433a09fdd9d2ce7"
+    }
+  ]
+}

@@ -1,0 +1,358 @@
+[
+  {
+    "dir": "lagune-rx-01",
+    "case": "rx-lagune",
+    "wasm": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106",
+    "browser": "158.0.8127.37",
+    "adapter": {
+      "vendor": "amd",
+      "device": "0x744c",
+      "architecture": "rdna-3",
+      "description": "AMD Radeon RX 7900 XTX",
+      "isFallbackAdapter": false,
+      "timestampQuery": true
+    },
+    "luids": [
+      "luid_0x00000000_0x00016CB1"
+    ],
+    "step": 922,
+    "steps": 300,
+    "kernelOver16_7": [
+      {
+        "step": 925,
+        "totalMs": 19.40000000037253,
+        "physicsMs": 12.5,
+        "connectivityMs": 0.40000000037252903
+      },
+      {
+        "step": 930,
+        "totalMs": 16.800000000745058,
+        "physicsMs": 13.099999999627471,
+        "connectivityMs": 0
+      }
+    ],
+    "worst60": {
+      "firstStep": 922,
+      "meanMs": 6.07500000007761,
+      "above16_7": 2,
+      "above25": 0,
+      "longestMs": 19.40000000037253
+    },
+    "timedFrames": 528,
+    "gpuFrame": {
+      "p50": 1.1726,
+      "p95": 1.59956,
+      "max": 1.8574
+    },
+    "scene": {
+      "step": 922,
+      "toSubmitMs": 56.400146484375,
+      "framesToSubmit": 2,
+      "toDoneMs": 61.10009765625,
+      "framesToCompletion": 2
+    },
+    "compositor": null,
+    "acceptance": {
+      "allTimedFramesWithinBudget": null,
+      "visibleTerrainAtOneKm": true,
+      "sphereStepsWithinBudget": false,
+      "withinTwoCompletedFrames": true,
+      "withinTwoCapturedFrames": null
+    },
+    "cpu": {
+      "beforePercent": 10.46875,
+      "afterPercent": 13.46875,
+      "samples": 15,
+      "missingSamples": 0,
+      "meanPercent": 14.960416666666667,
+      "maxPercent": 25.625,
+      "samplesAbove40Percent": 0
+    }
+  },
+  {
+    "dir": "lagune-rx-01",
+    "case": "rx-lagune-sichtbar",
+    "wasm": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106",
+    "browser": "158.0.8127.37",
+    "adapter": {
+      "vendor": "amd",
+      "device": "0x744c",
+      "architecture": "rdna-3",
+      "description": "AMD Radeon RX 7900 XTX",
+      "isFallbackAdapter": false,
+      "timestampQuery": true
+    },
+    "luids": [
+      "luid_0x00000000_0x00016CB1"
+    ],
+    "step": 358,
+    "steps": 120,
+    "kernelOver16_7": [
+      {
+        "step": 361,
+        "totalMs": 20.799999999813735,
+        "physicsMs": 13.5,
+        "connectivityMs": 0.39999999944120646
+      }
+    ],
+    "worst60": {
+      "firstStep": 358,
+      "meanMs": 5.943333333389213,
+      "above16_7": 1,
+      "above25": 0,
+      "longestMs": 20.799999999813735
+    },
+    "timedFrames": 133,
+    "gpuFrame": {
+      "p50": 1.28112,
+      "p95": 1.63784,
+      "max": 1.81664
+    },
+    "scene": {
+      "step": 358,
+      "toSubmitMs": 51.2998046875,
+      "framesToSubmit": 2,
+      "toDoneMs": 55.69970703125,
+      "framesToCompletion": 2
+    },
+    "compositor": {
+      "frame": 3,
+      "threshold": 18,
+      "timestampMs": 73.450927734375,
+      "receivedMs": 56.599853515625,
+      "firstScores": [
+        {
+          "relativeMs": 10.90380859375,
+          "receivedAfterMs": -12.400146484375,
+          "changed": 13
+        },
+        {
+          "relativeMs": 42.561767578125,
+          "receivedAfterMs": 16.599853515625,
+          "changed": 9
+        },
+        {
+          "relativeMs": 73.450927734375,
+          "receivedAfterMs": 56.599853515625,
+          "changed": 490
+        },
+        {
+          "relativeMs": 104.90185546875,
+          "receivedAfterMs": 89.599853515625,
+          "changed": 489
+        }
+      ]
+    },
+    "acceptance": {
+      "allTimedFramesWithinBudget": null,
+      "visibleTerrainAtOneKm": true,
+      "sphereStepsWithinBudget": false,
+      "withinTwoCompletedFrames": true,
+      "withinTwoCapturedFrames": false
+    },
+    "cpu": {
+      "beforePercent": 7.90625,
+      "afterPercent": 8.46875,
+      "samples": 8,
+      "missingSamples": 0,
+      "meanPercent": 11,
+      "maxPercent": 13.71875,
+      "samplesAbove40Percent": 0
+    }
+  },
+  {
+    "dir": "lagune-rx-capture-02",
+    "case": "rx-lagune-sichtbar",
+    "wasm": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106",
+    "browser": "158.0.8127.37",
+    "adapter": {
+      "vendor": "amd",
+      "device": "0x744c",
+      "architecture": "rdna-3",
+      "description": "AMD Radeon RX 7900 XTX",
+      "isFallbackAdapter": false,
+      "timestampQuery": true
+    },
+    "luids": [
+      "luid_0x00000000_0x00016CB1"
+    ],
+    "step": 358,
+    "steps": 120,
+    "kernelOver16_7": [
+      {
+        "step": 361,
+        "totalMs": 21.899999999441206,
+        "physicsMs": 14.900000000372529,
+        "connectivityMs": 0.39999999944120646
+      },
+      {
+        "step": 367,
+        "totalMs": 16.700000000186265,
+        "physicsMs": 12.200000000186265,
+        "connectivityMs": 0
+      }
+    ],
+    "worst60": {
+      "firstStep": 358,
+      "meanMs": 5.9533333333209155,
+      "above16_7": 2,
+      "above25": 0,
+      "longestMs": 21.899999999441206
+    },
+    "timedFrames": 132,
+    "gpuFrame": {
+      "p50": 1.20236,
+      "p95": 1.67704,
+      "max": 1.8674
+    },
+    "scene": {
+      "step": 358,
+      "toSubmitMs": 60.69970703125,
+      "framesToSubmit": 2,
+      "toDoneMs": 65.499755859375,
+      "framesToCompletion": 2
+    },
+    "compositor": {
+      "frame": 3,
+      "threshold": 16,
+      "timestampMs": 77.390869140625,
+      "receivedMs": 66.599853515625,
+      "firstScores": [
+        {
+          "relativeMs": 15.091796875,
+          "receivedAfterMs": -10.400146484375,
+          "changed": 2
+        },
+        {
+          "relativeMs": 46.2998046875,
+          "receivedAfterMs": 19.599853515625,
+          "changed": 8
+        },
+        {
+          "relativeMs": 77.390869140625,
+          "receivedAfterMs": 66.599853515625,
+          "changed": 499
+        },
+        {
+          "relativeMs": 108.630859375,
+          "receivedAfterMs": 93.599853515625,
+          "changed": 499
+        }
+      ]
+    },
+    "acceptance": {
+      "allTimedFramesWithinBudget": null,
+      "visibleTerrainAtOneKm": true,
+      "sphereStepsWithinBudget": false,
+      "withinTwoCompletedFrames": true,
+      "withinTwoCapturedFrames": false
+    },
+    "cpu": {
+      "beforePercent": 7.25,
+      "afterPercent": 7.53125,
+      "samples": 8,
+      "missingSamples": 0,
+      "meanPercent": 12.6328125,
+      "maxPercent": 20.71875,
+      "samplesAbove40Percent": 0
+    }
+  },
+  {
+    "dir": "lagune-31-capture-01",
+    "case": "rx-lagune-sichtbar",
+    "distParent": "3c61929c7ede25b0816afbc7192fc8a80c36b63d",
+    "wasm": "db8e565821a4512dc3e87f243a430ae414536d4d3f24c8ae86caf5aac0288584",
+    "browser": "158.0.8127.37",
+    "adapter": {
+      "vendor": "amd",
+      "device": "0x744c",
+      "architecture": "rdna-3",
+      "description": "AMD Radeon RX 7900 XTX",
+      "isFallbackAdapter": false,
+      "timestampQuery": true
+    },
+    "luids": [
+      "luid_0x00000000_0x00016CB1"
+    ],
+    "step": 345,
+    "steps": 120,
+    "kernelOver16_7": [
+      {
+        "step": 350,
+        "totalMs": 16.799999999813735,
+        "physicsMs": 11.399999999441206,
+        "connectivityMs": 0
+      },
+      {
+        "step": 356,
+        "totalMs": 17,
+        "physicsMs": 13.599999999627471,
+        "connectivityMs": 0
+      }
+    ],
+    "worst60": {
+      "firstStep": 345,
+      "meanMs": 7.444999999987583,
+      "above16_7": 2,
+      "above25": 0,
+      "longestMs": 17
+    },
+    "timedFrames": 132,
+    "gpuFrame": {
+      "p50": 1.21084,
+      "p95": 1.60372,
+      "max": 2.15184
+    },
+    "scene": {
+      "step": 345,
+      "toSubmitMs": 60.199951171875,
+      "framesToSubmit": 2,
+      "toDoneMs": 63.199951171875,
+      "framesToCompletion": 2
+    },
+    "compositor": {
+      "frame": 3,
+      "threshold": 16,
+      "timestampMs": 78.68994140625,
+      "receivedMs": 65.89990234375,
+      "firstScores": [
+        {
+          "relativeMs": 15.995849609375,
+          "receivedAfterMs": -10.10009765625,
+          "changed": 2
+        },
+        {
+          "relativeMs": 47.06396484375,
+          "receivedAfterMs": 21.89990234375,
+          "changed": 8
+        },
+        {
+          "relativeMs": 78.68994140625,
+          "receivedAfterMs": 65.89990234375,
+          "changed": 499
+        },
+        {
+          "relativeMs": 109.704833984375,
+          "receivedAfterMs": 92.89990234375,
+          "changed": 498
+        }
+      ]
+    },
+    "acceptance": {
+      "allTimedFramesWithinBudget": null,
+      "visibleTerrainAtOneKm": true,
+      "sphereStepsWithinBudget": false,
+      "withinTwoCompletedFrames": true,
+      "withinTwoCapturedFrames": false
+    },
+    "cpu": {
+      "beforePercent": 9.09375,
+      "afterPercent": 8.4375,
+      "samples": 8,
+      "missingSamples": 0,
+      "meanPercent": 11.55078125,
+      "maxPercent": 17.09375,
+      "samplesAbove40Percent": 0
+    }
+  }
+]

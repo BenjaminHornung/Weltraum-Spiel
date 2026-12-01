@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 
 interface SceneFrameReadback {
   firstFrame: number;
+  firstStep?: number;
   size?: [number, number];
   frames: { frame: number; step: number; at: number; rgba: Uint8ClampedArray<ArrayBuffer> }[];
 }
@@ -21,6 +22,7 @@ export async function installSceneFrameReadback(page: Page, firstFrame?: number)
       callback(time);
       const frame = window.__engineV2?.frames.at(-1);
       if (!capture || capture.frames.length >= 5 || !frame || frame.frame === oldFrame || frame.frame < capture.firstFrame) return;
+      if (capture.firstStep !== undefined && frame.step < capture.firstStep) return;
       const canvas = document.querySelector<HTMLCanvasElement>(".sprengplatz canvas[aria-label]")!;
       if (!context || canvas.width !== context.canvas.width || canvas.height !== context.canvas.height) {
         context = new OffscreenCanvas(canvas.width, canvas.height).getContext("2d", { willReadFrequently: true })!;
@@ -33,10 +35,10 @@ export async function installSceneFrameReadback(page: Page, firstFrame?: number)
   }, firstFrame);
 }
 
-export async function armSceneFrameReadback(page: Page) {
-  await page.evaluate(() => {
-    window.__engineV2FrameReadback = { firstFrame: (window.__engineV2!.frames.at(-1)?.frame ?? 0) + 1, frames: [] };
-  });
+export async function armSceneFrameReadback(page: Page, firstStep?: number) {
+  await page.evaluate(firstStep => {
+    window.__engineV2FrameReadback = { firstFrame: (window.__engineV2!.frames.at(-1)?.frame ?? 0) + 1, firstStep, frames: [] };
+  }, firstStep);
 }
 
 export async function readSceneFrameDifferences(page: Page, includeImages = false) {
@@ -52,14 +54,19 @@ export async function readSceneFrameDifferences(page: Page, includeImages = fals
     }
     const comparisons = later.map(({ frame, rgba }) => {
       let changed = 0, above10 = 0, maxChannelDifference = 0;
+      const firstDifferences: { x: number; y: number; before: number[]; after: number[] }[] = [];
       for (let pixel = 0; pixel < rgba.length; pixel += 4) {
         const diff = Math.max(Math.abs(rgba[pixel] - first.rgba[pixel]), Math.abs(rgba[pixel + 1] - first.rgba[pixel + 1]),
           Math.abs(rgba[pixel + 2] - first.rgba[pixel + 2]));
-        if (diff > 0) changed++;
+        if (diff > 0) {
+          changed++;
+          if (firstDifferences.length < 8) firstDifferences.push({ x: (pixel / 4) % width, y: Math.floor(pixel / 4 / width),
+            before: Array.from(first.rgba.subarray(pixel, pixel + 3)), after: Array.from(rgba.subarray(pixel, pixel + 3)) });
+        }
         if (diff > 10) above10++;
         maxChannelDifference = Math.max(maxChannelDifference, diff);
       }
-      return { frame, changed, above10, maxChannelDifference };
+      return { frame, changed, above10, maxChannelDifference, firstDifferences };
     });
     const changedPixels = Math.max(...comparisons.map(sample => sample.changed));
     const totalPixels = width * height;

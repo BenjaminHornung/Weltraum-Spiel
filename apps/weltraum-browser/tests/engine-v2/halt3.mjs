@@ -134,7 +134,7 @@ async function withPage(width, height, usePage) {
 }
 
 function timeStats(samples) {
-  const fields = ["frameMs", "rasterMs", "plantsMs", "halfLightMs", "composeMs", "waterMs"];
+  const fields = ["frameMs", "rasterMs", "plantsMs", "resolveMs", "halfLightMs", "composeMs", "waterMs"];
   return Object.fromEntries(fields.map(field => {
     const values = samples.map(sample => sample[field]).sort((a, b) => a - b);
     assert(values.every(value => Number.isFinite(value) && value >= 0), `GPU-Timestamp fehlt: ${field}`);

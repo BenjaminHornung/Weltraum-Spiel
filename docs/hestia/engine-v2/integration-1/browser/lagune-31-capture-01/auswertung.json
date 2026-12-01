@@ -1,0 +1,933 @@
+{
+  "inputHash": "273e1c379f7a1ea8ec2d07fd1d639e6299150786ae53c19be686ed875222ea6c",
+  "runnerHash": "e151ef184694f7995288ab340af865b948362770909e38d5b7826a24306577d4",
+  "result": {
+    "kind": "lagune",
+    "changedPixels": 9142,
+    "adapter": {
+      "vendor": "amd",
+      "device": "0x744c",
+      "architecture": "rdna-3",
+      "description": "AMD Radeon RX 7900 XTX",
+      "isFallbackAdapter": false,
+      "timestampQuery": true
+    },
+    "steps": 120,
+    "worst60": {
+      "firstStep": 345,
+      "meanMs": 7.444999999987583,
+      "above16_7": 2,
+      "above25": 0,
+      "longestMs": 17
+    },
+    "coreWork": {
+      "workUnits": null,
+      "activeBodies": {
+        "samples": 120,
+        "mean": 26.05,
+        "p95": 30,
+        "max": 30
+      },
+      "activeBodiesBeforePhysics": null,
+      "physicsSubsteps": null,
+      "contactPairs": null,
+      "awakeContactPairs": null,
+      "awakeContactPoints": null
+    },
+    "editResponse": {
+      "step": 345,
+      "kind": "sphere",
+      "stepsToFirstBody": 4,
+      "stepsToFirstMovement": 5
+    },
+    "durationMs": 2003.39990234375,
+    "seconds": [
+      {
+        "startAt": 1796115907812.8,
+        "steps": 60,
+        "factor": 1,
+        "afterMs": 247.699951171875,
+        "sceneFrames": 32,
+        "completedSceneFrames": 32,
+        "maxSceneGapMs": 36.199951171875,
+        "sceneGapsOverTwoIntervals": 0
+      }
+    ],
+    "maxTerrainPenetrationM": null,
+    "maxTerrainPenetrationStep": null,
+    "terrainPenetrationLimitM": 0.25,
+    "terrainPenetrationOverLimitSteps": null,
+    "meanMs": 5.284166666671323,
+    "above16_7": 2,
+    "above25": 0,
+    "longestMs": 17,
+    "movingBodiesPeak": 22,
+    "activeBodiesPeak": 30,
+    "spawnedHaufenBodies": 0,
+    "escapedOverWall": 0,
+    "escapedThroughWall": 0,
+    "escapedThroughFloor": 0,
+    "haufenHeightPeakM": 0,
+    "particles": 54,
+    "returnedBodies": 0,
+    "balance": {
+      "maxCellError": 0,
+      "maxMassErrorKg": 0,
+      "final": {
+        "initialCells": 7812126,
+        "terrainCells": 7801533,
+        "bodyCells": 5358,
+        "particleCells": 300,
+        "directRemovedCellsTotal": 4935,
+        "unspawnedCells": 0,
+        "initialMassKg": 36619340.625,
+        "terrainMassKg": 36569685.9375,
+        "bodyMassKg": 25115.625,
+        "particleMassKg": 1406.25,
+        "directRemovedMassKg": 23132.8125,
+        "unspawnedMassKg": 0
+      }
+    },
+    "debris": {
+      "peakBodies": 30,
+      "bodiesAtEnd": 30,
+      "awakeAtEnd": 30,
+      "queuedAtEnd": 0,
+      "maxWaitSteps": 37,
+      "completedMaxWaitSteps": 37,
+      "completedMeanWaitSteps": 20.845238095238095,
+      "oldestQueuedWaitStepsAtEnd": 0,
+      "peakOldestQueuedWaitSteps": 36,
+      "overloadParticleFragments": 9,
+      "overloadParticleSteps": 5,
+      "escapedDebrisBodies": 0,
+      "escapedDebrisCells": 0,
+      "returnStats": {
+        "bodies": 0,
+        "terrainBodies": 0,
+        "beforeCells": 0,
+        "terrainCells": 0,
+        "particleCells": 0,
+        "lostCells": 0,
+        "gainedCells": 0,
+        "beforeMassKg": 0,
+        "terrainMassKg": 0,
+        "particleMassKg": 0,
+        "lostMassKg": 0,
+        "gainedMassKg": 0,
+        "maxCellDeviation": 0,
+        "meanCellDeviation": 0,
+        "maxMassDeviationKg": 0,
+        "meanMassDeviationKg": 0
+      },
+      "returnTransfers": []
+    },
+    "damage": {
+      "terrainCells": 0,
+      "bodyCells": 0,
+      "bodyFragments": 0,
+      "stabilityReleasedCells": null,
+      "pendingAtEnd": 0
+    },
+    "observedStepsPerSecond": 59.43462336533874,
+    "idleRafHz": 32.05128205128212,
+    "displayFps": 31.486464336575068,
+    "minSubmittedSceneFps": 32,
+    "completedFps": 31.49766463927241,
+    "minCompletedSceneFps": 32,
+    "largestCompletedGapMs": 51.599853515625,
+    "completedGapsOver100Ms": 0,
+    "gpuTimedCompletedFrames": 63,
+    "gpuSceneBusyPercent": 4.618630445097692,
+    "gpuLoadP50Ms": null,
+    "gpuLoadP95Ms": null,
+    "changes": [
+      {
+        "step": 345,
+        "toSubmitMs": 60.199951171875,
+        "framesToSubmit": 2,
+        "toDoneMs": 63.199951171875,
+        "framesToCompletion": 2
+      },
+      {
+        "step": 349,
+        "toSubmitMs": 11.699951171875,
+        "framesToSubmit": 1,
+        "toDoneMs": 17.10009765625,
+        "framesToCompletion": 1
+      },
+      {
+        "step": 350,
+        "toSubmitMs": 43.400146484375,
+        "framesToSubmit": 1,
+        "toDoneMs": 47.5,
+        "framesToCompletion": 1
+      },
+      {
+        "step": 354,
+        "toSubmitMs": 27.300048828125,
+        "framesToSubmit": 1,
+        "toDoneMs": 31.199951171875,
+        "framesToCompletion": 1
+      },
+      {
+        "step": 355,
+        "toSubmitMs": 8.7001953125,
+        "framesToSubmit": 1,
+        "toDoneMs": 12.60009765625,
+        "framesToCompletion": 1
+      },
+      {
+        "step": 356,
+        "toSubmitMs": 14.900146484375,
+        "framesToSubmit": 1,
+        "toDoneMs": 20.199951171875,
+        "framesToCompletion": 1
+      },
+      {
+        "step": 363,
+        "toSubmitMs": 21.699951171875,
+        "framesToSubmit": 1,
+        "toDoneMs": 25,
+        "framesToCompletion": 1
+      },
+      {
+        "step": 364,
+        "toSubmitMs": 7.199951171875,
+        "framesToSubmit": 1,
+        "toDoneMs": 10.5,
+        "framesToCompletion": 1
+      },
+      {
+        "step": 365,
+        "toSubmitMs": 22.7001953125,
+        "framesToSubmit": 1,
+        "toDoneMs": 26,
+        "framesToCompletion": 1
+      },
+      {
+        "step": 366,
+        "toSubmitMs": 36.89990234375,
+        "framesToSubmit": 2,
+        "toDoneMs": 40.39990234375,
+        "framesToCompletion": 2
+      },
+      {
+        "step": 367,
+        "toSubmitMs": 16.89990234375,
+        "framesToSubmit": 1,
+        "toDoneMs": 20.39990234375,
+        "framesToCompletion": 1
+      },
+      {
+        "step": 368,
+        "toSubmitMs": 36.2001953125,
+        "framesToSubmit": 2,
+        "toDoneMs": 39.900146484375,
+        "framesToCompletion": 2
+      },
+      {
+        "step": 369,
+        "toSubmitMs": 18.10009765625,
+        "framesToSubmit": 1,
+        "toDoneMs": 21.800048828125,
+        "framesToCompletion": 1
+      },
+      {
+        "step": 370,
+        "toSubmitMs": 39,
+        "framesToSubmit": 2,
+        "toDoneMs": 42.2001953125,
+        "framesToCompletion": 2
+      },
+      {
+        "step": 371,
+        "toSubmitMs": 14.699951171875,
+        "framesToSubmit": 1,
+        "toDoneMs": 17.900146484375,
+        "framesToCompletion": 1
+      },
+      {
+        "step": 378,
+        "toSubmitMs": 20.7001953125,
+        "framesToSubmit": 1,
+        "toDoneMs": 24.900146484375,
+        "framesToCompletion": 1
+      },
+      {
+        "step": 379,
+        "toSubmitMs": 39,
+        "framesToSubmit": 2,
+        "toDoneMs": 43.60009765625,
+        "framesToCompletion": 2
+      },
+      {
+        "step": 380,
+        "toSubmitMs": 18.60009765625,
+        "framesToSubmit": 1,
+        "toDoneMs": 23.2001953125,
+        "framesToCompletion": 1
+      },
+      {
+        "step": 381,
+        "toSubmitMs": 36,
+        "framesToSubmit": 2,
+        "toDoneMs": 39.39990234375,
+        "framesToCompletion": 2
+      },
+      {
+        "step": 382,
+        "toSubmitMs": 19.300048828125,
+        "framesToSubmit": 1,
+        "toDoneMs": 22.699951171875,
+        "framesToCompletion": 1
+      },
+      {
+        "step": 383,
+        "toSubmitMs": 36.300048828125,
+        "framesToSubmit": 2,
+        "toDoneMs": 40.400146484375,
+        "framesToCompletion": 2
+      },
+      {
+        "step": 384,
+        "toSubmitMs": 18.5,
+        "framesToSubmit": 1,
+        "toDoneMs": 22.60009765625,
+        "framesToCompletion": 1
+      },
+      {
+        "step": 385,
+        "toSubmitMs": 32.800048828125,
+        "framesToSubmit": 2,
+        "toDoneMs": 37.199951171875,
+        "framesToCompletion": 2
+      },
+      {
+        "step": 386,
+        "toSubmitMs": 16.400146484375,
+        "framesToSubmit": 1,
+        "toDoneMs": 20.800048828125,
+        "framesToCompletion": 1
+      }
+    ],
+    "visibility": {
+      "totalChanges": 24,
+      "changesBeyondTwoFrames": 0,
+      "maxFramesToCompletion": 2,
+      "withinTwoCompletedFrames": true
+    },
+    "cpuFrameIntervalP50Ms": 31.2001953125,
+    "cpuFrameIntervalP95Ms": 36.199951171875,
+    "cpuFrameIntervalMaxMs": 52.900146484375,
+    "targetSceneIntervalMs": 31.199999999999932,
+    "sceneGapsOverTwoIntervals": 0,
+    "timeScaleMin": 1,
+    "timeScaleMean": 1,
+    "belowTimeScaleFloorSeconds": 0,
+    "gpuFrameP95Ms": 1.63416,
+    "gpuFrameMaxMs": 2.15184,
+    "gpuRasterP95Ms": 0.04568,
+    "gpuLightP95Ms": 0.886,
+    "gpuLightMaxMs": 0.9192,
+    "gpuComposeP95Ms": 0.19436,
+    "editStepToImage": {
+      "step": 345,
+      "toSubmitMs": 60.199951171875,
+      "framesToSubmit": 2,
+      "toDoneMs": 63.199951171875
+    },
+    "shownSteps": {
+      "count": 73,
+      "submitP95Ms": 39,
+      "doneP95Ms": 42.2001953125
+    },
+    "backgroundCpu": {
+      "beforePercent": 9.09375,
+      "afterPercent": 8.4375,
+      "samples": 8,
+      "missingSamples": 0,
+      "meanPercent": 11.55078125,
+      "maxPercent": 17.09375,
+      "samplesAbove40Percent": 0
+    },
+    "lagoon": {
+      "seed": 17845293,
+      "target": {
+        "x": 12,
+        "z": 42
+      },
+      "position": {
+        "x": 969,
+        "y": 584
+      },
+      "firstBudgetFrame": 82,
+      "lastBudgetFrame": 213,
+      "memoryBefore": 29556736,
+      "memoryAfter": 36700160,
+      "scene": {
+        "plantCount": 7468,
+        "templateCount": 43,
+        "geometryBytes": 9094992,
+        "plantBytes": 17069952,
+        "lodMeters": [
+          0.125,
+          0.25,
+          0.5,
+          1,
+          2,
+          4,
+          8
+        ],
+        "sightMeters": 1000,
+        "quality": 2,
+        "gpuBytes": 344803768,
+        "visibleTerrainMeters": 1048.973382644772,
+        "plantVisibility": {
+          "width": 1920,
+          "height": 1080,
+          "eye": [
+            10,
+            10.5,
+            3
+          ],
+          "forward": [
+            0.05839671193722981,
+            -0.10511408148701366,
+            0.9927441029329067
+          ],
+          "tangent": 0.4663076581549986,
+          "totalInstances": 7468,
+          "submittedInstances": 4183,
+          "plantPixels": 623467,
+          "unmatchedPlantPixels": 0,
+          "complete": true,
+          "visibleInstances": 1142,
+          "visibleWithin150mXZ": 1082,
+          "visibleWithin150m3D": 1082,
+          "totalWithin150mXZ": 4434,
+          "visibleTrees": {
+            "P01_v02": 3,
+            "P05_v05": 2,
+            "P05_v06": 1,
+            "P24_v06": 2,
+            "P24_v07": 1,
+            "P09_v01": 3,
+            "P09_v02": 0,
+            "P09_v03": 0,
+            "P01_v04": 4,
+            "P02_v03": 0,
+            "P20_v06": 2,
+            "P20_v07": 4,
+            "P10_v01": 1,
+            "P10_v02": 2,
+            "P10_v03": 1,
+            "P02_v04": 8,
+            "P03_v02": 0,
+            "P22_v06": 1,
+            "P22_v07": 1,
+            "P03_v04": 1,
+            "P16_v06": 3,
+            "P16_v07": 1,
+            "P16_v08": 3,
+            "P18_v01": 6,
+            "P18_v04": 1,
+            "P19_v01": 2,
+            "P19_v04": 0
+          },
+          "visibleTemplates": {
+            "P01_v02": 3,
+            "P05_v05": 2,
+            "P05_v06": 1,
+            "P24_v06": 2,
+            "P24_v07": 1,
+            "P09_v01": 3,
+            "P09_v02": 0,
+            "P09_v03": 0,
+            "P01_v04": 4,
+            "P02_v03": 0,
+            "P20_v06": 2,
+            "P20_v07": 4,
+            "P10_v01": 1,
+            "P10_v02": 2,
+            "P10_v03": 1,
+            "P02_v04": 8,
+            "P03_v02": 0,
+            "P22_v06": 1,
+            "P22_v07": 1,
+            "P03_v04": 1,
+            "P16_v06": 3,
+            "P16_v07": 1,
+            "P16_v08": 3,
+            "P18_v01": 6,
+            "P18_v04": 1,
+            "P19_v01": 2,
+            "P19_v04": 0,
+            "P11_v01": 17,
+            "P11_v03": 11,
+            "P11_v02": 10,
+            "P13_v01": 13,
+            "P13_v03": 25,
+            "P13_v02": 24,
+            "P30_v01": 143,
+            "P28_v01": 169,
+            "P26_v01": 190,
+            "P08_v01": 149,
+            "P08_v03": 107,
+            "P08_v02": 130,
+            "P12_v01": 25,
+            "P12_v02": 29,
+            "P12_v03": 44,
+            "P14_v03": 3
+          },
+          "visibleDistantTrees": 21,
+          "foregroundPlantPixels": 393449,
+          "foregroundGroundPixels": 223718
+        },
+        "groundMaterials": [
+          {
+            "role": "sand",
+            "count": 5720,
+            "exampleX": 1138,
+            "exampleY": 1070
+          },
+          {
+            "role": "rock",
+            "count": 22378,
+            "exampleX": 118,
+            "exampleY": 1070
+          },
+          {
+            "role": "vegetated",
+            "count": 3548,
+            "exampleX": 98,
+            "exampleY": 1070
+          },
+          {
+            "role": "wetRock",
+            "count": 2319,
+            "exampleX": 1090,
+            "exampleY": 1070
+          }
+        ],
+        "shadowResolution": 2048,
+        "staticShadowGpuMs": 10.0216,
+        "lightStride": 2,
+        "ambientDirections": 8
+      },
+      "timedPasses": {
+        "frameMs": {
+          "p50": 1.21084,
+          "p95": 1.60372,
+          "max": 2.15184
+        },
+        "rasterMs": {
+          "p50": 0.04344,
+          "p95": 0.05172,
+          "max": 0.05416
+        },
+        "plantsMs": {
+          "p50": 0.09596,
+          "p95": 0.0978,
+          "max": 0.10156
+        },
+        "waterMs": {
+          "p50": 0.24124,
+          "p95": 0.26292,
+          "max": 0.26936
+        },
+        "halfLightMs": {
+          "p50": 0.54992,
+          "p95": 0.86672,
+          "max": 0.9192
+        },
+        "composeMs": {
+          "p50": 0.19256,
+          "p95": 0.19524,
+          "max": 0.19684
+        },
+        "shadowUpdateMs": {
+          "p50": 0,
+          "p95": 0.06708,
+          "max": 0.06828
+        }
+      },
+      "timedFrames": 132,
+      "framesWithoutTimestamps": 0,
+      "budgetMs": null,
+      "framesOverBudget": null,
+      "explosion": {
+        "step": 345,
+        "toSubmitMs": 60.199951171875,
+        "framesToSubmit": 2,
+        "toDoneMs": 63.199951171875,
+        "framesToCompletion": 2
+      },
+      "acceptance": {
+        "allTimedFramesWithinBudget": null,
+        "visibleTerrainAtOneKm": true,
+        "sphereStepsWithinBudget": false,
+        "withinTwoCompletedFrames": true,
+        "withinTwoCapturedFrames": false
+      }
+    },
+    "settledLightP95Ms": null,
+    "compositor": {
+      "threshold": 16,
+      "scores": [
+        {
+          "relativeMs": -671.59716796875,
+          "receivedAfterMs": -698.10009765625,
+          "changed": 11
+        },
+        {
+          "relativeMs": -640.005126953125,
+          "receivedAfterMs": -665.10009765625,
+          "changed": 0
+        },
+        {
+          "relativeMs": -608.887939453125,
+          "receivedAfterMs": -632.10009765625,
+          "changed": 2
+        },
+        {
+          "relativeMs": -577.588134765625,
+          "receivedAfterMs": -604.10009765625,
+          "changed": 8
+        },
+        {
+          "relativeMs": -546.52099609375,
+          "receivedAfterMs": -572.10009765625,
+          "changed": 11
+        },
+        {
+          "relativeMs": -515.126953125,
+          "receivedAfterMs": -541.10009765625,
+          "changed": 0
+        },
+        {
+          "relativeMs": -483.977294921875,
+          "receivedAfterMs": -510.10009765625,
+          "changed": 2
+        },
+        {
+          "relativeMs": -452.84716796875,
+          "receivedAfterMs": -478.10009765625,
+          "changed": 8
+        },
+        {
+          "relativeMs": -421.660888671875,
+          "receivedAfterMs": -448.10009765625,
+          "changed": 11
+        },
+        {
+          "relativeMs": -390.110107421875,
+          "receivedAfterMs": -416.10009765625,
+          "changed": 0
+        },
+        {
+          "relativeMs": -359.037109375,
+          "receivedAfterMs": -385.10009765625,
+          "changed": 2
+        },
+        {
+          "relativeMs": -327.955078125,
+          "receivedAfterMs": -354.10009765625,
+          "changed": 8
+        },
+        {
+          "relativeMs": -296.402099609375,
+          "receivedAfterMs": -323.10009765625,
+          "changed": 11
+        },
+        {
+          "relativeMs": -265.2861328125,
+          "receivedAfterMs": -291.10009765625,
+          "changed": 0
+        },
+        {
+          "relativeMs": -233.76904296875,
+          "receivedAfterMs": -260.10009765625,
+          "changed": 2
+        },
+        {
+          "relativeMs": -202.693115234375,
+          "receivedAfterMs": -229.10009765625,
+          "changed": 8
+        },
+        {
+          "relativeMs": -171.64599609375,
+          "receivedAfterMs": -198.10009765625,
+          "changed": 11
+        },
+        {
+          "relativeMs": -140.322998046875,
+          "receivedAfterMs": -166.10009765625,
+          "changed": 0
+        },
+        {
+          "relativeMs": -109.0830078125,
+          "receivedAfterMs": -134.10009765625,
+          "changed": 2
+        },
+        {
+          "relativeMs": -77.9130859375,
+          "receivedAfterMs": -104.10009765625,
+          "changed": 8
+        },
+        {
+          "relativeMs": -46.2412109375,
+          "receivedAfterMs": -72.10009765625,
+          "changed": 11
+        },
+        {
+          "relativeMs": -15.05224609375,
+          "receivedAfterMs": -40.10009765625,
+          "changed": 0
+        },
+        {
+          "relativeMs": 15.995849609375,
+          "receivedAfterMs": -10.10009765625,
+          "changed": 2
+        },
+        {
+          "relativeMs": 47.06396484375,
+          "receivedAfterMs": 21.89990234375,
+          "changed": 8
+        },
+        {
+          "relativeMs": 78.68994140625,
+          "receivedAfterMs": 65.89990234375,
+          "changed": 499
+        },
+        {
+          "relativeMs": 109.704833984375,
+          "receivedAfterMs": 92.89990234375,
+          "changed": 498
+        },
+        {
+          "relativeMs": 141.24609375,
+          "receivedAfterMs": 144.89990234375,
+          "changed": 501
+        },
+        {
+          "relativeMs": 203.3369140625,
+          "receivedAfterMs": 184.89990234375,
+          "changed": 523
+        },
+        {
+          "relativeMs": 234.833740234375,
+          "receivedAfterMs": 220.89990234375,
+          "changed": 525
+        },
+        {
+          "relativeMs": 265.875,
+          "receivedAfterMs": 242.89990234375,
+          "changed": 524
+        },
+        {
+          "relativeMs": 297.205810546875,
+          "receivedAfterMs": 270.89990234375,
+          "changed": 509
+        },
+        {
+          "relativeMs": 328.73681640625,
+          "receivedAfterMs": 301.89990234375,
+          "changed": 527
+        },
+        {
+          "relativeMs": 359.81103515625,
+          "receivedAfterMs": 337.89990234375,
+          "changed": 555
+        },
+        {
+          "relativeMs": 390.85888671875,
+          "receivedAfterMs": 373.89990234375,
+          "changed": 551
+        },
+        {
+          "relativeMs": 422.10888671875,
+          "receivedAfterMs": 401.89990234375,
+          "changed": 582
+        },
+        {
+          "relativeMs": 453.61572265625,
+          "receivedAfterMs": 435.89990234375,
+          "changed": 602
+        },
+        {
+          "relativeMs": 484.6669921875,
+          "receivedAfterMs": 470.89990234375,
+          "changed": 563
+        },
+        {
+          "relativeMs": 515.9228515625,
+          "receivedAfterMs": 492.89990234375,
+          "changed": 586
+        },
+        {
+          "relativeMs": 547.31591796875,
+          "receivedAfterMs": 521.89990234375,
+          "changed": 594
+        },
+        {
+          "relativeMs": 578.488037109375,
+          "receivedAfterMs": 556.89990234375,
+          "changed": 584
+        },
+        {
+          "relativeMs": 609.559814453125,
+          "receivedAfterMs": 586.89990234375,
+          "changed": 590
+        },
+        {
+          "relativeMs": 641.1650390625,
+          "receivedAfterMs": 622.89990234375,
+          "changed": 595
+        },
+        {
+          "relativeMs": 672.21484375,
+          "receivedAfterMs": 653.89990234375,
+          "changed": 602
+        },
+        {
+          "relativeMs": 703.411865234375,
+          "receivedAfterMs": 687.89990234375,
+          "changed": 606
+        },
+        {
+          "relativeMs": 734.9541015625,
+          "receivedAfterMs": 718.89990234375,
+          "changed": 626
+        },
+        {
+          "relativeMs": 766.02490234375,
+          "receivedAfterMs": 739.89990234375,
+          "changed": 624
+        },
+        {
+          "relativeMs": 797.448974609375,
+          "receivedAfterMs": 770.89990234375,
+          "changed": 620
+        },
+        {
+          "relativeMs": 828.461669921875,
+          "receivedAfterMs": 805.89990234375,
+          "changed": 625
+        },
+        {
+          "relativeMs": 860.052978515625,
+          "receivedAfterMs": 833.89990234375,
+          "changed": 629
+        },
+        {
+          "relativeMs": 890.811767578125,
+          "receivedAfterMs": 864.89990234375,
+          "changed": 618
+        },
+        {
+          "relativeMs": 922.376953125,
+          "receivedAfterMs": 896.89990234375,
+          "changed": 636
+        },
+        {
+          "relativeMs": 953.4609375,
+          "receivedAfterMs": 927.89990234375,
+          "changed": 619
+        },
+        {
+          "relativeMs": 985.05078125,
+          "receivedAfterMs": 960.89990234375,
+          "changed": 626
+        },
+        {
+          "relativeMs": 1016.205810546875,
+          "receivedAfterMs": 990.89990234375,
+          "changed": 625
+        },
+        {
+          "relativeMs": 1047.281005859375,
+          "receivedAfterMs": 1021.89990234375,
+          "changed": 600
+        },
+        {
+          "relativeMs": 1078.290771484375,
+          "receivedAfterMs": 1051.89990234375,
+          "changed": 618
+        },
+        {
+          "relativeMs": 1109.93896484375,
+          "receivedAfterMs": 1083.89990234375,
+          "changed": 613
+        },
+        {
+          "relativeMs": 1140.98095703125,
+          "receivedAfterMs": 1115.89990234375,
+          "changed": 611
+        },
+        {
+          "relativeMs": 1172.54296875,
+          "receivedAfterMs": 1147.89990234375,
+          "changed": 610
+        },
+        {
+          "relativeMs": 1203.60107421875,
+          "receivedAfterMs": 1177.89990234375,
+          "changed": 602
+        },
+        {
+          "relativeMs": 1234.64599609375,
+          "receivedAfterMs": 1210.89990234375,
+          "changed": 616
+        },
+        {
+          "relativeMs": 1266.19775390625,
+          "receivedAfterMs": 1242.89990234375,
+          "changed": 624
+        },
+        {
+          "relativeMs": 1297.267822265625,
+          "receivedAfterMs": 1271.89990234375,
+          "changed": 603
+        },
+        {
+          "relativeMs": 1328.616943359375,
+          "receivedAfterMs": 1304.89990234375,
+          "changed": 605
+        },
+        {
+          "relativeMs": 1359.705810546875,
+          "receivedAfterMs": 1333.89990234375,
+          "changed": 602
+        },
+        {
+          "relativeMs": 1391.2587890625,
+          "receivedAfterMs": 1367.89990234375,
+          "changed": 603
+        },
+        {
+          "relativeMs": 1422.31982421875,
+          "receivedAfterMs": 1397.89990234375,
+          "changed": 605
+        },
+        {
+          "relativeMs": 1453.48193359375,
+          "receivedAfterMs": 1427.89990234375,
+          "changed": 602
+        },
+        {
+          "relativeMs": 1484.720947265625,
+          "receivedAfterMs": 1458.89990234375,
+          "changed": 606
+        }
+      ],
+      "framesToChange": 3,
+      "frameTimestampMs": 78.68994140625,
+      "frameReceivedMs": 65.89990234375
+    },
+    "repeatedPresents": 0,
+    "skippedGpuBusy": 2,
+    "skippedThrottle": 0,
+    "submitGapsOver100Ms": 1
+  }
+}

@@ -1,0 +1,801 @@
+{
+  "adapter": {
+    "vendor": "amd",
+    "device": "0x744c",
+    "architecture": "rdna-3",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false,
+    "timestampQuery": true
+  },
+  "pixels": {
+    "frameSamples": [
+      {
+        "frame": 24,
+        "step": 95,
+        "at": 1796117872329.9
+      },
+      {
+        "frame": 25,
+        "step": 99,
+        "at": 1796117872387.2
+      },
+      {
+        "frame": 26,
+        "step": 99,
+        "at": 1796117872400.3
+      },
+      {
+        "frame": 27,
+        "step": 101,
+        "at": 1796117872420.5
+      },
+      {
+        "frame": 28,
+        "step": 102,
+        "at": 1796117872452.0999
+      }
+    ],
+    "comparisons": [
+      {
+        "frame": 25,
+        "changed": 0,
+        "above10": 0,
+        "maxChannelDifference": 0,
+        "firstDifferences": []
+      },
+      {
+        "frame": 26,
+        "changed": 0,
+        "above10": 0,
+        "maxChannelDifference": 0,
+        "firstDifferences": []
+      },
+      {
+        "frame": 27,
+        "changed": 0,
+        "above10": 0,
+        "maxChannelDifference": 0,
+        "firstDifferences": []
+      },
+      {
+        "frame": 28,
+        "changed": 0,
+        "above10": 0,
+        "maxChannelDifference": 0,
+        "firstDifferences": []
+      }
+    ],
+    "changedPixels": 0,
+    "totalPixels": 2073600,
+    "changedShare": 0,
+    "distinctColors": 1852
+  },
+  "gpuP95": {
+    "lightMs": 0.00844,
+    "composeMs": 0.03672,
+    "lightAndComposeMs": 0.044800000000000006,
+    "frameMs": 0.26064
+  },
+  "timings": [
+    {
+      "frameMs": 0.24748,
+      "rasterMs": 0.18476,
+      "halfLightMs": 0.00816,
+      "composeMs": 0.0366
+    },
+    {
+      "frameMs": 0.26696,
+      "rasterMs": 0.20464,
+      "halfLightMs": 0.008,
+      "composeMs": 0.03728
+    },
+    {
+      "frameMs": 0.25336,
+      "rasterMs": 0.19144,
+      "halfLightMs": 0.008,
+      "composeMs": 0.03588
+    },
+    {
+      "frameMs": 0.2694,
+      "rasterMs": 0.20784,
+      "halfLightMs": 0.00804,
+      "composeMs": 0.0356
+    },
+    {
+      "frameMs": 0.25504,
+      "rasterMs": 0.19376,
+      "halfLightMs": 0.00812,
+      "composeMs": 0.03532
+    },
+    {
+      "frameMs": 0.24752,
+      "rasterMs": 0.18588,
+      "halfLightMs": 0.00796,
+      "composeMs": 0.03556
+    },
+    {
+      "frameMs": 0.25368,
+      "rasterMs": 0.19312,
+      "halfLightMs": 0.00808,
+      "composeMs": 0.03476
+    },
+    {
+      "frameMs": 0.25396,
+      "rasterMs": 0.1918,
+      "halfLightMs": 0.00828,
+      "composeMs": 0.03592
+    },
+    {
+      "frameMs": 0.2616,
+      "rasterMs": 0.19896,
+      "halfLightMs": 0.00812,
+      "composeMs": 0.03664
+    },
+    {
+      "frameMs": 0.25588,
+      "rasterMs": 0.19456,
+      "halfLightMs": 0.00796,
+      "composeMs": 0.03572
+    },
+    {
+      "frameMs": 0.13516,
+      "rasterMs": 0.0732,
+      "halfLightMs": 0.00824,
+      "composeMs": 0.03616
+    },
+    {
+      "frameMs": 0.25064,
+      "rasterMs": 0.07252,
+      "halfLightMs": 0.00816,
+      "composeMs": 0.0358
+    },
+    {
+      "frameMs": 0.13312,
+      "rasterMs": 0.07316,
+      "halfLightMs": 0.0082,
+      "composeMs": 0.03392
+    },
+    {
+      "frameMs": 0.13492,
+      "rasterMs": 0.07296,
+      "halfLightMs": 0.00836,
+      "composeMs": 0.03564
+    },
+    {
+      "frameMs": 0.13544,
+      "rasterMs": 0.07336,
+      "halfLightMs": 0.00824,
+      "composeMs": 0.03592
+    },
+    {
+      "frameMs": 0.13404,
+      "rasterMs": 0.0732,
+      "halfLightMs": 0.0082,
+      "composeMs": 0.03508
+    },
+    {
+      "frameMs": 0.1344,
+      "rasterMs": 0.07292,
+      "halfLightMs": 0.00824,
+      "composeMs": 0.03572
+    },
+    {
+      "frameMs": 0.25104,
+      "rasterMs": 0.18924,
+      "halfLightMs": 0.00808,
+      "composeMs": 0.0358
+    },
+    {
+      "frameMs": 0.25136,
+      "rasterMs": 0.18856,
+      "halfLightMs": 0.00804,
+      "composeMs": 0.03684
+    },
+    {
+      "frameMs": 0.25456,
+      "rasterMs": 0.19332,
+      "halfLightMs": 0.00796,
+      "composeMs": 0.03552
+    },
+    {
+      "frameMs": 0.13348,
+      "rasterMs": 0.07312,
+      "halfLightMs": 0.00808,
+      "composeMs": 0.03456
+    },
+    {
+      "frameMs": 0.13312,
+      "rasterMs": 0.07308,
+      "halfLightMs": 0.00824,
+      "composeMs": 0.03428
+    },
+    {
+      "frameMs": 0.13432,
+      "rasterMs": 0.07296,
+      "halfLightMs": 0.00828,
+      "composeMs": 0.03532
+    },
+    {
+      "frameMs": 0.13436,
+      "rasterMs": 0.07264,
+      "halfLightMs": 0.00836,
+      "composeMs": 0.03604
+    },
+    {
+      "frameMs": 0.25296,
+      "rasterMs": 0.19168,
+      "halfLightMs": 0.00796,
+      "composeMs": 0.03596
+    },
+    {
+      "frameMs": 0.13372,
+      "rasterMs": 0.07288,
+      "halfLightMs": 0.0082,
+      "composeMs": 0.03508
+    },
+    {
+      "frameMs": 0.13408,
+      "rasterMs": 0.07284,
+      "halfLightMs": 0.00824,
+      "composeMs": 0.03516
+    },
+    {
+      "frameMs": 0.13424,
+      "rasterMs": 0.07292,
+      "halfLightMs": 0.00828,
+      "composeMs": 0.0352
+    },
+    {
+      "frameMs": 0.24796,
+      "rasterMs": 0.18616,
+      "halfLightMs": 0.00796,
+      "composeMs": 0.03576
+    },
+    {
+      "frameMs": 0.25388,
+      "rasterMs": 0.19132,
+      "halfLightMs": 0.00824,
+      "composeMs": 0.03672
+    },
+    {
+      "frameMs": 0.24736,
+      "rasterMs": 0.18624,
+      "halfLightMs": 0.00792,
+      "composeMs": 0.03504
+    },
+    {
+      "frameMs": 0.25564,
+      "rasterMs": 0.19324,
+      "halfLightMs": 0.00812,
+      "composeMs": 0.03632
+    },
+    {
+      "frameMs": 0.25384,
+      "rasterMs": 0.1918,
+      "halfLightMs": 0.00808,
+      "composeMs": 0.03616
+    },
+    {
+      "frameMs": 0.13456,
+      "rasterMs": 0.07344,
+      "halfLightMs": 0.00836,
+      "composeMs": 0.03528
+    },
+    {
+      "frameMs": 0.14328,
+      "rasterMs": 0.08216,
+      "halfLightMs": 0.00808,
+      "composeMs": 0.03488
+    },
+    {
+      "frameMs": 0.13436,
+      "rasterMs": 0.07308,
+      "halfLightMs": 0.00836,
+      "composeMs": 0.03544
+    },
+    {
+      "frameMs": 0.1342,
+      "rasterMs": 0.073,
+      "halfLightMs": 0.00844,
+      "composeMs": 0.03508
+    },
+    {
+      "frameMs": 0.13352,
+      "rasterMs": 0.07288,
+      "halfLightMs": 0.00832,
+      "composeMs": 0.03484
+    },
+    {
+      "frameMs": 0.13444,
+      "rasterMs": 0.07308,
+      "halfLightMs": 0.00816,
+      "composeMs": 0.03556
+    },
+    {
+      "frameMs": 0.14112,
+      "rasterMs": 0.07956,
+      "halfLightMs": 0.00848,
+      "composeMs": 0.03516
+    },
+    {
+      "frameMs": 0.14652,
+      "rasterMs": 0.08448,
+      "halfLightMs": 0.00828,
+      "composeMs": 0.03604
+    },
+    {
+      "frameMs": 0.26064,
+      "rasterMs": 0.07384,
+      "halfLightMs": 0.00808,
+      "composeMs": 0.03592
+    },
+    {
+      "frameMs": 0.134,
+      "rasterMs": 0.07376,
+      "halfLightMs": 0.00816,
+      "composeMs": 0.03432
+    },
+    {
+      "frameMs": 0.24876,
+      "rasterMs": 0.18732,
+      "halfLightMs": 0.00808,
+      "composeMs": 0.03604
+    },
+    {
+      "frameMs": 0.13468,
+      "rasterMs": 0.0734,
+      "halfLightMs": 0.00812,
+      "composeMs": 0.03524
+    },
+    {
+      "frameMs": 0.13412,
+      "rasterMs": 0.073,
+      "halfLightMs": 0.00832,
+      "composeMs": 0.03536
+    },
+    {
+      "frameMs": 0.24852,
+      "rasterMs": 0.18724,
+      "halfLightMs": 0.00804,
+      "composeMs": 0.03516
+    },
+    {
+      "frameMs": 0.24928,
+      "rasterMs": 0.18752,
+      "halfLightMs": 0.00824,
+      "composeMs": 0.03608
+    },
+    {
+      "frameMs": 0.24952,
+      "rasterMs": 0.1864,
+      "halfLightMs": 0.00796,
+      "composeMs": 0.03692
+    },
+    {
+      "frameMs": 0.26072,
+      "rasterMs": 0.198,
+      "halfLightMs": 0.00804,
+      "composeMs": 0.03652
+    },
+    {
+      "frameMs": 0.25176,
+      "rasterMs": 0.19096,
+      "halfLightMs": 0.00812,
+      "composeMs": 0.03492
+    },
+    {
+      "frameMs": 0.13756,
+      "rasterMs": 0.07812,
+      "halfLightMs": 0.00812,
+      "composeMs": 0.034
+    },
+    {
+      "frameMs": 0.2474,
+      "rasterMs": 0.18708,
+      "halfLightMs": 0.008,
+      "composeMs": 0.03464
+    },
+    {
+      "frameMs": 0.13632,
+      "rasterMs": 0.073,
+      "halfLightMs": 0.00812,
+      "composeMs": 0.03508
+    },
+    {
+      "frameMs": 0.13576,
+      "rasterMs": 0.07344,
+      "halfLightMs": 0.00828,
+      "composeMs": 0.03608
+    },
+    {
+      "frameMs": 0.24932,
+      "rasterMs": 0.18652,
+      "halfLightMs": 0.008,
+      "composeMs": 0.03664
+    },
+    {
+      "frameMs": 0.13384,
+      "rasterMs": 0.07328,
+      "halfLightMs": 0.00812,
+      "composeMs": 0.03464
+    },
+    {
+      "frameMs": 0.14304,
+      "rasterMs": 0.08272,
+      "halfLightMs": 0.0082,
+      "composeMs": 0.03472
+    },
+    {
+      "frameMs": 0.2494,
+      "rasterMs": 0.1882,
+      "halfLightMs": 0.00796,
+      "composeMs": 0.03508
+    },
+    {
+      "frameMs": 0.26064,
+      "rasterMs": 0.08496,
+      "halfLightMs": 0.00796,
+      "composeMs": 0.03436
+    },
+    {
+      "frameMs": 0.24848,
+      "rasterMs": 0.1874,
+      "halfLightMs": 0.00804,
+      "composeMs": 0.03492
+    },
+    {
+      "frameMs": 0.13604,
+      "rasterMs": 0.0728,
+      "halfLightMs": 0.00824,
+      "composeMs": 0.03496
+    },
+    {
+      "frameMs": 0.24732,
+      "rasterMs": 0.18632,
+      "halfLightMs": 0.00812,
+      "composeMs": 0.03492
+    },
+    {
+      "frameMs": 0.13428,
+      "rasterMs": 0.073,
+      "halfLightMs": 0.00824,
+      "composeMs": 0.0356
+    },
+    {
+      "frameMs": 0.25156,
+      "rasterMs": 0.07808,
+      "halfLightMs": 0.00824,
+      "composeMs": 0.0368
+    },
+    {
+      "frameMs": 0.25188,
+      "rasterMs": 0.08128,
+      "halfLightMs": 0.0082,
+      "composeMs": 0.03596
+    },
+    {
+      "frameMs": 0.13412,
+      "rasterMs": 0.07312,
+      "halfLightMs": 0.0082,
+      "composeMs": 0.03516
+    },
+    {
+      "frameMs": 0.14624,
+      "rasterMs": 0.08416,
+      "halfLightMs": 0.00832,
+      "composeMs": 0.03632
+    },
+    {
+      "frameMs": 0.24752,
+      "rasterMs": 0.18712,
+      "halfLightMs": 0.00804,
+      "composeMs": 0.03416
+    },
+    {
+      "frameMs": 0.25292,
+      "rasterMs": 0.07988,
+      "halfLightMs": 0.00808,
+      "composeMs": 0.03552
+    },
+    {
+      "frameMs": 0.25644,
+      "rasterMs": 0.19592,
+      "halfLightMs": 0.00804,
+      "composeMs": 0.0354
+    },
+    {
+      "frameMs": 0.13484,
+      "rasterMs": 0.07304,
+      "halfLightMs": 0.00844,
+      "composeMs": 0.03552
+    },
+    {
+      "frameMs": 0.1338,
+      "rasterMs": 0.07324,
+      "halfLightMs": 0.00812,
+      "composeMs": 0.03496
+    },
+    {
+      "frameMs": 0.14104,
+      "rasterMs": 0.08016,
+      "halfLightMs": 0.00836,
+      "composeMs": 0.03504
+    },
+    {
+      "frameMs": 0.13392,
+      "rasterMs": 0.07332,
+      "halfLightMs": 0.00832,
+      "composeMs": 0.03492
+    },
+    {
+      "frameMs": 0.25596,
+      "rasterMs": 0.19472,
+      "halfLightMs": 0.00808,
+      "composeMs": 0.03572
+    },
+    {
+      "frameMs": 0.2556,
+      "rasterMs": 0.19432,
+      "halfLightMs": 0.00808,
+      "composeMs": 0.03556
+    },
+    {
+      "frameMs": 0.25716,
+      "rasterMs": 0.19432,
+      "halfLightMs": 0.00808,
+      "composeMs": 0.03672
+    },
+    {
+      "frameMs": 0.25716,
+      "rasterMs": 0.19588,
+      "halfLightMs": 0.00812,
+      "composeMs": 0.03516
+    },
+    {
+      "frameMs": 0.13476,
+      "rasterMs": 0.07324,
+      "halfLightMs": 0.0082,
+      "composeMs": 0.0356
+    },
+    {
+      "frameMs": 0.13472,
+      "rasterMs": 0.07276,
+      "halfLightMs": 0.00824,
+      "composeMs": 0.0358
+    },
+    {
+      "frameMs": 0.14648,
+      "rasterMs": 0.08484,
+      "halfLightMs": 0.00836,
+      "composeMs": 0.0354
+    },
+    {
+      "frameMs": 0.14196,
+      "rasterMs": 0.08088,
+      "halfLightMs": 0.0082,
+      "composeMs": 0.03548
+    },
+    {
+      "frameMs": 0.26264,
+      "rasterMs": 0.08036,
+      "halfLightMs": 0.00816,
+      "composeMs": 0.03656
+    },
+    {
+      "frameMs": 0.1346,
+      "rasterMs": 0.07312,
+      "halfLightMs": 0.00804,
+      "composeMs": 0.03568
+    },
+    {
+      "frameMs": 0.13364,
+      "rasterMs": 0.07316,
+      "halfLightMs": 0.0082,
+      "composeMs": 0.03488
+    },
+    {
+      "frameMs": 0.13512,
+      "rasterMs": 0.0738,
+      "halfLightMs": 0.00824,
+      "composeMs": 0.03552
+    },
+    {
+      "frameMs": 0.1344,
+      "rasterMs": 0.073,
+      "halfLightMs": 0.0082,
+      "composeMs": 0.03548
+    },
+    {
+      "frameMs": 0.1332,
+      "rasterMs": 0.07296,
+      "halfLightMs": 0.0082,
+      "composeMs": 0.03424
+    },
+    {
+      "frameMs": 0.25408,
+      "rasterMs": 0.08296,
+      "halfLightMs": 0.00816,
+      "composeMs": 0.03596
+    },
+    {
+      "frameMs": 0.25832,
+      "rasterMs": 0.08192,
+      "halfLightMs": 0.00816,
+      "composeMs": 0.0368
+    },
+    {
+      "frameMs": 0.13368,
+      "rasterMs": 0.07252,
+      "halfLightMs": 0.00816,
+      "composeMs": 0.03532
+    },
+    {
+      "frameMs": 0.25348,
+      "rasterMs": 0.1936,
+      "halfLightMs": 0.00812,
+      "composeMs": 0.03424
+    },
+    {
+      "frameMs": 0.26184,
+      "rasterMs": 0.20104,
+      "halfLightMs": 0.00804,
+      "composeMs": 0.03484
+    },
+    {
+      "frameMs": 0.24972,
+      "rasterMs": 0.18644,
+      "halfLightMs": 0.00796,
+      "composeMs": 0.03684
+    },
+    {
+      "frameMs": 0.1452,
+      "rasterMs": 0.08428,
+      "halfLightMs": 0.00832,
+      "composeMs": 0.03532
+    },
+    {
+      "frameMs": 0.13428,
+      "rasterMs": 0.07292,
+      "halfLightMs": 0.00824,
+      "composeMs": 0.03548
+    },
+    {
+      "frameMs": 0.13512,
+      "rasterMs": 0.07332,
+      "halfLightMs": 0.00956,
+      "composeMs": 0.035
+    },
+    {
+      "frameMs": 0.13428,
+      "rasterMs": 0.07328,
+      "halfLightMs": 0.00828,
+      "composeMs": 0.03504
+    },
+    {
+      "frameMs": 0.13464,
+      "rasterMs": 0.07292,
+      "halfLightMs": 0.00824,
+      "composeMs": 0.0356
+    },
+    {
+      "frameMs": 0.13808,
+      "rasterMs": 0.07776,
+      "halfLightMs": 0.00808,
+      "composeMs": 0.03456
+    },
+    {
+      "frameMs": 0.13464,
+      "rasterMs": 0.07296,
+      "halfLightMs": 0.00828,
+      "composeMs": 0.03584
+    },
+    {
+      "frameMs": 0.13464,
+      "rasterMs": 0.07328,
+      "halfLightMs": 0.00812,
+      "composeMs": 0.03552
+    },
+    {
+      "frameMs": 0.13408,
+      "rasterMs": 0.07328,
+      "halfLightMs": 0.00856,
+      "composeMs": 0.03476
+    },
+    {
+      "frameMs": 0.13552,
+      "rasterMs": 0.0738,
+      "halfLightMs": 0.00808,
+      "composeMs": 0.03568
+    },
+    {
+      "frameMs": 0.1344,
+      "rasterMs": 0.07296,
+      "halfLightMs": 0.00832,
+      "composeMs": 0.03544
+    },
+    {
+      "frameMs": 0.13656,
+      "rasterMs": 0.07512,
+      "halfLightMs": 0.00812,
+      "composeMs": 0.03552
+    },
+    {
+      "frameMs": 0.13352,
+      "rasterMs": 0.07296,
+      "halfLightMs": 0.00824,
+      "composeMs": 0.03488
+    },
+    {
+      "frameMs": 0.13424,
+      "rasterMs": 0.07308,
+      "halfLightMs": 0.00808,
+      "composeMs": 0.03532
+    },
+    {
+      "frameMs": 0.13516,
+      "rasterMs": 0.07292,
+      "halfLightMs": 0.00856,
+      "composeMs": 0.03604
+    },
+    {
+      "frameMs": 0.13916,
+      "rasterMs": 0.07908,
+      "halfLightMs": 0.00808,
+      "composeMs": 0.0344
+    },
+    {
+      "frameMs": 0.1366,
+      "rasterMs": 0.076,
+      "halfLightMs": 0.0086,
+      "composeMs": 0.03472
+    },
+    {
+      "frameMs": 0.14056,
+      "rasterMs": 0.07912,
+      "halfLightMs": 0.00804,
+      "composeMs": 0.03588
+    },
+    {
+      "frameMs": 0.13404,
+      "rasterMs": 0.0728,
+      "halfLightMs": 0.00844,
+      "composeMs": 0.03504
+    },
+    {
+      "frameMs": 0.13428,
+      "rasterMs": 0.073,
+      "halfLightMs": 0.00804,
+      "composeMs": 0.0356
+    },
+    {
+      "frameMs": 0.13336,
+      "rasterMs": 0.07268,
+      "halfLightMs": 0.00832,
+      "composeMs": 0.03452
+    },
+    {
+      "frameMs": 0.24732,
+      "rasterMs": 0.18616,
+      "halfLightMs": 0.00792,
+      "composeMs": 0.0352
+    },
+    {
+      "frameMs": 0.25948,
+      "rasterMs": 0.1986,
+      "halfLightMs": 0.00812,
+      "composeMs": 0.03492
+    },
+    {
+      "frameMs": 0.24868,
+      "rasterMs": 0.18712,
+      "halfLightMs": 0.00784,
+      "composeMs": 0.0358
+    },
+    {
+      "frameMs": 0.2466,
+      "rasterMs": 0.18652,
+      "halfLightMs": 0.0082,
+      "composeMs": 0.03412
+    }
+  ]
+}

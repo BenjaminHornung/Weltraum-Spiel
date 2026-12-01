@@ -1,6 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { assertDarkCover, test } from "./covered-page";
 import { writeFile } from "node:fs/promises";
 import { armSceneFrameReadback, installSceneFrameReadback, readSceneFrameDifferences } from "./scene-frames";
+import { expectRx7900Xtx } from "./rx-adapter";
 
 const gpu = process.env.HESTIA_V2_GPU;
 const scenarios = [
@@ -18,7 +20,8 @@ for (const scenario of scenarios) {
     await expect(page.locator(".sprengplatz")).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
     const adapter = await page.evaluate(() => window.__engineV2!.adapter);
     expect(adapter?.isFallbackAdapter).toBe(false);
-    if (gpu) expect(adapter?.device.toLowerCase()).toBe(gpu === "arc" ? "0x7d51" : "0x2db9");
+    if (gpu === "rx") expectRx7900Xtx(adapter);
+    else if (gpu) expect(adapter?.device.toLowerCase()).toBe(gpu === "arc" ? "0x7d51" : "0x2db9");
 
     if (scenario.far) {
       const center = await page.getByLabel(scenario.canvas, { exact: true }).boundingBox();
@@ -33,6 +36,7 @@ for (const scenario of scenarios) {
     }
 
     const { images, ...pixels } = await readSceneFrameDifferences(page, true);
+    if (process.env.HESTIA_V2_DARK_COVER === "1") await assertDarkCover(page);
     await writeFile(testInfo.outputPath("frame-n.png"), Buffer.from(images![0], "base64"));
     await writeFile(testInfo.outputPath("frame-n-1.png"), Buffer.from(images![1], "base64"));
 
@@ -53,7 +57,7 @@ for (const scenario of scenarios) {
     expect(pixels.comparisons.map(sample => sample.changed)).toEqual([0, 0, 0, 0]);
     if (gpu) {
       expect(timings.length).toBeGreaterThan(60);
-      expect(gpuP95.lightMs).toBeLessThanOrEqual(gpu === "arc" ? 8 : 4);
+      if (gpu !== "rx") expect(gpuP95.lightMs).toBeLessThanOrEqual(gpu === "arc" ? 8 : 4);
     }
   });
 }

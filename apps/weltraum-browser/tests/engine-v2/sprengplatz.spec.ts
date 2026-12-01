@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { assertDarkCover, saveProductImage, test } from "./covered-page";
 import { writeFile } from "node:fs/promises";
 import { Vector3 } from "three";
 import { initialView } from "../../src/engine-v2/camera";
@@ -211,7 +212,7 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
       await page.keyboard.press("x");
       await expect(page.getByRole("button", { name: "Kugelexplosion" })).toBeVisible();
     }
-    before = await page.screenshot({ path: testInfo.outputPath(`${kind}-before.png`) });
+    before = await saveProductImage(page, testInfo.outputPath(`${kind}-before.png`));
     const capturedAt = await page.evaluate(() => window.__engineV2!.frames.length);
     await page.waitForFunction(count => (window.__engineV2?.frames.length ?? 0) >= count, capturedAt + (smoke ? 3 : 30));
     if (scheduledStructureEdit) expect(await page.evaluate(edit => window.__engineV2!.steps.some(({ edits }) =>
@@ -238,7 +239,7 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
       }, { kind, towerCaptureTiltDegrees }, { polling: 20, timeout: smoke ? 18_000 : 60_000 });
       const shownStep = await captureFrame.jsonValue() as number;
       const requestedAt = await page.evaluate(() => performance.timeOrigin + performance.now());
-      await page.screenshot({ path: testInfo.outputPath(`${kind}-during.png`) });
+      await saveProductImage(page, testInfo.outputPath(`${kind}-during.png`));
       const finishedAt = await page.evaluate(() => performance.timeOrigin + performance.now());
       duringCapture = { shownStep, requestedAt, finishedAt };
     } else if (houseHole && !scheduledStructureEdit) {
@@ -290,13 +291,14 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
   }
   const { firstStep, stepCount } = observation;
   if (scheduledStructureEdit) expect(firstStep).toBe(structureEditStep);
-  const after = await page.screenshot({ path: testInfo.outputPath(pile ? "haufen.png" : `${kind}-after.png`) });
+  const after = await saveProductImage(page, testInfo.outputPath(pile ? "haufen.png" : `${kind}-after.png`));
   // A collapsing building can leave the center crop entirely. Exclude the controls from the wider comparison.
   const controls = structure ? await page.locator(".sprengplatz-controls").boundingBox() : undefined;
   const belowControls = controls ? Math.ceil(controls.y + controls.height) : 0;
   const region = structure ? { x: 0, y: belowControls, width, height: height - belowControls }
     : { x: position.x - 60, y: position.y - 60, width: 120, height: 120 };
   const pixels = before ? await changedPixels(page, before, after, region) : null;
+  if (process.env.HESTIA_V2_DARK_COVER === "1") await assertDarkCover(page);
   const parity = lightParity ? await countParityPixels(page, after) : undefined;
   const rest = restObservation ? await observeRest(page, [testInfo.outputPath(`${kind}-ruhe-1.png`),
     testInfo.outputPath(`${kind}-ruhe-2.png`)]) : undefined;
@@ -460,13 +462,13 @@ test("Bisherige Startpfade und Messschalter", async ({ page }, testInfo) => {
   await page.goto("/");
   await expect(page.locator("body")).toHaveAttribute("data-graphics-settings-ready", "true");
   await expect(page.locator("#debug-scene")).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath("normal.png") });
+  await saveProductImage(page, testInfo.outputPath("normal.png"), "#debug-scene");
   await page.goto("/?hestiaPrototype=1");
   await expect(page.locator("body")).toHaveAttribute("data-hestia-prototype-state", "Ready", { timeout: 30_000 });
-  await page.screenshot({ path: testInfo.outputPath("hestia-prototype.png") });
+  await saveProductImage(page, testInfo.outputPath("hestia-prototype.png"), "#debug-scene");
   await page.goto("/?surfaceLab=1");
   await expect(page.locator("body")).toHaveAttribute("data-surface-lab-state", "Ready", { timeout: 30_000 });
-  await page.screenshot({ path: testInfo.outputPath("surface-lab.png") });
+  await saveProductImage(page, testInfo.outputPath("surface-lab.png"), "#debug-scene");
   await page.goto("/?engineV2=sprengplatz");
   await expect(page.locator(".sprengplatz")).toHaveAttribute("data-state", "ready", { timeout: 35_000 });
   expect(await page.evaluate(() => "__engineV2" in window)).toBe(false);

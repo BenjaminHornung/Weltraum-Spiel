@@ -5,7 +5,9 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { createServer } from "vite";
 
-const [, , gpu, tag] = process.argv;
+const [, , gpu, tag, display] = process.argv;
+assert(display === undefined || display === "--ruhebild", "Option: --ruhebild");
+const covered = display === "--ruhebild";
 const adapters = { rtx: ["0x2db9", /RTX PRO 500/i], arc: ["0x7d51", /Arc.*Pro 140T/i], rx: ["0x744c", /RX 7900 XTX/i] };
 assert(Object.hasOwn(adapters, gpu), "GPU angeben: rtx, arc oder rx.");
 assert(/^[a-z0-9][a-z0-9-]{2,59}$/.test(tag ?? ""), "Neuen Laufnamen angeben.");
@@ -21,7 +23,7 @@ const regions = [
   { name: "Sandbank gegenüber", rect: [655, 760, 1110, 258] },
   { name: "Nahes Ufer", rect: [1300, 1020, 520, 320] },
 ];
-const evidence = { tag, gpu, seed, resolution: [width, height], poses, waterTime: 12, regions };
+const evidence = { tag, gpu, seed, resolution: [width, height], poses, waterTime: 12, regions, covered };
 let server, browser;
 
 try {
@@ -35,7 +37,8 @@ try {
       name: "shore-depth-test", configureServer(vite) {
         vite.middlewares.use("/shore-depth", (_request, response) => {
           response.setHeader("Content-Type", "text/html; charset=utf-8");
-          response.end('<!doctype html><meta charset="utf-8"><title>Ufertest</title><body style="margin:0"></body>');
+          const cover = covered ? '<style>html{background:#17191b}body::after{content:"";position:fixed;inset:0;z-index:1;background:#17191b}</style>' : "";
+          response.end(`<!doctype html><meta charset="utf-8"><title>Ufertest</title>${cover}<body style="margin:0"></body>`);
         });
       },
     }],
@@ -44,7 +47,7 @@ try {
   const { port } = server.httpServer.address();
   browser = await chromium.launch({ channel: "chrome", headless: false,
     args: ["--enable-webgpu-developer-features", "--force-device-scale-factor=1", "--start-maximized",
-      ...(gpu === "arc" ? [] : ["--force-high-performance-gpu"])],
+      ...(gpu === "arc" ? [] : ["--force-high-performance-gpu"]), ...(covered ? ["--force-dark-mode"] : [])],
   });
   evidence.browser = browser.version();
 
@@ -83,7 +86,7 @@ try {
         };
       }, { width, height, mask });
       await page.goto(`http://127.0.0.1:${port}/shore-depth`);
-      const adapter = await page.evaluate(async ({ width, height, seed, gpu }) => {
+      const adapter = await page.evaluate(async ({ width, height, seed, gpu, covered }) => {
         const { createRenderer } = await import("/src/engine-v2/renderer.ts");
         const { initialView } = await import("/src/engine-v2/camera.ts");
         const { TerrainProjection } = await import("/src/engine-v2/terrain.ts");
@@ -109,11 +112,14 @@ try {
           projection.apply(changes);
           renderer.updateTerrain(projection);
         } finally { worker.terminate(); }
-        async function draw(view) {
+        async function draw(view, capture = true) {
           const frame = renderer.render(view);
+          // Read the submitted canvas in the same task, before Chrome recycles its presentation texture.
+          const png = covered && capture ? canvas.toDataURL("image/png").split(",")[1] : undefined;
           await Promise.all([frame.done, frame.gpu]);
           if (fatal) throw Error(fatal);
           if (canvas.width !== width || canvas.height !== height) throw Error("G-Puffer hat die falsche Auflösung.");
+          return png;
         }
         window.__shoreDraw = async pose => {
           const view = initialView("lagune");
@@ -121,16 +127,16 @@ try {
           view.forward.fromArray(pose.forward);
           view.right.crossVectors(view.forward, view.up.set(0, 1, 0)).normalize();
           view.up.crossVectors(view.right, view.forward);
-          await draw(view);
+          return draw(view);
         };
         window.__shoreStartView = async () => {
           const view = initialView("lagune");
-          await draw(view);
-          await draw(view);
+          await draw(view, false);
+          return draw(view);
         };
         window.__shoreLagoonStats = renderer.lagoonStats;
         return renderer.adapterInfo;
-      }, { width, height, seed, gpu });
+      }, { width, height, seed, gpu, covered });
       evidence.adapter = adapter;
       const [id, description] = adapters[gpu];
       assert.equal(adapter.isFallbackAdapter, false);
@@ -138,14 +144,16 @@ try {
       assert.match(adapter.description, description);
       const pictures = [];
       for (const pose of poses) {
-        await page.evaluate(value => window.__shoreDraw(value), pose);
-        pictures.push((await page.locator("canvas").screenshot()).toString("base64"));
+        const png = await page.evaluate(value => window.__shoreDraw(value), pose);
+        pictures.push(covered ? png : (await page.locator("canvas").screenshot()).toString("base64"));
       }
       if (!mask) {
-        await page.evaluate(() => window.__shoreStartView());
+        const png = await page.evaluate(() => window.__shoreStartView());
         await page.waitForFunction(() => window.__shoreLagoonStats().plantVisibility?.complete, null, { timeout: 30_000 });
         evidence.lagoon = await page.evaluate(() => window.__shoreLagoonStats());
-        await page.locator("canvas").screenshot({ path: fileURLToPath(new URL("lagune.png", output)) });
+        const file = new URL("lagune.png", output);
+        if (covered) await writeFile(file, Buffer.from(png, "base64"));
+        else await page.locator("canvas").screenshot({ path: fileURLToPath(file) });
       }
       const hooks = await page.evaluate(() => window.__shoreHooks);
       assert.equal(hooks.frozenWrites, poses.length + (mask ? 0 : 2));

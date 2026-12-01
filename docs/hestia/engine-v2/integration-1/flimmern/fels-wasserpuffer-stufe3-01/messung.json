@@ -1,0 +1,84 @@
+{
+  "seed": 17845293,
+  "cell": [
+    95,
+    38,
+    335
+  ],
+  "level": 3,
+  "control": "water",
+  "waterTime": 12,
+  "clip": {
+    "x": 753,
+    "y": 349,
+    "width": 615,
+    "height": 399
+  },
+  "zones": {
+    "crop": [
+      753,
+      349,
+      615,
+      399
+    ],
+    "vegetation": [
+      770,
+      438,
+      360,
+      54
+    ],
+    "rock": [
+      888,
+      510,
+      330,
+      92
+    ],
+    "hole": [
+      906,
+      547,
+      145,
+      73
+    ],
+    "shore": [
+      1073,
+      616,
+      140,
+      38
+    ],
+    "water": [
+      1120,
+      700,
+      140,
+      28
+    ]
+  },
+  "series": [
+    {
+      "state": "vorher",
+      "mode": "fest",
+      "frames": []
+    }
+  ],
+  "status": "FAIL",
+  "wasmSha256": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106",
+  "sourceHashes": {
+    "renderer.ts": "3365999dd1aef7647b1f573d41a8a57e0858a7ac101a2fe4474397af18da9cca",
+    "shaders.ts": "2e638e6f16470a128e93c7438d203c30d76f5c4ddf33250387b2611424c4343d",
+    "lagoonShaders.ts": "6890f0e06cf0fa7bac7d18ce5ebf681160928ca143c3ee0d230d9a830b37f7e3",
+    "simulation.worker.ts": "a7f20559d0d92742b035188dde7d04eab4e4798fa3dfa9f26c0cf8ac2569b406"
+  },
+  "browser": "158.0.8127.37",
+  "coverBefore": "a36243e9f0e7f96d3fb495541897cc320837774244baa8c44bdec7716d3ee869",
+  "setup": {
+    "adapter": {
+      "vendor": "amd",
+      "device": "0x744c",
+      "architecture": "rdna-3",
+      "description": "AMD Radeon RX 7900 XTX",
+      "isFallbackAdapter": false,
+      "timestampQuery": true
+    },
+    "lightStride": 1
+  },
+  "error": "Error: page.evaluate: TypeError: Failed to execute 'copyTextureToBuffer' on 'GPUCommandEncoder': Failed to read the 'texture' property from 'GPUTexelCopyTextureInfo': Required member is undefined.\n    at readTexture (eval at evaluate (:303:30), <anonymous>:99:15)\n    at eval (eval at evaluate (:303:30), <anonymous>:124:50)\n    at Array.map (<anonymous>)\n    at window.draw (eval at evaluate (:303:30), <anonymous>:124:43)\n    at eval (eval at evaluate (:303:30), <anonymous>:1:14)\n    at UtilityScript.evaluate (<anonymous>:305:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+}

@@ -18,12 +18,14 @@ export default defineConfig({
       executablePath: process.env.WELTRAUM_PLAYWRIGHT_EXECUTABLE_PATH
         ?? "C:/Program Files/Google/Chrome/Application/chrome.exe",
       args: ["--enable-webgpu-developer-features", "--window-size=2000,1200",
+        ...(process.env.HESTIA_V2_DARK_COVER === "1" ? ["--force-dark-mode"] : []),
         ...(process.env.HESTIA_V2_GPU === "arc" ? [] : ["--force-high-performance-gpu"])],
       ignoreDefaultArgs: ["--enable-unsafe-swiftshader"],
       chromiumSandbox: true,
     },
   },
   webServer: {
+    cwd: process.env.HESTIA_V2_PREVIEW_APP,
     command: `"${process.execPath}" ./node_modules/vite/bin/vite.js preview --config vite.build.config.mjs --configLoader native --host 127.0.0.1 --port ${port} --strictPort`,
     url: `http://127.0.0.1:${port}`,
     reuseExistingServer: false,

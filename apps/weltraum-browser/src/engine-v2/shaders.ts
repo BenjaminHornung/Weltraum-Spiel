@@ -1,7 +1,7 @@
 import { blockSize, cellMeters } from "./protocol";
 import { brickCount, coarseCount, terrainBricks } from "./voxelLighting";
 
-export const sprengplatzShader = /* wgsl */ `
+const surfaceProjection = /* wgsl */ `
 struct Frame {
   eye: vec4f,
   right: vec4f,
@@ -11,6 +11,104 @@ struct Frame {
   sun: vec4f,
   control: vec4f, // phase, history mode (reset, reuse, check surfaces), body count, invalidation count
 }
+const clipNear = 0.08;
+fn clipScale(lagoon: bool) -> f32 { return select(1.0005, 1.0000714, lagoon); }
+fn surfaceLayer(owner: f32) -> f32 { return select(select(1.0, 2.0, owner >= 2.0), 3.0, owner >= 8.0); }
+`;
+
+export const surfacePositionResolveShader = surfaceProjection + /* wgsl */ `
+override lagoonMode: bool = false;
+@group(0) @binding(0) var<uniform> frame: Frame;
+@group(0) @binding(1) var rawPositions: texture_2d<f32>;
+@group(0) @binding(2) var normals: texture_2d<f32>;
+@group(0) @binding(3) var depths: texture_depth_2d;
+@group(0) @binding(4) var oldPositions: texture_2d<f32>;
+@group(0) @binding(5) var oldNormals: texture_2d<f32>;
+@group(0) @binding(6) var oldDepths: texture_depth_2d;
+@group(0) @binding(7) var positions: texture_storage_2d<rgba32float, write>;
+@group(0) @binding(8) var planes: texture_2d<f32>;
+
+fn agreesWithDepth(point: vec3f, depth: f32) -> bool {
+  let forward = frame.forward.xyz;
+  let z = dot(point - frame.eye.xyz, forward);
+  if (z <= 0.0) { return false; }
+  let zMargin = dot(abs(point) + abs(frame.eye.xyz), abs(forward)) * 0.000001;
+  let tolerance = 32.0 / 16777215.0 + clipNear * zMargin / (z * z);
+  return abs(clipScale(lagoonMode) - clipNear / z - depth) <= tolerance;
+}
+
+fn recoverPosition(ray: vec3f, depth: f32, surface: vec4f, rasterPlane: f32) -> vec3f {
+  let scale = clipScale(lagoonMode);
+  let viewDepth = clipNear / (scale - depth);
+  var point = frame.eye.xyz + ray * viewDepth;
+  let n = surface.xyz;
+  let axis = select(select(2u, 1u, abs(n.y) == 1.0), 0u, abs(n.x) == 1.0);
+  var basis = vec3f(0);
+  basis[axis] = 1.0;
+  let axisAligned = all(abs(n) == basis);
+
+  // Bound the raster footprint by half a pixel per axis and allow for clip/divide
+  // rounding and depth24plus quantization before accepting the measured plane.
+  let spread = frame.screen.z * (abs(dot(frame.right.xyz, n)) + abs(dot(frame.up.xyz, n))) / frame.screen.y;
+  let slope = dot(ray, n);
+  if (abs(slope) <= max(spread, 0.000001)) { return point; }
+  let depthMargin = 8.0 / 16777215.0;
+  let nearZ = clipNear / (scale - max(0.0, depth - depthMargin));
+  let farZ = clipNear / (scale - min(1.0, depth + depthMargin));
+  let a = (slope - spread) * vec2f(nearZ, farZ);
+  let b = (slope + spread) * vec2f(nearZ, farZ);
+  let origin = dot(frame.eye.xyz, n);
+  let lo = origin + min(a.x, a.y);
+  let hi = origin + max(b.x, b.y);
+  var plane = rasterPlane;
+  if (!(plane >= lo && plane <= hi)) {
+    // A missing plane can still be deduced for an unambiguous static core face.
+    if (surface.w != 0.0 || !axisAligned) { return point; }
+    let pitch = ${cellMeters};
+    let planeIndex = ceil(lo / pitch);
+    if (planeIndex != floor(hi / pitch)) { return point; }
+    plane = planeIndex * pitch;
+  }
+  let t = (plane - origin) / slope;
+  if (t < clipNear / scale || t >= clipNear / (scale - 1.0)) { return point; }
+  point = frame.eye.xyz + ray * t;
+  if (axisAligned) { point[axis] = plane * n[axis]; }
+  return point;
+}
+
+@compute @workgroup_size(8, 8)
+fn resolvePositions(@builtin(global_invocation_id) id: vec3u) {
+  if (any(id.xy >= vec2u(frame.screen.xy))) { return; }
+  let pixel = vec2i(id.xy);
+  var point = textureLoad(rawPositions, pixel, 0);
+  let normal = textureLoad(normals, pixel, 0);
+  let hasNormal = any(normal.xyz != vec3f(0));
+  let layer = surfaceLayer(normal.w);
+  let depth = textureLoad(depths, pixel, 0);
+  let repair = point.w == 0.0 || depth >= 1.0 ||
+    (hasNormal && (point.w != layer || !agreesWithDepth(point.xyz, depth)));
+  if (repair) {
+    point = vec4f(0);
+    if (depth < 1.0 && hasNormal) {
+      // Only a stationary, unchanged scene can reuse its original interpolated position.
+      if (frame.control.y == 1.0 && depth == textureLoad(oldDepths, pixel, 0) &&
+          all(normal == textureLoad(oldNormals, pixel, 0))) {
+        let previous = textureLoad(oldPositions, pixel, 0);
+        if (previous.w == layer) { point = previous; }
+      }
+      if (point.w == 0.0) {
+        let ndc = (vec2f(pixel) + 0.5) / frame.screen.xy * vec2f(2, -2) + vec2f(-1, 1);
+        let ray = frame.forward.xyz + frame.right.xyz * (ndc.x * frame.screen.z * frame.screen.w)
+          + frame.up.xyz * (ndc.y * frame.screen.z);
+        point = vec4f(recoverPosition(ray, depth, normal, textureLoad(planes, pixel, 0).x), layer);
+      }
+    }
+  }
+  textureStore(positions, pixel, point);
+}
+`;
+
+export const sprengplatzShader = surfaceProjection + /* wgsl */ `
 struct Object {
   origin: vec4f,
   rotation: vec4f,
@@ -85,18 +183,20 @@ fn faceVertex(index: u32, origin: vec4f, size: vec2f) -> Vertex {
   let relative = vertex.point - frame.eye.xyz;
   let z = dot(relative, frame.forward.xyz);
   vertex.clip = vec4f(dot(relative, frame.right.xyz) / (frame.screen.z * frame.screen.w),
-    dot(relative, frame.up.xyz) / frame.screen.z, z * select(1.0005, 1.0000714, lagoonMode) - 0.08, z);
+    dot(relative, frame.up.xyz) / frame.screen.z, z * clipScale(lagoonMode) - clipNear, z);
   return vertex;
 }
 
 struct Surface {
   @location(0) position: vec4f,
   @location(1) normal: vec4f,
+  @location(2) plane: f32,
 }
 
 @fragment fn meshFragment(vertex: Vertex) -> Surface {
-  let layer = select(select(1.0, 2.0, vertex.body >= 2.0), 3.0, vertex.body >= 8.0);
-  return Surface(vec4f(vertex.point, layer), vec4f(vertex.normal, vertex.body));
+  // Record the plane with the same normal precision as the rgba16float attachment.
+  let n = quantizeToF16(vertex.normal);
+  return Surface(vec4f(vertex.point, surfaceLayer(vertex.body)), vec4f(n, vertex.body), dot(n, vertex.point));
 }
 
 @vertex fn fullScreen(@builtin(vertex_index) index: u32) -> @builtin(position) vec4f {

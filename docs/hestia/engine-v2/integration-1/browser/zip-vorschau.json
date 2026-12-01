@@ -1,0 +1,130 @@
+{
+  "pruefung": "Entpackte ZIP-Vorschau, freie Produktroute mit echtem Chrome-Klick",
+  "probeSha256": "9eca2166f0b048cf4ba8c1feccd53c8b25194189a01b4315b97eaee95ae035b8",
+  "status": "PASS",
+  "route": "/?engineV2=lagune&simd=1&seed=17845293&qualitaet=2",
+  "browser": "158.0.8127.37",
+  "adapter": {
+    "device": "0x744c",
+    "vendor": "amd",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false
+  },
+  "viewport": {
+    "visibility": "visible",
+    "measure": false,
+    "sample": {
+      "width": 1920,
+      "height": 1080,
+      "colors": 1819
+    }
+  },
+  "canvasStichprobe": "48 × 48 Pixel der gerenderten 1920 × 1080 Produkt-Canvas",
+  "sichtbareAbdeckung": {
+    "rgba": [
+      23,
+      25,
+      27,
+      255
+    ],
+    "vorherPngSha256": "e531d6969d659ad5987dac801ea55414d567da5cc2b520b9c3ea0ab072091e4a",
+    "nachherPngSha256": "e531d6969d659ad5987dac801ea55414d567da5cc2b520b9c3ea0ab072091e4a"
+  },
+  "klick": {
+    "bildpixel": [
+      969,
+      584
+    ],
+    "eingaben": [
+      {
+        "kind": "sphere",
+        "cell": [
+          95,
+          38,
+          335
+        ]
+      }
+    ],
+    "auswirkung": {
+      "step": 66,
+      "removed": 4935,
+      "blocks": 8
+    }
+  },
+  "ressourcen": [
+    {
+      "path": "/",
+      "status": 200,
+      "sha256": "1c0e5eb4cb56c6b5956c17fc03e3d89b9707a2b36483d6013a963ee2343d1052"
+    },
+    {
+      "path": "/assets/index-GeJ96uLU.css",
+      "status": 200,
+      "sha256": "252d286768f545feda6b7a69f8242535aaa7fbe6645ab93e2fb1500e3941e188"
+    },
+    {
+      "path": "/assets/index-DVwhZ9Uw.js",
+      "status": 200,
+      "sha256": "9f87b1ab800bfb32e02e3a0c64de5caf754b332578be0cfdc0ea178d51c57834"
+    },
+    {
+      "path": "/assets/engine-v2-CbBVmL_T.js",
+      "status": 200,
+      "sha256": "3ded0aefbe92571fb52a80d61db27a548feffaf7d99ef5429fe6a71c255a6f00"
+    },
+    {
+      "path": "/assets/engine-v2-C9WWxlxp.css",
+      "status": 200,
+      "sha256": "380c29b79730d6921c6ce0a98c776eb66e0b60edc08eabb913f787c4db70d3bc"
+    },
+    {
+      "path": "/assets/lagoon-plant-models-yqhSdhEk.bin",
+      "status": 200,
+      "sha256": "d650e6688bd71b2a609a826a383fe051338ff8fcdb210103d2642a9bd4d69b6b"
+    },
+    {
+      "path": "/assets/simulation.worker-C8PjHWRZ.js",
+      "status": 200,
+      "sha256": "fcd357eae32ca4d55423bc4ab3079e909fd82a0b2bed35d3bd55b3de599eea26"
+    },
+    {
+      "path": "/engine-v2/simd/hestia_core.js",
+      "status": 200,
+      "sha256": "dbd12d347bbbb144d13061dc8d34953c8c7c0e1d89f9116dc52bff91b67e8b09"
+    },
+    {
+      "path": "/engine-v2/simd/hestia_core_bg.wasm",
+      "status": 200,
+      "sha256": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106"
+    }
+  ],
+  "fehler": [],
+  "ersterVersuch": "Vor der Produktnavigation blockierte die Netzwerk-Sandbox den Loopback-Zugriff mit ERR_NETWORK_ACCESS_DENIED. Die autorisierte Wiederholung verwendete denselben entpackten ZIP-Inhalt.",
+  "runtimeSha256": {
+    "vorschau/index.html": "1c0e5eb4cb56c6b5956c17fc03e3d89b9707a2b36483d6013a963ee2343d1052",
+    "vorschau/favicon.png": "a6c6a565367915e6d2a51617d691a4bb1249760f7d262af07e66f71ce65f4f53",
+    "vorschau/assets/backend-DT-srKA7.js": "3afb6b8069aed52bb5923287181d549090ece3cdb18e80f649d95e637af4979e",
+    "vorschau/assets/browserBridge-h-CDR2Mb.js": "54368a9620a986361ff29e343743d0478044c19584c3bdf0b276ac309f7beecd",
+    "vorschau/assets/compactTerrainApply-DUeKOnxy.js": "03da5893cabe3d6be8c2b472537e52aa8c33ec46a40b71c8ccd49865cd0bb214",
+    "vorschau/assets/engine-v2-C9WWxlxp.css": "380c29b79730d6921c6ce0a98c776eb66e0b60edc08eabb913f787c4db70d3bc",
+    "vorschau/assets/engine-v2-CbBVmL_T.js": "3ded0aefbe92571fb52a80d61db27a548feffaf7d99ef5429fe6a71c255a6f00",
+    "vorschau/assets/hvpBootstrap-CvML5eAV.js": "52dc7596065696779eebf72c085363ca51baa2ccc9b59a473b45930654d62d4a",
+    "vorschau/assets/index-DVwhZ9Uw.js": "9f87b1ab800bfb32e02e3a0c64de5caf754b332578be0cfdc0ea178d51c57834",
+    "vorschau/assets/index-GeJ96uLU.css": "252d286768f545feda6b7a69f8242535aaa7fbe6645ab93e2fb1500e3941e188",
+    "vorschau/assets/lagoon-plant-models-yqhSdhEk.bin": "d650e6688bd71b2a609a826a383fe051338ff8fcdb210103d2642a9bd4d69b6b",
+    "vorschau/assets/mainThreadPhysics-BVFX8rMo.js": "0164432d2cb83638dc018b2ca83c45b1f37cbfdceba353e9ce24134f6557dab6",
+    "vorschau/assets/physicsWorker-Cb4c_FB-.js": "47075785b457cac4af009e44235ac150389d7a8f347ee9fde889e26d15fcf66d",
+    "vorschau/assets/rapier_wasm3d_bg-B0dwcyb_.wasm": "f26e8ca898782fc1d903971bfa5c71a4b92bd7ed4c32df05e677faee9e18d0bb",
+    "vorschau/assets/simulation.worker-C8PjHWRZ.js": "fcd357eae32ca4d55423bc4ab3079e909fd82a0b2bed35d3bd55b3de599eea26",
+    "vorschau/assets/streamingWorker-DYHRTkdr.js": "09265da316a53ae67a6c684730299241b8981e056745414c7393331c7e6b4518",
+    "vorschau/assets/surface-lab-DNCw5BCk.js": "22c9dfb16a056c2d71e5e66f10254544224415b9a6230bb26842f684ce78eb21",
+    "vorschau/fonts/rajdhani/OFL.txt": "6390ee7459abec970abc294644b54e59ecad808158af03ab4ae53fef00472a53",
+    "vorschau/fonts/rajdhani/Rajdhani-Medium.ttf": "12ff7dcfe4c206e3875ac53b1762eab57de6a2fa7f5a86c26b97b88d6591eac2",
+    "vorschau/fonts/rajdhani/Rajdhani-Regular.ttf": "6e1fc228a8318251a6e569502ec57bac1e4656c582f92f59ccecc4688e039b98",
+    "vorschau/fonts/rajdhani/Rajdhani-SemiBold.ttf": "94bbd25a18ca665999feb05a537de9fd2b860dcfb78bbe9ca00270825bf235da",
+    "vorschau/engine-v2/scalar/hestia_core.js": "dbd12d347bbbb144d13061dc8d34953c8c7c0e1d89f9116dc52bff91b67e8b09",
+    "vorschau/engine-v2/scalar/hestia_core_bg.wasm": "d0eff7ab9bb8dc12cb5731d8c928152ba8d60e15d7439d6f8e11b53fe46253b4",
+    "vorschau/engine-v2/simd/hestia_core.js": "dbd12d347bbbb144d13061dc8d34953c8c7c0e1d89f9116dc52bff91b67e8b09",
+    "vorschau/engine-v2/simd/hestia_core_bg.wasm": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106"
+  }
+}
