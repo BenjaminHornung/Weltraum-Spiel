@@ -17,6 +17,7 @@ interface CityChanges {
 interface CityWorld {
   take_changes(): CityChanges;
   step(): string;
+  state_hash(): string;
   free(): void;
 }
 
@@ -26,17 +27,26 @@ interface CityCore {
   World: { material_id(name: string): number };
 }
 
+export interface CityIdleStep {
+  step: number;
+  totalMs: number;
+  physicsMs: number;
+  stateHash?: string;
+}
+
 export type CityViewUpdate =
+  | { type: "advanced"; step: number; samples: CityIdleStep[] }
   | { type: "ready"; mesh: CityMesh; occupiedCells: number; step: number }
   | { type: "error"; message: string };
 
 export interface CityViewStart {
   moduleUrl: string;
   wasmUrl: string;
+  measure: boolean;
 }
 
 const worker = self as unknown as {
-  onmessage: ((event: MessageEvent<CityViewStart>) => void) | null;
+  onmessage: ((event: MessageEvent<CityViewStart | number>) => void) | null;
   postMessage(update: CityViewUpdate, transfer?: ArrayBuffer[]): void;
 };
 
@@ -46,7 +56,7 @@ function assertIdle(changes: CityChanges) {
   }
 }
 
-async function load({ moduleUrl, wasmUrl }: CityViewStart) {
+async function load({ moduleUrl, wasmUrl, measure }: CityViewStart) {
   const [bytes, module] = await Promise.all([
     fetchCityBlockBytes(),
     import(/* @vite-ignore */ moduleUrl) as Promise<CityCore>,
@@ -66,15 +76,30 @@ async function load({ moduleUrl, wasmUrl }: CityViewStart) {
         materialBlockOffsets: changes.material_block_offsets(),
         materialBlockValues: changes.material_block_values(),
       }, palette);
-      const report = JSON.parse(world.step()) as StepReport;
-      const afterStep = world.take_changes();
-      try {
-        assertIdle(afterStep);
-        if (afterStep.block_keys().length || afterStep.material_block_keys().length || report.terrainCells !== occupiedCells) {
-          throw new Error("Der Stadt-Snapshot stimmt nicht mit dem ruhenden Kernzustand überein.");
+      let step = 0;
+      function advance(count: number) {
+        const samples: CityIdleStep[] = [];
+        for (let i = 0; i < count; i++) {
+          const report = JSON.parse(world.step()) as StepReport;
+          const delta = world.take_changes();
+          try {
+            assertIdle(delta);
+            if (report.step !== step + 1 || report.terrainCells !== occupiedCells ||
+                report.initialCells !== occupiedCells || report.bodyCount || report.particleCells ||
+                report.stabilityReleasedCells || report.fragmentCellsTotal || report.directRemovedCellsTotal ||
+                delta.block_keys().length || delta.material_block_keys().length) {
+              throw new Error("Zellbilanz oder Ruhezustand der Stadt in Schritt " + report.step + " verletzt.");
+            }
+          } finally {
+            delta.free();
+          }
+          step = report.step;
+          if (measure && step <= 120) {
+            samples.push({ step, totalMs:report.totalMs, physicsMs:report.physicsMs,
+              stateHash:step === 120 ? world.state_hash() : undefined });
+          }
         }
-      } finally {
-        afterStep.free();
+        return samples;
       }
       const buffers = new Set<ArrayBuffer>();
       for (const { bits } of mesh.lightBlocks) buffers.add(bits!.buffer as ArrayBuffer);
@@ -82,18 +107,36 @@ async function load({ moduleUrl, wasmUrl }: CityViewStart) {
         buffers.add(faces.buffer);
         buffers.add(groupIds.buffer);
       }
-      worker.postMessage({ type:"ready", mesh, occupiedCells, step:report.step }, [...buffers]);
+      worker.onmessage = ({ data }) => {
+        try {
+          if (typeof data !== "number" || !Number.isInteger(data) || data < 1 || data > 6) {
+            throw new Error("Ungültige Zahl von Simulationsschritten.");
+          }
+          const samples = advance(data);
+          worker.postMessage({ type:"advanced", step, samples });
+        } catch (error) {
+          worker.onmessage = null;
+          world.free();
+          postError(error);
+        }
+      };
+      worker.postMessage({ type:"ready", mesh, occupiedCells, step }, [...buffers]);
     } finally {
       changes.free();
     }
-  } finally {
+  } catch (error) {
+    worker.onmessage = null;
     world.free();
+    throw error;
   }
+}
+
+function postError(error: unknown) {
+  worker.postMessage({ type:"error", message:error instanceof Error ? error.message : String(error) });
 }
 
 worker.onmessage = ({ data }) => {
   worker.onmessage = null;
-  void load(data).catch(error => worker.postMessage({
-    type:"error", message:error instanceof Error ? error.message : String(error),
-  }));
+  if (typeof data === "number") return postError("Stadt wurde noch nicht geladen.");
+  void load(data).catch(postError);
 };

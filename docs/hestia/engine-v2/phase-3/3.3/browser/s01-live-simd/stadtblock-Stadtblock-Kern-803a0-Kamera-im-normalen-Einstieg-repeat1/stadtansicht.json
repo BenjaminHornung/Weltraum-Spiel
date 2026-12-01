@@ -1,0 +1,619 @@
+{
+  "variant": "simd",
+  "adapter": {
+    "vendor": "amd",
+    "device": "0x744c",
+    "architecture": "rdna-3",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false,
+    "timestampQuery": true
+  },
+  "city": {
+    "occupiedCells": 2946022,
+    "step": 123
+  },
+  "renderedStep": 121,
+  "idleSamples": [
+    {
+      "step": 1,
+      "totalMs": 2.599999997764826,
+      "physicsMs": 0.09999999776482582
+    },
+    {
+      "step": 2,
+      "totalMs": 0.10000000149011612,
+      "physicsMs": 0
+    },
+    {
+      "step": 3,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 4,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 5,
+      "totalMs": 0.09999999776482582,
+      "physicsMs": 0.09999999776482582
+    },
+    {
+      "step": 6,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 7,
+      "totalMs": 0.10000000149011612,
+      "physicsMs": 0.10000000149011612
+    },
+    {
+      "step": 8,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 9,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 10,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 11,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 12,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 13,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 14,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 15,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 16,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 17,
+      "totalMs": 0.10000000149011612,
+      "physicsMs": 0
+    },
+    {
+      "step": 18,
+      "totalMs": 0.09999999776482582,
+      "physicsMs": 0.09999999776482582
+    },
+    {
+      "step": 19,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 20,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 21,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 22,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 23,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 24,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 25,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 26,
+      "totalMs": 0.10000000149011612,
+      "physicsMs": 0.10000000149011612
+    },
+    {
+      "step": 27,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 28,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 29,
+      "totalMs": 0.10000000149011612,
+      "physicsMs": 0.10000000149011612
+    },
+    {
+      "step": 30,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 31,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 32,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 33,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 34,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 35,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 36,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 37,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 38,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 39,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 40,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 41,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 42,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 43,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 44,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 45,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 46,
+      "totalMs": 0.10000000149011612,
+      "physicsMs": 0
+    },
+    {
+      "step": 47,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 48,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 49,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 50,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 51,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 52,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 53,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 54,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 55,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 56,
+      "totalMs": 0.10000000149011612,
+      "physicsMs": 0.10000000149011612
+    },
+    {
+      "step": 57,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 58,
+      "totalMs": 0.09999999776482582,
+      "physicsMs": 0.09999999776482582
+    },
+    {
+      "step": 59,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 60,
+      "totalMs": 0.10000000149011612,
+      "physicsMs": 0.10000000149011612
+    },
+    {
+      "step": 61,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 62,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 63,
+      "totalMs": 0.4000000022351742,
+      "physicsMs": 0
+    },
+    {
+      "step": 64,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 65,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 66,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 67,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 68,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 69,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 70,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 71,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 72,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 73,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 74,
+      "totalMs": 0.19999999925494194,
+      "physicsMs": 0
+    },
+    {
+      "step": 75,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 76,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 77,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 78,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 79,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 80,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 81,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 82,
+      "totalMs": 0.09999999776482582,
+      "physicsMs": 0.09999999776482582
+    },
+    {
+      "step": 83,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 84,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 85,
+      "totalMs": 0.09999999776482582,
+      "physicsMs": 0.09999999776482582
+    },
+    {
+      "step": 86,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 87,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 88,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 89,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 90,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 91,
+      "totalMs": 0.10000000149011612,
+      "physicsMs": 0
+    },
+    {
+      "step": 92,
+      "totalMs": 0.7999999970197678,
+      "physicsMs": 0
+    },
+    {
+      "step": 93,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 94,
+      "totalMs": 0.30000000074505806,
+      "physicsMs": 0
+    },
+    {
+      "step": 95,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 96,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 97,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 98,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 99,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 100,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 101,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 102,
+      "totalMs": 0.10000000149011612,
+      "physicsMs": 0
+    },
+    {
+      "step": 103,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 104,
+      "totalMs": 0.10000000149011612,
+      "physicsMs": 0.10000000149011612
+    },
+    {
+      "step": 105,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 106,
+      "totalMs": 0.19999999925494194,
+      "physicsMs": 0
+    },
+    {
+      "step": 107,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 108,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 109,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 110,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 111,
+      "totalMs": 0.30000000074505806,
+      "physicsMs": 0
+    },
+    {
+      "step": 112,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 113,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 114,
+      "totalMs": 0.09999999776482582,
+      "physicsMs": 0
+    },
+    {
+      "step": 115,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 116,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 117,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 118,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 119,
+      "totalMs": 0,
+      "physicsMs": 0
+    },
+    {
+      "step": 120,
+      "totalMs": 0,
+      "physicsMs": 0,
+      "stateHash": "6f76970cfcf45fd7"
+    }
+  ]
+}

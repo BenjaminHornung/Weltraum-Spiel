@@ -24,9 +24,22 @@ Die native Release-Suite bestand mit 52 Bibliotheks- und drei Integrationstests.
 
 ## Stadtansicht im sichtbaren Chrome
 
-Unter `/?engineV2=stadtblock` lädt ein Worker die Welt, liest Belegung und Stoffe mit `take_changes()` und prüft einen regulären Schritt. Die Ansicht zeigt die so erzeugten Oberflächen. Der Worker beendet sich danach. Die freie Kamera bleibt bedienbar. Der separate Greiferversuch ist über `&greifer=1` erreichbar.
+Unter `/?engineV2=stadtblock` lädt der Worker die Welt und liefert Belegung und Stoffe mit `take_changes()` an den Renderer. Während der Ansicht bleibt die Welt im Worker und läuft in festen Simulationsschritten weiter. Die freie Kamera ist währenddessen bedienbar. Das Messprotokoll hält die ersten 120 Schritte fest. Der separate Greiferversuch ist über `&greifer=1` erreichbar.
 
 Im sichtbaren Chrome bestanden Stadtstart, Kamerawechsel und Kamerabewegung jeweils mit Scalar und SIMD. Beide Läufe meldeten die AMD Radeon RX 7900 XTX (`0x744c`) und 2.946.022 Zellen. Die drei Browserprüfungen für den Stadtstart und das optionale Exponat einschließlich Schatten bestanden ebenfalls. [Startbild Scalar](browser/s01-start-scalar/stadtblock-Stadtblock-Kern-803a0-Kamera-im-normalen-Einstieg/stadtansicht.png) · [Startbild SIMD](browser/s01-start-simd/stadtblock-Stadtblock-Kern-803a0-Kamera-im-normalen-Einstieg/stadtansicht.png) · [Adapter und Zellzahl](browser/s01-start-simd/stadtblock-Stadtblock-Kern-803a0-Kamera-im-normalen-Einstieg/stadtansicht.json)
+
+### Fortlaufende Welt im sichtbaren Chrome
+
+Vier unabhängige Starts auf der RX 7900 XTX durchliefen je 120 geprüfte Ruheschritte mit exakt 2.946.022 Geländezellen. Die Prüfsumme in Schritt 120 war in jedem Lauf `6f76970cfcf45fd7`. Anschließend bestätigte der gerenderte Schritt, dass die Welt auch nach Ende des Messfensters weiterlief.
+
+| Variante und Lauf | Gesamt p95 / max. (ms) | Physik p95 / max. (ms) | Gerenderter Schritt beim Abschluss | Rohdaten |
+|---|---:|---:|---:|---|
+| Scalar 1 | 0,1 / 2,3 | 0,1 / 0,1 | 122 | [Einzelschritte](browser/s01-live-scalar/stadtblock-Stadtblock-Kern-803a0-Kamera-im-normalen-Einstieg/stadtansicht.json) |
+| Scalar 2 | 0,1 / 2,8 | 0,1 / 0,1 | 121 | [Einzelschritte](browser/s01-live-scalar/stadtblock-Stadtblock-Kern-803a0-Kamera-im-normalen-Einstieg-repeat1/stadtansicht.json) |
+| SIMD 1 | 0,1 / 3,2 | 0,1 / 0,4 | 121 | [Einzelschritte](browser/s01-live-simd/stadtblock-Stadtblock-Kern-803a0-Kamera-im-normalen-Einstieg/stadtansicht.json) |
+| SIMD 2 | 0,2 / 2,6 | 0,1 / 0,1 | 121 | [Einzelschritte](browser/s01-live-simd/stadtblock-Stadtblock-Kern-803a0-Kamera-im-normalen-Einstieg-repeat1/stadtansicht.json) |
+
+Die Zeiten stammen aus dem WASM-Kern im Browser-Worker. Das p95 ist der aufsteigend sortierte 114. Messwert von 120. Die Zellbilanz und die Ruhebedingungen wurden bei jedem Schritt geprüft.
 
 ## Sechs Stadtfälle
 

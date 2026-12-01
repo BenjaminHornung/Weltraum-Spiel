@@ -8,7 +8,7 @@ import "../sprengplatz.css";
 import type { View } from "../renderer";
 import { buildCityMesh, fetchCityBlockBytes, type CityMesh } from "./stadtblock";
 import { exhibitOrigin, type CityScene } from "./cityDraw";
-import type { CityViewStart, CityViewUpdate } from "./cityView.worker";
+import type { CityIdleStep, CityViewStart, CityViewUpdate } from "./cityView.worker";
 
 interface ToyContainer {
   release(): void;
@@ -115,12 +115,14 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
   const stepSamples: { step: number; coreMs: number; callMs: number }[] = [];
   let fault: string | undefined, view: View | undefined;
   let city: { occupiedCells: number; step: number } | undefined;
+  let cityStepPending = false;
+  const idleSamples: CityIdleStep[] = [];
   function snapshot() {
     return { state:root.dataset.state, error:fault, frames, renderedStep, renderedCamera, camera:mode, eye:view?.eye.toArray(),
       projection:view && { forward:view.forward.toArray(), right:view.right.toArray(), up:view.up.toArray(),
         tangent:view.tangent, aspect:canvas.clientWidth/Math.max(1,canvas.clientHeight) },
       adapter:graphics?.adapterInfo, variant, city, exhibitOrigin:exhibit ? exhibitOrigin : undefined,
-      stepSamples:stepSamples.slice(),
+      stepSamples:stepSamples.slice(), idleSamples:idleSamples.slice(),
       toy:toy && { action, released:toy.released, moving:toy.moving, settled:toy.settled, step:toy.stepCount,
         cells:toy.cellCount, particleCells:toy.particleCells, instances:toy.instanceCount,
         poses:Array.from({length:toy.instanceCount},(_,i)=>Array.from(toy!.pose(i))) } };
@@ -181,21 +183,28 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
       const update = await new Promise<Extract<CityViewUpdate,{type:"ready"}>>((resolve,reject) => {
         worker.onmessage = ({ data }: MessageEvent<CityViewUpdate>) => {
           if (data.type === "ready") resolve(data);
-          else reject(new Error(data.message));
+          else if (data.type === "error") reject(new Error(data.message));
         };
         worker.onerror = event => {
           event.preventDefault();
           reject(new Error(event.message || "Der Stadt-Worker konnte nicht geladen werden."));
         };
         const [module, wasm] = variant === "scalar" ? [scalarModule,scalarWasm] : [simdModule,simdWasm];
-        const start: CityViewStart = { moduleUrl:new URL(module,location.href).href, wasmUrl:new URL(wasm,location.href).href };
+        const start: CityViewStart = { moduleUrl:new URL(module,location.href).href, wasmUrl:new URL(wasm,location.href).href, measure };
         worker.postMessage(start);
       });
-      worker.terminate();
-      cityWorker = undefined;
       if (stopped) return;
       mesh = update.mesh;
       city = { occupiedCells:update.occupiedCells, step:update.step };
+      worker.onerror = event => fail(event.message || "Stadt-Worker beendet.");
+      worker.onmessage = ({ data }: MessageEvent<CityViewUpdate>) => {
+        if (stopped || !city) return;
+        if (data.type === "error") return fail(data.message);
+        if (data.type !== "advanced") return fail("Unerwartete Antwort des Stadt-Workers.");
+        city.step = data.step;
+        idleSamples.push(...data.samples);
+        cityStepPending = false;
+      };
       standing.textContent = "Standprüfung der Ausgangsszene bestanden.";
     }
     const session = await graphicsFactory(canvas,{city:mesh,toyCells,toyMaterials},fail);
@@ -244,6 +253,15 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
         overview.view.tangent = 1.10 * Math.max(overview.vertical, overview.horizontal / aspect);
         if (close) close.view.tangent = 1.35 * Math.max(close.vertical, close.horizontal / aspect);
         view = mode === "free" ? fly.view : mode === "container" && close ? close.view : overview.view;
+        if (cityWorker && !document.hidden) {
+          carry = Math.min(0.1, carry + dt);
+          const steps = Math.floor(carry * 60);
+          if (!cityStepPending && steps > 0) {
+            cityStepPending = true;
+            carry -= steps / 60;
+            cityWorker.postMessage(steps);
+          }
+        }
         if (toy?.released && !toy.settled && !showReleasePose) {
           carry += dt;
           while (carry >= 1/60 && !toy.settled) {

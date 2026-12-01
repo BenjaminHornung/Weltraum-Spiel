@@ -10,6 +10,7 @@ interface CitySnapshot {
   projection:{forward:number[];right:number[];up:number[];tangent:number;aspect:number};
   variant:string; adapter:Parameters<typeof expectRx7900Xtx>[0];
   city?:{occupiedCells:number;step:number};
+  idleSamples:{step:number;totalMs:number;physicsMs:number;stateHash?:string}[];
   stepSamples:{step:number;coreMs:number;callMs:number}[];
   toy?:{ action?:"push"|"rotateAndRelease"; moving:boolean; released:boolean; settled:boolean; step:number; instances:number;
     cells:number; particleCells:number; poses:number[][] };
@@ -29,10 +30,10 @@ test("Stadtblock: Kern-Snapshot und freie Kamera im normalen Einstieg",async({pa
   await expect(page.getByText("Stadtansicht bereit.",{exact:true})).toBeVisible();
   await page.waitForFunction(()=>window.__stadtblock?.renderedCamera==="overview");
   const initial = await page.evaluate(()=>window.__stadtblock!);
-  expect(initial.city).toEqual({occupiedCells:2946022,step:1});
+  expect(initial.city?.occupiedCells).toBe(2946022);
   expect(initial.variant).toBe(simd ? "simd" : "scalar");
   if (process.env.HESTIA_V2_GPU === "rx") expectRx7900Xtx(initial.adapter);
-  await writeFile(testInfo.outputPath("stadtansicht.json"),JSON.stringify({variant:initial.variant,adapter:initial.adapter,city:initial.city},null,2));
+
   expect(initial.toy).toBeUndefined();
   const cameras = page.getByRole("group",{name:"Kamera"});
   await expect(page.getByRole("button")).toHaveCount(2);
@@ -50,6 +51,17 @@ test("Stadtblock: Kern-Snapshot und freie Kamera im normalen Einstieg",async({pa
   await cameras.getByRole("button",{name:"Übersicht"}).click();
   await page.waitForFunction(()=>window.__stadtblock?.renderedCamera==="overview");
   expect(await page.evaluate(()=>window.__stadtblock!.eye)).toEqual(initial.eye);
+  await page.waitForFunction(()=>window.__stadtblock!.renderedStep > 120);
+  const end = await page.evaluate(()=>window.__stadtblock!);
+  expect(end.idleSamples.map(row=>row.step)).toEqual(Array.from({length:120},(_,i)=>i+1));
+  expect(end.idleSamples[119].stateHash).toBe("6f76970cfcf45fd7");
+  for (const row of end.idleSamples) {
+    expect(Number.isFinite(row.totalMs) && row.totalMs >= 0).toBe(true);
+    expect(Number.isFinite(row.physicsMs) && row.physicsMs >= 0).toBe(true);
+  }
+  await writeFile(testInfo.outputPath("stadtansicht.json"),JSON.stringify({
+    variant:end.variant,adapter:end.adapter,city:end.city,renderedStep:end.renderedStep,idleSamples:end.idleSamples,
+  },null,2));
 });
 
 test("Stadtblock: Containerexponat, Kistenbewegung, Ruhe und freie Kamera",async({page,browser},testInfo)=>{
