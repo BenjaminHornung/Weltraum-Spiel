@@ -1,0 +1,22 @@
+{
+  "packageRevision": "positive-margin-descriptor-package-r05",
+  "upstreamRevisionInProfile": "b716d375efc0201003f0cd9ef7168eee0b62c177",
+  "expectedSourceDigest": "f6f31c7d6fe0f7a8d6820664d291d62514b23de0893b36d82e3dbee283369ab3",
+  "localCandidateFiles": 838,
+  "sourceFileCounts": {
+    "rapier": 403,
+    "parry": 431,
+    "wrapper": 4
+  },
+  "localInventoryFingerprint": "369a4894cbd9b10096976baa1ad165a7431bd29d7f1198d835111b159142a3f2",
+  "cargoLockRawSha256": "2f5e9472016a57c5d18211b0f949fc5a1eb50a31d8e124b5a2ecb77edf14c659",
+  "cargoLockLfSha256": "49d71b43e4c15d137121f19b917d110f28ab6e49334f5b77bf8de1d75fec2762",
+  "expectedCargoLockSha256": "49d71b43e4c15d137121f19b917d110f28ab6e49334f5b77bf8de1d75fec2762",
+  "activeProcessedWasmSha256": "f26e8ca898782fc1d903971bfa5c71a4b92bd7ed4c32df05e677faee9e18d0bb",
+  "activeEmbeddedWasmSha256": "f26e8ca898782fc1d903971bfa5c71a4b92bd7ed4c32df05e677faee9e18d0bb",
+  "r05CandidateProcessedWasmSha256": "f26e8ca898782fc1d903971bfa5c71a4b92bd7ed4c32df05e677faee9e18d0bb",
+  "r05BindgenOutputSha256": "f26e8ca898782fc1d903971bfa5c71a4b92bd7ed4c32df05e677faee9e18d0bb",
+  "archivedR03CargoWasmSha256": "9f6a79d440b1d4f102624752109fade394f4460bea8ed7992ea52be3b38efc37",
+  "rebuiltR03CargoWasmSha256": "1b4a80f3b345e37dd7fdf365b7fe58be1a17ab10abdc24db414d04998ccdad23",
+  "expectedCargoWasmSha256": "9f6a79d440b1d4f102624752109fade394f4460bea8ed7992ea52be3b38efc37"
+}

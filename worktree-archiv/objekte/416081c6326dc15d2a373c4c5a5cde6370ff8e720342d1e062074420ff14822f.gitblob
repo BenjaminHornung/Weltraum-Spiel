@@ -1,0 +1,22 @@
+{
+  "id": "S",
+  "name": "Einzelschnitt",
+  "cellMeters": 0.125,
+  "staticBlocks": 8,
+  "floorLayers": 1,
+  "supportPerBody": {
+    "minOffset": [2, 1, 2],
+    "size": [4, 4, 4]
+  },
+  "removedCells": 64,
+  "fragments": {
+    "count": 1,
+    "size": [8, 6, 8],
+    "firstOrigin": [3, 5, 3],
+    "columns": 1,
+    "strideCells": 10,
+    "cellsPerFragment": 384
+  },
+  "smallParts": { "count": 0 },
+  "impactDamage": null
+}

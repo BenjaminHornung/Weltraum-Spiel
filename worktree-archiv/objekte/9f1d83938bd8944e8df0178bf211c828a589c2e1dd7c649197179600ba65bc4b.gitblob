@@ -1,0 +1,26 @@
+{
+  "id": "L",
+  "name": "Einsturz",
+  "cellMeters": 0.125,
+  "staticBlocks": 4063,
+  "floorLayers": 2,
+  "supportPerBody": {
+    "minOffset": [4, 2, 4],
+    "size": [2, 4, 2]
+  },
+  "removedCells": 3200,
+  "fragments": {
+    "count": 200,
+    "size": [10, 10, 10],
+    "firstOrigin": [2, 6, 2],
+    "columns": 20,
+    "strideCells": 12,
+    "cellsPerFragment": 1000
+  },
+  "smallParts": { "count": 0 },
+  "impactDamage": {
+    "witnessFragment": 0,
+    "min": [6, 1, 6],
+    "size": [2, 1, 2]
+  }
+}
