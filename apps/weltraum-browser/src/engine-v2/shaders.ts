@@ -108,7 +108,10 @@ fn resolvePositions(@builtin(global_invocation_id) id: vec3u) {
 }
 `;
 
-export const sprengplatzShader = surfaceProjection + /* wgsl */ `
+export function createMeshShader(paletteShader = "") {
+  const defaultAlbedo = "mix(slate, vec3f(0.67, 0.46, 0.29), surface.w)";
+  const albedo = paletteShader ? `sceneColor(surface.w, ${defaultAlbedo})` : defaultAlbedo;
+  return surfaceProjection + paletteShader + /* wgsl */ `
 struct Object {
   origin: vec4f,
   rotation: vec4f,
@@ -424,9 +427,12 @@ fn reconstructLight(pixel: vec2i, point: vec4f, surface: vec4f) -> vec2f {
   let cell = floor((point.xyz - normal * 0.001) / pitch);
   let variation = 0.91 + 0.12 * fract(sin(dot(cell, vec3f(12.9898, 65.39, 78.233))) * 43758.5453);
   let slate = mix(vec3f(0.39, 0.38, 0.33), vec3f(0.63, 0.57, 0.45), clamp(point.y * 0.6, 0, 1));
-  let color = mix(slate, vec3f(0.67, 0.46, 0.29), surface.w) * variation;
+  let color = ${albedo} * variation;
   let intensity = 0.31 + 0.31 * factors.y + 0.65 * max(0.0, dot(normal, frame.sun.xyz)) * factors.x;
   let mist = 1.0 - exp(-length(point.xyz - frame.eye.xyz) * 0.006);
   return vec4f(mix(color * intensity, sky, mist), 1);
 }
 `;
+}
+
+export const sprengplatzShader = createMeshShader();

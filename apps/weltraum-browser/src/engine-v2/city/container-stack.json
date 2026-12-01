@@ -1,0 +1,68 @@
+{
+  "format": "HCIT-v1",
+  "sourceId": "P03_containerstapel",
+  "dimensionsXYZ": [
+    104,
+    64,
+    48
+  ],
+  "originCellsXYZ": [
+    0,
+    0,
+    0
+  ],
+  "cellMeters": 0.125,
+  "up": "Y",
+  "occupiedVoxels": 74240,
+  "runs": 3280,
+  "groupCount": 5,
+  "materials": [
+    {
+      "id": 2,
+      "name": "Stahl",
+      "rgb": [
+        79,
+        102,
+        111
+      ],
+      "voxels": 74240
+    }
+  ],
+  "placementAnchors": [],
+  "inputSha256": {
+    "data/props/P03_containerstapel/P03_containerstapel.json": "203fe9b90afa746cd5d88821941aab5b127c14548b9c35cc398132a33fe9e7eb",
+    "data/scene/S01_testblock/S01_testblock.json": "2294f8124f7e48570209ec6db3f4cef184d6e4f596dfa373c5290904724ca910",
+    "data/props/P03_containerstapel/P03_containerstapel.vox": "65ce884204a7e1193c2edc411b02b81ca9bfbb6d6245345244446f03e54f1290",
+    "data/materials.json": "48afa9622a5b0156289c391b0d620479f2b718dae5c8a1d9aa709bef8f53a6d4",
+    "data/props/P03_containerstapel/P03_containerstapel.npz": "5dcf195d16634bb82f4906c1737b45d7fe7636d80c96c58ff5f475767630f99e"
+  },
+  "gameDataSha256": "3a163e7276d4159699078192941e04c3040e3f4a1290154f244746876659e89a",
+  "cityPlacement": {
+    "instance": "TB_P03",
+    "originCells": [
+      380,
+      12,
+      404
+    ],
+    "occupiedBounds": [
+      [
+        384,
+        12,
+        408
+      ],
+      [
+        480,
+        72,
+        448
+      ]
+    ],
+    "groupMap": {
+      "1": 273,
+      "2": 274,
+      "3": 275,
+      "4": 276,
+      "5": 277
+    },
+    "foundationGroup": 272
+  }
+}

@@ -1,0 +1,72 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling bytemuck v1.25.2
+   Compiling rawpointer v0.2.1
+   Compiling byteorder v1.5.0
+   Compiling typenum v1.20.1
+   Compiling stable_deref_trait v1.2.1
+   Compiling foldhash v0.2.0
+   Compiling log v0.4.35
+   Compiling smallvec v1.16.6
+   Compiling arrayvec v0.7.8
+   Compiling slab v0.4.12
+   Compiling bitflags v2.13.2
+   Compiling static_assertions v1.1.0
+   Compiling downcast-rs v2.0.2
+   Compiling either v1.19.0
+   Compiling itoa v1.0.19
+   Compiling safe_arch v1.2.0
+   Compiling hash32 v0.3.1
+   Compiling hashbrown v0.17.2
+   Compiling memchr v2.8.3
+   Compiling libm v0.2.16
+   Compiling matrixmultiply v0.3.11
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling thiserror v2.0.21
+   Compiling profiling v1.0.18
+   Compiling ena v0.14.4
+   Compiling heapless v0.8.0
+   Compiling wide v1.7.1
+   Compiling num-traits v0.2.19
+   Compiling approx v0.5.1
+   Compiling num-complex v0.4.6
+   Compiling num-integer v0.1.47
+   Compiling ordered-float v5.5.1
+   Compiling rstar v0.13.1
+   Compiling glam v0.33.12
+   Compiling num-rational v0.4.2
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling simba v0.10.2
+   Compiling nalgebra v0.35.0
+   Compiling glamx v0.3.1
+   Compiling parry3d v0.31.1 (E:\DEV\Weltraum-Spiel\Paket-3-2-3-3\engine\hestia-core\vendor\parry3d)
+   Compiling rapier3d v0.36.0 (E:\DEV\Weltraum-Spiel\Paket-3-2-3-3\engine\hestia-core\vendor\rapier-r03\crates\rapier3d)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Paket-3-2-3-3\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 1m 47s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 3 tests
+test structure::voxel_scene::tests::preserves_labels_and_requires_face_connection_to_floor ... ok
+test structure::voxel_scene::tests::rejects_overlaps_and_unassigned_labels ... ok
+test structure::voxel_scene::tests::delivered_scene_preserves_occupied_cells_and_floor_connection ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.02s
+
+    Finished `release` profile [optimized] target(s) in 0.56s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 1 test
+toy container: 39/66 moving steps, min_up=0.000005364418, 0/82 cells became particles
+test physics::toy_container::nudged_toy_stack_tips_and_conserves_its_cells ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 0.54s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 1 test
+test material::tests::city_material_ids_keep_their_names_and_share_their_game_presets ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.00s

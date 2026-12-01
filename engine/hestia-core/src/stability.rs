@@ -15,6 +15,15 @@ pub(crate) struct Separation {
     pub remainder: Vec<Cell>,
 }
 
+pub(crate) fn initial_standing_check(
+    terrain: &Terrain, seed: u64, regions: Option<&StructureRegions>,
+) -> (StabilitySearch, Separation) {
+    let mut search = StabilitySearch::from_seeds(terrain.structure_cells(), seed);
+    let result = search.advance(terrain, &mut WorkBudget::new(usize::MAX), regions)
+        .expect("initial stability check must finish");
+    (search, result)
+}
+
 pub(crate) struct StructureRegions {
     cells: HashMap<Cell, StructureCellRegions>,
 }

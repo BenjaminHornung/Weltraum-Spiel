@@ -1,0 +1,12 @@
+S01_testblock, unveränderte HCIT-Geometrie 29c4a8695e4b7f6266da0bae25956f20362fc06f9f234f4b7ab00eb15130e46c
+Paket 3.3, erster nativer Abnahmelauf mit der Anforderung einer stabilen Ausgangsszene
+Aufruf: cargo test --release --locked --lib voxel_scene -- --nocapture
+
+test structure::voxel_scene::tests::preserves_labels_and_requires_face_connection_to_floor ... ok
+test structure::voxel_scene::tests::rejects_overlaps_and_unassigned_labels ... ok
+test structure::voxel_scene::tests::delivered_scene_preserves_occupied_cells_and_floor_connection ... ok
+S01: initial standing rule failed for the unmodified game scene
+test structure::voxel_scene::tests::delivered_scene_initial_standing_rule ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.53s
+
+Der nachfolgende Produkttest verlangt bei diesem Befund die Kennzeichnung als Geometrievorschau.

@@ -1,0 +1,30 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Paket-3-2-3-3\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 1m 03s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 3 tests
+test structure::voxel_scene::tests::preserves_labels_and_requires_face_connection_to_floor ... ok
+test structure::voxel_scene::tests::rejects_overlaps_and_unassigned_labels ... ok
+test structure::voxel_scene::tests::delivered_scene_preserves_occupied_cells_and_floor_connection ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.02s
+
+    Finished `release` profile [optimized] target(s) in 0.60s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 1 test
+P03: 0/5 tipped, 156/189 moving, max turn 12.104537, 74240 occupied cells
+test physics::toy_container::tests::delivered_groups_preserve_source_cells_and_settle_after_the_game_action ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.54s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 1 test
+test material::tests::city_material_ids_keep_their_names_and_share_their_game_presets ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.00s

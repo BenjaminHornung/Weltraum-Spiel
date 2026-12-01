@@ -191,6 +191,129 @@ export class ChangeSnapshot {
 }
 if (Symbol.dispose) ChangeSnapshot.prototype[Symbol.dispose] = ChangeSnapshot.prototype.free;
 
+/**
+ * Isolated P03 play prop. Each source group keeps its full render geometry and one cuboid collider.
+ */
+export class ToyContainer {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        ToyContainerFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_toycontainer_free(ptr, 0);
+    }
+    /**
+     * @returns {number}
+     */
+    get cellCount() {
+        const ret = wasm.toycontainer_cellCount(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * @param {number} index
+     * @returns {Uint8Array}
+     */
+    cells(index) {
+        const ret = wasm.toycontainer_cells(this.__wbg_ptr, index);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+    /**
+     * @returns {number}
+     */
+    get instanceCount() {
+        const ret = wasm.toycontainer_instanceCount(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * @param {number} index
+     * @returns {Uint8Array}
+     */
+    materials(index) {
+        const ret = wasm.toycontainer_materials(this.__wbg_ptr, index);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+    /**
+     * @returns {boolean}
+     */
+    get moving() {
+        const ret = wasm.toycontainer_moving(this.__wbg_ptr);
+        return ret !== 0;
+    }
+    /**
+     * @param {Uint8Array | number[]} bytes
+     */
+    constructor(bytes) {
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.toycontainer_new(ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        this.__wbg_ptr = ret[0];
+        ToyContainerFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * @returns {number}
+     */
+    get particleCells() {
+        const ret = wasm.toycontainer_particleCells(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * @param {number} index
+     * @returns {Float32Array}
+     */
+    pose(index) {
+        const ret = wasm.toycontainer_pose(this.__wbg_ptr, index);
+        var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    release() {
+        wasm.toycontainer_release(this.__wbg_ptr);
+    }
+    /**
+     * @returns {boolean}
+     */
+    get released() {
+        const ret = wasm.toycontainer_released(this.__wbg_ptr);
+        return ret !== 0;
+    }
+    /**
+     * @returns {boolean}
+     */
+    get settled() {
+        const ret = wasm.toycontainer_settled(this.__wbg_ptr);
+        return ret !== 0;
+    }
+    /**
+     * @returns {number}
+     */
+    get stepCount() {
+        const ret = wasm.toycontainer_stepCount(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * @returns {number}
+     */
+    get stepMs() {
+        const ret = wasm.toycontainer_stepMs(this.__wbg_ptr);
+        return ret;
+    }
+    step() {
+        wasm.toycontainer_step(this.__wbg_ptr);
+    }
+}
+if (Symbol.dispose) ToyContainer.prototype[Symbol.dispose] = ToyContainer.prototype.free;
+
 export class World {
     static __wrap(ptr) {
         const obj = Object.create(World.prototype);
@@ -469,6 +592,34 @@ export class World {
     }
 }
 if (Symbol.dispose) World.prototype[Symbol.dispose] = World.prototype.free;
+
+/**
+ * @param {Uint8Array | number[]} bytes
+ * @returns {boolean}
+ */
+export function validateCityStandingRule(bytes) {
+    const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.validateCityStandingRule(ptr0, len0);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return ret[0] !== 0;
+}
+
+/**
+ * @param {Uint8Array | number[]} bytes
+ * @returns {boolean}
+ */
+export function validateVoxelScene(bytes) {
+    const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.validateVoxelScene(ptr0, len0);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return ret[0] !== 0;
+}
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
@@ -481,6 +632,11 @@ function __wbg_get_imports() {
         },
         __wbg_now_acc0357227e7b4d7: function() {
             const ret = performance.now();
+            return ret;
+        },
+        __wbindgen_generic_0000000000000001: function(arg0, arg1) {
+            // Cast intrinsic for `Ref(String) -> Externref`.
+            const ret = getStringFromWasm0(arg0, arg1);
             return ret;
         },
         __wbindgen_init_externref_table: function() {
@@ -504,6 +660,9 @@ const BodySnapshotFinalization = (typeof FinalizationRegistry === 'undefined')
 const ChangeSnapshotFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_changesnapshot_free(ptr, 1));
+const ToyContainerFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_toycontainer_free(ptr, 1));
 const WorldFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_world_free(ptr, 1));

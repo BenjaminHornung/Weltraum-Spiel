@@ -1,0 +1,30 @@
+{
+  "build": "npm run build",
+  "route": "/?engineV2=stadtblock&measure=1&simd=1",
+  "mode": "sichtbarer Chrome, Vite-Preview des regul�ren dist, exklusive Engine-V2-Messsperre",
+  "assetsSha256": {
+    "assets/city-block-1UhKpj2U.bin": "29c4a8695e4b7f6266da0bae25956f20362fc06f9f234f4b7ab00eb15130e46c",
+    "assets/engine-v2-Bg20pGMx.js": "16481b8526d1691039ae91a1d488825ed1e082b0d612573731375d0ee217adbb",
+    "assets/route-CCV-PMTS.js": "4a8d42242e784cd53bfe2788a2d83e360776557f37c7148bf6f0195bed12106e",
+    "engine-v2/scalar/hestia_core.js": "8c32a6a729632465e06c8a9627caf22a58221c615afa5b1a8af91945b7673a67",
+    "engine-v2/scalar/hestia_core_bg.wasm": "21e38e4e4bee79d50842d2de109f75549f360becdcefb465ce8f2421c18dbec4",
+    "engine-v2/simd/hestia_core.js": "8c32a6a729632465e06c8a9627caf22a58221c615afa5b1a8af91945b7673a67",
+    "engine-v2/simd/hestia_core_bg.wasm": "58c7dc213c57ec554134565f875ff452c55e671373d658362238ff9d0db5e0e8"
+  },
+  "picturesSha256": {
+    "city-stadtblock-Stadtblock-04f9c-egung-Ruhe-und-freie-Kamera/bewegung.png": "10e6856f38378f4b345efae357edc5b0c8922cd0cd0ca8a6283f7c6a580c85a9",
+    "city-stadtblock-Stadtblock-04f9c-egung-Ruhe-und-freie-Kamera/ruhe.png": "4e4499384869b497df97920839a71424b9d700391775308d38051dd2aaf90b19",
+    "city-stadtblock-Stadtblock-04f9c-egung-Ruhe-und-freie-Kamera/stadtfenster.png": "7b01855eae1b9e36179b2ba7b0e575998ef9a1d68912a4bb0ca4d6d00efc66dd",
+    "city-stadtblock-Stadtblock-04f9c-egung-Ruhe-und-freie-Kamera/uebersicht.png": "f793190bb756667837acdf25ce453e608ae00e983b37f06e1a37041b371861ff",
+    "city-stadtblock-Stadtblock-04f9c-egung-Ruhe-und-freie-Kamera/vorher.png": "054e2982315efd6810a89b3ba13c40b2a520cab35124b690dfcaff983d6c201b"
+  },
+  "records": 66,
+  "over16_7ms": {
+    "coreMs": 0,
+    "callMs": 0
+  },
+  "maximumStep": {
+    "coreMs": 1,
+    "callMs": 1
+  }
+}

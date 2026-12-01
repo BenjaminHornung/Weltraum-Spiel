@@ -1,0 +1,224 @@
+//! HCIT v1 stores occupied X runs in (Z,Y,X) order on the game's 0.125 m grid.
+
+const HEADER: usize = 24;
+const RECORD: usize = 11;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct VoxelRun {
+    pub y: u16,
+    pub z: u16,
+    pub x: u16,
+    pub length: u16,
+    pub group: u16,
+    pub material: u8,
+}
+
+fn word(bytes: &[u8], offset: usize) -> u16 {
+    u16::from_le_bytes([bytes[offset], bytes[offset + 1]])
+}
+
+pub struct VoxelScene<'a> {
+    size: [u16; 3],
+    records: &'a [u8],
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen(js_name = validateVoxelScene)]
+pub fn validate_voxel_scene(bytes: &[u8]) -> Result<bool, wasm_bindgen::JsError> {
+    let scene = VoxelScene::read(bytes).map_err(wasm_bindgen::JsError::new)?;
+    Ok(scene.is_floor_connected())
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen(js_name = validateCityStandingRule))]
+pub fn validate_city_standing_rule(bytes: &[u8]) -> Result<bool, String> {
+    use crate::checksum::Checksum;
+    use crate::material::{material_id, STONE};
+    use crate::structure::{Cell, Terrain, Voxel};
+
+    // The material and ground roles in this catalog belong to the delivered S01 scene.
+    let mut checksum = Checksum::default();
+    checksum.bytes(bytes);
+    if checksum.finish() != "ec90b442c10cf1a5" {
+        return Err("unrecognized S01 geometry for the city material catalog".into());
+    }
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Catalog { materials: Vec<CatalogMaterial>, terrain_group_ids: Vec<u16> }
+    #[derive(serde::Deserialize)]
+    struct CatalogMaterial { id: usize, name: String }
+    let catalog: Catalog = serde_json::from_str(include_str!(
+        "../../../../apps/weltraum-browser/src/engine-v2/city/city-block.json"
+    )).map_err(|error| error.to_string())?;
+    let mut palette = [0; 8];
+    for row in catalog.materials {
+        let slot = palette.get_mut(row.id).ok_or("city material outside palette")?;
+        // The source's earth is the fixed terrain layer. Use the existing solid terrain preset.
+        *slot = if row.name == "Erde" { STONE } else {
+            material_id(&row.name).ok_or("unknown city material")?
+        };
+    }
+    let mut terrain = Terrain::default();
+    for run in VoxelScene::read(bytes)?.runs() {
+        let ground = catalog.terrain_group_ids.contains(&run.group);
+        let material = palette[usize::from(run.material)];
+        if material == 0 { return Err("unmapped city material".into()); }
+        for x in run.x..run.x + run.length {
+            let voxel = Voxel {
+                cell: Cell([i32::from(x), i32::from(run.y), i32::from(run.z)]),
+                material_id: material,
+            };
+            if ground { terrain.insert_ground(voxel); } else { terrain.insert(voxel); }
+        }
+    }
+    let (_, result) = crate::stability::initial_standing_check(&terrain, crate::sprengplatz::DEFAULT_SEED, None);
+    Ok(result.faces.is_empty() && result.unsupported_cells == 0)
+}
+
+impl<'a> VoxelScene<'a> {
+    pub fn read(bytes: &'a [u8]) -> Result<Self, &'static str> {
+        if bytes.len() < HEADER || &bytes[..4] != b"HCIT" || word(bytes, 4) != 1 {
+            return Err("unsupported HCIT header");
+        }
+        let size = [word(bytes, 6), word(bytes, 8), word(bytes, 10)];
+        if size.iter().any(|&axis| !(1..=512).contains(&axis))
+            || word(bytes, 12) != 8 || bytes[14..20] != [0; 6] {
+            return Err("unsupported HCIT grid");
+        }
+        let records = &bytes[HEADER..];
+        let count = u32::from_le_bytes(bytes[20..24].try_into().unwrap()) as usize;
+        if count == 0 || count.checked_mul(RECORD) != Some(records.len()) {
+            return Err("invalid HCIT record count");
+        }
+        let scene = Self { size, records };
+        let mut previous_end = None;
+        for r in scene.runs() {
+            if r.y >= size[1] || r.z >= size[2] || r.length == 0
+                || u32::from(r.x) + u32::from(r.length) > u32::from(size[0]) {
+                return Err("HCIT run outside grid");
+            }
+            if previous_end.is_some_and(|end| (r.z, r.y, r.x) < end) {
+                return Err("overlapping or unordered HCIT runs");
+            }
+            if r.group == 0 || !(1..=7).contains(&r.material) {
+                return Err("invalid HCIT group or material");
+            }
+            previous_end = Some((r.z, r.y, r.x + r.length));
+        }
+        Ok(scene)
+    }
+
+    pub fn size(&self) -> [u16; 3] {
+        self.size
+    }
+
+    pub fn runs(&self) -> impl ExactSizeIterator<Item = VoxelRun> + '_ {
+        self.records.chunks_exact(RECORD).map(|r| VoxelRun {
+            y: word(r, 0), z: word(r, 2), x: word(r, 4), length: word(r, 6),
+            group: word(r, 8), material: r[10],
+        })
+    }
+
+    /// True when each occupied component touches the playfield's Y=0 layer.
+    pub fn is_floor_connected(&self) -> bool {
+        let [width, height, depth] = self.size.map(usize::from);
+        let layer = width * height;
+        let mut unvisited = vec![0_u64; (layer * depth).div_ceil(64)];
+        let mut stack = Vec::new();
+        let mut remaining = 0;
+        for run in self.runs() {
+            let start = usize::from(run.z) * layer + usize::from(run.y) * width + usize::from(run.x);
+            let end = start + usize::from(run.length);
+            if run.y == 0 {
+                stack.extend((start..end).map(|index| index as u32));
+            } else {
+                for index in start..end {
+                    unvisited[index / 64] |= 1 << (index % 64);
+                }
+                remaining += end - start;
+            }
+        }
+        while let Some(index) = stack.pop() {
+            let index = index as usize;
+            let mut visit = |other: usize| {
+                let word = &mut unvisited[other / 64];
+                let mask = 1 << (other % 64);
+                if *word & mask != 0 {
+                    *word &= !mask;
+                    remaining -= 1;
+                    stack.push(other as u32);
+                }
+            };
+            let x = index % width;
+            let y = index / width % height;
+            if x > 0 { visit(index - 1); }
+            if x + 1 < width { visit(index + 1); }
+            if y > 0 { visit(index - width); }
+            if y + 1 < height { visit(index + width); }
+            if index >= layer { visit(index - layer); }
+            if index + layer < layer * depth { visit(index + layer); }
+        }
+        remaining == 0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn connected_s01_is_kept_in_preview_when_it_fails_the_standing_rule() {
+        let scene = include_bytes!("../../../../apps/weltraum-browser/src/engine-v2/city/city-block.bin");
+        assert!(VoxelScene::read(scene).unwrap().is_floor_connected());
+        assert!(!validate_city_standing_rule(scene).unwrap());
+        assert!(validate_city_standing_rule(&scene[1..]).is_err());
+    }
+
+    #[test]
+    fn delivered_scene_preserves_occupied_cells_and_floor_connection() {
+        let bytes = include_bytes!("../../../../apps/weltraum-browser/src/engine-v2/city/city-block.bin");
+        let scene = VoxelScene::read(bytes).unwrap();
+        assert_eq!(scene.size(), [512, 128, 512]);
+        let occupied: usize = scene.runs().map(|r| usize::from(r.length)).sum();
+        assert_eq!(occupied, 2_946_022);
+        let materials: std::collections::BTreeSet<_> = scene.runs().map(|r| r.material).collect();
+        let groups: std::collections::BTreeSet<_> = scene.runs().map(|r| r.group).collect();
+        assert!(materials.into_iter().eq(1..=7));
+        assert!(groups.into_iter().eq(1..=286));
+        assert!(scene.is_floor_connected());
+    }
+
+    fn example(records: &[[u16; 6]]) -> Vec<u8> {
+        let mut bytes = b"HCIT".to_vec();
+        for n in [1u16, 3, 3, 3, 8, 0, 0, 0] {
+            bytes.extend(n.to_le_bytes());
+        }
+        bytes.extend((records.len() as u32).to_le_bytes());
+        for record in records {
+            for value in &record[..5] { bytes.extend(value.to_le_bytes()); }
+            bytes.push(record[5] as u8);
+        }
+        bytes
+    }
+
+    #[test]
+    fn preserves_labels_and_requires_face_connection_to_floor() {
+        let floor = [0, 0, 1, 1, 47, 7];
+        let shelf = [1, 0, 0, 2, 1024, 3];
+        let bytes = example(&[floor, shelf]);
+        let scene = VoxelScene::read(&bytes).unwrap();
+        assert!(scene.is_floor_connected());
+        let shelf_run = scene.runs().nth(1).unwrap();
+        assert_eq!((shelf_run.group, shelf_run.material, shelf_run.length), (1024, 3, 2));
+        let floating = example(&[floor, [1, 0, 2, 1, 2, 3]]);
+        assert!(!VoxelScene::read(&floating).unwrap().is_floor_connected());
+    }
+
+    #[test]
+    fn rejects_overlaps_and_unassigned_labels() {
+        let occupied = [0, 0, 0, 2, 3, 5];
+        for invalid in [[0, 0, 1, 1, 3, 5], [0, 0, 2, 1, 0, 5],
+                        [0, 0, 2, 1, 3, 0], [0, 0, 2, 2, 3, 5]] {
+            assert!(VoxelScene::read(&example(&[occupied, invalid])).is_err());
+        }
+    }
+}

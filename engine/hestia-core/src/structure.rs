@@ -1,6 +1,7 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 mod lagoon;
+pub mod voxel_scene;
 
 #[cfg(test)]
 use serde::Deserialize;

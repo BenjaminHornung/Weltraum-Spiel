@@ -33,3 +33,5 @@ pub use sprengplatz::{
     SPHERE_IMPULSE, SPHERE_RADIUS,
 };
 pub use structure::CELL_METERS;
+pub use structure::voxel_scene;
+pub use physics::toy_container::ToyContainer;

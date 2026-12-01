@@ -18,7 +18,7 @@ for (const variant of ["scalar", "simd"]) {
   assert.deepEqual([World.material_id("air"), stone, World.material_id("hallFloor"), sand], [0, 1, 7, 8]);
   assert.throws(() => World.material_id("Sand"), /unknown material/);
   assert.throws(() => World.material_id("unbekannt"), /unknown material/);
-  for (const id of [0, 9, 257, 1.5, NaN]) {
+  for (const id of [0, 255, 257, 1.5, NaN]) {
     assert.throws(() => World.heightfield(42n, input, id), /material/);
   }
   const legacy = World.lagoon(42n, input);

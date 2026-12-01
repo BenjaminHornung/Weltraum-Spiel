@@ -23,6 +23,7 @@ use crate::structure::{
 use crate::work::WorkBudget;
 
 mod state_hash;
+pub mod toy_container;
 
 const CELL_SIZE: f32 = CELL_METERS as f32;
 const WORLD_ORIGIN: Cell = Cell([0; 3]);
@@ -849,14 +850,8 @@ impl World {
         let mut limits = WorkLimits::for_terrain(config.terrain);
         let structure_regions = matches!(config.terrain, TerrainKind::Haus)
             .then(|| StructureRegions::prepare(&terrain, config.seed));
-        let mut validation = StabilitySearch::from_seeds(terrain.structure_cells(), config.seed);
-        let initial = validation
-            .advance(
-                &terrain,
-                &mut WorkBudget::new(usize::MAX),
-                structure_regions.as_ref(),
-            )
-            .expect("initial stability check must finish");
+        let (validation, initial) =
+            crate::stability::initial_standing_check(&terrain, config.seed, structure_regions.as_ref());
         let mut damage = DamageWork::default();
         if !initial.faces.is_empty() || initial.unsupported_cells != 0 {
             if !settle {

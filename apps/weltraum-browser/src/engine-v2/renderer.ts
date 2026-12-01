@@ -1,7 +1,10 @@
 import { Box3, Vector3 } from "three";
+import { createCityDraw } from "./stadtblock/cityDraw";
+import { cityColorWGSL } from "./stadtblock/cityMaterialShader";
+import type { CityScene } from "./stadtblock/cityDraw";
 import { blockSize, cellMeters, clockMs, type Cell, type Changes, type Poses } from "./protocol";
 import { bodyMesh, type TerrainProjection } from "./terrain";
-import { sprengplatzShader, surfacePositionResolveShader } from "./shaders";
+import { createMeshShader, sprengplatzShader, surfacePositionResolveShader } from "./shaders";
 import { createVoxelLighting, updateCasterPose, type VoxelBody } from "./voxelLighting";
 import { createGpuLoad } from "./gpuLoad";
 import { createLandscapeScene, plantBuffers } from "./lagoonScene";
@@ -87,7 +90,7 @@ export type LightProfile = "no-bodies" | "no-terrain" | "no-dirty-history" | "no
 export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean, fail: (message: string) => void,
   powerPreference?: GPUPowerPreference, cacheScene = false,
   diagnostic?: { lightProfile?: LightProfile; gpuLoad?: number; queueLimit?: 1 | 2; quality?: LagoonQuality; probeQuality?: boolean },
-  landscapeSeed?: number, siteId: TerrainSiteId = "lagune") {
+  landscapeSeed?: number, siteId: TerrainSiteId = "lagune", city?: CityScene) {
   const { lightProfile, gpuLoad, queueLimit = 2 } = diagnostic ?? {};
   const adapter = await navigator.gpu?.requestAdapter(powerPreference ? { powerPreference } : undefined);
   if (!adapter) throw new Error("WebGPU-Adapter fehlt.");
@@ -127,6 +130,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   const bindUniform = (buffer: GPUBuffer) => device.createBindGroup({
     layout: uniformLayout, entries: [{ binding: 0, resource: { buffer } }],
   });
+  const cityGeometry = city && createCityDraw(device, bindUniform, city);
+  if (city) for (const block of city.city.lightBlocks) voxelLighting.updateBlock(block);
   const frameGroup = bindUniform(frame);
   const stationaryObject = uniform(32);
   device.queue.writeBuffer(stationaryObject, 0, new Float32Array([0, 0, 0, 0, 0, 0, 0, 1]));
@@ -168,9 +173,10 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     ],
   });
   const lightLayout = device.createPipelineLayout({ bindGroupLayouts: [lightingLayout] });
-  const module = device.createShaderModule({ label: lagoon ? "Lagune" : "Sprengplatz",
+  const module = device.createShaderModule({ label: city ? "Stadtblock" : lagoon ? site.title : "Sprengplatz",
     code: lagoon ? sprengplatzShader + (atlas ? terrainMaterialShader(atlas) : "") + landscapeShader(lagoon.appearance, reduced)
-      + (measure ? plantVisibilityShader + (atlas ? blockMaterialProbeShader : groundMaterialProbeShader) : "") : sprengplatzShader });
+      + (measure ? plantVisibilityShader + (atlas ? blockMaterialProbeShader : groundMaterialProbeShader) : "")
+      : city ? createMeshShader(cityColorWGSL) : sprengplatzShader });
   const messages = (await module.getCompilationInfo()).messages.filter(message => message.type === "error");
   if (messages.length) throw new Error(messages.map(message => `${message.lineNum}: ${message.message}`).join("\n"));
   const traceOptions = {
@@ -237,7 +243,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   const bodies = new Map<number, Body>();
   const invalidation: Box3[] = [];
   let geometryBundle: GPURenderBundle;
-  let bodyMembershipChanged = false;
+  let bodyMembershipChanged = Boolean(cityGeometry);
   let bodyPosesChanged = false;
   let bindingRevision = -1;
   let buffers: ReturnType<typeof createBuffers> | undefined;
@@ -297,6 +303,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     pass.executeBundles([geometryBundle]);
     pass.setPipeline(geometry);
     pass.setBindGroup(0, frameGroup);
+    cityGeometry?.draw(pass);
     if (bodyGeometry && materialGpu && bodies.size) {
       pass.setPipeline(bodyGeometry);
       pass.setBindGroup(0, materialGpu.bodyFrame);
@@ -485,10 +492,11 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     const dirty = useHistory ? invalidation : [];
     // The first stationary frame can switch from direct geometry to a cached G-buffer.
     const historyMode = !useHistory ? 0 : stationaryFrames === 1 || bodyPosesChanged || bodyMembershipChanged || dirty.length ? 2 : 1;
-    const lightingRevision = voxelLighting.upload([...bodies.values()], bodyMembershipChanged, bodyPosesChanged, dirty);
+    const lightBodies = cityGeometry?.casters ?? [...bodies.values()];
+    const lightingRevision = voxelLighting.upload(lightBodies, bodyMembershipChanged, bodyPosesChanged, dirty);
     frameData.set([...view.eye, lagoon ? waterTime ?? (performance.now() / 1000) % 4096 : 0, ...view.right, 0, ...view.up, 0, ...view.forward, 0,
       width, height, view.tangent, width / height, ...sunDirection, 0,
-      stationaryFrames % 4, historyMode, bodies.size, dirty.length]);
+      stationaryFrames % 4, historyMode, lightBodies.length, dirty.length]);
     bodyMembershipChanged = false;
     bodyPosesChanged = false;
     invalidation.length = 0;
@@ -639,7 +647,11 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   return {
     adapterInfo, render, repeatPresent, updateTerrain, updateBodies, updatePoses,
     updateMaterialBlocks(changes: Changes) { materialGpu?.update(changes); },
+    updateToyPose(index: number, pose: Float32Array) {
+      if (cityGeometry?.updateToyPose(index,pose,invalidation)) bodyPosesChanged = true;
+    },
     dispose() {
+      cityGeometry?.dispose();
       context.unconfigure();
       device.destroy();
     },

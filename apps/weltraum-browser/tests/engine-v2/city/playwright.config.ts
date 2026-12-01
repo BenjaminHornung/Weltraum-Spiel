@@ -1,0 +1,15 @@
+import { defineConfig } from "@playwright/test";
+import { fileURLToPath } from "node:url";
+import base from "../../../playwright.engine-v2.config";
+
+const launch = base.use?.launchOptions;
+const server = base.webServer;
+if (!server || Array.isArray(server)) throw new Error("Expected product preview server");
+export default defineConfig({
+  ...base, testDir:".", testMatch:["stadtblock.spec.ts","shadows.spec.ts"],
+  webServer:{...server,cwd:fileURLToPath(new URL("../../../",import.meta.url))},
+  use:{...base.use,launchOptions:{...launch,ignoreDefaultArgs:[
+    ...(Array.isArray(launch?.ignoreDefaultArgs)?launch.ignoreDefaultArgs:[]),
+    "--disable-back-forward-cache",
+  ]}},
+});

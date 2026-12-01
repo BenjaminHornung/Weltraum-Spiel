@@ -1,0 +1,175 @@
+{
+  "format": "HCIT-v1",
+  "sourceId": "S01_testblock",
+  "dimensionsXYZ": [
+    512,
+    128,
+    512
+  ],
+  "originCellsXYZ": [
+    0,
+    0,
+    0
+  ],
+  "cellMeters": 0.125,
+  "up": "Y",
+  "occupiedVoxels": 2946022,
+  "runs": 78055,
+  "groupCount": 286,
+  "materials": [
+    {
+      "id": 1,
+      "name": "Beton",
+      "rgb": [
+        184,
+        190,
+        184
+      ],
+      "voxels": 356852
+    },
+    {
+      "id": 2,
+      "name": "Stahl",
+      "rgb": [
+        79,
+        102,
+        111
+      ],
+      "voxels": 124002
+    },
+    {
+      "id": 3,
+      "name": "Glas",
+      "rgb": [
+        80,
+        157,
+        175
+      ],
+      "voxels": 19884
+    },
+    {
+      "id": 4,
+      "name": "Ziegel",
+      "rgb": [
+        162,
+        92,
+        65
+      ],
+      "voxels": 36868
+    },
+    {
+      "id": 5,
+      "name": "Holz",
+      "rgb": [
+        157,
+        124,
+        75
+      ],
+      "voxels": 26296
+    },
+    {
+      "id": 6,
+      "name": "Asphalt",
+      "rgb": [
+        55,
+        66,
+        72
+      ],
+      "voxels": 45952
+    },
+    {
+      "id": 7,
+      "name": "Erde",
+      "rgb": [
+        111,
+        137,
+        79
+      ],
+      "voxels": 2336168
+    }
+  ],
+  "placementAnchors": [
+    {
+      "instance": "TB_B01",
+      "asset": "B01_wohnhaus_a",
+      "originCells": [
+        40,
+        12,
+        52
+      ]
+    },
+    {
+      "instance": "TB_B02",
+      "asset": "B01_wohnhaus_b",
+      "originCells": [
+        172,
+        12,
+        48
+      ]
+    },
+    {
+      "instance": "TB_B03",
+      "asset": "B02_laden_a",
+      "originCells": [
+        40,
+        12,
+        400
+      ]
+    },
+    {
+      "instance": "TB_B04",
+      "asset": "B03_werkhalle_a",
+      "originCells": [
+        390,
+        12,
+        56
+      ]
+    },
+    {
+      "instance": "TB_B05",
+      "asset": "B04_schuppen_a",
+      "originCells": [
+        172,
+        12,
+        404
+      ]
+    },
+    {
+      "instance": "TB_P01",
+      "asset": "P01_kugeltank",
+      "originCells": [
+        398,
+        12,
+        160
+      ]
+    },
+    {
+      "instance": "TB_P03",
+      "asset": "P03_containerstapel",
+      "originCells": [
+        380,
+        12,
+        404
+      ]
+    },
+    {
+      "instance": "TB_P05",
+      "asset": "P05_hochbahn_viadukt",
+      "originCells": [
+        216,
+        12,
+        242
+      ]
+    }
+  ],
+  "inputSha256": {
+    "data/scene/S01_testblock/S01_testblock.json": "2294f8124f7e48570209ec6db3f4cef184d6e4f596dfa373c5290904724ca910",
+    "data/scene/S01_testblock/S01_testblock.vox": "7d66696c4044963b1db6719c6e35ef3ec5376289fd633c31f2196695e54c68b0",
+    "data/materials.json": "48afa9622a5b0156289c391b0d620479f2b718dae5c8a1d9aa709bef8f53a6d4",
+    "data/scene/S01_testblock/S01_testblock.npz": "fd246cda2cdab0f0b121c7ed9a806a451a1715a08c8c732758a5b7f4802dbd03"
+  },
+  "gameDataSha256": "29c4a8695e4b7f6266da0bae25956f20362fc06f9f234f4b7ab00eb15130e46c",
+  "terrainGroupIds": [
+    1
+  ]
+}

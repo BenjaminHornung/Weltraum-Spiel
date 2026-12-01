@@ -56,6 +56,15 @@ declare global {
 
 export async function startEngineV2(params: URLSearchParams) {
   const route = params.get("engineV2");
+  if (route === "stadtblock") {
+    const { startStadtblock } = await import("./stadtblock/route");
+    return startStadtblock(params, async (canvas, mesh, fail) => {
+      const renderer = await createRenderer(canvas, params.get("measure") === "1", fail,
+        "high-performance", false, undefined, undefined, undefined, mesh);
+      renderer.updateTerrain(new TerrainProjection());
+      return renderer;
+    }, (canvas, initial) => createCamera(canvas, "sprengplatz", () => {}, undefined, initial));
+  }
   const building = params.get("bauwerk");
   const terrain: TerrainKind = route === "einsturz"
     ? (isReferenceScene(building) || building === "haus" || building === "turm" || building === "platte" ? building : "halle") :

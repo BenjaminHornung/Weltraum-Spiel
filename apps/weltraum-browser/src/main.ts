@@ -73,7 +73,7 @@ if (isSurfaceLabQuery(searchParams)) {
   void startSurfaceLabRoute(document, () => import("./surface-lab"));
 } else if (isHvpQuery(searchParams)) {
   void startHvpRoute(document, () => import("./hvp/hvpBootstrap"));
-} else if (isTerrainSite(searchParams.get("engineV2")) || ["sprengplatz", "haufen", "einsturz"].includes(searchParams.get("engineV2") ?? "")) {
+} else if (isTerrainSite(searchParams.get("engineV2")) || ["sprengplatz", "haufen", "einsturz", "stadtblock"].includes(searchParams.get("engineV2") ?? "")) {
   void import("./engine-v2").then(({ startEngineV2 }) => startEngineV2(searchParams));
 } else {
   startNormalRuntime();

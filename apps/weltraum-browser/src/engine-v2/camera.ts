@@ -40,9 +40,9 @@ export function initialView(terrain: TerrainKind = "sprengplatz", cameraId?: str
 }
 
 export function createCamera(canvas: HTMLCanvasElement, terrain: TerrainKind, click: (origin: Vector3, ray: Vector3) => void,
-    cameraId?: string | null) {
+    cameraId?: string | null, initial?: View) {
   const aspect = () => canvas.clientWidth / Math.max(1, canvas.clientHeight);
-  const view = initialView(terrain, cameraId, aspect());
+  const view = initial ?? initialView(terrain, cameraId, aspect());
   if (isTerrainSite(terrain)) {
     const site = terrainSite(terrain);
     const pose = cameraId && site.cameras && Object.hasOwn(site.cameras, cameraId) ? site.cameras[cameraId] : site.camera;
