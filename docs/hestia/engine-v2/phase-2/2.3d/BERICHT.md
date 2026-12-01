@@ -1,6 +1,6 @@
-# Paket 2.3d · Prüfstand
+# Paket 2.3d · Abschlussbericht
 
-Die Funktionsprüfung und die Zeitmessungen sind abgeschlossen. **Sechs von acht nativen Szenarien hielten in beiden Reihen alle Zeitvorgaben ein.** Bei 600 Dachschnitten lag der längste Schritt bei 37,14 bzw. 34,64 ms. Bei den Kugeln lagen alle Einzelschritte unter 25 ms, das Mittel der schlechtesten Sekunde lag in beiden Reihen bei 13,36 ms. Damit erfüllt das Paket die Zeitabnahme insgesamt nicht. Alle acht Endhashes stimmten je Szenario zwischen den beiden Reihen überein. [Messwerte und Prüfsummen je Fall](ZEITMESSUNG.md)
+Der Eigentümer hat Paket 2.3d fachlich abgenommen. **Sechs von acht nativen Szenarien hielten in beiden Messreihen alle Zeitvorgaben ein.** Für `hall-roof-cuts` und `hall-spheres` geht die Zeitabnahme als Ziel in das nächste Kernpaket. Bei 600 Dachschnitten dauerte der längste Schritt 37,14 bzw. 34,64 ms (Grenze 25 ms). Bei der Kugelfolge blieben alle Einzelschritte unter 25 ms. Das Mittel der schlechtesten Sekunde lag in beiden Reihen bei 13,36 ms (Ziel höchstens 8 ms). Alle acht Endhashes stimmten je Szenario zwischen den beiden Reihen überein. [Messwerte und Prüfsummen je Fall](ZEITMESSUNG.md)
 
 Arbeitsbasis ist der veröffentlichte 2.3c-Commit `9aa0f08d5c8a394df19582b8f39a9615df6b7e21`. Der Rust-Kern, die Engine-V2-Browserquellen und die öffentlichen WASM-Dateien dieser Basis stimmen mit dem veröffentlichten 2.3c-Abschluss `788bfde04655253db3af8183764af07a1f2c89de` überein. 2.3c enthält 64 gültige Hauptläufe und vier gültige Halbtaktläufe. Die verbliebenen Zeitüberschreitungen sind im Abschlussbericht festgehalten.
 
@@ -27,9 +27,18 @@ Der Kandidat mit belegter Voxelbox bestand 40 native Kerntests, die 72 Referenzf
 | 10 | Überhang mit kippendem Rest | Nach den ersten vier Zellen erfasste die Standprüfung den Rest aus 17 Zellen. Die publizierten Teile enthielten 1, 3, 8 und 9 Zellen. |
 | 11 | Gedrehte Zwölf-Voxel-Stütze unter schlafendem Balken | Die neue Rasterlage hätte mehr als 10 cm tragende Höhe verloren. Der Kern erhielt die ursprüngliche Stütze. |
 | 12 | Prüfsumme und Worker-Aufzeichnung | In allen elf Browser-Bildfolgen ergab ein frischer Worker aus denselben Eingaben denselben Endhash. Der Test prüft die WASM-Prüfsumme, Befehle, Schritte und Übereinstimmung mit dem letzten Bild. |
-| 13 | Kontaktvergleich und Patch-Rückbau | Auf den finalen Dateien waren 12 von 12 Kontaktframes mit 45 Kontakten bitgleich. Beide Rückbauten auf LF-Dateien bestanden mit Git unter Windows und `core.autocrlf=false`. Ein nativer Linux-Lauf bleibt offen. Auf dem Prüfrechner stand keine Linux-Laufzeit bereit. |
+| 13 | Kontaktvergleich und Patch-Rückbau | Unter Windows waren alle 12 Kontaktbilder mit insgesamt 45 Kontakten bitgleich. Der Rückbau beider Patches gelang mit Git auf LF-Dateien bei `core.autocrlf=false`. Der Planer bestätigte den Kontaktvergleich und beide Rückbauten auch unter Linux. |
 
 Die unveränderte WASM-Prüfvorlage der unabhängigen Gegenprüfung lief insgesamt 20-mal, je zweimal für fünf Fälle in Scalar und SIMD. Alle zehn Paare ergaben denselben Endhash und Hash der Schrittfolge. Die Originaldaten stehen im [Prüfbericht der Gegenprobe](WASM-GEGENPROBE.md).
+
+## Linux-Gegenprobe des Planers
+
+Unter Linux bestanden alle 40 Kerntests und alle drei Dauereingriffstests. `compare_voxel_contacts.py` ergab vor und nach dem Parry-Patch 12 identische Kontaktbilder mit insgesamt 45 Kontakten. Der geordnete Kontaktstrom hatte auf Linux und Windows dieselbe SHA-256-Prüfsumme `d4aceead769dc87021daf53c3374bae45b154a3964310a90d1a770947dd1f784`. Der Planer konnte beide Physikpatches unter Linux zurücknehmen.
+
+## Offene fachliche Befunde
+
+- **Erster Aufprallbruch.** Im Kontrollfall brach das Dach erstmals in Schritt 104. Bei `hall-continuous` geschah das in Schritt 182 (78 Schritte später), bei `hall-impact-pressure` in Schritt 178 (74 Schritte später).
+- **Partikelanteil bei `hall-spheres`.** 45 % der Bruchstückzellen wurden zu Partikeln. Bezogen auf alle zu Beginn vorhandenen Zellen lagen am Ende des Laufs 22 % als Partikel vor.
 
 ## Auflager der Referenzbauwerke
 
