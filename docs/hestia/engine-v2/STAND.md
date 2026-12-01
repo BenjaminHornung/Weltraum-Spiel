@@ -619,6 +619,29 @@ Vom Planer geprüft:
 - Brauchbar: die Rechenregeln (Abschnittsformel, Vorzeichen der Streufunktion, Zusammenfassen von Dichten), die Speicherrechnung, die Regeln zu Sonne und Schattengenerationen und der Hinweis, dass das Wetterfeld weit über die Sichtweite hinausreichen muss.
 - Was der Planer daraus zieht: Nebel und Wolken bleiben Schritt 6 der Bildspur, nach linearen Farben. Davor braucht es einen kleinen Versuch auf der Grafikkarte, weil alle Zeiten geraten sind. Der Nebel muss die Belegung der Voxelwelt kennen, sonst füllt er Häuser und Höhlen. Dasselbe Raster soll später Rauch und Staub aufnehmen.
 
+**Explosionen, Druckwellen und Werkzeuge (Bericht 38 KB und Python-Referenz; vom Planer ganz gelesen; durch Unteragent geprüft: 31 Tests und Hauptlauf ausgeführt, Ergebnisse bytegleich, eigene Grenzfälle):** ein ehrlicher Entwurf mit sauberer Energiebuchhaltung. Als Kraterform und für große Ladungen noch nicht brauchbar.
+
+- Vorschlag: Die feste Abtragsform (Granate: 5.000 Zellen ohne Rücksicht auf den Stoff) wird durch einen Auftrag mit Energiekonten ersetzt. Die Energie läuft in 4.096 Richtungen durch die Zellen; jede Zelle kostet Arbeit nach Stoff (Bruch, Zerkleinerung, Anheben, Auswurf). Was nicht reicht, bleibt als Vorschaden in der Zelle. Ein eigenes Konto „ungelöst" verhindert, dass ein Arbeitslimit als Energieverlust versteckt wird.
+- Stofftabelle mit acht Stoffen als Spielwerte (Sand, Erde, Kalkstein, Mauerwerk, Beton, Stahl, Glas, Holz): Dichte, Rissarbeit, Zerkleinerungsarbeit, Reibung, Rückprall. Arbeit je Zelle zum Beispiel Sand 59 J, Beton 2.349 J, Stahl 100.000 J.
+- Ergebnis bei 1 MJ (davon 400 kJ ins Material): Sand 1.891 Zellen (1,25 m tief, 2,6 m breit), Kalkstein 153, Beton 79, Stahl 1. Nachgerechnet, stimmt. Die Kratergröße wächst mit der dritten Wurzel der Energie (vom Prüfer gemessen: Exponent 0,29 bis 0,33).
+- Druckwelle: Näherung mit Dreieckspuls; jedes Richtungspaket trifft das erste Hindernis. Impuls auf Körper mit Energiegrenze samt Drehung. Beispiel: Ein Würfel von 20 kg in 2,8 m Abstand bekommt 22 N·s, also 1,1 m/s; hinter einer Mauer 0. Glasscheiben sind dünne Platten mit eigener Bruchprüfung (offen brechen 8 von 8 Scheiben, hinter einer Mauer 4 von 8).
+- Werkzeuge: nur eine Formel (Leistung mal Zeit mal Wirkungsgrad, geteilt durch die Arbeit je Zelle). 250 J schaffen 4 Zellen Sand, 1 Zelle Erde, 0 Zellen Stein. Keine Werkzeugform, kein Bohrer.
+- Mängel aus der Prüfung:
+  - Keine Ladung in Kilogramm und kein bekanntes Sprenggesetz; die Energie ist eine freie Spielgröße. Die Aufteilung 40 % Material, 20 % Luft, 40 % Rest ist gesetzt.
+  - Die Krater sind zu tief für ihre Breite (sagt der Bericht selbst). Es fehlt das Nachrutschen und Zurückfallen, also die Schuttschicht.
+  - Bei größeren Ladungen wird der Krater löchrig: Mit 4.096 Richtungen bleiben bei rund 10 kg Sprengstoff-Gegenwert 7,5 % der inneren Zellen stehen. Ein Krater von 10 m ist auch mit 65.536 Richtungen nicht ausgerechnet.
+  - Nicht symmetrisch: Spiegelt oder dreht man die Lage, ändern sich 2 bis 4 % der Zellen. Liegt die Quelle an einer Zellecke statt in der Mitte, ändert sich die Zellzahl um rund 10 %.
+  - Zwei Ladungen nacheinander tragen 5 bis 17 % weniger ab als eine doppelte, weil der Vorschaden nicht übernommen werden kann.
+  - Nur ein Stoff je Rechnung. Schichten und Mauern im Materialweg kann die Lieferung nicht. Der Prüfer hat es mit eigenem Zusatz gerechnet: Eine Betonwand von 0,25 m hält 4 MJ fast ganz ab, eine Holzwand nicht.
+  - Im Druckweg ist eine Mauer nur ein Schalter: Dicke und Stoff sind gleichgültig, die Mauer nimmt keinen Schaden, um die Ecke kommt nichts.
+  - Die Massenbilanz ist eine Gleichsetzung (Zellzahl mal Dichte); ein Ziel für das abgetragene Material gibt es nicht.
+  - Die Lieferung baut auf Paket 2.3 auf, nicht auf 2.3d, und kennt die Bruchenergie je Stoff aus `materials.json` nicht.
+- Kosten: Ein Krater bei 1 MJ braucht 37.000 bis 93.000 Arbeitseinheiten, bei 8.192 je Schritt also 5 bis 12 Schritte (83 bis 200 ms) bis zum fertigen Krater. Ein Krater von 10 m braucht rund 10 Mio. Einheiten, das wären 22 Sekunden. Die Arbeit ist in Portionen teilbar, und das Ergebnis hängt nicht von der Portionsgröße ab (getestet).
+- Befund zum Kern: Die Lagune besteht physikalisch aus einem einzigen Stoff; Sand und Boden sind nur Farben. Der „Impuls" der Kugel ist eine Geschwindigkeit, kein Impuls.
+- Die Quellen ließen sich nicht öffnen (Netzsperre).
+- Brauchbar: der Energievertrag mit Konten und „ungelöst"; die gemeinsame Auswertung je Wellenfront (unabhängig von der Reihenfolge, vom Prüfer mit Zufallsreihenfolgen bestätigt); die Trennung der vier Stoffgrößen; die Impulsregel mit Energiegrenze; dünne Scheiben als eigene Bauteile statt als volle Zellen.
+- Was der Planer daraus zieht: Explosion nach Energie kommt nach der Schuttschicht, nicht davor, weil erst sie dem Aushub ein Ziel und dem Krater die richtige Form gibt. Erste Voraussetzung ist ein Stoffkatalog im Kern mit echten Stoffen je Zelle. Die Zahl der Richtungen muss mit der Kratergröße wachsen, und die Richtungen müssen symmetrisch liegen.
+
 ### Gesamtauswertung der Berichte vom 01.12. (Planer)
 
 | Bericht | Urteil | Übernehmen | Vorher nötig |
