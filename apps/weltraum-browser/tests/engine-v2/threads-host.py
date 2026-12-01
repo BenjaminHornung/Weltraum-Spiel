@@ -75,7 +75,14 @@ def main(out, options):
     try:
         job = check(WIN.CreateJobObjectW(None, None))
         try:
-            argv = [shutil.which("node"), str(HERE / "threads-evidence.mjs"), str(out), *options]
+            node = shutil.which("node")
+            if options[:1] == ["playwright"]:
+                cli = HERE.parents[1] / "node_modules" / "@playwright" / "test" / "cli.js"
+                gate = ('process.stdin.once("data", () => { process.stdin.pause(); '
+                        'const [, cli, ...args] = process.argv; process.argv = [process.execPath, cli, ...args]; require(cli); });')
+                argv = [node, "-e", gate, str(cli), *options[1:]]
+            else:
+                argv = [node, str(HERE / "threads-evidence.mjs"), str(out), *options]
             with (out / "host.jsonl").open("x", encoding="utf-8") as log, subprocess.Popen(
                 argv, env={**os.environ, "HESTIA_MEASURE_GATE": "1"}, stdin=subprocess.PIPE,
             ) as process:
