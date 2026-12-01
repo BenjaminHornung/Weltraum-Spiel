@@ -393,6 +393,22 @@ Vom Planer zusätzlich genannt, weil sie zu einem Stand der Technik gehören: Fe
 
 Vom Planer am 01.12. an ChatGPT vorgeschlagene Aufträge (Ergebnisse stehen aus): Gegenprüfung 2.3d; Schuttschicht mit echten Partikelströmen; Welt-Vertrag als Referenz; Wind in ganzen Zellschritten; Bauwerke als Voxelmodelle; Biompakete (sechs Biome); Stadt-Baukasten; Tragfähigkeit (Druck und Spannweite) an den sechs Testbauwerken; Bildgrundlage, Hochskalierung und Zwischenbilder im Browser (aktueller Stand); Strahlenlicht mit Referenzbild durch Pfadverfolgung aus eigenen Daten; Explosion nach Energie mit Druckwelle und Stoffwerten; Nebel, Wolken und Tageszeit; Threads im Kern (aktueller Stand); Feuer und Rauch.
 
+### Berichte von ChatGPT vom 01.12. (Branch `research/hestia-reports-2026-12-01`, 20 Dateien, 239 MB)
+
+Geliefert: Gegenprüfung 2.3d mit Schuttschicht, Bauwerke, sechs Biome, Welt-Vertrag, Stadt-Baukasten, WebGPU-Stand, Windraster V5. Leer geliefert: Bericht zu Threads (0 Byte). Noch nicht geliefert: Tragfähigkeit, Strahlenlicht mit Referenzbild, Explosion nach Energie, Nebel und Wolken, Feuer und Rauch. Die Prüfung läuft über Unteragenten; Urteile werden hier nachgetragen.
+
+**WebGPU-Stand (Bericht geprüft durch Unteragent mit Webquellen, 25 Aussagen):** Die Browser-Seite stimmt fast durchweg; zehn zufällig gezogene Quellenangaben existieren und sagen, was der Bericht behauptet.
+
+- Ohne Schalter nutzbar (Chrome und Edge ab 155): Zeichenfläche mit `rgba16float` und Ausgabe mit großem Helligkeitsumfang (`toneMapping: extended`, seit Chrome 129), lineare Farbräume der Zeichenfläche (155), grobe Zeitstempel (100 Mikrosekunden), Immediates (150), `texture-formats-tier1`, `dual-source-blending`, `clip-distances`, `float32-filterable`.
+- Nur mit Abfrage und Ausweichweg: `shader-f16`, `subgroups`, `texture-formats-tier2`, `bgra8unorm-storage`.
+- Nur mit Entwicklerschalter: feine Zeitstempel, Bindless.
+- Im Browser nicht möglich: DLSS, XeSS, FSR 4, Zwischenbilder der Hersteller, Hardware-Strahlverfolgung (Normung erst im Oktober 2026 begonnen), eigene Kontrolle über die Bildausgabe.
+- Freie Bausteine: `pmndrs/upscaler` (MIT, WGSL, FSR-1-Port und zeitliche Hochskalierung, erst seit Juli 2026), `sp-fidelity` (FSR-2/3-Port, laut eigener Angabe vollständig von KI-Agenten erzeugt, nur auf Apple geprüft: als Lesevorlage, nicht als Abhängigkeit), three.js `TRAANode`, `TAAUNode`, `FSR1Node`.
+- Warnung aus den Messungen: In der einzigen gemessenen Szene war das hochskalierte Bild teurer als das native (4,30 gegen 3,0 ms). Hochskalierung lohnt erst, wenn das Bild teuer ist, also mit Strahlenlicht.
+- Fehler im Bericht beim nativen Weg: wgpu hat Strahlabfragen experimentell auch unter DX12, nicht nur Vulkan; für DLSS gibt es eine gepflegte Anbindung (`dlss_wgpu`), aber nur unter Vulkan. Das widerspricht der Empfehlung „DX12 als Grundlage": XeSS und FSR-Zwischenbilder wollen DX12, DLSS über die Anbindung Vulkan.
+- Nicht prüfbar: Verhalten der Ausgabe mit großem Helligkeitsumfang auf den drei Testgeräten; tatsächliche Funktionslisten der drei Grafikkarten.
+- Reihenfolge für die Bildspur: 1 Funktionslisten der drei Karten auslesen, 2 lineare Farben mit Tonwertkurve, 3 Tiefe und Bewegungsvektoren ohne Zittern, 4 zeitliche Kantenglättung, 5 Strahlenlicht in Rechenshadern (im Bericht ausgelassen, obwohl sein Entrauschen 3 und 4 braucht), 6 zeitliche Hochskalierung, 7 nativer Bau, 8 Zwischenbilder.
+
 Vorschlag des Planers: zwei Spuren nebeneinander wie bisher. Kernspur: Zusammenführung, Schuttschicht mit Tragfähigkeit, Große Welt, Wasser, Wetter. Bildspur: Bildgrundlage, Strahlenlicht, Nebel und Wolken mit Tageszeit, Hochskalierung; zuletzt nativer Bau mit Hersteller-Verfahren und Zwischenbildern.
 
 ## 7. Was läuft und was als Nächstes kommt
@@ -421,6 +437,8 @@ Reihenfolge danach:
 - Bildqualität braucht eigene, sichtbare Abnahmepunkte und Zwischenbilder für den Eigentümer.
 - Ergebnisse kommen als ZIP unter 30 MB mit Bericht, Rohdaten und Bildern.
 - Rechercheergebnisse gelten erst nach Prüfung gegen Code oder Messung.
+- Unteragenten des Planers laufen mit Sonnet 5.5 auf mittlerer Stufe (Vorgabe des Eigentümers vom 01.12., wegen des Kontingents). Der Planer prüft die Kernaussagen selbst gegen.
+- Das GitHub-Repository ist öffentlich (am 01.12. festgestellt). Große Archive gehören in ein eigenes Repository, nicht in dieses.
 
 ## 9. Korrekturen an früheren Aussagen des Planers
 
