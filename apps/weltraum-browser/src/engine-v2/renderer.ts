@@ -11,6 +11,7 @@ import { createLandscapeShadows } from "./landscapeShadows";
 import { createPlantLayer } from "./plantLayer";
 import { createPlantVisibilityProbe, plantVisibilityShader, type PlantVisibilityResult } from "./plantVisibilityProbe";
 import { createGroundMaterialProbe, groundMaterialProbeShader, type GroundMaterialSample } from "./groundMaterialProbe";
+import { lagoonQualityProfiles, type LagoonQuality } from "./lagoonQuality";
 
 interface Mesh {
   buffer: GPUBuffer;
@@ -78,11 +79,12 @@ export type LightProfile = "no-bodies" | "no-terrain" | "no-dirty-history" | "no
 
 export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean, fail: (message: string) => void,
   powerPreference?: GPUPowerPreference, cacheScene = false,
-  diagnostic?: { lightProfile?: LightProfile; gpuLoad?: number; queueLimit?: 1 | 2 }, lagoonSeed?: number) {
+  diagnostic?: { lightProfile?: LightProfile; gpuLoad?: number; queueLimit?: 1 | 2; quality?: LagoonQuality; probeQuality?: boolean },
+  lagoonSeed?: number) {
   const { lightProfile, gpuLoad, queueLimit = 2 } = diagnostic ?? {};
   const adapter = await navigator.gpu?.requestAdapter(powerPreference ? { powerPreference } : undefined);
   if (!adapter) throw new Error("WebGPU-Adapter fehlt.");
-  const timed = measure && adapter.features.has("timestamp-query");
+  const timed = Boolean(measure || diagnostic?.probeQuality) && adapter.features.has("timestamp-query");
   const device = await adapter.requestDevice({ requiredFeatures: timed ? ["timestamp-query"] : [] });
   const { vendor, device: deviceId, architecture, description, isFallbackAdapter } = adapter.info;
   const adapterInfo = { vendor, device: deviceId, architecture, description, isFallbackAdapter, timestampQuery: timed };
@@ -94,13 +96,16 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   device.addEventListener("uncapturederror", event => fail(event.error.message));
   void device.lost.then(info => { if (info.reason !== "destroyed") fail(info.message); });
 
-  const reduced = /intel|0x8086/i.test(vendor);
+  const quality = diagnostic?.quality ?? 2;
+  const profile = lagoonQualityProfiles[quality];
+  const reduced = quality === 1;
   const lagoon = lagoonSeed === undefined ? undefined : await createLagoonScene(device, lagoonSeed, measure, reduced);
   const sunDirection = lagoon ? new Vector3(...lagoonAppearance.sun).normalize() : sun;
-  const shadows = lagoon ? await createLandscapeShadows(device, reduced, lagoonAppearance.sun, vertexBuffers, plantBuffers, timed, lagoon.drawStaticOccluders) : undefined;
+  const shadows = lagoon ? await createLandscapeShadows(device, profile.shadowResolution, lagoonAppearance.sun,
+    vertexBuffers, plantBuffers, timed, lagoon.drawStaticOccluders) : undefined;
   let coreShadowDirty = true;
   const lightFormat = lagoon ? "rgba16float" : posFormat;
-  const lightStride = lagoon && reduced ? 4 : 2;
+  const lightStride = lagoon ? profile.lightStride : 2;
   const frameData = new Float32Array(28);
   const uniform = (size: number) => device.createBuffer({ size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const frame = uniform(frameData.byteLength);
@@ -184,7 +189,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     }),
     device.createRenderPipelineAsync({
       label: "Lagoon water", layout: lightLayout, vertex: { module, entryPoint: "fullScreen" },
-      fragment: { module, entryPoint: "lagoonWater", targets: [{ format, blend: {
+      fragment: { module, entryPoint: "lagoonWater", constants: { lightStride }, targets: [{ format, blend: {
         color: { srcFactor: "src-alpha", dstFactor: "one-minus-src-alpha", operation: "add" },
         alpha: { srcFactor: "one", dstFactor: "one-minus-src-alpha", operation: "add" },
       } }] },
@@ -415,7 +420,9 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     return submit(encoder);
   }
 
-  function render(view: View) {
+  function render(view: View, { recordGpuTime = measure, inspect = false, waterTime, exportLandMask = false }: {
+    recordGpuTime?: boolean; inspect?: boolean; waterTime?: number; exportLandMask?: boolean;
+  } = {}) {
     const width = Math.max(1, Math.min(device.limits.maxTextureDimension2D, Math.round(canvas.clientWidth * devicePixelRatio)));
     const height = Math.max(1, Math.min(device.limits.maxTextureDimension2D, Math.round(canvas.clientHeight * devicePixelRatio)));
     resize(width, height);
@@ -423,7 +430,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     const useHistory = historyValid && lastEye.equals(view.eye) && lastForward.equals(view.forward);
     const dirty = useHistory ? invalidation : [];
     const lightingRevision = voxelLighting.upload([...bodies.values()], bodyMembershipChanged, bodyPosesChanged, dirty);
-    frameData.set([...view.eye, lagoon ? (performance.now() / 1000) % 4096 : 0, ...view.right, 0, ...view.up, 0, ...view.forward, 0,
+    frameData.set([...view.eye, lagoon ? waterTime ?? (performance.now() / 1000) % 4096 : 0, ...view.right, 0, ...view.up, 0, ...view.forward, 0,
       width, height, view.tangent, width / height, ...sunDirection, 0,
       frameIndex % 4, Number(useHistory), bodies.size, dirty.length]);
     bodyMembershipChanged = false;
@@ -436,7 +443,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     device.queue.writeBuffer(frame, 0, frameData);
     const { position, normal, light } = buffers!.sets[index];
     const encoder = device.createCommandEncoder();
-    const readback = readbacks.find(slot => !slot.busy);
+    const readback = recordGpuTime ? readbacks.find(slot => !slot.busy) : undefined;
     const timestamps = (first: number) => readback && queries ? {
       timestampWrites: { querySet: queries, beginningOfPassWriteIndex: first, endOfPassWriteIndex: first + 1 },
     } : {};
@@ -460,7 +467,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       lagoon.drawFar(geometryPass, view, width/height);
     }
     geometryPass.end();
-    const probeThisFrame = frameIndex === 3 && capturePlantVisibility !== undefined;
+    const probeThisFrame = (frameIndex === 3 || inspect) && capturePlantVisibility !== undefined;
     if (lagoon && plantPipeline && plantLayer) {
       const drawVegetation=(pass:GPURenderPassEncoder)=>{
         pass.setPipeline(plantPipeline);pass.setBindGroup(0,frameGroup);pass.setBindGroup(1,stationaryGroup);
@@ -523,7 +530,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     }
     const readGround=probeThisFrame && probeGround ? probeGround(encoder,width,height,composeGroups[index]) : undefined;
     const readPlantVisibility = probeThisFrame && lagoon && capturePlantVisibility
-      ? capturePlantVisibility(encoder, width, height, frame, buffers!.depth.view, position.view, lagoon.probeGroves(), view)
+      ? capturePlantVisibility(encoder, width, height, frame, buffers!.depth.view, position.view, lagoon.probeGroves(), view, exportLandMask)
       : undefined;
     const result = submit(encoder);
     if(readGround) void readGround().then(result=>{groundMaterials=result;}).catch(error=>fail(String(error)));
@@ -564,6 +571,10 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
 
   return {
     adapterInfo, render, repeatPresent, updateTerrain, updateBodies, updatePoses,
+    dispose() {
+      context.unconfigure();
+      device.destroy();
+    },
     lagoonStats() {
       if (!lagoon) return undefined;
       const pixels=canvas.width*canvas.height;
@@ -574,7 +585,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       for(const item of terrain.values()) bytes+=item.buffer.size;
       for(const item of bodies.values()) bytes+=item.mesh.buffer.size+item.object.size;
       for(const entry of voxelLighting.bindings()) bytes+=entry.resource.buffer.size;
-      return { ...lagoon.stats, gpuBytes:bytes+shadows!.bytes+(plantLayer?.bytes??0), visibleTerrainMeters, plantVisibility, groundMaterials,
+      return { ...lagoon.stats, quality, gpuBytes:bytes+shadows!.bytes+(plantLayer?.bytes??0), visibleTerrainMeters, plantVisibility, groundMaterials,
         shadowResolution:shadows!.size, staticShadowGpuMs:shadows!.staticGpuMs, lightStride, ambientDirections:reduced ? 4 : 8 };
     },
     canRender: () => inFlight < queueLimit,

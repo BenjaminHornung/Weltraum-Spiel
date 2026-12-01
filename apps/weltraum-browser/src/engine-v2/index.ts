@@ -5,6 +5,7 @@ import { createRenderer, type GpuTimes, type LightProfile } from "./renderer";
 import { TerrainProjection } from "./terrain";
 import { createParticles } from "./particles";
 import { lagoonDefaultSeed } from "./lagoonTerrain";
+import { lagoonQualityProfiles, qualityFromProbe, requestedLagoonQuality, type LagoonQuality } from "./lagoonQuality";
 import "./sprengplatz.css";
 
 type StepSample = Pick<Extract<WorkerUpdate, { type: "step" }>, "report" | "startedAt" | "endedAt" | "edits"> &
@@ -32,6 +33,7 @@ export interface EngineV2Measurement {
   queueLimit: 1 | 2;
   coreMemoryBytes?: number;
   lagoon?: ReturnType<Awaited<ReturnType<typeof createRenderer>>["lagoonStats"]>;
+  quality?: { requested: string | null; effective: LagoonQuality; reason: "address" | "gpu-probe" | "no-gpu-timing"; probeGpuMs: number[] };
   cameraPosition?: number[];
   steps: StepSample[];
   frames: FrameSample[];
@@ -151,13 +153,19 @@ export async function startEngineV2(params: URLSearchParams) {
   }
 
   try {
-    const renderer = await createRenderer(canvas, Boolean(measurement), fail,
-      params.get("gpu") === "arc" ? undefined : "high-performance", cacheScene, { ...diagnostic, queueLimit },
-      terrain === "lagune" ? lagoonSeed : undefined);
+    const lagoon = terrain === "lagune";
+    const qualityParam = params.get("qualitaet");
+    const forcedQuality = lagoon ? requestedLagoonQuality(qualityParam) : undefined;
+    const autoQuality = lagoon && forcedQuality === undefined;
+    let quality = forcedQuality ?? 2;
+    const makeRenderer = (level: LagoonQuality, probeQuality = false) => createRenderer(canvas, measure, fail,
+      params.get("gpu") === "arc" ? undefined : "high-performance", cacheScene,
+      { ...diagnostic, queueLimit, quality: level, probeQuality }, lagoon ? lagoonSeed : undefined);
+    let renderer = await makeRenderer(quality, autoQuality);
     if (measurement) {
       measurement.adapter = renderer.adapterInfo;
-      if (terrain === "lagune") Object.defineProperties(measurement, {
-        lagoon: { enumerable: true, get: renderer.lagoonStats },
+      if (lagoon) Object.defineProperties(measurement, {
+        lagoon: { enumerable: true, get: () => renderer.lagoonStats() },
         cameraPosition: { enumerable: true, get: () => camera.view.eye.toArray() },
       });
     }
@@ -183,6 +191,36 @@ export async function startEngineV2(params: URLSearchParams) {
     let nextFrameAt = 0;
     const skipped = { throttle: 0, gpuBusy: 0, longestRafGapMs: 0 };
 
+    async function prepareView() {
+      const probeGpuMs: number[] = [];
+      if (autoQuality && renderer.adapterInfo.timestampQuery) {
+        status.textContent = "Messe Grafikkartenzeit der Lagune …";
+        renderer.updateTerrain(projection);
+        for (let index = 0; index < 9 && !failed; index++) {
+          const eye = camera.view.eye.clone().addScaledVector(camera.view.right, 0.03 * Math.max(0, index - 3));
+          const frame = renderer.render({ ...camera.view, eye }, { recordGpuTime: true });
+          const [, gpu] = await Promise.all([frame.done, frame.gpu]);
+          if (index >= 4 && gpu && Number.isFinite(gpu.frameMs) && gpu.frameMs > 0) probeGpuMs.push(gpu.frameMs);
+        }
+        if (failed) return;
+        if (probeGpuMs.length === 5) {
+          quality = qualityFromProbe(Math.max(...probeGpuMs));
+          if (quality !== 2) {
+            renderer.dispose();
+            renderer = await makeRenderer(quality);
+            projection.invalidate();
+          }
+        }
+      }
+      root.dataset.qualitaet = String(quality);
+      if (measurement) {
+        measurement.adapter = renderer.adapterInfo;
+        measurement.quality = { requested: qualityParam, effective: quality,
+          reason: forcedQuality ? "address" : probeGpuMs.length === 5 ? "gpu-probe" : "no-gpu-timing", probeGpuMs };
+      }
+      loaded = true;
+    }
+
     worker.onmessage = ({ data }: MessageEvent<WorkerUpdate>) => {
       const receivedAt = measurement ? clockMs() : 0;
       if (data.type === "error") {
@@ -195,7 +233,8 @@ export async function startEngineV2(params: URLSearchParams) {
         bodyChanges.push(data.changes);
       }
       if (data.type === "ready") {
-        loaded = true;
+        if (lagoon) void prepareView().catch(error => fail(String(error)));
+        else loaded = true;
         return;
       }
       if (!diagnostic?.omitDynamicProjection && data.changes.particleCellCounts.length) {
@@ -295,7 +334,7 @@ export async function startEngineV2(params: URLSearchParams) {
         void frame.done.then(() => {
           if (!failed) {
             root.dataset.state = "ready";
-            status.textContent = "";
+            status.textContent = lagoon ? `Stufe ${quality} · ${lagoonQualityProfiles[quality].name}` : "";
           }
         }).catch(error => fail(String(error)));
       }

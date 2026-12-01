@@ -143,5 +143,12 @@ export function buildLandscape(terrain: LagoonTerrain, exteriorBase: number) {
       faces.push(x0 + rowStart * step, rowTop, z, 3, step, (side - rowStart) * step);
     }
   }
-  return { chunks, surface };
+  function placementSurface(x: number, z: number) {
+    if (!tileAt(x, z)) return exteriorBase;
+    const tx = Math.floor(x / edge) * edge, tz = Math.floor(z / edge) * edge;
+    const step = inCore(x, z) || terrain.placementRockTile(tx, tz) ? cellMeters : tileStep(tx, tz);
+    const center = (value: number) => (Math.floor(value / step) + .5) * step;
+    return terrain.placementSurface(center(x), center(z));
+  }
+  return { chunks, surface, placementSurface };
 }

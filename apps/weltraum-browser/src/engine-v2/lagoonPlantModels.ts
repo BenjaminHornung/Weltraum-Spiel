@@ -16,10 +16,14 @@ export async function loadLagoonPlantModels(paletteStart: number): Promise<Lagoo
   const geometry = new Uint8Array(await response.arrayBuffer());
   if (geometry.byteLength !== manifest.geometryBytes) throw new Error("Incomplete lagoon plant geometry");
 
-  // Each used template/LOD has one shared buffer for all its instances and passes.
+  const meshes = new Map<string, Float32Array<ArrayBuffer>>();
+  // Shared LOD ranges return the same mesh so the scene can reuse one GPU buffer.
   return (id, detail) => {
     const model = manifest.models[id];
     const { offset, quads } = model.lods[detail];
+    const key = `${offset}:${quads}`;
+    const cached = meshes.get(key);
+    if (cached) return cached;
     const [ax, ay, az] = model.anchorCells;
     const vertices = new Float32Array(quads * 24);
     let cursor = 0;
@@ -44,6 +48,7 @@ export async function loadLagoonPlantModels(paletteStart: number): Promise<Lagoo
         cursor += 4;
       }
     }
+    meshes.set(key, vertices);
     return vertices;
   };
 }

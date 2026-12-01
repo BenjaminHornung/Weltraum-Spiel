@@ -53,7 +53,7 @@ fn columnTop(xz:vec2f,layer:i32)->f32 {
   }
   return ${heightTop}.0-depth*${heightRange}.0;
 }
-fn landscapeAmbient(p:vec3f,n:vec3f) -> f32 {
+fn landscapeAmbient(p:vec3f,n:vec3f,ledgeWeight:f32) -> f32 {
   let layer=cascadeAt(p.xz);
   let texel=cascadeSpans[layer]/f32(textureDimensions(occluders).x);
   let directions=array<vec2f,8>(vec2f(1,0),vec2f(0,1),vec2f(-1,0),vec2f(0,-1),
@@ -65,7 +65,15 @@ fn landscapeAmbient(p:vec3f,n:vec3f) -> f32 {
     let height=columnTop(p.xz+dir*radius,layer)-p.y-.20;
     // A locally planar slope should see the sky above its own tangent plane.
     let tangentRise=-dot(n.xz,dir)*radius/max(n.y,.35);
-    let slope=max(0.,height-max(0.,tangentRise))/radius;
+    var slope=max(0.,height-max(0.,tangentRise))/radius;
+    if(ledgeWeight>0. && i<4 && w>0.) {
+      // Include the horizon cast by the adjacent ledge in this azimuth.
+      let reach=max(.25,texel*2.);
+      let receiver=p+n*.04;
+      let rise=columnTop(receiver.xz+dir*reach,layer)-receiver.y;
+      let tangent=max(0.,-dot(n.xz,dir)*reach/max(n.y,.35));
+      slope=mix(slope,max(slope,(rise-tangent)/reach),ledgeWeight);
+    }
     blocked+=w*slope*inverseSqrt(1.+slope*slope);weight+=w;
   }
   return 1.-.77*blocked/max(.01,weight);
@@ -73,10 +81,9 @@ fn landscapeAmbient(p:vec3f,n:vec3f) -> f32 {
 `;
 }
 
-export async function createLandscapeShadows(device: GPUDevice, reduced: boolean, sun: readonly number[],
+export async function createLandscapeShadows(device: GPUDevice, size: number, sun: readonly number[],
   geometryLayout: GPUVertexBufferLayout[], plantLayout: GPUVertexBufferLayout[], timed: boolean,
   drawStatic: (pass: GPURenderPassEncoder, plants: boolean) => void) {
-  const size = reduced ? 1024 : 2048;
   const texture = device.createTexture({label:"Landscape sun and sky occluders",size:[size,size,8],
     format:"depth24plus",usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING});
   const shader = device.createShaderModule({code:shadowCoordinates + /* wgsl */ `

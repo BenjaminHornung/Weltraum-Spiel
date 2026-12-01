@@ -139,11 +139,11 @@ def attach_vine(cells, vine, join, structural):
     return added
 
 
-def coarsen(cells, stride, structural, tree):
+def coarsen(cells, stride, structural, tree, minimum_fraction=0.14):
     buckets = defaultdict(Counter)
     for (x, y, z), color in cells.items():
         buckets[x // stride, y // stride, z // stride][color] += 1
-    minimum = math.ceil(stride ** 3 * 0.14)
+    minimum = max(1, math.ceil(stride ** 3 * minimum_fraction))
     coarse = {}
     for cell, counts in buckets.items():
         color = min(counts, key=lambda color: (color not in structural, -counts[color], color))
@@ -235,13 +235,15 @@ def compile_models(sources):
             output["vine"] = {"source": vine_model["filename"], "sourceSha256": checksum,
                               "sourceTop": VINE_TOP, "crownCell": join, "addedCells": len(added)}
         tree = model_id in TREES
-        for stride in (1, 4, 8, 16) if tree else (1, 4, 8):
+        native_lods = []
+        for stride in (1, 2):
             occupied = cells if stride == 1 else coarsen(cells, stride, wood, tree)
             quads = mesh(occupied, stride)
             if not quads:
                 raise ValueError(f"No surface for {model_id} at stride {stride}")
-            output["lods"].append({"pitchMeters": stride * PITCH, "offset": len(geometry), "quads": len(quads) // 7})
+            native_lods.append({"pitchMeters": stride * PITCH, "offset": len(geometry), "quads": len(quads) // 7})
             geometry.extend(quads)
+        output["lods"] = native_lods + [native_lods[-1]] * (2 if tree else 1)
         models[model_id] = output
     return geometry, {
         "format": "lagoon-voxel-plant-quads-v1",

@@ -56,6 +56,7 @@ const islands = [
   island(profiles.easternShore, 34, 4, 16, 15, lagoonWaterY, [
     inlet(15, 27, 30, 11, 5, .38),
     inlet(9, 13, 24, 8, 4, .28),
+    inlet(36, -8, 36, 16, 1.2, .58),
   ]),
   island(profiles.centralIsland, 11, 52, 11, 14, lagoonWaterY, [
     inlet(1, 48, 10, 53, 4, .36),
@@ -69,6 +70,7 @@ const islands = [
     inlet(-5, 43, -28, 49, 7, .5),
     inlet(-5, 65, -28, 57, 5, .39),
     inlet(-16, 17, -34, 30, 6, .32),
+    inlet(-31, 34.35, -4, 35.85, 2.5, 1.2),
   ]),
   island(profiles.easternShore, -17, 32, 7, 9, 2.625),
   island(profiles.centralLobe, -18, 54, 8, 7, 2.625),
@@ -100,9 +102,15 @@ function horizonHeight(x: number, z: number, seed: number, distance: number) {
   const ridge = Math.max(0, hills - .46);
   const channel = Math.min(1, Math.abs(Math.sin(x / 78 + z / 152 + hills)) * 1.6);
   const background = ridge * ridge * channel * channel * Math.min(320, (distance - 75) * .82);
-  const ridgeLine = horizonMound(x, z, 155, 540, 225, 108, 108) + horizonMound(x, z, -303, 650, 250, 180, 153);
-  const spires = horizonMound(x, z, 179, 553, 14, 22, 39) + horizonMound(x, z, 152, 547, 8, 15, 51);
-  const islands = horizonMound(x, z, -145, 995, 146, 81, 182) + horizonMound(x, z, 291, 994, 137, 95, 210);
+  const ridgeLine = Math.max(
+    horizonMound(x, z, 152, 539, 92, 64, 70),
+    horizonMound(x, z, -303, 650, 116, 88, 92),
+    horizonMound(x, z, 82, 490, 150, 90, 30),
+    horizonMound(x, z, -265, 600, 160, 112, 34),
+  );
+  const spires = horizonMound(x, z, 164, 551, 12, 22, 44);
+  const islands = horizonMound(x, z, -180, 936, 112, 70, 126)
+    + horizonMound(x, z, 325, 976, 112, 46, 156);
   const relief = Math.max(background, islands * (.46 + hills + .34 * noise(x, z, 36, seed + 91)),
     ridgeLine * (.16 + .70 * hills + .42 * noise(x, z, 17, seed + 3)) + spires);
   const surface = .76 + 1.1 * broad + .42 * fine + relief;
@@ -114,7 +122,7 @@ function horizonHeight(x: number, z: number, seed: number, distance: number) {
   return Math.max(4, 4 + bedding + ledge * thickness - joint);
 }
 
-function baseHeight(x: number, z: number, seed: number) {
+function rawBaseHeight(x: number, z: number, seed: number) {
   const distanceSquared = (x - 10) ** 2 + (z - 8) ** 2;
   if (distanceSquared >= 350 ** 2) {
     return Math.round(horizonHeight(x, z, seed, Math.sqrt(distanceSquared)) / pitch) * pitch;
@@ -166,6 +174,8 @@ function baseHeight(x: number, z: number, seed: number) {
 }
 
 export interface LagoonTerrain {
+  placementSurface(x: number, z: number): number;
+  placementRockTile(x: number, z: number): boolean;
   baseHeight(x: number, z: number): number;
   rockColumn(x: number, z: number): readonly RockSpan[] | undefined;
   rockTile(tileX: number, tileZ: number): boolean;
@@ -176,16 +186,17 @@ let cached: { seed: number; terrain: LagoonTerrain } | undefined;
 
 export function lagoonTerrain(seed: number): LagoonTerrain {
   if (cached?.seed === seed) return cached.terrain;
-  const height = (x: number, z: number) => baseHeight(x, z, seed);
+  const height = (x: number, z: number) => rawBaseHeight(x, z, seed);
   const rocks = buildLagoonRocks(height, (x, z, salt) => noiseCorner(x, z, seed + salt));
   const terrain = {
-    baseHeight: height,
+    baseHeight: rocks.baseHeight,
+    placementSurface: rocks.placementSurface,
+    placementRockTile: rocks.placementRockTile,
     rockColumn: rocks.column,
     rockTile: rocks.tile,
     surface(x: number, z: number) {
       const column = rocks.column(x, z);
-      const ground = height(x, z);
-      return column ? Math.max(ground, column[column.length - 1].top) : ground;
+      return column ? column[column.length - 1].top : rocks.baseHeight(x, z);
     },
   };
   cached = { seed, terrain };

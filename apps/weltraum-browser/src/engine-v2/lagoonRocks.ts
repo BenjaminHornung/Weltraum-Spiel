@@ -77,6 +77,94 @@ function boulder(x: number, z: number, height: Height, random: Random): RockColu
   return columns;
 }
 
+// Keep each new ledge solid down to the old ground and every new recess open to the sky.
+function wallStones(height: Height, random: Random, columns: Map<number, RockSpan[]>, tiles: Set<number>) {
+  const bases = new Map<number, number>();
+  const facets: { x: number; z: number; high: number; sampleKey: number; sample: number; minimum: number; maximum: number }[] = [];
+  const facetCenter = (coordinate: number, salt: number) => {
+    const pair = Math.floor(coordinate / 6), position = coordinate - pair * 6;
+    const split = 2 + Math.floor(random(pair, 0, salt) * 3);
+    return pair * 6 + (position < split ? Math.floor(split / 2) : Math.floor((split + 6) / 2));
+  };
+  // Process eight-metre strips to bound the height cache around the playable lagoon.
+  for (let minZ = -128; minZ < 768; minZ += cellsPerTile) {
+    const minX = -320, maxX = 800, maxZ = minZ + cellsPerTile;
+    const stride = maxX - minX + 10;
+    const heights = new Uint16Array(stride * (maxZ - minZ + 10));
+    const at = (x: number, z: number) => x - minX + 5 + stride * (z - minZ + 5);
+    for (let z = minZ - 5; z < maxZ + 5; z++) {
+      for (let x = minX - 5; x < maxX + 5; x++) heights[at(x, z)] = height(x, z);
+    }
+    for (let z = minZ; z < maxZ; z++) {
+      const sampleZ = facetCenter(z, 7451);
+      for (let x = minX; x < maxX; x++) {
+        const i = at(x, z), high = heights[i];
+        // A facet shares one outline sample. Admit only changes within two
+        // horizontal cells of an existing steep dry edge of the same terrace.
+        const sampleX = facetCenter(x, 7457), sample = heights[at(sampleX, sampleZ)];
+        let minimum = high, maximum = high;
+        for (const [dx, dz] of directions) {
+          const step = dx + dz * stride;
+          minimum = Math.min(minimum, heights[i + step], heights[i + 2 * step]);
+          maximum = Math.max(maximum, heights[i + step], heights[i + 2 * step]);
+        }
+        if (minimum >= 25 && maximum >= 34 && maximum - minimum >= 6
+          && inCore(x, z) === inCore(sampleX, sampleZ) && !columns.has(columnKey(x, z))) {
+          facets.push({ x, z, high, sampleKey: columnKey(sampleX, sampleZ), sample, minimum, maximum });
+        }
+        if (high < 34) continue;
+        for (const [dx, dz] of directions) {
+          const low = heights[i + dx + dz * stride];
+          if (high - low < 2) continue;
+          const normalX = heights[i + 3] - heights[i - 3];
+          const normalZ = heights[i + 3 * stride] - heights[i - 3 * stride];
+          if (low < 25) continue;
+          const wallX = Math.abs(normalX) >= Math.abs(normalZ);
+          const along = wallX ? z : x, across = wallX ? x : z;
+          const band = Math.floor(high / 6) + Math.floor(across / 14) * 31;
+          const shifted = along + Math.floor(random(band, 0, 7421) * 6);
+          const pair = Math.floor(shifted / 8), position = shifted - pair * 8;
+          const split = 2 + Math.floor(random(pair, band, 7425) * 5);
+          const stone = pair * 2 + Number(position >= split);
+          const kind = random(stone, band, 7427);
+          if (kind > .42) continue;
+          const outward = kind >= .18;
+          const depth = kind < .015 ? 3 : 1 + Number(random(stone, band, 7429) > .52);
+          const rise = 2 + Math.floor(random(stone, band, 7431) * 5);
+          const chipped = (position === 0 || position === split) && random(stone, band, 7433) > .55;
+          for (let n = 0; n < depth - Number(chipped && depth > 1); n++) {
+            const offset = outward ? n + 1 : -n;
+            const px = x + dx * offset, pz = z + dz * offset;
+            const floor = heights[at(px, pz)];
+            if (inCore(px, pz) !== inCore(x, z) || floor !== (outward ? low : high)) break;
+            const key = columnKey(px, pz);
+            if (columns.has(key)) break; // Preserve the original boulder and overhang columns exactly.
+            const changed = outward ? Math.min(high, low + rise - Number(chipped))
+              : Math.max(low, high - rise + Number(chipped));
+            const previous = bases.get(key);
+            if (previous === undefined || Math.abs(previous / cellMeters - floor) < Math.abs(changed - floor)) {
+              bases.set(key, changed * cellMeters);
+              tiles.add(columnKey(Math.floor(px / cellsPerTile), Math.floor(pz / cellsPerTile)));
+            }
+          }
+        }
+      }
+    }
+  }
+  const result = new Map(bases);
+  for (const { x, z, high, sampleKey, sample, minimum, maximum } of facets) {
+    const surface = bases.get(sampleKey) ?? sample * cellMeters;
+    const changed = Math.max(minimum * cellMeters, Math.min(maximum * cellMeters, surface));
+    if (changed === high * cellMeters) {
+      result.delete(columnKey(x, z));
+      continue;
+    }
+    result.set(columnKey(x, z), changed);
+    tiles.add(columnKey(Math.floor(x / cellsPerTile), Math.floor(z / cellsPerTile)));
+  }
+  return result;
+}
+
 function registerRock(shape: RockColumn[], height: Height, columns: Map<number, RockSpan[]>, tiles: Set<number>) {
   const candidates = new Map<number, RockColumn>();
   const attached: RockColumn[] = [];
@@ -129,6 +217,8 @@ export function buildLagoonRocks(baseHeight: Height, random: Random) {
       else if (choice > .85) registerRock(boulder(x, z, height, random), height, spans, tiles);
     }
   }
+  const placementTiles = new Set(tiles);
+  const bases = wallStones(height, random, spans, tiles);
   for (const column of spans.values()) {
     column.sort((a, b) => a.bottom - b.bottom);
     let end = 0;
@@ -140,6 +230,22 @@ export function buildLagoonRocks(baseHeight: Height, random: Random) {
     column.length = end;
   }
   return {
+    placementSurface(x: number, z: number) {
+      const cx = Math.floor(x / cellMeters), cz = Math.floor(z / cellMeters);
+      const column = cx >= -keyStride / 2 && cx < keyStride / 2 ? spans.get(columnKey(cx, cz)) : undefined;
+      return column ? column[column.length - 1].top : baseHeight(x, z);
+    },
+    placementRockTile(x: number, z: number) {
+      return placementTiles.has(columnKey(Math.floor(x / lagoonTileMeters), Math.floor(z / lagoonTileMeters)));
+    },
+    baseHeight(x: number, z: number) {
+      const cx = Math.floor(x / cellMeters), cz = Math.floor(z / cellMeters);
+      if (cx >= -keyStride / 2 && cx < keyStride / 2) {
+        const base = bases.get(columnKey(cx, cz));
+        if (base !== undefined) return base;
+      }
+      return baseHeight(x, z);
+    },
     column(x: number, z: number) {
       const cx = Math.floor(x / cellMeters), cz = Math.floor(z / cellMeters);
       if (cx < -keyStride / 2 || cx >= keyStride / 2) return undefined;

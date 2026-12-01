@@ -1,0 +1,4258 @@
+{
+  "tag": "rx-chrome-bildprobe-04",
+  "gpu": "rx",
+  "mode": "gpu",
+  "seed": 17845293,
+  "lock": "C:/IFI_SourceCode/Temp/WeltraumSpiel/.hestia-engine-v2-2.1-measure.lock",
+  "head": "5db7a3e63e1af10add579aa1581a41b1bb2aef5c",
+  "status": "PASS",
+  "startedUtc": "2026-11-30T19:26:02.214Z",
+  "session": null,
+  "host": [
+    {
+      "phase": "start",
+      "processes": [
+        {
+          "name": "node.exe",
+          "pid": 34240,
+          "parent": 29304,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:52:07.2539600Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 27312,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.7882210Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4156,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.8573680Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 35356,
+          "parent": 16036,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9337890Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 32544,
+          "parent": 36292,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9548780Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 37756,
+          "parent": 37872,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9606920Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 18864,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.3975760Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 15896,
+          "parent": 13020,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7094550Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 36312,
+          "parent": 38168,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7097210Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29228,
+          "parent": 16180,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7260330Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 25632,
+          "parent": 30452,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:59:03.3014970Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 33540,
+          "parent": 14912,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:59:03.3053810Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 38628,
+          "parent": 4156,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:35.9950610Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 28324,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.0628270Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 34436,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2588510Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 5388,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2661320Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 31104,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2803290Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 34784,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.3694080Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4496,
+          "parent": 15744,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:05.1029290Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 32000,
+          "parent": 4176,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:08.4966880Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40900,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.4085840Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40916,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.4132280Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40436,
+          "parent": 8032,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.5844630Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40328,
+          "parent": 35724,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.5845110Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 37800,
+          "parent": 39892,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.4010280Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 38732,
+          "parent": 31668,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.8584790Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40488,
+          "parent": 25840,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.8836530Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 45920,
+          "parent": 15612,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:04:19.5981810Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 18372,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.3431260Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 26872,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.3483810Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 17812,
+          "parent": 26100,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.5432710Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 3760,
+          "parent": 38624,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:28.3870240Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 41692,
+          "parent": 39120,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:28.6146690Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4488,
+          "parent": 22876,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:05:52.1226240Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 47384,
+          "parent": 47940,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:08:48.6612830Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 34236,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:47.7187120Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 12176,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:48.0144790Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 43556,
+          "parent": 44880,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:16:23.0711990Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29284,
+          "parent": 26500,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:18:41.3904750Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29976,
+          "parent": 7292,
+          "kind": "other",
+          "own": true,
+          "created": "2026-11-30T19:26:01.8890550Z"
+        }
+      ],
+      "power": {
+        "batteryPercent": 255,
+        "acLineStatus": 1,
+        "read": true
+      },
+      "mcpBrowserLoad": [
+        {
+          "gpuCounters": 8,
+          "gpuPercentSummed": 0,
+          "cpuPercent": 0,
+          "pid": 38628,
+          "idle": true
+        }
+      ],
+      "displays": [
+        {
+          "Name": "Microsoft Remote Display Adapter",
+          "DriverVersion": "10.0.26100.9818",
+          "CurrentRefreshRate": 32,
+          "CurrentHorizontalResolution": 1920,
+          "CurrentVerticalResolution": 1200
+        },
+        {
+          "Name": "AMD Radeon(TM) Graphics",
+          "DriverVersion": "32.0.21045.29003",
+          "CurrentRefreshRate": null,
+          "CurrentHorizontalResolution": null,
+          "CurrentVerticalResolution": null
+        },
+        {
+          "Name": "AMD Radeon RX 7900 XTX",
+          "DriverVersion": "32.0.32029.2010",
+          "CurrentRefreshRate": null,
+          "CurrentHorizontalResolution": null,
+          "CurrentVerticalResolution": null
+        }
+      ],
+      "totalCpuPercent": 21,
+      "utc": "2026-11-30T19:26:10.1167697Z",
+      "interactiveBrowserLoad": [],
+      "gpuRows": [],
+      "backgroundCpuPercent": 26.03125,
+      "topBackground": [
+        {
+          "percent": 12.8125,
+          "pid": 14704,
+          "name": "vmmemWSL"
+        },
+        {
+          "percent": 8.4375,
+          "pid": 18880,
+          "name": "sqlservr#1"
+        },
+        {
+          "percent": 2.90625,
+          "pid": 4,
+          "name": "System"
+        },
+        {
+          "percent": 0.625,
+          "pid": 38784,
+          "name": "WmiPrvSE#3"
+        },
+        {
+          "percent": 0.3125,
+          "pid": 34664,
+          "name": "Taskmgr"
+        },
+        {
+          "percent": 0.3125,
+          "pid": 30680,
+          "name": "codex"
+        },
+        {
+          "percent": 0.15625,
+          "pid": 15336,
+          "name": "AdskIdentityManager"
+        },
+        {
+          "percent": 0.15625,
+          "pid": 11528,
+          "name": "CC_Engine_x64"
+        }
+      ],
+      "logicalProcessors": 32
+    },
+    {
+      "phase": "1920x1080-stufe2-fest",
+      "interactiveBrowserLoad": [],
+      "mcpBrowserLoad": [
+        {
+          "pid": 38628,
+          "idle": true,
+          "gpuCounters": 8,
+          "cpuPercent": 0,
+          "gpuPercentSummed": 0
+        }
+      ],
+      "utc": "2026-11-30T19:26:23.1130778Z",
+      "processes": [
+        {
+          "name": "node.exe",
+          "pid": 34240,
+          "parent": 29304,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:52:07.2539600Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 27312,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.7882210Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4156,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.8573680Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 35356,
+          "parent": 16036,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9337890Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 32544,
+          "parent": 36292,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9548780Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 37756,
+          "parent": 37872,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9606920Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 18864,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.3975760Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 15896,
+          "parent": 13020,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7094550Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 36312,
+          "parent": 38168,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7097210Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29228,
+          "parent": 16180,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7260330Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 25632,
+          "parent": 30452,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:59:03.3014970Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 33540,
+          "parent": 14912,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:59:03.3053810Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 38628,
+          "parent": 4156,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:35.9950610Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 28324,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.0628270Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 34436,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2588510Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 5388,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2661320Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 31104,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2803290Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 34784,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.3694080Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4496,
+          "parent": 15744,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:05.1029290Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 32000,
+          "parent": 4176,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:08.4966880Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40900,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.4085840Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40916,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.4132280Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40436,
+          "parent": 8032,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.5844630Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40328,
+          "parent": 35724,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.5845110Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 37800,
+          "parent": 39892,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.4010280Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 38732,
+          "parent": 31668,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.8584790Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40488,
+          "parent": 25840,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.8836530Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 45920,
+          "parent": 15612,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:04:19.5981810Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 18372,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.3431260Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 26872,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.3483810Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 17812,
+          "parent": 26100,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.5432710Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 3760,
+          "parent": 38624,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:28.3870240Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 41692,
+          "parent": 39120,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:28.6146690Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4488,
+          "parent": 22876,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:05:52.1226240Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 47384,
+          "parent": 47940,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:08:48.6612830Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 34236,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:47.7187120Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 12176,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:48.0144790Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 43556,
+          "parent": 44880,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:16:23.0711990Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29284,
+          "parent": 26500,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:18:41.3904750Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29976,
+          "parent": 7292,
+          "kind": "other",
+          "own": true,
+          "created": "2026-11-30T19:26:01.8890550Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 11040,
+          "parent": 29976,
+          "kind": "chrome",
+          "own": true,
+          "created": "2026-11-30T19:26:10.3460950Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 39968,
+          "parent": 11040,
+          "kind": "chrome",
+          "own": true,
+          "created": "2026-11-30T19:26:10.3611000Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 6052,
+          "parent": 11040,
+          "kind": "chrome",
+          "own": true,
+          "created": "2026-11-30T19:26:10.4601050Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 46856,
+          "parent": 11040,
+          "kind": "chrome",
+          "own": true,
+          "created": "2026-11-30T19:26:10.4679850Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 4064,
+          "parent": 11040,
+          "kind": "chrome",
+          "own": true,
+          "created": "2026-11-30T19:26:10.4819120Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 8352,
+          "parent": 11040,
+          "kind": "chrome",
+          "own": true,
+          "created": "2026-11-30T19:26:10.6474630Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 32844,
+          "parent": 11040,
+          "kind": "chrome",
+          "own": true,
+          "created": "2026-11-30T19:26:10.6656420Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 45180,
+          "parent": 11040,
+          "kind": "chrome",
+          "own": true,
+          "created": "2026-11-30T19:26:10.6708610Z"
+        }
+      ],
+      "gpuRows": [
+        {
+          "Name": "pid_6052_luid_0x00000000_0x000193F6_phys_0",
+          "DedicatedUsage": 0,
+          "SharedUsage": 0
+        },
+        {
+          "Name": "pid_6052_luid_0x00000000_0x00016D31_phys_0",
+          "DedicatedUsage": 478863360,
+          "SharedUsage": 41107456
+        }
+      ],
+      "logicalProcessors": 32,
+      "displays": [
+        {
+          "Name": "Microsoft Remote Display Adapter",
+          "DriverVersion": "10.0.26100.9818",
+          "CurrentRefreshRate": 32,
+          "CurrentHorizontalResolution": 1920,
+          "CurrentVerticalResolution": 1200
+        },
+        {
+          "Name": "AMD Radeon(TM) Graphics",
+          "DriverVersion": "32.0.21045.29003",
+          "CurrentRefreshRate": null,
+          "CurrentHorizontalResolution": null,
+          "CurrentVerticalResolution": null
+        },
+        {
+          "Name": "AMD Radeon RX 7900 XTX",
+          "DriverVersion": "32.0.32029.2010",
+          "CurrentRefreshRate": null,
+          "CurrentHorizontalResolution": null,
+          "CurrentVerticalResolution": null
+        }
+      ],
+      "totalCpuPercent": 17,
+      "power": {
+        "acLineStatus": 1,
+        "read": true,
+        "batteryPercent": 255
+      },
+      "topBackground": [
+        {
+          "name": "vmmemWSL",
+          "percent": 12.625,
+          "pid": 14704
+        },
+        {
+          "name": "WmiPrvSE#3",
+          "percent": 0.625,
+          "pid": 38784
+        },
+        {
+          "name": "MsMpEng",
+          "percent": 0.3125,
+          "pid": 8560
+        },
+        {
+          "name": "codex",
+          "percent": 0.3125,
+          "pid": 30680
+        },
+        {
+          "name": "System",
+          "percent": 0.3125,
+          "pid": 4
+        },
+        {
+          "name": "AdskIdentityManager",
+          "percent": 0.15625,
+          "pid": 15336
+        },
+        {
+          "name": "node#28",
+          "percent": 0,
+          "pid": 47384
+        },
+        {
+          "name": "node#29",
+          "percent": 0,
+          "pid": 34236
+        }
+      ],
+      "backgroundCpuPercent": 14.34375
+    },
+    {
+      "phase": "1920x1080-stufe2-fahrt",
+      "backgroundCpuPercent": 17.28125,
+      "logicalProcessors": 32,
+      "power": {
+        "batteryPercent": 255,
+        "acLineStatus": 1,
+        "read": true
+      },
+      "utc": "2026-11-30T19:26:28.4125937Z",
+      "processes": [
+        {
+          "name": "node.exe",
+          "pid": 34240,
+          "parent": 29304,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:52:07.2539600Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 27312,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.7882210Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4156,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.8573680Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 35356,
+          "parent": 16036,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9337890Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 32544,
+          "parent": 36292,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9548780Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 37756,
+          "parent": 37872,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9606920Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 18864,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.3975760Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 15896,
+          "parent": 13020,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7094550Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 36312,
+          "parent": 38168,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7097210Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29228,
+          "parent": 16180,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7260330Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 25632,
+          "parent": 30452,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:59:03.3014970Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 33540,
+          "parent": 14912,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:59:03.3053810Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 38628,
+          "parent": 4156,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:35.9950610Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 28324,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.0628270Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 34436,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2588510Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 5388,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2661320Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 31104,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2803290Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 34784,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.3694080Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4496,
+          "parent": 15744,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:05.1029290Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 32000,
+          "parent": 4176,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:08.4966880Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40900,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.4085840Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40916,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.4132280Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40436,
+          "parent": 8032,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.5844630Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40328,
+          "parent": 35724,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.5845110Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 37800,
+          "parent": 39892,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.4010280Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 38732,
+          "parent": 31668,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.8584790Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40488,
+          "parent": 25840,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.8836530Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 45920,
+          "parent": 15612,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:04:19.5981810Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 18372,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.3431260Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 26872,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.3483810Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 17812,
+          "parent": 26100,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.5432710Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 3760,
+          "parent": 38624,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:28.3870240Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 41692,
+          "parent": 39120,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:28.6146690Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4488,
+          "parent": 22876,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:05:52.1226240Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 47384,
+          "parent": 47940,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:08:48.6612830Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 34236,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:47.7187120Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 12176,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:48.0144790Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 43556,
+          "parent": 44880,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:16:23.0711990Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29284,
+          "parent": 26500,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:18:41.3904750Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29976,
+          "parent": 7292,
+          "kind": "other",
+          "own": true,
+          "created": "2026-11-30T19:26:01.8890550Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 11040,
+          "parent": 29976,
+          "kind": "chrome",
+          "own": true,
+          "created": "2026-11-30T19:26:10.3460950Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 39968,
+          "parent": 11040,
+          "kind": "chrome",
+          "own": true,
+          "created": "2026-11-30T19:26:10.3611000Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 6052,
+          "parent": 11040,
+          "kind": "chrome",
+          "own": true,
+          "created": "2026-11-30T19:26:10.4601050Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 46856,
+          "parent": 11040,
+          "kind": "chrome",
+          "own": true,
+          "created": "2026-11-30T19:26:10.4679850Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 4064,
+          "parent": 11040,
+          "kind": "chrome",
+          "own": true,
+          "created": "2026-11-30T19:26:10.4819120Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 8352,
+          "parent": 11040,
+          "kind": "chrome",
+          "own": true,
+          "created": "2026-11-30T19:26:10.6474630Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 32844,
+          "parent": 11040,
+          "kind": "chrome",
+          "own": true,
+          "created": "2026-11-30T19:26:10.6656420Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 45180,
+          "parent": 11040,
+          "kind": "chrome",
+          "own": true,
+          "created": "2026-11-30T19:26:10.6708610Z"
+        }
+      ],
+      "displays": [
+        {
+          "Name": "Microsoft Remote Display Adapter",
+          "DriverVersion": "10.0.26100.9818",
+          "CurrentRefreshRate": 32,
+          "CurrentHorizontalResolution": 1920,
+          "CurrentVerticalResolution": 1200
+        },
+        {
+          "Name": "AMD Radeon(TM) Graphics",
+          "DriverVersion": "32.0.21045.29003",
+          "CurrentRefreshRate": null,
+          "CurrentHorizontalResolution": null,
+          "CurrentVerticalResolution": null
+        },
+        {
+          "Name": "AMD Radeon RX 7900 XTX",
+          "DriverVersion": "32.0.32029.2010",
+          "CurrentRefreshRate": null,
+          "CurrentHorizontalResolution": null,
+          "CurrentVerticalResolution": null
+        }
+      ],
+      "gpuRows": [
+        {
+          "Name": "pid_6052_luid_0x00000000_0x000193F6_phys_0",
+          "DedicatedUsage": 0,
+          "SharedUsage": 0
+        },
+        {
+          "Name": "pid_6052_luid_0x00000000_0x00016D31_phys_0",
+          "DedicatedUsage": 478863360,
+          "SharedUsage": 41107456
+        }
+      ],
+      "totalCpuPercent": 20,
+      "topBackground": [
+        {
+          "name": "vmmemWSL",
+          "percent": 12.6875,
+          "pid": 14704
+        },
+        {
+          "name": "System",
+          "percent": 3.1875,
+          "pid": 4
+        },
+        {
+          "name": "WmiPrvSE#3",
+          "percent": 0.625,
+          "pid": 38784
+        },
+        {
+          "name": "CC_Engine_x64",
+          "percent": 0.3125,
+          "pid": 11528
+        },
+        {
+          "name": "OneDrive",
+          "percent": 0.15625,
+          "pid": 12680
+        },
+        {
+          "name": "svchost#46",
+          "percent": 0.15625,
+          "pid": 6412
+        },
+        {
+          "name": "Taskmgr",
+          "percent": 0.15625,
+          "pid": 34664
+        },
+        {
+          "name": "node#29",
+          "percent": 0,
+          "pid": 34236
+        }
+      ],
+      "interactiveBrowserLoad": [],
+      "mcpBrowserLoad": [
+        {
+          "gpuCounters": 8,
+          "idle": true,
+          "gpuPercentSummed": 0,
+          "pid": 38628,
+          "cpuPercent": 0
+        }
+      ]
+    },
+    {
+      "phase": "ende",
+      "power": {
+        "batteryPercent": 255,
+        "read": true,
+        "acLineStatus": 1
+      },
+      "gpuRows": [],
+      "logicalProcessors": 32,
+      "interactiveBrowserLoad": [],
+      "utc": "2026-11-30T19:26:36.3416659Z",
+      "topBackground": [
+        {
+          "name": "vmmemWSL",
+          "pid": 14704,
+          "percent": 12.84375
+        },
+        {
+          "name": "node#36",
+          "pid": 22712,
+          "percent": 3.03125
+        },
+        {
+          "name": "WmiPrvSE#3",
+          "pid": 38784,
+          "percent": 0.46875
+        },
+        {
+          "name": "Taskmgr",
+          "pid": 34664,
+          "percent": 0.3125
+        },
+        {
+          "name": "pwsh#1",
+          "pid": 7292,
+          "percent": 0
+        },
+        {
+          "name": "pwsh",
+          "pid": 22876,
+          "percent": 0
+        },
+        {
+          "name": "powershell",
+          "pid": 14904,
+          "percent": 0
+        },
+        {
+          "name": "node_repl#3",
+          "pid": 35072,
+          "percent": 0
+        }
+      ],
+      "backgroundCpuPercent": 16.65625,
+      "mcpBrowserLoad": [
+        {
+          "gpuCounters": 8,
+          "pid": 38628,
+          "cpuPercent": 0,
+          "gpuPercentSummed": 0,
+          "idle": true
+        }
+      ],
+      "totalCpuPercent": 21,
+      "displays": [
+        {
+          "Name": "Microsoft Remote Display Adapter",
+          "DriverVersion": "10.0.26100.9818",
+          "CurrentRefreshRate": 32,
+          "CurrentHorizontalResolution": 1920,
+          "CurrentVerticalResolution": 1200
+        },
+        {
+          "Name": "AMD Radeon(TM) Graphics",
+          "DriverVersion": "32.0.21045.29003",
+          "CurrentRefreshRate": null,
+          "CurrentHorizontalResolution": null,
+          "CurrentVerticalResolution": null
+        },
+        {
+          "Name": "AMD Radeon RX 7900 XTX",
+          "DriverVersion": "32.0.32029.2010",
+          "CurrentRefreshRate": null,
+          "CurrentHorizontalResolution": null,
+          "CurrentVerticalResolution": null
+        }
+      ],
+      "processes": [
+        {
+          "name": "node.exe",
+          "pid": 34240,
+          "parent": 29304,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:52:07.2539600Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 27312,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.7882210Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4156,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.8573680Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 35356,
+          "parent": 16036,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9337890Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 32544,
+          "parent": 36292,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9548780Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 37756,
+          "parent": 37872,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9606920Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 18864,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.3975760Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 15896,
+          "parent": 13020,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7094550Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 36312,
+          "parent": 38168,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7097210Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29228,
+          "parent": 16180,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7260330Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 25632,
+          "parent": 30452,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:59:03.3014970Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 33540,
+          "parent": 14912,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:59:03.3053810Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 38628,
+          "parent": 4156,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:35.9950610Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 28324,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.0628270Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 34436,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2588510Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 5388,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2661320Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 31104,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2803290Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 34784,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.3694080Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4496,
+          "parent": 15744,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:05.1029290Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 32000,
+          "parent": 4176,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:08.4966880Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40900,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.4085840Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40916,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.4132280Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40436,
+          "parent": 8032,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.5844630Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40328,
+          "parent": 35724,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.5845110Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 37800,
+          "parent": 39892,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.4010280Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 38732,
+          "parent": 31668,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.8584790Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40488,
+          "parent": 25840,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.8836530Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 45920,
+          "parent": 15612,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:04:19.5981810Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 18372,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.3431260Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 26872,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.3483810Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 17812,
+          "parent": 26100,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.5432710Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 3760,
+          "parent": 38624,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:28.3870240Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 41692,
+          "parent": 39120,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:28.6146690Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4488,
+          "parent": 22876,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:05:52.1226240Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 47384,
+          "parent": 47940,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:08:48.6612830Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 34236,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:47.7187120Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 12176,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:48.0144790Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 43556,
+          "parent": 44880,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:16:23.0711990Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29284,
+          "parent": 26500,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:18:41.3904750Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29976,
+          "parent": 7292,
+          "kind": "other",
+          "own": true,
+          "created": "2026-11-30T19:26:01.8890550Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40996,
+          "parent": 32192,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:26:31.5451080Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 33660,
+          "parent": 35864,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:26:32.2202580Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 22712,
+          "parent": 33660,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:26:32.5545820Z"
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "quality": 2,
+      "status": "PASS",
+      "previewScale": 1,
+      "browser": "158.0.8127.37",
+      "adapter": {
+        "vendor": "amd",
+        "device": "0x744c",
+        "architecture": "rdna-3",
+        "description": "AMD Radeon RX 7900 XTX",
+        "isFallbackAdapter": false,
+        "timestampQuery": true
+      },
+      "lagoon": {
+        "plantCount": 9623,
+        "templateCount": 42,
+        "geometryBytes": 8474208,
+        "plantBytes": 12080040,
+        "lodMeters": [
+          0.125,
+          0.25,
+          0.5,
+          1,
+          2,
+          4,
+          8
+        ],
+        "sightMeters": 1000,
+        "quality": 2,
+        "gpuBytes": 339112124,
+        "visibleTerrainMeters": 1037.0430901152904,
+        "plantVisibility": {
+          "width": 1920,
+          "height": 1080,
+          "eye": [
+            10,
+            10.5,
+            3
+          ],
+          "forward": [
+            0.05839671193722981,
+            -0.10511408148701366,
+            0.9927441029329067
+          ],
+          "tangent": 0.4663076581549986,
+          "totalInstances": 9623,
+          "submittedInstances": 5196,
+          "plantPixels": 558799,
+          "unmatchedPlantPixels": 0,
+          "complete": true,
+          "visibleInstances": 1157,
+          "visibleWithin150mXZ": 1024,
+          "visibleWithin150m3D": 1023,
+          "totalWithin150mXZ": 4863,
+          "visibleTrees": {
+            "P01_v02": 3,
+            "P05_v05": 0,
+            "P05_v06": 0,
+            "P24_v06": 1,
+            "P24_v07": 2,
+            "P09_v01": 3,
+            "P09_v02": 1,
+            "P09_v03": 0,
+            "P01_v04": 1,
+            "P02_v03": 1,
+            "P20_v06": 1,
+            "P20_v07": 3,
+            "P10_v01": 2,
+            "P10_v02": 5,
+            "P10_v03": 1,
+            "P02_v04": 9,
+            "P03_v02": 1,
+            "P22_v06": 3,
+            "P22_v07": 0,
+            "P03_v04": 1,
+            "P16_v06": 5,
+            "P16_v07": 3,
+            "P16_v08": 7,
+            "P18_v01": 7,
+            "P18_v04": 1,
+            "P19_v01": 1,
+            "P19_v04": 1
+          },
+          "visibleTemplates": {
+            "P01_v02": 3,
+            "P05_v05": 0,
+            "P05_v06": 0,
+            "P24_v06": 1,
+            "P24_v07": 2,
+            "P09_v01": 3,
+            "P09_v02": 1,
+            "P09_v03": 0,
+            "P01_v04": 1,
+            "P02_v03": 1,
+            "P20_v06": 1,
+            "P20_v07": 3,
+            "P10_v01": 2,
+            "P10_v02": 5,
+            "P10_v03": 1,
+            "P02_v04": 9,
+            "P03_v02": 1,
+            "P22_v06": 3,
+            "P22_v07": 0,
+            "P03_v04": 1,
+            "P16_v06": 5,
+            "P16_v07": 3,
+            "P16_v08": 7,
+            "P18_v01": 7,
+            "P18_v04": 1,
+            "P19_v01": 1,
+            "P19_v04": 1,
+            "P13_v03": 77,
+            "P13_v02": 74,
+            "P13_v01": 62,
+            "P11_v02": 19,
+            "P11_v01": 19,
+            "P11_v03": 18,
+            "P12_v01": 67,
+            "P12_v02": 95,
+            "P12_v03": 64,
+            "P30_v01": 118,
+            "P28_v01": 78,
+            "P26_v01": 87,
+            "P08_v01": 114,
+            "P08_v03": 101,
+            "P08_v02": 101
+          },
+          "visibleDistantTrees": 34,
+          "foregroundPlantPixels": 373285,
+          "foregroundGroundPixels": 240561
+        },
+        "groundMaterials": [
+          {
+            "role": "sand",
+            "count": 4560,
+            "exampleX": 1138,
+            "exampleY": 1070
+          },
+          {
+            "role": "rock",
+            "count": 31572,
+            "exampleX": 106,
+            "exampleY": 1070
+          },
+          {
+            "role": "vegetated",
+            "count": 873,
+            "exampleX": 38,
+            "exampleY": 1070
+          },
+          {
+            "role": "wetRock",
+            "count": 3093,
+            "exampleX": 1090,
+            "exampleY": 1070
+          }
+        ],
+        "shadowResolution": 2048,
+        "staticShadowGpuMs": 2.89416,
+        "lightStride": 2,
+        "ambientDirections": 8
+      },
+      "fixed": [
+        {
+          "frameMs": 0.7304,
+          "rasterMs": 0.04144,
+          "halfLightMs": 0.35584,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10016,
+          "plantsMs": 0.07844,
+          "waterMs": 0.11428
+        },
+        {
+          "frameMs": 0.67652,
+          "rasterMs": 0.04252,
+          "halfLightMs": 0.30608,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09172,
+          "plantsMs": 0.08956,
+          "waterMs": 0.10548
+        },
+        {
+          "frameMs": 0.67208,
+          "rasterMs": 0.04512,
+          "halfLightMs": 0.3074,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.094,
+          "plantsMs": 0.07584,
+          "waterMs": 0.10836
+        },
+        {
+          "frameMs": 0.80152,
+          "rasterMs": 0.0204,
+          "halfLightMs": 0.26116,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10396,
+          "plantsMs": 0.0672,
+          "waterMs": 0.3056
+        },
+        {
+          "frameMs": 0.73796,
+          "rasterMs": 0.02508,
+          "halfLightMs": 0.40844,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.08896,
+          "plantsMs": 0.06468,
+          "waterMs": 0.102
+        },
+        {
+          "frameMs": 0.88316,
+          "rasterMs": 0.04596,
+          "halfLightMs": 0.45488,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10064,
+          "plantsMs": 0.10148,
+          "waterMs": 0.12916
+        },
+        {
+          "frameMs": 0.88268,
+          "rasterMs": 0.02936,
+          "halfLightMs": 0.44032,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.11016,
+          "plantsMs": 0.08976,
+          "waterMs": 0.17044
+        },
+        {
+          "frameMs": 0.6874,
+          "rasterMs": 0.0276,
+          "halfLightMs": 0.30592,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.12088,
+          "plantsMs": 0.06316,
+          "waterMs": 0.12616
+        },
+        {
+          "frameMs": 0.7862,
+          "rasterMs": 0.04708,
+          "halfLightMs": 0.36336,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09972,
+          "plantsMs": 0.0868,
+          "waterMs": 0.1068
+        },
+        {
+          "frameMs": 0.65228,
+          "rasterMs": 0.02424,
+          "halfLightMs": 0.30936,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09588,
+          "plantsMs": 0.07632,
+          "waterMs": 0.10316
+        },
+        {
+          "frameMs": 0.76008,
+          "rasterMs": 0.02156,
+          "halfLightMs": 0.26648,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.14028,
+          "plantsMs": 0.0678,
+          "waterMs": 0.19624
+        },
+        {
+          "frameMs": 0.64324,
+          "rasterMs": 0.02188,
+          "halfLightMs": 0.28452,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09092,
+          "plantsMs": 0.06376,
+          "waterMs": 0.14264
+        },
+        {
+          "frameMs": 0.70912,
+          "rasterMs": 0.02476,
+          "halfLightMs": 0.30876,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09188,
+          "plantsMs": 0.07008,
+          "waterMs": 0.17
+        },
+        {
+          "frameMs": 0.90112,
+          "rasterMs": 0.03212,
+          "halfLightMs": 0.42268,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10268,
+          "plantsMs": 0.08256,
+          "waterMs": 0.21424
+        },
+        {
+          "frameMs": 1.61544,
+          "rasterMs": 0.03144,
+          "halfLightMs": 0.45644,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.30888,
+          "plantsMs": 0.09696,
+          "waterMs": 0.67352
+        },
+        {
+          "frameMs": 0.72748,
+          "rasterMs": 0.0292,
+          "halfLightMs": 0.23548,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.17588,
+          "plantsMs": 0.07028,
+          "waterMs": 0.16048
+        },
+        {
+          "frameMs": 0.76388,
+          "rasterMs": 0.03064,
+          "halfLightMs": 0.40336,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10524,
+          "plantsMs": 0.08052,
+          "waterMs": 0.09776
+        },
+        {
+          "frameMs": 1.27248,
+          "rasterMs": 0.02368,
+          "halfLightMs": 0.56272,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.22356,
+          "plantsMs": 0.10344,
+          "waterMs": 0.31824
+        },
+        {
+          "frameMs": 0.81068,
+          "rasterMs": 0.02188,
+          "halfLightMs": 0.44328,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10004,
+          "plantsMs": 0.06412,
+          "waterMs": 0.1286
+        },
+        {
+          "frameMs": 0.7256,
+          "rasterMs": 0.04256,
+          "halfLightMs": 0.36316,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09292,
+          "plantsMs": 0.06656,
+          "waterMs": 0.10956
+        },
+        {
+          "frameMs": 0.66248,
+          "rasterMs": 0.02604,
+          "halfLightMs": 0.2788,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09316,
+          "plantsMs": 0.08296,
+          "waterMs": 0.13816
+        },
+        {
+          "frameMs": 0.64252,
+          "rasterMs": 0.0266,
+          "halfLightMs": 0.31344,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09316,
+          "plantsMs": 0.06812,
+          "waterMs": 0.10192
+        },
+        {
+          "frameMs": 0.80064,
+          "rasterMs": 0.02424,
+          "halfLightMs": 0.26844,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.15572,
+          "plantsMs": 0.07188,
+          "waterMs": 0.19064
+        },
+        {
+          "frameMs": 0.82096,
+          "rasterMs": 0.03072,
+          "halfLightMs": 0.323,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.14272,
+          "plantsMs": 0.07452,
+          "waterMs": 0.17308
+        },
+        {
+          "frameMs": 0.75024,
+          "rasterMs": 0.02224,
+          "halfLightMs": 0.38128,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10944,
+          "plantsMs": 0.09092,
+          "waterMs": 0.10772
+        },
+        {
+          "frameMs": 0.76192,
+          "rasterMs": 0.02324,
+          "halfLightMs": 0.38972,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1116,
+          "plantsMs": 0.07532,
+          "waterMs": 0.10832
+        },
+        {
+          "frameMs": 0.74704,
+          "rasterMs": 0.0232,
+          "halfLightMs": 0.38408,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09516,
+          "plantsMs": 0.06948,
+          "waterMs": 0.1204
+        },
+        {
+          "frameMs": 0.7764,
+          "rasterMs": 0.02228,
+          "halfLightMs": 0.4154,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.12924,
+          "plantsMs": 0.0632,
+          "waterMs": 0.12096
+        },
+        {
+          "frameMs": 0.73964,
+          "rasterMs": 0.02216,
+          "halfLightMs": 0.35468,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1,
+          "plantsMs": 0.07092,
+          "waterMs": 0.1498
+        },
+        {
+          "frameMs": 0.63464,
+          "rasterMs": 0.02156,
+          "halfLightMs": 0.30448,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09368,
+          "plantsMs": 0.06828,
+          "waterMs": 0.10348
+        },
+        {
+          "frameMs": 0.66192,
+          "rasterMs": 0.03368,
+          "halfLightMs": 0.313,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.099,
+          "plantsMs": 0.07476,
+          "waterMs": 0.10208
+        },
+        {
+          "frameMs": 0.77796,
+          "rasterMs": 0.02216,
+          "halfLightMs": 0.2978,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1618,
+          "plantsMs": 0.064,
+          "waterMs": 0.1426
+        },
+        {
+          "frameMs": 0.91488,
+          "rasterMs": 0.02216,
+          "halfLightMs": 0.39288,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.13992,
+          "plantsMs": 0.06436,
+          "waterMs": 0.21676
+        },
+        {
+          "frameMs": 0.63536,
+          "rasterMs": 0.02464,
+          "halfLightMs": 0.28844,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09532,
+          "plantsMs": 0.06808,
+          "waterMs": 0.11276
+        },
+        {
+          "frameMs": 0.63444,
+          "rasterMs": 0.02296,
+          "halfLightMs": 0.30088,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09472,
+          "plantsMs": 0.0684,
+          "waterMs": 0.10212
+        },
+        {
+          "frameMs": 0.718,
+          "rasterMs": 0.0214,
+          "halfLightMs": 0.28556,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.13732,
+          "plantsMs": 0.06368,
+          "waterMs": 0.14188
+        },
+        {
+          "frameMs": 0.852,
+          "rasterMs": 0.02212,
+          "halfLightMs": 0.50372,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.11112,
+          "plantsMs": 0.06468,
+          "waterMs": 0.10828
+        },
+        {
+          "frameMs": 0.73716,
+          "rasterMs": 0.02104,
+          "halfLightMs": 0.31956,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10092,
+          "plantsMs": 0.06952,
+          "waterMs": 0.17896
+        },
+        {
+          "frameMs": 1.00792,
+          "rasterMs": 0.03192,
+          "halfLightMs": 0.30004,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.25372,
+          "plantsMs": 0.11136,
+          "waterMs": 0.2702
+        },
+        {
+          "frameMs": 0.81052,
+          "rasterMs": 0.02092,
+          "halfLightMs": 0.39176,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.12472,
+          "plantsMs": 0.06444,
+          "waterMs": 0.15896
+        },
+        {
+          "frameMs": 0.70972,
+          "rasterMs": 0.03224,
+          "halfLightMs": 0.3402,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09468,
+          "plantsMs": 0.07416,
+          "waterMs": 0.10712
+        },
+        {
+          "frameMs": 0.72384,
+          "rasterMs": 0.02712,
+          "halfLightMs": 0.29052,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09372,
+          "plantsMs": 0.08716,
+          "waterMs": 0.18672
+        },
+        {
+          "frameMs": 0.8008,
+          "rasterMs": 0.02204,
+          "halfLightMs": 0.44192,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.11208,
+          "plantsMs": 0.06496,
+          "waterMs": 0.11668
+        },
+        {
+          "frameMs": 0.63972,
+          "rasterMs": 0.02568,
+          "halfLightMs": 0.29964,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09264,
+          "plantsMs": 0.06876,
+          "waterMs": 0.11152
+        },
+        {
+          "frameMs": 0.81064,
+          "rasterMs": 0.02316,
+          "halfLightMs": 0.43672,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.11076,
+          "plantsMs": 0.06956,
+          "waterMs": 0.12224
+        },
+        {
+          "frameMs": 0.70856,
+          "rasterMs": 0.0278,
+          "halfLightMs": 0.31704,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1156,
+          "plantsMs": 0.06452,
+          "waterMs": 0.14352
+        },
+        {
+          "frameMs": 0.75344,
+          "rasterMs": 0.04416,
+          "halfLightMs": 0.36444,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10132,
+          "plantsMs": 0.0908,
+          "waterMs": 0.10616
+        },
+        {
+          "frameMs": 0.61552,
+          "rasterMs": 0.029,
+          "halfLightMs": 0.27292,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.08916,
+          "plantsMs": 0.06428,
+          "waterMs": 0.10872
+        },
+        {
+          "frameMs": 0.77564,
+          "rasterMs": 0.03072,
+          "halfLightMs": 0.34036,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.11884,
+          "plantsMs": 0.07908,
+          "waterMs": 0.15412
+        },
+        {
+          "frameMs": 0.63344,
+          "rasterMs": 0.0272,
+          "halfLightMs": 0.29508,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09008,
+          "plantsMs": 0.06356,
+          "waterMs": 0.10768
+        },
+        {
+          "frameMs": 0.781,
+          "rasterMs": 0.02112,
+          "halfLightMs": 0.24224,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.17848,
+          "plantsMs": 0.0658,
+          "waterMs": 0.18576
+        },
+        {
+          "frameMs": 0.74344,
+          "rasterMs": 0.02208,
+          "halfLightMs": 0.35204,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.12656,
+          "plantsMs": 0.06656,
+          "waterMs": 0.12588
+        },
+        {
+          "frameMs": 0.86612,
+          "rasterMs": 0.05484,
+          "halfLightMs": 0.38704,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10356,
+          "plantsMs": 0.087,
+          "waterMs": 0.18668
+        },
+        {
+          "frameMs": 1.3268,
+          "rasterMs": 0.02428,
+          "halfLightMs": 0.32896,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.25936,
+          "plantsMs": 0.07888,
+          "waterMs": 0.3442
+        },
+        {
+          "frameMs": 1.69852,
+          "rasterMs": 0.02144,
+          "halfLightMs": 0.55628,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.38276,
+          "plantsMs": 0.06424,
+          "waterMs": 0.63412
+        },
+        {
+          "frameMs": 0.76424,
+          "rasterMs": 0.02124,
+          "halfLightMs": 0.376,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.11892,
+          "plantsMs": 0.0634,
+          "waterMs": 0.12848
+        },
+        {
+          "frameMs": 0.73028,
+          "rasterMs": 0.02392,
+          "halfLightMs": 0.38132,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09376,
+          "plantsMs": 0.06848,
+          "waterMs": 0.11836
+        },
+        {
+          "frameMs": 0.62132,
+          "rasterMs": 0.02596,
+          "halfLightMs": 0.31188,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.092,
+          "plantsMs": 0.06224,
+          "waterMs": 0.11308
+        },
+        {
+          "frameMs": 0.70096,
+          "rasterMs": 0.03004,
+          "halfLightMs": 0.34908,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09536,
+          "plantsMs": 0.07608,
+          "waterMs": 0.1048
+        },
+        {
+          "frameMs": 0.75108,
+          "rasterMs": 0.03172,
+          "halfLightMs": 0.3844,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10608,
+          "plantsMs": 0.08448,
+          "waterMs": 0.09888
+        },
+        {
+          "frameMs": 0.69484,
+          "rasterMs": 0.03044,
+          "halfLightMs": 0.3256,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1154,
+          "plantsMs": 0.06836,
+          "waterMs": 0.1164
+        },
+        {
+          "frameMs": 0.89088,
+          "rasterMs": 0.02236,
+          "halfLightMs": 0.3638,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.16896,
+          "plantsMs": 0.07,
+          "waterMs": 0.18208
+        },
+        {
+          "frameMs": 0.71344,
+          "rasterMs": 0.02176,
+          "halfLightMs": 0.25588,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09204,
+          "plantsMs": 0.06716,
+          "waterMs": 0.22988
+        },
+        {
+          "frameMs": 0.65476,
+          "rasterMs": 0.02468,
+          "halfLightMs": 0.28064,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09376,
+          "plantsMs": 0.08856,
+          "waterMs": 0.1208
+        },
+        {
+          "frameMs": 0.71744,
+          "rasterMs": 0.02348,
+          "halfLightMs": 0.29216,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09472,
+          "plantsMs": 0.06452,
+          "waterMs": 0.20112
+        },
+        {
+          "frameMs": 0.74616,
+          "rasterMs": 0.02612,
+          "halfLightMs": 0.37208,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10616,
+          "plantsMs": 0.07088,
+          "waterMs": 0.12972
+        },
+        {
+          "frameMs": 0.70652,
+          "rasterMs": 0.02224,
+          "halfLightMs": 0.33708,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10904,
+          "plantsMs": 0.06388,
+          "waterMs": 0.12596
+        },
+        {
+          "frameMs": 0.84856,
+          "rasterMs": 0.06812,
+          "halfLightMs": 0.4382,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10472,
+          "plantsMs": 0.0942,
+          "waterMs": 0.10328
+        },
+        {
+          "frameMs": 0.67912,
+          "rasterMs": 0.02604,
+          "halfLightMs": 0.28348,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09184,
+          "plantsMs": 0.06744,
+          "waterMs": 0.16892
+        },
+        {
+          "frameMs": 0.634,
+          "rasterMs": 0.05032,
+          "halfLightMs": 0.26708,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09216,
+          "plantsMs": 0.06392,
+          "waterMs": 0.11876
+        },
+        {
+          "frameMs": 0.74852,
+          "rasterMs": 0.02208,
+          "halfLightMs": 0.3928,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10964,
+          "plantsMs": 0.06324,
+          "waterMs": 0.11636
+        },
+        {
+          "frameMs": 0.69396,
+          "rasterMs": 0.02384,
+          "halfLightMs": 0.32304,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09624,
+          "plantsMs": 0.06696,
+          "waterMs": 0.10636
+        },
+        {
+          "frameMs": 0.78332,
+          "rasterMs": 0.02288,
+          "halfLightMs": 0.41764,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1196,
+          "plantsMs": 0.06416,
+          "waterMs": 0.10476
+        },
+        {
+          "frameMs": 0.86416,
+          "rasterMs": 0.02168,
+          "halfLightMs": 0.36864,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.17304,
+          "plantsMs": 0.06464,
+          "waterMs": 0.19768
+        },
+        {
+          "frameMs": 1.15928,
+          "rasterMs": 0.03288,
+          "halfLightMs": 0.77348,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09728,
+          "plantsMs": 0.1068,
+          "waterMs": 0.108
+        },
+        {
+          "frameMs": 0.80872,
+          "rasterMs": 0.02148,
+          "halfLightMs": 0.4352,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10708,
+          "plantsMs": 0.07204,
+          "waterMs": 0.107
+        },
+        {
+          "frameMs": 0.80896,
+          "rasterMs": 0.02548,
+          "halfLightMs": 0.30428,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.16076,
+          "plantsMs": 0.0646,
+          "waterMs": 0.15668
+        },
+        {
+          "frameMs": 0.79592,
+          "rasterMs": 0.0214,
+          "halfLightMs": 0.36932,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1306,
+          "plantsMs": 0.07508,
+          "waterMs": 0.11656
+        },
+        {
+          "frameMs": 0.64004,
+          "rasterMs": 0.02148,
+          "halfLightMs": 0.2766,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09204,
+          "plantsMs": 0.0648,
+          "waterMs": 0.14148
+        },
+        {
+          "frameMs": 0.77248,
+          "rasterMs": 0.0232,
+          "halfLightMs": 0.2492,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.14392,
+          "plantsMs": 0.0714,
+          "waterMs": 0.19264
+        },
+        {
+          "frameMs": 0.74328,
+          "rasterMs": 0.03564,
+          "halfLightMs": 0.31288,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10804,
+          "plantsMs": 0.07432,
+          "waterMs": 0.16432
+        },
+        {
+          "frameMs": 0.55808,
+          "rasterMs": 0.04212,
+          "halfLightMs": 0.22912,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09128,
+          "plantsMs": 0.06492,
+          "waterMs": 0.12084
+        },
+        {
+          "frameMs": 0.7962,
+          "rasterMs": 0.02892,
+          "halfLightMs": 0.31116,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.16752,
+          "plantsMs": 0.1148,
+          "waterMs": 0.1324
+        },
+        {
+          "frameMs": 0.7868,
+          "rasterMs": 0.0422,
+          "halfLightMs": 0.31064,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09268,
+          "plantsMs": 0.08576,
+          "waterMs": 0.21456
+        },
+        {
+          "frameMs": 0.66216,
+          "rasterMs": 0.02396,
+          "halfLightMs": 0.31236,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10628,
+          "plantsMs": 0.07116,
+          "waterMs": 0.10864
+        },
+        {
+          "frameMs": 0.71784,
+          "rasterMs": 0.02928,
+          "halfLightMs": 0.29424,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10676,
+          "plantsMs": 0.0668,
+          "waterMs": 0.1804
+        },
+        {
+          "frameMs": 0.63908,
+          "rasterMs": 0.03604,
+          "halfLightMs": 0.27624,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09264,
+          "plantsMs": 0.0802,
+          "waterMs": 0.11472
+        },
+        {
+          "frameMs": 0.66048,
+          "rasterMs": 0.02144,
+          "halfLightMs": 0.2776,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09084,
+          "plantsMs": 0.06288,
+          "waterMs": 0.16844
+        },
+        {
+          "frameMs": 0.627,
+          "rasterMs": 0.02748,
+          "halfLightMs": 0.29888,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.08908,
+          "plantsMs": 0.0634,
+          "waterMs": 0.10052
+        },
+        {
+          "frameMs": 0.86856,
+          "rasterMs": 0.02364,
+          "halfLightMs": 0.35356,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.14428,
+          "plantsMs": 0.08244,
+          "waterMs": 0.21296
+        },
+        {
+          "frameMs": 0.53924,
+          "rasterMs": 0.02104,
+          "halfLightMs": 0.23096,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09068,
+          "plantsMs": 0.06348,
+          "waterMs": 0.09368
+        },
+        {
+          "frameMs": 1.13248,
+          "rasterMs": 0.03048,
+          "halfLightMs": 0.27376,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.19828,
+          "plantsMs": 0.0762,
+          "waterMs": 0.51344
+        },
+        {
+          "frameMs": 0.7268,
+          "rasterMs": 0.02344,
+          "halfLightMs": 0.35664,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.0926,
+          "plantsMs": 0.08344,
+          "waterMs": 0.1134
+        },
+        {
+          "frameMs": 0.7208,
+          "rasterMs": 0.02036,
+          "halfLightMs": 0.37804,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09076,
+          "plantsMs": 0.06916,
+          "waterMs": 0.11808
+        },
+        {
+          "frameMs": 0.77972,
+          "rasterMs": 0.02236,
+          "halfLightMs": 0.42792,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.11332,
+          "plantsMs": 0.0656,
+          "waterMs": 0.10424
+        },
+        {
+          "frameMs": 0.84532,
+          "rasterMs": 0.02384,
+          "halfLightMs": 0.46492,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.12804,
+          "plantsMs": 0.06304,
+          "waterMs": 0.11936
+        },
+        {
+          "frameMs": 0.70908,
+          "rasterMs": 0.0216,
+          "halfLightMs": 0.3464,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09676,
+          "plantsMs": 0.06328,
+          "waterMs": 0.12336
+        },
+        {
+          "frameMs": 0.85856,
+          "rasterMs": 0.03452,
+          "halfLightMs": 0.34684,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1744,
+          "plantsMs": 0.0808,
+          "waterMs": 0.16632
+        },
+        {
+          "frameMs": 0.72756,
+          "rasterMs": 0.0202,
+          "halfLightMs": 0.32332,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10952,
+          "plantsMs": 0.06396,
+          "waterMs": 0.16192
+        },
+        {
+          "frameMs": 0.7552,
+          "rasterMs": 0.04256,
+          "halfLightMs": 0.36552,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09724,
+          "plantsMs": 0.09648,
+          "waterMs": 0.10632
+        }
+      ],
+      "memoryFixed": {
+        "dedicatedBytes": 478863360,
+        "sharedBytes": 41107456,
+        "rows": [
+          {
+            "Name": "pid_6052_luid_0x00000000_0x000193F6_phys_0",
+            "DedicatedUsage": 0,
+            "SharedUsage": 0
+          },
+          {
+            "Name": "pid_6052_luid_0x00000000_0x00016D31_phys_0",
+            "DedicatedUsage": 478863360,
+            "SharedUsage": 41107456
+          }
+        ]
+      },
+      "drive": [
+        {
+          "frameMs": 1.00348,
+          "rasterMs": 0.08868,
+          "halfLightMs": 0.21648,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.14464,
+          "plantsMs": 0.26232,
+          "waterMs": 0.19368
+        },
+        {
+          "frameMs": 0.85312,
+          "rasterMs": 0.0562,
+          "halfLightMs": 0.24072,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.11072,
+          "plantsMs": 0.24744,
+          "waterMs": 0.15568
+        },
+        {
+          "frameMs": 0.93212,
+          "rasterMs": 0.07456,
+          "halfLightMs": 0.35368,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.11716,
+          "plantsMs": 0.20708,
+          "waterMs": 0.1296
+        },
+        {
+          "frameMs": 0.87908,
+          "rasterMs": 0.10792,
+          "halfLightMs": 0.22124,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1106,
+          "plantsMs": 0.27904,
+          "waterMs": 0.10684
+        },
+        {
+          "frameMs": 0.78612,
+          "rasterMs": 0.10544,
+          "halfLightMs": 0.23132,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09196,
+          "plantsMs": 0.2124,
+          "waterMs": 0.10152
+        },
+        {
+          "frameMs": 0.71932,
+          "rasterMs": 0.07004,
+          "halfLightMs": 0.20316,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09216,
+          "plantsMs": 0.21116,
+          "waterMs": 0.10104
+        },
+        {
+          "frameMs": 0.78896,
+          "rasterMs": 0.07156,
+          "halfLightMs": 0.22972,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09156,
+          "plantsMs": 0.24176,
+          "waterMs": 0.10948
+        },
+        {
+          "frameMs": 0.83128,
+          "rasterMs": 0.06184,
+          "halfLightMs": 0.29,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09552,
+          "plantsMs": 0.24348,
+          "waterMs": 0.09632
+        },
+        {
+          "frameMs": 0.82516,
+          "rasterMs": 0.05852,
+          "halfLightMs": 0.2414,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10768,
+          "plantsMs": 0.22976,
+          "waterMs": 0.14208
+        },
+        {
+          "frameMs": 0.8644,
+          "rasterMs": 0.12592,
+          "halfLightMs": 0.21096,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09532,
+          "plantsMs": 0.2804,
+          "waterMs": 0.11052
+        },
+        {
+          "frameMs": 1.30692,
+          "rasterMs": 0.06392,
+          "halfLightMs": 0.2542,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.34468,
+          "plantsMs": 0.25268,
+          "waterMs": 0.32256
+        },
+        {
+          "frameMs": 0.94884,
+          "rasterMs": 0.063,
+          "halfLightMs": 0.3512,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10796,
+          "plantsMs": 0.2666,
+          "waterMs": 0.11036
+        },
+        {
+          "frameMs": 0.82004,
+          "rasterMs": 0.10724,
+          "halfLightMs": 0.2232,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09252,
+          "plantsMs": 0.24208,
+          "waterMs": 0.10544
+        },
+        {
+          "frameMs": 0.8702,
+          "rasterMs": 0.061,
+          "halfLightMs": 0.34192,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10516,
+          "plantsMs": 0.18196,
+          "waterMs": 0.141
+        },
+        {
+          "frameMs": 0.6952,
+          "rasterMs": 0.0658,
+          "halfLightMs": 0.18496,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.08744,
+          "plantsMs": 0.2084,
+          "waterMs": 0.103
+        },
+        {
+          "frameMs": 1.08668,
+          "rasterMs": 0.10628,
+          "halfLightMs": 0.21276,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.11272,
+          "plantsMs": 0.2722,
+          "waterMs": 0.34396
+        },
+        {
+          "frameMs": 0.84364,
+          "rasterMs": 0.07972,
+          "halfLightMs": 0.23568,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1208,
+          "plantsMs": 0.19896,
+          "waterMs": 0.1518
+        },
+        {
+          "frameMs": 0.93148,
+          "rasterMs": 0.08684,
+          "halfLightMs": 0.35932,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.11404,
+          "plantsMs": 0.17876,
+          "waterMs": 0.10012
+        },
+        {
+          "frameMs": 0.85484,
+          "rasterMs": 0.06236,
+          "halfLightMs": 0.35,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10568,
+          "plantsMs": 0.17224,
+          "waterMs": 0.10532
+        },
+        {
+          "frameMs": 0.74132,
+          "rasterMs": 0.07696,
+          "halfLightMs": 0.21292,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.0898,
+          "plantsMs": 0.21968,
+          "waterMs": 0.10304
+        },
+        {
+          "frameMs": 0.9018,
+          "rasterMs": 0.05904,
+          "halfLightMs": 0.26164,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09256,
+          "plantsMs": 0.32792,
+          "waterMs": 0.11516
+        },
+        {
+          "frameMs": 0.82008,
+          "rasterMs": 0.08872,
+          "halfLightMs": 0.23656,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09032,
+          "plantsMs": 0.24508,
+          "waterMs": 0.115
+        },
+        {
+          "frameMs": 0.88024,
+          "rasterMs": 0.06316,
+          "halfLightMs": 0.32836,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09696,
+          "plantsMs": 0.25176,
+          "waterMs": 0.09592
+        },
+        {
+          "frameMs": 0.86832,
+          "rasterMs": 0.07036,
+          "halfLightMs": 0.23092,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.15812,
+          "plantsMs": 0.2062,
+          "waterMs": 0.14832
+        },
+        {
+          "frameMs": 0.79116,
+          "rasterMs": 0.07676,
+          "halfLightMs": 0.2674,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.094,
+          "plantsMs": 0.20184,
+          "waterMs": 0.10332
+        },
+        {
+          "frameMs": 0.89512,
+          "rasterMs": 0.0566,
+          "halfLightMs": 0.3652,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10384,
+          "plantsMs": 0.16632,
+          "waterMs": 0.13016
+        },
+        {
+          "frameMs": 0.90448,
+          "rasterMs": 0.05888,
+          "halfLightMs": 0.28104,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1012,
+          "plantsMs": 0.2954,
+          "waterMs": 0.12372
+        },
+        {
+          "frameMs": 0.72092,
+          "rasterMs": 0.06736,
+          "halfLightMs": 0.20392,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09052,
+          "plantsMs": 0.22164,
+          "waterMs": 0.09788
+        },
+        {
+          "frameMs": 0.86532,
+          "rasterMs": 0.06588,
+          "halfLightMs": 0.32816,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.11236,
+          "plantsMs": 0.17412,
+          "waterMs": 0.14392
+        },
+        {
+          "frameMs": 0.87076,
+          "rasterMs": 0.06676,
+          "halfLightMs": 0.33224,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09788,
+          "plantsMs": 0.20508,
+          "waterMs": 0.10436
+        },
+        {
+          "frameMs": 0.94412,
+          "rasterMs": 0.09152,
+          "halfLightMs": 0.30828,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10812,
+          "plantsMs": 0.24468,
+          "waterMs": 0.152
+        },
+        {
+          "frameMs": 0.89368,
+          "rasterMs": 0.06284,
+          "halfLightMs": 0.279,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09648,
+          "plantsMs": 0.3026,
+          "waterMs": 0.10652
+        },
+        {
+          "frameMs": 0.9258,
+          "rasterMs": 0.06064,
+          "halfLightMs": 0.3654,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1074,
+          "plantsMs": 0.20784,
+          "waterMs": 0.13216
+        },
+        {
+          "frameMs": 0.83668,
+          "rasterMs": 0.06832,
+          "halfLightMs": 0.22604,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09576,
+          "plantsMs": 0.28712,
+          "waterMs": 0.11872
+        },
+        {
+          "frameMs": 0.87644,
+          "rasterMs": 0.0596,
+          "halfLightMs": 0.23612,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09992,
+          "plantsMs": 0.30952,
+          "waterMs": 0.12388
+        },
+        {
+          "frameMs": 0.90056,
+          "rasterMs": 0.06248,
+          "halfLightMs": 0.38032,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10532,
+          "plantsMs": 0.16664,
+          "waterMs": 0.11176
+        },
+        {
+          "frameMs": 0.89648,
+          "rasterMs": 0.12344,
+          "halfLightMs": 0.28916,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1132,
+          "plantsMs": 0.21872,
+          "waterMs": 0.10972
+        },
+        {
+          "frameMs": 0.92636,
+          "rasterMs": 0.1,
+          "halfLightMs": 0.2556,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10504,
+          "plantsMs": 0.2402,
+          "waterMs": 0.18108
+        },
+        {
+          "frameMs": 0.80748,
+          "rasterMs": 0.06056,
+          "halfLightMs": 0.26448,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10548,
+          "plantsMs": 0.2174,
+          "waterMs": 0.10372
+        },
+        {
+          "frameMs": 0.8392,
+          "rasterMs": 0.05764,
+          "halfLightMs": 0.32412,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10824,
+          "plantsMs": 0.16928,
+          "waterMs": 0.13996
+        },
+        {
+          "frameMs": 0.87024,
+          "rasterMs": 0.06404,
+          "halfLightMs": 0.362,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10624,
+          "plantsMs": 0.168,
+          "waterMs": 0.10328
+        },
+        {
+          "frameMs": 0.88812,
+          "rasterMs": 0.06116,
+          "halfLightMs": 0.29364,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10032,
+          "plantsMs": 0.26176,
+          "waterMs": 0.1156
+        },
+        {
+          "frameMs": 0.86396,
+          "rasterMs": 0.09896,
+          "halfLightMs": 0.25636,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.0904,
+          "plantsMs": 0.26168,
+          "waterMs": 0.11248
+        },
+        {
+          "frameMs": 0.84944,
+          "rasterMs": 0.07888,
+          "halfLightMs": 0.2086,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.11352,
+          "plantsMs": 0.25108,
+          "waterMs": 0.15212
+        },
+        {
+          "frameMs": 0.6688,
+          "rasterMs": 0.06544,
+          "halfLightMs": 0.18636,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.089,
+          "plantsMs": 0.15244,
+          "waterMs": 0.13576
+        },
+        {
+          "frameMs": 0.74972,
+          "rasterMs": 0.0684,
+          "halfLightMs": 0.19184,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09464,
+          "plantsMs": 0.24496,
+          "waterMs": 0.11032
+        },
+        {
+          "frameMs": 0.8768,
+          "rasterMs": 0.06096,
+          "halfLightMs": 0.30504,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.13792,
+          "plantsMs": 0.16824,
+          "waterMs": 0.13512
+        },
+        {
+          "frameMs": 0.8444,
+          "rasterMs": 0.06148,
+          "halfLightMs": 0.30196,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.11804,
+          "plantsMs": 0.17468,
+          "waterMs": 0.13808
+        },
+        {
+          "frameMs": 0.81992,
+          "rasterMs": 0.08828,
+          "halfLightMs": 0.2462,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09332,
+          "plantsMs": 0.24432,
+          "waterMs": 0.1012
+        },
+        {
+          "frameMs": 0.9084,
+          "rasterMs": 0.08124,
+          "halfLightMs": 0.2068,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.15628,
+          "plantsMs": 0.2204,
+          "waterMs": 0.1656
+        },
+        {
+          "frameMs": 0.70232,
+          "rasterMs": 0.08584,
+          "halfLightMs": 0.18204,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.11536,
+          "plantsMs": 0.15332,
+          "waterMs": 0.11728
+        },
+        {
+          "frameMs": 1.14248,
+          "rasterMs": 0.12284,
+          "halfLightMs": 0.23156,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.12696,
+          "plantsMs": 0.29744,
+          "waterMs": 0.31648
+        },
+        {
+          "frameMs": 0.88516,
+          "rasterMs": 0.0986,
+          "halfLightMs": 0.22864,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10556,
+          "plantsMs": 0.2682,
+          "waterMs": 0.12888
+        },
+        {
+          "frameMs": 0.912,
+          "rasterMs": 0.06432,
+          "halfLightMs": 0.37308,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.12692,
+          "plantsMs": 0.17804,
+          "waterMs": 0.12012
+        },
+        {
+          "frameMs": 0.91116,
+          "rasterMs": 0.09852,
+          "halfLightMs": 0.19652,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1494,
+          "plantsMs": 0.18328,
+          "waterMs": 0.1972
+        },
+        {
+          "frameMs": 0.88692,
+          "rasterMs": 0.08264,
+          "halfLightMs": 0.20976,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.12072,
+          "plantsMs": 0.2406,
+          "waterMs": 0.19412
+        },
+        {
+          "frameMs": 0.86256,
+          "rasterMs": 0.10068,
+          "halfLightMs": 0.32028,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.0972,
+          "plantsMs": 0.17316,
+          "waterMs": 0.1102
+        },
+        {
+          "frameMs": 1.29624,
+          "rasterMs": 0.08192,
+          "halfLightMs": 0.37508,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.21812,
+          "plantsMs": 0.20824,
+          "waterMs": 0.37
+        },
+        {
+          "frameMs": 0.77608,
+          "rasterMs": 0.09124,
+          "halfLightMs": 0.22172,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.0996,
+          "plantsMs": 0.21836,
+          "waterMs": 0.10112
+        },
+        {
+          "frameMs": 0.87616,
+          "rasterMs": 0.06088,
+          "halfLightMs": 0.31304,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10884,
+          "plantsMs": 0.22836,
+          "waterMs": 0.1238
+        },
+        {
+          "frameMs": 0.7626,
+          "rasterMs": 0.06108,
+          "halfLightMs": 0.24136,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09264,
+          "plantsMs": 0.2138,
+          "waterMs": 0.10912
+        },
+        {
+          "frameMs": 0.81684,
+          "rasterMs": 0.08288,
+          "halfLightMs": 0.23632,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.099,
+          "plantsMs": 0.25748,
+          "waterMs": 0.09964
+        },
+        {
+          "frameMs": 0.7046,
+          "rasterMs": 0.06392,
+          "halfLightMs": 0.2136,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.08688,
+          "plantsMs": 0.16588,
+          "waterMs": 0.13212
+        },
+        {
+          "frameMs": 0.83116,
+          "rasterMs": 0.06828,
+          "halfLightMs": 0.27796,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09444,
+          "plantsMs": 0.22148,
+          "waterMs": 0.1078
+        },
+        {
+          "frameMs": 0.82772,
+          "rasterMs": 0.12564,
+          "halfLightMs": 0.2434,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.091,
+          "plantsMs": 0.21452,
+          "waterMs": 0.1104
+        },
+        {
+          "frameMs": 0.814,
+          "rasterMs": 0.08552,
+          "halfLightMs": 0.24004,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09236,
+          "plantsMs": 0.247,
+          "waterMs": 0.10752
+        },
+        {
+          "frameMs": 0.89236,
+          "rasterMs": 0.08464,
+          "halfLightMs": 0.31896,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.129,
+          "plantsMs": 0.17564,
+          "waterMs": 0.1394
+        },
+        {
+          "frameMs": 0.81528,
+          "rasterMs": 0.09828,
+          "halfLightMs": 0.25568,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09604,
+          "plantsMs": 0.21304,
+          "waterMs": 0.10948
+        },
+        {
+          "frameMs": 0.87964,
+          "rasterMs": 0.09016,
+          "halfLightMs": 0.24896,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10048,
+          "plantsMs": 0.24308,
+          "waterMs": 0.15292
+        },
+        {
+          "frameMs": 1.0212,
+          "rasterMs": 0.11968,
+          "halfLightMs": 0.2366,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1024,
+          "plantsMs": 0.24196,
+          "waterMs": 0.27468
+        },
+        {
+          "frameMs": 0.96088,
+          "rasterMs": 0.11476,
+          "halfLightMs": 0.27508,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10616,
+          "plantsMs": 0.21876,
+          "waterMs": 0.20504
+        },
+        {
+          "frameMs": 0.8984,
+          "rasterMs": 0.10676,
+          "halfLightMs": 0.31476,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09832,
+          "plantsMs": 0.22944,
+          "waterMs": 0.10768
+        },
+        {
+          "frameMs": 0.89396,
+          "rasterMs": 0.0646,
+          "halfLightMs": 0.35556,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.12476,
+          "plantsMs": 0.1716,
+          "waterMs": 0.12932
+        },
+        {
+          "frameMs": 0.65576,
+          "rasterMs": 0.05516,
+          "halfLightMs": 0.2072,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.094,
+          "plantsMs": 0.15912,
+          "waterMs": 0.09756
+        },
+        {
+          "frameMs": 0.81692,
+          "rasterMs": 0.06332,
+          "halfLightMs": 0.25232,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.0978,
+          "plantsMs": 0.26728,
+          "waterMs": 0.0936
+        },
+        {
+          "frameMs": 0.79988,
+          "rasterMs": 0.10788,
+          "halfLightMs": 0.22588,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09404,
+          "plantsMs": 0.21852,
+          "waterMs": 0.11016
+        },
+        {
+          "frameMs": 0.8126,
+          "rasterMs": 0.0782,
+          "halfLightMs": 0.24348,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.08932,
+          "plantsMs": 0.24232,
+          "waterMs": 0.1138
+        },
+        {
+          "frameMs": 0.84788,
+          "rasterMs": 0.06832,
+          "halfLightMs": 0.32668,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09436,
+          "plantsMs": 0.2072,
+          "waterMs": 0.10568
+        },
+        {
+          "frameMs": 0.88892,
+          "rasterMs": 0.07024,
+          "halfLightMs": 0.23836,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.101,
+          "plantsMs": 0.33984,
+          "waterMs": 0.09668
+        },
+        {
+          "frameMs": 0.76544,
+          "rasterMs": 0.0562,
+          "halfLightMs": 0.25888,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.097,
+          "plantsMs": 0.157,
+          "waterMs": 0.15092
+        },
+        {
+          "frameMs": 0.90772,
+          "rasterMs": 0.06508,
+          "halfLightMs": 0.27004,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.0972,
+          "plantsMs": 0.32512,
+          "waterMs": 0.1064
+        },
+        {
+          "frameMs": 0.7488,
+          "rasterMs": 0.0692,
+          "halfLightMs": 0.22032,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09184,
+          "plantsMs": 0.22588,
+          "waterMs": 0.10172
+        },
+        {
+          "frameMs": 0.74284,
+          "rasterMs": 0.10792,
+          "halfLightMs": 0.24712,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09256,
+          "plantsMs": 0.18244,
+          "waterMs": 0.10056
+        },
+        {
+          "frameMs": 0.89628,
+          "rasterMs": 0.09528,
+          "halfLightMs": 0.27412,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1196,
+          "plantsMs": 0.17996,
+          "waterMs": 0.15376
+        },
+        {
+          "frameMs": 0.89296,
+          "rasterMs": 0.06488,
+          "halfLightMs": 0.3068,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09912,
+          "plantsMs": 0.27764,
+          "waterMs": 0.10056
+        },
+        {
+          "frameMs": 0.96532,
+          "rasterMs": 0.11088,
+          "halfLightMs": 0.29744,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10684,
+          "plantsMs": 0.27956,
+          "waterMs": 0.1234
+        },
+        {
+          "frameMs": 0.717,
+          "rasterMs": 0.0744,
+          "halfLightMs": 0.23212,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09096,
+          "plantsMs": 0.17632,
+          "waterMs": 0.1008
+        },
+        {
+          "frameMs": 0.70324,
+          "rasterMs": 0.06636,
+          "halfLightMs": 0.21056,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.08844,
+          "plantsMs": 0.159,
+          "waterMs": 0.14032
+        },
+        {
+          "frameMs": 0.82884,
+          "rasterMs": 0.061,
+          "halfLightMs": 0.28292,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09836,
+          "plantsMs": 0.22456,
+          "waterMs": 0.0994
+        },
+        {
+          "frameMs": 0.87864,
+          "rasterMs": 0.0602,
+          "halfLightMs": 0.36056,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.10724,
+          "plantsMs": 0.19976,
+          "waterMs": 0.10992
+        },
+        {
+          "frameMs": 0.83212,
+          "rasterMs": 0.06032,
+          "halfLightMs": 0.29916,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.0992,
+          "plantsMs": 0.21192,
+          "waterMs": 0.12004
+        },
+        {
+          "frameMs": 0.9562,
+          "rasterMs": 0.0718,
+          "halfLightMs": 0.23932,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09996,
+          "plantsMs": 0.37484,
+          "waterMs": 0.1294
+        },
+        {
+          "frameMs": 0.85036,
+          "rasterMs": 0.0624,
+          "halfLightMs": 0.31636,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.107,
+          "plantsMs": 0.223,
+          "waterMs": 0.09836
+        },
+        {
+          "frameMs": 0.8006,
+          "rasterMs": 0.11884,
+          "halfLightMs": 0.22244,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09924,
+          "plantsMs": 0.2136,
+          "waterMs": 0.10336
+        },
+        {
+          "frameMs": 1.27708,
+          "rasterMs": 0.0916,
+          "halfLightMs": 0.44236,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.2694,
+          "plantsMs": 0.23608,
+          "waterMs": 0.19816
+        },
+        {
+          "frameMs": 1.32044,
+          "rasterMs": 0.107,
+          "halfLightMs": 0.49912,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1888,
+          "plantsMs": 0.20984,
+          "waterMs": 0.27284
+        },
+        {
+          "frameMs": 1.41144,
+          "rasterMs": 0.07888,
+          "halfLightMs": 0.90648,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.09272,
+          "plantsMs": 0.19608,
+          "waterMs": 0.0976
+        },
+        {
+          "frameMs": 0.89492,
+          "rasterMs": 0.05972,
+          "halfLightMs": 0.37152,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.1316,
+          "plantsMs": 0.16352,
+          "waterMs": 0.12396
+        },
+        {
+          "frameMs": 0.83856,
+          "rasterMs": 0.10784,
+          "halfLightMs": 0.24992,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.0894,
+          "plantsMs": 0.24692,
+          "waterMs": 0.10116
+        },
+        {
+          "frameMs": 0.74628,
+          "rasterMs": 0.07428,
+          "halfLightMs": 0.22836,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.0894,
+          "plantsMs": 0.2062,
+          "waterMs": 0.10884
+        }
+      ],
+      "memoryDrive": {
+        "dedicatedBytes": 478863360,
+        "sharedBytes": 41107456,
+        "rows": [
+          {
+            "Name": "pid_6052_luid_0x00000000_0x000193F6_phys_0",
+            "DedicatedUsage": 0,
+            "SharedUsage": 0
+          },
+          {
+            "Name": "pid_6052_luid_0x00000000_0x00016D31_phys_0",
+            "DedicatedUsage": 478863360,
+            "SharedUsage": 41107456
+          }
+        ]
+      },
+      "summary": {
+        "fixed": {
+          "frameMs": {
+            "p95": 1.13248,
+            "max": 1.69852
+          },
+          "rasterMs": {
+            "p95": 0.04512,
+            "max": 0.06812
+          },
+          "plantsMs": {
+            "p95": 0.09696,
+            "max": 0.1148
+          },
+          "halfLightMs": {
+            "p95": 0.45644,
+            "max": 0.77348
+          },
+          "composeMs": {
+            "p95": 0.19828,
+            "max": 0.38276
+          },
+          "waterMs": {
+            "p95": 0.3056,
+            "max": 0.67352
+          }
+        },
+        "drive": {
+          "frameMs": {
+            "p95": 1.14248,
+            "max": 1.41144
+          },
+          "rasterMs": {
+            "p95": 0.11884,
+            "max": 0.12592
+          },
+          "plantsMs": {
+            "p95": 0.3026,
+            "max": 0.37484
+          },
+          "halfLightMs": {
+            "p95": 0.37308,
+            "max": 0.90648
+          },
+          "composeMs": {
+            "p95": 0.15628,
+            "max": 0.34468
+          },
+          "waterMs": {
+            "p95": 0.27284,
+            "max": 0.37
+          }
+        }
+      },
+      "images": [
+        {
+          "view": "start",
+          "pose": null,
+          "name": "start-stufe-2.png",
+          "visibility": {
+            "width": 1920,
+            "height": 1080,
+            "eye": [
+              10,
+              10.5,
+              3
+            ],
+            "forward": [
+              0.05839671193722981,
+              -0.10511408148701366,
+              0.9927441029329067
+            ],
+            "tangent": 0.4663076581549986,
+            "totalInstances": 9623,
+            "submittedInstances": 5196,
+            "plantPixels": 558799,
+            "unmatchedPlantPixels": 0,
+            "complete": true,
+            "visibleInstances": 1157,
+            "visibleWithin150mXZ": 1024,
+            "visibleWithin150m3D": 1023,
+            "totalWithin150mXZ": 4863,
+            "visibleTrees": {
+              "P01_v02": 3,
+              "P05_v05": 0,
+              "P05_v06": 0,
+              "P24_v06": 1,
+              "P24_v07": 2,
+              "P09_v01": 3,
+              "P09_v02": 1,
+              "P09_v03": 0,
+              "P01_v04": 1,
+              "P02_v03": 1,
+              "P20_v06": 1,
+              "P20_v07": 3,
+              "P10_v01": 2,
+              "P10_v02": 5,
+              "P10_v03": 1,
+              "P02_v04": 9,
+              "P03_v02": 1,
+              "P22_v06": 3,
+              "P22_v07": 0,
+              "P03_v04": 1,
+              "P16_v06": 5,
+              "P16_v07": 3,
+              "P16_v08": 7,
+              "P18_v01": 7,
+              "P18_v04": 1,
+              "P19_v01": 1,
+              "P19_v04": 1
+            },
+            "visibleTemplates": {
+              "P01_v02": 3,
+              "P05_v05": 0,
+              "P05_v06": 0,
+              "P24_v06": 1,
+              "P24_v07": 2,
+              "P09_v01": 3,
+              "P09_v02": 1,
+              "P09_v03": 0,
+              "P01_v04": 1,
+              "P02_v03": 1,
+              "P20_v06": 1,
+              "P20_v07": 3,
+              "P10_v01": 2,
+              "P10_v02": 5,
+              "P10_v03": 1,
+              "P02_v04": 9,
+              "P03_v02": 1,
+              "P22_v06": 3,
+              "P22_v07": 0,
+              "P03_v04": 1,
+              "P16_v06": 5,
+              "P16_v07": 3,
+              "P16_v08": 7,
+              "P18_v01": 7,
+              "P18_v04": 1,
+              "P19_v01": 1,
+              "P19_v04": 1,
+              "P13_v03": 77,
+              "P13_v02": 74,
+              "P13_v01": 62,
+              "P11_v02": 19,
+              "P11_v01": 19,
+              "P11_v03": 18,
+              "P12_v01": 67,
+              "P12_v02": 95,
+              "P12_v03": 64,
+              "P30_v01": 118,
+              "P28_v01": 78,
+              "P26_v01": 87,
+              "P08_v01": 114,
+              "P08_v03": 101,
+              "P08_v02": 101
+            },
+            "visibleDistantTrees": 34,
+            "foregroundPlantPixels": 373285,
+            "foregroundGroundPixels": 240561
+          }
+        },
+        {
+          "view": "vordergrund",
+          "pose": {
+            "eye": [
+              10,
+              8.5,
+              1
+            ],
+            "target": [
+              12,
+              4.2,
+              16
+            ]
+          },
+          "name": "vordergrund-stufe-2.png",
+          "visibility": {
+            "width": 1920,
+            "height": 1080,
+            "eye": [
+              10,
+              8.5,
+              1
+            ],
+            "forward": [
+              0.12713091355997264,
+              -0.27333146415394116,
+              0.9534818516997947
+            ],
+            "tangent": 0.4663076581549986,
+            "totalInstances": 9623,
+            "submittedInstances": 4655,
+            "plantPixels": 666672,
+            "unmatchedPlantPixels": 0,
+            "complete": true,
+            "visibleInstances": 1033,
+            "visibleWithin150mXZ": 890,
+            "visibleWithin150m3D": 890,
+            "totalWithin150mXZ": 4827,
+            "visibleTrees": {
+              "P01_v02": 2,
+              "P05_v05": 0,
+              "P05_v06": 0,
+              "P24_v06": 2,
+              "P24_v07": 1,
+              "P09_v01": 3,
+              "P09_v02": 1,
+              "P09_v03": 0,
+              "P01_v04": 3,
+              "P02_v03": 1,
+              "P20_v06": 0,
+              "P20_v07": 2,
+              "P10_v01": 2,
+              "P10_v02": 5,
+              "P10_v03": 1,
+              "P02_v04": 5,
+              "P03_v02": 1,
+              "P22_v06": 3,
+              "P22_v07": 0,
+              "P03_v04": 1,
+              "P16_v06": 4,
+              "P16_v07": 0,
+              "P16_v08": 5,
+              "P18_v01": 6,
+              "P18_v04": 1,
+              "P19_v01": 2,
+              "P19_v04": 1
+            },
+            "visibleTemplates": {
+              "P01_v02": 2,
+              "P05_v05": 0,
+              "P05_v06": 0,
+              "P24_v06": 2,
+              "P24_v07": 1,
+              "P09_v01": 3,
+              "P09_v02": 1,
+              "P09_v03": 0,
+              "P01_v04": 3,
+              "P02_v03": 1,
+              "P20_v06": 0,
+              "P20_v07": 2,
+              "P10_v01": 2,
+              "P10_v02": 5,
+              "P10_v03": 1,
+              "P02_v04": 5,
+              "P03_v02": 1,
+              "P22_v06": 3,
+              "P22_v07": 0,
+              "P03_v04": 1,
+              "P16_v06": 4,
+              "P16_v07": 0,
+              "P16_v08": 5,
+              "P18_v01": 6,
+              "P18_v04": 1,
+              "P19_v01": 2,
+              "P19_v04": 1,
+              "P13_v03": 68,
+              "P13_v02": 74,
+              "P13_v01": 62,
+              "P11_v02": 16,
+              "P11_v01": 16,
+              "P11_v03": 15,
+              "P12_v01": 66,
+              "P12_v02": 82,
+              "P12_v03": 64,
+              "P30_v01": 93,
+              "P28_v01": 77,
+              "P26_v01": 82,
+              "P08_v01": 91,
+              "P08_v03": 88,
+              "P08_v02": 87
+            },
+            "visibleDistantTrees": 26,
+            "foregroundPlantPixels": 265447,
+            "foregroundGroundPixels": 409055
+          }
+        },
+        {
+          "view": "ferne",
+          "pose": {
+            "eye": [
+              25,
+              9.5,
+              38
+            ],
+            "target": [
+              129,
+              43,
+              580
+            ]
+          },
+          "name": "ferne-stufe-2.png",
+          "visibility": {
+            "width": 1920,
+            "height": 1080,
+            "eye": [
+              25,
+              9.5,
+              38
+            ],
+            "forward": [
+              0.1880979323808192,
+              0.06058923783420619,
+              0.9802796091385001
+            ],
+            "tangent": 0.4663076581549986,
+            "totalInstances": 9623,
+            "submittedInstances": 2544,
+            "plantPixels": 293589,
+            "unmatchedPlantPixels": 0,
+            "complete": true,
+            "visibleInstances": 624,
+            "visibleWithin150mXZ": 451,
+            "visibleWithin150m3D": 451,
+            "totalWithin150mXZ": 5253,
+            "visibleTrees": {
+              "P01_v02": 2,
+              "P05_v05": 0,
+              "P05_v06": 2,
+              "P24_v06": 1,
+              "P24_v07": 1,
+              "P09_v01": 2,
+              "P09_v02": 1,
+              "P09_v03": 1,
+              "P01_v04": 4,
+              "P02_v03": 1,
+              "P20_v06": 3,
+              "P20_v07": 2,
+              "P10_v01": 2,
+              "P10_v02": 2,
+              "P10_v03": 1,
+              "P02_v04": 5,
+              "P03_v02": 3,
+              "P22_v06": 2,
+              "P22_v07": 0,
+              "P03_v04": 2,
+              "P16_v06": 4,
+              "P16_v07": 2,
+              "P16_v08": 2,
+              "P18_v01": 6,
+              "P18_v04": 2,
+              "P19_v01": 2,
+              "P19_v04": 1
+            },
+            "visibleTemplates": {
+              "P01_v02": 2,
+              "P05_v05": 0,
+              "P05_v06": 2,
+              "P24_v06": 1,
+              "P24_v07": 1,
+              "P09_v01": 2,
+              "P09_v02": 1,
+              "P09_v03": 1,
+              "P01_v04": 4,
+              "P02_v03": 1,
+              "P20_v06": 3,
+              "P20_v07": 2,
+              "P10_v01": 2,
+              "P10_v02": 2,
+              "P10_v03": 1,
+              "P02_v04": 5,
+              "P03_v02": 3,
+              "P22_v06": 2,
+              "P22_v07": 0,
+              "P03_v04": 2,
+              "P16_v06": 4,
+              "P16_v07": 2,
+              "P16_v08": 2,
+              "P18_v01": 6,
+              "P18_v04": 2,
+              "P19_v01": 2,
+              "P19_v04": 1,
+              "P13_v03": 39,
+              "P13_v02": 38,
+              "P13_v01": 35,
+              "P11_v02": 11,
+              "P11_v01": 8,
+              "P11_v03": 6,
+              "P12_v01": 36,
+              "P12_v02": 38,
+              "P12_v03": 35,
+              "P30_v01": 39,
+              "P28_v01": 69,
+              "P26_v01": 67,
+              "P08_v01": 49,
+              "P08_v03": 52,
+              "P08_v02": 46
+            },
+            "visibleDistantTrees": 50,
+            "foregroundPlantPixels": 236717,
+            "foregroundGroundPixels": 381886
+          }
+        }
+      ]
+    }
+  ],
+  "sha256": {
+    "biomeAppearance.ts": "7f50fd1d0df75f316c634de219078621e2ed6a1c1a1da78f207adf44e2250187",
+    "camera.ts": "f9614e568f90fc3fbce067812d20a12e557b1fbc73dbadeca7dbf42515f40b45",
+    "canopyShade.ts": "9ec34a617dfc4564784933c52d930979bf8073d413aa81a7a031fc603e8b4eb5",
+    "gpuLoad.ts": "ba3a87aecdcb34d30589af0acddc4037e03402ce8f9081751c9b95129bbe2d3e",
+    "groundMaterialProbe.ts": "edb70f7d813bf90978a8f46fb745ca75c4c48bad436950da3fbb8880bf6c2f4a",
+    "index.ts": "d5967a0dfad96c844fb174c6a4221b8081e6441ed800d8c16a69d936d45c8e3a",
+    "lagoon-plant-models.bin": "f02cdae5796a2b410709fb7fa26219d9b867d94fd5a145191becaea3617b1150",
+    "lagoon-plant-models.json": "d180c3982857a4c3c4b9d1bfe39d5e3c6c626807db105b092359c8a559dab2d0",
+    "lagoonLandscape.ts": "1fc7fa790e38ab411b851f154390a4a23e5dfeaac24ffe2b2f35dd253077dc81",
+    "lagoonPlantModels.ts": "e6ee91f2dab5e3d1f6d8a9556050db7592f701fb5eac8aa1bc20a680e9cd4aa7",
+    "lagoonPlants.ts": "be1477a240f6067b8433950952f78b5415eb25bc322468aa1a4535709e0172a3",
+    "lagoonProfiles.ts": "5fed914df9bcd73672b359e28ee5b2b636871cc79b87e4c64b8bf50e8ef7e58d",
+    "lagoonQuality.ts": "f3011d2b98ec109bf9774870bbdad115cb3d1100d44a8a8972c0281942e91d7f",
+    "lagoonRocks.ts": "1f4cbd4a59d788c40703af972d6e9d46411989fcfe26316cb253cb65e006b38a",
+    "lagoonScene.ts": "648677df08a53e4b5e30f66fb1d17ce57da42444c2ec455045c5bb0fed0d9f33",
+    "lagoonShaders.ts": "f0f719b86af97415722638a6ab08dab1aba7ccbc54dd39a3724d1696a6f8b927",
+    "lagoonSky.ts": "71b531b808e9700e6f9eddb9cd204b830540b071e5c4f6dfb9c0c7864a6914d8",
+    "lagoonTerrain.ts": "306facc8cb9ca524259c86ab89062c64f4b76a3251bfb3d3f3a73c0c09a1b086",
+    "landscapeShadows.ts": "d47685edc5a0e463630f377d4a9d7cb9e7ed256207c1d02790da3b8c61a977e8",
+    "lightBounds.ts": "d6fed047fcef5f8b707319151822f272d93e551b1f1d14499df264abc9f97c9e",
+    "particles.ts": "58ec7a0b742fb80bd8f4ade130d66d14286ea1cbca4b613b55be86d4faae0e3f",
+    "plantLayer.ts": "a3740807e98d4eced2f18340cb068ae256d5ff7c37b699f9f33777253ef5bed8",
+    "plantVisibilityProbe.ts": "667b81c5740fb37a45e8cac88564cb64572ad174eb55669280bdfc2bd0d47f86",
+    "protocol.ts": "66b9557a70a42ae86dfa14c81d714e5bd3a51d41c91fcdb0d3be1428b1e7b4e6",
+    "renderer.ts": "507db42ed984298403fad6bf88382c72d6576f8da9e5779f7ad408732d72ffba",
+    "shaders.ts": "99c6dce0c0c95f30cb2d5ed5f9bc7798b40ad56895e19165c8bbb5ee2e58dacd",
+    "simulation.worker.ts": "ecbcb3a8e9b0fc90d4cac4dc41c7adc4075b0cb4d343a01402e98a48ed9f97fc",
+    "terrain.ts": "7c3d14b8a45f8c0073f1cdf79eb34c1e80cbe33f63905b6acda80eb91e199ad0",
+    "voxelLighting.ts": "7ba9c8b85c8bfb7e231e72fb0d313f68eeefbf3c6a15a6cb9ddf16c923bace89",
+    "webgpu-globals.d.ts": "71252fdbd5cb20e5284077c42bbdf7e92efa1d834e4e86651015d494138d2abe",
+    "../../public/engine-v2/simd/hestia_core.js": "8a38e1104f197e1578f1b609bacdb5107bb8643440aac75b409d71a93a633628",
+    "../../public/engine-v2/simd/hestia_core_bg.wasm": "db8e565821a4512dc3e87f243a430ae414536d4d3f24c8ae86caf5aac0288584"
+  },
+  "endedUtc": "2026-11-30T19:26:36.535Z"
+}

@@ -1,0 +1,950 @@
+{
+  "tag": "rx-kern-01",
+  "gpu": "rx",
+  "mode": "core",
+  "seed": 17845293,
+  "lock": "C:/IFI_SourceCode/Temp/WeltraumSpiel/.hestia-engine-v2-2.1-measure.lock",
+  "head": "5db7a3e63e1af10add579aa1581a41b1bb2aef5c",
+  "status": "FAIL",
+  "startedUtc": "2026-11-30T19:12:16.212Z",
+  "session": null,
+  "host": [
+    {
+      "phase": "start",
+      "mcpBrowserLoad": [
+        {
+          "cpuPercent": 0,
+          "pid": 38628,
+          "gpuPercentSummed": 0,
+          "gpuCounters": 8,
+          "idle": true
+        }
+      ],
+      "power": {
+        "acLineStatus": 1,
+        "read": true,
+        "batteryPercent": 255
+      },
+      "backgroundCpuPercent": 13.84375,
+      "totalCpuPercent": 14,
+      "displays": [
+        {
+          "Name": "Microsoft Remote Display Adapter",
+          "DriverVersion": "10.0.26100.9818",
+          "CurrentRefreshRate": 32,
+          "CurrentHorizontalResolution": 1920,
+          "CurrentVerticalResolution": 1200
+        },
+        {
+          "Name": "AMD Radeon(TM) Graphics",
+          "DriverVersion": "32.0.21045.29003",
+          "CurrentRefreshRate": null,
+          "CurrentHorizontalResolution": null,
+          "CurrentVerticalResolution": null
+        },
+        {
+          "Name": "AMD Radeon RX 7900 XTX",
+          "DriverVersion": "32.0.32029.2010",
+          "CurrentRefreshRate": null,
+          "CurrentHorizontalResolution": null,
+          "CurrentVerticalResolution": null
+        }
+      ],
+      "processes": [
+        {
+          "name": "node.exe",
+          "pid": 34240,
+          "parent": 29304,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:52:07.2539600Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 27312,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.7882210Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4156,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.8573680Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 35356,
+          "parent": 16036,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9337890Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 32544,
+          "parent": 36292,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9548780Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 37756,
+          "parent": 37872,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9606920Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 18864,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.3975760Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 15896,
+          "parent": 13020,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7094550Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 36312,
+          "parent": 38168,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7097210Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29228,
+          "parent": 16180,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7260330Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 25632,
+          "parent": 30452,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:59:03.3014970Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 33540,
+          "parent": 14912,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:59:03.3053810Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 38628,
+          "parent": 4156,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:35.9950610Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 28324,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.0628270Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 34436,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2588510Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 5388,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2661320Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 31104,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2803290Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 34784,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.3694080Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4496,
+          "parent": 15744,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:05.1029290Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 32000,
+          "parent": 4176,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:08.4966880Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40900,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.4085840Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40916,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.4132280Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40436,
+          "parent": 8032,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.5844630Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40328,
+          "parent": 35724,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.5845110Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 37800,
+          "parent": 39892,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.4010280Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 38732,
+          "parent": 31668,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.8584790Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40488,
+          "parent": 25840,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.8836530Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 45920,
+          "parent": 15612,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:04:19.5981810Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 11244,
+          "parent": 28984,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:04:42.9639870Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 18372,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.3431260Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 26872,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.3483810Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 17812,
+          "parent": 26100,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.5432710Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 3760,
+          "parent": 38624,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:28.3870240Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 41692,
+          "parent": 39120,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:28.6146690Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 2208,
+          "parent": 28928,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:00:12.0843160Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 45036,
+          "parent": 43800,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:00:12.1031710Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4488,
+          "parent": 22876,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:05:52.1226240Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 47384,
+          "parent": 47940,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:08:48.6612830Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 2724,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:46.5299730Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 48112,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:46.5339650Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29056,
+          "parent": 42724,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:46.6041740Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 34808,
+          "parent": 16820,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:47.3961970Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 34236,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:47.7187120Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 12176,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:48.0144790Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 23024,
+          "parent": 23004,
+          "kind": "other",
+          "own": true,
+          "created": "2026-11-30T19:12:15.8714320Z"
+        }
+      ],
+      "utc": "2026-11-30T19:12:19.3773186Z",
+      "topBackground": [
+        {
+          "pid": 14704,
+          "name": "vmmemWSL",
+          "percent": 12.75
+        },
+        {
+          "pid": 7000,
+          "name": "WmiPrvSE#3",
+          "percent": 0.625
+        },
+        {
+          "pid": 4,
+          "name": "System",
+          "percent": 0.3125
+        },
+        {
+          "pid": 15336,
+          "name": "AdskIdentityManager",
+          "percent": 0.15625
+        },
+        {
+          "pid": 47384,
+          "name": "node#31",
+          "percent": 0
+        },
+        {
+          "pid": 2724,
+          "name": "node#32",
+          "percent": 0
+        },
+        {
+          "pid": 48112,
+          "name": "node#33",
+          "percent": 0
+        },
+        {
+          "pid": 29056,
+          "name": "node#34",
+          "percent": 0
+        }
+      ],
+      "gpuRows": [],
+      "logicalProcessors": 32,
+      "interactiveBrowserLoad": []
+    },
+    {
+      "phase": "kern-vorher",
+      "interactiveBrowserLoad": [],
+      "processes": [
+        {
+          "name": "node.exe",
+          "pid": 34240,
+          "parent": 29304,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:52:07.2539600Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 27312,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.7882210Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4156,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.8573680Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 35356,
+          "parent": 16036,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9337890Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 32544,
+          "parent": 36292,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9548780Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 37756,
+          "parent": 37872,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:58.9606920Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 18864,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.3975760Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 15896,
+          "parent": 13020,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7094550Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 36312,
+          "parent": 38168,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7097210Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29228,
+          "parent": 16180,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:58:59.7260330Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 25632,
+          "parent": 30452,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:59:03.3014970Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 33540,
+          "parent": 14912,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T12:59:03.3053810Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 38628,
+          "parent": 4156,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:35.9950610Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 28324,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.0628270Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 34436,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2588510Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 5388,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2661320Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 31104,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.2803290Z"
+        },
+        {
+          "name": "chrome.exe",
+          "pid": 34784,
+          "parent": 38628,
+          "kind": "idle-mcp-browser",
+          "own": false,
+          "created": "2026-11-30T13:20:36.3694080Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4496,
+          "parent": 15744,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:05.1029290Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 32000,
+          "parent": 4176,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:08.4966880Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40900,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.4085840Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40916,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.4132280Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40436,
+          "parent": 8032,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.5844630Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40328,
+          "parent": 35724,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:16.5845110Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 37800,
+          "parent": 39892,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.4010280Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 38732,
+          "parent": 31668,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.8584790Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40488,
+          "parent": 25840,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T17:30:17.8836530Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 45920,
+          "parent": 15612,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:04:19.5981810Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 11244,
+          "parent": 28984,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:04:42.9639870Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 18372,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.3431260Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 26872,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.3483810Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 17812,
+          "parent": 26100,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:27.5432710Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 3760,
+          "parent": 38624,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:28.3870240Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 41692,
+          "parent": 39120,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T18:58:28.6146690Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 2208,
+          "parent": 28928,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:00:12.0843160Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 45036,
+          "parent": 43800,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:00:12.1031710Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 4488,
+          "parent": 22876,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:05:52.1226240Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 47384,
+          "parent": 47940,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:08:48.6612830Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 2724,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:46.5299730Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 48112,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:46.5339650Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29056,
+          "parent": 42724,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:46.6041740Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 34808,
+          "parent": 16820,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:47.3961970Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 34236,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:47.7187120Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 12176,
+          "parent": 30680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-11-30T19:09:48.0144790Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 23024,
+          "parent": 23004,
+          "kind": "other",
+          "own": true,
+          "created": "2026-11-30T19:12:15.8714320Z"
+        }
+      ],
+      "topBackground": [
+        {
+          "name": "vmmemWSL",
+          "pid": 14704,
+          "percent": 12.65625
+        },
+        {
+          "name": "MsMpEng",
+          "pid": 8560,
+          "percent": 1.5625
+        },
+        {
+          "name": "WmiPrvSE#3",
+          "pid": 7000,
+          "percent": 0.625
+        },
+        {
+          "name": "Taskmgr",
+          "pid": 34664,
+          "percent": 0.46875
+        },
+        {
+          "name": "System",
+          "pid": 4,
+          "percent": 0.3125
+        },
+        {
+          "name": "node#30",
+          "pid": 4488,
+          "percent": 0.15625
+        },
+        {
+          "name": "CC_Engine_x64",
+          "pid": 11528,
+          "percent": 0.15625
+        },
+        {
+          "name": "Microsoft.CmdPal.Ext.PowerToys",
+          "pid": 14732,
+          "percent": 0.15625
+        }
+      ],
+      "mcpBrowserLoad": [
+        {
+          "idle": true,
+          "cpuPercent": 0,
+          "gpuCounters": 8,
+          "pid": 38628,
+          "gpuPercentSummed": 0
+        }
+      ],
+      "totalCpuPercent": 17,
+      "backgroundCpuPercent": 16.40625,
+      "power": {
+        "batteryPercent": 255,
+        "read": true,
+        "acLineStatus": 1
+      },
+      "logicalProcessors": 32,
+      "displays": [
+        {
+          "Name": "Microsoft Remote Display Adapter",
+          "DriverVersion": "10.0.26100.9818",
+          "CurrentRefreshRate": 32,
+          "CurrentHorizontalResolution": 1920,
+          "CurrentVerticalResolution": 1200
+        },
+        {
+          "Name": "AMD Radeon(TM) Graphics",
+          "DriverVersion": "32.0.21045.29003",
+          "CurrentRefreshRate": null,
+          "CurrentHorizontalResolution": null,
+          "CurrentVerticalResolution": null
+        },
+        {
+          "Name": "AMD Radeon RX 7900 XTX",
+          "DriverVersion": "32.0.32029.2010",
+          "CurrentRefreshRate": null,
+          "CurrentHorizontalResolution": null,
+          "CurrentVerticalResolution": null
+        }
+      ],
+      "utc": "2026-11-30T19:12:21.5022320Z",
+      "gpuRows": []
+    }
+  ],
+  "cases": [],
+  "sha256": {
+    "biomeAppearance.ts": "7f50fd1d0df75f316c634de219078621e2ed6a1c1a1da78f207adf44e2250187",
+    "camera.ts": "f9614e568f90fc3fbce067812d20a12e557b1fbc73dbadeca7dbf42515f40b45",
+    "canopyShade.ts": "9ec34a617dfc4564784933c52d930979bf8073d413aa81a7a031fc603e8b4eb5",
+    "gpuLoad.ts": "ba3a87aecdcb34d30589af0acddc4037e03402ce8f9081751c9b95129bbe2d3e",
+    "groundMaterialProbe.ts": "edb70f7d813bf90978a8f46fb745ca75c4c48bad436950da3fbb8880bf6c2f4a",
+    "index.ts": "b793fbb5a254d30eddb4daffc109201b5b9c245dd6f9476e2f64320c59221c6a",
+    "lagoon-plant-models.bin": "599855467dcf75b2dc3006696f1882a56f3c4c675d23103722df102a9657954a",
+    "lagoon-plant-models.json": "3da0e0c0fc85d4e3ed2f8b0058b02f646c5dba5048e9a318d009652bb6cb3749",
+    "lagoonLandscape.ts": "1fc7fa790e38ab411b851f154390a4a23e5dfeaac24ffe2b2f35dd253077dc81",
+    "lagoonPlantModels.ts": "e6ee91f2dab5e3d1f6d8a9556050db7592f701fb5eac8aa1bc20a680e9cd4aa7",
+    "lagoonPlants.ts": "577292bd6060b21fdeddf17c166e3fd0398e263e6489eec9dcb44364e95a5e4f",
+    "lagoonProfiles.ts": "5fed914df9bcd73672b359e28ee5b2b636871cc79b87e4c64b8bf50e8ef7e58d",
+    "lagoonQuality.ts": "f3011d2b98ec109bf9774870bbdad115cb3d1100d44a8a8972c0281942e91d7f",
+    "lagoonRocks.ts": "1f4cbd4a59d788c40703af972d6e9d46411989fcfe26316cb253cb65e006b38a",
+    "lagoonScene.ts": "648677df08a53e4b5e30f66fb1d17ce57da42444c2ec455045c5bb0fed0d9f33",
+    "lagoonShaders.ts": "36abedad5de8ddff5940d2a485e3a4a1664f3752be0314ce5febea363ffe4802",
+    "lagoonSky.ts": "71b531b808e9700e6f9eddb9cd204b830540b071e5c4f6dfb9c0c7864a6914d8",
+    "lagoonTerrain.ts": "044ab9827d4e32b6b14084524c1e7b870b2be84bd5f068b58a69721fa0181a22",
+    "landscapeShadows.ts": "d47685edc5a0e463630f377d4a9d7cb9e7ed256207c1d02790da3b8c61a977e8",
+    "lightBounds.ts": "d6fed047fcef5f8b707319151822f272d93e551b1f1d14499df264abc9f97c9e",
+    "particles.ts": "58ec7a0b742fb80bd8f4ade130d66d14286ea1cbca4b613b55be86d4faae0e3f",
+    "plantLayer.ts": "a3740807e98d4eced2f18340cb068ae256d5ff7c37b699f9f33777253ef5bed8",
+    "plantVisibilityProbe.ts": "671a9474b50c63b4f8c76907f51b319c19eed400335a7ee868242d554c58797b",
+    "protocol.ts": "66b9557a70a42ae86dfa14c81d714e5bd3a51d41c91fcdb0d3be1428b1e7b4e6",
+    "renderer.ts": "2a0f0a8fc6dc013968b17208c142e97e7c69975fcf6af5aebda402b9bbccba16",
+    "shaders.ts": "99c6dce0c0c95f30cb2d5ed5f9bc7798b40ad56895e19165c8bbb5ee2e58dacd",
+    "simulation.worker.ts": "ecbcb3a8e9b0fc90d4cac4dc41c7adc4075b0cb4d343a01402e98a48ed9f97fc",
+    "terrain.ts": "7c3d14b8a45f8c0073f1cdf79eb34c1e80cbe33f63905b6acda80eb91e199ad0",
+    "voxelLighting.ts": "7ba9c8b85c8bfb7e231e72fb0d313f68eeefbf3c6a15a6cb9ddf16c923bace89",
+    "webgpu-globals.d.ts": "71252fdbd5cb20e5284077c42bbdf7e92efa1d834e4e86651015d494138d2abe",
+    "../../public/engine-v2/simd/hestia_core.js": "8a38e1104f197e1578f1b609bacdb5107bb8643440aac75b409d71a93a633628",
+    "../../public/engine-v2/simd/hestia_core_bg.wasm": "db8e565821a4512dc3e87f243a430ae414536d4d3f24c8ae86caf5aac0288584"
+  },
+  "error": "AssertionError [ERR_ASSERTION]: kern-vorher: 16.40625 % CPU-Fremdlast.",
+  "endedUtc": "2026-11-30T19:12:21.691Z"
+}

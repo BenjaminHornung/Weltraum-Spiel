@@ -42,8 +42,8 @@ try {
   });
   await server.listen();
   const { port } = server.httpServer.address();
-  browser = await chromium.launch({ channel: "chrome", headless: gpu === "rx",
-    args: ["--enable-webgpu-developer-features", "--force-device-scale-factor=1",
+  browser = await chromium.launch({ channel: "chrome", headless: false,
+    args: ["--enable-webgpu-developer-features", "--force-device-scale-factor=1", "--start-maximized",
       ...(gpu === "arc" ? [] : ["--force-high-performance-gpu"])],
   });
   evidence.browser = browser.version();
@@ -52,6 +52,7 @@ try {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
     try {
       const page = await context.newPage();
+      await page.bringToFront();
       await page.addInitScript(({ width, height, mask }) => {
         window.__shoreHooks = { frozenWrites: 0, maskModules: 0 };
         const write = GPUQueue.prototype.writeBuffer;

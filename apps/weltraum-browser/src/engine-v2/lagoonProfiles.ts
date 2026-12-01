@@ -34,8 +34,8 @@ export const lagoonProfiles = {
   // Lower beds of island 101. The shallow crown leaves room for the separate rear shoulder.
   centralIsland: {
     angle: .640564, phase: .800712, power: 2.423060, shelf: 16.542785,
-    levels: [4, 15, 22, 33, 37],
-    thresholds: [.100478, .158000, .246000, .354974],
+    levels: [4, 15, 22, 33, 37, 39, 41, 43],
+    thresholds: [.100478, .158000, .246000, .354974, .49, .64, .76],
   },
   // Island 104
   easternIsland: {

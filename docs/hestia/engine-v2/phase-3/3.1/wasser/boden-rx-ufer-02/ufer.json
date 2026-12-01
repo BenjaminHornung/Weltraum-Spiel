@@ -1,0 +1,264 @@
+{
+  "tag": "boden-rx-ufer-02",
+  "gpu": "rx",
+  "seed": 17845293,
+  "resolution": [
+    2560,
+    1440
+  ],
+  "poses": [
+    {
+      "frame": 64,
+      "eye": [
+        11.728,
+        10.792317528786173,
+        3.896
+      ],
+      "forward": [
+        0.0820602654685925,
+        -0.1125031521059046,
+        0.9902571148936319
+      ]
+    },
+    {
+      "frame": 65,
+      "eye": [
+        11.754999999999999,
+        10.793669570437073,
+        3.91
+      ],
+      "forward": [
+        0.08243594518207946,
+        -0.11255708215669648,
+        0.9902197827746664
+      ]
+    }
+  ],
+  "waterTime": 12,
+  "regions": [
+    {
+      "name": "Sandbank gegenüber",
+      "rect": [
+        655,
+        760,
+        1110,
+        258
+      ]
+    },
+    {
+      "name": "Nahes Ufer",
+      "rect": [
+        1300,
+        1020,
+        520,
+        320
+      ]
+    }
+  ],
+  "shaderSha256": "9c42efb79cbf929026c6ffb36e3fbd4549f7c52e8f7862e1d38f1ec03a691925",
+  "plantMeshSha256": "d650e6688bd71b2a609a826a383fe051338ff8fcdb210103d2642a9bd4d69b6b",
+  "browser": "158.0.8127.37",
+  "adapter": {
+    "vendor": "amd",
+    "device": "0x744c",
+    "architecture": "rdna-3",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false,
+    "timestampQuery": true
+  },
+  "checks": [
+    {
+      "name": "Sandbank gegenüber",
+      "coplanarBoth": 22343,
+      "switches": 0,
+      "waterOverSand": [
+        0,
+        0
+      ],
+      "submerged": [
+        77015,
+        76940
+      ],
+      "opaque": [
+        186484,
+        186506
+      ],
+      "otherVisibilityChanges": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Nahes Ufer",
+      "coplanarBoth": 9051,
+      "switches": 0,
+      "waterOverSand": [
+        0,
+        0
+      ],
+      "submerged": [
+        51683,
+        51072
+      ],
+      "opaque": [
+        105004,
+        105700
+      ],
+      "otherVisibilityChanges": [
+        0,
+        0
+      ]
+    }
+  ],
+  "lagoon": {
+    "plantCount": 7186,
+    "templateCount": 43,
+    "geometryBytes": 8458128,
+    "plantBytes": 17063184,
+    "lodMeters": [
+      0.125,
+      0.25,
+      0.5,
+      1,
+      2,
+      4,
+      8
+    ],
+    "sightMeters": 1000,
+    "quality": 2,
+    "gpuBytes": 479558036,
+    "visibleTerrainMeters": 1045.1487301620539,
+    "plantVisibility": {
+      "width": 2560,
+      "height": 1440,
+      "eye": [
+        10,
+        10.5,
+        3
+      ],
+      "forward": [
+        0.05839671193722981,
+        -0.10511408148701366,
+        0.9927441029329067
+      ],
+      "tangent": 0.4663076581549986,
+      "totalInstances": 7186,
+      "submittedInstances": 3976,
+      "plantPixels": 1039149,
+      "unmatchedPlantPixels": 0,
+      "complete": true,
+      "visibleInstances": 1072,
+      "visibleWithin150mXZ": 1010,
+      "visibleWithin150m3D": 1010,
+      "totalWithin150mXZ": 4152,
+      "visibleTrees": {
+        "P01_v02": 3,
+        "P05_v05": 2,
+        "P05_v06": 1,
+        "P24_v06": 2,
+        "P24_v07": 1,
+        "P09_v01": 3,
+        "P09_v02": 0,
+        "P09_v03": 0,
+        "P01_v04": 4,
+        "P02_v03": 0,
+        "P20_v06": 2,
+        "P20_v07": 4,
+        "P10_v01": 1,
+        "P10_v02": 2,
+        "P10_v03": 1,
+        "P02_v04": 9,
+        "P03_v02": 0,
+        "P22_v06": 1,
+        "P22_v07": 1,
+        "P03_v04": 1,
+        "P16_v06": 3,
+        "P16_v07": 0,
+        "P16_v08": 3,
+        "P18_v01": 6,
+        "P18_v04": 1,
+        "P19_v01": 2,
+        "P19_v04": 0
+      },
+      "visibleTemplates": {
+        "P01_v02": 3,
+        "P05_v05": 2,
+        "P05_v06": 1,
+        "P24_v06": 2,
+        "P24_v07": 1,
+        "P09_v01": 3,
+        "P09_v02": 0,
+        "P09_v03": 0,
+        "P01_v04": 4,
+        "P02_v03": 0,
+        "P20_v06": 2,
+        "P20_v07": 4,
+        "P10_v01": 1,
+        "P10_v02": 2,
+        "P10_v03": 1,
+        "P02_v04": 9,
+        "P03_v02": 0,
+        "P22_v06": 1,
+        "P22_v07": 1,
+        "P03_v04": 1,
+        "P16_v06": 3,
+        "P16_v07": 0,
+        "P16_v08": 3,
+        "P18_v01": 6,
+        "P18_v04": 1,
+        "P19_v01": 2,
+        "P19_v04": 0,
+        "P11_v01": 17,
+        "P11_v03": 12,
+        "P11_v02": 10,
+        "P13_v01": 13,
+        "P13_v03": 25,
+        "P13_v02": 24,
+        "P30_v01": 149,
+        "P28_v01": 149,
+        "P26_v01": 173,
+        "P08_v01": 130,
+        "P08_v03": 96,
+        "P08_v02": 122,
+        "P12_v01": 25,
+        "P12_v02": 28,
+        "P12_v03": 44,
+        "P14_v03": 2
+      },
+      "visibleDistantTrees": 22,
+      "foregroundPlantPixels": 652926,
+      "foregroundGroundPixels": 438691
+    },
+    "groundMaterials": [
+      {
+        "role": "sand",
+        "count": 10386,
+        "exampleX": 1514,
+        "exampleY": 1430
+      },
+      {
+        "role": "rock",
+        "count": 43601,
+        "exampleX": 174,
+        "exampleY": 1430
+      },
+      {
+        "role": "vegetated",
+        "count": 6083,
+        "exampleX": 126,
+        "exampleY": 1430
+      },
+      {
+        "role": "wetRock",
+        "count": 4285,
+        "exampleX": 1454,
+        "exampleY": 1430
+      }
+    ],
+    "shadowResolution": 2048,
+    "staticShadowGpuMs": 5.53116,
+    "lightStride": 2,
+    "ambientDirections": 8
+  },
+  "status": "PASS"
+}

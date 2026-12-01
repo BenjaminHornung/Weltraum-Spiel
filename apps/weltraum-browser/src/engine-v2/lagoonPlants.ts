@@ -1,4 +1,5 @@
-import { lagoonWaterY } from "./lagoonTerrain";
+import { lagoonWaterY, type LagoonTerrain } from "./lagoonTerrain";
+import { cellMeters } from "./protocol";
 import type { LagoonPlantModel, LagoonPlantShape } from "./lagoonPlantModels";
 import plantModels from "./lagoon-plant-models.json";
 
@@ -11,8 +12,8 @@ export function lagoonRandom(seed: number) {
 }
 
 const speciesCount = 8;
-export const plantPitch = 1 / 32;
-const boxTriangles = [0, 1, 2, 2, 1, 3];
+const vineSpecies = speciesCount + 3;
+const plantRotations = [[1, 0], [0, 1], [-1, 0], [0, -1]] as const;
 
 interface TreeModel { id: LagoonPlantModel; canopy: { height: number; radius: number } }
 
@@ -23,22 +24,31 @@ function v41Tree(id: LagoonPlantModel): TreeModel {
 }
 
 const treeForms: readonly { mature: readonly TreeModel[]; young: TreeModel }[] = [
-  { mature: [{ id: "P01_v02", canopy: { height: 7.4, radius: 3.6 } }], young: v41Tree("P01_v04") },
-  { mature: [{ id: "P02_v03", canopy: { height: 7.7, radius: 3.6 } }], young: v41Tree("P02_v04") },
-  { mature: [{ id: "P03_v02", canopy: { height: 6.3, radius: 2.7 } }], young: v41Tree("P03_v04") },
+  { mature: [{ id: "P01_v02", canopy: { height: 7.4, radius: 3.6 } }, v41Tree("P05_v05"), v41Tree("P05_v06"),
+    v41Tree("P24_v06"), v41Tree("P24_v07"), v41Tree("P09_v01"), v41Tree("P09_v02"), v41Tree("P09_v03")], young: v41Tree("P01_v04") },
+  { mature: [{ id: "P02_v03", canopy: { height: 7.7, radius: 3.6 } }, v41Tree("P20_v06"), v41Tree("P20_v07"),
+    v41Tree("P10_v01"), v41Tree("P10_v02"), v41Tree("P10_v03")], young: v41Tree("P02_v04") },
+  { mature: [{ id: "P03_v02", canopy: { height: 6.3, radius: 2.7 } }, v41Tree("P22_v06"), v41Tree("P22_v07")], young: v41Tree("P03_v04") },
   { mature: [v41Tree("P16_v06"), v41Tree("P16_v07")], young: v41Tree("P16_v08") },
   { mature: [{ id: "P18_v01", canopy: { height: 6.4, radius: 3.4 } }], young: v41Tree("P18_v04") },
   { mature: [{ id: "P19_v01", canopy: { height: 6.5, radius: 3.2 } }], young: v41Tree("P19_v04") },
 ];
 const treeModels = treeForms.flatMap(({ mature, young }) => [...mature, young]);
 
-const accentModels = new Map<number, { id: LagoonPlantModel; scale: number }>([
-  [2, { id: "P10_v01", scale: .30 }],
-  [3, { id: "P09_v01", scale: .24 }],
-  [5, { id: "P12_v01", scale: .46 }],
+const accentModels = new Map<number, readonly LagoonPlantModel[]>([
+  [3, ["P11_v01", "P11_v02", "P11_v03"]],
+  [4, ["P11_v01", "P11_v02", "P11_v03"]],
+  [5, ["P13_v01", "P13_v02", "P13_v03"]],
+  [6, ["P30_v01"]],
+  [7, ["P08_v01", "P08_v02", "P08_v03", "P26_v01", "P28_v01"]],
+  [8, ["P08_v01", "P08_v02", "P08_v03"]],
+  [9, ["P26_v01", "P28_v01"]],
+  [10, ["P12_v01", "P12_v02", "P12_v03"]],
+  [vineSpecies, ["P14_v03"]],
 ]);
 
 interface PlantGroup {
+  templateId: LagoonPlantModel;
   treeTemplate?: LagoonPlantModel;
   canopy?: { height: number; radius: number };
   vertices: Float32Array<ArrayBuffer>;
@@ -56,122 +66,17 @@ function treeAt(seed: number, x: number, z: number, aboveWater: number) {
   return weights.findIndex(limit => roll < limit);
 }
 
-// All cuboid corners are snapped to the template's independent 3.125 cm grid.
-function plantTemplate(species: number, detail: number, reduced: boolean) {
-  const vertices: number[] = [];
-  const random = lagoonRandom(1141 + species * 531);
-  function box(x: number, y: number, z: number, w: number, h: number, d: number, color: number) {
-    const lo = [x-w/2, y, z-d/2].map(v => Math.round(v/plantPitch)*plantPitch);
-    const hi = [x+w/2, y+h, z+d/2].map((v,i) => Math.max(lo[i]+plantPitch, Math.round(v/plantPitch)*plantPitch));
-    for (let axis = 0; axis < 3; axis++) {
-      const u = (axis+1)%3, v = (axis+2)%3;
-      for (let side = 0; side < 2; side++) {
-        for (let i = 0; i < 6; i++) {
-          const corner = boxTriangles[side ? i : 5-i];
-          const p = [...lo];
-          p[axis] = side ? hi[axis] : lo[axis];
-          p[u] = corner & 1 ? hi[u] : lo[u];
-          p[v] = corner & 2 ? hi[v] : lo[v];
-          vertices.push(...p, (axis*2 + side) + color * 8);
-        }
-      }
-    }
-  }
-  function wood(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, base: number, tip: number) {
-    const steps = detail === 0 ? 5 : detail === 1 ? 3 : 1;
-    for (let i = 0; i < steps; i++) {
-      const t = (i + .5) / steps;
-      const width = base + (tip - base) * t;
-      box(x0 + (x1-x0) * t, y0 + (y1-y0) * i/steps, z0 + (z1-z0) * t,
-        width + Math.abs(x1-x0)/steps, (y1-y0)/steps + plantPitch, width + Math.abs(z1-z0)/steps,
-        i % 4 === 2 ? 1 : 0);
-    }
-  }
-  if (species >= speciesCount) {
-    // Low herbs share a small, voxel-snapped clump mesh. Individual stems
-    // remain separate plants in the placement map at every detail level.
-    const bush = species === speciesCount + 1;
-    const material = bush ? 3 : species === speciesCount + 2 ? 5 : 11;
-    if (reduced && detail > 0) {
-      // Two crossed, double-sided leaf clusters retain the footprint of a distant
-      // herb on Intel. Near plants and tree canopies keep their voxel geometry.
-      const width=bush ? .48 : .36, height=bush ? .61 : .39;
-      for (let axis=0;axis<2;axis++) {
-        const corners=[[-width*.60,0],[width*.42,.1],[width*.70,height*.74],[-width*.25,height]];
-        const indices = detail === 2 ? [0,1,2] : [0,1,2,0,2,3];
-        for(let side=0;side<2;side++) for(const index of indices) {
-          const [x,y]=corners[side ? (detail === 2 ? 2 : 3)-index : index];
-          const snap=(v:number)=>Math.round(v/plantPitch)*plantPitch;
-          // Lean both cards so their crowns also cover texels in the overhead AO map.
-          const rise = Math.round(y/(2*plantPitch))*2*plantPitch;
-          const face = axis===0 ? 5-side : side;
-          vertices.push(axis===0?snap(x):-.5*rise,rise,axis===1?snap(x):.5*rise,
-            material*8+face+.5);
-        }
-      }
-      return new Float32Array(vertices);
-    }
-    const stems = detail === 0 ? 5 : detail === 1 ? 3 : 2;
-    for (let i=0;i<stems;i++) {
-      const angle=i*2.399;
-      const x=Math.cos(angle), z=Math.sin(angle);
-      const length=(bush ? .48 : .32)*(.6+.4*random());
-      const width=bush ? .19 : .085;
-      box(x*length*.31,0,z*length*.31,width+Math.abs(x)*length*.48,
-        length*.63,width+Math.abs(z)*length*.48,material);
-      box(x*length*.67,length*.55,z*length*.67,width+Math.abs(x)*length*.34,
-        length*(bush ? .60 : .28),width+Math.abs(z)*length*.34,material+1);
-    }
-  } else if (species === 7) {
-    // Woody understory fills the space between flat groundcover and tree crowns.
-    const shoots = detail === 0 ? 6 : 3;
-    for (let i = 0; i < shoots; i++) {
-      const angle = i*2.399 + random()*.3;
-      const reach = .22 + .57*random();
-      const x = Math.cos(angle)*reach, z = Math.sin(angle)*reach;
-      const height = .38 + .59*random();
-      wood(0,0,0,x,height,z,.14,.07);
-      const width = .38 + .43*random();
-      box(x,height-.18,z,width,.32,width*.84,3);
-      box(x+.06,height+.09,z,width*.76,.17,width*.64,4);
-    }
-  } else {
-    const leaves = detail === 0 ? 9 : 4;
-    for (let i=0; i<leaves; i++) {
-      const a = i*2.399 + .17*random();
-      const dx = Math.cos(a), dz = Math.sin(a);
-      const length = .28+.53*random();
-      const c = species===4 ? 11 : 5;
-      const segments = detail === 0 ? 5 : 2;
-      for(let s=0;s<segments;s++) {
-        const t=(s+.5)/segments;
-        const height = (species===6?.19:.39)*length*Math.sin(t*2.5);
-        const width = .055 + (species===5?.10:.13)*(1-t);
-        box(dx*t*length,height,dz*t*length,width+Math.abs(dx)*length/segments,.087,
-          width+Math.abs(dz)*length/segments,t>.50 ? c+1 : c);
-        if(detail===0 && species===4 && s>0 && s<4) {
-          for(const sign of [-1,1]) box(dx*t*length+sign*dz*width,height+.045,
-            dz*t*length-sign*dx*width,.13,.048,.14,c+1);
-        }
-      }
-    }
-  }
-  return new Float32Array(vertices);
-}
-
 export function lagoonPlants(seed: number, surface: (x: number,z: number)=>number, shape: LagoonPlantShape,
-    reduced = false) {
+    reduced = false, groundHeight = surface, terrain?: LagoonTerrain) {
   const random = lagoonRandom(seed ^ 0x364fa81);
-  const totalSpecies = speciesCount + 3;
+  const totalSpecies = speciesCount + 4;
   const groups = Array.from({length:totalSpecies*3}, () => [] as number[]);
   const treeSites = new Map<string, {x:number;z:number}[]>();
   let count = 0;
-  function plant(x:number,z:number,species:number,scale:number) {
-    const y=surface(x,z);
+  function plant(x:number,z:number,species:number, rng=random, rotation?:number, y=surface(x,z)) {
     if(y<lagoonWaterY+(species >= speciesCount ? .28 : .48)) return false;
     const distance=Math.hypot(x-32,z-32);
-    // Small ground plants reach subpixel leaf detail much earlier than a tree canopy.
-    const detailDistance = distance / (species < 2 ? 1 : .42 * scale);
+    const detailDistance = species === vineSpecies ? distance : distance / (species < 2 ? 1 : .42);
     const detail=detailDistance<(reduced && species>=speciesCount ? 30 : 88) ? 0
       : detailDistance<(reduced && species>=speciesCount ? 95 : 230) ? 1 : 2;
     if(species<2) {
@@ -184,26 +89,26 @@ export function lagoonPlants(seed: number, surface: (x: number,z: number)=>numbe
       sites.push({x,z});
       treeSites.set(key,sites);
     }
-    const angle = random()*Math.PI*2;
-    groups[species*3+detail].push(x,y-.06*scale,z,scale,Math.cos(angle),Math.sin(angle));
+    const [cos, sin] = plantRotations[rotation ?? Math.floor(rng() * plantRotations.length)];
+    groups[species*3+detail].push(x,y,z,1,cos,sin);
     count++;
     return true;
   }
-  for(let attempt=0;count<5600 && attempt<160000;attempt++) {
-    const near=count<1800, mid=count<3450;
+  for(let attempt=0;count<2400 && attempt<160000;attempt++) {
+    const near=count<650, mid=count<1450;
     const a=random()*Math.PI*2, r=Math.sqrt(random())*(near?104:mid?268:980);
     const x=32+Math.cos(a)*r, z=32+Math.sin(a)*r;
     const y=surface(x,z), above=y-lagoonWaterY;
     if(above<.58) continue;
     const ledge=Math.max(Math.abs(surface(x+1.2,z)-y),Math.abs(surface(x,z+1.2)-y));
     if(above>2 && ledge<1.8 && random()<(near?.26:mid?.47:.85)) {
-      if (plant(x,z,Number(random()<.34),(.72+.63*random())*(near?1:1.3)) && near) {
+      if (plant(x,z,Number(random()<.34)) && near) {
         // Understory grows in colonies at the edge of a canopy, leaving the beach open.
         const colony = 2 + Math.floor(random()*5);
-        for (let j=0; j<colony && count<5600; j++) {
+        for (let j=0; j<colony && count<2400; j++) {
           const angle = random()*Math.PI*2, radius = 1.4+2.9*random();
           const px=x+Math.cos(angle)*radius, pz=z+Math.sin(angle)*radius;
-          if (surface(px,pz)>lagoonWaterY+1.4) plant(px,pz,random()<.52 ? 7 : 4,.78+.64*random());
+          if (surface(px,pz)>lagoonWaterY+1.4) plant(px,pz,random()<.52 ? 7 : 4);
         }
       }
       continue;
@@ -212,14 +117,13 @@ export function lagoonPlants(seed: number, surface: (x: number,z: number)=>numbe
     const dominant=ledge>.36 ? (random()<.55?7:5) : above<2.5 ? 3 : 6;
     const patch=near ? 7+Math.floor(13*random()) : 3+Math.floor(5*random());
     const reach=1.4+1.8*random();
-    for(let j=0; j<patch && count<5600; j++) {
+    for(let j=0; j<patch && count<2400; j++) {
       const phi=random()*Math.PI*2, radius=reach*Math.sqrt(random());
       const px=x+Math.cos(phi)*radius,pz=z+Math.sin(phi)*radius;
       if(Math.abs(surface(px,pz)-y)>1.8 || surface(px,pz)<lagoonWaterY+.54) continue;
       const chance=random();
-      const species=chance<.68 ? dominant : chance<.80 && above>1.4 ? 2 : chance<.92 ? 4 : 3;
-      const scale=(.36+1.19*random())*(1-.26*radius/reach);
-      plant(px,pz,species,scale);
+      const species=chance<.76 ? dominant : chance<.86 ? 4 : chance<.95 ? 5 : chance<.98 ? 6 : 7;
+      plant(px,pz,species);
     }
   }
   // Branch from existing colonies and tree sites. Clear sand and the gaps
@@ -231,8 +135,8 @@ export function lagoonPlants(seed: number, surface: (x: number,z: number)=>numbe
     for (let i=0;i<anchors.length;i+=6) {
       const x=anchors[i], z=anchors[i+2];
       const local=Math.hypot(x-32,z-32)<190;
-      const shoots=local ? (underTree ? 95 : 62) : (underTree ? 30 : 15);
-      const reach=underTree ? 4.6*anchors[i+3] : 2.4+3.2*random();
+      const shoots=local ? (underTree ? 5 : 1) : (underTree ? 2 : 1);
+      const reach=underTree ? 4.6 : 2.4+3.2*random();
       const colonySpecies=speciesCount+(underTree ? 1 : random()<.32 ? 2 : 0);
       for (let j=0;j<shoots;j++) {
         const angle=random()*Math.PI*2, radius=reach*Math.sqrt(random());
@@ -243,14 +147,13 @@ export function lagoonPlants(seed: number, surface: (x: number,z: number)=>numbe
         const key=(Math.floor(px*5)+8192)*16384+Math.floor(pz*5)+8192;
         if(occupied.has(key)) continue;
         occupied.add(key);
-        const size=(.65+random()*.95)*(1-.22*radius/reach);
-        plant(px,pz,colonySpecies,size);
+        plant(px,pz,colonySpecies);
       }
     }
   }
   // On newly exposed benches, runners establish colonies between the existing plants.
   const terraceRandom = lagoonRandom(seed ^ 0x317ac09);
-  const colonySpacing = 1.65;
+  const colonySpacing = 6.5;
   for (let z = -118; z <= 182; z += colonySpacing) {
     for (let x = -118; x <= 182; x += colonySpacing) {
       const cx = x + terraceRandom() * colonySpacing, cz = z + terraceRandom() * colonySpacing;
@@ -260,15 +163,145 @@ export function lagoonPlants(seed: number, surface: (x: number,z: number)=>numbe
       if (terraceRandom() > (edge > .3 ? .95 : height < lagoonWaterY + .65 ? .38 : .76)) continue;
       const species = speciesCount + Math.floor(3 * terraceRandom());
       const radius = 1.6 + 1.4 * terraceRandom();
-      for (let shoot = 0; shoot < 108; shoot++) {
+      for (let shoot = 0; shoot < 2; shoot++) {
         const phi = terraceRandom() * 2 * Math.PI, r = Math.sqrt(terraceRandom()) * radius;
         const px = cx + Math.cos(phi) * r, pz = cz + Math.sin(phi) * r, y = surface(px, pz);
         if (y < lagoonWaterY + .32 || Math.abs(y - height) > 1.5 || Math.abs(y - surface(px + .16, pz - .16)) > .25) continue;
         const key = (Math.floor(px * 5) + 8192) * 16384 + Math.floor(pz * 5) + 8192;
         if (occupied.has(key)) continue;
         occupied.add(key);
-        plant(px, pz, species, .56 + .78 * terraceRandom());
+        plant(px, pz, species);
       }
+    }
+  }
+  // Dense low cover stays on terrace tops and seams; its RNG cannot move any existing plants.
+  const coverRandom = lagoonRandom(seed ^ 0x74e1bc3);
+  let coverCount = 0;
+  for (let z = -8; z <= 110 && coverCount < 1600; z += 1.8) {
+    for (let x = -34; x <= 88 && coverCount < 1600; x += 1.8) {
+      const cx = x + (coverRandom() - .5) * 1.2, cz = z + (coverRandom() - .5) * 1.2;
+      if (Math.hypot(cx - 32, cz - 32) > 102) continue;
+      const height = surface(cx, cz);
+      if (height < lagoonWaterY + .62) continue;
+      const slope = Math.max(Math.abs(height - surface(cx + .4, cz)), Math.abs(height - surface(cx - .4, cz)),
+        Math.abs(height - surface(cx, cz + .4)), Math.abs(height - surface(cx, cz - .4)));
+      if (slope > .26) continue;
+      const seam = Math.max(Math.abs(height - surface(cx + 2.3, cz)), Math.abs(height - surface(cx - 2.3, cz)),
+        Math.abs(height - surface(cx, cz + 2.3)), Math.abs(height - surface(cx, cz - 2.3)));
+      if (coverRandom() > (seam > .3 ? .78 : .58)) continue;
+      const shoots = 1 + Math.floor(coverRandom() * (seam > .3 ? 4 : 3));
+      for (let j = 0; j < shoots && coverCount < 1600; j++) {
+        const angle = coverRandom() * 2 * Math.PI, radius = .35 + coverRandom() * .85;
+        const px = cx + Math.cos(angle) * radius, pz = cz + Math.sin(angle) * radius;
+        const speciesRoll = coverRandom();
+        const species = speciesRoll < .48 ? 9 : speciesRoll < .72 ? 7 : speciesRoll < .9 ? 8 : 6;
+        if (plant(px, pz, species, coverRandom)) coverCount++;
+      }
+    }
+  }
+  const midCoverRandom = lagoonRandom(seed ^ 0x1f795a3);
+  let midCoverCount = 0;
+  for (let z = 24; z <= 70 && midCoverCount < 1200; z += 1.8) {
+    for (let x = -32; x <= 38 && midCoverCount < 1200; x += 1.8) {
+      const cx = x + (midCoverRandom() - .5) * 1.2, cz = z + (midCoverRandom() - .5) * 1.2;
+      const height = surface(cx, cz);
+      if (height < lagoonWaterY + .62 || Math.hypot(cx - 32, cz - 32) > 88) continue;
+      const slope = Math.max(Math.abs(height - surface(cx + .4, cz)), Math.abs(height - surface(cx - .4, cz)),
+        Math.abs(height - surface(cx, cz + .4)), Math.abs(height - surface(cx, cz - .4)));
+      if (slope > .26) continue;
+      const seam = Math.max(Math.abs(height - surface(cx + 2.3, cz)), Math.abs(height - surface(cx - 2.3, cz)),
+        Math.abs(height - surface(cx, cz + 2.3)), Math.abs(height - surface(cx, cz - 2.3)));
+      if (midCoverRandom() > (seam > .3 ? .82 : .64)) continue;
+      const shoots = 1 + Math.floor(midCoverRandom() * (seam > .3 ? 4 : 3));
+      for (let j = 0; j < shoots && midCoverCount < 1200; j++) {
+        const angle = midCoverRandom() * 2 * Math.PI, radius = .35 + midCoverRandom() * .85;
+        const px = cx + Math.cos(angle) * radius, pz = cz + Math.sin(angle) * radius;
+        const speciesRoll = midCoverRandom();
+        const species = speciesRoll < .52 ? 9 : speciesRoll < .74 ? 7 : speciesRoll < .9 ? 8 : 6;
+        if (plant(px, pz, species, midCoverRandom)) midCoverCount++;
+      }
+    }
+  }
+  const foregroundRandom = lagoonRandom(seed ^ 0x4ca51d7);
+  let foregroundCoverCount = 0;
+  const foregroundBenches = [
+    { x0: 11.5, x1: 19, z0: 10.8, z1: 14.7, spacing: .55, minHeight: 5.25, maxHeight: 5.5 },
+    { x0: 9.6, x1: 12, z0: 14.8, z1: 20.3, spacing: .65, minHeight: 4.25, maxHeight: 5.125 },
+  ];
+  for (const bench of foregroundBenches) {
+    for (let z = bench.z0; z <= bench.z1 && foregroundCoverCount < 110; z += bench.spacing) {
+      for (let x = bench.x0; x <= bench.x1 && foregroundCoverCount < 110; x += bench.spacing) {
+        const px = x + (foregroundRandom() - .5) * .16, pz = z + (foregroundRandom() - .5) * .16;
+        const height = surface(px, pz);
+        if (height < bench.minHeight || height > bench.maxHeight || height < lagoonWaterY + .62) continue;
+        const slope = Math.max(Math.abs(height - surface(px + .25, pz)), Math.abs(height - surface(px - .25, pz)),
+          Math.abs(height - surface(px, pz + .25)), Math.abs(height - surface(px, pz - .25)));
+        if (slope > .25) continue;
+        const speciesRoll = foregroundRandom();
+        const species = speciesRoll < .54 ? 9 : speciesRoll < .95 ? 8 : 6;
+        if (plant(px, pz, species, foregroundRandom)) foregroundCoverCount++;
+      }
+    }
+  }
+  // P14_v03's authored top face stays on the terrain edge; its geometry hangs at native scale.
+  const vineRandom = lagoonRandom(seed ^ 0x52dba17);
+  const vineHeight = plantModels.models["P14_v03"].boundsMeters[1];
+  const vineEdges = [
+    { x: -11.4375, z: 37.8125, outwardX: 0, outwardZ: -1, rotation: 2, minDrop: 8 },
+    { x: -15.4375, z: 48.3125, outwardX: 0, outwardZ: -1, rotation: 2, minDrop: 5.5 },
+    { x: -7.6875, z: 55.8125, outwardX: 1, outwardZ: 0, rotation: 3, minDrop: 3.5 },
+  ];
+  for (const edge of vineEdges) {
+    const height = surface(edge.x, edge.z);
+    const drop = height - surface(edge.x + edge.outwardX * .75, edge.z + edge.outwardZ * .75);
+    if (drop < edge.minDrop || height - vineHeight <= lagoonWaterY) continue;
+    plant(edge.x, edge.z, vineSpecies, vineRandom, edge.rotation);
+  }
+  // Small native ferns and mosses follow the actual ledges as relief changes.
+  const wallRandom = lagoonRandom(seed ^ 0x6a2f9d1);
+  const wallDirections = [[.9, 0], [-.9, 0], [0, .9], [0, -.9]] as const;
+  const wallSites: { x: number; z: number }[] = [];
+  const wallZones = [
+    { x0: -28, x1: -8, z0: 32, z1: 68, limit: 16 },
+    { x0: 1, x1: 25, z0: 42, z1: 72, limit: 8 },
+  ];
+  for (const zone of wallZones) {
+    let placed = 0;
+    for (let z = zone.z0; z <= zone.z1 && placed < zone.limit; z += 2.4) {
+      for (let x = zone.x0; x <= zone.x1 && placed < zone.limit; x += 2.2) {
+        const px = x + (wallRandom() - .5) * .8, pz = z + (wallRandom() - .5) * .8;
+        const height = groundHeight(px, pz);
+        if (height < lagoonWaterY + 1.4) continue;
+        const flatness = Math.max(Math.abs(height - groundHeight(px + .25, pz)), Math.abs(height - groundHeight(px - .25, pz)),
+          Math.abs(height - groundHeight(px, pz + .25)), Math.abs(height - groundHeight(px, pz - .25)));
+        if (flatness > .16 || wallSites.some(site => Math.hypot(site.x - px, site.z - pz) < 2.5)) continue;
+        const drops = wallDirections.map(([dx, dz]) => height - groundHeight(px + dx, pz + dz));
+        const rotation = drops.indexOf(Math.max(...drops));
+        if (drops[rotation] < 1.25) continue;
+        const species = wallRandom() < .55 ? 8 : 9;
+        if (plant(px, pz, species, wallRandom, rotation,height)) {
+          wallSites.push({ x: px, z: pz });
+          placed++;
+        }
+      }
+    }
+  }
+  // One extra full-size vine can hang only where the measured wall clears sea level.
+  const hangingRandom = lagoonRandom(seed ^ 0x25c1e49);
+  let hangingVines = 0;
+  for (let z = 33; z <= 68 && hangingVines < 1; z += 3.4) {
+    for (let x = -28; x <= -8 && hangingVines < 1; x += 3.2) {
+      const px = x + (hangingRandom() - .5) * .6, pz = z + (hangingRandom() - .5) * .6;
+      if (vineEdges.some(edge => Math.hypot(edge.x - px, edge.z - pz) < 5)) continue;
+      const height = groundHeight(px, pz);
+      if (height - vineHeight <= lagoonWaterY) continue;
+      const flatness = Math.max(Math.abs(height - groundHeight(px + .25, pz)), Math.abs(height - groundHeight(px - .25, pz)),
+        Math.abs(height - groundHeight(px, pz + .25)), Math.abs(height - groundHeight(px, pz - .25)));
+      if (flatness > .16) continue;
+      const drops = wallDirections.map(([dx, dz]) => height - groundHeight(px + dx, pz + dz));
+      const rotation = drops.indexOf(Math.max(...drops));
+      if (drops[rotation] < 5.5) continue;
+      if (plant(px, pz, vineSpecies, hangingRandom, rotation,height)) hangingVines++;
     }
   }
   // Small exposed shelves support low growth. Large crowns need soil around the trunk.
@@ -276,7 +309,7 @@ export function lagoonPlants(seed: number, surface: (x: number,z: number)=>numbe
   for (const [group, sites] of groups.slice(0, 6).entries()) {
     for (let i = 0; i < sites.length; i += 6) {
       const [x, y, z, scale, cos, sin] = sites.slice(i, i + 6);
-      const rootHeight = y + .06 * scale;
+      const rootHeight = y;
       const rootDepth = Math.min(surface(x-3,z), surface(x+3,z), surface(x,z-3), surface(x,z+3));
       if (rootHeight < lagoonWaterY + 3.4 && rootDepth < rootHeight - 1) {
         groups[7 * 3 + 1].push(x, y, z, scale, cos, sin);
@@ -292,25 +325,195 @@ export function lagoonPlants(seed: number, surface: (x: number,z: number)=>numbe
       treeGroups.get(model)![detail].push(x, rootHeight, z, 1, cos, sin);
     }
   }
+  function addMatureTree(id: LagoonPlantModel, x: number, z: number) {
+    const y = surface(x, z);
+    if (y < lagoonWaterY + 3.4) return false;
+    const rootDepth = Math.min(surface(x - 3, z), surface(x + 3, z), surface(x, z - 3), surface(x, z + 3));
+    if (rootDepth < y - 1) return false;
+    const slope = Math.max(Math.abs(y - surface(x - 3, z)), Math.abs(y - surface(x + 3, z)),
+      Math.abs(y - surface(x, z - 3)), Math.abs(y - surface(x, z + 3)));
+    if (slope > 1) return false;
+    const model = treeModels.find(candidate => candidate.id === id);
+    if (!model) throw Error(`Missing mature plant model ${id}`);
+    const distance = Math.hypot(x - 32, z - 32);
+    const detail = reduced ? (distance < 46 ? 1 : distance < 120 ? 2 : 3)
+      : distance < 44 ? 0 : distance < 105 ? 1 : distance < 250 ? 2 : 3;
+    const hash = (Math.imul(Math.floor(x * 16), 0x27d4eb2d) ^ Math.imul(Math.floor(z * 16), 0x165667b1)) >>> 0;
+    const [cos, sin] = plantRotations[hash % plantRotations.length];
+    treeGroups.get(model)![detail].push(x, y, z, 1, cos, sin);
+    count++;
+    return true;
+  }
+  addMatureTree("P05_v05", 7, 52);
+  addMatureTree("P22_v07", 13, 50);
+  const mountainCrowns = ["P05_v05", "P05_v06", "P20_v06", "P20_v07", "P22_v06", "P22_v07",
+    "P24_v06", "P24_v07"] as const;
+  const mountainRandom = lagoonRandom(seed ^ 0x5d1b3a7);
+  let mountainTree = 0;
+  for (let z = 420; z <= 640; z += 26) {
+    for (let x = 20; x <= 228; x += 26) {
+      const px = x + (mountainRandom() - .5) * 10, pz = z + (mountainRandom() - .5) * 10;
+      if (mountainRandom() > .72) continue;
+      if (addMatureTree(mountainCrowns[mountainTree % mountainCrowns.length], px, pz)) mountainTree++;
+    }
+  }
   const drawGroups: PlantGroup[] = [...treeGroups].flatMap(([{ id, canopy }, levels]) => {
     return levels.flatMap((sites, detail) => sites.length ? [{
-      treeTemplate: id, canopy, vertices: shape(id, detail), instances: new Float32Array(sites),
+      templateId: id, treeTemplate: id, canopy, vertices: shape(id, detail), instances: new Float32Array(sites),
     }] : []);
   });
   for (let group = 6; group < groups.length; group++) {
     if (!groups[group].length) continue;
     const species = Math.floor(group / 3), detail = group % 3;
-    const accent = accentModels.get(species);
-    const instances = new Float32Array(groups[group]);
-    if (accent) {
-      // These source models are taller than the former undergrowth templates.
-      for (let i = 0; i < instances.length; i += 6) {
-        instances[i+1] += .06 * instances[i+3];
-        instances[i+3] *= accent.scale;
-      }
+    const models = accentModels.get(species);
+    if (!models) throw Error(`Missing native plant models for species ${species}`);
+    const variants = new Map<LagoonPlantModel, number[]>();
+    const instances = groups[group];
+    for (let i = 0; i < instances.length; i += 6) {
+      const x = instances[i], z = instances[i+2];
+      const hash = (Math.imul(Math.floor(x * 16), 0x27d4eb2d) ^ Math.imul(Math.floor(z * 16), 0x165667b1)) >>> 0;
+      const id = models[hash % models.length];
+      const groupInstances = variants.get(id) ?? [];
+      groupInstances.push(...instances.slice(i, i + 6));
+      variants.set(id, groupInstances);
     }
     const accentDetail = reduced ? Math.min(2, detail + 1) : detail;
-    drawGroups.push({ instances, vertices: accent ? shape(accent.id, accentDetail) : plantTemplate(species, detail, reduced) });
+    for (const [id, sites] of variants) {
+      drawGroups.push({ templateId: id, instances: new Float32Array(sites), vertices: shape(id, accentDetail) });
+    }
   }
-  return { count, templateCount: totalSpecies - 2 + treeModels.length, groups: drawGroups };
+  // Keep the established distribution and anchor its models to the final voxel surface.
+  if (groundHeight !== surface) for (const { instances } of drawGroups) {
+    for (let i=0;i<instances.length;i+=6) instances[i+1]=groundHeight(instances[i],instances[i+2]);
+  }
+  const shelfGroups = terrain ? wallVegetation(seed, terrain, shape, reduced) : [];
+  for (const group of shelfGroups) count += group.instances.length / 6;
+  drawGroups.push(...shelfGroups);
+  return { count, shelfGroups, templateCount: new Set([...treeModels.map(model => model.id), ...[...accentModels.values()].flat()]).size,
+    groups: drawGroups };
+}
+
+// Compress horizontal mesh faces into conservative plant envelopes per terrain column.
+// Anchors are snapped to cell centres, so the same rotated envelope fits every site.
+function plantFootprint(mesh: Float32Array, c: number, s: number) {
+  const columns = new Map<number, { dx: number; dz: number; low: number; high: number }>();
+  const pitch = plantModels.pitchMeters;
+  for (let q = 0; q < mesh.length; q += 24) {
+    const face = mesh[q+3] % 8;
+    if (face !== 2 && face !== 3) continue;
+    let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
+    for (let v = q; v < q + 24; v += 4) {
+      minX = Math.min(minX,mesh[v]); maxX = Math.max(maxX,mesh[v]);
+      minZ = Math.min(minZ,mesh[v+2]); maxZ = Math.max(maxZ,mesh[v+2]);
+    }
+    for (let z = minZ + pitch/2; z < maxZ; z += pitch) for (let x = minX + pitch/2; x < maxX; x += pitch) {
+      const dx = Math.floor(.5 + (c*x-s*z)/cellMeters), dz = Math.floor(.5 + (s*x+c*z)/cellMeters);
+      const key = dx + dz*256, y = mesh[q+1];
+      const col = columns.get(key);
+      if (col) { col.low = Math.min(col.low,y); col.high = Math.max(col.high,y); }
+      else columns.set(key,{dx,dz,low:y,high:y});
+    }
+  }
+  return [...columns.values()];
+}
+
+function wallVegetation(seed: number, terrain: LagoonTerrain, shape: LagoonPlantShape, reduced: boolean): PlantGroup[] {
+  const random = lagoonRandom(seed ^ 0x7f368d1);
+  const cache = new Map<number, {base:number; spans:ReturnType<LagoonTerrain["rockColumn"]>}>();
+  function column(x:number,z:number) {
+    const key = Math.floor(x/cellMeters) + 4096*Math.floor(z/cellMeters);
+    let col = cache.get(key);
+    if (!col) {
+      col = {base:terrain.baseHeight(x,z),spans:terrain.rockColumn(x,z)};
+      cache.set(key,col);
+    }
+    return col;
+  }
+  const models = (["P08_v01","P08_v02","P08_v03","P26_v01","P28_v01","P14_v03"] as const).map(id => {
+    const vertices = shape(id, reduced ? 1 : 0);
+    return { id, vertices, sites:[] as number[], footprints:plantRotations.map(([c,s])=>plantFootprint(vertices,c,s)) };
+  });
+  function fits(footprint:ReturnType<typeof plantFootprint>, x:number, y:number, z:number, hanging:boolean) {
+    let contacts=0;
+    const clear=footprint.every(({dx,dz,low,high})=>{
+      const col=column(x+dx*cellMeters,z+dz*cellMeters);
+      if (col.base>y+low || col.spans?.some(span=>span.top>y+low && span.bottom<y+high)) return false;
+      if (low===0 && (col.base===y || col.spans?.some(span=>span.top===y))) contacts++;
+      return true;
+    });
+    return clear && (hanging || contacts>=2);
+  }
+  const vine=models[5];
+  // Sample the side faces of authored attachment voxels near the vine's top.
+  const tips=plantRotations.map(([c,s])=>{
+    const result:{dx:number;dz:number;dy:number}[]=[];
+    for (let q=0;q<vine.vertices.length;q+=24) {
+      const face=vine.vertices[q+3]%8, axis=face>>1;
+      if (axis===1) continue;
+      let x=Infinity,z=Infinity,top=-Infinity;
+      for (let v=q;v<q+24;v+=4) {
+        x=Math.min(x,vine.vertices[v]); z=Math.min(z,vine.vertices[v+2]); top=Math.max(top,vine.vertices[v+1]);
+      }
+      if (top<-1) continue;
+      const sign=face%2 ? 1 : -1;
+      x+=axis===0 ? sign*.001 : plantModels.pitchMeters/2;
+      z+=axis===2 ? sign*.001 : plantModels.pitchMeters/2;
+      const dx=Math.floor(.5+(c*x-s*z)/cellMeters),dz=Math.floor(.5+(s*x+c*z)/cellMeters);
+      x-=axis===0 ? sign*.002 : 0; z-=axis===2 ? sign*.002 : 0;
+      if (dx!==Math.floor(.5+(c*x-s*z)/cellMeters) || dz!==Math.floor(.5+(s*x+c*z)/cellMeters))
+        result.push({dx,dz,dy:top});
+    }
+    return result;
+  });
+  // The model's upper tendril touches an exposed rock face, with its body over open air.
+  for (let iz=248; iz<552 && vine.sites.length<18; iz++) for (let ix=-280; ix<-32 && vine.sites.length<18; ix++) {
+    const x=(ix+.5)*cellMeters, z=(iz+.5)*cellMeters;
+    const base=terrain.baseHeight(x,z);
+    for (const span of [{bottom:0,top:base},...terrain.rockColumn(x,z)??[]]) {
+      const y=span.top;
+      if (y-plantModels.models.P14_v03.boundsMeters[1]<=lagoonWaterY+.35 ||
+          !plantRotations.some(([dx,dz])=>terrain.surface(x+dx*.75,z+dz*.75)<y-7.25)) continue;
+      if (vine.sites.some((v,i)=>i%6===0 && Math.hypot(v-x,vine.sites[i+2]-z)<6)) continue;
+      let attached=false;
+      for (let rotation=0;rotation<4 && !attached;rotation++) {
+        for (const tip of tips[rotation]) {
+          const px=x-tip.dx*cellMeters,pz=z-tip.dz*cellMeters;
+          const anchorY=y-tip.dy;
+          if (!fits(vine.footprints[rotation],px,anchorY,pz,true)) continue;
+          vine.sites.push(px,anchorY,pz,1,...plantRotations[rotation]);
+          attached=true;
+          break;
+        }
+      }
+    }
+  }
+  // One colony per two-metre patch. Seek an exposed surface inside a joint first.
+  for (let bz=10; bz<72; bz+=2) for (let bx=-30; bx<32; bx+=2) {
+    const start = Math.floor(random()*256), firstRotation = Math.floor(random()*4);
+    const groundModel = models[Math.floor(random()*5)];
+    let placed = false;
+    for (let j=0; j<256 && !placed; j+=5) {
+      const index=(start+j)%256;
+      const x=bx+((index%16)+.5)*cellMeters, z=bz+(Math.floor(index/16)+.5)*cellMeters;
+      const center=column(x,z);
+      const spans=center.spans??[];
+      const openJoint=!spans.length && center.base!==terrain.placementSurface(x,z);
+      if (!spans.length && !openJoint) continue;
+      for (const y of [center.base,...spans.map(span=>span.top)]) {
+        if (y <= lagoonWaterY+.35) continue;
+        if (!openJoint && !spans.some(span=>span.bottom>y) && !plantRotations.some(([dx,dz])=>
+          terrain.surface(x+dx*.75,z+dz*.75)<y-.75)) continue;
+        for (let turn=0; turn<4 && !placed; turn++) {
+          const rotation=(firstRotation+turn)%4, [c,s]=plantRotations[rotation];
+          if (fits(groundModel.footprints[rotation],x,y,z,false)) {
+            groundModel.sites.push(x,y,z,1,c,s);
+            placed=true;
+          }
+        }
+        if (placed) break;
+      }
+    }
+  }
+  return models.filter(model=>model.sites.length).map(({id,vertices,sites})=>
+    ({templateId:id,vertices,instances:new Float32Array(sites)}));
 }

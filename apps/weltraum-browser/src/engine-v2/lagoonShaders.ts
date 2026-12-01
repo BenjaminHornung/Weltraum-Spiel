@@ -30,7 +30,8 @@ fn fogColor(color:vec3f, point:vec3f) -> vec3f {
   let d=length(point-frame.eye.xyz);
   let luminance = dot(color,vec3f(.2126,.7152,.0722));
   let graded = max(vec3f(0),mix(vec3f(luminance),color,1.12));
-  return mix(graded,${rgb(style.haze)},1-exp(-max(0.,d-f32(${style.hazeStart}))*${style.hazeDensity}));
+  let distanceHaze=1-exp(-max(0.,d-f32(${style.hazeStart}))*${style.hazeDensity});
+  return mix(graded,${rgb(style.haze)},.74*distanceHaze);
 }
 fn grain(p:vec3f) -> f32 {
   let q=fract(p*vec3f(.1031,.1030,.0973));
@@ -43,6 +44,9 @@ fn mineralNoise(p:vec2f) -> f32 {
   return mix(mix(grain(vec3f(base,1)),grain(vec3f(base+vec2f(1,0),1)),fade.x),
     mix(grain(vec3f(base+vec2f(0,1),1)),grain(vec3f(base+vec2f(1),1)),fade.x),fade.y);
 }
+fn sandShelf(height:f32) -> f32 {
+  return smoothstep(-1.3,-.43,height)*(1.-smoothstep(.4,.96,height));
+}
 struct GroundSurface { albedo:vec3f, wash:f32, kind:u32 }
 fn groundColor(point:vec3f,n:vec3f, planted: f32) -> GroundSurface {
   let position=point-n*.002;
@@ -51,24 +55,39 @@ fn groundColor(point:vec3f,n:vec3f, planted: f32) -> GroundSurface {
   let broad=sin(point.x*.40+sin(point.z*.27))*sin(point.z*.6+point.x*.13);
   let beds=sin(point.y*9.0+sin(point.z*.32)+sin(point.x*.17));
   let height=point.y-seaLevel;
+  let dryMaterial=smoothstep(0.,.35,height);
+  let upward=max(0.,n.y);
   let wetness=1.-smoothstep(0.,.32,height);
   let sand=mix(${rgb(style.sand)},${rgb(style.wetSand)},wetness)*(.94+.085*grit);
   let site=mineralNoise(floor(point.xz*2.)*.075);
-  let upward=max(0.,n.y);
-  let seam=1.-smoothstep(.07,.26,abs(beds));
+  let oldTint=mix(vec3f(.79,.70,.59),vec3f(.80,.78,.72),upward);
+  let oldSeam=1.-smoothstep(.07,.26,abs(beds));
+  let oldInclusions=smoothstep(.68,.96,grit)*(.16+.18*site);
+  let oldRock=mix(oldTint,vec3f(.62,.57,.52),oldInclusions)
+    *(.96+.09*beds+.08*broad+.12*(grit-.5)-.31*oldSeam*(1.-.6*upward));
   let mineralTint=mix(${rgb(style.stoneFace)},${rgb(style.stoneTop)},upward);
-  let inclusions=smoothstep(.68,.96,grit)*(.16+.18*site);
-  let rock=mix(mineralTint,${rgb(style.mineralGrain)},inclusions)
-    *(.96+.09*beds+.08*broad+.12*(grit-.5)-.31*seam*(1.-.6*upward));
+  let inclusions=smoothstep(.76,.98,grit)*(.08+.06*site);
+  let stoneTone=mineralNoise((position.xz+position.y*vec2f(.39,-.51))*1.46);
+  let dryRock=mix(mineralTint,${rgb(style.mineralGrain)},inclusions)
+    *(.98+.07*stoneTone+.025*broad+.05*(grit-.5));
+  // Keep the established submerged rock treatment while replacing dry bed-like seams.
+  let rock=mix(oldRock,dryRock,dryMaterial);
   // Low sand accumulates on gentle ground. Rock continues down into the wash
   // at exposed headlands, including the sides of detached blocks.
-  let exposure=height + (site-.5)*2.2 + .23*broad + (1.-upward)*1.05;
+  let exposure=height + (site-.5)*2.2 + .23*broad + (1.-upward)*mix(1.05,.20,sandShelf(height));
   let stone=smoothstep(.42,.76,exposure);
   let wash=stone*(1.-smoothstep(.10,.76,height)) * smoothstep(-.9,-.25,height);
   let mineral=mix(mix(sand,rock,stone),${rgb(style.wetStone)}*(.84+.13*beds+.13*grit),wash);
-  let cover=upward*smoothstep(.32,.67,.72*planted+.48*site+(grit-.5)*.25)
+  var cover=upward*smoothstep(.32,.67,.72*planted+.48*site+(grit-.5)*.25)
     *smoothstep(.62,1.65,height);
-  let sod=mix(${rgb(style.highland)},${rgb(style.grassTips)},.14+.52*grit)*(.88+.17*broad);
+  var sod=mix(${rgb(style.highland)},${rgb(style.grassTips)},.14+.52*grit)*(.88+.17*broad);
+  let distance=max(abs(point.x-10.),abs(point.z-8.));
+  if(distance>310. && height>2.) {
+    let woodland=mineralNoise(point.xz*.038);
+    let forest=smoothstep(.29,.64,woodland+.30*upward)*smoothstep(2.,11.,height)*smoothstep(310.,420.,distance);
+    cover=max(cover,.90*forest);
+    sod=mix(sod,vec3f(.22,.38,.20)*(.80+.31*woodland),forest);
+  }
   let substrate=select(1u,2u,stone>.5);
   let kind=select(select(substrate,3u,cover*.91>.5),4u,wash>.5);
   return GroundSurface(mix(mineral,sod,cover*.91),wash,kind);
@@ -87,8 +106,6 @@ fn plantGeometry(local:vec4f,origin:vec4f,rotation:vec2f)->PlantVertexOutput {
   let axis=u32(local.w)%8u;
   var n=vec3f(0);
   n[axis/2u]=select(-1.,1.,axis%2u==1u);
-  // Fractional face codes mark the two inclined, double-sided groundcover cards.
-  if(fract(local.w)>.25){ n=normalize(vec3f(n.x,.5*(n.x-n.z),n.z)); }
   let c=rotation.x; let s=rotation.y;
   let p=origin.xyz+origin.w*vec3f(c*local.x-s*local.z,local.y,s*local.x+c*local.z);
   let rel=p-frame.eye.xyz; let depth=dot(rel,frame.forward.xyz);
@@ -101,28 +118,35 @@ fn plantGeometry(local:vec4f,origin:vec4f,rotation:vec2f)->PlantVertexOutput {
   return plantGeometry(local,origin,rotation);
 }
 
-@fragment fn composeLagoon(@builtin(position) coord:vec4f)->@location(0) vec4f {
-  let pixel=vec2i(coord.xy);
-  let p=textureLoad(positions,pixel,0);
-  if(p.w==0.) { return vec4f(skyColor(lagoonRay(coord.xy)),1); }
-  let surface=textureLoad(normals,pixel,0);
+fn landscapeColor(pixel:vec2i,p:vec4f,surface:vec4f)->vec3f {
   let n=surface.xyz;
-  let shadow=sunVisibility(p.xyz,n);
-  let ambient=landscapeAmbient(p.xyz,n);
+  let shore=select(sandShelf(p.y-seaLevel),0.,surface.w>=8.);
+  let lightNormal=normalize(n+vec3f(0,.92*shore,0));
+  // Sand settles across the shallow risers. Bias their shadow receiver by up to one cell.
+  let shadow=sunVisibility(p.xyz+vec3f(0,.125*shore,0),lightNormal);
   var color: vec3f;
   if(surface.w>=8.) {
+    let ambient=landscapeAmbient(p.xyz,lightNormal,0.);
     color=leaves[min(${style.foliage.length-1}u,u32(surface.w)-8u)]*(.86+.21*grain(floor(p.xyz*16.)));
     let sunlight=max(0.,dot(n,frame.sun.xyz));
     color*=(vec3f(.40,.48,.52)+.19*n.y)*ambient+vec3f(.77,.69,.49)*sunlight*shadow;
   } else {
     let growthAndShade=vegetationMask(p.xyz);
     let ground=groundColor(p.xyz,n,growthAndShade.g);
+    let local=1.-smoothstep(48.,64.,max(abs(p.x-32.),abs(p.z-32.)));
+    let ledgeWeight=select(0.,local*smoothstep(.35,1.,p.y-seaLevel),ground.kind==2u);
+    let ambient=landscapeAmbient(p.xyz,lightNormal,ledgeWeight);
     color=ground.albedo;
     var lit=vec2f(1);
     if(p.w<1.5) { lit=upsample(pixel,p,n); }
+    let sun= min(shadow,mix(lit.x,max(lit.x,.84*shadow),.72*shore));
     // Keep both sides of the physical boundary on the same irradiance scale.
-    color*=(${rgb(style.ambientBase)}+${rgb(style.ambientOpen)}*lit.y)*ambient
-      +${rgb(style.sunTint)}*max(0.,dot(n,frame.sun.xyz))*min(lit.x,shadow);
+    // At an open face the existing ambient term includes ground bounce. Inside a
+    // recess, its sky contribution depends on which way the receiver faces.
+    let shelter=clamp(1.-ambient*lit.y,0.,1.);
+    let skyExposure=mix(1.,.5+.5*n.y,ledgeWeight*shelter);
+    color*=(${rgb(style.ambientBase)}+${rgb(style.ambientOpen)}*lit.y*skyExposure)*ambient
+      +${rgb(style.sunTint)}*max(0.,dot(lightNormal,frame.sun.xyz))*sun;
     let halfVector=normalize(normalize(frame.eye.xyz-p.xyz)+frame.sun.xyz);
     color+=ground.wash*min(lit.x,shadow)*.24*pow(max(0.,dot(n,halfVector)),18.);
     if(p.y<seaLevel) {
@@ -138,7 +162,38 @@ fn plantGeometry(local:vec4f,origin:vec4f,rotation:vec2f)->PlantVertexOutput {
       color=color*exp(-depth*${rgb(style.absorption)})+.10*pow(max(0.,1.-abs(veins)),8.);
     }
   }
-  return vec4f(fogColor(color,p.xyz),1);
+  return color;
+}
+
+@fragment fn composeLagoon(@builtin(position) coord:vec4f)->@location(0) vec4f {
+  let pixel=vec2i(coord.xy);
+  let p=textureLoad(positions,pixel,0);
+  if(p.w==0.) { return vec4f(skyColor(lagoonRay(coord.xy)),1); }
+  return vec4f(fogColor(landscapeColor(pixel,p,textureLoad(normals,pixel,0)),p.xyz),1);
+}
+
+fn screenReflection(origin:vec3f,direction:vec3f,waterY:f32)->vec4f {
+  var previousDistance=0.;
+  for(var march=1u;march<=20u;march++) {
+    let nextDistance=.25+f32(march)*f32(march)*.12;
+    let point=origin+direction*nextDistance;
+    let relative=point-frame.eye.xyz;
+    let depth=dot(relative,frame.forward.xyz);
+    if(depth>0.001) {
+      let ndc=vec2f(dot(relative,frame.right.xyz)/(depth*frame.screen.z*frame.screen.w),
+        dot(relative,frame.up.xyz)/(depth*frame.screen.z));
+      let pixel=vec2i((ndc*vec2f(.5,-.5)+vec2f(.5))*frame.screen.xy);
+      if(all(pixel>=vec2i(0)) && all(pixel<vec2i(frame.screen.xy))) {
+        let hit=textureLoad(positions,pixel,0);
+        let delta=depth-dot(hit.xyz-frame.eye.xyz,frame.forward.xyz);
+        if(hit.w>0. && hit.y>=waterY && delta>=0. && delta<1.+(nextDistance-previousDistance)) {
+          return vec4f(landscapeColor(pixel,hit,textureLoad(normals,pixel,0)),1.);
+        }
+      }
+    }
+    previousDistance=nextDistance;
+  }
+  return vec4f(0,0,0,0);
 }
 
 @fragment fn lagoonWater(@builtin(position) coord:vec4f)->@location(0) vec4f {
@@ -158,15 +213,17 @@ fn plantGeometry(local:vec4f,origin:vec4f,rotation:vec2f)->PlantVertexOutput {
   let attenuation=1.-smoothstep(38.,195.,t);
   let normal=normalize(vec3f(.026*sin(p.x*3.+p.z*.97-time)*attenuation,1,.057*ripple*attenuation));
   let fresnel=pow(1.-max(0.,dot(-ray,normal)),4.);
-  let reflection=skyColor(reflect(ray,normal));
+  let reflected=reflect(ray,normal);
+  let screen=screenReflection(p+normal*.03,reflected,waterY);
+  let reflection=mix(skyColor(reflected),screen.rgb,screen.a*.78);
   let depthFade=1.-exp(-.34*waterDepth/max(.30,abs(ray.y)));
   var color=mix(${rgb(style.shallowWater)},${rgb(style.deepWater)},depthFade);
-  color=mix(color,reflection, .045+.42*fresnel);
+  color=mix(color,reflection,.08+.50*fresnel);
   let glint=pow(max(0.,dot(reflect(ray,normal),frame.sun.xyz)),76.);
   color+=vec3f(.72,.79,.72)*glint;
-  let coast=1.-smoothstep(.09,.48,waterDepth);
-  let lace=.5+.5*sin(33.*waterDepth+3.*ripple+sin(p.x*8.));
-  let foam=coast*smoothstep(.26,.78,lace)*(.48+.52*coast);
+  let coast=1.-smoothstep(.07,.46,waterDepth);
+  let shoreGrain=mineralNoise(floor(p.xz*4.)*.2);
+  let foam=coast*smoothstep(.58,.88,shoreGrain)*.22;
   color=mix(color,vec3f(.91,.99,.90),foam);
   color+=.035*smoothstep(.97,1.30,ripple)*attenuation;
   let alpha=clamp(.15+.46*depthFade+.24*fresnel+.63*foam,.15,.98);

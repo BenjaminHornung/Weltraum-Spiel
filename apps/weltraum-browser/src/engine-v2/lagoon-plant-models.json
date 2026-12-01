@@ -1,7 +1,7 @@
 {
   "format": "lagoon-voxel-plant-quads-v1",
-  "geometryBytes": 1019795,
-  "geometrySha256": "599855467dcf75b2dc3006696f1882a56f3c4c675d23103722df102a9657954a",
+  "geometryBytes": 3264135,
+  "geometrySha256": "d650e6688bd71b2a609a826a383fe051338ff8fcdb210103d2642a9bd4d69b6b",
   "pitchMeters": 0.0625,
   "paletteRgb": [
     [
@@ -148,11 +148,101 @@
       67,
       90,
       23
+    ],
+    [
+      47,
+      82,
+      27
+    ],
+    [
+      99,
+      132,
+      26
+    ],
+    [
+      135,
+      163,
+      31
+    ],
+    [
+      164,
+      238,
+      239
+    ],
+    [
+      213,
+      248,
+      245
+    ],
+    [
+      242,
+      252,
+      251
+    ],
+    [
+      20,
+      76,
+      35
+    ],
+    [
+      46,
+      113,
+      45
+    ],
+    [
+      129,
+      201,
+      83
+    ],
+    [
+      35,
+      32,
+      16
+    ],
+    [
+      70,
+      58,
+      17
+    ],
+    [
+      162,
+      132,
+      41
+    ],
+    [
+      8,
+      30,
+      29
+    ],
+    [
+      31,
+      72,
+      79
+    ],
+    [
+      47,
+      76,
+      39
+    ],
+    [
+      101,
+      53,
+      43
+    ],
+    [
+      169,
+      88,
+      54
+    ],
+    [
+      217,
+      144,
+      76
     ]
   ],
   "models": {
     "P01_v02": {
-      "source": "models/P01_schirmbaum_v02_seed941.vox",
+      "source": "models/P01_v02_seed941_color.vox",
       "sourceSha256": "78fd4c168d500bd51063359940de5442cef8c7525591f156fe4bd10bb6b94b04",
       "originalCells": 260942,
       "anchorCells": [
@@ -178,27 +268,27 @@
       "lods": [
         {
           "pitchMeters": 0.0625,
-          "offset": 0,
+          "offset": 766178,
           "quads": 3016
         },
         {
-          "pitchMeters": 0.25,
-          "offset": 21112,
-          "quads": 1471
+          "pitchMeters": 0.125,
+          "offset": 787290,
+          "quads": 3287
         },
         {
-          "pitchMeters": 0.5,
-          "offset": 31409,
-          "quads": 429
+          "pitchMeters": 0.125,
+          "offset": 787290,
+          "quads": 3287
         },
         {
-          "pitchMeters": 1.0,
-          "offset": 34412,
-          "quads": 141
+          "pitchMeters": 0.125,
+          "offset": 787290,
+          "quads": 3287
         }
       ],
       "vine": {
-        "source": "models/P14_haengeranken_v03_seed2027.vox",
+        "source": "models/P14_v03_seed2027_color.vox",
         "sourceSha256": "1f81c8facc2fa30c94f07f49be2be577f9e068ab35e1fea20fe4bc274373cbe2",
         "sourceTop": [
           31,
@@ -211,10 +301,14 @@
           63
         ],
         "addedCells": 367
+      },
+      "canopy": {
+        "height": 7.639975354185059,
+        "radius": 4.125
       }
     },
     "P02_v03": {
-      "source": "models/P02_stufenbaum_v03_seed2027.vox",
+      "source": "models/P02_v03_seed2027_color.vox",
       "sourceSha256": "cf1ce0e43af079263b207503c2c7d6ed1a8f4c8760be9c7a68dcd184c768bb28",
       "originalCells": 269897,
       "anchorCells": [
@@ -238,27 +332,27 @@
       "lods": [
         {
           "pitchMeters": 0.0625,
-          "offset": 35399,
+          "offset": 810299,
           "quads": 4796
         },
         {
-          "pitchMeters": 0.25,
-          "offset": 68971,
-          "quads": 2244
+          "pitchMeters": 0.125,
+          "offset": 843871,
+          "quads": 5150
         },
         {
-          "pitchMeters": 0.5,
-          "offset": 84679,
-          "quads": 735
+          "pitchMeters": 0.125,
+          "offset": 843871,
+          "quads": 5150
         },
         {
-          "pitchMeters": 1.0,
-          "offset": 89824,
-          "quads": 235
+          "pitchMeters": 0.125,
+          "offset": 843871,
+          "quads": 5150
         }
       ],
       "vine": {
-        "source": "models/P14_haengeranken_v03_seed2027.vox",
+        "source": "models/P14_v03_seed2027_color.vox",
         "sourceSha256": "1f81c8facc2fa30c94f07f49be2be577f9e068ab35e1fea20fe4bc274373cbe2",
         "sourceTop": [
           31,
@@ -271,10 +365,14 @@
           87
         ],
         "addedCells": 367
+      },
+      "canopy": {
+        "height": 6.531389977231257,
+        "radius": 4.3125
       }
     },
     "P03_v02": {
-      "source": "models/P03_stelzwurzelbaum_v02_seed941.vox",
+      "source": "models/P03_v02_seed941_color.vox",
       "sourceSha256": "f6502a6b34ac91d7e25da7999a282265383a78a1ad1ed86f922395023c03fa93",
       "originalCells": 170394,
       "anchorCells": [
@@ -298,28 +396,32 @@
       "lods": [
         {
           "pitchMeters": 0.0625,
-          "offset": 91469,
+          "offset": 879921,
           "quads": 3365
         },
         {
-          "pitchMeters": 0.25,
-          "offset": 115024,
-          "quads": 1563
+          "pitchMeters": 0.125,
+          "offset": 903476,
+          "quads": 3640
         },
         {
-          "pitchMeters": 0.5,
-          "offset": 125965,
-          "quads": 511
+          "pitchMeters": 0.125,
+          "offset": 903476,
+          "quads": 3640
         },
         {
-          "pitchMeters": 1.0,
-          "offset": 129542,
-          "quads": 163
+          "pitchMeters": 0.125,
+          "offset": 903476,
+          "quads": 3640
         }
-      ]
+      ],
+      "canopy": {
+        "height": 6.348101796893769,
+        "radius": 3.28125
+      }
     },
     "P16_v02": {
-      "source": "models/P16_windbaum_v02_seed27182.vox",
+      "source": "models/P16_v02_seed27182_color.vox",
       "sourceSha256": "1e2791343284407e26e9a8c652126dc6874aadc09857de1c4e204a836d8dfb40",
       "originalCells": 37096,
       "anchorCells": [
@@ -343,28 +445,32 @@
       "lods": [
         {
           "pitchMeters": 0.0625,
-          "offset": 130683,
+          "offset": 928956,
           "quads": 1952
         },
         {
-          "pitchMeters": 0.25,
-          "offset": 144347,
-          "quads": 648
+          "pitchMeters": 0.125,
+          "offset": 942620,
+          "quads": 1952
         },
         {
-          "pitchMeters": 0.5,
-          "offset": 148883,
-          "quads": 219
+          "pitchMeters": 0.125,
+          "offset": 942620,
+          "quads": 1952
         },
         {
-          "pitchMeters": 1.0,
-          "offset": 150416,
-          "quads": 74
+          "pitchMeters": 0.125,
+          "offset": 942620,
+          "quads": 1952
         }
-      ]
+      ],
+      "canopy": {
+        "height": 5.891999664204164,
+        "radius": 1.75
+      }
     },
     "P18_v01": {
-      "source": "models/P18_fiederpalme_v01_seed31415.vox",
+      "source": "models/P18_v01_seed31415_color.vox",
       "sourceSha256": "4fbddfcb29af1f146098f5425f508a0e3054c9233a960f69241d907574af6a42",
       "originalCells": 51165,
       "anchorCells": [
@@ -388,28 +494,32 @@
       "lods": [
         {
           "pitchMeters": 0.0625,
-          "offset": 150934,
+          "offset": 956284,
           "quads": 34736
         },
         {
-          "pitchMeters": 0.25,
-          "offset": 394086,
-          "quads": 2885
+          "pitchMeters": 0.125,
+          "offset": 1199436,
+          "quads": 10527
         },
         {
-          "pitchMeters": 0.5,
-          "offset": 414281,
-          "quads": 547
+          "pitchMeters": 0.125,
+          "offset": 1199436,
+          "quads": 10527
         },
         {
-          "pitchMeters": 1.0,
-          "offset": 418110,
-          "quads": 107
+          "pitchMeters": 0.125,
+          "offset": 1199436,
+          "quads": 10527
         }
-      ]
+      ],
+      "canopy": {
+        "height": 7.316032885251463,
+        "radius": 4.25
+      }
     },
     "P19_v01": {
-      "source": "models/P19_uferbaum_v01_seed31415.vox",
+      "source": "models/P19_v01_seed31415_color.vox",
       "sourceSha256": "b68b5531b88f1140dd3229ddcebd15632c2b18223945a5613bf173ce7cd481da",
       "originalCells": 173540,
       "anchorCells": [
@@ -433,28 +543,32 @@
       "lods": [
         {
           "pitchMeters": 0.0625,
-          "offset": 418859,
+          "offset": 1273125,
           "quads": 35627
         },
         {
-          "pitchMeters": 0.25,
-          "offset": 668248,
-          "quads": 3700
+          "pitchMeters": 0.125,
+          "offset": 1522514,
+          "quads": 14574
         },
         {
-          "pitchMeters": 0.5,
-          "offset": 694148,
-          "quads": 856
+          "pitchMeters": 0.125,
+          "offset": 1522514,
+          "quads": 14574
         },
         {
-          "pitchMeters": 1.0,
-          "offset": 700140,
-          "quads": 164
+          "pitchMeters": 0.125,
+          "offset": 1522514,
+          "quads": 14574
         }
-      ]
+      ],
+      "canopy": {
+        "height": 6.217155409434212,
+        "radius": 3.5625
+      }
     },
     "P10_v01": {
-      "source": "models/P10_roehricht_v01_seed173.vox",
+      "source": "models/P10_v01_seed173_color.vox",
       "sourceSha256": "9b2c76c0809c14bab9990e5b1afca710fd8f4db4267938e89c35c3ce8f1a02fb",
       "originalCells": 3031,
       "anchorCells": [
@@ -468,32 +582,48 @@
         2.1875
       ],
       "colorRoles": {
-        "18": "accent.turquoise",
-        "19": "accent.turquoise",
-        "21": "accent.orange",
-        "22": "accent.orange",
-        "23": "accent.orange"
+        "18": "foliage",
+        "19": "foliage",
+        "21": "foliage",
+        "22": "foliage",
+        "23": "foliage"
       },
       "lods": [
         {
           "pitchMeters": 0.0625,
-          "offset": 701288,
+          "offset": 1624532,
           "quads": 2599
         },
         {
-          "pitchMeters": 0.25,
-          "offset": 719481,
-          "quads": 331
+          "pitchMeters": 0.125,
+          "offset": 1642725,
+          "quads": 978
         },
         {
-          "pitchMeters": 0.5,
-          "offset": 721798,
-          "quads": 36
+          "pitchMeters": 0.125,
+          "offset": 1642725,
+          "quads": 978
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1642725,
+          "quads": 978
         }
-      ]
+      ],
+      "sourceRequirementConflicts": [
+        {
+          "kind": "disconnected_original_model_requires_multiple_roots",
+          "root_count": 3,
+          "action": "One real contact-supported hierarchy per original connected component; no artificial parent links"
+        }
+      ],
+      "canopy": {
+        "height": 1.7912714450676344,
+        "radius": 1.125
+      }
     },
     "P09_v01": {
-      "source": "models/P09_spiralfarn_v01_seed173.vox",
+      "source": "models/P09_v01_seed173_color.vox",
       "sourceSha256": "e01750ecfdf67caaea8eda289ea70184611ba9d0db247ef00870622e8e68428a",
       "originalCells": 4755,
       "anchorCells": [
@@ -507,9 +637,9 @@
         1.8125
       ],
       "colorRoles": {
-        "18": "accent.turquoise",
-        "19": "accent.turquoise",
-        "20": "accent.turquoise",
+        "18": "foliage",
+        "19": "foliage",
+        "20": "foliage",
         "15": "foliage",
         "16": "foliage",
         "17": "foliage"
@@ -517,23 +647,32 @@
       "lods": [
         {
           "pitchMeters": 0.0625,
-          "offset": 722050,
+          "offset": 1649571,
           "quads": 3398
         },
         {
-          "pitchMeters": 0.25,
-          "offset": 745836,
-          "quads": 330
+          "pitchMeters": 0.125,
+          "offset": 1673357,
+          "quads": 1120
         },
         {
-          "pitchMeters": 0.5,
-          "offset": 748146,
-          "quads": 57
+          "pitchMeters": 0.125,
+          "offset": 1673357,
+          "quads": 1120
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1673357,
+          "quads": 1120
         }
-      ]
+      ],
+      "canopy": {
+        "height": 2.1670544164037855,
+        "radius": 1.625
+      }
     },
     "P12_v01": {
-      "source": "models/P12_aehrenbusch_v01_seed173.vox",
+      "source": "models/P12_v01_seed173_color.vox",
       "sourceSha256": "2691aba1f0433016521f9b3e4a0aa064cf4ad0f06ca4f966bc8fd0cc0fe87b5d",
       "originalCells": 2080,
       "anchorCells": [
@@ -547,27 +686,1096 @@
         1.5
       ],
       "colorRoles": {
-        "24": "accent.violet",
-        "25": "accent.violet",
-        "26": "accent.violet",
+        "24": "foliage",
+        "25": "foliage",
+        "26": "foliage",
         "27": "foliage",
         "28": "foliage"
       },
       "lods": [
         {
           "pitchMeters": 0.0625,
-          "offset": 748545,
+          "offset": 1681197,
           "quads": 2278
         },
         {
-          "pitchMeters": 0.25,
-          "offset": 764491,
-          "quads": 199
+          "pitchMeters": 0.125,
+          "offset": 1697143,
+          "quads": 823
         },
         {
-          "pitchMeters": 0.5,
-          "offset": 765884,
-          "quads": 42
+          "pitchMeters": 0.125,
+          "offset": 1697143,
+          "quads": 823
+        }
+      ]
+    },
+    "P08_v01": {
+      "source": "models/P08_v01_seed173_color.vox",
+      "sourceSha256": "e886597ff4cdd960f58496d05d68ab21b908b74206757af9e2539b97309b9868",
+      "originalCells": 592,
+      "anchorCells": [
+        8.0,
+        0.0,
+        10.0
+      ],
+      "boundsMeters": [
+        0.875,
+        1.0,
+        1.0625
+      ],
+      "colorRoles": {
+        "29": "foliage",
+        "30": "foliage",
+        "31": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 1702904,
+          "quads": 648
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1707440,
+          "quads": 203
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1707440,
+          "quads": 203
+        }
+      ]
+    },
+    "P08_v02": {
+      "source": "models/P08_v02_seed941_color.vox",
+      "sourceSha256": "f4c21b111bcbf069bc956b5461631bd70a321d8b4f5f6b5219a8d0480575e610",
+      "originalCells": 636,
+      "anchorCells": [
+        8.0,
+        0.0,
+        10.0
+      ],
+      "boundsMeters": [
+        0.9375,
+        0.9375,
+        1.0
+      ],
+      "colorRoles": {
+        "29": "foliage",
+        "30": "foliage",
+        "31": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 1708861,
+          "quads": 705
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1713796,
+          "quads": 234
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1713796,
+          "quads": 234
+        }
+      ]
+    },
+    "P08_v03": {
+      "source": "models/P08_v03_seed2027_color.vox",
+      "sourceSha256": "afa0b4b7de508a5299fad21e26b7b597e8cc0c26176e1824810a616508feda23",
+      "originalCells": 633,
+      "anchorCells": [
+        10.0,
+        0.0,
+        8.0
+      ],
+      "boundsMeters": [
+        1.125,
+        0.9375,
+        0.9375
+      ],
+      "colorRoles": {
+        "29": "foliage",
+        "30": "foliage",
+        "31": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 1715434,
+          "quads": 697
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1720313,
+          "quads": 232
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1720313,
+          "quads": 232
+        }
+      ]
+    },
+    "P09_v02": {
+      "source": "models/P09_v02_seed941_color.vox",
+      "sourceSha256": "5cc7abaa6a851ddeed66c0f0bb694bd300819ee55dbbee5e5bc5945aa005d644",
+      "originalCells": 4985,
+      "anchorCells": [
+        24.0,
+        0.0,
+        14.0
+      ],
+      "boundsMeters": [
+        3.0625,
+        5.1875,
+        2.0625
+      ],
+      "colorRoles": {
+        "18": "foliage",
+        "19": "foliage",
+        "20": "foliage",
+        "15": "foliage",
+        "16": "foliage",
+        "17": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 1721937,
+          "quads": 3495
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1746402,
+          "quads": 1210
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1746402,
+          "quads": 1210
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1746402,
+          "quads": 1210
+        }
+      ],
+      "canopy": {
+        "height": 2.09112963891675,
+        "radius": 1.53125
+      }
+    },
+    "P09_v03": {
+      "source": "models/P09_v03_seed2027_color.vox",
+      "sourceSha256": "1ccd562792f99b0b0aae9da75c9b8e8301f825148e300491d12be97b4c578562",
+      "originalCells": 5114,
+      "anchorCells": [
+        26.0,
+        0.0,
+        14.0
+      ],
+      "boundsMeters": [
+        3.0,
+        5.3125,
+        2.0625
+      ],
+      "colorRoles": {
+        "18": "foliage",
+        "19": "foliage",
+        "20": "foliage",
+        "15": "foliage",
+        "16": "foliage",
+        "17": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 1754872,
+          "quads": 3638
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1780338,
+          "quads": 1179
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1780338,
+          "quads": 1179
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1780338,
+          "quads": 1179
+        }
+      ],
+      "canopy": {
+        "height": 2.0756501759874855,
+        "radius": 1.5
+      }
+    },
+    "P10_v02": {
+      "source": "models/P10_v02_seed941_color.vox",
+      "sourceSha256": "f1dcdc974637910ddea1936b2d2e7a8abf5eb14691e5e49776b5d61dfe55df4d",
+      "originalCells": 3430,
+      "anchorCells": [
+        20.0,
+        0.0,
+        18.0
+      ],
+      "boundsMeters": [
+        2.4375,
+        4.0,
+        2.1875
+      ],
+      "colorRoles": {
+        "18": "foliage",
+        "19": "foliage",
+        "21": "foliage",
+        "22": "foliage",
+        "23": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 1788591,
+          "quads": 3094
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1810249,
+          "quads": 1138
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1810249,
+          "quads": 1138
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1810249,
+          "quads": 1138
+        }
+      ],
+      "canopy": {
+        "height": 1.7433673469387756,
+        "radius": 1.21875
+      }
+    },
+    "P10_v03": {
+      "source": "models/P10_v03_seed2027_color.vox",
+      "sourceSha256": "8579aa03f6d51e34bce5f0184f3f951c4903c0d70116b8d1704f83709978cc04",
+      "originalCells": 3595,
+      "anchorCells": [
+        20.0,
+        0.0,
+        16.0
+      ],
+      "boundsMeters": [
+        2.25,
+        3.875,
+        2.0
+      ],
+      "colorRoles": {
+        "18": "foliage",
+        "19": "foliage",
+        "21": "foliage",
+        "22": "foliage",
+        "23": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 1818215,
+          "quads": 3046
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1839537,
+          "quads": 1124
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1839537,
+          "quads": 1124
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1839537,
+          "quads": 1124
+        }
+      ],
+      "canopy": {
+        "height": 1.7229920027816412,
+        "radius": 1.125
+      }
+    },
+    "P11_v01": {
+      "source": "models/P11_v01_seed173_color.vox",
+      "sourceSha256": "d68c42711e161969489b2498e9615721f23bf2c422d2fa4153216b2cec8ace15",
+      "originalCells": 2846,
+      "anchorCells": [
+        20.0,
+        0.0,
+        20.0
+      ],
+      "boundsMeters": [
+        2.4375,
+        1.9375,
+        2.4375
+      ],
+      "colorRoles": {
+        "18": "foliage",
+        "19": "foliage",
+        "20": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 1847405,
+          "quads": 2866
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1867467,
+          "quads": 853
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1867467,
+          "quads": 853
+        }
+      ]
+    },
+    "P11_v02": {
+      "source": "models/P11_v02_seed941_color.vox",
+      "sourceSha256": "a1612093b5601cdd404d87cf41760e1eec058045900ada9ee8a96fa54bf94303",
+      "originalCells": 2857,
+      "anchorCells": [
+        20.0,
+        0.0,
+        20.0
+      ],
+      "boundsMeters": [
+        2.4375,
+        2.0,
+        2.4375
+      ],
+      "colorRoles": {
+        "18": "foliage",
+        "19": "foliage",
+        "20": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 1873438,
+          "quads": 2877
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1893577,
+          "quads": 841
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1893577,
+          "quads": 841
+        }
+      ]
+    },
+    "P11_v03": {
+      "source": "models/P11_v03_seed2027_color.vox",
+      "sourceSha256": "459fdf782332dfd9ec5cc2a13783ae58f089bb0c35241ffb7862d60cefd7fb49",
+      "originalCells": 2944,
+      "anchorCells": [
+        22.0,
+        0.0,
+        20.0
+      ],
+      "boundsMeters": [
+        2.625,
+        2.0,
+        2.5
+      ],
+      "colorRoles": {
+        "18": "foliage",
+        "19": "foliage",
+        "20": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 1899464,
+          "quads": 2946
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1920086,
+          "quads": 836
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1920086,
+          "quads": 836
+        }
+      ]
+    },
+    "P12_v02": {
+      "source": "models/P12_v02_seed941_color.vox",
+      "sourceSha256": "4be8b3c0c72a4c581934a40b226e4388781d768f3cd14b9d4e11d45cf47e15f8",
+      "originalCells": 2299,
+      "anchorCells": [
+        12.0,
+        0.0,
+        12.0
+      ],
+      "boundsMeters": [
+        1.4375,
+        1.8125,
+        1.4375
+      ],
+      "colorRoles": {
+        "24": "foliage",
+        "25": "foliage",
+        "26": "foliage",
+        "27": "foliage",
+        "28": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 1925938,
+          "quads": 2555
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1943823,
+          "quads": 811
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1943823,
+          "quads": 811
+        }
+      ]
+    },
+    "P12_v03": {
+      "source": "models/P12_v03_seed2027_color.vox",
+      "sourceSha256": "cfd1128ce2bdf86c2dbbe75c1490f8a4038d32a1b34cd5ca7759d7b08ff2dd93",
+      "originalCells": 1786,
+      "anchorCells": [
+        12.0,
+        0.0,
+        12.0
+      ],
+      "boundsMeters": [
+        1.5,
+        1.75,
+        1.375
+      ],
+      "colorRoles": {
+        "24": "foliage",
+        "25": "foliage",
+        "26": "foliage",
+        "27": "foliage",
+        "28": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 1949500,
+          "quads": 1943
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1963101,
+          "quads": 701
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1963101,
+          "quads": 701
+        }
+      ]
+    },
+    "P13_v01": {
+      "source": "models/P13_v01_seed173_color.vox",
+      "sourceSha256": "1dd07dd8d8b4a9436a3b39b03da44b4048588e14fe69f80b2774a955490ebd84",
+      "originalCells": 1011,
+      "anchorCells": [
+        18.0,
+        0.0,
+        16.0
+      ],
+      "boundsMeters": [
+        2.0,
+        1.3125,
+        2.0625
+      ],
+      "colorRoles": {
+        "32": "foliage",
+        "33": "foliage",
+        "34": "foliage",
+        "35": "foliage",
+        "36": "foliage",
+        "37": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 1968008,
+          "quads": 1378
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1977654,
+          "quads": 501
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1977654,
+          "quads": 501
+        }
+      ],
+      "sourceRequirementConflicts": [
+        {
+          "kind": "part_budget_impossible_with_fixed_geometry_and_material_purity",
+          "required_maximum": 4,
+          "proved_minimum": 14,
+          "action": "Export exact connected material components and report the violated cap; do not alter geometry"
+        },
+        {
+          "kind": "disconnected_original_model_requires_multiple_roots",
+          "root_count": 14,
+          "action": "One real contact-supported hierarchy per original connected component; no artificial parent links"
+        }
+      ]
+    },
+    "P13_v02": {
+      "source": "models/P13_v02_seed941_color.vox",
+      "sourceSha256": "f69c4187002441ec2b7c68ecc3533a2b5cd675fb481e73e0f9cee82eb26c646a",
+      "originalCells": 926,
+      "anchorCells": [
+        18.0,
+        0.0,
+        16.0
+      ],
+      "boundsMeters": [
+        2.125,
+        1.375,
+        2.1875
+      ],
+      "colorRoles": {
+        "32": "foliage",
+        "33": "foliage",
+        "34": "foliage",
+        "35": "foliage",
+        "36": "foliage",
+        "37": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 1981161,
+          "quads": 1251
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1989918,
+          "quads": 480
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 1989918,
+          "quads": 480
+        }
+      ],
+      "sourceRequirementConflicts": [
+        {
+          "kind": "part_budget_impossible_with_fixed_geometry_and_material_purity",
+          "required_maximum": 4,
+          "proved_minimum": 14,
+          "action": "Export exact connected material components and report the violated cap; do not alter geometry"
+        },
+        {
+          "kind": "disconnected_original_model_requires_multiple_roots",
+          "root_count": 14,
+          "action": "One real contact-supported hierarchy per original connected component; no artificial parent links"
+        }
+      ]
+    },
+    "P13_v03": {
+      "source": "models/P13_v03_seed2027_color.vox",
+      "sourceSha256": "4e8dbd1d01f680e8ee5bb1a260e2528712cad0ebcdd55bb859b793e08ec1a5fd",
+      "originalCells": 1090,
+      "anchorCells": [
+        18.0,
+        0.0,
+        18.0
+      ],
+      "boundsMeters": [
+        2.1875,
+        1.375,
+        2.25
+      ],
+      "colorRoles": {
+        "32": "foliage",
+        "33": "foliage",
+        "34": "foliage",
+        "35": "foliage",
+        "36": "foliage",
+        "37": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 1993278,
+          "quads": 1471
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2003575,
+          "quads": 546
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2003575,
+          "quads": 546
+        }
+      ],
+      "sourceRequirementConflicts": [
+        {
+          "kind": "part_budget_impossible_with_fixed_geometry_and_material_purity",
+          "required_maximum": 4,
+          "proved_minimum": 16,
+          "action": "Export exact connected material components and report the violated cap; do not alter geometry"
+        },
+        {
+          "kind": "disconnected_original_model_requires_multiple_roots",
+          "root_count": 16,
+          "action": "One real contact-supported hierarchy per original connected component; no artificial parent links"
+        }
+      ]
+    },
+    "P26_v01": {
+      "source": "models/P26_v01_seed31415_color.vox",
+      "sourceSha256": "2828c59e4577881f7ce5aac1480f8e2eaa257a351715c95d035ccc3dabcb3d1f",
+      "originalCells": 1699,
+      "anchorCells": [
+        14.0,
+        0.0,
+        12.0
+      ],
+      "boundsMeters": [
+        1.6875,
+        0.4375,
+        1.4375
+      ],
+      "colorRoles": {
+        "29": "foliage",
+        "30": "foliage",
+        "31": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 2007397,
+          "quads": 888
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2013613,
+          "quads": 252
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2013613,
+          "quads": 252
+        }
+      ]
+    },
+    "P26_v02": {
+      "source": "models/P26_v02_seed27182_color.vox",
+      "sourceSha256": "551a1bf88319feb4f4b6708050357ea716d99cad1693ada25b5c83cb2ee8382f",
+      "originalCells": 1472,
+      "anchorCells": [
+        14.0,
+        0.0,
+        12.0
+      ],
+      "boundsMeters": [
+        1.625,
+        0.4375,
+        1.5
+      ],
+      "colorRoles": {
+        "29": "foliage",
+        "30": "foliage",
+        "31": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 2015377,
+          "quads": 805
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2021012,
+          "quads": 237
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2021012,
+          "quads": 237
+        }
+      ]
+    },
+    "P26_v03": {
+      "source": "models/P26_v03_seed16180_color.vox",
+      "sourceSha256": "8f86441946b43c01c2b801fac4c3f2203a67e351d792dc1682f8e1d8e26f421d",
+      "originalCells": 1092,
+      "anchorCells": [
+        12.0,
+        0.0,
+        10.0
+      ],
+      "boundsMeters": [
+        1.25,
+        0.4375,
+        1.3125
+      ],
+      "colorRoles": {
+        "29": "foliage",
+        "30": "foliage",
+        "31": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 2022671,
+          "quads": 554
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2026549,
+          "quads": 167
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2026549,
+          "quads": 167
+        }
+      ]
+    },
+    "P28_v01": {
+      "source": "models/P28_v01_seed31415_color.vox",
+      "sourceSha256": "c34db3c74262b43e0b90a16ca61b7ad3e41db1568ceda1fb32afb4887f0a8c36",
+      "originalCells": 611,
+      "anchorCells": [
+        15.0,
+        0.0,
+        11.0
+      ],
+      "boundsMeters": [
+        1.5625,
+        0.5,
+        1.5
+      ],
+      "colorRoles": {
+        "29": "foliage",
+        "30": "foliage",
+        "31": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 2027718,
+          "quads": 722
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2032772,
+          "quads": 254
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2032772,
+          "quads": 254
+        }
+      ],
+      "sourceRequirementConflicts": [
+        {
+          "kind": "disconnected_original_model_requires_multiple_roots",
+          "root_count": 2,
+          "action": "One real contact-supported hierarchy per original connected component; no artificial parent links"
+        }
+      ]
+    },
+    "P28_v02": {
+      "source": "models/P28_v02_seed27182_color.vox",
+      "sourceSha256": "4ea66e5fa2d2e544935583f18fa53fe5356c6c8f79a90e6b3fb18edfba0bd813",
+      "originalCells": 518,
+      "anchorCells": [
+        11.0,
+        0.0,
+        15.0
+      ],
+      "boundsMeters": [
+        1.3125,
+        0.5,
+        1.75
+      ],
+      "colorRoles": {
+        "29": "foliage",
+        "30": "foliage",
+        "31": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 2034550,
+          "quads": 548
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2038386,
+          "quads": 233
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2038386,
+          "quads": 233
+        }
+      ],
+      "sourceRequirementConflicts": [
+        {
+          "kind": "part_budget_impossible_with_fixed_geometry_and_material_purity",
+          "required_maximum": 4,
+          "proved_minimum": 6,
+          "action": "Export exact connected material components and report the violated cap; do not alter geometry"
+        },
+        {
+          "kind": "disconnected_original_model_requires_multiple_roots",
+          "root_count": 6,
+          "action": "One real contact-supported hierarchy per original connected component; no artificial parent links"
+        }
+      ]
+    },
+    "P28_v03": {
+      "source": "models/P28_v03_seed16180_color.vox",
+      "sourceSha256": "8cb6bed3f332410ee7204c225e915671b5472e57f48f0562a112cb6cca46c501",
+      "originalCells": 602,
+      "anchorCells": [
+        17.0,
+        0.0,
+        17.0
+      ],
+      "boundsMeters": [
+        2.0625,
+        0.5,
+        2.0
+      ],
+      "colorRoles": {
+        "29": "foliage",
+        "30": "foliage",
+        "31": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 2040017,
+          "quads": 681
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2044784,
+          "quads": 254
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2044784,
+          "quads": 254
+        }
+      ],
+      "sourceRequirementConflicts": [
+        {
+          "kind": "part_budget_impossible_with_fixed_geometry_and_material_purity",
+          "required_maximum": 4,
+          "proved_minimum": 9,
+          "action": "Export exact connected material components and report the violated cap; do not alter geometry"
+        },
+        {
+          "kind": "disconnected_original_model_requires_multiple_roots",
+          "root_count": 9,
+          "action": "One real contact-supported hierarchy per original connected component; no artificial parent links"
+        }
+      ]
+    },
+    "P30_v01": {
+      "source": "models/P30_v01_seed31415_color.vox",
+      "sourceSha256": "2c373e11b08e7887d99fe2b417953af305fdd29b2c8df5fc52a71196c85ab060",
+      "originalCells": 2104,
+      "anchorCells": [
+        28.0,
+        0.0,
+        26.0
+      ],
+      "boundsMeters": [
+        3.25,
+        1.5,
+        3.25
+      ],
+      "colorRoles": {
+        "15": "foliage",
+        "16": "foliage",
+        "17": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 2046562,
+          "quads": 3347
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2069991,
+          "quads": 1093
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2069991,
+          "quads": 1093
+        }
+      ]
+    },
+    "P30_v02": {
+      "source": "models/P30_v02_seed27182_color.vox",
+      "sourceSha256": "2f0634f3ebedb6bbd367f3b749778e770658d500b51dfa802e1ad2feb8a281bb",
+      "originalCells": 1821,
+      "anchorCells": [
+        28.0,
+        0.0,
+        26.0
+      ],
+      "boundsMeters": [
+        3.25,
+        1.375,
+        3.1875
+      ],
+      "colorRoles": {
+        "15": "foliage",
+        "16": "foliage",
+        "17": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 2077642,
+          "quads": 2769
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2097025,
+          "quads": 913
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2097025,
+          "quads": 913
+        }
+      ]
+    },
+    "P30_v03": {
+      "source": "models/P30_v03_seed16180_color.vox",
+      "sourceSha256": "6351a78c30c7ee25524817a9b99a12970bc344363f59d82c221d73804091e911",
+      "originalCells": 2137,
+      "anchorCells": [
+        26.0,
+        0.0,
+        28.0
+      ],
+      "boundsMeters": [
+        3.25,
+        1.5,
+        3.3125
+      ],
+      "colorRoles": {
+        "15": "foliage",
+        "16": "foliage",
+        "17": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 2103416,
+          "quads": 3300
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2126516,
+          "quads": 1075
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2126516,
+          "quads": 1075
+        }
+      ]
+    },
+    "P14_v03": {
+      "source": "models/P14_v03_seed2027_color.vox",
+      "sourceSha256": "1f81c8facc2fa30c94f07f49be2be577f9e068ab35e1fea20fe4bc274373cbe2",
+      "originalCells": 2458,
+      "anchorCells": [
+        19.0,
+        116.0,
+        7.0
+      ],
+      "boundsMeters": [
+        2.3125,
+        7.25,
+        0.875
+      ],
+      "colorRoles": {
+        "6": "foliage",
+        "7": "foliage",
+        "8": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 2134041,
+          "quads": 2156
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2149133,
+          "quads": 815
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2149133,
+          "quads": 815
+        }
+      ],
+      "sourceRequirementConflicts": [
+        {
+          "kind": "part_budget_impossible_with_fixed_geometry_and_material_purity",
+          "required_maximum": 4,
+          "proved_minimum": 5,
+          "action": "Export exact connected material components and report the violated cap; do not alter geometry"
+        },
+        {
+          "kind": "disconnected_original_model_requires_multiple_roots",
+          "root_count": 5,
+          "action": "One real contact-supported hierarchy per original connected component; no artificial parent links"
         }
       ]
     },
@@ -600,23 +1808,23 @@
       "lods": [
         {
           "pitchMeters": 0.0625,
-          "offset": 766178,
+          "offset": 2154838,
           "quads": 1882
         },
         {
-          "pitchMeters": 0.25,
-          "offset": 779352,
-          "quads": 214
+          "pitchMeters": 0.125,
+          "offset": 2168012,
+          "quads": 688
         },
         {
-          "pitchMeters": 0.5,
-          "offset": 780850,
-          "quads": 76
+          "pitchMeters": 0.125,
+          "offset": 2168012,
+          "quads": 688
         },
         {
-          "pitchMeters": 1.0,
-          "offset": 781382,
-          "quads": 25
+          "pitchMeters": 0.125,
+          "offset": 2168012,
+          "quads": 688
         }
       ]
     },
@@ -649,23 +1857,23 @@
       "lods": [
         {
           "pitchMeters": 0.0625,
-          "offset": 781557,
+          "offset": 2172828,
           "quads": 2347
         },
         {
-          "pitchMeters": 0.25,
-          "offset": 797986,
-          "quads": 321
+          "pitchMeters": 0.125,
+          "offset": 2189257,
+          "quads": 1003
         },
         {
-          "pitchMeters": 0.5,
-          "offset": 800233,
-          "quads": 88
+          "pitchMeters": 0.125,
+          "offset": 2189257,
+          "quads": 1003
         },
         {
-          "pitchMeters": 1.0,
-          "offset": 800849,
-          "quads": 21
+          "pitchMeters": 0.125,
+          "offset": 2189257,
+          "quads": 1003
         }
       ]
     },
@@ -698,23 +1906,23 @@
       "lods": [
         {
           "pitchMeters": 0.0625,
-          "offset": 800996,
+          "offset": 2196278,
           "quads": 2358
         },
         {
-          "pitchMeters": 0.25,
-          "offset": 817502,
-          "quads": 307
+          "pitchMeters": 0.125,
+          "offset": 2212784,
+          "quads": 1014
         },
         {
-          "pitchMeters": 0.5,
-          "offset": 819651,
-          "quads": 114
+          "pitchMeters": 0.125,
+          "offset": 2212784,
+          "quads": 1014
         },
         {
-          "pitchMeters": 1.0,
-          "offset": 820449,
-          "quads": 33
+          "pitchMeters": 0.125,
+          "offset": 2212784,
+          "quads": 1014
         }
       ]
     },
@@ -747,23 +1955,23 @@
       "lods": [
         {
           "pitchMeters": 0.0625,
-          "offset": 820680,
+          "offset": 2219882,
           "quads": 1406
         },
         {
-          "pitchMeters": 0.25,
-          "offset": 830522,
-          "quads": 169
+          "pitchMeters": 0.125,
+          "offset": 2229724,
+          "quads": 575
         },
         {
-          "pitchMeters": 0.5,
-          "offset": 831705,
-          "quads": 63
+          "pitchMeters": 0.125,
+          "offset": 2229724,
+          "quads": 575
         },
         {
-          "pitchMeters": 1.0,
-          "offset": 832146,
-          "quads": 24
+          "pitchMeters": 0.125,
+          "offset": 2229724,
+          "quads": 575
         }
       ]
     },
@@ -796,23 +2004,23 @@
       "lods": [
         {
           "pitchMeters": 0.0625,
-          "offset": 832314,
+          "offset": 2233749,
           "quads": 4418
         },
         {
-          "pitchMeters": 0.25,
-          "offset": 863240,
-          "quads": 390
+          "pitchMeters": 0.125,
+          "offset": 2264675,
+          "quads": 1527
         },
         {
-          "pitchMeters": 0.5,
-          "offset": 865970,
-          "quads": 52
+          "pitchMeters": 0.125,
+          "offset": 2264675,
+          "quads": 1527
         },
         {
-          "pitchMeters": 1.0,
-          "offset": 866334,
-          "quads": 15
+          "pitchMeters": 0.125,
+          "offset": 2264675,
+          "quads": 1527
         }
       ]
     },
@@ -845,23 +2053,23 @@
       "lods": [
         {
           "pitchMeters": 0.0625,
-          "offset": 866439,
+          "offset": 2275364,
           "quads": 4545
         },
         {
-          "pitchMeters": 0.25,
-          "offset": 898254,
-          "quads": 391
+          "pitchMeters": 0.125,
+          "offset": 2307179,
+          "quads": 1385
         },
         {
-          "pitchMeters": 0.5,
-          "offset": 900991,
-          "quads": 104
+          "pitchMeters": 0.125,
+          "offset": 2307179,
+          "quads": 1385
         },
         {
-          "pitchMeters": 1.0,
-          "offset": 901719,
-          "quads": 20
+          "pitchMeters": 0.125,
+          "offset": 2307179,
+          "quads": 1385
         }
       ]
     },
@@ -894,23 +2102,23 @@
       "lods": [
         {
           "pitchMeters": 0.0625,
-          "offset": 901859,
+          "offset": 2316874,
           "quads": 6382
         },
         {
-          "pitchMeters": 0.25,
-          "offset": 946533,
-          "quads": 1716
+          "pitchMeters": 0.125,
+          "offset": 2361548,
+          "quads": 5509
         },
         {
-          "pitchMeters": 0.5,
-          "offset": 958545,
-          "quads": 534
+          "pitchMeters": 0.125,
+          "offset": 2361548,
+          "quads": 5509
         },
         {
-          "pitchMeters": 1.0,
-          "offset": 962283,
-          "quads": 129
+          "pitchMeters": 0.125,
+          "offset": 2361548,
+          "quads": 5509
         }
       ]
     },
@@ -943,26 +2151,421 @@
       "lods": [
         {
           "pitchMeters": 0.0625,
-          "offset": 963186,
+          "offset": 2400111,
           "quads": 5895
         },
         {
-          "pitchMeters": 0.25,
-          "offset": 1004451,
-          "quads": 1588
+          "pitchMeters": 0.125,
+          "offset": 2441376,
+          "quads": 5126
         },
         {
-          "pitchMeters": 0.5,
-          "offset": 1015567,
-          "quads": 477
+          "pitchMeters": 0.125,
+          "offset": 2441376,
+          "quads": 5126
         },
         {
-          "pitchMeters": 1.0,
-          "offset": 1018906,
-          "quads": 127
+          "pitchMeters": 0.125,
+          "offset": 2441376,
+          "quads": 5126
+        }
+      ]
+    },
+    "P05_v05": {
+      "source": "models/P05_v05_seed606071_color.vox",
+      "sourceSha256": "97cbe7c6d9585c451d81bbc3e0591fd0b24e4bb7daf81ca4bb5b505b6f617e51",
+      "originalCells": 156106,
+      "anchorCells": [
+        54.0,
+        0.0,
+        62.0
+      ],
+      "boundsMeters": [
+        7.5,
+        10.375,
+        7.25
+      ],
+      "canopy": {
+        "height": 6.308015226806637,
+        "radius": 3.75
+      },
+      "colorRoles": {
+        "38": "structure",
+        "39": "structure",
+        "40": "structure",
+        "41": "foliage",
+        "42": "foliage",
+        "43": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 2477258,
+          "quads": 10475
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2550583,
+          "quads": 9705
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2550583,
+          "quads": 9705
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2550583,
+          "quads": 9705
+        }
+      ]
+    },
+    "P05_v06": {
+      "source": "models/P05_v06_seed606097_color.vox",
+      "sourceSha256": "9d381765aefd556e318eeec47b0f650823e3e2f7815cee4c2aab7dbf38512c73",
+      "originalCells": 138881,
+      "anchorCells": [
+        58.0,
+        0.0,
+        64.0
+      ],
+      "boundsMeters": [
+        6.5,
+        10.375,
+        7.25
+      ],
+      "canopy": {
+        "height": 6.347110565826925,
+        "radius": 3.625
+      },
+      "colorRoles": {
+        "38": "structure",
+        "39": "structure",
+        "40": "structure",
+        "41": "foliage",
+        "42": "foliage",
+        "43": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 2618518,
+          "quads": 9802
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2687132,
+          "quads": 9121
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2687132,
+          "quads": 9121
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2687132,
+          "quads": 9121
+        }
+      ]
+    },
+    "P20_v06": {
+      "source": "models/P20_v06_seed606071_color.vox",
+      "sourceSha256": "1d32104bdacf7f8e248d3301818ffca641ed25853c28abbcd4a2cba7d417a0b6",
+      "originalCells": 190891,
+      "anchorCells": [
+        66.0,
+        0.0,
+        44.0
+      ],
+      "boundsMeters": [
+        8.625,
+        10.5,
+        6.0
+      ],
+      "canopy": {
+        "height": 6.986947644649257,
+        "radius": 4.3125
+      },
+      "colorRoles": {
+        "0": "structure",
+        "1": "structure",
+        "2": "structure",
+        "6": "foliage",
+        "7": "foliage",
+        "8": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 2750979,
+          "quads": 10868
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2827055,
+          "quads": 9064
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2827055,
+          "quads": 9064
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2827055,
+          "quads": 9064
+        }
+      ]
+    },
+    "P20_v07": {
+      "source": "models/P20_v07_seed606097_color.vox",
+      "sourceSha256": "adb307de4c607a9fcef4d561a18f35f6a84db4f076623249e70cfcc298a891e9",
+      "originalCells": 196889,
+      "anchorCells": [
+        64.0,
+        0.0,
+        48.0
+      ],
+      "boundsMeters": [
+        8.125,
+        10.5,
+        6.5
+      ],
+      "canopy": {
+        "height": 7.068675075990835,
+        "radius": 4.0625
+      },
+      "colorRoles": {
+        "0": "structure",
+        "1": "structure",
+        "2": "structure",
+        "6": "foliage",
+        "7": "foliage",
+        "8": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 2890503,
+          "quads": 11090
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2968133,
+          "quads": 9269
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2968133,
+          "quads": 9269
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 2968133,
+          "quads": 9269
+        }
+      ]
+    },
+    "P22_v06": {
+      "source": "models/P22_v06_seed606071_color.vox",
+      "sourceSha256": "cbbc5d74b7834845f5c25b00fa7073a1e2e47b4dac47f3874edb071a2efd74f4",
+      "originalCells": 81889,
+      "anchorCells": [
+        58.0,
+        0.0,
+        52.0
+      ],
+      "boundsMeters": [
+        7.25,
+        6.125,
+        6.75
+      ],
+      "canopy": {
+        "height": 4.418896319569121,
+        "radius": 3.625
+      },
+      "colorRoles": {
+        "0": "structure",
+        "1": "structure",
+        "2": "structure",
+        "44": "foliage",
+        "45": "foliage",
+        "46": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 3033016,
+          "quads": 6281
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 3076983,
+          "quads": 5446
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 3076983,
+          "quads": 5446
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 3076983,
+          "quads": 5446
+        }
+      ]
+    },
+    "P22_v07": {
+      "source": "models/P22_v07_seed606097_color.vox",
+      "sourceSha256": "583548bb9a1d68d45bdfae88018232c374b7db2d9a6c5c94ee4959e5d87c4198",
+      "originalCells": 82145,
+      "anchorCells": [
+        54.0,
+        0.0,
+        54.0
+      ],
+      "boundsMeters": [
+        7.125,
+        6.25,
+        7.125
+      ],
+      "canopy": {
+        "height": 4.384135028268804,
+        "radius": 3.5625
+      },
+      "colorRoles": {
+        "0": "structure",
+        "1": "structure",
+        "2": "structure",
+        "44": "foliage",
+        "45": "foliage",
+        "46": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 3115105,
+          "quads": 6520
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 3160745,
+          "quads": 5618
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 3160745,
+          "quads": 5618
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 3160745,
+          "quads": 5618
+        }
+      ]
+    },
+    "P24_v06": {
+      "source": "models/P24_v06_seed606071_color.vox",
+      "sourceSha256": "4f85ef3670016a10ccdd5057231238bf20c3e47bcefaeaefbbad96985acac76d",
+      "originalCells": 31596,
+      "anchorCells": [
+        40.0,
+        0.0,
+        40.0
+      ],
+      "boundsMeters": [
+        5.25,
+        3.5,
+        4.625
+      ],
+      "canopy": {
+        "height": 2.2647079132716477,
+        "radius": 2.625
+      },
+      "colorRoles": {
+        "0": "structure",
+        "1": "structure",
+        "2": "structure",
+        "15": "foliage",
+        "16": "foliage",
+        "17": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 3200071,
+          "quads": 2494
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 3217529,
+          "quads": 2214
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 3217529,
+          "quads": 2214
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 3217529,
+          "quads": 2214
+        }
+      ]
+    },
+    "P24_v07": {
+      "source": "models/P24_v07_seed606097_color.vox",
+      "sourceSha256": "427d1e9423c943491ebe946fa4536b21a9ffce721305829546176536023d0c4f",
+      "originalCells": 29826,
+      "anchorCells": [
+        40.0,
+        0.0,
+        40.0
+      ],
+      "boundsMeters": [
+        5.0,
+        3.5,
+        4.625
+      ],
+      "canopy": {
+        "height": 2.291507317790689,
+        "radius": 2.5
+      },
+      "colorRoles": {
+        "0": "structure",
+        "1": "structure",
+        "2": "structure",
+        "15": "foliage",
+        "16": "foliage",
+        "17": "foliage"
+      },
+      "lods": [
+        {
+          "pitchMeters": 0.0625,
+          "offset": 3233027,
+          "quads": 2369
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 3249610,
+          "quads": 2075
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 3249610,
+          "quads": 2075
+        },
+        {
+          "pitchMeters": 0.125,
+          "offset": 3249610,
+          "quads": 2075
         }
       ]
     }
   },
-  "supplementSha256": "0b360a58ec5ca609177a932fd5c192ff6f3cf8d077e56aa0f7e9a9c8bb83c3fe"
+  "supplementSha256": "0b360a58ec5ca609177a932fd5c192ff6f3cf8d077e56aa0f7e9a9c8bb83c3fe",
+  "legacySourceSha256": "d8c54209b04a20292965fadf74bee325cfe9ccc2e53f6d6918c7ad9dd11b79e6",
+  "generatorSourceSha256": "2cec5525ccce16f66285257a5dfcbf0ef63cf8923233baafb0562586ce7787c8",
+  "plantSourceSha256": "ed94c3aebdb7ee35655537a3e8468b166b5865ac12a335bf7921ad64f00cbdd4"
 }

@@ -15,8 +15,9 @@ export const plantBuffers: GPUVertexBufferLayout[] = [
 
 export async function createLagoonScene(device:GPUDevice, seed:number, trackPlantIds = false, reduced = false) {
   const plantShape = await loadLagoonPlantModels(lagoonGroundcoverPalette.length);
-  const land=buildLandscape(lagoonTerrain(seed), lagoonWaterY-8);
-  const plants=lagoonPlants(seed,land.surface,plantShape,reduced);
+  const terrain=lagoonTerrain(seed);
+  const land=buildLandscape(terrain, lagoonWaterY-8);
+  const plants=lagoonPlants(seed,land.placementSurface,plantShape,reduced,land.surface,terrain);
   const sky=lagoonSky(device,seed,lagoonAppearance);
   const canopy=createCanopyShade(device,plants.groups,lagoonAppearance.sun);
   function vertexBuffer(label:string, data:Float32Array<ArrayBuffer>) {
@@ -42,17 +43,22 @@ export async function createLagoonScene(device:GPUDevice, seed:number, trackPlan
     }
     return {centerY,radius:Math.sqrt(squared)};
   }
-  const groves=plants.groups.map(group => ({
-    bounds:bounds(group.vertices),
-    treeTemplate:group.treeTemplate,
-    source: group.instances, visible: new Float32Array(group.instances.length),
-    sourceSlots: trackPlantIds ? new Uint32Array(group.instances.length / 6) : undefined,
-    shape:vertexBuffer("Voxel plant template",group.vertices),
-    sites:vertexBuffer("Lagoon plant sites",group.instances),
-    count:group.instances.length/6,vertices:group.vertices.length/4,
-  }));
+  const shapes = new Map<Float32Array, { shape: GPUBuffer; bounds: ReturnType<typeof bounds> }>();
+  const groves = plants.groups.map(group => {
+    let mesh = shapes.get(group.vertices);
+    if (!mesh) {
+      mesh = { shape: vertexBuffer("Voxel plant template", group.vertices), bounds: bounds(group.vertices) };
+      shapes.set(group.vertices, mesh);
+    }
+    return { ...mesh, templateId: group.templateId, treeTemplate: group.treeTemplate,
+      source: group.instances, visible: new Float32Array(group.instances.length),
+      sourceSlots: trackPlantIds ? new Uint32Array(group.instances.length / 6) : undefined,
+      sites: vertexBuffer("Lagoon plant sites", group.instances), count: group.instances.length / 6,
+      vertices: group.vertices.length / 4 };
+  });
   const geometryBytes=chunks.reduce((sum,c)=>sum+c.buffer.size,0);
-  const plantBytes=groves.reduce((sum,g)=>sum+g.shape.size+g.sites.size,0);
+  const plantBytes = [...shapes.values()].reduce((sum, mesh) => sum + mesh.shape.size, 0) +
+    groves.reduce((sum, grove) => sum + grove.sites.size, 0);
   let lastView = "";
   function selectPlants(view: View, aspect: number) {
     const key = [...view.eye, ...view.forward, view.tangent, aspect].join(",");

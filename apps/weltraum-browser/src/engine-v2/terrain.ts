@@ -50,6 +50,10 @@ export class TerrainProjection {
     return { changed, remesh: remesh.values() };
   }
 
+  invalidate() {
+    for (const [key, block] of this.blocks) this.changed.set(key, block);
+  }
+
   mesh(block: TerrainBlock) {
     if (!block.bits) return new Float32Array();
     const { bits, coordinates: [bx, by, bz] } = block;

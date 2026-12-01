@@ -263,7 +263,8 @@ fn compatible(point: vec4f, candidate: vec4f, normal: vec3f, candidateNormal: ve
     // History contains all four phases, including surfaces that were just removed.
     if (rejectDirtyHistory && frame.control.w != 0.0) {
       let sunInverse = inverseDirection(frame.sun.xyz);
-      for (var earlier = 0u; earlier < 4u; earlier++) {
+      let sampleCount = select(4u, 1u, lightStride == 1);
+      for (var earlier = 0u; earlier < sampleCount; earlier++) {
         let previousPixel = samplePixel(halfPixel, earlier);
         let before = textureLoad(oldPositions, previousPixel, 0);
         let after = textureLoad(positions, previousPixel, 0);
@@ -283,6 +284,7 @@ fn compatible(point: vec4f, candidate: vec4f, normal: vec3f, candidateNormal: ve
 }
 
 fn upsample(pixel: vec2i, point: vec4f, normal: vec3f) -> vec2f {
+  if (lightStride == 1) { return textureLoad(history, pixel, 0).xy; }
   let phase = u32(frame.control.x);
   let samplePosition = vec2f(pixel - phaseOffset(phase)) / f32(lightStride);
   let base = vec2i(floor(samplePosition));
