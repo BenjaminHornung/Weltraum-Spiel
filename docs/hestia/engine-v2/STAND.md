@@ -574,12 +574,26 @@ Was der Planer daraus zieht (Reihenfolge in Abschnitt 7):
 4. Dann gespeichertes Rückstrahllicht. Ob Sonden oder Zwischenspeicher, entscheidet ein Rechenversuch von ChatGPT mit dem gelieferten Pfadverfolger bei festem Strahlenbudget, bevor ein lokaler Agent etwas baut.
 5. Die neuen DirectX-Funktionen sind für den Browser ohne Bedeutung und laufen nativ auf zwei der drei Testkarten nicht. Kein Arbeitspaket.
 
-**Threads im Kern:** Die Datei `Bericht_parallel_threads.md` ist auf dem Branch leer (0 Byte, in beiden Lieferungen), und in keinem anderen Bericht steht etwas dazu. Es gibt nichts zu bewerten; der Auftrag wird neu gestellt. Einschätzung des Planers ohne Bericht:
+**Threads im Kern (Bericht von ChatGPT; die Datei auf dem Branch war leer, der Eigentümer hat den Text am 01.12. übergeben; wörtlich abgelegt unter `docs/hestia/engine-v2/recherche/Bericht_Threads_WASM_2026-12-01.md`; vom Planer ganz gelesen, Aussagen zur Physikbibliothek an der eingebundenen Kopie geprüft und mit eigenen Messläufen von 2.3d abgeglichen):** vorsichtig und brauchbar; der Bericht hat selbst nichts gemessen.
 
-- Nichts im Plan hängt heute an Threads. Die beiden verfehlten Zeitabnahmen von 2.3d (längster Schritt 37 ms) entstehen bei vielen wachen Körpern in der Kontaktberechnung der Physikbibliothek.
-- Genau dort sind Threads heikel: Die Wiedergabe muss je WASM-Datei bitgleich bleiben, und eine parallel rechnende Physikbibliothek garantiert das nach bisherigem Wissen nicht. Das muss der Bericht klären.
-- Unkritisch wären eigene, gut teilbare Arbeiten mit fester Aufteilung und geordnetem Zusammenführen (Standprüfung je Gruppe, Bruchplanung, Schuttschicht, Netzbau).
-- Vor echten Threads steht die billigere Frage, ob die Arbeit im Schritt begrenzt ist (Mängel 2 bis 4 der Gegenprüfung). Erst wenn der Kern trotz harter Grenzen den Takt verfehlt, lohnt der Aufwand (Vorabversion von Rust, besondere Serverkopfzeilen für die ganze Anwendung).
+Was der Bericht sagt:
+
+- Threads mit gemeinsamem Speicher gehen im Browser. Der Bau braucht weiter eine Vorabversion von Rust, weil die Standardbibliothek neu gebaut werden muss; beim Spieler braucht es nichts Besonderes. Threads starten über Web Worker; `wasm-bindgen-rayon` verbindet das mit der Thread-Bibliothek Rayon. Die Physik läuft in einem eigenen Worker, nie im Fenster-Thread.
+- Server: entweder zwei Kopfzeilen (COOP und COEP) für die ganze Seite, oder in Chrome und Edge ab Version 137 eine einzige (`Document-Isolation-Policy`), die nur das Spieldokument isoliert. Das ist leichter als bisher angenommen.
+- Es braucht zwei Auslieferungen: eine mit Threads und eine ohne als Rückfall. Die Physikregeln bleiben im Rückfall gleich.
+- Rapier 0.36 rechnet mit dem Merkmal `parallel` Grobphase, Kontakte, Löser und Durchdringungsprüfung auf mehreren Threads und verspricht bitgleiche Ergebnisse für jede Threadzahl.
+- Kontakte werden in Paketen zu 64 Paaren verteilt, und erst ab mehr als 64 Paaren. Innerhalb eines Paars rechnet Parry seriell. Wenige große Voxelpaare würden den Nutzen begrenzen.
+- Vorschlag zur Freigabe: mindestens 25 % und 1 ms weniger Physikzeit im 95-%-Wert und keine Ergebnisabweichung; Abbruch unter 15 % oder 0,5 ms. Die kleinste Threadzahl nehmen, die das Ziel erreicht.
+
+Vom Planer geprüft:
+
+- Unsere eingebundene Kopie ist nicht das Rapier von der Stange, sondern die Revision R03 aus dem früheren Projekt (Versionsnummer 0.36.0). Die Aussagen treffen auch auf sie zu: Die Paketgröße 64 mit Verteilung an alle Threads steht in `contacts.rs`; die Merkmale `parallel` und `enhanced-determinism` gibt es; die Tests `thread_count_determinism.rs` und `parallel_path_parity.rs` liegen bei und fordern Bitgleichheit für jede Poolgröße. Der Voxel-Kontaktcode in Parry ist seriell. Unser Kern schaltet heute keines der beiden Merkmale ein.
+- Nicht geprüft: die Angaben zu Rust 1.100.1, zu wasm-bindgen und zu den Browsern. Unsere Werkzeuge sind Rust 1.97 und wasm-bindgen 0.2.130.
+- **Der Bericht rechnet mit „90 % Kontaktberechnung". Das gilt für 2.3d nicht mehr allgemein.** Eigene native Messläufe von 2.3d auf dem Prüfrechner:
+  - 600 Dachschnitte (längster Schritt 55 ms): Die Physik macht 7 % der langsamen Schritte aus. 85 % sind eigene Schadensarbeit, vor allem das Einreihen abgetrennter Teile (72 %). Threads in der Physik bringen hier nichts.
+  - 120 Kugeln (längster Schritt 46 ms): Die Physik macht 92 % der langsamen Schritte aus, bei 246 bis 622 wachen Kontaktpaaren (Mittel rund 500) mit 4,5 Kontaktpunkten je Paar und rund 230 wachen Körpern. Das sind viele kleine Paare, also der Fall, den die Paketverteilung abdeckt (8 bis 10 Pakete).
+- Folge: Der Dachschnittfall braucht die harte Grenze für eigene Arbeit, keine Threads. Im Kugelfall ist paralleles Rapier ein echter Kandidat; rechnerische Obergrenze bei 92 % Physikanteil und 4 Threads ist das 3,2-Fache, real weniger.
+- Nächster Schritt ist klein und braucht keinen Browser: den Kern nativ mit `parallel` bauen und den Kugelfall mit 1, 2, 4 und 6 Threads laufen lassen (Prüfsumme und Schrittzeiten). Erst wenn das trägt, lohnt der Bau mit Threads für den Browser.
 
 ### Gesamtauswertung der Berichte vom 01.12. (Planer)
 
@@ -595,7 +609,7 @@ Was der Planer daraus zieht (Reihenfolge in Abschnitt 7):
 | Windraster V5 | Verfahren B mit einer Rundung am Ende | Datenlayout | Elternkette auf dem Prozessor; Flächenkosten messen |
 | WebGPU-Stand | stimmt fast durchweg | Reihenfolge der Bildspur | Funktionslisten der drei Karten |
 | Strahlenlicht | gehaltvoll; Quellen stimmen, Referenz brauchbar | Referenzbilder als Abnahme; Umbauplan (Speicher, Treffer mit Stoff, Sonden) | Bildgrundlage; dieselbe Szene in der Engine ladbar; Rechenversuch zu Sonden |
-| Threads | leer geliefert (0 Byte) | – | neu ausgeben |
+| Threads | als Text nachgereicht; vorsichtig, nichts gemessen | Bauweg, eine Kopfzeile in Chrome und Edge, Paketgröße 64 | nativer Messversuch mit parallelem Rapier |
 
 Übergreifende Befunde:
 
@@ -624,7 +638,8 @@ Kernspur:
 2. Kernpaket „Harte Grenzen und Schuttschicht": Obergrenze für Eingriffe je Schritt, faire Bedienung von Bruchplanung und Rückführung, Größengrenze im Partikel-Ausweichweg, jedes verschwundene Material als Ereignis; Partikel tragen Stoff und Form; Schuttschicht nach dem Datenvertrag der Rechenprobe, zunächst ohne Wasser.
 3. Kernpaket „Tragfähigkeit, Stufe 1": Regel D als örtliche Prüfung, die den überlasteten Querschnitt zu Schutt macht; Kraglänge auch für Fels; Aufstandsfläche nur aus Kontakten von unten; Auflage für liegenden Schutt.
 4. Große Welt: Ladezustände, Änderungsketten, kompakter Zusammenhang mit frühem Ausstieg.
-5. Wasser, danach Wetter und Feuer. Versuch mit mehreren Threads, sobald der Bericht dazu vorliegt.
+5. Wasser, danach Wetter und Feuer.
+6. Threads: zuerst ein nativer Messversuch (paralleles Rapier, Kugelfall, 1 bis 6 Threads, Prüfsumme und Schrittzeit); erst danach die Entscheidung über einen Browser-Bau mit Threads.
 
 Bildspur:
 
@@ -640,7 +655,7 @@ Testgelände:
 2. Wüste und Stadtblock S01.
 3. Weitere Biome nach Nacharbeit der Geländeformen.
 
-Folgeaufträge an ChatGPT (01.12., vom Eigentümer bestellt): Schuttprobe nachbessern (vier Mängel, Stücke mit Form und Stoff); Lastrechnung über Auflagerkräfte je Bauteil, gemessen an den sechs Testbauwerken und den drei Stadtgebäuden gegen die Referenz und gegen die heutige Kernregel (mit Ergänzung: hängende Teile, Ausmitte, feste Spannweite je Stoff, „nicht geprüft" als eigene Spalte); feine Biom-Ausschnitte an den typischen Stellen; Bericht zu Threads neu; Lichtversuch (Sonden, Zwischenspeicher und Entrauschen gegen die Referenz bei festem Strahlenbudget, dazu Prüfstrahlen). Weiter ausstehend: Explosion nach Energie, Nebel und Wolken, Feuer und Rauch.
+Folgeaufträge an ChatGPT (01.12., vom Eigentümer bestellt): Schuttprobe nachbessern (vier Mängel, Stücke mit Form und Stoff); Lastrechnung über Auflagerkräfte je Bauteil, gemessen an den sechs Testbauwerken und den drei Stadtgebäuden gegen die Referenz und gegen die heutige Kernregel (mit Ergänzung: hängende Teile, Ausmitte, feste Spannweite je Stoff, „nicht geprüft" als eigene Spalte); feine Biom-Ausschnitte an den typischen Stellen; Bericht zu Threads (geliefert, siehe oben); Lichtversuch (Sonden, Zwischenspeicher und Entrauschen gegen die Referenz bei festem Strahlenbudget, dazu Prüfstrahlen). Explosion nach Energie, Nebel und Wolken, Feuer und Rauch sind am 01.12. geliefert (Branch-Stand `202093b9`); Urteile folgen in Abschnitt 6.
 
 ## 8. Arbeitsregeln, die sich bewährt haben
 
