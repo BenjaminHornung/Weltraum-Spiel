@@ -787,6 +787,17 @@ Vom Planer geprüft:
   6. Pflanzen bleiben Bildobjekte außerhalb des Kerns. Zerstörbare Bäume bräuchten Modelle im Raster 0,125 m.
   7. Die hohen Ausschnitte warten auf eine Welt, die höher als 16 m ist.
 
+**Kernpaket „Kern mit Threads" (E8), Ergebnis vom 01.12. (Branch `feature/hestia-engine-v2-kern-threads`, Commit `491501d1`; Bericht und 302 Rohdateien unter `recherche/2026-12-01-e8-kern-threads/`; vom Planer ganz gelesen, Zahlen aus den Rohdaten nachgerechnet, Quelltext gelesen, eigener nativer Bau):** fast fertig. Ein roter Punkt mit klarer Ursache.
+
+- Gebaut: vier Bauarten (seriell und Threads, je ohne und mit SIMD). Startwahl je Gerät: Threads nur bei isolierter Seite und mindestens 4 Kernen; 6 Threads ab 8 Kernen, 4 ab 6, sonst 2; Eichlauf höchstens 1,5 s, Ergebnis wird gemerkt; Schalter in der Adresse; Rückfall auf seriell bei Fehler. Im sichtbaren Chrome: Eichlauf 1,08 s, Wahl 6 Threads, danach aus dem Merker.
+- Quellbefund behoben: Die beiden Schleifen der Physikbibliothek laufen jetzt seriell (dritte Patch-Datei `rapier-r03-awake-chunks.patch`). Das kostet nichts (Physik-p95 −1,9 %). Prüffall mit Aufnahmegrenze 480 und 800: acht Reihen zu 40 Läufen (seriell, 2, 4, 6 Threads; Chrome und nativ), je Reihe genau eine Prüfsumme, wache Spitzen 491 bis 822.
+- Zeiten (Chrome, SIMD, Tischrechner, je drei Läufe; vom Planer aus den Rohdaten nachgerechnet): Kugelfall Physik-p95 12,0 → 5,3 ms (−56 %; Ziel −40 %), schlechteste Sekunde 13,2 bis 14,8 → 6,3 bis 6,7 ms (Ziel 8). Leichte Szenen werden nicht langsamer (Halle, Turm, Haus: Gesamtzeit −19 bis −45 %). Dachschnitte unverändert (eigene Arbeit; schlechteste Sekunde 7,3 bis 8,1 ms). Poolstart höchstens 36 ms (Ziel 50), Mehrspeicher 14,5 MiB (Ziel 20).
+- **Roter Punkt, Prüfsummen:** In der Endfassung weicht der Kugelfall in allen Thread-Bauarten von der seriellen Bauart ab (30 von 31 Fällen gleich). Ursache: Der Agent hat in den Thread-Bauarten einen Deckel von 256 Körpern insgesamt eingebaut (samt schlafenden). Der Kugelfall hat seriell bis zu 263 Körper. Belege: (a) In den Rohdaten der Runde vor dem Deckel sind alle Bauarten gleich, auch 6 Threads mit SIMD im Kugelfall. (b) Eigener nativer Bau des Planers: seriell `c7805eb5c6217d2b` mit 263 Körpern; Threads mit Deckel `eb95686e6330967f` mit 256 Körpern; Threads ohne Deckel `c7805eb5c6217d2b` (1 und 4 Threads).
+- Der Deckel geht auf den Nachtrag des Planers zurück (Grenze, bis Patch und Prüffall bestanden sind). Beides ist bestanden, der Deckel muss raus. Dann sind serielle und Thread-Bauart je SIMD-Art dieselbe Welt, wie E8 es verlangt.
+- Die Zeiten der Endfassung vergleichen deshalb zwei leicht verschiedene Welten. Die Runde davor (gleiche Welt) zeigt dasselbe Bild: Physik-p95 12,7 → 5,6 ms, schlechteste Sekunde 14,2 bis 14,5 → 6,5 bis 7,0 ms.
+- Beobachtung: Im Kugelfall sind bis zu 250 Körper wach bei einer Grenze von 240 (Aufwecken). Die Marke 256 lag also näher, als die bisherigen Messungen zeigten.
+- Offen: Deckel entfernen, Prüfsummen und Zeiten neu messen; Laptop; der Viaduktfall der Stadt (F4, 90 % Physik) als weiterer Prüffall, sobald 3.3 zusammengeführt ist.
+
 ### Gesamtauswertung der Berichte vom 01.12. (Planer)
 
 | Bericht | Urteil | Übernehmen | Vorher nötig |
@@ -842,7 +853,7 @@ Kernspur:
 3. Kernpaket „Tragfähigkeit, Stufe 1": begrenzte Auflagerkräfte an der Basis aufliegender Stücke (Regel R, billige Fassung) und Druck je Schnitt (Regel D); der überlastete Querschnitt wird zu Schutt, damit der obere Teil fällt; hängende Teile auf Zug prüfen; Kraglänge auch für Fels und zusammengeführt mit einer festen Spannweite je Stoff; Aufstandsfläche nur aus Kontakten von unten; Auflage für liegenden Schutt.
 4. Große Welt: Ladezustände, Änderungsketten, kompakter Zusammenhang mit frühem Ausstieg.
 5. Wasser. Danach Explosion nach Energie (braucht Stoffe und Schuttschicht), dann Wetter. Feuer zuletzt, mit einem eigenen einfachen Spielmodell.
-6. Threads: zuerst ein nativer Messversuch (paralleles Rapier, Kugelfall, 1 bis 6 Threads, Prüfsumme und Schrittzeit); erst danach die Entscheidung über einen Browser-Bau mit Threads.
+6. Threads (E8): Kernpaket geliefert (`491501d1`). Rest: den Deckel von 256 Körpern entfernen und Prüfsummen neu messen, Messung auf dem Laptop, danach Zusammenführung.
 
 Bildspur:
 
