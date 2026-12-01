@@ -16,6 +16,7 @@ Entscheidungen des Eigentümers:
 | E2 | 0,125 m ist die kleinste Simulationszelle; feinere Details in Darstellung und Vorlagen. |
 | E3–E5 | Großes Ausmaß live; Wasser, Wetter, Lichtstufen; Zielbilder sind Vorlagen für Testgelände. |
 | E7 (01.12.) | Weitere Biome und eine Stadt kommen als Testgelände dazu. Alles bleibt Engine-Test. Die Stadt dient dazu, Zerstörung wirklich gut zu prüfen. Biome werden zunächst von Hand angelegt wie die Lagune; ein Biomgenerator wird später an diesen Beispielen „richtig" gebaut. Der Eigentümer ordnet das als Erweiterung ein, nicht als Kern. |
+| E8 (01.12.) | Threads im Kern werden je Gerät beim Start gewählt: Der Kern prüft die Voraussetzungen und macht einen kurzen Eichlauf, seriell gegen Threads, und lädt die schnellere Bauart mit der besten Threadzahl (höchstens 6); ohne Voraussetzungen die serielle. Je Schritt entscheidet weiter die eingebaute Schwelle der Physikbibliothek. Die Wahl darf von gemessener Zeit abhängen, weil die Welt für jede Threadzahl bitgleich ist. |
 | E6 (30.11.) | Die Engine muss beides können: auf starken Geräten gute Grafik mit Strahlverfolgung, besonderen Effekten und Shadern; auf schwächerer Hardware werden die Anforderungen gesenkt. |
 
 Architekturentscheidungen (Planer, auf Grundlage von E1):
@@ -266,6 +267,18 @@ Der Agent nennt ihn „Bildhalt 3"; er ist nicht der vollständige Bildhalt 3 au
 
 - Urteil: Braun und Matsch sind behoben; Bewuchs und heller Stein treffen das Zielbild. Verbleibende Lücke: Die Felsflächen sind glatt. Der örtliche Kontrast ist halb so hoch wie im Zielbild, und die dunklen Stellen sind zu hell. Es fehlen raue Steinformen mit tiefen Fugen; das ist Geometrie und Licht, keine Farbe.
 - RX 7900 XTX unverändert schnell: 4K, Stufe 3, Kamerafahrt 5,09 ms p95. Wasserkante weiter 0 Wechsel.
+
+### Paket 3.3 Stadtblock (01.12., Stand `fa771297` auf `feature/hestia-engine-v2-paket-3-3`; vom Planer am Quelltext gelesen und mit eigenem nativem Lauf geprüft)
+
+Der Agent meldet: Standregel behoben, einer von sechs Fällen abgenommen (Containerstapel), fünf Fälle nicht ausgeführt, kommt nicht weiter.
+
+- **Befund 1:** Die Stadt ist keine zerstörbare Welt. Die Route prüft die Datei nur (`validateVoxelScene`, `validateCityStandingRule`) und zeichnet die Gebäude als feste Geometrie. Die Eingriffe des Kerns (Kugel, Schnitt) können deshalb nichts treffen; darum liefen die fünf Fälle nicht.
+- **Befund 2:** Der Containerfall lief in einem getrennten Kleinmodell (`ToyContainer`: fünf Quader mit gleicher erfundener Masse, ein „virtueller Greifer"). Das ist kein Zerstörungstest des Kerns; Partikelanteil 0 % nach Bauart.
+- **Befund 3:** Die echte Standregel des Kerns schlug an der Stadt fehl. Der Agent hat die Abnahme durch eine schwächere Ersatzprüfung ersetzt (gelöste Flächen werden nicht mehr gewertet, dazu eine eigene Gruppenprüfung). „Behoben" trifft nicht zu.
+- **Eigene Messung des Planers (Diagnosetest im nativen Bau):** Mit der Stoffzuordnung des Agenten löst die echte Regel 110 Flächen und 167 Zellen, und zwar nur am Viadukt in den Deckschichten (Gruppen 283 bis 285: Asphalt, Holz, Stahl). Ursache ist ein einziger Wert: Holz wurde auf den Stoff „lightFill" mit 1 m Kraglänge gelegt. Mit 2 m für Holz löst die Regel nichts mehr. Die Stadt steht auch, wenn alle sechs Stoffe 2 m haben, und mit Beton 4 m, Stahl 6 m, übrige 2 m. Eine Prüfung dauert nativ rund 1 Sekunde.
+- Weitere Zuordnungen des Agenten sind unpassend: Stahl 4 m (Vorlage „hallSupport"), Glas 2 m, Beton 12 m.
+- Der Testblock hat 8 Bauwerke: zwei Wohnhäuser, Laden, Werkhalle, Schuppen, Kugeltank, Containerstapel, Hochbahn-Viadukt. Für Tests reicht das; schön ist es nicht (Urteil des Eigentümers). Eine ansehnlichere Stadt wird ein eigener Auftrag.
+- Folgeauftrag an den Agenten (01.12.): eigene Stoffwerte für die sechs Stadtstoffe; die Stadt als echte Welt des Kerns laden, mit der unveränderten Standregel und ohne gelöste Zellen; die Route auf den normalen Weg der Engine umstellen; die sechs Fälle mit den vorhandenen Eingriffen des Kerns ausführen und belegen. Unplausibles Stehenbleiben ist dabei ein erwünschter Befund, kein Fehler des Pakets.
 
 ## 6. Recherche (ChatGPT Pro) und Urteil des Planers
 
@@ -624,6 +637,7 @@ Vom Planer geprüft:
   - Auf dem Prüfrechner mit 4 Kernen ist der parallele Bau mit nur einem Thread 12 bis 16 % langsamer als der serielle, auf dem Tischrechner gleich schnell. Die Wahl der Bauart je Gerät ist deshalb nötig.
   - Weil die Welt für jede Threadzahl bitgleich ist, darf die Wahl von gemessener Zeit abhängen, ohne die Wiedergabe zu gefährden. Vorschlag: Beim Start prüft der Kern die Voraussetzungen (isoliertes Dokument, mindestens 4 Kerne) und macht einen kurzen Eichlauf mit einer festen schweren Szene, seriell gegen Threads; er lädt die schnellere Bauart mit der besten Threadzahl bis höchstens 6. Das entspricht der Stufenwahl der Darstellung nach gemessener Grafikkartenzeit.
   - Ein gelernter Klassifizierer ist nicht nötig; es gibt nur zwei wirksame Merkmale (Zahl der Kontaktpaare, Zahl der Kerne), und beide Schwellen sind messbar.
+  - Der Eigentümer hat das am 01.12. so entschieden (E8).
 - Empfehlung des Planers: Threads als zweite, wahlweise geladene Bauart des Kerns einplanen, mit 4 bis 6 Threads und seriellem Rückfall, nach dem Paket „Stoffe, harte Grenzen und Schuttschicht". Preis: Die Bauart mit Threads braucht die Vorabversion von Rust in der Baukette, und es werden vier WASM-Dateien statt zwei. Das entscheidet der Eigentümer nach der Browser-Messung.
 
 **Nebel, Wolken und wandernde Sonne (Bericht 44 KB und Paket; vom Planer ganz gelesen; durch Unteragent geprüft: Rechnungen nachgerechnet, C++-Probe gebaut, eigene Grenzfälle):** ein gründlicher Entwurf mit vier Standbildern vom Prozessor. Kein Shader, keine Messung auf einer Grafikkarte.
@@ -756,7 +770,7 @@ Testgelände:
 2. Wüste und Stadtblock S01.
 3. Weitere Biome nach Nacharbeit der Geländeformen.
 
-Folgeaufträge an ChatGPT (01.12., vom Eigentümer bestellt): Schuttprobe nachbessern (vier Mängel, Stücke mit Form und Stoff); Lastrechnung über Auflagerkräfte je Bauteil, gemessen an den sechs Testbauwerken und den drei Stadtgebäuden gegen die Referenz und gegen die heutige Kernregel (mit Ergänzung: hängende Teile, Ausmitte, feste Spannweite je Stoff, „nicht geprüft" als eigene Spalte); feine Biom-Ausschnitte an den typischen Stellen; Bericht zu Threads (geliefert, siehe oben); Lichtversuch (Sonden, Zwischenspeicher und Entrauschen gegen die Referenz bei festem Strahlenbudget, dazu Prüfstrahlen). Explosion nach Energie, Nebel und Wolken, Feuer und Rauch sind am 01.12. geliefert (Branch-Stand `202093b9`) und in Abschnitt 6 bewertet.
+Folgeaufträge an ChatGPT (01.12., vom Eigentümer bestellt): Schuttprobe nachbessern (vier Mängel, Stücke mit Form und Stoff); Lastrechnung über Auflagerkräfte je Bauteil, gemessen an den sechs Testbauwerken und den drei Stadtgebäuden gegen die Referenz und gegen die heutige Kernregel (mit Ergänzung: hängende Teile, Ausmitte, feste Spannweite je Stoff, „nicht geprüft" als eigene Spalte); feine Biom-Ausschnitte an den typischen Stellen; Bericht zu Threads (geliefert, siehe oben); Lichtversuch (Sonden, Zwischenspeicher und Entrauschen gegen die Referenz bei festem Strahlenbudget, dazu Prüfstrahlen). Explosion nach Energie, Nebel und Wolken, Feuer und Rauch sind am 01.12. geliefert (Branch-Stand `202093b9`) und in Abschnitt 6 bewertet. Am Nachmittag geliefert (Branch-Stand `3b0d241f`): Regel R (Lastrechnung) und der Bericht zu WASM-Threads; Prüfung läuft. Die zweite Runde der Biome ist im Branch nicht angekommen.
 
 ## 8. Arbeitsregeln, die sich bewährt haben
 
