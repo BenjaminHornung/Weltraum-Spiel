@@ -1,0 +1,8 @@
+*.patch text eol=lf
+parry3d/src/query/contact_manifolds/contact_manifolds_cuboid_cuboid.rs text eol=lf
+parry3d/src/query/contact_manifolds/contact_manifolds_voxels_shape.rs text eol=lf
+parry3d/src/query/contact_manifolds/contact_manifolds_voxels_voxels.rs text eol=lf
+parry3d/src/shape/voxels/voxels.rs text eol=lf
+rapier-r03/src/geometry/narrow_phase/mod.rs text eol=lf
+rapier-r03/src/geometry/narrow_phase/pair_management.rs text eol=lf
+rapier-r03/src/geometry/narrow_phase/contacts.rs text eol=lf

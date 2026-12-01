@@ -1,0 +1,9 @@
+test bauwerke::tests::expanded_reference_geometry_and_every_support_match_the_python_fixtures ... ok
+test physics::tests::a_local_hall_roof_hole_does_not_release_distant_roof_cells ... ok
+test physics::tests::audit_beam_rechecks_the_seventeen_cell_remainder_under_budget ... ok
+test physics::tests::building_stays_whole_until_contact_then_fractures_with_exact_balance ... Halle: first damaging roof contact step 72, fall 3.998 m, cell [24, 34, 119], force 47059056 N
+Halle: split by step 104, fragments 25, body chips 1, floor chips 24
+Turm: first damaging shaft contact step 157, 90.0°, tip corner 0.252 m, contact 10.875 m above cut, force 29356782 N
+Turm: split by step 173, fragments 13, body chips 1, floor chips 26
+test stability::tests::a_side_attached_rock_ledge_supports_a_beam_until_its_last_rock_face_opens ... ok
+test stability::tests::raised_rock_supports_contribute_at_their_actual_contacts ... ok
