@@ -8,9 +8,10 @@ type Capture = "uebersicht" | "vorher" | "gedreht" | "bewegung" | "ruhe";
 interface CitySnapshot {
   state:string; frames:number; renderedStep:number; renderedCamera:string; eye:number[];
   projection:{forward:number[];right:number[];up:number[];tangent:number;aspect:number};
-  variant:string; adapter:Parameters<typeof expectRx7900Xtx>[0]; coreSupported:boolean; standingRulePassed:boolean;
+  variant:string; adapter:Parameters<typeof expectRx7900Xtx>[0];
+  city?:{occupiedCells:number;step:number};
   stepSamples:{step:number;coreMs:number;callMs:number}[];
-  toy:{ action?:"push"|"rotateAndRelease"; moving:boolean; released:boolean; settled:boolean; step:number; instances:number;
+  toy?:{ action?:"push"|"rotateAndRelease"; moving:boolean; released:boolean; settled:boolean; step:number; instances:number;
     cells:number; particleCells:number; poses:number[][] };
 }
 declare global {
@@ -20,7 +21,38 @@ declare global {
   }
 }
 
-test("Stadtblock: Übersicht, echte Kistenbewegung, Ruhe und freie Kamera",async({page,browser},testInfo)=>{
+test("Stadtblock: Kern-Snapshot und freie Kamera im normalen Einstieg",async({page},testInfo)=>{
+  const worker = page.waitForEvent("worker", worker=>worker.url().includes("cityView.worker"));
+  const simd = process.env.HESTIA_CITY_WASM === "scalar" ? 0 : 1;
+  await page.goto(`/?engineV2=stadtblock&measure=1&simd=${simd}`);
+  await worker;
+  await expect(page.getByText("Stadtansicht bereit.",{exact:true})).toBeVisible();
+  await page.waitForFunction(()=>window.__stadtblock?.renderedCamera==="overview");
+  const initial = await page.evaluate(()=>window.__stadtblock!);
+  expect(initial.city).toEqual({occupiedCells:2946022,step:1});
+  expect(initial.variant).toBe(simd ? "simd" : "scalar");
+  if (process.env.HESTIA_V2_GPU === "rx") expectRx7900Xtx(initial.adapter);
+  await writeFile(testInfo.outputPath("stadtansicht.json"),JSON.stringify({variant:initial.variant,adapter:initial.adapter,city:initial.city},null,2));
+  expect(initial.toy).toBeUndefined();
+  const cameras = page.getByRole("group",{name:"Kamera"});
+  await expect(page.getByRole("button")).toHaveCount(2);
+  await expect(cameras.getByRole("button",{name:"Übersicht"})).toHaveAttribute("aria-pressed","true");
+  await page.screenshot({path:testInfo.outputPath("stadtansicht.png")});
+  await cameras.getByRole("button",{name:"Freie Kamera"}).click();
+  await page.waitForFunction(()=>window.__stadtblock?.renderedCamera==="free");
+  const eye = await page.evaluate(()=>window.__stadtblock!.eye);
+  await page.keyboard.down("w");
+  try {
+    await page.waitForFunction(start=>window.__stadtblock!.eye.some((value,axis)=>value!==start[axis]),eye);
+  } finally {
+    await page.keyboard.up("w");
+  }
+  await cameras.getByRole("button",{name:"Übersicht"}).click();
+  await page.waitForFunction(()=>window.__stadtblock?.renderedCamera==="overview");
+  expect(await page.evaluate(()=>window.__stadtblock!.eye)).toEqual(initial.eye);
+});
+
+test("Stadtblock: Containerexponat, Kistenbewegung, Ruhe und freie Kamera",async({page,browser},testInfo)=>{
   const errors:string[]=[];
   page.on("pageerror",error=>errors.push(String(error)));
   page.on("response",response=>{if(response.status()>=400) errors.push(`${response.status()} ${response.url()}`);});
@@ -61,9 +93,9 @@ test("Stadtblock: Übersicht, echte Kistenbewegung, Ruhe und freie Kamera",async
     });
   });
   const variant=process.env.HESTIA_CITY_WASM==="scalar"?"scalar":"simd";
-  await page.goto(`/?engineV2=stadtblock&measure=1&simd=${variant==="simd"?1:0}`);
+  await page.goto(`/?engineV2=stadtblock&greifer=1&measure=1&simd=${variant==="simd"?1:0}`);
   await page.waitForFunction(()=>window.__cityPictures?.uebersicht);
-  const original=await page.evaluate(()=>window.__stadtblock!);
+  const original=await page.evaluate(()=>({...window.__stadtblock!,toy:window.__stadtblock!.toy!}));
   for(const x of [0,64]) for(const y of [0,16]) for(const z of [0,64]) {
     const relative=[x,y,z].map((n,i)=>n-original.eye[i]);
     const dot=(v:number[])=>relative.reduce((sum,n,i)=>sum+n*v[i],0);
@@ -74,9 +106,8 @@ test("Stadtblock: Übersicht, echte Kistenbewegung, Ruhe und freie Kamera",async
     expect(Math.abs(dot(right)/(depth*tangent*aspect))).toBeLessThan(1);
     expect(Math.abs(dot(up)/(depth*tangent))).toBeLessThan(1);
   }
-  expect(original.coreSupported).toBe(true);
-  expect(original.standingRulePassed).toBe(true);
-  const standing=page.getByText("Standregel der Ausgangsszene bestanden. Der Containerstapel ist beweglich.",{exact:true});
+  expect(original.city).toBeUndefined();
+  const standing=page.getByText("Containerexponat · Stadtgeometrie als Kulisse",{exact:true});
   await expect(standing).toBeVisible();
   expect(original.variant).toBe(variant);
   expect(original.toy.instances).toBe(5);
@@ -91,7 +122,7 @@ test("Stadtblock: Übersicht, echte Kistenbewegung, Ruhe und freie Kamera",async
   await page.getByRole("button",{name:"Stapel anstoßen"}).click();
   await expect(page.getByRole("button",{name:"Stapel anstoßen"})).toBeDisabled();
   await page.waitForFunction(()=>window.__cityPictures?.ruhe,null,{timeout:45000});
-  const settled=await page.evaluate(()=>window.__stadtblock!);
+  const settled=await page.evaluate(()=>({...window.__stadtblock!,toy:window.__stadtblock!.toy!}));
   await expect(standing).toBeVisible();
   const images=await page.evaluate(()=>window.__cityPictures!);
   const frames:Record<string,{sha256:string;step:number;poses:number[][]}>={};
@@ -137,11 +168,12 @@ test("Stadtblock: Übersicht, echte Kistenbewegung, Ruhe und freie Kamera",async
   await page.goto("about:blank");
   await page.goBack({waitUntil:"commit"});
   await page.waitForFunction(()=>window.__stadtblock?.state==="ready" &&
-    window.__stadtblock.renderedCamera==="overview" && !window.__stadtblock.toy.released);
+    window.__stadtblock.renderedCamera==="overview" && window.__stadtblock.toy?.released===false);
   const restored=await page.evaluate(()=>{
     const nav=performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming & {notRestoredReasons?:unknown};
     return {events:JSON.parse(sessionStorage.getItem("stadt-history")??"[]") as {event:string;persisted:boolean}[],
-      navigation:nav.type,notRestoredReasons:nav.notRestoredReasons??null,current:window.__stadtblock!};
+      navigation:nav.type,notRestoredReasons:nav.notRestoredReasons??null,
+      current:{...window.__stadtblock!,toy:window.__stadtblock!.toy!}};
   });
   await writeFile(testInfo.outputPath("zurueck.json"),JSON.stringify(restored,null,2));
   expect(restored.events).toContainEqual(expect.objectContaining({event:"pagehide",persisted:true}));
@@ -153,7 +185,7 @@ test("Stadtblock: Übersicht, echte Kistenbewegung, Ruhe und freie Kamera",async
   await expect(page.getByRole("button",{name:"Stapel anstoßen"})).toBeDisabled();
   await expect(page.getByRole("button",{name:"Stapel drehen und loslassen"})).toBeDisabled();
   await page.waitForFunction(()=>window.__cityPictures?.ruhe,null,{timeout:45000});
-  const afterReturn=await page.evaluate(()=>window.__stadtblock!);
+  const afterReturn=await page.evaluate(()=>({...window.__stadtblock!,toy:window.__stadtblock!.toy!}));
   expect(afterReturn.toy.released).toBe(true);
   expect(afterReturn.toy.action).toBe("rotateAndRelease");
   expect(afterReturn.toy.settled).toBe(true);
@@ -188,7 +220,6 @@ test("Stadtblock: Übersicht, echte Kistenbewegung, Ruhe und freie Kamera",async
   expect(gripSamples.every((s,i)=>s.step===i+1 && [s.callMs,s.coreMs].every(ms=>Number.isFinite(ms)&&ms>=0))).toBe(true);
   await writeFile(testInfo.outputPath("greifer.json"),JSON.stringify({frames:gripFrames,orientations,settled:afterReturn,
     coreMs:summary(gripSamples.map(s=>s.coreMs)),wasmCallMs:summary(gripSamples.map(s=>s.callMs))},null,2));
-  expect(afterReturn.standingRulePassed).toBe(true);
   await expect(standing).toBeVisible();
   expect(afterReturn.toy.cells).toBe(original.toy.cells);
   expect(errors).toEqual([]);

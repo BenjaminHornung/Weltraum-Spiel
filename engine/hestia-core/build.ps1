@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('native', 'wasm-scalar', 'wasm-simd', 'test', 'fmt')]
+    [ValidateSet('native', 'wasm-scalar', 'wasm-simd', 'city-scalar', 'city-simd', 'test', 'fmt')]
     [string]$Mode
 )
 
@@ -36,7 +36,11 @@ switch ($Mode) {
         $staging = Join-Path $release 'web'
         & $bindgen "$release/hestia_core.wasm" --target web --no-typescript --out-dir $staging
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        $output = Join-Path $PSScriptRoot "../../apps/weltraum-browser/public/engine-v2/$variant"
+        $output = if ($Mode.StartsWith('city-')) {
+            Join-Path $PSScriptRoot "../../apps/weltraum-browser/src/engine-v2/city/$variant"
+        } else {
+            Join-Path $PSScriptRoot "../../apps/weltraum-browser/public/engine-v2/$variant"
+        }
         New-Item -ItemType Directory -Force $output | Out-Null
         foreach ($file in @('hestia_core.js', 'hestia_core_bg.wasm')) {
             Copy-Item -LiteralPath (Join-Path $staging $file) -Destination $output

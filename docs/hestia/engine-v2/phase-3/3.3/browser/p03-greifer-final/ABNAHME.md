@@ -1,5 +1,7 @@
 # Stadtblock und Containerstapel · Endabnahme
 
+Historischer Versuch am früheren Stand. Die Gruppenprüfung und der separate Greiferversuch zählen für die geforderte Abnahme jeweils nicht. [Berichtigter Ergebnisbericht](../../ERGEBNIS.md)
+
 **2 von 2 Produkttests bestanden.** Im sichtbaren Chrome 158.0.8127.37 auf der Radeon RX 7900 XTX meldeten beide Prüfungen der geladenen S01-Geometrie `true`. Die Kamera zeigte den ganzen Stadtblock und beide Aktionen. Auch nach Rückkehr über den echten Browsercache blieb der Hinweis „Standregel der Ausgangsszene bestanden. Der Containerstapel ist beweglich.“ sichtbar. [Browserfenster mit Bedienfeld](stadtblock-Stadtblock-Über-7187b-egung-Ruhe-und-freie-Kamera/stadtfenster.png) · [Rückkehrprotokoll](stadtblock-Stadtblock-Über-7187b-egung-Ruhe-und-freie-Kamera/zurueck.json)
 
 | Aktion | Eingabe und beobachtetes Ergebnis | Kernschritte bis Ruhe | Kernzeit p95 / max. | WASM-Aufruf p95 / max. |

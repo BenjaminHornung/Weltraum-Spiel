@@ -1,5 +1,7 @@
 # S01-Stadtblock · Import und Darstellung
 
+Historischer Versuch am früheren Stand. Die Gruppenprüfung und der separate Greiferversuch zählen für die geforderte Abnahme jeweils nicht. [Berichtigter Ergebnisbericht](../ERGEBNIS.md)
+
 Der vollständige Block belegt 64 × 16 × 64 Meter in Engine-Koordinaten. Der Ursprung liegt bei (0, 0, 0), Y zeigt nach oben. Jede Zelle misst 0,125 Meter je Kante. Der Import vertauscht die Y- und Z-Koordinaten gemäß Liefermanifest. Die 16 Modelle des VOX-Szenengraphen bilden zusammen 512 × 128 × 512 Zellen. Davon sind 2.946.022 belegt. Der Block passt mit seiner gesamten gelieferten Höhe in das Kernraster.
 
 Der Import liest die VOX-150-Modell- und Szenenchunks einschließlich statischer Gruppen, Translationen und orthogonaler Rotationen. Einzelmodelle ohne Szenengraph behalten ihre lokalen Zellkoordinaten. Animierte Mehrfachframes werden ausdrücklich zurückgewiesen. Die sieben VOX-Paletteneinträge stimmen mit den gelieferten RGB-Werten überein. Für jede belegte Zelle bleiben die Material-ID und die numerische Gruppen-ID erhalten. Die acht Instanzanker stehen in Engine-Zellkoordinaten im Manifest. Die Position eines platzierten Blocks in der Browseransicht wird dagegen in Metern angegeben.

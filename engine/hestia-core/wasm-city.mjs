@@ -73,14 +73,41 @@ function tip(ToyContainer, gripper = false) {
   }
 }
 
+function idleRun(CityViewWorld, memory) {
+  const started = performance.now();
+  const world = new CityViewWorld(17845293n, block);
+  const buildMs = performance.now() - started;
+  try {
+    const initial = world.take_changes();
+    try {
+      assert.ok(initial.block_keys().length > 0);
+      assert.ok(initial.material_block_keys().length > 0);
+    } finally { initial.free(); }
+    for (let step = 1; step <= 120; step++) {
+      const row = JSON.parse(world.step());
+      assert.equal(row.step, step);
+      assert.equal(row.initialCells, 2_946_022);
+      assert.equal(row.terrainCells, row.initialCells);
+      for (const field of ["bodyCount", "particles", "bodyCells", "particleCells",
+        "directRemovedCellsTotal", "stabilityReleasedCells", "fragmentCellsTotal"]) assert.equal(row[field], 0, field);
+      world.take_changes().free();
+    }
+    return { buildMs, stateHash: world.state_hash(), steps: 120, terrainCells: 2_946_022,
+      wasmLinearMemoryBytes: memory.buffer.byteLength };
+  } finally { world.free(); }
+}
+
 for (const variant of ["scalar", "simd"]) {
-  const dir = new URL(`../../apps/weltraum-browser/public/engine-v2/${variant}/`, import.meta.url);
-  const { default: init, validateVoxelScene, validateCityStandingRule, ToyContainer } = await import(new URL("hestia_core.js", dir));
+  const dir = new URL(`../../apps/weltraum-browser/src/engine-v2/city/${variant}/`, import.meta.url);
+  const { default: init, validateVoxelScene, validateCityStandingRule, CityViewWorld, ToyContainer } = await import(new URL("hestia_core.js", dir));
   const wasm = await readFile(new URL("hestia_core_bg.wasm", dir));
-  await init({ module_or_path: wasm });
+  const { memory } = await init({ module_or_path: wasm });
   assert.equal(validateVoxelScene(block), true);
   const standingRulePassed = validateCityStandingRule(block);
-  assert.equal(standingRulePassed, true, "original S01 must pass both initial standing checks");
+  assert.equal(standingRulePassed, true, "original S01 must pass the strict initial standing check");
+  const idle = [idleRun(CityViewWorld, memory), idleRun(CityViewWorld, memory)];
+  assert.equal(idle[0].stateHash, idle[1].stateHash);
+  console.log(JSON.stringify({ variant, standingRulePassed, idle }));
   assert.throws(() => validateVoxelScene(block.subarray(0, 23)), /header/);
   assert.throws(() => new ToyContainer(block), /expected the delivered P03/);
   if (process.argv[2]) {

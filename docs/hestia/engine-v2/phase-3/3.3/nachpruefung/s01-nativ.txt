@@ -1,0 +1,9 @@
+
+running 1 test
+S01 native: build_ms=830, idle_steps=120, cells=2946022, state_hash=6f76970cfcf45fd7
+S01 native: build_ms=745, idle_steps=120, cells=2946022, state_hash=6f76970cfcf45fd7
+test structure::voxel_scene::tests::original_s01_remains_idle_for_120_steps ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 51 filtered out; finished in 1.62s
+
+Windows-Prozess, beobachtetes PeakWorkingSet64 in Bytes: 45305856, ExitCode: 0

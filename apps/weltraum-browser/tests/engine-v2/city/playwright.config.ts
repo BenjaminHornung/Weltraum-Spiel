@@ -7,7 +7,10 @@ const server = base.webServer;
 if (!server || Array.isArray(server)) throw new Error("Expected product preview server");
 export default defineConfig({
   ...base, testDir:".", testMatch:["stadtblock.spec.ts","shadows.spec.ts"],
-  webServer:{...server,cwd:fileURLToPath(new URL("../../../",import.meta.url))},
+  webServer:{...server,cwd:fileURLToPath(new URL("../../../",import.meta.url)),
+    command:process.env.HESTIA_CITY_PREVIEW_DIR
+      ? server.command + ' --outDir "' + process.env.HESTIA_CITY_PREVIEW_DIR + '"'
+      : server.command},
   use:{...base.use,launchOptions:{...launch,ignoreDefaultArgs:[
     ...(Array.isArray(launch?.ignoreDefaultArgs)?launch.ignoreDefaultArgs:[]),
     "--disable-back-forward-cache",

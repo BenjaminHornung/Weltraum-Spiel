@@ -9,6 +9,29 @@ extern "C" {
     pub(crate) fn now_ms() -> f64;
 }
 
+#[wasm_bindgen]
+pub struct CityViewWorld(World);
+
+#[wasm_bindgen]
+impl CityViewWorld {
+    #[wasm_bindgen(constructor)]
+    pub fn new(seed: u64, bytes: &[u8]) -> Result<CityViewWorld, JsError> {
+        World::city_view(seed, bytes).map(Self).map_err(|error| JsError::new(&error))
+    }
+
+    pub fn take_changes(&mut self) -> ChangeSnapshot {
+        self.0.take_changes().into()
+    }
+
+    pub fn step(&mut self) -> String {
+        serde_json::to_string(&self.0.step()).expect("serialize city step")
+    }
+
+    pub fn state_hash(&self) -> String {
+        self.0.state_hash()
+    }
+}
+
 #[wasm_bindgen(js_name = World)]
 pub struct WasmWorld(World);
 

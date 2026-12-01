@@ -1,6 +1,6 @@
 //! HCIT v1 stores occupied X runs in (Z,Y,X) order on the game's 0.125 m grid.
 
-mod assembly;
+use crate::structure::Terrain;
 
 const HEADER: usize = 24;
 const RECORD: usize = 11;
@@ -33,9 +33,15 @@ pub fn validate_voxel_scene(bytes: &[u8]) -> Result<bool, wasm_bindgen::JsError>
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen(js_name = validateCityStandingRule))]
 pub fn validate_city_standing_rule(bytes: &[u8]) -> Result<bool, String> {
+    let terrain = city_terrain(bytes)?;
+    let (_, result) = crate::stability::initial_standing_check(&terrain, crate::DEFAULT_SEED, None);
+    Ok(result.faces.is_empty() && result.unsupported_cells == 0)
+}
+
+pub(crate) fn city_terrain(bytes: &[u8]) -> Result<Terrain, String> {
     use crate::checksum::Checksum;
     use crate::material::{material_id, STONE};
-    use crate::structure::{Cell, Terrain, Voxel};
+    use crate::structure::{Cell, Voxel};
 
     // The material and ground roles in this catalog belong to the delivered S01 scene.
     let mut checksum = Checksum::default();
@@ -48,8 +54,7 @@ pub fn validate_city_standing_rule(bytes: &[u8]) -> Result<bool, String> {
     struct Catalog {
         materials: Vec<CatalogMaterial>,
         terrain_group_ids: Vec<u16>,
-        attached_group_ids: Vec<usize>,
-        group_count: usize,
+
     }
     #[derive(serde::Deserialize)]
     struct CatalogMaterial { id: usize, name: String }
@@ -66,6 +71,7 @@ pub fn validate_city_standing_rule(bytes: &[u8]) -> Result<bool, String> {
     }
     let scene = VoxelScene::read(bytes)?;
     let mut terrain = Terrain::default();
+    terrain.track_material_changes();
     for run in scene.runs() {
         let ground = catalog.terrain_group_ids.contains(&run.group);
         let material = palette[usize::from(run.material)];
@@ -78,14 +84,7 @@ pub fn validate_city_standing_rule(bytes: &[u8]) -> Result<bool, String> {
             if ground { terrain.insert_ground(voxel); } else { terrain.insert(voxel); }
         }
     }
-    let (_, result) = crate::stability::initial_standing_check(&terrain, crate::sprengplatz::DEFAULT_SEED, None);
-    if result.center_outside_support || result.unsupported_cells != 0 { return Ok(false); }
-    let mut bearing = vec![true; catalog.group_count + 1];
-    bearing[0] = false;
-    for id in catalog.attached_group_ids {
-        *bearing.get_mut(id).ok_or("unknown attached city group")? = false;
-    }
-    Ok(assembly::has_supported_parts(&scene, &bearing, &palette))
+    Ok(terrain)
 }
 
 impl<'a> VoxelScene<'a> {
@@ -180,11 +179,34 @@ mod tests {
     use super::*;
 
     #[test]
-    fn original_s01_passes_the_standing_rule_with_its_assembly_groups() {
+    fn original_s01_passes_the_unmodified_initial_standing_rule() {
         let scene = include_bytes!("../../../../apps/weltraum-browser/src/engine-v2/city/city-block.bin");
         assert!(VoxelScene::read(scene).unwrap().is_floor_connected());
         assert!(validate_city_standing_rule(scene).unwrap());
         assert!(validate_city_standing_rule(&scene[1..]).is_err());
+    }
+
+    #[test]
+    fn original_s01_remains_idle_for_120_steps() {
+        let bytes = include_bytes!("../../../../apps/weltraum-browser/src/engine-v2/city/city-block.bin");
+        let run = || {
+            let start = std::time::Instant::now();
+            let mut world = crate::World::city_view(crate::DEFAULT_SEED, bytes).unwrap();
+            let build_ms = start.elapsed().as_millis();
+            drop(world.take_changes());
+            for step in 1..=120 {
+                let report = world.step();
+                assert_eq!(report.step, step);
+                assert_eq!((report.initial_cells, report.terrain_cells), (2_946_022, 2_946_022));
+                assert_eq!((report.body_count, report.particles, report.stability_released_cells), (0, 0, 0));
+                assert_eq!((report.body_cells, report.particle_cells, report.direct_removed_cells_total), (0, 0, 0));
+                drop(world.take_changes());
+            }
+            let hash = world.state_hash();
+            println!("S01 native: build_ms={build_ms}, idle_steps=120, cells=2946022, state_hash={hash}");
+            hash
+        };
+        assert_eq!(run(), run());
     }
 
     #[test]

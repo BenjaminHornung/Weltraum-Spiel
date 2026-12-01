@@ -1,37 +1,42 @@
 # Paket 3.3 · Stadtblock
 
-Die Stadtroute `/?engineV2=stadtblock` lädt den originalen S01 mit 64 × 64 m Grundfläche. Die Ausgangsszene besteht die Standregel in Scalar und SIMD. Von den sechs vorgesehenen Spielfällen ist der Containerstapel im sichtbaren Chrome auf der RX 7900 XTX physikalisch geprüft.
+**Die intakte S01-Welt besteht die reguläre Standregel. Von den sechs geforderten Zerstörungsfällen sind 0 von 6 nachgewiesen.**
 
-## Ursache beim Laden
+## Berichtigung zum Stand fa771297
 
-Im Stand `59a65661` stimmten Bodenverbindung und Gesamtmassenschwerpunkt. Beim Prüfen der lokalen Reichweite behandelte der Import sämtliche verbundenen Teile als eine einzige Gruppe. Dadurch war der Bezug für ein Bauteil der Fußabdruck am Untergrund, auch wenn ein benachbartes, bereits getragenes Teil es auf seiner eigenen Höhe berührte. Eine gesonderte Prüfung des Untergrunds bestand. Im Gesamtmodell schlug die bisherige Reichweitenregel anschließend weiter fehl.
+Die damalige Ladeprüfung konnte eine Stadt mit gelösten Flächen akzeptieren. Sie prüfte Schwerpunkt, ungestützte Zellen und eine zusätzliche Gruppenregel. Die Aussage „Standregel bestanden“ im früheren Bericht war deshalb falsch. Laut nativem Befund des Planers war die vom Vorlagenstoff geerbte Kraglänge von 1 m für Holz die Ursache des ursprünglichen Fehlers. Der vollständige Stoffeintrag für Holz verwendet jetzt die vorgegebenen 3 m. Alle sechs Stadtstoffe haben eigene Spielwerte. Die Geometrie, die alten Stoffeinträge und die Logik in `stability.rs` blieben gleich.
 
-Der Import erhält jetzt zusätzlich die Kennzeichnung der 37 angefügten Gruppen. Der Kern prüft die wirklichen Kontaktflächen jedes zusammenhängenden Teilstücks. Ein angefügtes Teil kann kein weiteres Teil tragen. Eine Gruppe ohne Verbindung zu einem bereits getragenen Teil oder zum Boden bleibt unbestätigt. Der Gesamtschwerpunkt berücksichtigt weiterhin alle Zellmassen. Die geometrische Prüfung gilt für das unberührte Originalmodell beim Laden.
+Der damalige Greiferversuch bewegte fünf separat aufgebaute Körper. Seine Bildfolgen und Messwerte dokumentieren diesen Zusatzversuch. Fall 5 verlangte die Reaktion des Containerstapels im Stadtblock auf einen Eingriff im Kern.
 
-| Gleiche Eingabe | Vorher | Jetzt |
-|---|---|---|
-| Belegte Zellen / Gruppen | 2.946.022 / 286 | 2.946.022 / 286 |
-| Bodenverbindung Scalar / SIMD | ja / ja | ja / ja |
-| Standregel Scalar / SIMD | nein / nein | ja / ja |
+## Ladeprüfung und Ruhelauf
 
-Der Vergleich verwendete die veröffentlichten alten WASM-Dateien und die neuen Module mit derselben HCIT-Datei. Geometrie, Materialwerte und Seed sind identisch. 53 native Bibliothekstests und drei Integrationstests bestanden. Die acht Replay-Endprüfsummen blieben erhalten. [Ladevergleich](nachpruefung/ladevergleich.json) · [Native Tests](nachpruefung/native.txt) · [Importnachweis](importe/STADTBLOCK.md)
+Der Import verwendet die gelieferten Stoffnamen und Geländerollen. Die Welt wird mit `settle = false` aufgebaut. Schon eine gelöste Fläche oder eine ungestützte Zelle verhindert den Start. Für S01 waren beide Zähler null. Jede Messung umfasst 120 reguläre Kernschritte mit 2.946.022 Geländezellen, null Körpern, null Partikeln und null gelösten Zellen in jedem Schritt.
 
-## Spielfälle im sichtbaren Chrome
+| Ausführung | Aufbau Lauf 1 / 2 | Erfasster Speicher | Zustandsprüfsumme nach Schritt 120, beide Läufe |
+|---|---:|---:|---|
+| Nativ, Release | 830 / 745 ms | 45.305.856 Byte | `6f76970cfcf45fd7` |
+| WASM Scalar, Node | 1.135 / 1.310 ms | 51.314.688 Byte | `6f76970cfcf45fd7` |
+| WASM SIMD, Node | 1.060 / 995 ms | 51.314.688 Byte | `6f76970cfcf45fd7` |
 
-| Fall | Abnahme | Ergebnis |
-|---|---|---|
-| Granate im Erdgeschoss | NOT RUN | Kein physischer Stadtlauf oder Bildnachweis. |
-| Hausstützen einzeln entfernen | NOT RUN | Kein physischer Stadtlauf oder Bildnachweis. |
-| Tank sprengen | NOT RUN | Kein physischer Stadtlauf oder Bildnachweis. |
-| Viaduktstütze entfernen | NOT RUN | Kein physischer Stadtlauf oder Bildnachweis. |
-| Containerstapel umwerfen | PASS mit virtuellem Greifer | Drei der fünf frei simulierten Container kippten nach der Freigabe. |
-| Dauerfeuer auf eine Fassade | NOT RUN | Kein physischer Stadtlauf oder Bildnachweis. |
+Nativ ist der beobachtete Spitzenwert des Windows-Arbeitssatzes im eigenen Testprozess angegeben. Bei WASM ist es die Größe des linearen Speichers nach dem Ruhelauf. Die Aufbauzeit umfasst den Aufruf des Weltkonstruktors. [Native Rohdaten](nachpruefung/s01-nativ.txt) · [WASM-Rohdaten](nachpruefung/s01-ruhe.ndjson)
 
-Die Gebäude sind im Browser statische Voxelgeometrie. Für die fünf offenen Fälle gibt es keine Schrittzeiten, Partikelanteile oder Aussagen zum Einsturzverhalten.
+Die native Release-Suite bestand mit 52 Bibliotheks- und drei Integrationstests. Der Lauf `node engine/hestia-core/wasm-city.mjs` prüft beide neuen Stadtmodule. Alle acht historischen Replay-Endprüfsummen für Halle, Turm, Haus und wiederholten Kugelabtrag stimmen mit dem bisherigen Stand überein. Je Fall und Variante liefen zwei Wiederholungen mit identischen Schrittdaten. Die strikte Gleichheit der historischen Replay-Metadaten schlägt beim Vergleich der Materialversion fehl. Die neuen Werte ändern den Hash der Stoffdatei von `5ac004c466f38062` auf `b5e1e31ca5d9c56b`. [Replay-Vergleich](nachpruefung/s01-replays.json)
 
-| P03 · fünf Originalcontainer | Kern p95 | Kern max. | Schritte bis Ruhe | Endlage |
-|---|---:|---:|---:|---|
-| Sanfter Schubs | 0,20 ms | 13,50 ms | 189 | Fünf aufrecht |
-| Virtueller Greifer, bei 45° losgelassen | 0,20 ms | 0,20 ms | 220 | Zwei seitlich, einer kopfüber, zwei überwiegend aufrecht |
+## Stadtansicht im sichtbaren Chrome
 
-Alle 74.240 Stahlzellen blieben erhalten. Die fünf starren Spielkörper haben eine vereinfachte Hüllbox und dieselbe fiktive Masse. Der Partikelanteil beträgt in diesem Modus konstruktionsbedingt 0 %. Der Greifer legt nur die Freigabepose fest. Anschließend berechnet Rapier Fall, Kontakte und Endlagen. Im SIMD-Kernlauf überschritt der erste Container die Kippschwelle im 81. Schritt. Der Vorversuch mit Freigabe bei 90° zeigte nur den Fall bereits gedrehter Körper und ist separat abgelegt. [Finale Bildfolgen und Einzelzeiten](browser/p03-greifer-final/ABNAHME.md) · [Scalar und SIMD](nachpruefung/wasm-city.ndjson) · [90°-Vorversuch](browser/p03-greifer-01/VORVERSUCH.md)
+Unter `/?engineV2=stadtblock` lädt ein Worker die Welt, liest Belegung und Stoffe mit `take_changes()` und prüft einen regulären Schritt. Die Ansicht zeigt die so erzeugten Oberflächen. Der Worker beendet sich danach. Die freie Kamera bleibt bedienbar. Der separate Greiferversuch ist über `&greifer=1` erreichbar.
+
+Im sichtbaren Chrome bestanden Stadtstart, Kamerawechsel und Kamerabewegung jeweils mit Scalar und SIMD. Beide Läufe meldeten die AMD Radeon RX 7900 XTX (`0x744c`) und 2.946.022 Zellen. Die drei Browserprüfungen für den Stadtstart und das optionale Exponat einschließlich Schatten bestanden ebenfalls. [Startbild Scalar](browser/s01-start-scalar/stadtblock-Stadtblock-Kern-803a0-Kamera-im-normalen-Einstieg/stadtansicht.png) · [Startbild SIMD](browser/s01-start-simd/stadtblock-Stadtblock-Kern-803a0-Kamera-im-normalen-Einstieg/stadtansicht.png) · [Adapter und Zellzahl](browser/s01-start-simd/stadtblock-Stadtblock-Kern-803a0-Kamera-im-normalen-Einstieg/stadtansicht.json)
+
+## Sechs Stadtfälle
+
+| Nr. | Fall | Nachweis in der Stadtwelt |
+|---:|---|---|
+| 1 | Eingriff im Erdgeschoss | NOT RUN |
+| 2 | Hausstützen | NOT RUN |
+| 3 | Tank | NOT RUN |
+| 4 | Viadukt | NOT RUN |
+| 5 | Containerstapel | NOT RUN |
+| 6 | Abtragsserie an der Fassade | NOT RUN |
+
+Für diese Fälle liegen keine Bildfolgen, Schrittzeitmessungen, Zellbilanzen oder Beobachtungen zum Verhalten vor. Die Ruheläufe oben belegen ausschließlich den unberührten Ausgangszustand.

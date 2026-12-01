@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { buildCityMesh } from "../../../src/engine-v2/stadtblock/stadtblock.ts";
+import { buildCityMesh, projectCityTerrain } from "../../../src/engine-v2/stadtblock/stadtblock.ts";
 
 // Different materials and groups touch along all three axes. Every exposed
 // unit face must belong to its own filled cell, including over a gap in an X run.
@@ -55,6 +55,35 @@ for (const { materialId, faces, groupIds } of mesh.batches) {
 }
 assert.deepEqual(observed.sort(),expected.sort());
 assert.throws(()=>buildCityMesh(bytes.buffer.slice(0,-1)),/payload/);
+
+// A mixed block meets a uniform block across an X boundary. Material and bit
+// records can have different orders and must still yield matching faces and casters.
+const snapshot = {
+  blockKeys: Int32Array.of(-2,1,-1, -1,1,-1),
+  blockBits: new Uint8Array(1024).fill(255,512),
+  materialBlockKeys: Int32Array.of(-1,1,-1, -2,1,-1),
+  materialBlockOffsets: Uint32Array.of(0,1,4097),
+  materialBlockValues: new Uint8Array(4097),
+};
+snapshot.blockBits[1] = 128;
+snapshot.materialBlockValues[0] = 10;
+snapshot.materialBlockValues[16] = 9;
+const palette = new Uint8Array(256);
+palette[9] = 1;
+palette[10] = 2;
+const projected = projectCityTerrain(snapshot,palette);
+assert.equal(projected.occupiedCells,4097);
+assert.deepEqual(projected.mesh.originMeters,[-4,2,-2]);
+assert.deepEqual(projected.mesh.lightBlocks.map(block=>block.bits),[
+  snapshot.blockBits.subarray(0,512),snapshot.blockBits.subarray(512),
+]);
+assert.deepEqual(projected.mesh.batches.map(({materialId,faces})=>{
+  let area = 0;
+  for (let i=0;i<faces.length;i+=6) area+=faces[i+4]*faces[i+5];
+  return [materialId,area/.125**2];
+}),[[1,5],[2,16*16*6-1]]);
+snapshot.materialBlockValues[16] = 0;
+assert.throws(()=>projectCityTerrain(snapshot,palette),/Belegung und Palette/);
 
 const root = new URL("../../../src/engine-v2/city/",import.meta.url);
 const asset = await readFile(new URL("city-block.bin",root));

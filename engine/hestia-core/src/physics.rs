@@ -824,6 +824,13 @@ impl World {
         })
     }
 
+    pub(crate) fn city_view(seed: u64, bytes: &[u8]) -> Result<Self, String> {
+        let terrain = crate::voxel_scene::city_terrain(bytes)?;
+        Self::from_landscape(seed, terrain, false).map_err(|(_, faces, unsupported)| {
+            format!("city has unstable initial geometry: {faces} released faces, {unsupported} unsupported cells")
+        })
+    }
+
     fn from_landscape(seed: u64, terrain: Terrain, settle: bool) -> Result<Self, (TerrainKind, usize, usize)> {
         let config = WorldConfig {
             terrain: TerrainKind::Sprengplatz,

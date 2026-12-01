@@ -1,5 +1,7 @@
 # Stadtszene und Containerstapel
 
+Historischer Versuch am früheren Stand. Die Gruppenprüfung und der separate Greiferversuch zählen für die geforderte Abnahme jeweils nicht. [Berichtigter Ergebnisbericht](../ERGEBNIS.md)
+
 Der Rust-Import liest den HCIT-v1-Block S01 mit 512 × 128 × 512 möglichen Rasterzellen bei 0,125 m Zellkante. 2.946.022 Zellen sind belegt. Alle sieben gelieferten Stoff-IDs und alle 286 Gruppen bleiben als Eigenschaften erhalten. Der Reader weist unter anderem unvollständige Dateien, überlappende Läufe und unbelegte Gruppen- oder Material-IDs zurück.
 
 Die Zusammenhangsprüfung verfolgt Flächennachbarschaften bis zur Bodenebene. Sie besteht für den gesamten Block sowie für die separat aus dem Lieferarchiv konvertierten 14 Gebäudemodelle und 11 Props. Eine Testzelle mit ausschließlich diagonaler Verbindung zum Boden wird abgewiesen.

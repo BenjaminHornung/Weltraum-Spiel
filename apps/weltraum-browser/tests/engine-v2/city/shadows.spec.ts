@@ -69,7 +69,7 @@ test("Stadt und Kisten werfen messbare Schatten auf den Boden",async({page},test
     };
   });
   async function read(near:boolean,control="normal"){
-    await page.goto("/?engineV2=stadtblock&measure=1&simd=1&shadowControl="+control);
+    await page.goto("/?engineV2=stadtblock&measure=1&simd=1"+(near?"&greifer=1":"")+"&shadowControl="+control);
     await page.waitForFunction(()=>window.__stadtblock?.renderedCamera==="overview" && window.__stadtblock.frames>5);
     if(near){
       await page.getByRole("button",{name:"Container ansehen"}).click();

@@ -1,0 +1,38 @@
+{
+  "runner": "engine/hestia-core/wasm-repeat.mjs",
+  "command": "node --input-type=module - <scalar|simd>",
+  "runnerInput": "Existing runner with only its WASM module directory redirected in memory to apps/weltraum-browser/src/engine-v2/city/<scalar|simd>.",
+  "historicalReference": "replay-<scalar|simd>.ndjson",
+  "variants": {
+    "scalar": {
+      "wasmSha256": "cd58b76e31a6329a079e5311664873dba48a14c35373ff3e5692855208b9f6f3",
+      "runnerExitCode": 0,
+      "historicalMetadataComparisonExitCode": 1,
+      "cases": [
+        { "scenario": "halle", "endStep": 1320, "identicalRuns": 2, "expectedStateHash": "e7bd4f5b53f560cf", "actualStateHash": "e7bd4f5b53f560cf", "stateHashCheck": "PASS" },
+        { "scenario": "turm", "endStep": 1320, "identicalRuns": 2, "expectedStateHash": "bc38088b77900208", "actualStateHash": "bc38088b77900208", "stateHashCheck": "PASS" },
+        { "scenario": "haus", "endStep": 3600, "identicalRuns": 2, "expectedStateHash": "b0b33d614ba1b8a2", "actualStateHash": "b0b33d614ba1b8a2", "stateHashCheck": "PASS" },
+        { "scenario": "repeat-sphere", "endStep": 3481, "identicalRuns": 2, "expectedStateHash": "688fe0ad44fdbf1e", "actualStateHash": "688fe0ad44fdbf1e", "stateHashCheck": "PASS" }
+      ]
+    },
+    "simd": {
+      "wasmSha256": "0d076efbe4ad2970a57e165118befe5923966c5bdfba69b4083b12ed752403de",
+      "runnerExitCode": 0,
+      "historicalMetadataComparisonExitCode": 1,
+      "cases": [
+        { "scenario": "halle", "endStep": 1320, "identicalRuns": 2, "expectedStateHash": "5c7f82fcc2a79077", "actualStateHash": "5c7f82fcc2a79077", "stateHashCheck": "PASS" },
+        { "scenario": "turm", "endStep": 1320, "identicalRuns": 2, "expectedStateHash": "fecc8aaccf411003", "actualStateHash": "fecc8aaccf411003", "stateHashCheck": "PASS" },
+        { "scenario": "haus", "endStep": 3600, "identicalRuns": 2, "expectedStateHash": "4d5529fd9ff0a757", "actualStateHash": "4d5529fd9ff0a757", "stateHashCheck": "PASS" },
+        { "scenario": "repeat-sphere", "endStep": 3481, "identicalRuns": 2, "expectedStateHash": "d7d1c2829af59dd3", "actualStateHash": "d7d1c2829af59dd3", "stateHashCheck": "PASS" }
+      ]
+    }
+  },
+  "historicalMetadataCheck": {
+    "status": "FAIL",
+    "casesWithMismatch": 8,
+    "wasmSha256Comparison": "Compared against each new module's measured SHA-256.",
+    "mismatchedFields": {
+      "materialVersion": { "expected": "5ac004c466f38062", "actual": "b5e1e31ca5d9c56b" }
+    }
+  }
+}

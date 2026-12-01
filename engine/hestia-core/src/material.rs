@@ -22,7 +22,7 @@ pub fn region_slot(id: u8) -> usize {
 #[serde(rename_all = "camelCase")]
 pub struct Material {
     name: String,
-    #[serde(skip)]
+    #[serde(default)]
     region_slot: usize,
     density_kg_m3: f64,
     pub strength_n: f32,
@@ -33,39 +33,16 @@ pub struct Material {
     pub compression_strength_ratio: Option<f32>,
 }
 
-// Each entry has its own persistent ID. A template copies only existing game values and
-// its pattern slot, so a new display material needs no additional replay pattern array.
 fn table() -> &'static [Material; COUNT] {
     static TABLE: OnceLock<[Material; COUNT]> = OnceLock::new();
     TABLE.get_or_init(|| {
-        #[derive(Deserialize)]
-        #[serde(untagged)]
-        enum Entry {
-            Base(Material),
-            Variant { name: String, template: String },
-        }
-
-        let entries: [Entry; COUNT] =
+        let rows: [Material; COUNT] =
             serde_json::from_str(include_str!("../materials.json")).expect("material table");
-        let mut rows = Vec::<Material>::with_capacity(COUNT);
-        for (id, entry) in entries.into_iter().enumerate() {
-            let row = match entry {
-                Entry::Base(mut base) => {
-                    assert!(id <= SAND as usize, "variants must name an existing game preset");
-                    base.region_slot = id % REGION_SLOTS;
-                    base
-                }
-                Entry::Variant { name, template } => {
-                    assert!(id > SAND as usize, "legacy material IDs are fixed");
-                    let base = rows[1..=SAND as usize].iter().find(|row| row.name == template)
-                        .expect("unknown material template");
-                    Material { name, ..base.clone() }
-                }
-            };
-            assert!(!rows.iter().any(|existing| existing.name == row.name), "duplicate material name");
-            rows.push(row);
+        for (id, row) in rows.iter().enumerate() {
+            assert!(id <= usize::from(SAND) || (1..REGION_SLOTS).contains(&row.region_slot));
+            assert!(!rows[..id].iter().any(|other| other.name == row.name), "duplicate material name");
         }
-        rows.try_into().expect("material count")
+        rows
     })
 }
 
@@ -117,17 +94,21 @@ mod tests {
     use super::*;
 
     #[test]
-    fn city_material_ids_keep_their_names_and_share_their_game_presets() {
-        // These are gameplay aliases of the original presets, with no building-material calibration.
-        for (index, (name, preset)) in [
-            ("Beton", "stone"), ("Stahl", "hallSupport"), ("Glas", "lightStone"),
-            ("Ziegel", "hallMasonry"), ("Holz", "lightFill"), ("Asphalt", "hallFloor"),
+    fn city_material_ids_and_pattern_slots_are_stable() {
+        for (index, (name, preset, density, span)) in [
+            ("Beton", "stone", 2400., 5.), ("Stahl", "hallSupport", 7850., 6.),
+            ("Glas", "lightStone", 2500., 2.), ("Ziegel", "hallMasonry", 1800., 3.),
+            ("Holz", "lightFill", 600., 3.), ("Asphalt", "hallFloor", 2300., 2.),
         ].into_iter().enumerate() {
             let id = (9 + index) as u8;
             let source = material_id(preset).unwrap();
             assert_eq!(material_id(name), Some(id));
             assert_eq!(material(id).name, name);
-            assert_eq!(cell_mass(id), cell_mass(source));
+            assert_eq!(cell_mass(id), density * CELL_METERS.powi(3));
+            assert_eq!(material(id).cantilever_m, span);
+            assert_eq!(material(id).strength_n, material(source).strength_n);
+            assert_eq!(material(id).fracture_energy_j_kg, material(source).fracture_energy_j_kg);
+            assert_eq!(material(id).compression_strength_ratio, material(source).compression_strength_ratio);
             assert_eq!(region_slot(id), region_slot(source));
             assert!(region_slot(id) < REGION_SLOTS);
             assert_eq!(material(id).fracture_cells, material(source).fracture_cells);

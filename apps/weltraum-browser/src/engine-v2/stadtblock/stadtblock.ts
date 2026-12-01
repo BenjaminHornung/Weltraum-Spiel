@@ -1,6 +1,6 @@
 import catalog from "../city/city-block.json" with { type: "json" };
 import type { TerrainBlock } from "../terrain.ts";
-import { blockSize, blockBytes } from "../protocol.ts";
+import { blockSize, blockBytes, cellMeters, type Cell } from "../protocol.ts";
 
 type Position = readonly [number, number, number];
 interface RowRun { x: number; end: number; material: number; group: number }
@@ -13,6 +13,7 @@ export interface CitySurfaceBatch {
 }
 export interface CityMesh {
   lightBlocks: TerrainBlock[];
+  originMeters: Position;
   dimensionsCells: Position;
   cellMeters: number;
   batches: CitySurfaceBatch[];
@@ -22,10 +23,6 @@ export async function fetchCityBlockBytes(): Promise<ArrayBuffer> {
   const response = await fetch(new URL("../city/city-block.bin", import.meta.url));
   if (!response.ok) throw new Error(`Stadtblock: HTTP ${response.status}`);
   return response.arrayBuffer();
-}
-
-export async function loadStadtblock(positionMeters: Position = [0, 0, 0]): Promise<CityMesh> {
-  return buildCityMesh(await fetchCityBlockBytes(), positionMeters);
 }
 
 export function buildCityMesh(bytes: ArrayBuffer, positionMeters: Position = [0, 0, 0], buildLightBlocks = false, excludedGroups?: ReadonlySet<number>): CityMesh {
@@ -42,11 +39,10 @@ export function buildCityMesh(bytes: ArrayBuffer, positionMeters: Position = [0,
     throw new Error("Invalid HCIT dimensions, placement or payload");
   }
   const pitch = 1 / cellsPerMeter;
-  const origin = positionMeters.map((coord, axis) => coord + pitch * data.getInt16(14 + axis * 2, true));
+  const origin = positionMeters.map((coord, axis) => coord + pitch * data.getInt16(14 + axis * 2, true)) as Cell;
   const gridOrigin = origin.map(coord => coord / pitch);
   if (buildLightBlocks && !gridOrigin.every(Number.isInteger)) throw new Error("City light volume must align with voxel grid");
   const lightBlocks = new Map<string,TerrainBlock>();
-  const materials = new Map(catalog.materials.map(({ id, rgb }) => [id, { rgb, faces: [] as number[], groups: [] as number[] }]));
   const runs: RowRun[] = [];
   const rowStarts = new Uint32Array(height * depth + 1);
   let previousRow = -1;
@@ -57,7 +53,7 @@ export function buildCityMesh(bytes: ArrayBuffer, positionMeters: Position = [0,
     const group = data.getUint16(offset + 8, true), material = data.getUint8(offset + 10);
     const row = z * height + y;
     if (y >= height || z >= depth || x === end || end > width || row < previousRow ||
-        (row === previousRow && x < previousEnd) || !group || !materials.has(material)) {
+        (row === previousRow && x < previousEnd) || !group || !catalog.materials.some(({ id }) => id === material)) {
       throw new Error(`Invalid HCIT run at byte ${offset}`);
     }
     previousRow = row;
@@ -84,6 +80,94 @@ export function buildCityMesh(bytes: ArrayBuffer, positionMeters: Position = [0,
       }
     }
   }
+  return meshRows(size, origin, runs, rowStarts, [...lightBlocks.values()]);
+}
+
+export interface CityTerrainSnapshot {
+  blockKeys: Int32Array;
+  blockBits: Uint8Array;
+  materialBlockKeys: Int32Array;
+  materialBlockOffsets: Uint32Array;
+  materialBlockValues: Uint8Array;
+}
+
+export function projectCityTerrain(snapshot: CityTerrainSnapshot, palette: Uint8Array) {
+  const { blockKeys, blockBits, materialBlockKeys, materialBlockOffsets, materialBlockValues } = snapshot;
+  const count = blockKeys.length / 3;
+  if (!Number.isInteger(count) || count === 0 || blockBits.length !== count * blockBytes ||
+      materialBlockKeys.length !== blockKeys.length || materialBlockOffsets.length !== count + 1 ||
+      materialBlockOffsets[0] !== 0 || materialBlockOffsets[count] !== materialBlockValues.length) {
+    throw new Error("Unvollständiger Stadt-Snapshot.");
+  }
+  const lightBlocks = new Map<string, TerrainBlock>();
+  const min: Cell = [Infinity, Infinity, Infinity], max: Cell = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < count; i++) {
+    const coordinates = blockKeys.slice(i * 3, i * 3 + 3);
+    const [x,y,z] = coordinates;
+    const key = coordinates.join(",");
+    if (lightBlocks.has(key)) throw new Error("Doppelter Belegungsblock im Stadt-Snapshot.");
+    lightBlocks.set(key, { key, coordinates:[x,y,z], bits:blockBits.subarray(i * blockBytes, (i + 1) * blockBytes) });
+    for (let axis = 0; axis < 3; axis++) {
+      min[axis] = Math.min(min[axis], coordinates[axis] * blockSize);
+      max[axis] = Math.max(max[axis], (coordinates[axis] + 1) * blockSize);
+    }
+  }
+  const size: Cell = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
+  const [,height,depth] = size;
+  const rows: RowRun[][] = Array.from({ length:height * depth }, () => []);
+  const seenMaterials = new Set<string>();
+  const cellsInBlock = blockSize ** 3;
+  let occupiedCells = 0;
+  for (let i = 0; i < count; i++) {
+    const coordinates = materialBlockKeys.subarray(i * 3, i * 3 + 3);
+    const key = coordinates.join(",");
+    const bits = lightBlocks.get(key)?.bits;
+    const start = materialBlockOffsets[i], length = materialBlockOffsets[i + 1] - start;
+    if (!bits || seenMaterials.has(key) || (length !== 1 && length !== cellsInBlock)) {
+      throw new Error("Ungültiger Materialblock im Stadt-Snapshot.");
+    }
+    seenMaterials.add(key);
+    const [bx,by,bz] = coordinates.map((value, axis) => value * blockSize - min[axis]);
+    for (let z = 0; z < blockSize; z++) for (let y = 0; y < blockSize; y++) {
+      const row = rows[(z + bz) * height + y + by];
+      let run: RowRun | undefined;
+      for (let x = 0; x < blockSize; x++) {
+        const index = x + blockSize * (y + blockSize * z);
+        const id = materialBlockValues[start + (length === 1 ? 0 : index)];
+        const material = palette[id];
+        const occupied = Boolean(bits[index >> 3] & (1 << (index & 7)));
+        if (occupied !== (id !== 0) || (occupied && !material)) throw new Error("Belegung und Palette des Stadt-Snapshots stimmen nicht überein.");
+        if (!occupied) { run = undefined; continue; }
+        occupiedCells++;
+        if (run?.material === material) run.end++;
+        else {
+          run = { x:bx + x, end:bx + x + 1, material, group:0 };
+          row.push(run);
+        }
+      }
+    }
+  }
+  if (!occupiedCells) throw new Error("Leerer Stadt-Snapshot.");
+  const runs: RowRun[] = [];
+  const rowStarts = new Uint32Array(rows.length + 1);
+  for (let i = 0; i < rows.length; i++) {
+    rows[i].sort((a,b) => a.x - b.x);
+    const first = runs.length;
+    for (const run of rows[i]) {
+      const previous = runs.length > first ? runs[runs.length - 1] : undefined;
+      if (previous?.end === run.x && previous.material === run.material) previous.end = run.end;
+      else runs.push(run);
+    }
+    rowStarts[i + 1] = runs.length - first;
+  }
+  const origin: Cell = [min[0] * cellMeters, min[1] * cellMeters, min[2] * cellMeters];
+  return { mesh:meshRows(size, origin, runs, rowStarts, [...lightBlocks.values()]), occupiedCells };
+}
+
+function meshRows(size: Position, origin: Position, runs: RowRun[], rowStarts: Uint32Array, lightBlocks: TerrainBlock[]): CityMesh {
+  const [,height,depth] = size;
+  const pitch = cellMeters;
+  const materials = new Map(catalog.materials.map(({ id, rgb }) => [id, { rgb, faces: [] as number[], groups: [] as number[] }]));
   for (let row = 1; row < rowStarts.length; row++) rowStarts[row] += rowStarts[row - 1];
   function face(run: RowRun, x: number, y: number, z: number, side: number, u: number, v: number) {
     const batch = materials.get(run.material)!;
@@ -121,6 +205,6 @@ export function buildCityMesh(bytes: ArrayBuffer, positionMeters: Position = [0,
       }
     }
   }
-  return { dimensionsCells: size, cellMeters: pitch, lightBlocks:[...lightBlocks.values()], batches: [...materials].filter(([, m]) => m.groups.length)
+  return { originMeters:origin, dimensionsCells: size, cellMeters: pitch, lightBlocks, batches: [...materials].filter(([, m]) => m.groups.length)
     .map(([materialId, m]) => ({ materialId, rgb: m.rgb, faces: Float32Array.from(m.faces), groupIds: Uint16Array.from(m.groups) })) };
 }
