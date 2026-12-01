@@ -1,0 +1,8 @@
+Vorläufiger SIMD-Build c0f232648746b3fd20924095ded470c53dbb35758ea4d67dc15db19360b16020
+Exit 1. stdout war leer. Relevanter Ausschnitt aus stderr:
+RuntimeError: unreachable
+    at hestia_core.wasm.<hestia_core[3fc67bb4fb5bcb74]::physics::World>::from_terrain (wasm://wasm/hestia_core.wasm-00c9767a:wasm-function[91]:0x135493)
+    at hestia_core.wasm.<hestia_core[3fc67bb4fb5bcb74]::physics::World>::lagoon (wasm://wasm/hestia_core.wasm-00c9767a:wasm-function[182]:0x188e93)
+Node.js v26.13.0
+Isolierte Konstruktoraufrufe: Basis geladen (stateHash 4ad4e8db31dbf3db), verworfene Belegung reproduziert den Panic.
+Der abschließende Regressionstest und die Messwerte stehen in final/fels-unterseiten.txt.

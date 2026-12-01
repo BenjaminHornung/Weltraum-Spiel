@@ -1,0 +1,17 @@
+{
+  "extends": "../../../../../apps/weltraum-browser/tsconfig.json",
+  "compilerOptions": {
+    "typeRoots": [
+      "../../../../../apps/weltraum-browser/node_modules/@types",
+      "../../../../../apps/weltraum-browser/node_modules"
+    ]
+  },
+  "include": [
+    "../../../../../apps/weltraum-browser/src/vite-env.d.ts",
+    "../../../../../apps/weltraum-browser/src/engine-v2/**/*.ts",
+    "../../../../../apps/weltraum-browser/tests/engine-v2/**/*.ts",
+    "../../../../../apps/weltraum-browser/tests/unit/engineV2LightBounds.test.ts",
+    "../../../../../apps/weltraum-browser/tests/unit/lagoon-plants.test.ts",
+    "../../../../../apps/weltraum-browser/playwright.engine-v2.config.ts"
+  ]
+}

@@ -1,6 +1,7 @@
 import { Box3, Ray, Vector3 } from "three";
 import { expect, test } from "vitest";
 import { packLightBounds } from "../../src/engine-v2/lightBounds";
+import { updateCasterPose } from "../../src/engine-v2/voxelLighting";
 
 function candidateBoxes(boxes: readonly Box3[], ray: Ray) {
   const packed = packLightBounds(boxes);
@@ -37,4 +38,18 @@ test("a skipped subtree cannot hide a later body intersected by the ray", () => 
   expect(candidateBoxes(boxes, ray)).toEqual([0, 2, 3]);
   boxes.splice(2, 1);
   expect(candidateBoxes(boxes, ray)).toEqual([0, 2]);
+});
+
+test("the last 0.25 mm of caster motion invalidates both shadow edges before rest", () => {
+  const localBounds = new Box3(new Vector3(0, 0, 0), new Vector3(1, 1, 1));
+  const body = { localBounds, bounds: localBounds.clone(), pose: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1]) };
+  const stoppedPose = new Float32Array([0.00025, 0, 0, 0, 0, 0, 1]);
+  const dirty: Box3[] = [];
+  expect(updateCasterPose(body, stoppedPose, dirty)).toBe(true);
+  const receiverRay = (x: number) => new Ray(new Vector3(x, -1, 0.5), new Vector3(0, 1, 0));
+  expect(candidateBoxes(dirty, receiverRay(0.000125))).toEqual([0]);
+  expect(candidateBoxes(dirty, receiverRay(1.000125))).toEqual([1]);
+  dirty.length = 0;
+  expect(updateCasterPose(body, stoppedPose, dirty)).toBe(false);
+  expect(dirty).toHaveLength(0);
 });

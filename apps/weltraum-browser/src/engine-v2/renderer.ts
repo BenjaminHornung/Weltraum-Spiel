@@ -1,8 +1,8 @@
-import { Box3, Matrix4, Quaternion, Vector3 } from "three";
+import { Box3, Vector3 } from "three";
 import { blockSize, cellMeters, clockMs, type Changes, type Poses } from "./protocol";
 import { bodyMesh, type TerrainProjection } from "./terrain";
-import { lagoonBaseShader, sprengplatzShader } from "./shaders";
-import { createVoxelLighting, type VoxelBody } from "./voxelLighting";
+import { sprengplatzShader } from "./shaders";
+import { createVoxelLighting, updateCasterPose, type VoxelBody } from "./voxelLighting";
 import { createGpuLoad } from "./gpuLoad";
 import { createLagoonScene, plantBuffers } from "./lagoonScene";
 import { landscapeShader } from "./lagoonShaders";
@@ -22,9 +22,6 @@ interface Body extends VoxelBody {
   mesh: Mesh;
   object: GPUBuffer;
   group: GPUBindGroup;
-  historyPose: Float32Array;
-  historyBounds: Box3;
-  radiusFromOrigin: number;
 }
 
 export interface View {
@@ -47,17 +44,6 @@ const normalFormat = "rgba16float";
 const depthFormat = "depth24plus";
 const sun = new Vector3(-0.62, 0.61, 0.49).normalize();
 const blockMeters = blockSize * cellMeters;
-const unitScale = new Vector3(1, 1, 1);
-const historyMovementLimit = 0.0005;
-
-function moveBeyondHistoryLimit(position: Vector3, rotation: Quaternion, body: Body) {
-  const pose = body.historyPose;
-  const translation = Math.hypot(position.x - pose[0], position.y - pose[1], position.z - pose[2]);
-  const { x, y, z, w } = rotation;
-  const chord = Math.min(Math.hypot(x - pose[4], y - pose[5], z - pose[6], w - pose[7]),
-    Math.hypot(x + pose[4], y + pose[5], z + pose[6], w + pose[7]));
-  return translation + 2 * chord * body.radiusFromOrigin >= historyMovementLimit;
-}
 
 function textureTarget(device: GPUDevice, size: GPUExtent3D, format: GPUTextureFormat, copySource = false) {
   const texture = device.createTexture({
@@ -117,7 +103,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   const shadows = lagoon ? await createLandscapeShadows(device, profile.shadowResolution, lagoonAppearance.sun,
     vertexBuffers, plantBuffers, timed, lagoon.drawStaticOccluders) : undefined;
   let coreShadowDirty = true;
-  const lightFormat = lagoon ? "rgba16float" : "r32uint";
+  const lightFormat = "r32uint";
   const lightStride = lagoon ? profile.lightStride : 2;
   const frameData = new Float32Array(28);
   const uniform = (size: number) => device.createBuffer({ size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
@@ -149,14 +135,14 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
         { binding:14, visibility:GPUShaderStage.FRAGMENT, texture:{sampleType:"depth" as const,viewDimension:"2d-array" as const} },
         { binding:15, visibility:GPUShaderStage.FRAGMENT, sampler:{type:"comparison" as const} },
       ] : []),
-      { binding: 3, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: lagoon ? "unfilterable-float" : "uint" } },
+      { binding: 3, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: "uint" } },
       ...[4, 5, 6, 7, 10].map(binding =>
         ({ binding, visibility: GPUShaderStage.FRAGMENT, buffer: { type: "read-only-storage" as const } })),
     ],
   });
   const lightLayout = device.createPipelineLayout({ bindGroupLayouts: [lightingLayout] });
   const module = device.createShaderModule({ label: lagoon ? "Lagune" : "Sprengplatz",
-    code: lagoon ? lagoonBaseShader + landscapeShader(lagoonAppearance, reduced) + (measure ? plantVisibilityShader + groundMaterialProbeShader : "") : sprengplatzShader });
+    code: lagoon ? sprengplatzShader + landscapeShader(lagoonAppearance, reduced) + (measure ? plantVisibilityShader + groundMaterialProbeShader : "") : sprengplatzShader });
   const messages = (await module.getCompilationInfo()).messages.filter(message => message.type === "error");
   if (messages.length) throw new Error(messages.map(message => `${message.lineNum}: ${message.message}`).join("\n"));
   const traceOptions = {
@@ -176,7 +162,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       vertex: { module, entryPoint: "fullScreen" },
       fragment: { module, entryPoint: "halfLight", targets: [{ format: lightFormat }],
         constants: {
-          ...(lagoon ? { lightStride, reuseStableLight: Number(!lightProfile) } : {}),
+          lightStride,
+          reuseStableLight: Number(!lightProfile),
           ...traceOptions,
           rejectDirtyHistory: Number(lightProfile !== "no-dirty-history" && lightProfile !== "no-rays-or-dirty-history"),
         },
@@ -186,7 +173,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       layout: lightLayout,
       vertex: { module, entryPoint: "fullScreen" },
       fragment: { module, entryPoint: lagoon ? "composeLagoon" : "compose",
-        constants: lagoon ? { lightStride } : traceOptions, targets: [{ format }] },
+        constants: { lightStride, ...traceOptions }, targets: [{ format }] },
     }),
     gpuLoad ? createGpuLoad(device, gpuLoad) : undefined,
   ]);
@@ -206,7 +193,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     }),
     device.createRenderPipelineAsync({
       label: "Lagoon water", layout: lightLayout, vertex: { module, entryPoint: "fullScreen" },
-      fragment: { module, entryPoint: "lagoonWater", constants: { lightStride }, targets: [{ format, blend: {
+      fragment: { module, entryPoint: "lagoonWater", constants: { lightStride, ...traceOptions }, targets: [{ format, blend: {
         color: { srcFactor: "src-alpha", dstFactor: "one-minus-src-alpha", operation: "add" },
         alpha: { srcFactor: "one", dstFactor: "one-minus-src-alpha", operation: "add" },
       } }] },
@@ -229,6 +216,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   let frameIndex = 0, inFlight = 0;
   let visibleTerrainMeters = 0;
   let historyValid = false;
+  let stationaryFrames = 0;
   const lastEye = new Vector3(), lastForward = new Vector3(), lastRight = new Vector3(), lastUp = new Vector3();
   let lastTangent = 0;
   // Compose cannot bind its own current render attachments as dummy input for the unused bindings.
@@ -336,7 +324,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     for (const id of removedIds) {
       const body = bodies.get(id);
       if (body) {
-        invalidation.push(lagoon ? body.bounds : body.historyBounds.clone().union(body.bounds).expandByScalar(historyMovementLimit));
+        invalidation.push(body.bounds);
         body.mesh.buffer.destroy();
         body.object.destroy();
         bodies.delete(id);
@@ -353,39 +341,21 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       const pose = new Float32Array([...position, 1, 0, 0, 0, 1]);
       device.queue.writeBuffer(object, 0, pose);
       const worldBounds = bounds.clone().translate(position);
-      invalidation.push(worldBounds.clone());
-      const radiusFromOrigin = Math.hypot(Math.max(Math.abs(bounds.min.x), Math.abs(bounds.max.x)),
-        Math.max(Math.abs(bounds.min.y), Math.abs(bounds.max.y)), Math.max(Math.abs(bounds.min.z), Math.abs(bounds.max.z)));
+      invalidation.push(worldBounds);
       bodies.set(id, { mesh: mesh(faces), object, group: bindUniform(object), localBounds: bounds,
-        bounds: worldBounds, pose, historyPose: pose.slice(), historyBounds: worldBounds.clone(), radiusFromOrigin,
-        bits, size, bitOffset: 0 });
+        bounds: worldBounds, pose, bits, size, bitOffset: 0 });
       bodyMembershipChanged = true;
     }
   }
 
   function updatePoses({ ids, poses }: Poses) {
-    const position = new Vector3(), rotation = new Quaternion(), transform = new Matrix4();
     for (const [index, id] of ids.entries()) {
       const body = bodies.get(id);
       if (!body) continue;
       const values = poses.subarray(index * 7, index * 7 + 7);
-      const { pose } = body;
-      if (values.every((value, axis) => value === pose[axis < 3 ? axis : axis + 1])) continue;
-      position.fromArray(values);
-      rotation.fromArray(values, 3);
-      body.bounds.copy(body.localBounds).applyMatrix4(transform.compose(position, rotation, unitScale));
-      pose.set(values.subarray(0, 3));
-      pose.set(values.subarray(3), 4);
-      device.queue.writeBuffer(body.object, 0, pose);
+      if (!updateCasterPose(body, values, invalidation)) continue;
+      device.queue.writeBuffer(body.object, 0, body.pose);
       bodyPosesChanged = true;
-      // Accumulate drift against the last invalidated pose. Raster and ray geometry both keep the exact pose.
-      if (lagoon || moveBeyondHistoryLimit(position, rotation, body)) {
-        const previous = body.historyBounds.clone();
-        if (!lagoon) previous.expandByScalar(historyMovementLimit);
-        invalidation.push(previous, body.bounds.clone());
-        body.historyBounds.copy(body.bounds);
-        body.historyPose.set(pose);
-      }
     }
   }
 
@@ -456,12 +426,14 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     const index = frameIndex % 2;
     const useHistory = historyValid && lastEye.equals(view.eye) && lastForward.equals(view.forward) &&
       lastRight.equals(view.right) && lastUp.equals(view.up) && lastTangent === view.tangent;
+    stationaryFrames = useHistory ? stationaryFrames + 1 : 0;
     const dirty = useHistory ? invalidation : [];
-    const historyMode = !useHistory ? 0 : bodyPosesChanged || bodyMembershipChanged || dirty.length ? 2 : 1;
+    // The first stationary frame can switch from direct geometry to a cached G-buffer.
+    const historyMode = !useHistory ? 0 : stationaryFrames === 1 || bodyPosesChanged || bodyMembershipChanged || dirty.length ? 2 : 1;
     const lightingRevision = voxelLighting.upload([...bodies.values()], bodyMembershipChanged, bodyPosesChanged, dirty);
     frameData.set([...view.eye, lagoon ? waterTime ?? (performance.now() / 1000) % 4096 : 0, ...view.right, 0, ...view.up, 0, ...view.forward, 0,
       width, height, view.tangent, width / height, ...sunDirection, 0,
-      frameIndex % 4, historyMode, bodies.size, dirty.length]);
+      stationaryFrames % 4, historyMode, bodies.size, dirty.length]);
     bodyMembershipChanged = false;
     bodyPosesChanged = false;
     invalidation.length = 0;
@@ -611,7 +583,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       if (!lagoon) return undefined;
       const pixels=canvas.width*canvas.height;
       const halfPixels=Math.ceil(canvas.width/lightStride)*Math.ceil(canvas.height/lightStride);
-      const targets=buffers ? 52*pixels + 16*halfPixels + (composedImage ? 4*pixels : 0) : 0;
+      const targets=buffers ? 52*pixels + 8*halfPixels + (composedImage ? 4*pixels : 0) : 0;
       let bytes=targets+frame.size+stationaryObject.size+(farObject?.size??0)+16+lagoon.sky.bytes+lagoon.canopy.bytes+
         lagoon.stats.geometryBytes+lagoon.stats.plantBytes+(resolved?.size??0)+readbacks.reduce((sum,r)=>sum+r.buffer.size,0);
       for(const item of terrain.values()) bytes+=item.buffer.size;

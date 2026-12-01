@@ -1,4 +1,4 @@
-import { Box3 } from "three";
+import { Box3, Matrix4, Quaternion, Vector3 } from "three";
 import { blockBytes, type Cell } from "./protocol";
 import type { TerrainBlock } from "./terrain";
 import { packLightBounds } from "./lightBounds";
@@ -16,6 +16,23 @@ export interface VoxelBody {
   bits: Uint32Array<ArrayBuffer>;
   size: Cell;
   bitOffset: number;
+}
+
+const position = new Vector3(), rotation = new Quaternion(), transform = new Matrix4();
+const unitScale = new Vector3(1, 1, 1);
+
+export function updateCasterPose(body: Pick<VoxelBody, "localBounds" | "bounds" | "pose">,
+  values: Float32Array, dirty: Box3[]): boolean {
+  const { pose } = body;
+  if (values.every((value, axis) => value === pose[axis < 3 ? axis : axis + 1])) return false;
+  position.fromArray(values);
+  rotation.fromArray(values, 3);
+  const previous = body.bounds;
+  body.bounds = body.localBounds.clone().applyMatrix4(transform.compose(position, rotation, unitScale));
+  dirty.push(previous, body.bounds);
+  pose.set(values.subarray(0, 3));
+  pose.set(values.subarray(3), 4);
+  return true;
 }
 
 function address(x: number, y: number, z: number, size: readonly number[]) {

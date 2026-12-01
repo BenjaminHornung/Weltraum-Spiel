@@ -1,0 +1,1468 @@
+{
+  "tag": "integration1-vorher-bild",
+  "gpu": "rx",
+  "mode": "boden",
+  "picturesOnly": true,
+  "seed": 17845293,
+  "lock": "C:/IFI_SourceCode/Temp/WeltraumSpiel/.hestia-engine-v2-2.1-measure.lock",
+  "head": "3c61929c7ede25b0816afbc7192fc8a80c36b63d",
+  "status": "PASS",
+  "startedUtc": "2026-12-01T08:29:02.067Z",
+  "session": null,
+  "host": [
+    {
+      "phase": "start",
+      "displays": [
+        {
+          "Name": "Microsoft Remote Display Adapter",
+          "DriverVersion": "10.0.26100.9818",
+          "CurrentRefreshRate": 32,
+          "CurrentHorizontalResolution": 1920,
+          "CurrentVerticalResolution": 1200
+        },
+        {
+          "Name": "AMD Radeon(TM) Graphics",
+          "DriverVersion": "32.0.21045.29003",
+          "CurrentRefreshRate": null,
+          "CurrentHorizontalResolution": null,
+          "CurrentVerticalResolution": null
+        },
+        {
+          "Name": "AMD Radeon RX 7900 XTX",
+          "DriverVersion": "32.0.32029.2010",
+          "CurrentRefreshRate": null,
+          "CurrentHorizontalResolution": null,
+          "CurrentVerticalResolution": null
+        }
+      ],
+      "utc": "2026-12-01T08:29:05.1570166Z",
+      "mcpBrowserLoad": [],
+      "processes": [
+        {
+          "name": "node.exe",
+          "pid": 39920,
+          "parent": 37588,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:33.8860760Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 7468,
+          "parent": 22076,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:34.7167080Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 39532,
+          "parent": 22076,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:34.7259960Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 16768,
+          "parent": 39692,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:34.7655910Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 35004,
+          "parent": 9252,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:34.7692850Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 13480,
+          "parent": 32404,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:34.7719610Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 41280,
+          "parent": 3828,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:34.8928970Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 41412,
+          "parent": 13052,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:34.9278510Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 41616,
+          "parent": 41592,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:35.6854990Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 20184,
+          "parent": 41928,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:36.1224290Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 41236,
+          "parent": 41944,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:36.1282640Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 30212,
+          "parent": 31460,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:26:34.4266580Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 34056,
+          "parent": 33680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:26:35.4507240Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 25684,
+          "parent": 35072,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:26:43.6385500Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 32884,
+          "parent": 32396,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:26:44.5264420Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 6412,
+          "parent": 22076,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:34:04.8957610Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 33420,
+          "parent": 18804,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:34:05.0317600Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 21444,
+          "parent": 8760,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:34:05.0317580Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 31068,
+          "parent": 14552,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:34:05.4461250Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 35108,
+          "parent": 36552,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:34:06.1479570Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 6748,
+          "parent": 39344,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:34:06.1562450Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 30360,
+          "parent": 22076,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:35:07.3637500Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 37356,
+          "parent": 30796,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:35:07.5640610Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 17172,
+          "parent": 31172,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:35:08.3274050Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 35680,
+          "parent": 37580,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:35:08.7975930Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 38092,
+          "parent": 35204,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:55:40.4986030Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29608,
+          "parent": 39800,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:04:20.7394530Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 15880,
+          "parent": 9132,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:04:22.0640390Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 1216,
+          "parent": 22076,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:22:12.1964850Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 38920,
+          "parent": 42764,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:22:12.3673720Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 31304,
+          "parent": 28120,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:22:13.2288360Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 19916,
+          "parent": 43580,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:22:13.5981000Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 41712,
+          "parent": 20900,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:25:40.9064070Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 21048,
+          "parent": 22076,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:27:43.5206160Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 17500,
+          "parent": 43156,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:27:43.5921680Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 42500,
+          "parent": 1200,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:27:43.5957830Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40800,
+          "parent": 13712,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:27:43.7129170Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 38188,
+          "parent": 15532,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:27:44.7271190Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 14760,
+          "parent": 39024,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:27:44.7565750Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 20540,
+          "parent": 45900,
+          "kind": "other",
+          "own": true,
+          "created": "2026-12-01T08:29:01.4759210Z"
+        }
+      ],
+      "logicalProcessors": 32,
+      "totalCpuPercent": 12,
+      "backgroundCpuPercent": 16.15625,
+      "power": {
+        "read": true,
+        "batteryPercent": 255,
+        "acLineStatus": 1
+      },
+      "gpuRows": [],
+      "topBackground": [
+        {
+          "pid": 28132,
+          "percent": 13,
+          "name": "vmmemWSL"
+        },
+        {
+          "pid": 4,
+          "percent": 2.0625,
+          "name": "System"
+        },
+        {
+          "pid": 40236,
+          "percent": 0.625,
+          "name": "WmiPrvSE#3"
+        },
+        {
+          "pid": 6432,
+          "percent": 0.15625,
+          "name": "svchost#47"
+        },
+        {
+          "pid": 15200,
+          "percent": 0.15625,
+          "name": "AdskIdentityManager"
+        },
+        {
+          "pid": 24700,
+          "percent": 0.15625,
+          "name": "CC_Engine_x64"
+        },
+        {
+          "pid": 41712,
+          "percent": 0,
+          "name": "node#32"
+        },
+        {
+          "pid": 41208,
+          "percent": 0,
+          "name": "python#1"
+        }
+      ],
+      "interactiveBrowserLoad": []
+    },
+    {
+      "phase": "ende",
+      "displays": [
+        {
+          "Name": "Microsoft Remote Display Adapter",
+          "DriverVersion": "10.0.26100.9818",
+          "CurrentRefreshRate": 32,
+          "CurrentHorizontalResolution": 1920,
+          "CurrentVerticalResolution": 1200
+        },
+        {
+          "Name": "AMD Radeon(TM) Graphics",
+          "DriverVersion": "32.0.21045.29003",
+          "CurrentRefreshRate": null,
+          "CurrentHorizontalResolution": null,
+          "CurrentVerticalResolution": null
+        },
+        {
+          "Name": "AMD Radeon RX 7900 XTX",
+          "DriverVersion": "32.0.32029.2010",
+          "CurrentRefreshRate": null,
+          "CurrentHorizontalResolution": null,
+          "CurrentVerticalResolution": null
+        }
+      ],
+      "totalCpuPercent": 19,
+      "backgroundCpuPercent": 15.4375,
+      "topBackground": [
+        {
+          "name": "vmmemWSL",
+          "pid": 28132,
+          "percent": 12.46875
+        },
+        {
+          "name": "Launchpad",
+          "pid": 10332,
+          "percent": 0.9375
+        },
+        {
+          "name": "WmiPrvSE#3",
+          "pid": 40236,
+          "percent": 0.625
+        },
+        {
+          "name": "CC_Engine_x64",
+          "pid": 24700,
+          "percent": 0.15625
+        },
+        {
+          "name": "ChatGPT",
+          "pid": 37588,
+          "percent": 0.15625
+        },
+        {
+          "name": "GenuineService",
+          "pid": 37760,
+          "percent": 0.15625
+        },
+        {
+          "name": "svchost#47",
+          "pid": 6432,
+          "percent": 0.15625
+        },
+        {
+          "name": "sqlservr",
+          "pid": 18776,
+          "percent": 0.15625
+        }
+      ],
+      "mcpBrowserLoad": [],
+      "logicalProcessors": 32,
+      "processes": [
+        {
+          "name": "node.exe",
+          "pid": 39920,
+          "parent": 37588,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:33.8860760Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 7468,
+          "parent": 22076,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:34.7167080Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 39532,
+          "parent": 22076,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:34.7259960Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 16768,
+          "parent": 39692,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:34.7655910Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 35004,
+          "parent": 9252,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:34.7692850Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 13480,
+          "parent": 32404,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:34.7719610Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 41280,
+          "parent": 3828,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:34.8928970Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 41412,
+          "parent": 13052,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:34.9278510Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 41616,
+          "parent": 41592,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:35.6854990Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 20184,
+          "parent": 41928,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:36.1224290Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 41236,
+          "parent": 41944,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:25:36.1282640Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 30212,
+          "parent": 31460,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:26:34.4266580Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 34056,
+          "parent": 33680,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:26:35.4507240Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 25684,
+          "parent": 35072,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:26:43.6385500Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 32884,
+          "parent": 32396,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:26:44.5264420Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 6412,
+          "parent": 22076,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:34:04.8957610Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 33420,
+          "parent": 18804,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:34:05.0317600Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 21444,
+          "parent": 8760,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:34:05.0317580Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 31068,
+          "parent": 14552,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:34:05.4461250Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 35108,
+          "parent": 36552,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:34:06.1479570Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 6748,
+          "parent": 39344,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:34:06.1562450Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 30360,
+          "parent": 22076,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:35:07.3637500Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 37356,
+          "parent": 30796,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:35:07.5640610Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 17172,
+          "parent": 31172,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:35:08.3274050Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 35680,
+          "parent": 37580,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:35:08.7975930Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 38092,
+          "parent": 35204,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T07:55:40.4986030Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 29608,
+          "parent": 39800,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:04:20.7394530Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 15880,
+          "parent": 9132,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:04:22.0640390Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 1216,
+          "parent": 22076,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:22:12.1964850Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 38920,
+          "parent": 42764,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:22:12.3673720Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 31304,
+          "parent": 28120,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:22:13.2288360Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 19916,
+          "parent": 43580,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:22:13.5981000Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 41712,
+          "parent": 20900,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:25:40.9064070Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 21048,
+          "parent": 22076,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:27:43.5206160Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 17500,
+          "parent": 43156,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:27:43.5921680Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 42500,
+          "parent": 1200,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:27:43.5957830Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 40800,
+          "parent": 13712,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:27:43.7129170Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 38188,
+          "parent": 15532,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:27:44.7271190Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 14760,
+          "parent": 39024,
+          "kind": "other",
+          "own": false,
+          "created": "2026-12-01T08:27:44.7565750Z"
+        },
+        {
+          "name": "node.exe",
+          "pid": 20540,
+          "parent": 45900,
+          "kind": "other",
+          "own": true,
+          "created": "2026-12-01T08:29:01.4759210Z"
+        }
+      ],
+      "power": {
+        "read": true,
+        "acLineStatus": 1,
+        "batteryPercent": 255
+      },
+      "interactiveBrowserLoad": [],
+      "gpuRows": [],
+      "utc": "2026-12-01T08:29:26.3570338Z"
+    }
+  ],
+  "cases": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "quality": 2,
+      "status": "PASS",
+      "previewScale": 1,
+      "browser": "158.0.8127.37",
+      "adapter": {
+        "vendor": "amd",
+        "device": "0x744c",
+        "architecture": "rdna-3",
+        "description": "AMD Radeon RX 7900 XTX",
+        "isFallbackAdapter": false,
+        "timestampQuery": true
+      },
+      "lagoon": {
+        "plantCount": 7468,
+        "templateCount": 43,
+        "geometryBytes": 9094992,
+        "plantBytes": 17069952,
+        "lodMeters": [
+          0.125,
+          0.25,
+          0.5,
+          1,
+          2,
+          4,
+          8
+        ],
+        "sightMeters": 1000,
+        "quality": 2,
+        "gpuBytes": 344695196,
+        "visibleTerrainMeters": 1048.973382644772,
+        "plantVisibility": {
+          "width": 1920,
+          "height": 1080,
+          "eye": [
+            10,
+            10.5,
+            3
+          ],
+          "forward": [
+            0.05839671193722981,
+            -0.10511408148701366,
+            0.9927441029329067
+          ],
+          "tangent": 0.4663076581549986,
+          "totalInstances": 7468,
+          "submittedInstances": 4183,
+          "plantPixels": 623467,
+          "unmatchedPlantPixels": 0,
+          "complete": true,
+          "visibleInstances": 1142,
+          "visibleWithin150mXZ": 1082,
+          "visibleWithin150m3D": 1082,
+          "totalWithin150mXZ": 4434,
+          "visibleTrees": {
+            "P01_v02": 3,
+            "P05_v05": 2,
+            "P05_v06": 1,
+            "P24_v06": 2,
+            "P24_v07": 1,
+            "P09_v01": 3,
+            "P09_v02": 0,
+            "P09_v03": 0,
+            "P01_v04": 4,
+            "P02_v03": 0,
+            "P20_v06": 2,
+            "P20_v07": 4,
+            "P10_v01": 1,
+            "P10_v02": 2,
+            "P10_v03": 1,
+            "P02_v04": 8,
+            "P03_v02": 0,
+            "P22_v06": 1,
+            "P22_v07": 1,
+            "P03_v04": 1,
+            "P16_v06": 3,
+            "P16_v07": 1,
+            "P16_v08": 3,
+            "P18_v01": 6,
+            "P18_v04": 1,
+            "P19_v01": 2,
+            "P19_v04": 0
+          },
+          "visibleTemplates": {
+            "P01_v02": 3,
+            "P05_v05": 2,
+            "P05_v06": 1,
+            "P24_v06": 2,
+            "P24_v07": 1,
+            "P09_v01": 3,
+            "P09_v02": 0,
+            "P09_v03": 0,
+            "P01_v04": 4,
+            "P02_v03": 0,
+            "P20_v06": 2,
+            "P20_v07": 4,
+            "P10_v01": 1,
+            "P10_v02": 2,
+            "P10_v03": 1,
+            "P02_v04": 8,
+            "P03_v02": 0,
+            "P22_v06": 1,
+            "P22_v07": 1,
+            "P03_v04": 1,
+            "P16_v06": 3,
+            "P16_v07": 1,
+            "P16_v08": 3,
+            "P18_v01": 6,
+            "P18_v04": 1,
+            "P19_v01": 2,
+            "P19_v04": 0,
+            "P11_v01": 17,
+            "P11_v03": 11,
+            "P11_v02": 10,
+            "P13_v01": 13,
+            "P13_v03": 25,
+            "P13_v02": 24,
+            "P30_v01": 143,
+            "P28_v01": 169,
+            "P26_v01": 190,
+            "P08_v01": 149,
+            "P08_v03": 107,
+            "P08_v02": 130,
+            "P12_v01": 25,
+            "P12_v02": 29,
+            "P12_v03": 44,
+            "P14_v03": 3
+          },
+          "visibleDistantTrees": 21,
+          "foregroundPlantPixels": 393449,
+          "foregroundGroundPixels": 223718
+        },
+        "groundMaterials": [
+          {
+            "role": "sand",
+            "count": 5720,
+            "exampleX": 1138,
+            "exampleY": 1070
+          },
+          {
+            "role": "rock",
+            "count": 22378,
+            "exampleX": 118,
+            "exampleY": 1070
+          },
+          {
+            "role": "vegetated",
+            "count": 3548,
+            "exampleX": 98,
+            "exampleY": 1070
+          },
+          {
+            "role": "wetRock",
+            "count": 2319,
+            "exampleX": 1090,
+            "exampleY": 1070
+          }
+        ],
+        "shadowResolution": 2048,
+        "staticShadowGpuMs": 5.94404,
+        "lightStride": 2,
+        "ambientDirections": 8
+      },
+      "images": [
+        {
+          "view": "start",
+          "pose": null,
+          "name": "start-stufe-2.png",
+          "visibility": {
+            "width": 1920,
+            "height": 1080,
+            "eye": [
+              10,
+              10.5,
+              3
+            ],
+            "forward": [
+              0.05839671193722981,
+              -0.10511408148701366,
+              0.9927441029329067
+            ],
+            "tangent": 0.4663076581549986,
+            "totalInstances": 7468,
+            "submittedInstances": 4183,
+            "plantPixels": 623467,
+            "unmatchedPlantPixels": 0,
+            "complete": true,
+            "visibleInstances": 1142,
+            "visibleWithin150mXZ": 1082,
+            "visibleWithin150m3D": 1082,
+            "totalWithin150mXZ": 4434,
+            "visibleTrees": {
+              "P01_v02": 3,
+              "P05_v05": 2,
+              "P05_v06": 1,
+              "P24_v06": 2,
+              "P24_v07": 1,
+              "P09_v01": 3,
+              "P09_v02": 0,
+              "P09_v03": 0,
+              "P01_v04": 4,
+              "P02_v03": 0,
+              "P20_v06": 2,
+              "P20_v07": 4,
+              "P10_v01": 1,
+              "P10_v02": 2,
+              "P10_v03": 1,
+              "P02_v04": 8,
+              "P03_v02": 0,
+              "P22_v06": 1,
+              "P22_v07": 1,
+              "P03_v04": 1,
+              "P16_v06": 3,
+              "P16_v07": 1,
+              "P16_v08": 3,
+              "P18_v01": 6,
+              "P18_v04": 1,
+              "P19_v01": 2,
+              "P19_v04": 0
+            },
+            "visibleTemplates": {
+              "P01_v02": 3,
+              "P05_v05": 2,
+              "P05_v06": 1,
+              "P24_v06": 2,
+              "P24_v07": 1,
+              "P09_v01": 3,
+              "P09_v02": 0,
+              "P09_v03": 0,
+              "P01_v04": 4,
+              "P02_v03": 0,
+              "P20_v06": 2,
+              "P20_v07": 4,
+              "P10_v01": 1,
+              "P10_v02": 2,
+              "P10_v03": 1,
+              "P02_v04": 8,
+              "P03_v02": 0,
+              "P22_v06": 1,
+              "P22_v07": 1,
+              "P03_v04": 1,
+              "P16_v06": 3,
+              "P16_v07": 1,
+              "P16_v08": 3,
+              "P18_v01": 6,
+              "P18_v04": 1,
+              "P19_v01": 2,
+              "P19_v04": 0,
+              "P11_v01": 17,
+              "P11_v03": 11,
+              "P11_v02": 10,
+              "P13_v01": 13,
+              "P13_v03": 25,
+              "P13_v02": 24,
+              "P30_v01": 143,
+              "P28_v01": 169,
+              "P26_v01": 190,
+              "P08_v01": 149,
+              "P08_v03": 107,
+              "P08_v02": 130,
+              "P12_v01": 25,
+              "P12_v02": 29,
+              "P12_v03": 44,
+              "P14_v03": 3
+            },
+            "visibleDistantTrees": 21,
+            "foregroundPlantPixels": 393449,
+            "foregroundGroundPixels": 223718
+          },
+          "ground": {
+            "width": 1920,
+            "height": 1080,
+            "soilPixels": 543708,
+            "plantPixels": 623467,
+            "plantShare": 0.5341675412855827,
+            "darkest": [
+              100,
+              93,
+              85
+            ],
+            "brightest": [
+              236,
+              213,
+              178
+            ],
+            "groundTexture": {
+              "width": 960,
+              "height": 540,
+              "origins": 127792,
+              "interpolation": "bilinear",
+              "horizontal": 0.029521593388510025,
+              "vertical": 0.03283299821021654,
+              "meanAbsoluteDifferenceSum": 0.06235459159872656,
+              "nearest": {
+                "horizontal": 0.03269083091504783,
+                "vertical": 0.03660610731174796,
+                "meanAbsoluteDifferenceSum": 0.06929693822679579
+              }
+            },
+            "mask": "start-stufe-2-maske.png"
+          }
+        },
+        {
+          "view": "vordergrund",
+          "pose": {
+            "eye": [
+              10,
+              8.5,
+              1
+            ],
+            "target": [
+              12,
+              4.2,
+              16
+            ]
+          },
+          "name": "vordergrund-stufe-2.png",
+          "visibility": {
+            "width": 1920,
+            "height": 1080,
+            "eye": [
+              10,
+              8.5,
+              1
+            ],
+            "forward": [
+              0.12713091355997264,
+              -0.27333146415394116,
+              0.9534818516997947
+            ],
+            "tangent": 0.4663076581549986,
+            "totalInstances": 7468,
+            "submittedInstances": 3888,
+            "plantPixels": 603798,
+            "unmatchedPlantPixels": 0,
+            "complete": true,
+            "visibleInstances": 1065,
+            "visibleWithin150mXZ": 971,
+            "visibleWithin150m3D": 971,
+            "totalWithin150mXZ": 4412,
+            "visibleTrees": {
+              "P01_v02": 2,
+              "P05_v05": 2,
+              "P05_v06": 1,
+              "P24_v06": 3,
+              "P24_v07": 1,
+              "P09_v01": 3,
+              "P09_v02": 0,
+              "P09_v03": 0,
+              "P01_v04": 4,
+              "P02_v03": 1,
+              "P20_v06": 2,
+              "P20_v07": 4,
+              "P10_v01": 1,
+              "P10_v02": 2,
+              "P10_v03": 1,
+              "P02_v04": 8,
+              "P03_v02": 0,
+              "P22_v06": 3,
+              "P22_v07": 1,
+              "P03_v04": 2,
+              "P16_v06": 3,
+              "P16_v07": 1,
+              "P16_v08": 3,
+              "P18_v01": 4,
+              "P18_v04": 1,
+              "P19_v01": 2,
+              "P19_v04": 1
+            },
+            "visibleTemplates": {
+              "P01_v02": 2,
+              "P05_v05": 2,
+              "P05_v06": 1,
+              "P24_v06": 3,
+              "P24_v07": 1,
+              "P09_v01": 3,
+              "P09_v02": 0,
+              "P09_v03": 0,
+              "P01_v04": 4,
+              "P02_v03": 1,
+              "P20_v06": 2,
+              "P20_v07": 4,
+              "P10_v01": 1,
+              "P10_v02": 2,
+              "P10_v03": 1,
+              "P02_v04": 8,
+              "P03_v02": 0,
+              "P22_v06": 3,
+              "P22_v07": 1,
+              "P03_v04": 2,
+              "P16_v06": 3,
+              "P16_v07": 1,
+              "P16_v08": 3,
+              "P18_v01": 4,
+              "P18_v04": 1,
+              "P19_v01": 2,
+              "P19_v04": 1,
+              "P11_v01": 17,
+              "P11_v03": 11,
+              "P11_v02": 12,
+              "P13_v01": 16,
+              "P13_v03": 27,
+              "P13_v02": 23,
+              "P30_v01": 134,
+              "P28_v01": 159,
+              "P26_v01": 163,
+              "P08_v01": 131,
+              "P08_v03": 100,
+              "P08_v02": 122,
+              "P12_v01": 22,
+              "P12_v02": 29,
+              "P12_v03": 40,
+              "P14_v03": 3
+            },
+            "visibleDistantTrees": 25,
+            "foregroundPlantPixels": 163037,
+            "foregroundGroundPixels": 510259
+          },
+          "ground": {
+            "width": 1920,
+            "height": 1080,
+            "soilPixels": 922773,
+            "plantPixels": 603798,
+            "plantShare": 0.39552565848558635,
+            "darkest": [
+              90,
+              79,
+              71
+            ],
+            "brightest": [
+              235,
+              211,
+              172
+            ],
+            "groundTexture": {
+              "width": 960,
+              "height": 540,
+              "origins": 220746,
+              "interpolation": "bilinear",
+              "horizontal": 0.02324100318205364,
+              "vertical": 0.029370172330072365,
+              "meanAbsoluteDifferenceSum": 0.052611175512126004,
+              "nearest": {
+                "horizontal": 0.025295629476760645,
+                "vertical": 0.031210730504522173,
+                "meanAbsoluteDifferenceSum": 0.05650635998128282
+              }
+            },
+            "mask": "vordergrund-stufe-2-maske.png"
+          }
+        },
+        {
+          "view": "ferne",
+          "pose": {
+            "eye": [
+              25,
+              9.5,
+              38
+            ],
+            "target": [
+              129,
+              43,
+              580
+            ]
+          },
+          "name": "ferne-stufe-2.png",
+          "visibility": {
+            "width": 1920,
+            "height": 1080,
+            "eye": [
+              25,
+              9.5,
+              38
+            ],
+            "forward": [
+              0.1880979323808192,
+              0.06058923783420619,
+              0.9802796091385001
+            ],
+            "tangent": 0.4663076581549986,
+            "totalInstances": 7468,
+            "submittedInstances": 1896,
+            "plantPixels": 290602,
+            "unmatchedPlantPixels": 0,
+            "complete": true,
+            "visibleInstances": 494,
+            "visibleWithin150mXZ": 400,
+            "visibleWithin150m3D": 400,
+            "totalWithin150mXZ": 4621,
+            "visibleTrees": {
+              "P01_v02": 1,
+              "P05_v05": 1,
+              "P05_v06": 1,
+              "P24_v06": 1,
+              "P24_v07": 1,
+              "P09_v01": 1,
+              "P09_v02": 0,
+              "P09_v03": 1,
+              "P01_v04": 2,
+              "P02_v03": 0,
+              "P20_v06": 3,
+              "P20_v07": 3,
+              "P10_v01": 1,
+              "P10_v02": 1,
+              "P10_v03": 1,
+              "P02_v04": 3,
+              "P03_v02": 1,
+              "P22_v06": 2,
+              "P22_v07": 0,
+              "P03_v04": 1,
+              "P16_v06": 2,
+              "P16_v07": 2,
+              "P16_v08": 1,
+              "P18_v01": 7,
+              "P18_v04": 1,
+              "P19_v01": 1,
+              "P19_v04": 1
+            },
+            "visibleTemplates": {
+              "P01_v02": 1,
+              "P05_v05": 1,
+              "P05_v06": 1,
+              "P24_v06": 1,
+              "P24_v07": 1,
+              "P09_v01": 1,
+              "P09_v02": 0,
+              "P09_v03": 1,
+              "P01_v04": 2,
+              "P02_v03": 0,
+              "P20_v06": 3,
+              "P20_v07": 3,
+              "P10_v01": 1,
+              "P10_v02": 1,
+              "P10_v03": 1,
+              "P02_v04": 3,
+              "P03_v02": 1,
+              "P22_v06": 2,
+              "P22_v07": 0,
+              "P03_v04": 1,
+              "P16_v06": 2,
+              "P16_v07": 2,
+              "P16_v08": 1,
+              "P18_v01": 7,
+              "P18_v04": 1,
+              "P19_v01": 1,
+              "P19_v04": 1,
+              "P11_v01": 8,
+              "P11_v03": 6,
+              "P11_v02": 7,
+              "P13_v01": 5,
+              "P13_v03": 13,
+              "P13_v02": 12,
+              "P30_v01": 64,
+              "P28_v01": 73,
+              "P26_v01": 68,
+              "P08_v01": 60,
+              "P08_v03": 44,
+              "P08_v02": 49,
+              "P12_v01": 16,
+              "P12_v02": 10,
+              "P12_v03": 19,
+              "P14_v03": 0
+            },
+            "visibleDistantTrees": 30,
+            "foregroundPlantPixels": 233029,
+            "foregroundGroundPixels": 390274
+          },
+          "ground": {
+            "width": 1920,
+            "height": 1080,
+            "soilPixels": 509203,
+            "plantPixels": 290602,
+            "plantShare": 0.3633410643844437,
+            "darkest": [
+              95,
+              83,
+              71
+            ],
+            "brightest": [
+              188,
+              181,
+              162
+            ],
+            "groundTexture": {
+              "width": 960,
+              "height": 540,
+              "origins": 121880,
+              "interpolation": "bilinear",
+              "horizontal": 0.01894126059135962,
+              "vertical": 0.025207806701127294,
+              "meanAbsoluteDifferenceSum": 0.04414906729248691,
+              "nearest": {
+                "horizontal": 0.020187044564376592,
+                "vertical": 0.02692640651779113,
+                "meanAbsoluteDifferenceSum": 0.04711345108216772
+              }
+            },
+            "mask": "ferne-stufe-2-maske.png"
+          }
+        }
+      ],
+      "imageChecks": {
+        "startVariants": 38,
+        "startTrees": 18,
+        "startForegroundShare": 0.6375081622964287,
+        "closeForegroundShare": 0.24214758442052234,
+        "missingDenseCrowns": [],
+        "farTrees": 30
+      },
+      "timerFrames": 0
+    }
+  ],
+  "sha256": {
+    "biomeAppearance.ts": "d4d4220ae4d966cacbe1a2231ce553c6be6813bdec6bdcb0564b6cb1e58628e0",
+    "camera.ts": "f9614e568f90fc3fbce067812d20a12e557b1fbc73dbadeca7dbf42515f40b45",
+    "canopyShade.ts": "9ec34a617dfc4564784933c52d930979bf8073d413aa81a7a031fc603e8b4eb5",
+    "gpuLoad.ts": "ba3a87aecdcb34d30589af0acddc4037e03402ce8f9081751c9b95129bbe2d3e",
+    "groundMaterialProbe.ts": "edb70f7d813bf90978a8f46fb745ca75c4c48bad436950da3fbb8880bf6c2f4a",
+    "index.ts": "d5967a0dfad96c844fb174c6a4221b8081e6441ed800d8c16a69d936d45c8e3a",
+    "lagoon-plant-models.bin": "d650e6688bd71b2a609a826a383fe051338ff8fcdb210103d2642a9bd4d69b6b",
+    "lagoon-plant-models.json": "80e631c28eb8c1dfd34729db46e94dd2746a986b4acde45092f3f4f415f73732",
+    "lagoonLandscape.ts": "ec49bf55d8f3275e6ee6f6f682c830109a85d1497a510afc45ba120e169e5d78",
+    "lagoonPlantModels.ts": "9210a4f0204ad88c68c4d9945be697f06dedff7e6aa377400bad80f0c232a296",
+    "lagoonPlants.ts": "cb8967e7e2a63f74a31ddff43c0ba570d05a47ac80c873a8e44d2da52fc79ffd",
+    "lagoonProfiles.ts": "f5194bb21cc1dd426af22cc6f78b5b33811e221c92fbd2011883702594eacf98",
+    "lagoonQuality.ts": "f3011d2b98ec109bf9774870bbdad115cb3d1100d44a8a8972c0281942e91d7f",
+    "lagoonRocks.ts": "b8db32377f2fe458b4429947f8c1f6eeaf5e290021cefd2ad515e481bc5090c6",
+    "lagoonScene.ts": "b40da3fbcdf2f7cc5846c36c7c312fa8587ed0da5e670e6fc7d683d2e2e1f782",
+    "lagoonShaders.ts": "155cd27764db8b0a96718f71229dcfdde85b9c415de4c53fa34a195fd344fc5d",
+    "lagoonSky.ts": "71b531b808e9700e6f9eddb9cd204b830540b071e5c4f6dfb9c0c7864a6914d8",
+    "lagoonTerrain.ts": "bd17e3dc0eacc03a6272c13b6c9e772d22332fef39d5a298eab2686bcc406bf6",
+    "landscapeShadows.ts": "aa08ccac2797ce39e966e980e1258178b30947fb55421ae192b5090b59563678",
+    "lightBounds.ts": "d6fed047fcef5f8b707319151822f272d93e551b1f1d14499df264abc9f97c9e",
+    "particles.ts": "58ec7a0b742fb80bd8f4ade130d66d14286ea1cbca4b613b55be86d4faae0e3f",
+    "plantLayer.ts": "a3740807e98d4eced2f18340cb068ae256d5ff7c37b699f9f33777253ef5bed8",
+    "plantVisibilityProbe.ts": "93a37c1c18a268349c5b64c78cff399db60f4ddda2fa737ca6ad2874c30a3b38",
+    "protocol.ts": "66b9557a70a42ae86dfa14c81d714e5bd3a51d41c91fcdb0d3be1428b1e7b4e6",
+    "renderer.ts": "5c4dfb8915eef28ebafa20ad2ff91f9135ad15b2d8f342b9895ef9279bef4ded",
+    "shaders.ts": "99c6dce0c0c95f30cb2d5ed5f9bc7798b40ad56895e19165c8bbb5ee2e58dacd",
+    "simulation.worker.ts": "ecbcb3a8e9b0fc90d4cac4dc41c7adc4075b0cb4d343a01402e98a48ed9f97fc",
+    "terrain.ts": "7c3d14b8a45f8c0073f1cdf79eb34c1e80cbe33f63905b6acda80eb91e199ad0",
+    "voxelLighting.ts": "7ba9c8b85c8bfb7e231e72fb0d313f68eeefbf3c6a15a6cb9ddf16c923bace89",
+    "webgpu-globals.d.ts": "71252fdbd5cb20e5284077c42bbdf7e92efa1d834e4e86651015d494138d2abe",
+    "../../public/engine-v2/simd/hestia_core.js": "8a38e1104f197e1578f1b609bacdb5107bb8643440aac75b409d71a93a633628",
+    "../../public/engine-v2/simd/hestia_core_bg.wasm": "db8e565821a4512dc3e87f243a430ae414536d4d3f24c8ae86caf5aac0288584"
+  },
+  "endedUtc": "2026-12-01T08:29:26.551Z"
+}

@@ -138,7 +138,7 @@ fn landscapeColor(pixel:vec2i,p:vec4f,surface:vec4f)->vec3f {
     let ambient=landscapeAmbient(p.xyz,lightNormal,ledgeWeight);
     color=ground.albedo;
     var lit=vec2f(1);
-    if(p.w<1.5) { lit=upsample(pixel,p,n); }
+    if(p.w<1.5) { lit=reconstructLight(pixel,p,surface); }
     let sun= min(shadow,mix(lit.x,max(lit.x,.84*shadow),.72*shore));
     // Keep both sides of the physical boundary on the same irradiance scale.
     // At an open face the existing ambient term includes ground bounce. Inside a

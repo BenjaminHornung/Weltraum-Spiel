@@ -1,0 +1,62 @@
+{
+  rightWallOutline: { elevation: 9, original: 44, current: 7 },
+  middleWallOutline: { elevation: 6.25, original: 20, current: 0 }
+}
+{
+  seed: 17845293,
+  columns: 262144,
+  rockSpanBytes: 64162,
+  overhangColumns: { near: 14259, right: 45, middle: 93, core: 5481 },
+  terraceProfiles: [
+    {
+      name: 'east shore',
+      axis: 'x',
+      fixed: 4.0625,
+      maxFlatRunMeters: 9.375
+    },
+    {
+      name: 'camera-hit right wall',
+      axis: 'x',
+      fixed: 35.9375,
+      maxFlatRunMeters: 5.5
+    },
+    {
+      name: 'upper right wall',
+      axis: 'x',
+      fixed: 36.4375,
+      maxFlatRunMeters: 2.25
+    },
+    {
+      name: 'screen-right shelf',
+      axis: 'z',
+      fixed: -17.8125,
+      maxFlatRunMeters: 10
+    },
+    {
+      name: 'middle island',
+      axis: 'x',
+      fixed: 52.0625,
+      maxFlatRunMeters: 10.125
+    }
+  ],
+  farRelief: {
+    rightRidge: 83.5,
+    leftRidge: 62.25,
+    ridgeSaddle: 2.375,
+    rightBench: 31.625,
+    leftBench: 21.125,
+    farLeftIsland: 157,
+    farRightIsland: 171.75,
+    farSaddle: 2.625
+  },
+  reliefBlastCell: [ 93, 64, 384 ]
+}
+{
+  seed: 781346,
+  columns: 262144,
+  rockSpanBytes: 66520,
+  overhangColumns: { near: 15210, right: 373, middle: 104, core: 6000 },
+  terraceProfiles: undefined,
+  farRelief: undefined,
+  reliefBlastCell: [ 152, 56, 384 ]
+}

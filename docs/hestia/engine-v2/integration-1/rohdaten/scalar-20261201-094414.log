@@ -1,0 +1,53 @@
+**********************
+PowerShell transcript start
+Start time: 20261201094414
+Username: BenniPC\benni
+RunAs User: BenniPC\benni
+Configuration Name: 
+Machine: BENNIPC (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1130-1169-0_26.1130.1169.0_x64__3k8sg7r9htsxt\dependencies\native\powershell\pwsh.dll -Command try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}
+# PowerShell/PowerShell#27899: a denied ancestor can leave $PWD unset and the
+# filesystem drive at its root. Use the process cwd without resolving it again.
+# A successful startup or a profile that changed location has already set $PWD.
+& {
+    if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') { return }
+    if ($null -ne $ExecutionContext.SessionState.PSVariable.GetValue('global:PWD')) { return }
+    $drive = $ExecutionContext.SessionState.Drive.Current
+    $cwd = [Environment]::CurrentDirectory
+    if ($drive.Provider.Name -eq 'FileSystem' -and !$drive.CurrentLocation -and
+        $drive.Root -eq [IO.Path]::GetPathRoot($cwd) -and $cwd.Length -gt $drive.Root.Length) {
+        $drive.CurrentLocation = $cwd.Substring($drive.Root.Length)
+        Microsoft.PowerShell.Utility\Set-Variable -Name PWD -Scope Global -Value $ExecutionContext.SessionState.Path.CurrentLocation -Force
+    }
+}
+./build-local.ps1 scalar
+Process ID: 42168
+PSVersion: 7.6.9
+PSEdition: Core
+GitCommitId: 7.6.9
+OS: Microsoft Windows 10.0.26300
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+
+
+wasm-bindgen 0.2.130
+RUSTFLAGS=-C target-feature=-simd128 cargo build --manifest-path E:\DEV\Weltraum-Spiel\Integration-1/engine/hestia-core/Cargo.toml --locked --release --lib --target wasm32-unknown-unknown
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Integration-1\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 27.77s
+wasm-bindgen E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/scalar/wasm32-unknown-unknown/release/hestia_core.wasm --target web --no-typescript --out-dir E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/scalar/wasm32-unknown-unknown/release/web
+
+hestia_core.js SHA256 DBD12D347BBBB144D13061DC8D34953C8C7C0E1D89F9116DC52BFF91B67E8B09
+hestia_core_bg.wasm SHA256 D0EFF7AB9BB8DC12CB5731D8C928152BA8D60E15D7439D6F8E11B53FE46253B4
+Exit 0
+**********************
+PowerShell transcript end
+End time: 20261201094442
+**********************

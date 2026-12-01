@@ -1,0 +1,368 @@
+{
+  "passed": true,
+  "pairedHashesMatch": true,
+  "totalSteps": 14400,
+  "historicalArchive": "d71f1f10d7be28187b5744b4b7c9be6d7961af7240ece95694e509d6a24239fb",
+  "runs": [
+    {
+      "name": "scalar-hall-baseline-real-1",
+      "steps": 600,
+      "finalStateHash": "9368f89147bd5f15",
+      "trajectoryHash": "41979f5821e1d5df1e3e672bb27bf2bbfa4c6a604470158fb11bc6d97eef5808",
+      "historicalTrajectoryHash": "41979f5821e1d5df1e3e672bb27bf2bbfa4c6a604470158fb11bc6d97eef5808",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "scalar-hall-baseline-real-2",
+      "steps": 600,
+      "finalStateHash": "9368f89147bd5f15",
+      "trajectoryHash": "41979f5821e1d5df1e3e672bb27bf2bbfa4c6a604470158fb11bc6d97eef5808",
+      "historicalTrajectoryHash": "41979f5821e1d5df1e3e672bb27bf2bbfa4c6a604470158fb11bc6d97eef5808",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "scalar-hall-continuous-real-1",
+      "steps": 600,
+      "finalStateHash": "ebbef3d884e6b42e",
+      "trajectoryHash": "c9b33a3b85053f8e511f4144ea05d5f825506f2426dcff3ec15a930816c874df",
+      "historicalTrajectoryHash": "c9b33a3b85053f8e511f4144ea05d5f825506f2426dcff3ec15a930816c874df",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "scalar-hall-continuous-real-2",
+      "steps": 600,
+      "finalStateHash": "ebbef3d884e6b42e",
+      "trajectoryHash": "c9b33a3b85053f8e511f4144ea05d5f825506f2426dcff3ec15a930816c874df",
+      "historicalTrajectoryHash": "c9b33a3b85053f8e511f4144ea05d5f825506f2426dcff3ec15a930816c874df",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "scalar-hall-empty-commands-real-1",
+      "steps": 600,
+      "finalStateHash": "9368f89147bd5f15",
+      "trajectoryHash": "41979f5821e1d5df1e3e672bb27bf2bbfa4c6a604470158fb11bc6d97eef5808",
+      "historicalTrajectoryHash": "41979f5821e1d5df1e3e672bb27bf2bbfa4c6a604470158fb11bc6d97eef5808",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "scalar-hall-empty-commands-real-2",
+      "steps": 600,
+      "finalStateHash": "9368f89147bd5f15",
+      "trajectoryHash": "41979f5821e1d5df1e3e672bb27bf2bbfa4c6a604470158fb11bc6d97eef5808",
+      "historicalTrajectoryHash": "41979f5821e1d5df1e3e672bb27bf2bbfa4c6a604470158fb11bc6d97eef5808",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "scalar-hall-impact-pressure-real-1",
+      "steps": 900,
+      "finalStateHash": "dd48e8bf07489547",
+      "trajectoryHash": "6427b8f62a0cbff52539c553dcf61a7efe208189b56f9e1405b46ed4b87bf5c9",
+      "historicalTrajectoryHash": "6427b8f62a0cbff52539c553dcf61a7efe208189b56f9e1405b46ed4b87bf5c9",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "scalar-hall-impact-pressure-real-2",
+      "steps": 900,
+      "finalStateHash": "dd48e8bf07489547",
+      "trajectoryHash": "6427b8f62a0cbff52539c553dcf61a7efe208189b56f9e1405b46ed4b87bf5c9",
+      "historicalTrajectoryHash": "6427b8f62a0cbff52539c553dcf61a7efe208189b56f9e1405b46ed4b87bf5c9",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "scalar-hall-limit1-real-1",
+      "steps": 900,
+      "finalStateHash": "759d58d142affd28",
+      "trajectoryHash": "4bef3de15ec59fe55424b47efa64ee7ace0d141261cbd14a44771a05a010d8eb",
+      "historicalTrajectoryHash": "4bef3de15ec59fe55424b47efa64ee7ace0d141261cbd14a44771a05a010d8eb",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "scalar-hall-limit1-real-2",
+      "steps": 900,
+      "finalStateHash": "759d58d142affd28",
+      "trajectoryHash": "4bef3de15ec59fe55424b47efa64ee7ace0d141261cbd14a44771a05a010d8eb",
+      "historicalTrajectoryHash": "4bef3de15ec59fe55424b47efa64ee7ace0d141261cbd14a44771a05a010d8eb",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "simd-hall-baseline-real-1",
+      "steps": 600,
+      "finalStateHash": "11aeeb78cd565516",
+      "trajectoryHash": "2f4fd12118634d6e28d661d46768a547bd029ed64531d439354f2f2ab6fb73b4",
+      "historicalTrajectoryHash": "2f4fd12118634d6e28d661d46768a547bd029ed64531d439354f2f2ab6fb73b4",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "simd-hall-baseline-real-2",
+      "steps": 600,
+      "finalStateHash": "11aeeb78cd565516",
+      "trajectoryHash": "2f4fd12118634d6e28d661d46768a547bd029ed64531d439354f2f2ab6fb73b4",
+      "historicalTrajectoryHash": "2f4fd12118634d6e28d661d46768a547bd029ed64531d439354f2f2ab6fb73b4",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "simd-hall-continuous-real-1",
+      "steps": 600,
+      "finalStateHash": "a11eb06428415ba2",
+      "trajectoryHash": "a04b814c8a0c08f99996cfc26a696a603cff3ee46625911521ae84413ab43170",
+      "historicalTrajectoryHash": "a04b814c8a0c08f99996cfc26a696a603cff3ee46625911521ae84413ab43170",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "simd-hall-continuous-real-2",
+      "steps": 600,
+      "finalStateHash": "a11eb06428415ba2",
+      "trajectoryHash": "a04b814c8a0c08f99996cfc26a696a603cff3ee46625911521ae84413ab43170",
+      "historicalTrajectoryHash": "a04b814c8a0c08f99996cfc26a696a603cff3ee46625911521ae84413ab43170",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "simd-hall-empty-commands-real-1",
+      "steps": 600,
+      "finalStateHash": "11aeeb78cd565516",
+      "trajectoryHash": "2f4fd12118634d6e28d661d46768a547bd029ed64531d439354f2f2ab6fb73b4",
+      "historicalTrajectoryHash": "2f4fd12118634d6e28d661d46768a547bd029ed64531d439354f2f2ab6fb73b4",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "simd-hall-empty-commands-real-2",
+      "steps": 600,
+      "finalStateHash": "11aeeb78cd565516",
+      "trajectoryHash": "2f4fd12118634d6e28d661d46768a547bd029ed64531d439354f2f2ab6fb73b4",
+      "historicalTrajectoryHash": "2f4fd12118634d6e28d661d46768a547bd029ed64531d439354f2f2ab6fb73b4",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "simd-hall-impact-pressure-real-1",
+      "steps": 900,
+      "finalStateHash": "34c8656b2b0f0112",
+      "trajectoryHash": "c9446184e5e6030e8f5cef037deab97fed0f22e20cf1da751c3f92d5d72fcc8e",
+      "historicalTrajectoryHash": "c9446184e5e6030e8f5cef037deab97fed0f22e20cf1da751c3f92d5d72fcc8e",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "simd-hall-impact-pressure-real-2",
+      "steps": 900,
+      "finalStateHash": "34c8656b2b0f0112",
+      "trajectoryHash": "c9446184e5e6030e8f5cef037deab97fed0f22e20cf1da751c3f92d5d72fcc8e",
+      "historicalTrajectoryHash": "c9446184e5e6030e8f5cef037deab97fed0f22e20cf1da751c3f92d5d72fcc8e",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "simd-hall-limit1-real-1",
+      "steps": 900,
+      "finalStateHash": "f5aaa17e43133510",
+      "trajectoryHash": "77e445d34cd068c41cabea4f657f525a8280d48599767344252146f64aa3632a",
+      "historicalTrajectoryHash": "77e445d34cd068c41cabea4f657f525a8280d48599767344252146f64aa3632a",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    },
+    {
+      "name": "simd-hall-limit1-real-2",
+      "steps": 900,
+      "finalStateHash": "f5aaa17e43133510",
+      "trajectoryHash": "77e445d34cd068c41cabea4f657f525a8280d48599767344252146f64aa3632a",
+      "historicalTrajectoryHash": "77e445d34cd068c41cabea4f657f525a8280d48599767344252146f64aa3632a",
+      "summaryMatches": {
+        "steps": true,
+        "finalStateHash": true,
+        "trajectoryHash": true,
+        "firstBody": true,
+        "firstBodyFracture": true,
+        "firstReturn": true
+      },
+      "balanced": true,
+      "inputsMatch": true,
+      "stepDigestsMatch": true
+    }
+  ]
+}

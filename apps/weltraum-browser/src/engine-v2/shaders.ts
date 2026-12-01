@@ -1,7 +1,7 @@
 import { blockSize, cellMeters } from "./protocol";
 import { brickCount, coarseCount, terrainBricks } from "./voxelLighting";
 
-const sharedShader = /* wgsl */ `
+export const sprengplatzShader = /* wgsl */ `
 struct Frame {
   eye: vec4f,
   right: vec4f,
@@ -40,7 +40,7 @@ struct Body {
 @group(1) @binding(0) var<uniform> object: Object;
 
 override lagoonMode: bool = false;
-override reuseStableLight: bool = false;
+override reuseStableLight: bool = true;
 override lightStride: i32 = 2;
 override traceBodies: bool = true;
 override traceTerrain: bool = true;
@@ -227,109 +227,22 @@ fn invalidatedAt(point: vec4f, sunInverse: vec3f) -> bool {
   return false;
 }
 
-`;
-
-export const lagoonBaseShader = sharedShader + /* wgsl */ `
-@group(0) @binding(3) var history: texture_2d<f32>;
-
-fn phaseOffset(phase: u32) -> vec2i {
-  let quadrant=vec2i(i32(phase & 1u), i32(phase >> 1u));
-  return quadrant*(lightStride/2)+vec2i(lightStride/4);
-}
-
-fn samplePixel(pixel: vec2i, phase: u32) -> vec2i {
-  return min(pixel * lightStride + phaseOffset(phase), vec2i(frame.screen.xy) - 1);
-}
-
-fn compatible(point: vec4f, candidate: vec4f, normal: vec3f, candidateNormal: vec3f) -> bool {
-  if (candidate.w == 0.0 || dot(normal, candidateNormal) < 0.99) { return false; }
-  let delta = point.xyz - candidate.xyz;
-  return abs(dot(delta, normal)) < 0.045 && abs(dot(delta, frame.forward.xyz)) < 0.28;
-}
-
-@fragment fn halfLight(@builtin(position) pixel: vec4f) -> @location(0) vec4f {
-  let halfPixel = vec2i(pixel.xy);
-  let phase = u32(frame.control.x);
-  let sample = samplePixel(halfPixel, phase);
-  let point = textureLoad(positions, sample, 0);
-  if (point.w == 0.0) { return vec4f(0); }
-  if (point.w > 1.5) { return vec4f(1, 1, 0, 1); }
-  let normal = textureLoad(normals, sample, 0).xyz;
-  if (frame.control.y != 0.0) {
-    let oldSample = samplePixel(halfPixel, (phase + 3u) % 4u);
-    let previous = textureLoad(history, halfPixel, 0);
-    let oldPoint = textureLoad(oldPositions, oldSample, 0);
-    let oldNormal = textureLoad(oldNormals, oldSample, 0).xyz;
-    if (previous.w == 0.0 || !compatible(point, oldPoint, normal, oldNormal)) {
-      return vec4f(lighting(point.xyz, normal), 0, 1);
-    }
-    // History contains all four phases, including surfaces that were just removed.
-    if (rejectDirtyHistory && frame.control.w != 0.0) {
-      let sunInverse = inverseDirection(frame.sun.xyz);
-      let sampleCount = select(4u, 1u, lightStride == 1);
-      for (var earlier = 0u; earlier < sampleCount; earlier++) {
-        let previousPixel = samplePixel(halfPixel, earlier);
-        let before = textureLoad(oldPositions, previousPixel, 0);
-        let after = textureLoad(positions, previousPixel, 0);
-        if (invalidatedAt(before, sunInverse) || (any(before != after) && invalidatedAt(after, sunInverse))) {
-          return vec4f(lighting(point.xyz, normal), 0, 1);
-        }
-      }
-    }
-    // Four identical samples cover the entire rotating 2x2 pattern. Dirty receivers
-    // and changed views take the fresh-light path above before they can reuse it.
-    if (reuseStableLight && previous.z >= 4.) { return previous; }
-    let light = lighting(point.xyz, normal);
-    let streak = select(0., previous.z + 1., reuseStableLight && all(previous.xy == light));
-    return vec4f(mix(previous.xy, light, .25), streak, 1);
-  }
-  return vec4f(lighting(point.xyz, normal), 0, 1);
-}
-
-fn upsample(pixel: vec2i, point: vec4f, normal: vec3f) -> vec2f {
-  if (lightStride == 1) { return textureLoad(history, pixel, 0).xy; }
-  let phase = u32(frame.control.x);
-  let samplePosition = vec2f(pixel - phaseOffset(phase)) / f32(lightStride);
-  let base = vec2i(floor(samplePosition));
-  let fraction = fract(samplePosition);
-  let last = vec2i(textureDimensions(history)) - 1;
-  var weightSum = 0.0;
-  var result = vec2f(0);
-  for (var y = 0; y <= 1; y++) {
-    for (var x = 0; x <= 1; x++) {
-      let offset = vec2i(x, y);
-      let halfPixel = clamp(base + offset, vec2i(0), last);
-      let sample = samplePixel(halfPixel, phase);
-      let candidate = textureLoad(positions, sample, 0);
-      if (!compatible(point, candidate, normal, textureLoad(normals, sample, 0).xyz)) { continue; }
-      let bilinear = 1.0 - abs(fraction - vec2f(offset));
-      let depth = abs(dot(point.xyz - candidate.xyz, frame.forward.xyz));
-      let weight = max(0.001, bilinear.x * bilinear.y) / (1.0 + 10.0 * depth);
-      result += textureLoad(history, halfPixel, 0).xy * weight;
-      weightSum += weight;
-    }
-  }
-  if (weightSum == 0.0) { return vec2f(1); }
-  return result / weightSum;
-}
-`;
-
-// Rotating subpixel samples with independent history per screen pixel.
-export const sprengplatzShader = sharedShader + /* wgsl */ `
 @group(0) @binding(3) var history: texture_2d<u32>;
 
-fn phaseOffset(phase: u32) -> vec2i { return vec2i(i32(phase & 1u), i32(phase >> 1u)); }
+fn phaseOffset(phase: u32) -> vec2i {
+  let quadrant = vec2i(i32(phase & 1u), i32(phase >> 1u));
+  return quadrant * (lightStride / 2) + vec2i(lightStride / 4);
+}
 
-// One word per 2×2 tile. Each five-bit slot holds exact AO (0–4), sun (0–1) and validity.
+// One word per light tile. Each five-bit slot holds exact AO (0–4), sun (0–1) and validity.
 const lightSlotMask = 31u;
 const lightValidBit = 16u;
-const lightHistoryMask = 0xfffffu;
 
 fn lightSlot(word: u32, phase: u32) -> u32 { return (word >> (5u * phase)) & lightSlotMask; }
 fn lightFactors(slot: u32) -> vec2f { return vec2f(f32((slot >> 3u) & 1u), f32(slot & 7u) * 0.25); }
 
 fn sameSurface(point: vec4f, pixel: vec2i, oldPoint: vec4f) -> bool {
-  if (point.w == 0.0 || oldPoint.w == 0.0) { return false; }
+  if (point.w != 1.0 || point.w != oldPoint.w) { return false; }
   let delta = point.xyz - oldPoint.xyz;
   let normal = textureLoad(normals, pixel, 0);
   let oldNormal = textureLoad(oldNormals, pixel, 0);
@@ -339,45 +252,45 @@ fn sameSurface(point: vec4f, pixel: vec2i, oldPoint: vec4f) -> bool {
 
 @fragment fn halfLight(@builtin(position) pixel: vec4f) -> @location(0) u32 {
   let halfPixel = vec2i(pixel.xy);
-  let phase = u32(frame.control.x);
-  let origin = halfPixel * 2;
-  var word = 0u;
+  let origin = halfPixel * lightStride;
+  var previous = 0u;
   if (frame.control.y != 0.0) {
-    word = textureLoad(history, halfPixel, 0).x & lightHistoryMask;
-    if (frame.control.y == 2.0 && word != 0u) {
-      let sunInverse = inverseDirection(frame.sun.xyz);
-      for (var slot = 0u; slot < 4u; slot++) {
-        if (slot == phase || (lightSlot(word, slot) & lightValidBit) == 0u) { continue; }
-        let at = origin + phaseOffset(slot);
-        let before = textureLoad(oldPositions, at, 0);
-        let after = textureLoad(positions, at, 0);
-        if (!sameSurface(after, at, before) ||
-          (rejectDirtyHistory && frame.control.w != 0.0 &&
-            (invalidatedAt(after, sunInverse) || (any(before != after) && invalidatedAt(before, sunInverse))))) {
-          word &= ~(lightSlotMask << (5u * slot));
-        }
+    previous = textureLoad(history, halfPixel, 0).x;
+    if (reuseStableLight && frame.control.y == 1.0) { return previous; }
+  }
+  let sunInverse = inverseDirection(frame.sun.xyz);
+  let slotCount = select(4u, 1u, lightStride == 1);
+  var word = 0u;
+  for (var slot = 0u; slot < slotCount; slot++) {
+    let sample = origin + phaseOffset(slot);
+    if (any(sample >= vec2i(frame.screen.xy))) { continue; }
+    let point = textureLoad(positions, sample, 0);
+    if (point.w != 1.0) { continue; }
+    let shift = 5u * slot;
+    let old = lightSlot(previous, slot);
+    if (frame.control.y == 2.0 && (old & lightValidBit) != 0u) {
+      let before = textureLoad(oldPositions, sample, 0);
+      if (sameSurface(point, sample, before) &&
+        !(rejectDirtyHistory && frame.control.w != 0.0 &&
+          (invalidatedAt(point, sunInverse) || (any(before != point) && invalidatedAt(before, sunInverse))))) {
+        word |= old << shift;
+        continue;
       }
     }
-  }
-  let sample = origin + phaseOffset(phase);
-  let shift = 5u * phase;
-  word &= ~(lightSlotMask << shift);
-  if (all(sample < vec2i(frame.screen.xy))) {
-    let point = textureLoad(positions, sample, 0);
-    if (point.w != 0.0) {
-      let light = lighting(point.xyz, textureLoad(normals, sample, 0).xyz);
-      word |= (lightValidBit | (u32(light.x) << 3u) | u32(light.y * 4.0)) << shift;
-    }
+    let light = lighting(point.xyz, textureLoad(normals, sample, 0).xyz);
+    word |= (lightValidBit | (u32(light.x) << 3u) | u32(light.y * 4.0)) << shift;
   }
   return word;
 }
 
 fn reconstructLight(pixel: vec2i, point: vec4f, surface: vec4f) -> vec2f {
-  let halfPixel = pixel / 2;
+  let halfPixel = pixel / lightStride;
   let word = textureLoad(history, halfPixel, 0).x;
-  let phase = u32(pixel.x & 1) | (u32(pixel.y & 1) << 1u);
+  let local = pixel - halfPixel * lightStride;
+  let quadrant = local / max(lightStride / 2, 1);
+  let phase = u32(quadrant.x + 2 * quadrant.y);
   let own = lightSlot(word, phase);
-  if ((own & lightValidBit) != 0u) { return lightFactors(own); }
+  if (all(local == phaseOffset(phase)) && (own & lightValidBit) != 0u) { return lightFactors(own); }
 
   // Missing samples borrow light only from the same receiver plane on the fixed screen grid.
   var weightSum = 0.0;
@@ -385,10 +298,10 @@ fn reconstructLight(pixel: vec2i, point: vec4f, surface: vec4f) -> vec2f {
   for (var slot = 0u; slot < 4u; slot++) {
     let sample = lightSlot(word, slot);
     if ((sample & lightValidBit) == 0u) { continue; }
-    let at = halfPixel * 2 + phaseOffset(slot);
+    let at = halfPixel * lightStride + phaseOffset(slot);
     let candidate = textureLoad(positions, at, 0);
     let otherSurface = textureLoad(normals, at, 0);
-    if (otherSurface.w != surface.w || dot(surface.xyz, otherSurface.xyz) < 0.99 ||
+    if (candidate.w != point.w || otherSurface.w != surface.w || dot(surface.xyz, otherSurface.xyz) < 0.99 ||
       abs(dot(candidate.xyz - point.xyz, surface.xyz)) > 0.005) { continue; }
     let offset = vec2f(pixel - at);
     let weight = 1.0 / (1.0 + dot(offset, offset));
