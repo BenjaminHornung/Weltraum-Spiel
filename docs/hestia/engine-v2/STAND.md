@@ -803,7 +803,13 @@ Vom Planer geprüft:
 - Der Deckel geht auf den Nachtrag des Planers zurück (Grenze, bis Patch und Prüffall bestanden sind). Beides ist bestanden, der Deckel muss raus. Dann sind serielle und Thread-Bauart je SIMD-Art dieselbe Welt, wie E8 es verlangt.
 - Die Zeiten der Endfassung vergleichen deshalb zwei leicht verschiedene Welten. Die Runde davor (gleiche Welt) zeigt dasselbe Bild: Physik-p95 12,7 → 5,6 ms, schlechteste Sekunde 14,2 bis 14,5 → 6,5 bis 7,0 ms.
 - Beobachtung: Im Kugelfall sind bis zu 250 Körper wach bei einer Grenze von 240 (Aufwecken). Die Marke 256 lag also näher, als die bisherigen Messungen zeigten.
-- Offen: Deckel entfernen, Prüfsummen und Zeiten neu messen; Laptop; der Viaduktfall der Stadt (F4, 90 % Physik) als weiterer Prüffall, sobald 3.3 zusammengeführt ist.
+- **Nachtrag 2 (01.12. abends, Commit `22d77087`; Bericht und Rohdaten unter `recherche/2026-12-01-e8-kern-threads-nachtrag-2/`; vom Planer ganz gelesen, alle Zahlen aus den Rohdaten nachgerechnet, Quelltext verglichen): bestanden.**
+  - Der Deckel ist entfernt; `physics.rs` ist wieder Zeile für Zeile der Stand vor dem Paket. Die beiden Schleifen der Physikbibliothek bleiben seriell.
+  - Prüfsummen: 372 Läufe (zwei SIMD-Arten, je sechs Bauarten, je 31 Fälle), 0 Abweichungen. Kugelfall `dba8cf55d2eee0b0` ohne SIMD und `56158ea3a33131c3` mit SIMD bei seriell, 1, 2, 4 und 6 Threads.
+  - Zeiten im Kugelfall (Chrome, SIMD, Tischrechner), Physik-p95 und schlechteste Sekunde: seriell 11,7 und 13,6 bis 14,4 ms; 2 Threads 8,0 und 9,8 ms; 4 Threads 6,1 und 7,5 ms; 6 Threads 5,3 und 6,2 bis 6,4 ms. Dachschnitte unverändert (schlechteste Sekunde 7,3 bis 8,4 ms, eigene Arbeit).
+  - Haufen mit 800 Körpern im normalen Einstieg: 797 gleichzeitig wach, seriell und 6 Threads mit derselben Prüfsumme (`021396dd45e84792`). Prüffall 480 und 800 erneut bestanden.
+  - Poolstart höchstens 31 ms, Mehrspeicher 14,1 MiB.
+- Damit ist E8 auf dem Tischrechner abgenommen. Offen: Messung auf dem Laptop (Startwahl, Eichzeit, Kugelfall); Zusammenführung mit der Integration; der Viaduktfall der Stadt (F4, 90 % Physik) als weiterer Prüffall, sobald 3.3 zusammengeführt ist.
 
 **Lichtversuch (ChatGPT, Chat vom 01.12., 3,5 Stunden, 1.076 Nachrichten; kein Bericht und keine Daten geliefert; vom Planer aus dem geteilten Chat ausgelesen: alle Zwischenmeldungen und die Befehle, die Rechenausgaben sind dort unkenntlich):** Die Rechnung ist laut Chat vollständig (96 Kombinationen), geliefert wurde nichts. Alles Folgende ist nur gelesen, nichts davon ist nachprüfbar.
 
@@ -885,7 +891,7 @@ Kernspur:
 3. Kernpaket „Tragfähigkeit, Stufe 1": begrenzte Auflagerkräfte an der Basis aufliegender Stücke (Regel R, billige Fassung) und Druck je Schnitt (Regel D); der überlastete Querschnitt wird zu Schutt, damit der obere Teil fällt; hängende Teile auf Zug prüfen; Kraglänge auch für Fels und zusammengeführt mit einer festen Spannweite je Stoff; Aufstandsfläche nur aus Kontakten von unten; Auflage für liegenden Schutt.
 4. Große Welt: Ladezustände, Änderungsketten, kompakter Zusammenhang mit frühem Ausstieg.
 5. Wasser. Danach Explosion nach Energie (braucht Stoffe und Schuttschicht), dann Wetter. Feuer zuletzt, mit einem eigenen einfachen Spielmodell.
-6. Threads (E8): Kernpaket geliefert (`491501d1`). Rest: den Deckel von 256 Körpern entfernen und Prüfsummen neu messen, Messung auf dem Laptop, danach Zusammenführung.
+6. Threads (E8): auf dem Tischrechner abgenommen (`22d77087`). Rest: Messung auf dem Laptop, Zusammenführung, Viaduktfall als Prüffall.
 
 Bildspur:
 
@@ -901,7 +907,7 @@ Testgelände:
 2. Wüste und Stadtblock S01.
 3. Aus der zweiten Runde der Biome: Wüste A und B als neue Standorte über den Ladeweg von 3.2, danach Kristall A und Vulkan A.
 
-Folgeaufträge an ChatGPT (01.12., vom Eigentümer bestellt): Schuttprobe nachbessern (vier Mängel, Stücke mit Form und Stoff); Lastrechnung über Auflagerkräfte je Bauteil, gemessen an den sechs Testbauwerken und den drei Stadtgebäuden gegen die Referenz und gegen die heutige Kernregel (mit Ergänzung: hängende Teile, Ausmitte, feste Spannweite je Stoff, „nicht geprüft" als eigene Spalte); feine Biom-Ausschnitte an den typischen Stellen; Bericht zu Threads (geliefert, siehe oben); Lichtversuch (Sonden, Zwischenspeicher und Entrauschen gegen die Referenz bei festem Strahlenbudget, dazu Prüfstrahlen). Explosion nach Energie, Nebel und Wolken, Feuer und Rauch sind am 01.12. geliefert (Branch-Stand `202093b9`) und in Abschnitt 6 bewertet. Am Nachmittag geliefert (Branch-Stand `3b0d241f`): Regel R (Lastrechnung) und der Bericht zu WASM-Threads, beide in Abschnitt 6 bewertet. Die zweite Runde der Biome kam um 14:51 (Branch-Stand `f7c84a68`, Ordner `Biome/`). Dieser Push hat die beiden Commits mit Regel R und dem WASM-Threads-Bericht überschrieben; ihre Texte liegen seither unter `docs/hestia/engine-v2/recherche/` auf dem Stand-Branch, die drei Archive mit Code und Messdaten fehlen im Branch.
+Folgeaufträge an ChatGPT (01.12., vom Eigentümer bestellt): Schuttprobe nachbessern (vier Mängel, Stücke mit Form und Stoff); Lastrechnung über Auflagerkräfte je Bauteil, gemessen an den sechs Testbauwerken und den drei Stadtgebäuden gegen die Referenz und gegen die heutige Kernregel (mit Ergänzung: hängende Teile, Ausmitte, feste Spannweite je Stoff, „nicht geprüft" als eigene Spalte); feine Biom-Ausschnitte an den typischen Stellen; Bericht zu Threads (geliefert, siehe oben); Lichtversuch (Sonden, Zwischenspeicher und Entrauschen gegen die Referenz bei festem Strahlenbudget, dazu Prüfstrahlen). Explosion nach Energie, Nebel und Wolken, Feuer und Rauch sind am 01.12. geliefert (Branch-Stand `202093b9`) und in Abschnitt 6 bewertet. Am Nachmittag geliefert (Branch-Stand `3b0d241f`): Regel R (Lastrechnung) und der Bericht zu WASM-Threads, beide in Abschnitt 6 bewertet. Die zweite Runde der Biome kam um 14:51 (Branch-Stand `f7c84a68`, Ordner `Biome/`). Dieser Push hat die beiden Commits mit Regel R und dem WASM-Threads-Bericht überschrieben; ihre Texte liegen seither unter `docs/hestia/engine-v2/recherche/` auf dem Stand-Branch. Seit 18:29 (Branch-Stand `4dd8792e`) sind beide Lieferungen samt Archiven wieder im Berichte-Branch; dazu kam die Schutt-Lieferung der zweiten Runde im Ordner `SchuttAnalyse/` (zwölf Archive, ohne den Abschlussbericht).
 
 ## 8. Arbeitsregeln, die sich bewährt haben
 
