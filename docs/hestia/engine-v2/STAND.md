@@ -607,7 +607,17 @@ Vom Planer geprüft:
   - Tempo auf dem Prüfrechner (4 Kerne, Browser ohne Grafikkarte), 95-%-Wert der Physik: 26 bis 27 ms seriell, 22 bis 24 ms mit 2 Threads, 19 bis 20 ms mit 4. Das ist weniger Gewinn als nativ. Mit einem Thread langsamer als seriell (rund 30 ms).
   - Speicher am Ende des Laufs 47 bis 56 MB.
   - Nicht geprüft: der SIMD-Bau, andere Szenen, Firefox und Safari, die Zielrechner.
-- Stand der Entscheidung: Der Weg ist technisch offen und hält die Wiedergabe bitgleich. Ob er sich lohnt, entscheidet die Messung auf den Zielrechnern; auf dem Prüfrechner reicht der Gewinn im Browser (rund 25 % mit 4 Threads) nur knapp an die Freigaberegel des Berichts.
+- **Messung auf dem Tischrechner (01.12., lokaler Agent, Ryzen 9 7950X3D, nativ unter Windows, je drei Läufe; Bericht wörtlich unter `docs/hestia/engine-v2/recherche/Messbericht_Rapier_Threads_Tischrechner_2026-12-01.md`; Mittelwerte vom Planer aus den Tabellen nachgerechnet, Rohdaten liegen beim Eigentümer):**
+  - Prüfsumme in allen 48 Läufen je Fall gleich, seriell und parallel mit 1 bis 16 Threads.
+  - Kugelfall, 95-%-Wert der Physik: 10,2 ms seriell; mit 2 Threads 6,8; mit 4 Threads 5,2; mit 6 Threads 4,35; mit 8 Threads 4,2; mit 12 und 16 Threads wieder etwas schlechter. Bester Wert 59 % unter seriell. Über 6 Threads lohnt kein weiterer.
+  - Kugelfall, schlechteste Sekunde des ganzen Schritts: 11,1 ms seriell, 7,8 mit 2 Threads, 6,25 mit 4, 5,2 mit 6. Das Ziel von 8 ms aus der Zeitabnahme von 2.3d wird nativ ab 2 Threads knapp und ab 4 Threads klar erreicht.
+  - Mit einem Thread ist der parallele Bau hier gleich schnell wie der serielle (10,19 gegen 10,17 ms), anders als auf dem belasteten Prüfrechner.
+  - Der längste Schritt im Kugelfall bleibt bei rund 20 ms, mit und ohne Threads. Er liegt also nicht an der Physik.
+  - Dachschnittfall: kein Gewinn. In jedem Lauf 16 Schritte über 16,7 ms, 13 bis 16 über 25 ms, längster 42 bis 56 ms; die Physik macht dort unter 1 ms aus. Auffällig: Das ist schlechter als in der Zeitabnahme von 2.3d (2 Schritte über 25 ms, längster 37 ms). Der Messlauf hier startet ohne Vorlauf und ohne Takt, und der Rechner war mit 10 bis 27 % Fremdlast belegt; die Zahlen sind deshalb nicht direkt vergleichbar.
+  - Die Prüfsumme des Kugelfalls ist unter Windows eine andere als unter Linux (`63ce09bc…` gegen `c7805eb5…`); die des Dachschnittfalls ist gleich. Das verletzt den Vertrag nicht (bitgleich je Binärdatei), zeigt aber, dass native Läufe verschiedener Rechnerarten nicht vergleichbar sind.
+  - Einschränkung: Energieprofil „Ausbalanciert", Fremdlast 10 bis 27 % (ein Lauf 56 %, mit Ausreißern).
+- Stand der Entscheidung: Nativ ist der Gewinn groß und sicher (Freigaberegel des Berichts klar erfüllt, schon mit 2 Threads). Bitgleich in allen Versuchen. Im Browser ist der Weg gangbar, der Gewinn aber erst auf dem Prüfrechner gemessen (rund 25 % mit 4 Threads). Offen: Messung im Browser auf dem Tischrechner, beide Bauarten (ohne und mit SIMD), und der Laptop. Die Dachschnitte bleiben Sache der harten Grenzen.
+- Empfehlung des Planers: Threads als zweite, wahlweise geladene Bauart des Kerns einplanen, mit 4 bis 6 Threads und seriellem Rückfall, nach dem Paket „Stoffe, harte Grenzen und Schuttschicht". Preis: Die Bauart mit Threads braucht die Vorabversion von Rust in der Baukette, und es werden vier WASM-Dateien statt zwei. Das entscheidet der Eigentümer nach der Browser-Messung.
 
 **Nebel, Wolken und wandernde Sonne (Bericht 44 KB und Paket; vom Planer ganz gelesen; durch Unteragent geprüft: Rechnungen nachgerechnet, C++-Probe gebaut, eigene Grenzfälle):** ein gründlicher Entwurf mit vier Standbildern vom Prozessor. Kein Shader, keine Messung auf einer Grafikkarte.
 
