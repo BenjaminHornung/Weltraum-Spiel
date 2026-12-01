@@ -1,0 +1,8 @@
+[target.wasm32-unknown-unknown]
+rustflags = [
+  "-C", "target-feature=+atomics,+bulk-memory,-simd128",
+  "-C", "link-args=--shared-memory --import-memory --max-memory=2147483648 --export=__heap_base --export=__wasm_init_tls --export=__tls_size --export=__tls_align --export=__tls_base",
+]
+
+[unstable]
+build-std = ["std", "panic_abort"]

@@ -7,6 +7,7 @@ import { TerrainProjection } from "./terrain";
 import { createParticles } from "./particles";
 import { isTerrainSite, terrainSite } from "./terrains/sites";
 import { lagoonQualityProfiles, qualityFromProbe, requestedLagoonQuality, type LagoonQuality } from "./lagoonQuality";
+import { chooseEngineCore, supportsCoreSimd, type CoreChoice } from "./coreSelection";
 import "./sprengplatz.css";
 
 type StepSample = Pick<Extract<WorkerUpdate, { type: "step" }>, "report" | "startedAt" | "endedAt" | "edits"> &
@@ -33,6 +34,7 @@ export interface EngineV2Measurement {
   adapter?: Awaited<ReturnType<typeof createRenderer>>["adapterInfo"];
   queueLimit: 1 | 2;
   coreMemoryBytes?: number;
+  core?: CoreChoice;
   lagoon?: ReturnType<Awaited<ReturnType<typeof createRenderer>>["lagoonStats"]>;
   quality?: { requested: string | null; effective: LagoonQuality; reason: "address" | "gpu-probe" | "no-gpu-timing"; probeGpuMs: number[] };
   cameraPosition?: number[];
@@ -210,17 +212,24 @@ export async function startEngineV2(params: URLSearchParams) {
         cameraPosition: { enumerable: true, get: () => camera.view.eye.toArray() },
       });
     }
-    worker = new Worker(new URL("./simulation.worker.ts", import.meta.url), { type: "module" });
-    const wasmVariant = params.get("simd") === "0" ? "scalar" : "simd";
+    const createWorker = () => new Worker(new URL("./simulation.worker.ts", import.meta.url), { type: "module" });
+    const simd = params.get("simd") !== "0" && supportsCoreSimd();
+    const wasmVariant = simd ? "simd" : "scalar";
+    const coreUrl = (variant: string) => new URL(
+      `${import.meta.env.BASE_URL}engine-v2/${variant}/hestia_core.js`, location.href).href;
+    const serialUrl = coreUrl(wasmVariant), threadedUrl = coreUrl(`threaded-${wasmVariant}`);
+    const { choice, clearCache } = await chooseEngineCore(createWorker, { serialUrl, threadedUrl }, simd, params.get("kernThreads"));
+    let core = choice;
+    let coreReady = false;
+    if (failed) return;
     const requestedBudget = Number(params.get("workBudget"));
     const workBudgetMs = terrain === "sprengplatz" && measurement && requestedBudget >= 0.25 && requestedBudget <= 12
       ? requestedBudget : undefined;
     const options: WorkerCommand = {
       type: "start",
-      wasmUrl: new URL(`${import.meta.env.BASE_URL}engine-v2/${wasmVariant}/hestia_core.js`, location.href).href,
+      wasmUrl: serialUrl,
       terrain, haufenCount, workBudgetMs, measure: Boolean(measurement), seed: siteId ? siteSeed : undefined,
     };
-    worker.onerror = event => fail(event.message);
     const bodyChanges: Changes[] = [];
     const editsForNextFrame: StepSample[] = [];
     const changesForNextFrame: StepSample[] = [];
@@ -262,10 +271,22 @@ export async function startEngineV2(params: URLSearchParams) {
       loaded = true;
     }
 
-    worker.onmessage = ({ data }: MessageEvent<WorkerUpdate>) => {
+    function coreFailure(message: string) {
+      if (!coreReady && core.threads) {
+        worker?.terminate();
+        if (core.reason !== "address") clearCache();
+        core = { ...core, threads: 0, reason: "pool-failed", fallbackError: message };
+        startWorker();
+      } else {
+        fail(message);
+      }
+    }
+
+    function receive({ data }: MessageEvent<WorkerUpdate>) {
       const receivedAt = measurement ? clockMs() : 0;
       if (data.type === "error") {
-        fail(data.message);
+        if (data.coreStart) coreFailure(data.message);
+        else fail(data.message);
         return;
       }
       if (measurement && data.coreMemoryBytes !== undefined) measurement.coreMemoryBytes = data.coreMemoryBytes;
@@ -274,6 +295,8 @@ export async function startEngineV2(params: URLSearchParams) {
         bodyChanges.push(data.changes);
       }
       if (data.type === "ready") {
+        coreReady = true;
+        if (measurement) measurement.core = data.core;
         if (lagoon) void prepareView().catch(error => fail(String(error)));
         else loaded = true;
         return;
@@ -296,8 +319,19 @@ export async function startEngineV2(params: URLSearchParams) {
         if (blockKeys.length || (!diagnostic?.omitDynamicProjection &&
           (bodyIds.length || removedIds.length || particleCellCounts.length))) changesForNextFrame.push(sample);
       }
-    };
-    worker.postMessage(options);
+    }
+    function startWorker() {
+      const current = createWorker();
+      worker = current;
+      current.onmessage = event => {
+        if (!failed && worker === current) receive(event);
+      };
+      current.onerror = event => {
+        if (!failed && worker === current) coreFailure(event.message);
+      };
+      current.postMessage({ ...options, wasmUrl: core.threads ? threadedUrl : serialUrl, core });
+    }
+    startWorker();
 
     function renderFrame(now: number) {
       const rafGap = now - (previousAnimation ?? now);

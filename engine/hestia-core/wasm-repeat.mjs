@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const [variant, ...selected] = process.argv.slice(2);
 assert.ok(["scalar", "simd"].includes(variant), "choose scalar or simd");
+const simd = variant === "simd";
 const buildingIds = { halle: 2, turm: 3, haus: 4 };
 const centers = [
   [112, 51, 80], [184, 31, 136], [256, 31, 136], [328, 31, 136],
@@ -28,6 +29,7 @@ function run(scenario, recording) {
   if (recording) {
     assert.equal(recording.format, "hestia-replay/1");
     assert.equal(recording.wasmSha256, wasmSha256, "WASM SHA-256 mismatch");
+    if (recording.simd !== undefined) assert.equal(recording.simd, simd, "SIMD mismatch");
     assert.ok(Number.isSafeInteger(recording.endStep) && recording.endStep > 0);
   }
   const world = new World(BigInt(seed), terrainId, haufenCount);
@@ -84,10 +86,10 @@ function run(scenario, recording) {
       world.take_changes().free();
     }
     const replay = { format: "hestia-replay/1", seed, terrain, terrainId, haufenCount, sceneVersion,
-      materialVersion, workLimits, wasmSha256, commands, endStep: steps, stateHash };
+      materialVersion, workLimits, wasmSha256, simd, threads: 0, commands, endStep: steps, stateHash };
     if (recording) {
       assert.equal(cursor, recording.commands.length, "Unused or unordered replay commands");
-      assert.deepEqual(replay, recording, "Replay differs from the recording");
+      assert.deepEqual(replay, { ...recording, simd, threads: 0 }, "Replay differs from the recording");
     }
     return { stateHash, replay, reports, longestStep, above25 };
   } finally {

@@ -14,5 +14,6 @@ export default {
   plugins: [cifiViteFileIdentity(root)],
   worker: { plugins: () => [cifiViteFileIdentity(root)] },
   css: { postcss: { plugins: [] }, preprocessorMaxWorkers: 0 },
+  preview: { headers: { "Document-Isolation-Policy": "isolate-and-credentialless" } },
   build: { target: "es2022", outDir: "dist", sourcemap: true }
 };

@@ -13,12 +13,6 @@ use crate::pipeline::{EventHandler, PhysicsHooks};
 
 use super::PhysicsPipeline;
 
-/// What one parallel chunk of the body-update pass reduces to: whether any of its bodies
-/// asked for extra solver iterations, its best island-split bid (score, island id), and its
-/// sleep observations.
-#[cfg(feature = "parallel")]
-type BodyUpdateChunkResult = (bool, Option<(Real, u32)>, Vec<(u32, bool)>);
-
 /// The narrow-phase's per-body solver-color-mask slice, type-erased (the pointer is held as a
 /// `usize`) so it stays holdable across the exclusive narrow-phase borrow of the solver scope.
 #[derive(Copy, Clone)]
@@ -238,7 +232,7 @@ impl PhysicsPipeline {
             }
         };
         self.sleep_observations.clear();
-        #[cfg(not(feature = "parallel"))]
+        // Keep the whole-arena borrow exclusive while updating active bodies.
         {
             let dt = integration_parameters.dt;
             let length_unit = integration_parameters.length_unit;
@@ -254,49 +248,6 @@ impl PhysicsPipeline {
                     rb.additional_solver_iterations() > 0 || rb.additional_pgs_iterations() > 0;
                 bid(rb, &islands.persistent, &mut split_bid);
                 observe(rb, observations);
-            }
-        }
-        #[cfg(feature = "parallel")]
-        {
-            use rayon::prelude::*;
-            let dt = integration_parameters.dt;
-            let length_unit = integration_parameters.length_unit;
-            let soft_bodies: &SoftBodySet = soft_bodies;
-            self.active_body_handles.clear();
-            self.active_body_handles.extend(islands.active_bodies());
-            let bodies_ptr = core::sync::atomic::AtomicPtr::new(bodies as *mut RigidBodySet);
-            let persistent = &islands.persistent;
-            let chunk_results: Vec<BodyUpdateChunkResult> = self
-                .active_body_handles
-                .par_chunks(256)
-                .map(|chunk| {
-                    // SAFETY: every body handle is distinct, so the mutated bodies are disjoint.
-                    let bodies =
-                        unsafe { &mut *bodies_ptr.load(core::sync::atomic::Ordering::Relaxed) };
-                    let mut any_extra = false;
-                    let mut chunk_bid = None;
-                    let mut observations = Vec::new();
-                    for handle in chunk {
-                        let rb = bodies.index_mut_internal(*handle);
-                        IslandManager::update_body_energy(rb, soft_bodies, dt, length_unit);
-                        let effective_mass = rb.mprops.effective_mass();
-                        rb.forces
-                            .compute_effective_force_and_torque(gravity, effective_mass);
-                        any_extra |= rb.additional_solver_iterations() > 0
-                            || rb.additional_pgs_iterations() > 0;
-                        bid(rb, persistent, &mut chunk_bid);
-                        observe(rb, &mut observations);
-                    }
-                    (any_extra, chunk_bid, observations)
-                })
-                .collect();
-            // Chunks are collected in order, so the reduction stays deterministic.
-            for (any_extra, chunk_bid, observations) in &chunk_results {
-                any_extra_iterations |= any_extra;
-                if let Some((score, island_id)) = *chunk_bid {
-                    better_bid(&mut split_bid, score, island_id);
-                }
-                self.sleep_observations.extend_from_slice(observations);
             }
         }
         // Promote the winning bid to next step's pending split.

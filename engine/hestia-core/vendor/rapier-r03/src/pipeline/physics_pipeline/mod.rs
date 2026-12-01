@@ -61,9 +61,6 @@ pub struct PhysicsPipeline {
     soft_synced_colliders: Vec<ColliderHandle>,
     /// Non-finite state detected and neutralized during the last step.
     quarantine: Quarantine,
-    /// Workspace buffer holding the active body handles (parallel body update).
-    #[cfg(feature = "parallel")]
-    active_body_handles: Vec<crate::dynamics::RigidBodyHandle>,
     /// Workspace: per-active-body sleep observations `(persistent island id, eligible)`,
     /// run-length compressed by the fused traversal, consumed by `IslandManager::
     /// update_islands`'s whole-island sleep decision — which never re-touches the body arena.
@@ -108,8 +105,6 @@ impl PhysicsPipeline {
     pub fn new() -> PhysicsPipeline {
         PhysicsPipeline {
             counters: Counters::new(true),
-            #[cfg(feature = "parallel")]
-            active_body_handles: vec![],
             sleep_observations: Vec::new(),
             staged_solver: crate::dynamics::StagedIslandSolver::new(),
             #[cfg(feature = "parallel")]

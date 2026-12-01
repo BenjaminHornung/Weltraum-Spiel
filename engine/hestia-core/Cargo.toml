@@ -7,6 +7,10 @@ edition = "2024"
 name = "hestia_core"
 crate-type = ["rlib", "cdylib"]
 
+[features]
+threads = ["rapier3d/parallel", "dep:wasm-bindgen-rayon"]
+threads-stress-test = []
+
 [dependencies]
 rapier3d = { path = "vendor/rapier-r03/crates/rapier3d" }
 serde = { version = "1", features = ["derive"] }
@@ -14,6 +18,7 @@ serde_json = "1"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "=0.2.130"
+wasm-bindgen-rayon = { version = "=1.3.0", features = ["no-bundler"], optional = true }
 
 [patch.crates-io]
 parry3d = { path = "vendor/parry3d" }
