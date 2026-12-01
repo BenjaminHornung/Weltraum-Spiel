@@ -1,5 +1,6 @@
 import type { ReferenceSceneKind } from "./referenceScenes";
 import type { TerrainSiteId } from "./terrains/sites";
+import type { CoreChoice } from "./coreSelection";
 
 export type Cell = [number, number, number];
 export type TerrainEdit = { kind: "cut" | "grenade" | "sphere"; cell: Cell };
@@ -132,9 +133,7 @@ export interface TimeScaleSample {
 export type WorkerCommand =
   // Legacy start callers may send workBudgetMs. The worker uses the kernel's work units.
   | { type: "start"; wasmUrl: string; terrain: TerrainKind; haufenCount: HaufenCount; workBudgetMs?: number; measure: boolean;
-    seed?: number; scheduledEdits?: ScheduledEdit[]; stateHashStep?: number; manualSteps?: boolean;
-    /** WASM binary location when it does not sit next to the module (bundled city core). */
-    wasmBinaryUrl?: string }
+    seed?: number; scheduledEdits?: ScheduledEdit[]; stateHashStep?: number; manualSteps?: boolean; core?: CoreChoice }
   | { type: "advance-step" }
   | { type: "observe-rest" }
   | ({ type: "edit" } & EngineEdit);
@@ -163,7 +162,7 @@ export interface Poses {
 }
 
 export type WorkerUpdate =
-  | { type: "ready"; changes: Changes; coreMemoryBytes?: number }
+  | { type: "ready"; changes: Changes; coreMemoryBytes?: number; core?: CoreChoice }
   | { type: "step"; report: StepReport; endedAt: number; startedAt: number; states: Poses; changes: Changes;
     edits: EditKind[]; timeScale: TimeScaleSample[]; coreMemoryBytes?: number }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string; coreStart?: true };

@@ -579,6 +579,22 @@ export class World {
         return ret;
     }
     /**
+     * Loads a voxel scene file with the unchanged standing rule. Only the floor group is ground.
+     * @param {bigint} seed
+     * @param {Uint8Array | number[]} bytes
+     * @returns {World}
+     */
+    static voxel_scene(seed, bytes) {
+        const val2 = BigInt.asIntN(64, seed);
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.world_voxel_scene(val2, ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return World.__wrap(ret[0]);
+    }
+    /**
      * @returns {string}
      */
     work_limits() {

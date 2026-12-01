@@ -7,6 +7,7 @@ import { siteProfile } from "./terrains/siteProfile";
 import { coreMaterialColumns, loadTerrainProfileAssets } from "./terrains/terrainProfile";
 import { isReferenceScene, referenceScenes } from "./referenceScenes";
 import cityCatalog from "./city/city-block.json" with { type: "json" };
+import { cachedCoreChoice, type CoreProbe, type CoreProbeResult, type CoreThreads } from "./coreSelection";
 
 interface WorkLimits {
   workBudgetMs: number;
@@ -26,13 +27,15 @@ export interface EngineReplay {
   materialVersion: string;
   workLimits: WorkLimits;
   wasmSha256: string;
+  simd?: boolean;
+  threads?: CoreThreads;
   commands: RecordedEdit[];
   endStep: number;
   stateHash: string;
 }
 
 type Start = Extract<WorkerCommand, { type: "start" }> & { replay?: EngineReplay; recordReplay?: boolean };
-type Inbound = WorkerCommand | Start | { type: "capture-replay" };
+type Inbound = WorkerCommand | Start | CoreProbe | { type: "capture-replay" };
 
 interface WasmChanges {
   material_block_keys(): Int32Array;
@@ -60,6 +63,7 @@ interface WasmStates {
 }
 
 interface WasmWorld {
+  free(): void;
   submit(kind: number, x: number, y: number, z: number): void;
   submit_sphere(x: number, y: number, z: number, radius: number, impulse: number): void;
   submit_structure_blast(): void;
@@ -76,7 +80,8 @@ interface WasmWorld {
 }
 
 interface WasmModule {
-  default(options?: { module_or_path: ArrayBuffer | string }): Promise<{ memory: WebAssembly.Memory }>;
+  default(options?: { module_or_path: ArrayBuffer }): Promise<{ memory: WebAssembly.Memory }>;
+  initThreadPool?(count: number): Promise<void>;
   World: {
     new (seed: bigint, terrain: number, haufenCount: number): WasmWorld;
     heightfield(seed: bigint, terrain: Uint8Array, material: number): WasmWorld;
@@ -88,7 +93,7 @@ interface WasmModule {
 
 const worker = self as unknown as {
   onmessage: (event: MessageEvent<Inbound>) => void;
-  postMessage: (update: WorkerUpdate, transfer?: ArrayBuffer[]) => void;
+  postMessage: (update: WorkerUpdate | CoreProbeResult, transfer?: ArrayBuffer[]) => void;
 };
 
 function takeChanges(world: WasmWorld, sourceIds?: Uint8Array): Changes {
@@ -171,6 +176,70 @@ let captureReplay = false;
 const reportError = (error: unknown) =>
   worker.postMessage({ type: "error", message: error instanceof Error ? error.message : String(error) });
 
+async function fetchWasm(url: string) {
+  const response = await fetch(new URL("hestia_core_bg.wasm", url), { cache: "no-cache" });
+  if (!response.ok) throw new Error(`WASM fetch failed: HTTP ${response.status}`);
+  const bytes = await response.arrayBuffer();
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  const hash = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
+  return { bytes, hash };
+}
+
+async function loadCore(url: string, threads: CoreThreads, bytes?: ArrayBuffer) {
+  const initialize = async () => {
+    const module: WasmModule = await import(/* @vite-ignore */ url);
+    const { memory } = await module.default(bytes ? { module_or_path: bytes } : undefined);
+    let poolInitMs: number | undefined;
+    if (threads) {
+      if (!module.initThreadPool) throw new Error("Missing WASM thread pool export");
+      const started = performance.now();
+      await module.initThreadPool(threads);
+      poolInitMs = performance.now() - started;
+    }
+    return { module, memory, poolInitMs };
+  };
+  if (!threads) return initialize();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([initialize(), new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("WASM thread startup timed out")), 1500);
+    })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function timeCore(module: WasmModule) {
+  const world = new module.World(17845293n, 2, 200);
+  try {
+    world.take_changes().free();
+    for (let i = 0; i < 12; i++) world.submit_sphere(28 + 9 * i, 37, 22, 5, 2);
+    let total = 0;
+    for (let step = 0; step < 48; step++) {
+      total += (JSON.parse(world.step()) as StepReport).totalMs;
+      world.take_changes().free();
+    }
+    return total;
+  } finally {
+    world.free();
+  }
+}
+
+async function probeCore(probe: CoreProbe): Promise<CoreProbeResult> {
+  try {
+    const [serial, threaded] = await Promise.all([fetchWasm(probe.serialUrl), fetchWasm(probe.threadedUrl)]);
+    const cached = cachedCoreChoice(probe, serial.hash, threaded.hash);
+    if (cached) return { type: "core-probe", reason: "cached", value: cached };
+    const a = await loadCore(probe.serialUrl, 0, serial.bytes);
+    const b = await loadCore(probe.threadedUrl, probe.threads, threaded.bytes);
+    const aMs = timeCore(a.module), bMs = timeCore(b.module);
+    const winner = aMs > 0 && bMs > 0 && bMs < aMs ? probe.threads : 0;
+    return { type: "core-probe", reason: "calibrated", value: { serial: serial.hash, threaded: threaded.hash, winner } };
+  } catch {
+    return { type: "core-probe", reason: "probe-failed" };
+  }
+}
+
 function submit(world: WasmWorld, edit: RecordedEdit): RecordedEdit {
   const { step, kind } = edit;
   if (kind === "structure-blast") {
@@ -199,27 +268,34 @@ function submit(world: WasmWorld, edit: RecordedEdit): RecordedEdit {
 
 async function start(command: Start) {
   const { wasmUrl, measure, scheduledEdits, replay } = command;
+  const simd = command.core?.simd ?? !/\/(?:threaded-)?scalar\/hestia_core\.js$/.test(new URL(wasmUrl).pathname);
+  const threads = command.core?.threads ?? 0;
   const stateHashStep = replay?.endStep ?? command.stateHashStep;
   const recording = stateHashStep !== undefined || command.recordReplay === true;
   const terrain = replay?.terrain ?? command.terrain;
   const haufenCount = replay?.haufenCount ?? command.haufenCount;
   const site = isTerrainSite(terrain) ? terrainSite(terrain) : undefined;
   const seed = replay?.seed ?? (site ? String(command.seed ?? site.defaultSeed) : "17845293");
-  const module: WasmModule = await import(/* @vite-ignore */ wasmUrl);
   let wasmSha256 = "";
   let wasmBytes: ArrayBuffer | undefined;
   if (recording) {
-    const response = await fetch(command.wasmBinaryUrl ?? new URL("hestia_core_bg.wasm", wasmUrl));
-    if (!response.ok) throw new Error(`WASM fetch failed: HTTP ${response.status}`);
-    wasmBytes = await response.arrayBuffer();
-    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", wasmBytes));
-    wasmSha256 = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
-    if (replay && (replay.format !== "hestia-replay/1" || replay.wasmSha256 !== wasmSha256)) {
-      throw new Error("Replay format or WASM SHA-256 mismatch");
+    const wasm = await fetchWasm(wasmUrl);
+    wasmBytes = wasm.bytes;
+    wasmSha256 = wasm.hash;
+    if (replay && (replay.format !== "hestia-replay/1" || replay.wasmSha256 !== wasmSha256
+      || (replay.simd !== undefined && replay.simd !== simd))) {
+      throw new Error("Replay format, SIMD or WASM SHA-256 mismatch");
     }
   }
-  const { memory } = await module.default(wasmBytes ?? command.wasmBinaryUrl ? { module_or_path: wasmBytes ?? command.wasmBinaryUrl! } : undefined);
-  const measureMemory = measure && Boolean(site);
+  let loaded: Awaited<ReturnType<typeof loadCore>>;
+  try {
+    loaded = await loadCore(wasmUrl, threads, wasmBytes);
+  } catch (error) {
+    worker.postMessage({ type: "error", coreStart: true, message: error instanceof Error ? error.message : String(error) });
+    return;
+  }
+  const { module, memory, poolInitMs } = loaded;
+  const measureMemory = measure;
   const manualSteps = command.manualSteps && !replay;
   const terrainId = isTerrainSite(terrain) ? 0 : isReferenceScene(terrain) ? referenceScenes[terrain].terrainId :
     { sprengplatz: 0, haufen: 1, stadtblock: 0, halle: 2, turm: 3, haus: 4, platte: 5 }[terrain];
@@ -283,7 +359,8 @@ async function start(command: Start) {
     throw new Error("Invalid replay end step");
   }
   const commands: RecordedEdit[] = [];
-  publish({ type: "ready", changes: takeChanges(world, sourceIds), coreMemoryBytes: measureMemory ? memory.buffer.byteLength : undefined });
+  publish({ type: "ready", changes: takeChanges(world, sourceIds), coreMemoryBytes: measureMemory ? memory.buffer.byteLength : undefined,
+    core: command.core && { ...command.core, poolInitMs } });
 
   let deadline = performance.now() + stepIntervalMs;
   let secondStart = clockMs(), stepsInSecond = 0;
@@ -331,7 +408,8 @@ async function start(command: Start) {
         }
         report.replay = { format: "hestia-replay/1", seed, terrain, terrainId, haufenCount,
           sceneVersion: world.scene_version(), materialVersion: world.material_version(),
-          workLimits: JSON.parse(world.work_limits()), wasmSha256, commands, endStep: lastStep, stateHash: report.stateHash };
+          workLimits: JSON.parse(world.work_limits()), wasmSha256, simd, threads, commands,
+          endStep: lastStep, stateHash: report.stateHash };
       }
       const timeScale: TimeScaleSample[] = [];
       if (measure) {
@@ -383,7 +461,8 @@ async function start(command: Start) {
 }
 
 worker.onmessage = ({ data }) => {
-  if (data.type === "edit") pendingEdits.push(data);
+  if (data.type === "probe-core") void probeCore(data).then(result => worker.postMessage(result));
+  else if (data.type === "edit") pendingEdits.push(data);
   else if (data.type === "capture-replay") captureReplay = true;
   else if (data.type === "observe-rest") observeRestPoses = true;
   else if (data.type === "advance-step") advanceStep?.();

@@ -1,5 +1,9 @@
 use wasm_bindgen::prelude::*;
 
+#[cfg(feature = "threads")]
+#[allow(unused_imports)] // wasm-bindgen exports the Rayon entry point to JavaScript.
+pub use wasm_bindgen_rayon::init_thread_pool;
+
 use crate::physics::MAX_SPHERE_RADIUS;
 use crate::{Edit, TerrainKind, WorkLimits, World, WorldChanges, WorldConfig};
 

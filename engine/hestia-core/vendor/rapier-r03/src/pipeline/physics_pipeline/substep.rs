@@ -120,7 +120,7 @@ impl PhysicsPipeline {
             aabb
         };
 
-        #[cfg(not(feature = "parallel"))]
+        // Keep both arena borrows exclusive while propagating poses to colliders.
         {
             for handle in islands.active_bodies() {
                 let rb = bodies.index_mut_internal(handle);
@@ -154,82 +154,6 @@ impl PhysicsPipeline {
                 }
                 rb.mprops
                     .update_world_mass_properties(rb.body_type, &rb.pos.position);
-            }
-        }
-
-        #[cfg(feature = "parallel")]
-        {
-            use rayon::prelude::*;
-
-            self.active_body_handles.clear();
-            self.active_body_handles.extend(islands.active_bodies());
-            let bodies_ptr = core::sync::atomic::AtomicPtr::new(bodies as *mut RigidBodySet);
-            let colliders_ptr = core::sync::atomic::AtomicPtr::new(colliders as *mut ColliderSet);
-
-            type ChunkResult = (
-                Vec<(ColliderHandle, crate::geometry::Aabb)>,
-                Vec<(crate::dynamics::RigidBodyHandle, crate::math::Pose)>,
-                Vec<ColliderHandle>,
-            );
-            let moved: Vec<ChunkResult> = self
-                .active_body_handles
-                .par_chunks(256)
-                .map(|chunk| {
-                    // SAFETY: the body handles are distinct, and each collider has a
-                    //         single parent, so all the mutated bodies and colliders
-                    //         are disjoint across this loop.
-                    let bodies =
-                        unsafe { &mut *bodies_ptr.load(core::sync::atomic::Ordering::Relaxed) };
-                    let colliders =
-                        unsafe { &mut *colliders_ptr.load(core::sync::atomic::Ordering::Relaxed) };
-                    let mut moved = Vec::new();
-                    let mut quarantined_bodies = Vec::new();
-                    let mut quarantined_colliders = Vec::new();
-
-                    for handle in chunk {
-                        let rb = bodies.index_mut_internal(*handle);
-                        // Non-finite pose containment; see the serial branch.
-                        if !rb.pos.next_position.is_finite() {
-                            quarantined_bodies.push((*handle, rb.pos.position));
-                            continue;
-                        }
-                        rb.pos.position = rb.pos.next_position;
-
-                        // Cluster proxies' colliders: see the serial branch.
-                        if !rb.is_soft_frame() {
-                            for co_handle in rb.colliders.0.iter() {
-                                let co = colliders.index_mut_internal(*co_handle);
-                                let new_pos =
-                                    rb.pos.position * co.parent.as_ref().unwrap().pos_wrt_parent;
-                                co.pos = crate::geometry::ColliderPosition(new_pos);
-                                if co.is_enabled() {
-                                    let aabb = collider_aabb(co, rb);
-                                    if aabb.mins.is_finite() && aabb.maxs.is_finite() {
-                                        moved.push((*co_handle, aabb));
-                                    } else {
-                                        quarantined_colliders.push(*co_handle);
-                                    }
-                                }
-                            }
-                        }
-
-                        rb.mprops
-                            .update_world_mass_properties(rb.body_type, &rb.pos.position);
-                    }
-
-                    (moved, quarantined_bodies, quarantined_colliders)
-                })
-                .collect();
-
-            // Chunks are collected in order, so the harvested lists are deterministic.
-            for (chunk, quarantined_bodies, quarantined_colliders) in &moved {
-                self.end_step_collider_aabbs.extend_from_slice(chunk);
-                self.quarantine
-                    .body_workspace
-                    .extend_from_slice(quarantined_bodies);
-                self.quarantine
-                    .collider_workspace
-                    .extend_from_slice(quarantined_colliders);
             }
         }
     }

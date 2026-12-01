@@ -1,10 +1,12 @@
 import { expect } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "../covered-page";
 import { expectRx7900Xtx } from "../rx-adapter";
 import { summarizeCityRun } from "./cityRunMetrics";
 import { cityCases, cityRestSteps, cityScheduledEdits, type CityCaseId } from "../../../src/engine-v2/stadtblock/faelle";
+import type { EngineReplay } from "../../../src/engine-v2/simulation.worker";
 
 // Software mode (HESTIA_CITY_SOFT=1) renders with SwiftShader in a small window. Its images and times are no RX 7900 XTX evidence.
 const soft = process.env.HESTIA_CITY_SOFT === "1";
@@ -13,6 +15,11 @@ const reference = fileURLToPath(new URL("../../../../../docs/hestia/engine-v2/ph
 // It is the fallback where the renderer cannot start, for example on SwiftShader.
 const imageless = process.env.HESTIA_CITY_BILDLOS === "1";
 const rx = !soft && !imageless && process.env.HESTIA_V2_GPU === "rx";
+const integration = process.env.HESTIA_CITY_OUT;
+const matrix = process.env.HESTIA_CITY_MATRIX === "1";
+const threadCounts = (process.env.HESTIA_CITY_THREADS ?? "0").split(",");
+if (threadCounts.some(value => !["0", "1", "2", "4", "6"].includes(value))) throw new Error("Invalid city thread count");
+const takePictures = !imageless && !matrix;
 const restHash = "6f76970cfcf45fd7";
 const cityCells = 2_946_022;
 // Native reference values of the planner (directly removed cells, cells released by the standing rule).
@@ -108,13 +115,15 @@ function balance(list: Row[]) {
     .map(r => ({ step: r.step, initial: r.initial, sum: r.terrain + r.bodyCells + r.particleCells + r.removed + r.unspawned }));
 }
 
-for (const variant of ["scalar", "simd"] as const) {
+for (const threads of threadCounts) for (const variant of ["scalar", "simd"] as const) {
   for (const id of ["ruhe", ...Object.keys(cityCases)] as ("ruhe" | CityCaseId)[]) {
-    test(`Stadtfall ${id} ${variant}`, async ({ page }, testInfo) => {
+    test(`Stadtfall ${id} ${variant}${integration ? ` ${threads}T` : ""}`, async ({ page }, testInfo) => {
       test.setTimeout(1_800_000);
       const spec = id === "ruhe" ? undefined : cityCases[id];
-      const folder = `${reference}${id}/${imageless ? "software-bildlos/" : soft ? "software/" : rx ? "rx/" : ""}`;
-      const runName = rx ? `${variant}-${testInfo.repeatEachIndex + 1}` : variant;
+      const folder = integration ? join(integration, id) + "/" :
+        `${reference}${id}/${imageless ? "software-bildlos/" : soft ? "software/" : rx ? "rx/" : ""}`;
+      const buildName = integration ? `${variant}-${threads}t` : variant;
+      const runName = rx || integration ? `${buildName}-${testInfo.repeatEachIndex + 1}` : buildName;
       await mkdir(folder, { recursive: true });
       const errors: string[] = [];
       page.on("pageerror", error => errors.push(String(error)));
@@ -132,19 +141,21 @@ for (const variant of ["scalar", "simd"] as const) {
           };
           Reflect.set(window, "__stadtblockStep", () => worker.postMessage({ type: "advance-step" }));
           Reflect.set(window, "__stadtblockCapture", () => worker.postMessage({ type: "capture-replay" }));
-          const base = `/src/engine-v2/city/${variant}/`;
+          const base = `/engine-v2/${variant}/`;
           worker.postMessage({ type: "start", wasmUrl: new URL(base + "hestia_core.js", location.href).href,
-            wasmBinaryUrl: new URL(base + "hestia_core_bg.wasm", location.href).href, terrain: "stadtblock", haufenCount: 200,
+            terrain: "stadtblock", haufenCount: 200,
             measure: true, manualSteps: true, scheduledEdits: edits, stateHashStep: hashStep });
         }, { variant, edits: spec ? cityScheduledEdits(id as CityCaseId) : [], hashStep: spec?.steps ?? cityRestSteps });
         await page.waitForFunction(() => { const probe = Reflect.get(window, "__engineV2") as unknown as { ready: boolean; fatal?: string }; return probe.ready || probe.fatal; }, undefined, { timeout: 240_000 });
       } else {
-        await page.goto(`/?engineV2=stadtblock&measure=1&stadtfall=${id}&stadtschritt=hand&simd=${variant === "simd" ? 1 : 0}`);
+        await page.goto(`/?engineV2=stadtblock&measure=1&stadtfall=${id}&stadtschritt=hand&simd=${variant === "simd" ? 1 : 0}&kernThreads=${threads}`);
         await page.waitForFunction(() => document.querySelector(".sprengplatz[data-state=ready], .sprengplatz[data-state=error]"),
           undefined, { timeout: 240_000 });
       }
       expect(await page.evaluate(() => window.__engineV2?.fatal)).toBeUndefined();
       const adapter = imageless ? undefined : await page.evaluate(() => window.__engineV2?.adapter);
+      const core = imageless ? undefined : await page.evaluate(() => window.__engineV2?.core);
+      if (!imageless) expect(core).toMatchObject({ simd: variant === "simd", threads: Number(threads), reason: "address" });
       if (rx) {
         expectRx7900Xtx(adapter);
         expect(adapter?.timestampQuery).toBe(true);
@@ -154,7 +165,7 @@ for (const variant of ["scalar", "simd"] as const) {
       const take = async (name: string, step: number) => {
         const file = `${runName}-${name}.png`;
         await advance(page, step);
-        if (imageless) return;
+        if (!takePictures) return;
         await picture(page, step, `${folder}${file}`);
         pictures.push({ name, step, file });
       };
@@ -163,12 +174,12 @@ for (const variant of ["scalar", "simd"] as const) {
       const lastShot = spec?.shots.at(-1)?.step ?? 0;
       let endStep = id === "ruhe" ? cityRestSteps : spec!.steps;
       let endHash: { step: number; hash: string } | undefined;
-      if (spec) {
+      if (spec && takePictures) {
         await take("vorher", first - 1);
         await take("nach-1", first);
         await take("nach-30", first + 29);
         await take("nach-120", first + 119);
-      } else if (rx) {
+      } else if (!spec && rx && takePictures) {
         await take("start", 0);
         await take("schritt-1", 1);
         await take("schritt-30", 30);
@@ -204,6 +215,10 @@ for (const variant of ["scalar", "simd"] as const) {
         return [...firstFrameAtStep.values()];
       }, endStep);
       const list = await rows(page, id === "F4");
+      const recording = integration ? await page.evaluate(() => {
+        const row = window.__engineV2!.steps.at(-1)?.report;
+        return (row as (typeof row & { replay?: EngineReplay }))?.replay;
+      }) : undefined;
       expect(list.map(r => r.step)).toEqual(Array.from({ length: list.length }, (_, i) => i + 1));
       const violations = balance(list);
       const fixed = list.find(r => r.step === (id === "ruhe" ? cityRestSteps : spec!.steps));
@@ -230,7 +245,7 @@ for (const variant of ["scalar", "simd"] as const) {
         fall: id, objekt: spec?.object ?? "Ruhelauf ohne Eingriff", bauart: variant, wiederholung: testInfo.repeatEachIndex + 1,
         software: soft || imageless, ohneBild: imageless,
         hinweis: soft ? "Software-Renderer (SwiftShader). Bilder und Zeiten sind kein Beleg fuer die RX 7900 XTX." : undefined,
-        adapter, viewport: page.viewportSize(), schrittweise: "Schritte laufen von Hand hintereinander, nicht im 60-Hz-Takt.",
+        adapter, core, recording, viewport: page.viewportSize(), schrittweise: "Schritte laufen von Hand hintereinander, nicht im 60-Hz-Takt.",
         eingriffe: spec?.shots.map(s => ({ ...s, impuls: 2 })) ?? [], schritte: lastRow.step,
         zellbilanz: { ok: violations.length === 0, anfang: list[0].initial, verstoesse: violations.slice(0, 20), verstoesseGesamt: violations.length },
         endstand: { schritt: lastRow.step, gelaende: lastRow.terrain, koerperzellen: lastRow.bodyCells, partikelzellen: lastRow.particleCells,
@@ -263,21 +278,26 @@ for (const variant of ["scalar", "simd"] as const) {
           nichtErzeugt: list.map(r => r.unspawned), geloest: list.map(r => r.released), warteschlange: list.map(r => r.queue) },
         seitenfehler: errors,
       };
-      await writeFile(`${folder}${runName}.json`, JSON.stringify(result, null, 1));
+      const { verlauf, teilzeiten, ...summaryOnly } = result;
+      await writeFile(`${folder}${runName}.json`, JSON.stringify(matrix ? summaryOnly : { ...summaryOnly, verlauf, teilzeiten }, null, 1));
       testInfo.annotations.push({ type: "ergebnis", description: `${id} ${variant}: Bilanz ${result.zellbilanz.ok ? "ok" : "VERLETZT"}` });
 
       expect(runError, "Laufdaten").toBeUndefined();
       expect(errors).toEqual([]);
       expect(violations, "Zellbilanz in jedem Schritt").toEqual([]);
       if (rx) {
-        expect(pictures).toHaveLength(5);
+        expect(pictures).toHaveLength(takePictures ? 5 : 0);
         expect(run?.gpuMs?.p50).toBeGreaterThan(0);
         expect(result.pruefsummeEnde?.hash).toMatch(/^[0-9a-f]{16}$/);
-        if (testInfo.repeatEachIndex === 1) {
-          const previous: typeof result = JSON.parse(await readFile(`${folder}${variant}-1.json`, "utf8"));
+        if (testInfo.repeatEachIndex > 0) {
+          const previous: typeof result = JSON.parse(await readFile(`${folder}${buildName}-1.json`, "utf8"));
           expect(result.pruefsumme, "Prüfsumme am festen Schritt").toEqual(previous.pruefsumme);
           expect(result.pruefsummeEnde, "Prüfsumme am Ende").toEqual(previous.pruefsummeEnde);
         }
+      }
+      if (integration && !imageless) {
+        expect(recording?.stateHash).toBe(result.pruefsummeEnde?.hash);
+        expect(recording?.threads).toBe(Number(threads));
       }
       if (id === "ruhe") {
         for (const row of list) {
@@ -291,6 +311,44 @@ for (const variant of ["scalar", "simd"] as const) {
     });
   }
 }
+
+test("Stadtblock F4 im normalen 60-Hz-Betrieb", async ({ page }, testInfo) => {
+  test.skip(!integration, "Integration 2 measurement output required.");
+  test.setTimeout(240_000);
+  const folder = join(integration!, "F4");
+  await mkdir(folder, { recursive: true });
+  await page.goto("/?engineV2=stadtblock&measure=1&stadtfall=F4&simd=1&kernThreads=6");
+  await page.waitForFunction(() => document.querySelector(".sprengplatz[data-state=ready], .sprengplatz[data-state=error]"));
+  const initial = await page.evaluate(() => ({
+    adapter: window.__engineV2?.adapter, core: window.__engineV2?.core, fatal: window.__engineV2?.fatal,
+    visibility: document.visibilityState,
+  }));
+  expect(initial.fatal).toBeUndefined();
+  expect(initial.visibility).toBe("visible");
+  expectRx7900Xtx(initial.adapter);
+  expect(initial.core).toMatchObject({ simd: true, threads: 6, reason: "address" });
+  await page.screenshot({ path: join(folder, "live-60hz-start.png") });
+  await page.waitForFunction(() => window.__engineV2!.frames.some(frame => frame.step >= 149 && frame.completedAt), undefined, { timeout: 90_000 });
+  await page.screenshot({ path: join(folder, "live-60hz-nach-120.png") });
+  await page.waitForFunction(end => window.__engineV2!.fatal || window.__engineV2!.steps.some(item => item.report.step === end && item.report.stateHash),
+    cityCases.F4.steps, { timeout: 120_000 });
+  const list = (await rows(page, true)).slice(0, cityCases.F4.steps);
+  const presentation = await page.evaluate(end => {
+    const probe = window.__engineV2!;
+    const step = probe.steps.find(item => item.report.step === end)!.report;
+    return { fatal: probe.fatal, recording: (step as typeof step & { replay?: EngineReplay }).replay,
+      intervals: probe.timeScale, frames: probe.frames.filter(frame => frame.step <= end) };
+  }, cityCases.F4.steps);
+  expect(presentation.fatal).toBeUndefined();
+  expect(presentation.recording?.stateHash).toBe(list.at(-1)?.hash);
+  expect(list).toHaveLength(cityCases.F4.steps);
+  expect(list.map(row => row.step)).toEqual(Array.from({ length: cityCases.F4.steps }, (_, i) => i + 1));
+  expect(balance(list)).toEqual([]);
+  expect(presentation.frames.some(frame => frame.gpu && frame.step > 149)).toBe(true);
+  await page.screenshot({ path: join(folder, "live-60hz-ende.png") });
+  await writeFile(join(folder, "live-60hz.json"), JSON.stringify({ ...initial, ...presentation, steps: list }));
+  testInfo.annotations.push({ type: "hash", description: list.at(-1)!.hash });
+});
 
 test("Stadtblock: normaler Mausklick setzt die normale Kugel", async ({ page }, testInfo) => {
   test.skip(imageless, "Needs the renderer.");
