@@ -1,0 +1,12 @@
+import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)("playwright");
+import { startServer } from "./server.mjs";
+const [mode="coopcoep", build="threaded", n="2"] = process.argv.slice(2);
+const srv = await startServer(8091, mode);
+const b = await chromium.launch(); const p = await b.newPage();
+p.on("console", m => console.log("console:", m.text())); p.on("pageerror", e => console.log("pageerror:", e.message));
+await p.goto("http://127.0.0.1:8091/");
+console.log(await p.evaluate(() => window.pageInfo), b.version());
+const r = await p.evaluate(([b, n]) => window.runBarrage(b, n), [build, Number(n)]);
+console.log(JSON.stringify(r, null, 1).slice(0, 1800));
+await b.close(); srv.close();

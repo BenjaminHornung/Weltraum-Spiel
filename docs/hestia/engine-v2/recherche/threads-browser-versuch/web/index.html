@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>hestia threads experiment</title>
+<pre id="out">idle</pre>
+<script type="module">
+  // window.runBarrage(build, threads) -> result from a fresh module Worker
+  window.pageInfo = { crossOriginIsolated, hasSAB: typeof SharedArrayBuffer !== "undefined", ua: navigator.userAgent, hw: navigator.hardwareConcurrency };
+  window.runBarrage = (build, threads) => new Promise((resolve) => {
+    const w = new Worker("/web/worker.mjs", { type: "module" });
+    w.onmessage = (e) => { if (e.data.type === "done") { w.terminate(); resolve(e.data); } };
+    w.onerror = (e) => { resolve({ type: "done", ok: false, stage: "worker-onerror", error: String(e.message || e) }); };
+    w.postMessage({ build, threads });
+  });
+  document.getElementById("out").textContent = JSON.stringify(window.pageInfo);
+</script>

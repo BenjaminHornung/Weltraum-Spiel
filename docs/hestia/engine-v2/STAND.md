@@ -600,6 +600,14 @@ Vom Planer geprüft:
   - Dachschnittfall: kein Gewinn (längster Schritt 57 ms mit und ohne Threads), wie erwartet.
   - Einschränkung: gemeinsam genutzter Rechner mit 4 Kernen, während der Messung von anderen Aufgaben belastet; je ein Lauf; nativ, nicht im Browser. Die Richtung ist belastbar, die Höhe nicht.
 - Folge: Paralleles Rapier erfüllt im Kugelfall die Freigaberegel des Berichts (mehr als 25 % und 1 ms im 95-%-Wert, keine Abweichung). Nächster Schritt: derselbe Versuch auf den Zielrechnern durch den Kern-Agenten (eine Zeile in `Cargo.toml`, Threadzahl über `RAYON_NUM_THREADS`), danach der Browser-Bau mit Threads. Für den Dachschnittfall ändert das nichts.
+- **Versuch im Browser (01.12., durch Unteragent, ein Lauf vom Planer nachgestellt; Skripte unter `docs/hestia/engine-v2/recherche/threads-browser-versuch/`):** Der Kern läuft als WASM mit Threads in Chromium 158.
+  - Die Prüfsumme ist in allen 14 Läufen gleich (`dba8cf55d2eee0b0`): serielles WASM in Node und im Browser, Bau mit parallelem Rapier ohne Threads, und mit 1, 2 und 4 Threads.
+  - Bauweg: Rust-Vorabversion vom 01.11.2026 mit neu gebauter Standardbibliothek; wasm-bindgen bleibt bei 0.2.130; dazu `wasm-bindgen-rayon` 1.3.0. Im Kern sind es drei Zeilen (zwei Abhängigkeiten und die Weitergabe von `init_thread_pool`). Ohne die Schalter für geteilten Speicher scheitert der Start der Threads.
+  - Auslieferung: Es genügt die eine Kopfzeile `Document-Isolation-Policy`. Ohne Kopfzeilen lädt der Bau mit Threads, scheitert aber erkennbar beim Start der Threads; die serielle Datei läuft überall. Vorab erkennbar an `crossOriginIsolated`.
+  - Tempo auf dem Prüfrechner (4 Kerne, Browser ohne Grafikkarte), 95-%-Wert der Physik: 26 bis 27 ms seriell, 22 bis 24 ms mit 2 Threads, 19 bis 20 ms mit 4. Das ist weniger Gewinn als nativ. Mit einem Thread langsamer als seriell (rund 30 ms).
+  - Speicher am Ende des Laufs 47 bis 56 MB.
+  - Nicht geprüft: der SIMD-Bau, andere Szenen, Firefox und Safari, die Zielrechner.
+- Stand der Entscheidung: Der Weg ist technisch offen und hält die Wiedergabe bitgleich. Ob er sich lohnt, entscheidet die Messung auf den Zielrechnern; auf dem Prüfrechner reicht der Gewinn im Browser (rund 25 % mit 4 Threads) nur knapp an die Freigaberegel des Berichts.
 
 **Nebel, Wolken und wandernde Sonne (Bericht 44 KB und Paket; vom Planer ganz gelesen; durch Unteragent geprüft: Rechnungen nachgerechnet, C++-Probe gebaut, eigene Grenzfälle):** ein gründlicher Entwurf mit vier Standbildern vom Prozessor. Kein Shader, keine Messung auf einer Grafikkarte.
 
