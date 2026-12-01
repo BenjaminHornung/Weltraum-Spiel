@@ -68,7 +68,11 @@ Budgets (Laptop):
 | 2.3b (enthält 2.2b und 2.3) | `feature/hestia-engine-v2-phase-2-3b` | `1a115d77` |
 | 3.0 | `feature/hestia-engine-v2-phase-3-0` | `45ee0db4`, Basis `1a115d77` |
 | 2.3c | `feature/hestia-engine-v2-phase-2-3c` | `7f4ac819` plus nicht eingecheckte Optimierungen (Stand der Übergabe vom 30.11.) |
-| 3.1 Bildhalt 2 | Branch des 3.1-Agenten | `73d0419f` |
+| 3.1 Bildhalt 2 | `feature/hestia-engine-v2-phase-3-1` | `73d0419f` |
+| 2.3c Abschluss | `feature/hestia-engine-v2-phase-2-3c` | `788bfde0` (formale Abnahme), Basis von 2.3d ist `9aa0f08d` |
+| 2.3d | noch nicht gepusht | Überlagerung auf `9aa0f08d` (ZIP vom 01.12.) |
+
+Seit dem 01.12. liegen die Branches 2.1 bis 2.3c, 3.0 und 3.1 (bis `73d0419f`) auf GitHub. Nicht auf GitHub: 2.3d, 3.1 nach Bildhalt 2, V3c.
 
 Ablage im Repository: Kern `engine/hestia-core/`, Browser `apps/weltraum-browser/src/engine-v2/`, Tests `apps/weltraum-browser/tests/engine-v2/`, Berichte `docs/hestia/engine-v2/phase-2/<paket>/` und `phase-3/3.0/`, Zielbilder `docs/hestia/engine-v2/zielbilder/`.
 
@@ -142,6 +146,31 @@ Urteil der Gegenprüfung zu den zehn Befunden: 2 behoben (Uhr, hängender Bruch)
 - **Körpergrenze 1:** Der Bruch kommt zu Ende, aber 93,4 % der Dachzellen werden Partikel.
 - **Sichtbarkeit:** In 41 von 497 Änderungen braucht die Anzeige drei statt zwei fertige Bilder.
 - Der Rückbau beider Patches scheitert unter Linux an Zeilenenden (auch vom Planer so erlebt).
+
+### Formale Abnahme 2.3c (Commit `e022cf2e`, Bericht auf dem Branch gelesen)
+
+- 64 reguläre Läufe auf RTX und Arc: 63 hielten 25 ms je Schritt und 8 ms in der schlechtesten Sekunde ein. Ein RTX-Lauf mit zehn Kugeln verfehlte beides (28,1 ms; 9,55 ms). Kleinster Zeitlupenfaktor 0,867.
+- Vier Läufe mit halbem Prozessortempo: Schritte bis 41,4 ms (Haus auf der Arc), schlechteste Sekunde bis 14,94 ms, Zeitlupe bis 0,683. Die Zeit liegt dort in der Rückführung der Trümmer ins Raster, nicht in der Physik. Das bestätigt den Befund vom langsameren Prüfrechner des Planers.
+- Der Eigentümer hat am 30.11. die Grenze von 15 % fremder Prozessorlast aufgehoben. Die Last wird seitdem je Lauf ausgewiesen, sperrt aber keinen Lauf mehr.
+
+### Paket 2.3d „Korrektheit unter Dauerlast" (01.12., vom Planer selbst gebaut und nachgeprüft)
+
+Eigene Prüfung: veröffentlichten Stand `9aa0f08d` ausgecheckt, Lieferung darübergelegt, unter Linux gebaut. 40 Kerntests und 3 Tests zum Dauereingriff bestanden. Die gelieferte SIMD-WASM mit dem eigenen Skript der letzten Runde geprüft. Alle acht nativen Messfälle selbst ausgeführt.
+
+| Punkt | Vorher (2.3c) | Jetzt | Vom Planer nachgestellt |
+|---|---|---|---|
+| Dachkörper nach Stützensprengung | Schritt 50 | Schritt 15 | ja |
+| Dasselbe mit 240 fernen Schnitten | Schritt 293 | Schritt 15 | ja |
+| Ein Dachschnitt bei `[80,38,64]` | löst 7.776 Zellen, 4 Körper | löst nichts | ja |
+| Erste Bewegung Halle / Platte / Turm | 49 / 49 / 28 Schritte | 14 / 13 / 7 Schritte | ja |
+| Kontakte vor und nach dem Parry-Patch | nicht direkt verglichen | 12 von 12 Bildern, 45 Kontakte bitgleich | ja, unter Linux, gleiche Prüfsumme `d4aceead…` wie unter Windows |
+| Rückbau beider Patches unter Linux | scheiterte an Zeilenenden | funktioniert | ja |
+
+- Weitere Ergebnisse laut Bericht: Standregel ohne ebene Fundamenthöhe (Gelände wird beim Aufbau markiert), Prüfung jeder Szene beim Laden, Wiederholung der Standprüfung bis zum stabilen Ergebnis, Stütze bleibt bei mehr als 10 cm Höhenverlust erhalten; innere Risse bleiben, zurückgeführter Schutt löst sich wieder; Haus am Hang, Felsüberhang, Felsbrücke, hohler Turm. Die sechs Bauwerke der Regel-A-Rechenprobe stehen im Ausgangszustand und fallen nach dem 2., 3., 3., 3., 1. und 2. entfernten Auflager. Die Halle wurde umgebaut (Säulen versetzt), damit sie ihre eigene Regel erfüllt. Aufzeichnung und Wiedergabe: elf Bildfolgen ergeben in einem frischen Worker dieselbe Prüfsumme.
+- **Zeitabnahme nicht erfüllt** (sagt der Bericht selbst): 6 von 8 nativen Fällen bestehen. 600 Dachschnitte: 2 Schritte über 25 ms, längster 37,1 ms. 120 Kugeln in 20 Sekunden: kein Schritt über 25 ms, aber schlechteste Sekunde 13,36 ms statt 8. Auf dem langsameren Prüfrechner des Planers: 55 ms und 16 Schritte über 25 ms bei den Dachschnitten; 46 ms, 80 Schritte über 25 ms und 26 ms in der schlechtesten Sekunde bei den Kugeln. Die übrigen sechs Fälle blieben auch dort unter 16,7 ms.
+- Vom Planer zusätzlich gefunden: Unter laufenden fernen Schnitten fällt das Dach zwar pünktlich, bricht beim Aufprall aber erst in Schritt 182 statt 104. In 2.3c waren es 383 statt 139. Der Aufprallbruch wird also noch verzögert, nur weniger.
+- Vom Planer zusätzlich gefunden: Beim Dauerfeuer werden 45 % der Bruchstückzellen zu Partikeln; am Ende sind 22 % aller Zellen der Szene Partikel. Partikel verschwinden aus dem Bild und liegen nicht als Material in der Welt. Das ist der stärkste Grund für die Schuttschicht als nächstes Kernpaket.
+- An der eingebundenen Physikbibliothek wurde nichts weiter geändert (geprüft; nur Zeilenenden und Dokumentation).
 
 ### Neue Punkte aus Paket 2.3c
 
@@ -327,7 +356,7 @@ Erledigte Folgeaufträge an ChatGPT: Gelände passend zu den Bildern, Pflanzen a
 
 ## 7. Was läuft und was als Nächstes kommt
 
-Paket 2.3c ist geliefert und vom Planer geprüft (30.11.). Offen sind Einchecken, Push und die formale Abnahme bei ruhigem Rechner. Nächster Kernauftrag: 2.3d „Korrektheit unter Dauerlast".
+Paket 2.3c ist abgeschlossen und auf GitHub. Paket 2.3d ist geliefert und vom Planer nachgeprüft (01.12.): fachlich erfüllt, Zeitabnahme in zwei Dauerlastfällen verfehlt. Offen: Einchecken und Push von 2.3d. Danach Zusammenführen von Kern (2.3d) und Lagune (3.1), dann Schuttschicht.
 
 Paket 3.1: Bildhalt 3 mit nachgebessertem Untergrund liegt vor (Tischrechner). Offen: letzter Schritt „raue Felsflächen", Einchecken und Push, Messung auf RTX und Arc, Kern bei ruhigem Rechner. Danach Zusammenführen mit dem Kern aus 2.3c.
 
