@@ -1,0 +1,141 @@
+diff --git a/engine/hestia-core/vendor/rapier-r03/src/geometry/narrow_phase/mod.rs b/engine/hestia-core/vendor/rapier-r03/src/geometry/narrow_phase/mod.rs
+index f2fcc565..18df01b0 100644
+--- a/engine/hestia-core/vendor/rapier-r03/src/geometry/narrow_phase/mod.rs
++++ b/engine/hestia-core/vendor/rapier-r03/src/geometry/narrow_phase/mod.rs
+@@ -334,6 +334,8 @@ pub struct NarrowPhase {
+     contact_graph: InteractionGraph<ColliderHandle, ContactPair>,
+     intersection_graph: InteractionGraph<ColliderHandle, IntersectionPair>,
+     graph_indices: Coarena<ColliderGraphIndices>,
++    #[cfg_attr(feature = "serde-serialize", serde(skip))]
++    externally_woken_colliders: parry::utils::hashset::HashSet<ColliderHandle>,
+     /// Workspace buffer holding the edge indices of pairs to process during a step, so
+     /// the per-step loops don’t have to iterate on the whole interaction graphs.
+     #[cfg_attr(feature = "serde-serialize", serde(skip))]
+@@ -419,6 +421,18 @@ impl Default for NarrowPhase {
+ }
+ 
+ impl NarrowPhase {
++    /// During a staged collider replacement the caller takes responsibility
++    /// for waking bodies affected by this collider. Contact and island
++    /// bookkeeping still runs. Clear the scope after the next physics step.
++    pub fn delegate_collider_change_wake(&mut self, handle: ColliderHandle) {
++        self.externally_woken_colliders.insert(handle);
++    }
++
++    /// Restore the normal wake rules after processing the replacement.
++    pub fn finish_collider_change_wakes(&mut self) {
++        self.externally_woken_colliders.clear();
++    }
++
+     /// Creates a new empty narrow-phase.
+     pub fn new() -> Self {
+         Self::with_query_dispatcher(DefaultQueryDispatcher)
+@@ -434,6 +448,7 @@ impl NarrowPhase {
+             contact_graph: InteractionGraph::new(),
+             intersection_graph: InteractionGraph::new(),
+             graph_indices: Coarena::new(),
++            externally_woken_colliders: Default::default(),
+             update_candidates: Vec::new(),
+             retired_pairs: Vec::new(),
+             body_solver_color_masks: Vec::new(),
+diff --git a/engine/hestia-core/vendor/rapier-r03/src/geometry/narrow_phase/pair_management.rs b/engine/hestia-core/vendor/rapier-r03/src/geometry/narrow_phase/pair_management.rs
+index 2eb99b28..c7da1583 100644
+--- a/engine/hestia-core/vendor/rapier-r03/src/geometry/narrow_phase/pair_management.rs
++++ b/engine/hestia-core/vendor/rapier-r03/src/geometry/narrow_phase/pair_management.rs
+@@ -56,6 +56,7 @@ impl NarrowPhase {
+                     intersection_graph_id,
+                     contact_graph_id,
+                     islands.as_deref_mut(),
++                    !self.externally_woken_colliders.contains(collider),
+                     colliders,
+                     bodies,
+                     &mut prox_id_remap,
+@@ -80,6 +81,7 @@ impl NarrowPhase {
+         intersection_graph_id: ColliderGraphIndex,
+         contact_graph_id: ColliderGraphIndex,
+         mut islands: Option<&mut IslandManager>,
++        wake_neighbors: bool,
+         colliders: &mut ColliderSet,
+         bodies: &mut RigidBodySet,
+         prox_id_remap: &mut HashMap<ColliderHandle, ColliderGraphIndex>,
+@@ -89,12 +91,12 @@ impl NarrowPhase {
+         // Wake up every body in contact with the deleted collider and generate Stopped collision events.
+         if let Some(islands) = islands.as_deref_mut() {
+             for (a, b, pair) in self.contact_graph.interactions_with(contact_graph_id) {
+-                if let Some(parent) = colliders.get(a).and_then(|c| c.parent.as_ref()) {
+-                    islands.wake_up(bodies, parent.handle, true)
+-                }
+-
+-                if let Some(parent) = colliders.get(b).and_then(|c| c.parent.as_ref()) {
+-                    islands.wake_up(bodies, parent.handle, true)
++                if wake_neighbors {
++                    for handle in [a, b] {
++                        if let Some(parent) = colliders.get(handle).and_then(|c| c.parent.as_ref()) {
++                            islands.wake_up(bodies, parent.handle, true);
++                        }
++                    }
+                 }
+ 
+                 if pair
+@@ -242,7 +244,9 @@ impl NarrowPhase {
+                     let deformed_only = (co.changes
+                         & !(ColliderChanges::IN_MODIFIED_SET | ColliderChanges::DEFORMED))
+                         .is_empty();
+-                    if let Some(islands) = islands.as_deref_mut().filter(|_| !deformed_only) {
++                    if let Some(islands) = islands.as_deref_mut().filter(|_| {
++                        !deformed_only && !self.externally_woken_colliders.contains(handle)
++                    }) {
+                         if let Some(co_parent) = &co.parent {
+                             islands.wake_up(bodies, co_parent.handle, true);
+                         }
+@@ -546,7 +550,10 @@ impl NarrowPhase {
+                         clear_pair_solver_color(&mut self.body_solver_color_masks, &mut ctct);
+ 
+                         if ctct.has_any_active_contact() {
+-                            if let Some(islands) = islands {
++                            if let Some(islands) = islands.filter(|_| {
++                                !self.externally_woken_colliders.contains(&pair.collider1)
++                                    && !self.externally_woken_colliders.contains(&pair.collider2)
++                            }) {
+                                 if let Some(co_parent1) = &co1.parent {
+                                     islands.wake_up(bodies, co_parent1.handle, true);
+                                 }
+diff --git a/engine/hestia-core/vendor/rapier-r03/src/geometry/narrow_phase/contacts.rs b/engine/hestia-core/vendor/rapier-r03/src/geometry/narrow_phase/contacts.rs
+index 65d72b08..1f6da553 100644
+--- a/engine/hestia-core/vendor/rapier-r03/src/geometry/narrow_phase/contacts.rs
++++ b/engine/hestia-core/vendor/rapier-r03/src/geometry/narrow_phase/contacts.rs
+@@ -341,10 +341,14 @@ impl NarrowPhase {
+         let mut color_todo = core::mem::take(&mut self.solver_color_todo);
+         color_todo.clear();
+         for &(edge_id, parent1, parent2, any_active_contact) in transitions.iter() {
++            let wake_on_start;
+             {
+                 let pair = &mut self.contact_graph.graph.edges[edge_id as usize].weight;
+                 let co1 = &colliders[pair.collider1];
+                 let co2 = &colliders[pair.collider2];
++                wake_on_start = any_active_contact
++                    && !self.externally_woken_colliders.contains(&pair.collider1)
++                    && !self.externally_woken_colliders.contains(&pair.collider2);
+                 let active_events = co1.flags.active_events | co2.flags.active_events;
+                 if active_events.contains(ActiveEvents::COLLISION_EVENTS) {
+                     if any_active_contact {
+@@ -365,7 +369,9 @@ impl NarrowPhase {
+             // never wake (touching implies same island, so a moving support means the
+             // island is already awake — support loss can't strand a sleeping body).
+             if any_active_contact {
+-                strong_wake_sleeping_side(islands, bodies, parent1, parent2);
++                if wake_on_start {
++                    strong_wake_sleeping_side(islands, bodies, parent1, parent2);
++                }
+                 let body_info = |h: Option<crate::dynamics::RigidBodyHandle>| {
+                     h.map(|h| {
+                         let rb = &bodies[h];
+@@ -379,7 +385,7 @@ impl NarrowPhase {
+                 ));
+             }
+ 
+-            islands.interaction_changed(bodies, parent1, parent2, any_active_contact);
++            islands.interaction_changed(bodies, parent1, parent2, wake_on_start);
+             // Persistent islands: a touching transition links/unlinks the
+             // pair's contact edge (link merges the two islands).
+             if any_active_contact {
