@@ -1,0 +1,23 @@
+{
+  "format": "hestia-replay/1",
+  "seed": "17845293",
+  "terrain": "halle",
+  "terrainId": 2,
+  "haufenCount": 200,
+  "sceneVersion": "2.3d.1",
+  "materialVersion": "103ff3b5254d8079",
+  "workLimits": {
+    "workBudgetMs": 6,
+    "particleThreshold": 8,
+    "activeLimit": 240
+  },
+  "wasmSha256": "aee031f4da5889c997571491bb6bb1805b23f0eabfeb616da07d1e3fbb2d8046",
+  "commands": [
+    {
+      "step": 1,
+      "kind": "structure-blast"
+    }
+  ],
+  "endStep": 1320,
+  "stateHash": "e7bd4f5b53f560cf"
+}
