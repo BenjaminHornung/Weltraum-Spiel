@@ -398,10 +398,10 @@ Reihenfolge laut Planer: ChatGPT erarbeitet Biompakete und einen Stadt-Baukasten
 | Merkmal | Stand | Fehlt |
 |---|---|---|
 | Gewicht und Härte der Stoffe | Im Kern: Dichte, Festigkeit, Bruchenergie, Bruchmuster, Kraglänge je Stoff; Masse je Körper exakt; Aufprallbruch und Kugelschaden hängen von der Bruchenergie ab | Reibung ist für alle Stoffe 0,8; keine Stoffe für Stahl, Glas, Holz, Beton; Schnitt und Granate nehmen feste Formen weg |
-| Standfestigkeit | Schwerpunkt über der Aufstandsfläche, Kraglänge, Wiederholung bis stabil (2.3d) | Keine Lasten: Eine Stütze unter dem Schwerpunkt trägt ein ganzes Haus; beliebige Spannweiten zwischen zwei Stützen |
+| Standfestigkeit | Schwerpunkt über der Aufstandsfläche, Kraglänge, Wiederholung bis stabil (2.3d); Rechenprobe zu Druck und Spannweite (01.12.): Druckprüfung erkennt dünne Einzelstützen, sonst nichts | Keine Lasten im Kern: Eine Stütze unter dem Schwerpunkt trägt ein ganzes Haus; beliebige Spannweiten zwischen zwei Stützen; Verfahren für Momente und Lastverteilung fehlt |
 | Loses Material | Rechenprobe von ChatGPT mit exakter Bilanz und Wiederholung (01.12. geprüft, vier Regeln unreif) | Nichts im Kern; Partikel verschwinden |
 | Wasser | Rechenprobe von ChatGPT (Rohrmodell, eine Wassersäule je Spalte); in der Engine nur eine Wasserfläche als Bild | Simulation im Kern, Kopplung an Krater und Schutt, mehrere Schichten für Höhlen |
-| Strahlenlicht | Messversuch V3c auf dem Tischrechner: Sonne, Umgebungsverdeckung, ein indirekter Strahl; richtig und bezahlbar; noch kein Bildgewinn | Pflanzen und Ferne in der Strahlstruktur, Glättung, farbiges Rückstrahllicht, Spiegelungen, leuchtende Stoffe, Laptop-Werte |
+| Strahlenlicht | Messversuch V3c auf dem Tischrechner: Sonne, Umgebungsverdeckung, ein indirekter Strahl; richtig und bezahlbar; noch kein Bildgewinn. Referenzbild durch Pfadverfolgung liegt vor (01.12.) | Pflanzen und Ferne in der Strahlstruktur, Glättung, farbiges Rückstrahllicht, Spiegelungen, leuchtende Stoffe, Laptop-Werte |
 | Bildgrundlage | Beleuchtung rechnet in Anzeigefarben | Lineare Farben mit großem Helligkeitsumfang und Tonwertkurve, Bewegungsvektoren, zeitliche Kantenglättung; Voraussetzung für Entrauschen und Hochskalierung |
 | Nebel und Wolken | Entfernungsdunst und gemalte Wolken; Wetterentwurf von ChatGPT | Volumetrischer Nebel mit Lichtstrahlen, volumetrische Wolken, Tageszeit mit wandernder Sonne |
 | Hochskalierung | nichts | Eigenes zeitliches Verfahren im Browser; Verfahren der Hersteller erst im nativen Bau |
@@ -414,7 +414,7 @@ Vom Planer am 01.12. an ChatGPT vorgeschlagene Aufträge (Ergebnisse stehen aus)
 
 ### Berichte von ChatGPT vom 01.12. (Branch `research/hestia-reports-2026-12-01`, Stand `dbcbde32`, 27 Dateien, 351 MB)
 
-Erste Lieferung (`bb183e98`, 20 Dateien): Gegenprüfung 2.3d mit Schuttschicht, Bauwerke, sechs Biome, Welt-Vertrag, Stadt-Baukasten, WebGPU-Stand, Windraster V5. Zweite Lieferung (`dbcbde32`, 7 Dateien): Tragfähigkeit als „Regeln D und S“, Strahlenlicht mit Referenzbild (fünf Archive); Prüfung läuft. Leer geliefert: Bericht zu Threads (0 Byte). Noch nicht geliefert: Explosion nach Energie, Nebel und Wolken, Feuer und Rauch. Die Prüfung läuft über Unteragenten; Urteile werden hier nachgetragen. Das Urteil zur Gegenprüfung 2.3d steht in Abschnitt 4.
+Erste Lieferung (`bb183e98`, 20 Dateien): Gegenprüfung 2.3d mit Schuttschicht, Bauwerke, sechs Biome, Welt-Vertrag, Stadt-Baukasten, WebGPU-Stand, Windraster V5. Zweite Lieferung (`dbcbde32`, 7 Dateien): Tragfähigkeit als „Regeln D und S“, Strahlenlicht mit Referenzbild (fünf Archive); beide geprüft, Urteile unten. Leer geliefert: Bericht zu Threads (0 Byte). Noch nicht geliefert: Explosion nach Energie, Nebel und Wolken, Feuer und Rauch. Die Prüfung läuft über Unteragenten; Urteile werden hier nachgetragen. Das Urteil zur Gegenprüfung 2.3d steht in Abschnitt 4.
 
 **WebGPU-Stand (Bericht geprüft durch Unteragent mit Webquellen, 25 Aussagen):** Die Browser-Seite stimmt fast durchweg; zehn zufällig gezogene Quellenangaben existieren und sagen, was der Bericht behauptet.
 
@@ -502,6 +502,56 @@ Erste Lieferung (`bb183e98`, 20 Dateien): Gegenprüfung 2.3d mit Schuttschicht, 
 - Zeit: 4.096 Zellbesuche je Schritt kosten im 95-%-Wert 2,6 ms, höchstens 10,9 ms (Prüfrechner); im Bericht 4,1 bis 17,6 ms.
 - Fehlt für den Kernauftrag: Stoff und Form der Partikel aus dem Kern (die Schnittstelle liefert heute keins von beiden); Rust-Layout mit Speichermessung; Kosten des Netzbaus; Wasserfluss und Poren; bewegte Körper als verdrängendes Volumen; ein gemeinsamer Schreibvorgang für Gelände und Schutt.
 
+**Regeln D und S zur Tragfähigkeit (Python-Rechenprobe gegen den exakten Referenzlöser; 32 Tests und der Hauptlauf über 54 Zustände nachgestellt, Tabellen identisch; Bericht vom Planer gelesen; eigene Grenzfälle nicht gerechnet, weil der Prüflauf abgebrochen wurde):** ehrlicher Bericht mit klarem Ergebnis: D und S lösen das Problem der Lasten nicht.
+
+- Regel D: Für jede waagerechte Schnitthöhe wird das Gewicht des zusammenhängenden Teils darüber mit der Druckfestigkeit der Fugen im Schnitt verglichen. Das ist streng: Ist das Gewicht größer, gibt es kein Gleichgewicht. Gerechnet wird in einem Durchgang von oben nach unten.
+- Regel S: lichte Weite zwischen zwei Auflagern höchstens k × Dicke (Stein 8, Mauerwerk 6). Reine Spielregel, nicht aus der Biegelehre abgeleitet. Sie gilt nur für gerade Streifen mit zwei Auflagern; bei Kragarm und Bogen meldet sie „nicht anwendbar".
+- Ergebnis an den sechs Testbauwerken (27 Abbaustufen, davon 14 nicht standfest): D und S zusammen erkennen 6, und zwar nur die, die ohnehin keinen Ankerpfad mehr haben. Der Druck allein erkennt 0. S erkennt 0 und meldet 1 Fehlbruch (Brücke, Stufe 2). 8 Brüche werden übersehen: Halle 2 und 3, Turm 2 und 3, Haus 2 und 3, Brücke 3, Bogen 1.
+- Grund: Der Druck ist nie das Problem. Unversehrt liegen die Bauwerke bei 0,09 bis 0,19 MPa gegen Grenzen von 0,6 und 0,8 MPa (Reserve 4- bis 7-fach). Sie versagen an Momenten und Lastverteilung. Der Bericht zeigt, dass es keine Druckgrenze für Mauerwerk gibt, die Turm und Haus beide richtig trifft (nötig wären mindestens 0,161 und zugleich unter 0,150 MPa). Das deckt sich mit der Prüfung des Stadt-Baukastens (höchste Auslastung 0,82).
+- Wo D hilft: Haus auf einer einzigen dünnen Stütze (2,06 MPa, bricht), hoher Turm auf zwei Füßen (0,73 MPa, bricht), auch im Raster der Engine (774 Zellen auf zwei Zellen: 0,95 MPa). Wo S hilft: Balken mit 250 m Spannweite. Nicht erkannt: Bogen ohne Widerlager, langer Kragarm.
+- Vergleich des Planers mit der heutigen Regel im Kern (2.3d, Schwerpunkt und Kraglänge): Sie lässt die sechs Bauwerke nach dem 2., 3., 3., 3., 1. und 2. entfernten Auflager fallen; die Referenz verlangt 2, 2, 2, 3, 1, 3. Die heutige Regel trifft also 3 von 6 genau, liegt zweimal eine Stufe zu spät und einmal eine zu früh. D und S verbessern daran nichts.
+- Übertragung auf 0,125 m: gleiche Entscheidungen, 4-mal so viele Schnitte, 16-mal so viele Streifen. Stoffwerte als Vorschlag (Stein 0,8 MPa und k 8, Mauerwerk 0,6 und 6, Beton 1,2 und 10, Stahl 10 und 20, Holz 0,4 und 12, Füllstoff 0,15 und 0); nur Stein und Mauerwerk sind an den Testbauwerken geprüft.
+- Einsturz Geschoss für Geschoss: nur eine Rechnung mit drei vorab getrennten Geschossen und angenommener Bremsstrecke, kein Voxelversuch. Die Aussage dahinter trägt: Eine Formel für das ganze Gebäude erzeugt keinen solchen Einsturz. Nötig ist eine Regel, die die Bruchstelle liefert; danach fällt der obere Teil als Körper, und der vorhandene Aufprallbruch erledigt den Rest.
+- Kein Enginecode, keine Kostenmessung. Die drei Rust-Dateien im Paket sind Kopien aus 2.3d.
+- Folge: D übernehmen als örtliche Prüfung, die den überlasteten Querschnitt zerdrückt (das Material wird Schutt). S nur als Spielregel, falls der Eigentümer sie will (k 8 bricht die Testbrücke früher als die Referenz, k 13 nicht). Für Momente und Lastverteilung fehlt weiter ein billiges Verfahren.
+
+**Strahlenlicht mit Referenzbild (fünf Archive; Bilddaten vom Planer nachgerechnet, Bilder angesehen, Bericht gelesen; Pfadverfolger nicht selbst gebaut):** die Referenz ist brauchbar und beantwortet die wichtigste Frage mit Zahlen.
+
+- Szene: die echte Lagune aus `lagoon_64m.hvxpack` (laut Bericht alle 9.216 Blöcke geprüft) mit 128 Pflanzen aus 23 Originalmodellen; 1,3 Mio. Dreiecke, 137 Stoffe. Einschränkungen: Das Gelände ist das ursprüngliche Paket mit Terrassen, nicht die in 3.1 umgeformte Lagune, und die Pflanzen wurden für dieses Bild neu verteilt. Für einen Vergleich muss die Engine genau diese Szene laden. Kamera, Sonne, Himmel und Belichtung liegen als Daten bei.
+- Verfahren: Pfadverfolgung auf dem Prozessor (Embree), bis zu 8 Streuungen, Laub mit 35 % Durchlass, Wasser als glatte brechende Fläche mit Absorption. Kein Entrauschen, keine Begrenzung heller Ausreißer. Stoffhelligkeiten, Laubdurchlass und Wasserwerte sind Annahmen.
+- Sieben Bilder mit vollem Helligkeitsumfang, 1.280 × 720: Referenz mit 2.048 Pfaden je Bildpunkt, Vorstufen mit 512 und 1.024, nur direktes Licht (Sonne und Himmel), dazu 1, 2 und 4 Pfade. Alle ohne ungültige Werte.
+- Nachgerechnet und gleich dem Bericht: Die beiden unabhängigen Hälften der Referenz unterscheiden sich im Anzeigebild im Mittel um 1,008 von 255 Stufen; 99 % der Abweichungen liegen unter 0,0102, der größte Ausreißer bei 95,6. Der Fehler fällt wie erwartet mit der Wurzel der Pfadzahl (Verhältnis 1,41). Üblicher Restfehler der Referenz 0,9 %; 97,7 % der Bildpunkte unter 5 %. Rund 400 Bildpunkte sind helle Ausreißer von Sonnenwegen über das Wasser (bis zum 200-Fachen der mittleren Helligkeit). Für Vergleiche diese Punkte ausnehmen oder den Median benutzen.
+- **Wie viel bringt Rückstrahllicht?** Im ganzen Bild 9 % der Helligkeit. In den Schatten (34 % der Bildpunkte) 43 %, und es ist wärmer: Dort stammen 53 % des roten, 43 % des grünen und 27 % des blauen Lichts aus Rückstrahlung. Sichtbar an den Terrassenwänden und unter Pflanzen. Rückstrahllicht lohnt sich also genau dort, wo das Bild heute flach und kalt wirkt.
+- **Was kostet es?** Ein Pfad je Bildpunkt braucht 6,1 Strahlabfragen (1 Kamerastrahl, 1,9 Folgestrahlen, 1,3 Schattenstrahlen, 2,0 Fortsetzungen durch Laub und Wasser). Ohne Kamerastrahl wären das bei 1080p rund 10,7 Mio. Strahlen je Bild, gegen ein Budget von 1 bis 4 Mio. Volle Pfadverfolgung je Bild scheidet damit auf allen Stufen aus. Rückstrahllicht muss gespeichert werden (Lichtsonden oder Flächenspeicher) und wird mit wenigen Strahlen je Bild aufgefrischt.
+- Bild mit 1 Pfad: stark verrauscht (mittlerer Fehler 21 von 255 Stufen), mit 4 Pfaden 10. Ein Entrauschversuch fehlt in der Lieferung.
+- Der Bericht enthält darüber hinaus einen Verfahrensvergleich (Lichtsonden als Grundlage, Flächenspeicher nur nah, ReSTIR erst bei vielen Lampen, schlanker zeitlicher Filter) mit eigenen Speicherrechnungen (Sonden im 2-m-Raster für den Kern: 9.801 Sonden, 14,5 MiB, 1,25 Mio. Strahlen für eine volle Auffrischung) und eine Stufentabelle. Das sind Vorschläge ohne Messung. Hinweis daraus: Teardown rechnet nach Auskunft seines Entwicklers kein echtes Rückstrahllicht, sondern weiche Schatten, Umgebungsverdeckung und Verdeckung der Spiegelungen.
+- Folge: Die Reihenfolge der Bildspur bleibt (Bildgrundlage zuerst). Der Auftrag zum Strahlenlicht bekommt drei feste Abnahmen gegen diese Referenz: dieselbe Szene laden, direktes Licht gegen `direct_512spp`, Gesamtbild gegen `reference_2048spp` (ohne die Ausreißerpunkte).
+
+### Gesamtauswertung der Berichte vom 01.12. (Planer)
+
+| Bericht | Urteil | Übernehmen | Vorher nötig |
+|---|---|---|---|
+| Gegenprüfung 2.3d | Quelltext richtig gelesen, Läufe auf altem Stand; acht Mängel an 2.3d bestätigt | Mängelliste als Abnahmepunkte | – |
+| Schuttschicht | Vertrag und Bilanz gut, vier Regeln unreif | Einheit, Zellregeln, Buchführung, Prüfgeschirr | festsitzendes Material, endlose Bewegung, Budget, runde Hügel; Daten aus 2.3d mit Stoff und Form |
+| Regeln D und S | ehrlich, Ergebnis negativ | D als örtliche Druckprüfung | Verfahren für Momente und Lastverteilung |
+| Welt-Vertrag | weit ausgearbeitet, eine große Lücke | Ladezustände, Änderungsketten, kompakter Zusammenhang | Zusammenhangssuche mit frühem Ausstieg; Mengengrenze beim Nachladen |
+| Bauwerke | vollständig und sauber | alle zwölf Modelle | Einleser |
+| Stadt-Baukasten | Daten gut, Einsturzregel fehlt | 35 Datensätze, Testblock S01 | Einleser; trennschärfere Tragwerksmerkmale |
+| Biome | Daten gültig, Formen nicht biomtypisch | Stoffe, Pflanzen, loses Material; Wüste zuerst | Geländeformen je Biom neu; Einleser für gekachelte Modelle |
+| Windraster V5 | Verfahren B mit einer Rundung am Ende | Datenlayout | Elternkette auf dem Prozessor; Flächenkosten messen |
+| WebGPU-Stand | stimmt fast durchweg | Reihenfolge der Bildspur | Funktionslisten der drei Karten |
+| Strahlenlicht | Referenz brauchbar | Referenzbilder als Abnahme; gespeichertes Rückstrahllicht | Bildgrundlage; dieselbe Szene in der Engine ladbar |
+| Threads | leer geliefert (0 Byte) | – | neu ausgeben |
+
+Übergreifende Befunde:
+
+1. **Das Budget ist nirgends eine harte Grenze.** Im Kern (Eingriffe je Schritt, Aufbau der Szene), in der Schuttprobe (Arbeit an Warteschlangen ungezählt), im Welt-Vertrag (Nachladen ohne Mengengrenze, Zusammenhangssuche ohne Ergebnis). Regel für alle künftigen Kernaufträge: Jede Warteschlange zählt mit, jede Annahme hat eine Obergrenze je Schritt, und ein Überlasttest gehört zur Abnahme.
+2. **Material verschwindet aus dem Bild, obwohl die Bilanz stimmt.** Vier Stellen: Partikel (22 % der Zellen), gelöschte Reste bei der Rückführung, Wartekonto der Schuttprobe (1 bis 8 %), Archiv unter der Welt. Regel: Jede Zelle ist zu jeder Zeit an genau einem sichtbaren Ort oder in einem gemeldeten Ereignis.
+3. **Tragfähigkeit:** Drei unabhängige Prüfungen sagen dasselbe. Druck entscheidet fast nie; es fehlen Momente und Lastverteilung. Die heutige Regel im Kern ist an den sechs Testbauwerken schon näher an der Referenz als D und S. Ein Einsturz Geschoss für Geschoss entsteht nicht aus einer Formel, sondern aus örtlichem Bruch, Fall und Aufprall.
+4. **Einstellwerte werden als Ergebnis ausgegeben:** Windverstärkung, Spannweitenfaktoren, Auflockerung, Stoffwerte, Bremsstrecke. Das sind Spielparameter; sie werden als solche geführt und vom Eigentümer entschieden.
+5. **Datenpakete sind formal sauber, aber weit von den Konzeptbildern entfernt** (Biome, Stadt). Form und Bild müssen in der Engine entstehen; von ChatGPT kommen dafür Rohformen, Modelle und Regeln.
+6. **Licht:** Rückstrahllicht macht im Schatten 43 % aus und ist wärmer. Volle Pfadverfolgung kostet rund das Dreifache des größten Budgets. Also gespeichertes Rückstrahllicht mit wenigen Strahlen je Bild, und davor die Bildgrundlage.
+
 Vorschlag des Planers: zwei Spuren nebeneinander wie bisher. Kernspur: Zusammenführung, Schuttschicht mit Tragfähigkeit, Große Welt, Wasser, Wetter. Bildspur: Bildgrundlage, Strahlenlicht, Nebel und Wolken mit Tageszeit, Hochskalierung; zuletzt nativer Bau mit Hersteller-Verfahren und Zwischenbildern.
 
 ## 7. Was läuft und was als Nächstes kommt
@@ -512,14 +562,30 @@ Paket 3.1: Bildhalt 3 mit nachgebessertem Untergrund liegt vor (Tischrechner). O
 
 Messversuch V3c: Tischrechner gemessen (30.11.), Laptop-Karten RTX PRO 500 und Arc Pro 140T stehen aus. Danach: Pflanzen und Ferne in die Strahlstruktur, Glättung, Spiegelungen (eigener Auftrag, Phase 6).
 
-Reihenfolge danach:
+Reihenfolge nach der Gesamtauswertung vom 01.12. (ersetzt die frühere Liste; 2.3c und 2.3d sind erledigt):
 
-1. 2.3c abschließen (einchecken, pushen, 64 Läufe bei ruhigem Rechner); ChatGPT-Gegenprüfung auf dem neuen Stand.
-2. Paket 2.3d „Korrektheit unter Dauerlast": Gutachten-Befunde 1, 5 und 8, Nachweis für 3 und 4, Standprüfung ohne ebene Fundamenthöhe, Fehlauslösung an den sechs Testbauwerken, hohler Turm, Reaktionszeit großer Körper.
-3. Paket 3.1 Bildqualität Lagune (parallel möglich, anderer Schreibbereich). Bildhalt 1 liegt vor.
-4. Paket 2.4 Große Welt, mit Ladezuständen, mitwandernden Entfernungsstufen und Speicherformat aus der Recherche.
-5. Versuch mit mehreren Threads.
-6. Schutt als liegenbleibendes Material, dann Wasser (Phase 4), Wetter und Bäume (Phase 5), Lichtstufen (Phase 6), Hochskalierung und nativer Bau (Phase 7).
+Kernspur:
+
+1. Zusammenführung von Kern 2.3d und Lagune 3.1 (läuft beim Agenten von 3.1).
+2. Kernpaket „Harte Grenzen und Schuttschicht": Obergrenze für Eingriffe je Schritt, faire Bedienung von Bruchplanung und Rückführung, Größengrenze im Partikel-Ausweichweg, jedes verschwundene Material als Ereignis; Partikel tragen Stoff und Form; Schuttschicht nach dem Datenvertrag der Rechenprobe, zunächst ohne Wasser.
+3. Kernpaket „Tragfähigkeit, Stufe 1": Regel D als örtliche Prüfung, die den überlasteten Querschnitt zu Schutt macht; Kraglänge auch für Fels; Aufstandsfläche nur aus Kontakten von unten; Auflage für liegenden Schutt.
+4. Große Welt: Ladezustände, Änderungsketten, kompakter Zusammenhang mit frühem Ausstieg.
+5. Wasser, danach Wetter und Feuer. Versuch mit mehreren Threads, sobald der Bericht dazu vorliegt.
+
+Bildspur:
+
+1. Abschluss 3.1 (raue Felsflächen, Messung auf RTX und Arc).
+2. Bildgrundlage: Funktionslisten der drei Karten, lineare Farben mit Tonwertkurve, Bewegungsvektoren, zeitliche Kantenglättung.
+3. Strahlenlicht mit gespeichertem Rückstrahllicht, abgenommen gegen das Referenzbild.
+4. Nebel, Wolken, Tageszeit. 5. Hochskalierung. 6. Nativer Bau.
+
+Testgelände:
+
+1. Einleser für `.hvxpack` und für `.vox` mit Szenengraph (gekachelte Modelle).
+2. Wüste und Stadtblock S01.
+3. Weitere Biome nach Nacharbeit der Geländeformen.
+
+Folgeaufträge an ChatGPT (Vorschlag des Planers, 01.12.): Schuttprobe nachbessern (vier Mängel) mit Daten aus 2.3d; billiges Verfahren für Momente und Lastverteilung, gemessen an den sechs Testbauwerken und drei Stadtgebäuden gegen die Referenz, mit der heutigen Kernregel als Vergleich; Geländeformen der sechs Biome; Bericht zu Threads neu ausgeben; Entrauschversuch an den gelieferten Bildern mit 1, 2 und 4 Pfaden. Weiter ausstehend: Explosion nach Energie, Nebel und Wolken, Feuer und Rauch.
 
 ## 8. Arbeitsregeln, die sich bewährt haben
 
