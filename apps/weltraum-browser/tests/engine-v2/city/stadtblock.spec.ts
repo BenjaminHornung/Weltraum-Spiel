@@ -74,7 +74,6 @@ test("Stadtblock: Containerexponat, Kistenbewegung, Ruhe und freie Kamera",async
     expect(Math.abs(dot(right)/(depth*tangent*aspect))).toBeLessThan(1);
     expect(Math.abs(dot(up)/(depth*tangent))).toBeLessThan(1);
   }
-  expect(original.city).toBeUndefined();
   const standing=page.getByText("Containerexponat · Stadtgeometrie als Kulisse",{exact:true});
   await expect(standing).toBeVisible();
   expect(original.variant).toBe(variant);

@@ -127,7 +127,7 @@ for (const variant of ["scalar", "simd"] as const) {
             wasmBinaryUrl: new URL(base + "hestia_core_bg.wasm", location.href).href, terrain: "stadtblock", haufenCount: 200,
             measure: true, manualSteps: true, scheduledEdits: edits, stateHashStep: hashStep });
         }, { variant, edits: spec ? cityScheduledEdits(id as CityCaseId) : [], hashStep: spec?.steps ?? cityRestSteps });
-        await page.waitForFunction(() => { const probe = Reflect.get(window, "__engineV2"); return probe.ready || probe.fatal; }, undefined, { timeout: 240_000 });
+        await page.waitForFunction(() => { const probe = Reflect.get(window, "__engineV2") as unknown as { ready: boolean; fatal?: string }; return probe.ready || probe.fatal; }, undefined, { timeout: 240_000 });
       } else {
         await page.goto(`/?engineV2=stadtblock&measure=1&stadtfall=${id}&stadtschritt=hand&simd=${variant === "simd" ? 1 : 0}`);
         await page.waitForFunction(() => document.querySelector(".sprengplatz[data-state=ready], .sprengplatz[data-state=error]"),
