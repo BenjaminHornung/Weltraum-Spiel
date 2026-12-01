@@ -391,6 +391,8 @@ Reihenfolge laut Planer: ChatGPT erarbeitet Biompakete und einen Stadt-Baukasten
 
 Vom Planer zusätzlich genannt, weil sie zu einem Stand der Technik gehören: Feuer und Rauch, Druckwelle mit Impuls und Glasbruch, Gelenke und Seile zwischen Körpern, mehrere Threads, Speichern und Laden, Nässe und Schnee auf Stoffen, Ton.
 
+Vom Planer am 01.12. an ChatGPT vorgeschlagene Aufträge (Ergebnisse stehen aus): Gegenprüfung 2.3d; Schuttschicht mit echten Partikelströmen; Welt-Vertrag als Referenz; Wind in ganzen Zellschritten; Bauwerke als Voxelmodelle; Biompakete (sechs Biome); Stadt-Baukasten; Tragfähigkeit (Druck und Spannweite) an den sechs Testbauwerken; Bildgrundlage, Hochskalierung und Zwischenbilder im Browser (aktueller Stand); Strahlenlicht mit Referenzbild durch Pfadverfolgung aus eigenen Daten; Explosion nach Energie mit Druckwelle und Stoffwerten; Nebel, Wolken und Tageszeit; Threads im Kern (aktueller Stand); Feuer und Rauch.
+
 Vorschlag des Planers: zwei Spuren nebeneinander wie bisher. Kernspur: Zusammenführung, Schuttschicht mit Tragfähigkeit, Große Welt, Wasser, Wetter. Bildspur: Bildgrundlage, Strahlenlicht, Nebel und Wolken mit Tageszeit, Hochskalierung; zuletzt nativer Bau mit Hersteller-Verfahren und Zwischenbildern.
 
 ## 7. Was läuft und was als Nächstes kommt
