@@ -134,8 +134,11 @@ async function inspectEdit(page: Page, path: (file:string)=>string) {
 
 async function inspectStillness(page: Page, path: (file:string)=>string) {
   await page.waitForFunction(()=> {
-    const steps=window.__engineV2!.steps.slice(-12);
-    return steps.length===12 && steps.every(({report:r})=>!r.movingBodies && !r.generationPending && !r.connectivityPending && !r.releaseQueueLength);
+    const steps=window.__engineV2!.steps.slice(-40);
+    return steps.length===40 && steps[0].report.step>=300 && steps.every(({report:r,changes:c})=>
+      [r.movingBodies,r.activeBodies,r.maxPoseDeltaMmPerSecond,r.changedTerrainBlocks,r.generationPending,
+       r.connectivityPending,r.impactPending,r.returnedBodies,r.returnTransfers.length,r.releaseQueueLength,
+       c.blocks,c.createdBodies,c.removedBodies,c.particles].every(v=>v===0));
   },undefined,{timeout:60_000});
   const capture=()=>page.evaluate(async()=>{
     const png=await window.__coveredCanvasPng!(".sprengplatz canvas[aria-label]");
@@ -145,15 +148,20 @@ async function inspectStillness(page: Page, path: (file:string)=>string) {
   const {png:first,...a}=await capture();
   await page.waitForFunction(frame=>window.__engineV2!.frames.at(-1)!.frame>=frame+20,a.frame);
   const {png:last,...b}=await capture();
-  const steps=await page.evaluate(([start,end])=>window.__engineV2!.steps.filter(s=>s.report.step>=start && s.report.step<=end).map(({report:r})=>({
-    step:r.step,moving:r.movingBodies,generation:r.generationPending,connectivity:r.connectivityPending,queue:r.releaseQueueLength
-  })),[a.step,b.step]);
+  const {steps,frames}=await page.evaluate(([start,end,first,last])=>{
+    const p=window.__engineV2!;
+    return {steps:p.steps.filter(s=>s.report.step>=start-39 && s.report.step<=end).map(({report:r,changes})=>({
+      step:r.step,signals:[r.movingBodies,r.activeBodies,r.maxPoseDeltaMmPerSecond,r.changedTerrainBlocks,
+        r.generationPending,r.connectivityPending,r.impactPending,r.returnedBodies,r.returnTransfers.length,r.releaseQueueLength],
+      changes})),frames:p.frames.filter(f=>f.frame>=first && f.frame<=last).map(f=>({frame:f.frame,step:f.step,submittedAt:f.submittedAt}))};
+  },[a.step,b.step,a.frame,b.frame]);
   await writeFile(path("ruhe-a.png"),Buffer.from(first,"base64"));
   await writeFile(path("ruhe-b.png"),Buffer.from(last,"base64"));
-  await writeFile(path("ruhe.json"),JSON.stringify({a,b,steps},null,2));
+  await writeFile(path("ruhe.json"),JSON.stringify({a,b,signalNames:["movingBodies","activeBodies","maxPoseDeltaMmPerSecond",
+    "changedTerrainBlocks","generationPending","connectivityPending","impactPending","returnedBodies","returnTransfers","releaseQueueLength"],steps,frames},null,2));
   expect(a.eye).toEqual(b.eye);
-  expect(steps.length).toBeGreaterThan(0);
-  expect(steps.every(s=>!s.moving && !s.generation && !s.connectivity && !s.queue)).toBe(true);
+  expect(steps).toHaveLength(b.step-a.step+40);
+  expect(steps.every(s=>[...s.signals,...Object.values(s.changes)].every(v=>v===0))).toBe(true);
 }
 
 for (const quality of [2,3]) for (const [width,height] of [[1152,768],[1920,1080],[3840,2160]]) for (const camera of Object.keys(site.cameras) as Camera[]) {

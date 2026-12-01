@@ -113,6 +113,10 @@ def main():
                     "max_channel_delta": int(region.max()), "mean_channel_delta": float(region.mean())}
         result["still"] = {"full_image": summarize(changes), "middle_half": summarize(changes[270:810,480:1440]),
                            "window": json.loads(still.read_text(encoding="utf-8"))}
+        peak = changes.max(axis=2)
+        ys, xs = np.where(peak > 0)
+        result["still"]["changed_bounds_inclusive"] = [int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())] if len(xs) else None
+        result["still"]["pixels_above_channel_delta"] = {str(n): int((peak > n).sum()) for n in (1, 2, 4, 8, 16, 32)}
     print(json.dumps(result, indent=2))
 
 
