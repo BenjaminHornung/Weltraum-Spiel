@@ -1,0 +1,621 @@
+[
+  {
+    "directory": "light-stability-Lichtruhe-Haus",
+    "previous": {
+      "pixels": {
+        "frameSamples": [
+          {
+            "frame": 4,
+            "step": 10,
+            "at": 1796147178528.4001
+          },
+          {
+            "frame": 5,
+            "step": 14,
+            "at": 1796147178584.6
+          },
+          {
+            "frame": 6,
+            "step": 14,
+            "at": 1796147178596
+          },
+          {
+            "frame": 7,
+            "step": 16,
+            "at": 1796147178621.1
+          },
+          {
+            "frame": 8,
+            "step": 18,
+            "at": 1796147178651.7
+          }
+        ],
+        "comparisons": [
+          {
+            "frame": 5,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 6,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 7,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 8,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          }
+        ],
+        "changedPixels": 0,
+        "totalPixels": 2073600,
+        "changedShare": 0,
+        "distinctColors": 1544
+      },
+      "gpuP95": {
+        "lightMs": 0.00844,
+        "composeMs": 0.05008,
+        "lightAndComposeMs": 0.05832,
+        "frameMs": 0.15628
+      },
+      "adapter": {
+        "vendor": "amd",
+        "device": "0x744c",
+        "architecture": "rdna-3",
+        "description": "AMD Radeon RX 7900 XTX",
+        "isFallbackAdapter": false,
+        "timestampQuery": true
+      }
+    },
+    "current": {
+      "pixels": {
+        "frameSamples": [
+          {
+            "frame": 4,
+            "step": 7,
+            "at": 1796152311046.305
+          },
+          {
+            "frame": 5,
+            "step": 11,
+            "at": 1796152311103.33
+          },
+          {
+            "frame": 6,
+            "step": 12,
+            "at": 1796152311115.185
+          },
+          {
+            "frame": 7,
+            "step": 13,
+            "at": 1796152311138.26
+          },
+          {
+            "frame": 8,
+            "step": 15,
+            "at": 1796152311169.305
+          }
+        ],
+        "comparisons": [
+          {
+            "frame": 5,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 6,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 7,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 8,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          }
+        ],
+        "changedPixels": 0,
+        "totalPixels": 2073600,
+        "changedShare": 0,
+        "distinctColors": 1544
+      },
+      "gpuP95": {
+        "lightMs": 0.00856,
+        "composeMs": 0.04996,
+        "lightAndComposeMs": 0.05824,
+        "frameMs": 0.15396
+      },
+      "adapter": {
+        "vendor": "amd",
+        "device": "0x744c",
+        "architecture": "rdna-3",
+        "description": "AMD Radeon RX 7900 XTX",
+        "isFallbackAdapter": false,
+        "timestampQuery": true
+      }
+    }
+  },
+  {
+    "directory": "light-stability-Lichtruhe-Sprengplatz",
+    "previous": {
+      "pixels": {
+        "frameSamples": [
+          {
+            "frame": 4,
+            "step": 60,
+            "at": 1796147186684.7
+          },
+          {
+            "frame": 5,
+            "step": 63,
+            "at": 1796147186741.4001
+          },
+          {
+            "frame": 6,
+            "step": 64,
+            "at": 1796147186753.9001
+          },
+          {
+            "frame": 7,
+            "step": 65,
+            "at": 1796147186776.2
+          },
+          {
+            "frame": 8,
+            "step": 67,
+            "at": 1796147186807.5
+          }
+        ],
+        "comparisons": [
+          {
+            "frame": 5,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 6,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 7,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 8,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          }
+        ],
+        "changedPixels": 0,
+        "totalPixels": 2073600,
+        "changedShare": 0,
+        "distinctColors": 2336
+      },
+      "gpuP95": {
+        "lightMs": 0.00884,
+        "composeMs": 0.05324,
+        "lightAndComposeMs": 0.06215999999999999,
+        "frameMs": 0.34912
+      },
+      "adapter": {
+        "vendor": "amd",
+        "device": "0x744c",
+        "architecture": "rdna-3",
+        "description": "AMD Radeon RX 7900 XTX",
+        "isFallbackAdapter": false,
+        "timestampQuery": true
+      }
+    },
+    "current": {
+      "pixels": {
+        "frameSamples": [
+          {
+            "frame": 4,
+            "step": 60,
+            "at": 1796152320295.7651
+          },
+          {
+            "frame": 5,
+            "step": 64,
+            "at": 1796152320353.415
+          },
+          {
+            "frame": 6,
+            "step": 64,
+            "at": 1796152320366.97
+          },
+          {
+            "frame": 7,
+            "step": 66,
+            "at": 1796152320387.385
+          },
+          {
+            "frame": 8,
+            "step": 68,
+            "at": 1796152320419.0251
+          }
+        ],
+        "comparisons": [
+          {
+            "frame": 5,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 6,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 7,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 8,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          }
+        ],
+        "changedPixels": 0,
+        "totalPixels": 2073600,
+        "changedShare": 0,
+        "distinctColors": 2336
+      },
+      "gpuP95": {
+        "lightMs": 0.00888,
+        "composeMs": 0.05372,
+        "lightAndComposeMs": 0.062439999999999996,
+        "frameMs": 0.35048
+      },
+      "adapter": {
+        "vendor": "amd",
+        "device": "0x744c",
+        "architecture": "rdna-3",
+        "description": "AMD Radeon RX 7900 XTX",
+        "isFallbackAdapter": false,
+        "timestampQuery": true
+      }
+    }
+  },
+  {
+    "directory": "light-stability-Lichtruhe-Sprengplatz-flacher-Fernblick",
+    "previous": {
+      "pixels": {
+        "frameSamples": [
+          {
+            "frame": 23,
+            "step": 94,
+            "at": 1796147195590.4
+          },
+          {
+            "frame": 24,
+            "step": 98,
+            "at": 1796147195648.4
+          },
+          {
+            "frame": 25,
+            "step": 99,
+            "at": 1796147195661.4
+          },
+          {
+            "frame": 26,
+            "step": 100,
+            "at": 1796147195682.7
+          },
+          {
+            "frame": 27,
+            "step": 102,
+            "at": 1796147195713.5999
+          }
+        ],
+        "comparisons": [
+          {
+            "frame": 24,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 25,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 26,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 27,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          }
+        ],
+        "changedPixels": 0,
+        "totalPixels": 2073600,
+        "changedShare": 0,
+        "distinctColors": 1852
+      },
+      "gpuP95": {
+        "lightMs": 0.00868,
+        "composeMs": 0.05,
+        "lightAndComposeMs": 0.058359999999999995,
+        "frameMs": 0.32392
+      },
+      "adapter": {
+        "vendor": "amd",
+        "device": "0x744c",
+        "architecture": "rdna-3",
+        "description": "AMD Radeon RX 7900 XTX",
+        "isFallbackAdapter": false,
+        "timestampQuery": true
+      }
+    },
+    "current": {
+      "pixels": {
+        "frameSamples": [
+          {
+            "frame": 23,
+            "step": 95,
+            "at": 1796152330451.95
+          },
+          {
+            "frame": 24,
+            "step": 98,
+            "at": 1796152330504.785
+          },
+          {
+            "frame": 25,
+            "step": 99,
+            "at": 1796152330517.03
+          },
+          {
+            "frame": 26,
+            "step": 100,
+            "at": 1796152330543.615
+          },
+          {
+            "frame": 27,
+            "step": 102,
+            "at": 1796152330574.7249
+          }
+        ],
+        "comparisons": [
+          {
+            "frame": 24,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 25,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 26,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          },
+          {
+            "frame": 27,
+            "changed": 0,
+            "above10": 0,
+            "maxChannelDifference": 0,
+            "firstDifferences": []
+          }
+        ],
+        "changedPixels": 0,
+        "totalPixels": 2073600,
+        "changedShare": 0,
+        "distinctColors": 1852
+      },
+      "gpuP95": {
+        "lightMs": 0.00868,
+        "composeMs": 0.05068,
+        "lightAndComposeMs": 0.05892,
+        "frameMs": 0.318
+      },
+      "adapter": {
+        "vendor": "amd",
+        "device": "0x744c",
+        "architecture": "rdna-3",
+        "description": "AMD Radeon RX 7900 XTX",
+        "isFallbackAdapter": false,
+        "timestampQuery": true
+      }
+    }
+  },
+  {
+    "directory": "sprengplatz-Messfall-grenade",
+    "previous": {
+      "kind": "grenade",
+      "pixels": 6156,
+      "firstStep": 76,
+      "replay": {
+        "endStep": 399,
+        "recorded": "b8fbbf6ae6d86645",
+        "repeated": "b8fbbf6ae6d86645",
+        "wasmSha256": "ab4f36a5f8f4cf0bfeadbe011aba91916fabdf06ca287d8f1e5c38afb12cf210"
+      },
+      "core": null
+    },
+    "current": {
+      "kind": "grenade",
+      "pixels": 6156,
+      "firstStep": 76,
+      "replay": {
+        "endStep": 357,
+        "recorded": "a01ccfe3a52432ee",
+        "repeated": "a01ccfe3a52432ee",
+        "wasmSha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4"
+      },
+      "core": {
+        "simd": true,
+        "requested": null,
+        "threads": 6,
+        "reason": "calibrated",
+        "calibrationMs": 1170.2549999952316,
+        "poolInitMs": 32.28000000119209
+      }
+    }
+  },
+  {
+    "directory": "sprengplatz-Messfall-repeat-sphere",
+    "previous": {
+      "kind": "repeat-sphere",
+      "pixels": null,
+      "firstStep": 1,
+      "replay": {
+        "endStep": 4348,
+        "recorded": "111554e7a52aabdf",
+        "repeated": "111554e7a52aabdf",
+        "wasmSha256": "ab4f36a5f8f4cf0bfeadbe011aba91916fabdf06ca287d8f1e5c38afb12cf210"
+      },
+      "core": null
+    },
+    "current": {
+      "kind": "repeat-sphere",
+      "pixels": null,
+      "firstStep": 1,
+      "replay": {
+        "endStep": 4353,
+        "recorded": "d0072aade01781a7",
+        "repeated": "d0072aade01781a7",
+        "wasmSha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4"
+      },
+      "core": {
+        "simd": true,
+        "requested": null,
+        "threads": 6,
+        "reason": "calibrated",
+        "calibrationMs": 1197.2999999970198,
+        "poolInitMs": 33.604999996721745
+      }
+    }
+  },
+  {
+    "directory": "sprengplatz-Messfall-sphere",
+    "previous": {
+      "kind": "sphere",
+      "pixels": 6681,
+      "firstStep": 75,
+      "replay": {
+        "endStep": 210,
+        "recorded": "f9a76e6cebd2e86c",
+        "repeated": "f9a76e6cebd2e86c",
+        "wasmSha256": "ab4f36a5f8f4cf0bfeadbe011aba91916fabdf06ca287d8f1e5c38afb12cf210"
+      },
+      "core": null
+    },
+    "current": {
+      "kind": "sphere",
+      "pixels": 6677,
+      "firstStep": 81,
+      "replay": {
+        "endStep": 197,
+        "recorded": "e6422f097892351f",
+        "repeated": "e6422f097892351f",
+        "wasmSha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4"
+      },
+      "core": {
+        "simd": true,
+        "requested": null,
+        "threads": 6,
+        "reason": "calibrated",
+        "calibrationMs": 1136.8250000029802,
+        "poolInitMs": 32.560000002384186
+      }
+    }
+  },
+  {
+    "directory": "sprengplatz-Messfall-sprengplatz-unberuehrt",
+    "previous": {
+      "kind": "sprengplatz-unberuehrt",
+      "pixels": 0,
+      "firstStep": 1,
+      "replay": {
+        "endStep": 790,
+        "recorded": "a2f5bb429961f569",
+        "repeated": "a2f5bb429961f569",
+        "wasmSha256": "ab4f36a5f8f4cf0bfeadbe011aba91916fabdf06ca287d8f1e5c38afb12cf210"
+      },
+      "core": null
+    },
+    "current": {
+      "kind": "sprengplatz-unberuehrt",
+      "pixels": 0,
+      "firstStep": 1,
+      "replay": {
+        "endStep": 784,
+        "recorded": "76384ecaaf54b500",
+        "repeated": "76384ecaaf54b500",
+        "wasmSha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4"
+      },
+      "core": {
+        "simd": true,
+        "requested": null,
+        "threads": 6,
+        "reason": "calibrated",
+        "calibrationMs": 1172.4799999967217,
+        "poolInitMs": 34.40499999374151
+      }
+    }
+  }
+]

@@ -1,0 +1,559 @@
+{
+  "command": "npm run test -- --maxWorkers=4 --reporter=json --outputFile <Datei>",
+  "basis": {
+    "name": "basis",
+    "head": "aa1893ca6bc5cfc50347a519c68a351607da7e50",
+    "app": "E:\\DEV\\Weltraum-Spiel\\City33-RX\\apps\\weltraum-browser",
+    "build": 0,
+    "test": 1,
+    "node": "v26.13.0",
+    "counts": {
+      "total": 3526,
+      "passed": 3451,
+      "failed": 51,
+      "skipped": 24,
+      "files": 329,
+      "failedFiles": 16
+    }
+  },
+  "integration": {
+    "name": "integration",
+    "head": "5eb0d80790718a2462d957081088d55018611129",
+    "app": "E:\\DEV\\Weltraum-Spiel\\City33-RX\\apps\\weltraum-browser",
+    "build": 0,
+    "test": 1,
+    "node": "v26.13.0",
+    "counts": {
+      "total": 3532,
+      "passed": 3457,
+      "failed": 51,
+      "skipped": 24,
+      "files": 331,
+      "failedFiles": 16
+    }
+  },
+  "both": [
+    {
+      "file": "tests/unit/hvp-body-mesh-worker.test.ts",
+      "test": "native mesh RPC transfers exclusively and keeps a malformed first packet terminal (false, owned=true, tight=false)",
+      "previous": [
+        "AssertionError: expected undefined to be defined\n    at <browser>/tests/unit/hvp-body-mesh-worker.test.ts:106:60\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "AssertionError: expected undefined to be defined\n    at <browser>/tests/unit/hvp-body-mesh-worker.test.ts:106:60\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-body-mesh-worker.test.ts",
+      "test": "native mesh RPC transfers exclusively and keeps a malformed first packet terminal (true, owned=true, tight=false)",
+      "previous": [
+        "AssertionError: expected undefined to be defined\n    at <browser>/tests/unit/hvp-body-mesh-worker.test.ts:106:60\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "AssertionError: expected undefined to be defined\n    at <browser>/tests/unit/hvp-body-mesh-worker.test.ts:106:60\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-body-plan-owner.test.ts",
+      "test": "keeps the Worker owner-hash route on a finalized Restore candidate and applies its new body cut",
+      "previous": [
+        "AssertionError: expected undefined to be 'Prepared' // Object.is equality\n    at <browser>/tests/unit/hvp-body-plan-owner.test.ts:948:146\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at withWorker (<browser>/tests/unit/hvp-body-plan-owner.test.ts:633:5)\n    at <browser>/tests/unit/hvp-body-plan-owner.test.ts:945:3\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "AssertionError: expected undefined to be 'Prepared' // Object.is equality\n    at <browser>/tests/unit/hvp-body-plan-owner.test.ts:948:146\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at withWorker (<browser>/tests/unit/hvp-body-plan-owner.test.ts:633:5)\n    at <browser>/tests/unit/hvp-body-plan-owner.test.ts:945:3\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-body-plan-owner.test.ts",
+      "test": "keeps the plan trace off on the old World returned by RollbackRestore after an opt-out during a committed restore",
+      "previous": [
+        "AssertionError: expected undefined to be defined\n    at <browser>/tests/unit/hvp-body-plan-owner.test.ts:874:32\n    at withWorker (<browser>/tests/unit/hvp-body-plan-owner.test.ts:633:5)\n    at <browser>/tests/unit/hvp-body-plan-owner.test.ts:861:5\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "AssertionError: expected undefined to be defined\n    at <browser>/tests/unit/hvp-body-plan-owner.test.ts:874:32\n    at withWorker (<browser>/tests/unit/hvp-body-plan-owner.test.ts:633:5)\n    at <browser>/tests/unit/hvp-body-plan-owner.test.ts:861:5\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-body-plan-owner.test.ts",
+      "test": "owner source bridge: old Begin request IDs cannot project after a real finalized World Restore",
+      "previous": [
+        "AssertionError: expected undefined to be 'Prepared' // Object.is equality\n    at <browser>/tests/unit/hvp-body-plan-owner.test.ts:1814:159\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at phase (<browser>/tests/unit/hvp-body-plan-owner.test.ts:1786:20)\n    at <browser>/tests/unit/hvp-body-plan-owner.test.ts:1809:5\n    at withWorker (<browser>/tests/unit/hvp-body-plan-owner.test.ts:633:5)\n    at phase (<browser>/tests/unit/hvp-body-plan-owner.test.ts:1786:20)\n    at <browser>/tests/unit/hvp-body-plan-owner.test.ts:1794:3\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "AssertionError: expected undefined to be 'Prepared' // Object.is equality\n    at <browser>/tests/unit/hvp-body-plan-owner.test.ts:1814:159\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at phase (<browser>/tests/unit/hvp-body-plan-owner.test.ts:1786:20)\n    at <browser>/tests/unit/hvp-body-plan-owner.test.ts:1809:5\n    at withWorker (<browser>/tests/unit/hvp-body-plan-owner.test.ts:633:5)\n    at phase (<browser>/tests/unit/hvp-body-plan-owner.test.ts:1786:20)\n    at <browser>/tests/unit/hvp-body-plan-owner.test.ts:1794:3\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-bootstrap.test.ts",
+      "test": "HVP T08 bootstrap lifecycle C2B admits an exact-cap preview, releases diagnostics, and stays disabled after rollback",
+      "previous": [
+        "AssertionError: expected 249054296 to be 248530008 // Object.is equality\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:1847:40\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "AssertionError: expected 249054296 to be 248530008 // Object.is equality\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:1847:40\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-bootstrap.test.ts",
+      "test": "HVP T08 bootstrap lifecycle K34 uses an issued save and atomic replacement before DormantEast epoch outcome",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:2256:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:2256:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-bootstrap.test.ts",
+      "test": "HVP T08 bootstrap lifecycle K34 uses an issued save and atomic replacement before PageHide epoch outcome",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:2256:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:2256:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-bootstrap.test.ts",
+      "test": "HVP T08 bootstrap lifecycle K34 uses an issued save and atomic replacement before PageHideDuringRollover epoch outcome",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:2256:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:2256:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-bootstrap.test.ts",
+      "test": "HVP T08 bootstrap lifecycle K34 uses an issued save and atomic replacement before Rejected epoch outcome",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:2256:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:2256:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-bootstrap.test.ts",
+      "test": "HVP T08 bootstrap lifecycle K34 uses an issued save and atomic replacement before RolloverFailure epoch outcome",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:2256:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:2256:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-bootstrap.test.ts",
+      "test": "HVP T08 bootstrap lifecycle K34 uses an issued save and atomic replacement before SuccessfulLoad epoch outcome",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:2256:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:2256:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-bootstrap.test.ts",
+      "test": "HVP T08 bootstrap lifecycle K34 uses an issued save and atomic replacement before ThrowAfterAcceptance epoch outcome",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:2256:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:2256:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-bootstrap.test.ts",
+      "test": "HVP T08 bootstrap lifecycle publishes save busy and rejection immediately without waiting for a render frame",
+      "previous": [
+        "AssertionError: expected 'Rejected' to be 'Saving' // Object.is equality\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:1623:74\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "AssertionError: expected 'Rejected' to be 'Saving' // Object.is equality\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:1623:74\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-bootstrap.test.ts",
+      "test": "HVP T08 bootstrap lifecycle records measured cold Ready only after the first submitted scene frame",
+      "previous": [
+        "AssertionError: expected 1 to be greater than 1\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:599:81\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "AssertionError: expected 1 to be greater than 1\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:599:81\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-bootstrap.test.ts",
+      "test": "does not adopt a deferred private Cold restore after disposal (admission)",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:472:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:472:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-bootstrap.test.ts",
+      "test": "does not adopt a deferred private Cold restore after disposal (result)",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:472:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:472:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-bootstrap.test.ts",
+      "test": "keeps Cold Recipe bytes debited after adoption and releases only proven owners (nativeKnown=false)",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:445:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:445:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-bootstrap.test.ts",
+      "test": "keeps Cold Recipe bytes debited after adoption and releases only proven owners (nativeKnown=true)",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:445:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:445:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-bootstrap.test.ts",
+      "test": "restores original fixed specimen geometry and materials on a real decoded cold checkpoint",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:421:22\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:421:22\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-bootstrap.test.ts",
+      "test": "transfers the shared cold neighbor Source debit exactly once (dormant)",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:499:14\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:499:14\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-bootstrap.test.ts",
+      "test": "transfers the shared cold neighbor Source debit exactly once (resident)",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:499:14\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at createK34LoadCheckpoint (<browser>/tests/unit/hvp-bootstrap.test.ts:391:22)\n    at <browser>/tests/unit/hvp-bootstrap.test.ts:499:14\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-chunk-physics-worker.test.ts",
+      "test": "keeps chunk segmentation through the real Worker initialize and complete Restore acknowledgements",
+      "previous": [
+        "TypeError: Cannot read properties of undefined (reading 'collisionDigest')\n    at <browser>/tests/unit/hvp-chunk-physics-worker.test.ts:30:18\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "TypeError: Cannot read properties of undefined (reading 'collisionDigest')\n    at <browser>/tests/unit/hvp-chunk-physics-worker.test.ts:30:18\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-game-save.test.ts",
+      "test": "<Dateistart>",
+      "previous": [
+        "Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben."
+      ],
+      "current": [
+        "Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben."
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-physics-worker-body-clock.test.ts",
+      "test": "disables optional timing during a prepared restore without changing the native cut",
+      "previous": [
+        "AssertionError: expected undefined to be defined\n    at runBodyCut (<browser>/tests/unit/hvp-physics-worker-body-clock.test.ts:130:37)\n    at <browser>/tests/unit/hvp-physics-worker-body-clock.test.ts:459:18\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "AssertionError: expected undefined to be defined\n    at runBodyCut (<browser>/tests/unit/hvp-physics-worker-body-clock.test.ts:130:37)\n    at <browser>/tests/unit/hvp-physics-worker-body-clock.test.ts:459:18\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-physics-worker-body-clock.test.ts",
+      "test": "retains body clock diagnostics after restoring the worker world",
+      "previous": [
+        "AssertionError: expected undefined to be defined\n    at runBodyCut (<browser>/tests/unit/hvp-physics-worker-body-clock.test.ts:130:37)\n    at <browser>/tests/unit/hvp-physics-worker-body-clock.test.ts:452:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "AssertionError: expected undefined to be defined\n    at runBodyCut (<browser>/tests/unit/hvp-physics-worker-body-clock.test.ts:130:37)\n    at <browser>/tests/unit/hvp-physics-worker-body-clock.test.ts:452:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-physics-worker-clock.test.ts",
+      "test": "terrain timing projects one coherent transaction through the real worker handler",
+      "previous": [
+        "AssertionError: expected undefined to be defined\n    at <browser>/tests/unit/hvp-physics-worker-clock.test.ts:150:40\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "AssertionError: expected undefined to be defined\n    at <browser>/tests/unit/hvp-physics-worker-clock.test.ts:150:40\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-residency-session.test.ts",
+      "test": "cold-restores a checkpointed sleeping fragment without instantiating it until the real player returns",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-residency-session.test.ts:56:45\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-residency-session.test.ts:56:45\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-residency-session.test.ts",
+      "test": "holds actual capsule coverage until the complete neighbour commits, and checkpoints both regions",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-residency-session.test.ts:31:55\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-residency-session.test.ts:31:55\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-residency-session.test.ts",
+      "test": "keeps the private live parked recipe allowance charged through real player return and wake",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-residency-session.test.ts:77:35\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-residency-session.test.ts:77:35\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-world-replacement.test.ts",
+      "test": "fails candidate creation without deleting A, and reports uncertain retirement as RecoveryHold",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-replacement.test.ts:21:51\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-replacement.test.ts:21:51\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-world-replacement.test.ts",
+      "test": "keeps A alive through B preparation/rollback, and removes A only after explicit finalization",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-replacement.test.ts:10:59\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-replacement.test.ts:10:59\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-world-replacement.test.ts",
+      "test": "restores between absent and resident eastern collision without changing the live World early",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-replacement.test.ts:38:91\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-replacement.test.ts:38:91\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-world-save.test.ts",
+      "test": "recreates every current native owner and the paused player from artifact-only data",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-save.test.ts:15:164\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-save.test.ts:15:164\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-world-save.test.ts",
+      "test": "rejects running checkpoints and foreign collision/profile or incomplete owner membership",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-save.test.ts:36:25\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-save.test.ts:36:25\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-world-save.test.ts",
+      "test": "restores current recut timber and terrain fragments with 'Inspect' (measure=true)",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-save.test.ts:105:84\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-save.test.ts:105:84\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-world-save.test.ts",
+      "test": "restores current recut timber and terrain fragments with 'Pause' (measure=true)",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-save.test.ts:105:84\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-save.test.ts:105:84\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-world-save.test.ts",
+      "test": "restores current recut timber and terrain fragments with 'none' (measure=false)",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-save.test.ts:105:84\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-save.test.ts:105:84\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvp-world-save.test.ts",
+      "test": "restores current recut timber and terrain fragments with 'none' (measure=true)",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-save.test.ts:105:84\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvp-world-save.test.ts:105:84\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvpChunkWorldLayout.test.ts",
+      "test": "preserves all empty primary slots and static wood extras without creating empty native colliders",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvpChunkWorldLayout.test.ts:18:70\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvpChunkWorldLayout.test.ts:18:70\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvpChunkWorldLayout.test.ts",
+      "test": "replaces a complete legacy catalogue by chunks and back with exact Save digests and real native retirement",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvpChunkWorldLayout.test.ts:55:95\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvpChunkWorldLayout.test.ts:55:95\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvpColdWorkerAncestor.test.ts",
+      "test": "accounts the exact initial retained union for Drop Inertia Fixed and Parked recipes without a duplicate active-recipe charge",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at savedWorld (<browser>/tests/unit/hvpColdWorkerAncestor.test.ts:20:41)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at <browser>/tests/unit/hvpColdWorkerAncestor.test.ts:62:31\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at savedWorld (<browser>/tests/unit/hvpColdWorkerAncestor.test.ts:20:41)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at <browser>/tests/unit/hvpColdWorkerAncestor.test.ts:62:31\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvpColdWorkerAncestor.test.ts",
+      "test": "includes fresh Inertia and every retained Fixed branch recipe and Source in the private resident union",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvpColdWorkerAncestor.test.ts:30:39\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvpColdWorkerAncestor.test.ts:30:39\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvpColdWorkerAncestor.test.ts",
+      "test": "keeps the initial Cold recipe charged while adding only real recut children",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvpColdWorkerAncestor.test.ts:100:33\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at <browser>/tests/unit/hvpColdWorkerAncestor.test.ts:100:33\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvpColdWorkerAncestor.test.ts",
+      "test": "publishes retained Recipe identities only after complete World validation and preserves hash quantum and exact decode JSON",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at savedWorld (<browser>/tests/unit/hvpColdWorkerAncestor.test.ts:20:41)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at <browser>/tests/unit/hvpColdWorkerAncestor.test.ts:141:17\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at savedWorld (<browser>/tests/unit/hvpColdWorkerAncestor.test.ts:20:41)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at <browser>/tests/unit/hvpColdWorkerAncestor.test.ts:141:17\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvpColdWorkerAncestor.test.ts",
+      "test": "rejects Worker Cold preparation over the unchanged cap before native restoration and releases its ledger",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at savedWorld (<browser>/tests/unit/hvpColdWorkerAncestor.test.ts:20:41)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at <browser>/tests/unit/hvpColdWorkerAncestor.test.ts:163:31\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at savedWorld (<browser>/tests/unit/hvpColdWorkerAncestor.test.ts:20:41)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at <browser>/tests/unit/hvpColdWorkerAncestor.test.ts:163:31\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvpColdWorkerAncestor.test.ts",
+      "test": "restores the actual saved Body384 into the Worker with an owned ancestor before Ready and identical native Save",
+      "previous": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at savedWorld (<browser>/tests/unit/hvpColdWorkerAncestor.test.ts:20:41)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at <browser>/tests/unit/hvpColdWorkerAncestor.test.ts:42:31\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Speichern und Laden ist für diesen Prüfstand noch nicht freigegeben.\n    at Object.assertHvpPublicSaveCutover (<browser>/src/hestia-prototype/physics/profile.ts:13:9)\n    at Object.checkpoint (<browser>/src/hestia-prototype/physics/session.ts:716:27)\n    at savedWorld (<browser>/tests/unit/hvpColdWorkerAncestor.test.ts:20:41)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at <browser>/tests/unit/hvpColdWorkerAncestor.test.ts:42:31\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvpCutProductBinding.test.ts",
+      "test": "binds actual product bytes and explicit Source provenance (historic-source)",
+      "previous": [
+        "Error: Product binding path escapes workspace\n    at ordinaryFile (<browser>/tests/performance/hvpCutRtReport.ts:111:81)\n    at Module.verifyHvpCutProductBinding (<browser>/tests/performance/hvpCutRtReport.ts:117:28)\n    at <browser>/tests/unit/hvpCutProductBinding.test.ts:48:19\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+      ],
+      "current": [
+        "Error: Product binding path escapes workspace\n    at ordinaryFile (<browser>/tests/performance/hvpCutRtReport.ts:111:81)\n    at Module.verifyHvpCutProductBinding (<browser>/tests/performance/hvpCutRtReport.ts:117:28)\n    at <browser>/tests/unit/hvpCutProductBinding.test.ts:48:19\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvpCutProductBinding.test.ts",
+      "test": "binds actual product bytes and explicit Source provenance (valid)",
+      "previous": [
+        "Error: Product binding path escapes workspace\n    at ordinaryFile (<browser>/tests/performance/hvpCutRtReport.ts:111:81)\n    at Module.verifyHvpCutProductBinding (<browser>/tests/performance/hvpCutRtReport.ts:117:28)\n    at <browser>/tests/unit/hvpCutProductBinding.test.ts:48:19\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+      ],
+      "current": [
+        "Error: Product binding path escapes workspace\n    at ordinaryFile (<browser>/tests/performance/hvpCutRtReport.ts:111:81)\n    at Module.verifyHvpCutProductBinding (<browser>/tests/performance/hvpCutRtReport.ts:117:28)\n    at <browser>/tests/unit/hvpCutProductBinding.test.ts:48:19\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+      ]
+    },
+    {
+      "file": "tests/unit/hvpCutRtReport.test.ts",
+      "test": "P07 owning artifact and privacy boundaries creates one exclusive safe directory and emits relative inventories with unchanged actual hashes",
+      "previous": [
+        "Error: ENOENT: no such file or directory, mkdtemp 'C:/IFI_SourceCode/Utils/opencode-migration/tmp/opencode/hvp-runner-contract-fixture-XXXXXX'\n    at Proxy.mkdtemp (node:internal/fs/promises:2131:10)\n    at <browser>/tests/unit/hvpCutRtReport.test.ts:417:21\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: ENOENT: no such file or directory, mkdtemp 'C:/IFI_SourceCode/Utils/opencode-migration/tmp/opencode/hvp-runner-contract-fixture-XXXXXX'\n    at Proxy.mkdtemp (node:internal/fs/promises:2131:10)\n    at <browser>/tests/unit/hvpCutRtReport.test.ts:417:21\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/phy01-source-binding.test.ts",
+      "test": "R05 source and performance-runner binding binds the 71 published input files and the gyro-off solver policy",
+      "previous": [
+        "Error: Unbound R05 source closure\n    at readPhy01SourceBinding (<browser>/tests/performance/phy01SolverBinding.ts:18:71)\n    at <browser>/tests/unit/phy01-source-binding.test.ts:14:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "current": [
+        "Error: Unbound R05 source closure\n    at readPhy01SourceBinding (<browser>/tests/performance/phy01SolverBinding.ts:18:71)\n    at <browser>/tests/unit/phy01-source-binding.test.ts:14:20\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    },
+    {
+      "file": "tests/unit/structuralPgTragwerkF7.test.ts",
+      "test": "P-PG-F7: Drehimpulsantwort (Audit-Repro + passender Pfad) T1: Dichtepfad antwortet mit Ixx_eff = 2,722... statt 0,1205 (Defektbeleg)",
+      "previous": [
+        "AssertionError: expected 0.9557152857239956 to be less than 0.000001\n    at <browser>/tests/unit/structuralPgTragwerkF7.test.ts:164:52\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+      ],
+      "current": [
+        "AssertionError: expected 0.9557152857239956 to be less than 0.000001\n    at <browser>/tests/unit/structuralPgTragwerkF7.test.ts:164:52\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///<browser>/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+      ]
+    }
+  ],
+  "onlyIntegration": [],
+  "onlyBasis": []
+}

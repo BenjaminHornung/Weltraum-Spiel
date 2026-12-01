@@ -1,0 +1,5890 @@
+{
+  "url": "/?engineV2=wueste&kamera=patch_02&qualitaet=3&gpu=rx&measure=1&simd=1",
+  "browser": "158.0.8127.37",
+  "adapter": {
+    "vendor": "amd",
+    "device": "0x744c",
+    "architecture": "rdna-3",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false,
+    "timestampQuery": true
+  },
+  "quality": 3,
+  "eye": [
+    10,
+    28,
+    -30
+  ],
+  "width": 3840,
+  "height": 2160,
+  "fixed": {
+    "start": {
+      "frame": 18,
+      "eye": [
+        10,
+        28,
+        -30
+      ]
+    },
+    "frames": [
+      {
+        "frame": 19,
+        "step": 183,
+        "at": 1796152298669.255,
+        "cpuWorkMs": 0.159912109375,
+        "cpuIntervalMs": 31.094970703125,
+        "completedAt": 1796152298673.045,
+        "gpu": {
+          "frameMs": 1.80168,
+          "rasterMs": 0.17592,
+          "resolveMs": 0.36472,
+          "halfLightMs": 0.07396,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74224,
+          "plantsMs": 0.29372,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 20,
+        "step": 185,
+        "at": 1796152298700.835,
+        "cpuWorkMs": 0.18505859375,
+        "cpuIntervalMs": 31.580078125,
+        "completedAt": 1796152298704.57,
+        "gpu": {
+          "frameMs": 1.8012,
+          "rasterMs": 0.17588,
+          "resolveMs": 0.3646,
+          "halfLightMs": 0.07428,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74044,
+          "plantsMs": 0.29548,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 21,
+        "step": 187,
+        "at": 1796152298731.875,
+        "cpuWorkMs": 0.1650390625,
+        "cpuIntervalMs": 31.0400390625,
+        "completedAt": 1796152298735.135,
+        "gpu": {
+          "frameMs": 1.78868,
+          "rasterMs": 0.17536,
+          "resolveMs": 0.36552,
+          "halfLightMs": 0.0742,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74032,
+          "plantsMs": 0.29432,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 22,
+        "step": 188,
+        "at": 1796152298763.3398,
+        "cpuWorkMs": 0.179931640625,
+        "cpuIntervalMs": 31.46484375,
+        "completedAt": 1796152298767.33,
+        "gpu": {
+          "frameMs": 1.784,
+          "rasterMs": 0.17436,
+          "resolveMs": 0.36644,
+          "halfLightMs": 0.07388,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7412,
+          "plantsMs": 0.29244,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 23,
+        "step": 190,
+        "at": 1796152298794.2249,
+        "cpuWorkMs": 0.18994140625,
+        "cpuIntervalMs": 30.885009765625,
+        "completedAt": 1796152298797.955,
+        "gpu": {
+          "frameMs": 1.79312,
+          "rasterMs": 0.1762,
+          "resolveMs": 0.362,
+          "halfLightMs": 0.07392,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74388,
+          "plantsMs": 0.29664,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 24,
+        "step": 192,
+        "at": 1796152298833.92,
+        "cpuWorkMs": 8.429931640625,
+        "cpuIntervalMs": 39.695068359375,
+        "completedAt": 1796152298839.08,
+        "gpu": {
+          "frameMs": 2.6434,
+          "rasterMs": 0.17364,
+          "resolveMs": 0.46384,
+          "halfLightMs": 0.58584,
+          "shadowUpdateMs": 0.12768,
+          "composeMs": 0.71144,
+          "plantsMs": 0.3,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 25,
+        "step": 194,
+        "at": 1796152298856.795,
+        "cpuWorkMs": 0.159912109375,
+        "cpuIntervalMs": 22.875,
+        "completedAt": 1796152298860.0999,
+        "gpu": {
+          "frameMs": 1.8314,
+          "rasterMs": 0.17528,
+          "resolveMs": 0.36568,
+          "halfLightMs": 0.07392,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74032,
+          "plantsMs": 0.2984,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 26,
+        "step": 196,
+        "at": 1796152298887.9,
+        "cpuWorkMs": 0.159912109375,
+        "cpuIntervalMs": 31.10498046875,
+        "completedAt": 1796152298891.68,
+        "gpu": {
+          "frameMs": 1.8074,
+          "rasterMs": 0.17444,
+          "resolveMs": 0.36624,
+          "halfLightMs": 0.07468,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74256,
+          "plantsMs": 0.29792,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 27,
+        "step": 198,
+        "at": 1796152298919.46,
+        "cpuWorkMs": 0.139892578125,
+        "cpuIntervalMs": 31.56005859375,
+        "completedAt": 1796152298923.295,
+        "gpu": {
+          "frameMs": 1.81044,
+          "rasterMs": 0.17492,
+          "resolveMs": 0.3698,
+          "halfLightMs": 0.07408,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74416,
+          "plantsMs": 0.2974,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 28,
+        "step": 200,
+        "at": 1796152298950.8699,
+        "cpuWorkMs": 0.179931640625,
+        "cpuIntervalMs": 31.409912109375,
+        "completedAt": 1796152298954.7349,
+        "gpu": {
+          "frameMs": 1.79104,
+          "rasterMs": 0.1752,
+          "resolveMs": 0.36444,
+          "halfLightMs": 0.07408,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74116,
+          "plantsMs": 0.29576,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 29,
+        "step": 202,
+        "at": 1796152298981.98,
+        "cpuWorkMs": 0.1650390625,
+        "cpuIntervalMs": 31.110107421875,
+        "completedAt": 1796152298985.26,
+        "gpu": {
+          "frameMs": 1.79228,
+          "rasterMs": 0.17604,
+          "resolveMs": 0.36648,
+          "halfLightMs": 0.074,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74244,
+          "plantsMs": 0.29224,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 30,
+        "step": 203,
+        "at": 1796152299013.02,
+        "cpuWorkMs": 0.14501953125,
+        "cpuIntervalMs": 31.0400390625,
+        "completedAt": 1796152299017.095,
+        "gpu": {
+          "frameMs": 1.79224,
+          "rasterMs": 0.17552,
+          "resolveMs": 0.36336,
+          "halfLightMs": 0.0742,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74112,
+          "plantsMs": 0.29728,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 31,
+        "step": 205,
+        "at": 1796152299044.24,
+        "cpuWorkMs": 0.18994140625,
+        "cpuIntervalMs": 31.219970703125,
+        "completedAt": 1796152299048.47,
+        "gpu": {
+          "frameMs": 1.7968,
+          "rasterMs": 0.17596,
+          "resolveMs": 0.36572,
+          "halfLightMs": 0.074,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74564,
+          "plantsMs": 0.29268,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 32,
+        "step": 207,
+        "at": 1796152299076.08,
+        "cpuWorkMs": 0.22021484375,
+        "cpuIntervalMs": 31.840087890625,
+        "completedAt": 1796152299080.585,
+        "gpu": {
+          "frameMs": 2.03456,
+          "rasterMs": 0.17584,
+          "resolveMs": 0.36784,
+          "halfLightMs": 0.07416,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.73968,
+          "plantsMs": 0.29612,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 33,
+        "step": 209,
+        "at": 1796152299106.675,
+        "cpuWorkMs": 0.195068359375,
+        "cpuIntervalMs": 30.594970703125,
+        "completedAt": 1796152299111.4949,
+        "gpu": {
+          "frameMs": 1.79732,
+          "rasterMs": 0.17628,
+          "resolveMs": 0.36688,
+          "halfLightMs": 0.07408,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74448,
+          "plantsMs": 0.29376,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 34,
+        "step": 211,
+        "at": 1796152299138.415,
+        "cpuWorkMs": 0.18505859375,
+        "cpuIntervalMs": 31.739990234375,
+        "completedAt": 1796152299141.555,
+        "gpu": {
+          "frameMs": 1.79932,
+          "rasterMs": 0.17636,
+          "resolveMs": 0.36612,
+          "halfLightMs": 0.07412,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74444,
+          "plantsMs": 0.29648,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 35,
+        "step": 213,
+        "at": 1796152299169.75,
+        "cpuWorkMs": 0.4150390625,
+        "cpuIntervalMs": 31.3349609375,
+        "completedAt": 1796152299173.66,
+        "gpu": {
+          "frameMs": 1.82028,
+          "rasterMs": 0.17548,
+          "resolveMs": 0.3682,
+          "halfLightMs": 0.0738,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74216,
+          "plantsMs": 0.29676,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 36,
+        "step": 215,
+        "at": 1796152299200.47,
+        "cpuWorkMs": 0.18505859375,
+        "cpuIntervalMs": 30.719970703125,
+        "completedAt": 1796152299205.185,
+        "gpu": {
+          "frameMs": 1.79416,
+          "rasterMs": 0.17476,
+          "resolveMs": 0.36832,
+          "halfLightMs": 0.07392,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74216,
+          "plantsMs": 0.29436,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 37,
+        "step": 217,
+        "at": 1796152299231.855,
+        "cpuWorkMs": 0.280029296875,
+        "cpuIntervalMs": 31.385009765625,
+        "completedAt": 1796152299234.98,
+        "gpu": {
+          "frameMs": 1.79536,
+          "rasterMs": 0.17552,
+          "resolveMs": 0.36296,
+          "halfLightMs": 0.07416,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74212,
+          "plantsMs": 0.29632,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 38,
+        "step": 219,
+        "at": 1796152299263.305,
+        "cpuWorkMs": 0.205078125,
+        "cpuIntervalMs": 31.449951171875,
+        "completedAt": 1796152299268.02,
+        "gpu": {
+          "frameMs": 1.8032,
+          "rasterMs": 0.17528,
+          "resolveMs": 0.3652,
+          "halfLightMs": 0.07408,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74288,
+          "plantsMs": 0.29752,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 39,
+        "step": 220,
+        "at": 1796152299294.425,
+        "cpuWorkMs": 0.190185546875,
+        "cpuIntervalMs": 31.1201171875,
+        "completedAt": 1796152299298.645,
+        "gpu": {
+          "frameMs": 1.79488,
+          "rasterMs": 0.17476,
+          "resolveMs": 0.36432,
+          "halfLightMs": 0.07432,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74196,
+          "plantsMs": 0.2982,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 40,
+        "step": 222,
+        "at": 1796152299325.5,
+        "cpuWorkMs": 0.199951171875,
+        "cpuIntervalMs": 31.074951171875,
+        "completedAt": 1796152299329.195,
+        "gpu": {
+          "frameMs": 1.80548,
+          "rasterMs": 0.17832,
+          "resolveMs": 0.3678,
+          "halfLightMs": 0.07404,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74032,
+          "plantsMs": 0.29688,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 41,
+        "step": 224,
+        "at": 1796152299356.98,
+        "cpuWorkMs": 0.175048828125,
+        "cpuIntervalMs": 31.47998046875,
+        "completedAt": 1796152299360.7349,
+        "gpu": {
+          "frameMs": 1.79684,
+          "rasterMs": 0.17408,
+          "resolveMs": 0.36696,
+          "halfLightMs": 0.07396,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74032,
+          "plantsMs": 0.29936,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 42,
+        "step": 226,
+        "at": 1796152299388.03,
+        "cpuWorkMs": 0.16015625,
+        "cpuIntervalMs": 31.050048828125,
+        "completedAt": 1796152299391.79,
+        "gpu": {
+          "frameMs": 1.80092,
+          "rasterMs": 0.17496,
+          "resolveMs": 0.36716,
+          "halfLightMs": 0.07404,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74212,
+          "plantsMs": 0.29412,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 43,
+        "step": 228,
+        "at": 1796152299419.605,
+        "cpuWorkMs": 0.199951171875,
+        "cpuIntervalMs": 31.574951171875,
+        "completedAt": 1796152299423.435,
+        "gpu": {
+          "frameMs": 1.80924,
+          "rasterMs": 0.17516,
+          "resolveMs": 0.36764,
+          "halfLightMs": 0.07404,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.73988,
+          "plantsMs": 0.29616,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 44,
+        "step": 230,
+        "at": 1796152299450.77,
+        "cpuWorkMs": 0.170166015625,
+        "cpuIntervalMs": 31.1650390625,
+        "completedAt": 1796152299454.49,
+        "gpu": {
+          "frameMs": 1.7978,
+          "rasterMs": 0.17656,
+          "resolveMs": 0.36996,
+          "halfLightMs": 0.07416,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74376,
+          "plantsMs": 0.2922,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 45,
+        "step": 232,
+        "at": 1796152299481.76,
+        "cpuWorkMs": 0.16015625,
+        "cpuIntervalMs": 30.989990234375,
+        "completedAt": 1796152299485.53,
+        "gpu": {
+          "frameMs": 1.78792,
+          "rasterMs": 0.17536,
+          "resolveMs": 0.36272,
+          "halfLightMs": 0.07408,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74624,
+          "plantsMs": 0.29516,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 46,
+        "step": 233,
+        "at": 1796152299513.3398,
+        "cpuWorkMs": 0.169921875,
+        "cpuIntervalMs": 31.579833984375,
+        "completedAt": 1796152299517.085,
+        "gpu": {
+          "frameMs": 1.78584,
+          "rasterMs": 0.17464,
+          "resolveMs": 0.36468,
+          "halfLightMs": 0.07396,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7428,
+          "plantsMs": 0.29632,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 47,
+        "step": 235,
+        "at": 1796152299544.3499,
+        "cpuWorkMs": 0.164794921875,
+        "cpuIntervalMs": 31.010009765625,
+        "completedAt": 1796152299548.665,
+        "gpu": {
+          "frameMs": 1.7874,
+          "rasterMs": 0.17428,
+          "resolveMs": 0.36572,
+          "halfLightMs": 0.07384,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7434,
+          "plantsMs": 0.29516,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 48,
+        "step": 237,
+        "at": 1796152299575.755,
+        "cpuWorkMs": 0.169921875,
+        "cpuIntervalMs": 31.405029296875,
+        "completedAt": 1796152299579.555,
+        "gpu": {
+          "frameMs": 1.78556,
+          "rasterMs": 0.17484,
+          "resolveMs": 0.36564,
+          "halfLightMs": 0.07408,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74052,
+          "plantsMs": 0.29676,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 49,
+        "step": 239,
+        "at": 1796152299606.835,
+        "cpuWorkMs": 0.14501953125,
+        "cpuIntervalMs": 31.080078125,
+        "completedAt": 1796152299610.645,
+        "gpu": {
+          "frameMs": 1.8048,
+          "rasterMs": 0.17552,
+          "resolveMs": 0.36364,
+          "halfLightMs": 0.07404,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74504,
+          "plantsMs": 0.2978,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 50,
+        "step": 241,
+        "at": 1796152299637.915,
+        "cpuWorkMs": 0.170166015625,
+        "cpuIntervalMs": 31.080078125,
+        "completedAt": 1796152299642.13,
+        "gpu": {
+          "frameMs": 1.78308,
+          "rasterMs": 0.17496,
+          "resolveMs": 0.3644,
+          "halfLightMs": 0.07428,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74076,
+          "plantsMs": 0.29512,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 51,
+        "step": 243,
+        "at": 1796152299669.3,
+        "cpuWorkMs": 0.1650390625,
+        "cpuIntervalMs": 31.385009765625,
+        "completedAt": 1796152299673.56,
+        "gpu": {
+          "frameMs": 1.79608,
+          "rasterMs": 0.17484,
+          "resolveMs": 0.36336,
+          "halfLightMs": 0.07396,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7428,
+          "plantsMs": 0.29944,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 52,
+        "step": 245,
+        "at": 1796152299700.43,
+        "cpuWorkMs": 0.18994140625,
+        "cpuIntervalMs": 31.1298828125,
+        "completedAt": 1796152299704.645,
+        "gpu": {
+          "frameMs": 1.8,
+          "rasterMs": 0.1756,
+          "resolveMs": 0.369,
+          "halfLightMs": 0.0742,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74332,
+          "plantsMs": 0.296,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 53,
+        "step": 247,
+        "at": 1796152299731.93,
+        "cpuWorkMs": 0.169921875,
+        "cpuIntervalMs": 31.5,
+        "completedAt": 1796152299735.7148,
+        "gpu": {
+          "frameMs": 1.79644,
+          "rasterMs": 0.17496,
+          "resolveMs": 0.3652,
+          "halfLightMs": 0.074,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7412,
+          "plantsMs": 0.29928,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 54,
+        "step": 248,
+        "at": 1796152299763.015,
+        "cpuWorkMs": 0.1650390625,
+        "cpuIntervalMs": 31.0849609375,
+        "completedAt": 1796152299767.27,
+        "gpu": {
+          "frameMs": 1.78828,
+          "rasterMs": 0.1746,
+          "resolveMs": 0.36576,
+          "halfLightMs": 0.0742,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7428,
+          "plantsMs": 0.29604,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 55,
+        "step": 250,
+        "at": 1796152299794.415,
+        "cpuWorkMs": 0.190185546875,
+        "cpuIntervalMs": 31.400146484375,
+        "completedAt": 1796152299798.115,
+        "gpu": {
+          "frameMs": 1.7882,
+          "rasterMs": 0.17536,
+          "resolveMs": 0.36376,
+          "halfLightMs": 0.074,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74484,
+          "plantsMs": 0.29552,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 56,
+        "step": 252,
+        "at": 1796152299825.665,
+        "cpuWorkMs": 0.1650390625,
+        "cpuIntervalMs": 31.25,
+        "completedAt": 1796152299829.7,
+        "gpu": {
+          "frameMs": 1.79676,
+          "rasterMs": 0.1752,
+          "resolveMs": 0.36468,
+          "halfLightMs": 0.0742,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74,
+          "plantsMs": 0.29504,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 57,
+        "step": 254,
+        "at": 1796152299857.05,
+        "cpuWorkMs": 0.175048828125,
+        "cpuIntervalMs": 31.385009765625,
+        "completedAt": 1796152299861.33,
+        "gpu": {
+          "frameMs": 1.79628,
+          "rasterMs": 0.17608,
+          "resolveMs": 0.36688,
+          "halfLightMs": 0.07404,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7456,
+          "plantsMs": 0.29764,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 58,
+        "step": 256,
+        "at": 1796152299888.255,
+        "cpuWorkMs": 0.155029296875,
+        "cpuIntervalMs": 31.204833984375,
+        "completedAt": 1796152299893.045,
+        "gpu": {
+          "frameMs": 1.78824,
+          "rasterMs": 0.17472,
+          "resolveMs": 0.3674,
+          "halfLightMs": 0.07424,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7406,
+          "plantsMs": 0.2972,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 59,
+        "step": 258,
+        "at": 1796152299919.21,
+        "cpuWorkMs": 0.1650390625,
+        "cpuIntervalMs": 30.955078125,
+        "completedAt": 1796152299923.45,
+        "gpu": {
+          "frameMs": 1.79536,
+          "rasterMs": 0.17444,
+          "resolveMs": 0.36356,
+          "halfLightMs": 0.0742,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74392,
+          "plantsMs": 0.29632,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 60,
+        "step": 260,
+        "at": 1796152299950.765,
+        "cpuWorkMs": 0.175048828125,
+        "cpuIntervalMs": 31.554931640625,
+        "completedAt": 1796152299954.855,
+        "gpu": {
+          "frameMs": 1.79176,
+          "rasterMs": 0.17624,
+          "resolveMs": 0.36368,
+          "halfLightMs": 0.07404,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74048,
+          "plantsMs": 0.29584,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 61,
+        "step": 262,
+        "at": 1796152299981.685,
+        "cpuWorkMs": 0.16015625,
+        "cpuIntervalMs": 30.920166015625,
+        "completedAt": 1796152299985.52,
+        "gpu": {
+          "frameMs": 1.78664,
+          "rasterMs": 0.17544,
+          "resolveMs": 0.36156,
+          "halfLightMs": 0.07388,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74284,
+          "plantsMs": 0.29816,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 62,
+        "step": 263,
+        "at": 1796152300013.165,
+        "cpuWorkMs": 0.155029296875,
+        "cpuIntervalMs": 31.47998046875,
+        "completedAt": 1796152300016.48,
+        "gpu": {
+          "frameMs": 1.80036,
+          "rasterMs": 0.17568,
+          "resolveMs": 0.3678,
+          "halfLightMs": 0.07424,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.744,
+          "plantsMs": 0.29576,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 63,
+        "step": 265,
+        "at": 1796152300044.555,
+        "cpuWorkMs": 0.159912109375,
+        "cpuIntervalMs": 31.389892578125,
+        "completedAt": 1796152300048.47,
+        "gpu": {
+          "frameMs": 1.78384,
+          "rasterMs": 0.17392,
+          "resolveMs": 0.3644,
+          "halfLightMs": 0.07412,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74144,
+          "plantsMs": 0.2948,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 64,
+        "step": 267,
+        "at": 1796152300075.79,
+        "cpuWorkMs": 0.170166015625,
+        "cpuIntervalMs": 31.235107421875,
+        "completedAt": 1796152300080.015,
+        "gpu": {
+          "frameMs": 1.8,
+          "rasterMs": 0.17588,
+          "resolveMs": 0.36936,
+          "halfLightMs": 0.07424,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74232,
+          "plantsMs": 0.29516,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 65,
+        "step": 269,
+        "at": 1796152300106.91,
+        "cpuWorkMs": 0.1650390625,
+        "cpuIntervalMs": 31.119873046875,
+        "completedAt": 1796152300110.74,
+        "gpu": {
+          "frameMs": 1.7892,
+          "rasterMs": 0.17492,
+          "resolveMs": 0.36416,
+          "halfLightMs": 0.07392,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7456,
+          "plantsMs": 0.2954,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 66,
+        "step": 271,
+        "at": 1796152300138.105,
+        "cpuWorkMs": 0.18505859375,
+        "cpuIntervalMs": 31.195068359375,
+        "completedAt": 1796152300141.865,
+        "gpu": {
+          "frameMs": 1.797,
+          "rasterMs": 0.1752,
+          "resolveMs": 0.36264,
+          "halfLightMs": 0.0742,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74444,
+          "plantsMs": 0.2986,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 67,
+        "step": 273,
+        "at": 1796152300169.38,
+        "cpuWorkMs": 0.1748046875,
+        "cpuIntervalMs": 31.27490234375,
+        "completedAt": 1796152300173.625,
+        "gpu": {
+          "frameMs": 1.7918,
+          "rasterMs": 0.1766,
+          "resolveMs": 0.36472,
+          "halfLightMs": 0.0742,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74716,
+          "plantsMs": 0.29492,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 68,
+        "step": 275,
+        "at": 1796152300200.415,
+        "cpuWorkMs": 0.16015625,
+        "cpuIntervalMs": 31.03515625,
+        "completedAt": 1796152300204.305,
+        "gpu": {
+          "frameMs": 1.8052,
+          "rasterMs": 0.17508,
+          "resolveMs": 0.36872,
+          "halfLightMs": 0.07436,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74364,
+          "plantsMs": 0.29916,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 69,
+        "step": 277,
+        "at": 1796152300232.07,
+        "cpuWorkMs": 0.150146484375,
+        "cpuIntervalMs": 31.655029296875,
+        "completedAt": 1796152300235.865,
+        "gpu": {
+          "frameMs": 1.79392,
+          "rasterMs": 0.1766,
+          "resolveMs": 0.36496,
+          "halfLightMs": 0.07448,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74444,
+          "plantsMs": 0.29868,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 70,
+        "step": 278,
+        "at": 1796152300263.16,
+        "cpuWorkMs": 0.169921875,
+        "cpuIntervalMs": 31.08984375,
+        "completedAt": 1796152300267.43,
+        "gpu": {
+          "frameMs": 1.79284,
+          "rasterMs": 0.17552,
+          "resolveMs": 0.36352,
+          "halfLightMs": 0.07412,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74268,
+          "plantsMs": 0.2952,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 71,
+        "step": 280,
+        "at": 1796152300294.2349,
+        "cpuWorkMs": 0.1748046875,
+        "cpuIntervalMs": 31.074951171875,
+        "completedAt": 1796152300297.955,
+        "gpu": {
+          "frameMs": 1.78572,
+          "rasterMs": 0.17648,
+          "resolveMs": 0.36488,
+          "halfLightMs": 0.07424,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74068,
+          "plantsMs": 0.29488,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 72,
+        "step": 282,
+        "at": 1796152300325.875,
+        "cpuWorkMs": 0.18505859375,
+        "cpuIntervalMs": 31.64013671875,
+        "completedAt": 1796152300329.67,
+        "gpu": {
+          "frameMs": 1.79432,
+          "rasterMs": 0.17568,
+          "resolveMs": 0.36576,
+          "halfLightMs": 0.07436,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7444,
+          "plantsMs": 0.29868,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 73,
+        "step": 284,
+        "at": 1796152300356.99,
+        "cpuWorkMs": 0.1650390625,
+        "cpuIntervalMs": 31.114990234375,
+        "completedAt": 1796152300361.795,
+        "gpu": {
+          "frameMs": 1.79296,
+          "rasterMs": 0.17536,
+          "resolveMs": 0.36708,
+          "halfLightMs": 0.07412,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74424,
+          "plantsMs": 0.29536,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 74,
+        "step": 286,
+        "at": 1796152300388.105,
+        "cpuWorkMs": 0.179931640625,
+        "cpuIntervalMs": 31.114990234375,
+        "completedAt": 1796152300391.8499,
+        "gpu": {
+          "frameMs": 1.79212,
+          "rasterMs": 0.1742,
+          "resolveMs": 0.36456,
+          "halfLightMs": 0.07428,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7438,
+          "plantsMs": 0.29388,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 75,
+        "step": 288,
+        "at": 1796152300419.13,
+        "cpuWorkMs": 0.159912109375,
+        "cpuIntervalMs": 31.02490234375,
+        "completedAt": 1796152300423.055,
+        "gpu": {
+          "frameMs": 1.8036,
+          "rasterMs": 0.177,
+          "resolveMs": 0.36576,
+          "halfLightMs": 0.07424,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74292,
+          "plantsMs": 0.29308,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 76,
+        "step": 290,
+        "at": 1796152300450.875,
+        "cpuWorkMs": 0.1650390625,
+        "cpuIntervalMs": 31.7451171875,
+        "completedAt": 1796152300455.275,
+        "gpu": {
+          "frameMs": 1.78708,
+          "rasterMs": 0.1754,
+          "resolveMs": 0.36712,
+          "halfLightMs": 0.07404,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74008,
+          "plantsMs": 0.29628,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 77,
+        "step": 292,
+        "at": 1796152300481.935,
+        "cpuWorkMs": 0.14013671875,
+        "cpuIntervalMs": 31.06005859375,
+        "completedAt": 1796152300486.2249,
+        "gpu": {
+          "frameMs": 1.78684,
+          "rasterMs": 0.1756,
+          "resolveMs": 0.36332,
+          "halfLightMs": 0.07412,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74004,
+          "plantsMs": 0.29704,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 78,
+        "step": 293,
+        "at": 1796152300513.035,
+        "cpuWorkMs": 0.14990234375,
+        "cpuIntervalMs": 31.099853515625,
+        "completedAt": 1796152300516.81,
+        "gpu": {
+          "frameMs": 1.7944,
+          "rasterMs": 0.17484,
+          "resolveMs": 0.3646,
+          "halfLightMs": 0.07404,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74316,
+          "plantsMs": 0.29632,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 79,
+        "step": 295,
+        "at": 1796152300544.2148,
+        "cpuWorkMs": 0.144775390625,
+        "cpuIntervalMs": 31.179931640625,
+        "completedAt": 1796152300547.525,
+        "gpu": {
+          "frameMs": 1.78468,
+          "rasterMs": 0.17544,
+          "resolveMs": 0.36172,
+          "halfLightMs": 0.07404,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74424,
+          "plantsMs": 0.29516,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 80,
+        "step": 297,
+        "at": 1796152300575.8499,
+        "cpuWorkMs": 0.1748046875,
+        "cpuIntervalMs": 31.635009765625,
+        "completedAt": 1796152300579.585,
+        "gpu": {
+          "frameMs": 1.78968,
+          "rasterMs": 0.17604,
+          "resolveMs": 0.3668,
+          "halfLightMs": 0.07412,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7444,
+          "plantsMs": 0.29436,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 81,
+        "step": 299,
+        "at": 1796152300607.06,
+        "cpuWorkMs": 0.150146484375,
+        "cpuIntervalMs": 31.210205078125,
+        "completedAt": 1796152300610.335,
+        "gpu": {
+          "frameMs": 1.79428,
+          "rasterMs": 0.175,
+          "resolveMs": 0.36388,
+          "halfLightMs": 0.07404,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74232,
+          "plantsMs": 0.29572,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 82,
+        "step": 301,
+        "at": 1796152300638.06,
+        "cpuWorkMs": 0.14013671875,
+        "cpuIntervalMs": 31,
+        "completedAt": 1796152300642.415,
+        "gpu": {
+          "frameMs": 1.78908,
+          "rasterMs": 0.17644,
+          "resolveMs": 0.36432,
+          "halfLightMs": 0.07396,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7422,
+          "plantsMs": 0.29752,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 83,
+        "step": 303,
+        "at": 1796152300669.2148,
+        "cpuWorkMs": 0.164794921875,
+        "cpuIntervalMs": 31.15478515625,
+        "completedAt": 1796152300672.9749,
+        "gpu": {
+          "frameMs": 1.79264,
+          "rasterMs": 0.1768,
+          "resolveMs": 0.3638,
+          "halfLightMs": 0.07416,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74116,
+          "plantsMs": 0.29456,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 84,
+        "step": 305,
+        "at": 1796152300700.835,
+        "cpuWorkMs": 0.155029296875,
+        "cpuIntervalMs": 31.6201171875,
+        "completedAt": 1796152300705.0999,
+        "gpu": {
+          "frameMs": 1.79068,
+          "rasterMs": 0.17624,
+          "resolveMs": 0.36624,
+          "halfLightMs": 0.07416,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74096,
+          "plantsMs": 0.29112,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 85,
+        "step": 307,
+        "at": 1796152300731.92,
+        "cpuWorkMs": 0.179931640625,
+        "cpuIntervalMs": 31.0849609375,
+        "completedAt": 1796152300736.165,
+        "gpu": {
+          "frameMs": 1.79168,
+          "rasterMs": 0.1752,
+          "resolveMs": 0.36496,
+          "halfLightMs": 0.07388,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74768,
+          "plantsMs": 0.29432,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 86,
+        "step": 308,
+        "at": 1796152300762.9749,
+        "cpuWorkMs": 0.1748046875,
+        "cpuIntervalMs": 31.054931640625,
+        "completedAt": 1796152300767.21,
+        "gpu": {
+          "frameMs": 1.78304,
+          "rasterMs": 0.1762,
+          "resolveMs": 0.36304,
+          "halfLightMs": 0.0742,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74236,
+          "plantsMs": 0.29176,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 87,
+        "step": 310,
+        "at": 1796152300794.4648,
+        "cpuWorkMs": 0.15478515625,
+        "cpuIntervalMs": 31.489990234375,
+        "completedAt": 1796152300798.805,
+        "gpu": {
+          "frameMs": 1.79288,
+          "rasterMs": 0.1754,
+          "resolveMs": 0.36624,
+          "halfLightMs": 0.07396,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74108,
+          "plantsMs": 0.29504,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 88,
+        "step": 312,
+        "at": 1796152300825.63,
+        "cpuWorkMs": 0.179931640625,
+        "cpuIntervalMs": 31.1650390625,
+        "completedAt": 1796152300829.94,
+        "gpu": {
+          "frameMs": 1.80052,
+          "rasterMs": 0.1748,
+          "resolveMs": 0.36576,
+          "halfLightMs": 0.07452,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.743,
+          "plantsMs": 0.29576,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 89,
+        "step": 314,
+        "at": 1796152300856.7449,
+        "cpuWorkMs": 0.159912109375,
+        "cpuIntervalMs": 31.114990234375,
+        "completedAt": 1796152300860.025,
+        "gpu": {
+          "frameMs": 1.795,
+          "rasterMs": 0.17532,
+          "resolveMs": 0.36568,
+          "halfLightMs": 0.07416,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7426,
+          "plantsMs": 0.29424,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 90,
+        "step": 316,
+        "at": 1796152300888.195,
+        "cpuWorkMs": 0.150146484375,
+        "cpuIntervalMs": 31.4501953125,
+        "completedAt": 1796152300892.53,
+        "gpu": {
+          "frameMs": 1.79276,
+          "rasterMs": 0.17544,
+          "resolveMs": 0.36808,
+          "halfLightMs": 0.07444,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7396,
+          "plantsMs": 0.29416,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 91,
+        "step": 318,
+        "at": 1796152300919.285,
+        "cpuWorkMs": 0.169921875,
+        "cpuIntervalMs": 31.08984375,
+        "completedAt": 1796152300923.045,
+        "gpu": {
+          "frameMs": 1.79908,
+          "rasterMs": 0.17492,
+          "resolveMs": 0.36756,
+          "halfLightMs": 0.07384,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74308,
+          "plantsMs": 0.29744,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 92,
+        "step": 320,
+        "at": 1796152300950.835,
+        "cpuWorkMs": 0.159912109375,
+        "cpuIntervalMs": 31.550048828125,
+        "completedAt": 1796152300955.1199,
+        "gpu": {
+          "frameMs": 1.78644,
+          "rasterMs": 0.17432,
+          "resolveMs": 0.36436,
+          "halfLightMs": 0.07404,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74244,
+          "plantsMs": 0.2972,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 93,
+        "step": 322,
+        "at": 1796152300981.875,
+        "cpuWorkMs": 0.155029296875,
+        "cpuIntervalMs": 31.0400390625,
+        "completedAt": 1796152300986.93,
+        "gpu": {
+          "frameMs": 1.79056,
+          "rasterMs": 0.17572,
+          "resolveMs": 0.36476,
+          "halfLightMs": 0.074,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74276,
+          "plantsMs": 0.29872,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 94,
+        "step": 323,
+        "at": 1796152301013.27,
+        "cpuWorkMs": 0.18017578125,
+        "cpuIntervalMs": 31.39501953125,
+        "completedAt": 1796152301017.545,
+        "gpu": {
+          "frameMs": 1.85276,
+          "rasterMs": 0.1768,
+          "resolveMs": 0.3782,
+          "halfLightMs": 0.07412,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74136,
+          "plantsMs": 0.29988,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 95,
+        "step": 325,
+        "at": 1796152301044.365,
+        "cpuWorkMs": 0.1650390625,
+        "cpuIntervalMs": 31.094970703125,
+        "completedAt": 1796152301048.5999,
+        "gpu": {
+          "frameMs": 1.79636,
+          "rasterMs": 0.17524,
+          "resolveMs": 0.36448,
+          "halfLightMs": 0.07416,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74184,
+          "plantsMs": 0.29888,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 96,
+        "step": 327,
+        "at": 1796152301075.44,
+        "cpuWorkMs": 0.1650390625,
+        "cpuIntervalMs": 31.074951171875,
+        "completedAt": 1796152301078.76,
+        "gpu": {
+          "frameMs": 1.79136,
+          "rasterMs": 0.17672,
+          "resolveMs": 0.36468,
+          "halfLightMs": 0.07404,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74252,
+          "plantsMs": 0.2916,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 97,
+        "step": 329,
+        "at": 1796152301107.05,
+        "cpuWorkMs": 0.18017578125,
+        "cpuIntervalMs": 31.610107421875,
+        "completedAt": 1796152301110.815,
+        "gpu": {
+          "frameMs": 1.8012,
+          "rasterMs": 0.17444,
+          "resolveMs": 0.36772,
+          "halfLightMs": 0.07416,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.746,
+          "plantsMs": 0.2966,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 98,
+        "step": 331,
+        "at": 1796152301138.08,
+        "cpuWorkMs": 0.170166015625,
+        "cpuIntervalMs": 31.030029296875,
+        "completedAt": 1796152301142.365,
+        "gpu": {
+          "frameMs": 1.78852,
+          "rasterMs": 0.17496,
+          "resolveMs": 0.36736,
+          "halfLightMs": 0.07416,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.73996,
+          "plantsMs": 0.29608,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 99,
+        "step": 333,
+        "at": 1796152301169.71,
+        "cpuWorkMs": 0.169921875,
+        "cpuIntervalMs": 31.6298828125,
+        "completedAt": 1796152301173.8398,
+        "gpu": {
+          "frameMs": 1.8024,
+          "rasterMs": 0.17628,
+          "resolveMs": 0.36696,
+          "halfLightMs": 0.07412,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.741,
+          "plantsMs": 0.29712,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 100,
+        "step": 335,
+        "at": 1796152301200.7249,
+        "cpuWorkMs": 0.169921875,
+        "cpuIntervalMs": 31.014892578125,
+        "completedAt": 1796152301204.96,
+        "gpu": {
+          "frameMs": 1.789,
+          "rasterMs": 0.176,
+          "resolveMs": 0.36496,
+          "halfLightMs": 0.07432,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74056,
+          "plantsMs": 0.2966,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 101,
+        "step": 337,
+        "at": 1796152301231.765,
+        "cpuWorkMs": 0.155029296875,
+        "cpuIntervalMs": 31.0400390625,
+        "completedAt": 1796152301235.505,
+        "gpu": {
+          "frameMs": 1.79864,
+          "rasterMs": 0.17592,
+          "resolveMs": 0.36536,
+          "halfLightMs": 0.07396,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74476,
+          "plantsMs": 0.29388,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 102,
+        "step": 338,
+        "at": 1796152301263.24,
+        "cpuWorkMs": 0.155029296875,
+        "cpuIntervalMs": 31.47509765625,
+        "completedAt": 1796152301268.065,
+        "gpu": {
+          "frameMs": 1.79116,
+          "rasterMs": 0.1752,
+          "resolveMs": 0.36488,
+          "halfLightMs": 0.07412,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.73972,
+          "plantsMs": 0.30292,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 103,
+        "step": 340,
+        "at": 1796152301294.4849,
+        "cpuWorkMs": 0.21484375,
+        "cpuIntervalMs": 31.244873046875,
+        "completedAt": 1796152301298.23,
+        "gpu": {
+          "frameMs": 1.79532,
+          "rasterMs": 0.1758,
+          "resolveMs": 0.36644,
+          "halfLightMs": 0.07396,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74524,
+          "plantsMs": 0.29364,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 104,
+        "step": 342,
+        "at": 1796152301325.525,
+        "cpuWorkMs": 0.175048828125,
+        "cpuIntervalMs": 31.0400390625,
+        "completedAt": 1796152301329.29,
+        "gpu": {
+          "frameMs": 1.7864,
+          "rasterMs": 0.1766,
+          "resolveMs": 0.36776,
+          "halfLightMs": 0.0742,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74208,
+          "plantsMs": 0.29092,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 105,
+        "step": 344,
+        "at": 1796152301357.02,
+        "cpuWorkMs": 0.14501953125,
+        "cpuIntervalMs": 31.4951171875,
+        "completedAt": 1796152301360.355,
+        "gpu": {
+          "frameMs": 1.78696,
+          "rasterMs": 0.17456,
+          "resolveMs": 0.3632,
+          "halfLightMs": 0.07388,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74332,
+          "plantsMs": 0.29668,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 106,
+        "step": 346,
+        "at": 1796152301388.165,
+        "cpuWorkMs": 0.18017578125,
+        "cpuIntervalMs": 31.14501953125,
+        "completedAt": 1796152301392.43,
+        "gpu": {
+          "frameMs": 1.7858,
+          "rasterMs": 0.17432,
+          "resolveMs": 0.36516,
+          "halfLightMs": 0.07424,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74204,
+          "plantsMs": 0.29388,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 107,
+        "step": 348,
+        "at": 1796152301419.26,
+        "cpuWorkMs": 0.170166015625,
+        "cpuIntervalMs": 31.094970703125,
+        "completedAt": 1796152301423.155,
+        "gpu": {
+          "frameMs": 1.80276,
+          "rasterMs": 0.1756,
+          "resolveMs": 0.36924,
+          "halfLightMs": 0.07412,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74364,
+          "plantsMs": 0.2982,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 108,
+        "step": 350,
+        "at": 1796152301450.455,
+        "cpuWorkMs": 0.170166015625,
+        "cpuIntervalMs": 31.195068359375,
+        "completedAt": 1796152301453.82,
+        "gpu": {
+          "frameMs": 1.801,
+          "rasterMs": 0.17516,
+          "resolveMs": 0.36896,
+          "halfLightMs": 0.07428,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74292,
+          "plantsMs": 0.29308,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 109,
+        "step": 352,
+        "at": 1796152301481.5999,
+        "cpuWorkMs": 0.15478515625,
+        "cpuIntervalMs": 31.144775390625,
+        "completedAt": 1796152301485.405,
+        "gpu": {
+          "frameMs": 1.787,
+          "rasterMs": 0.17516,
+          "resolveMs": 0.36544,
+          "halfLightMs": 0.07424,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7422,
+          "plantsMs": 0.29576,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 110,
+        "step": 353,
+        "at": 1796152301513.165,
+        "cpuWorkMs": 0.16015625,
+        "cpuIntervalMs": 31.565185546875,
+        "completedAt": 1796152301516.47,
+        "gpu": {
+          "frameMs": 1.7826,
+          "rasterMs": 0.17616,
+          "resolveMs": 0.36568,
+          "halfLightMs": 0.0742,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7414,
+          "plantsMs": 0.2922,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 111,
+        "step": 355,
+        "at": 1796152301544.195,
+        "cpuWorkMs": 0.150146484375,
+        "cpuIntervalMs": 31.030029296875,
+        "completedAt": 1796152301547.57,
+        "gpu": {
+          "frameMs": 1.79008,
+          "rasterMs": 0.1746,
+          "resolveMs": 0.36384,
+          "halfLightMs": 0.07408,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74268,
+          "plantsMs": 0.29484,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 112,
+        "step": 357,
+        "at": 1796152301575.41,
+        "cpuWorkMs": 0.1298828125,
+        "cpuIntervalMs": 31.21484375,
+        "completedAt": 1796152301580.45,
+        "gpu": {
+          "frameMs": 1.7826,
+          "rasterMs": 0.1748,
+          "resolveMs": 0.36144,
+          "halfLightMs": 0.0742,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7402,
+          "plantsMs": 0.29652,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 113,
+        "step": 359,
+        "at": 1796152301606.83,
+        "cpuWorkMs": 0.155029296875,
+        "cpuIntervalMs": 31.420166015625,
+        "completedAt": 1796152301610.47,
+        "gpu": {
+          "frameMs": 1.80524,
+          "rasterMs": 0.17628,
+          "resolveMs": 0.36312,
+          "halfLightMs": 0.07392,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74176,
+          "plantsMs": 0.29848,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 114,
+        "step": 361,
+        "at": 1796152301638.2148,
+        "cpuWorkMs": 0.14990234375,
+        "cpuIntervalMs": 31.384765625,
+        "completedAt": 1796152301642.1099,
+        "gpu": {
+          "frameMs": 1.79224,
+          "rasterMs": 0.17524,
+          "resolveMs": 0.36868,
+          "halfLightMs": 0.07412,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74504,
+          "plantsMs": 0.29396,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 115,
+        "step": 363,
+        "at": 1796152301669.385,
+        "cpuWorkMs": 0.16015625,
+        "cpuIntervalMs": 31.170166015625,
+        "completedAt": 1796152301672.695,
+        "gpu": {
+          "frameMs": 1.7902,
+          "rasterMs": 0.17552,
+          "resolveMs": 0.36392,
+          "halfLightMs": 0.0742,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74396,
+          "plantsMs": 0.29664,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 116,
+        "step": 365,
+        "at": 1796152301700.3599,
+        "cpuWorkMs": 0.125,
+        "cpuIntervalMs": 30.974853515625,
+        "completedAt": 1796152301704.21,
+        "gpu": {
+          "frameMs": 1.78976,
+          "rasterMs": 0.17468,
+          "resolveMs": 0.3686,
+          "halfLightMs": 0.07416,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74208,
+          "plantsMs": 0.29488,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 117,
+        "step": 367,
+        "at": 1796152301731.74,
+        "cpuWorkMs": 0.14013671875,
+        "cpuIntervalMs": 31.380126953125,
+        "completedAt": 1796152301735.565,
+        "gpu": {
+          "frameMs": 1.78948,
+          "rasterMs": 0.17564,
+          "resolveMs": 0.36364,
+          "halfLightMs": 0.0742,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.74648,
+          "plantsMs": 0.29404,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 118,
+        "step": 368,
+        "at": 1796152301763.285,
+        "cpuWorkMs": 0.125,
+        "cpuIntervalMs": 31.544921875,
+        "completedAt": 1796152301767.15,
+        "gpu": {
+          "frameMs": 1.78532,
+          "rasterMs": 0.1736,
+          "resolveMs": 0.3646,
+          "halfLightMs": 0.07428,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7444,
+          "plantsMs": 0.29452,
+          "waterMs": 0
+        }
+      }
+    ],
+    "steps": [
+      {
+        "step": 184,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 185,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.005000002682209015,
+        "movingBodies": 0
+      },
+      {
+        "step": 186,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 187,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 188,
+        "totalMs": 0.04500000178813934,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 189,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 190,
+        "totalMs": 0.03500000387430191,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 191,
+        "totalMs": 0.03999999910593033,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 192,
+        "totalMs": 1.4149999991059303,
+        "physicsMs": 0.14000000059604645,
+        "movingBodies": 0
+      },
+      {
+        "step": 193,
+        "totalMs": 0.08500000089406967,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 194,
+        "totalMs": 0.025000005960464478,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 195,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 196,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 197,
+        "totalMs": 0.03999999910593033,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 198,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 199,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.025000005960464478,
+        "movingBodies": 0
+      },
+      {
+        "step": 200,
+        "totalMs": 0.025000005960464478,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 201,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 202,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.005000002682209015,
+        "movingBodies": 0
+      },
+      {
+        "step": 203,
+        "totalMs": 0.03500000387430191,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 204,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 205,
+        "totalMs": 0.03999999910593033,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 206,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 207,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 208,
+        "totalMs": 0.0299999937415123,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 209,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 210,
+        "totalMs": 0.0299999937415123,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 211,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 212,
+        "totalMs": 0.03999999910593033,
+        "physicsMs": 0.025000005960464478,
+        "movingBodies": 0
+      },
+      {
+        "step": 213,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 214,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 215,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 216,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.025000005960464478,
+        "movingBodies": 0
+      },
+      {
+        "step": 217,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 218,
+        "totalMs": 0.03500000387430191,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 219,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 220,
+        "totalMs": 0.03999999910593033,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 221,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 222,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 223,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 224,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 225,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 226,
+        "totalMs": 0.0299999937415123,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 227,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 228,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.004999995231628418,
+        "movingBodies": 0
+      },
+      {
+        "step": 229,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 230,
+        "totalMs": 0.009999997913837433,
+        "physicsMs": 0.005000002682209015,
+        "movingBodies": 0
+      },
+      {
+        "step": 231,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.025000005960464478,
+        "movingBodies": 0
+      },
+      {
+        "step": 232,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 233,
+        "totalMs": 0.03999999910593033,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 234,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 235,
+        "totalMs": 0.04500000178813934,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 236,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 237,
+        "totalMs": 0.040000006556510925,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 238,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 239,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 240,
+        "totalMs": 0.040000006556510925,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 241,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.005000002682209015,
+        "movingBodies": 0
+      },
+      {
+        "step": 242,
+        "totalMs": 0.04500000178813934,
+        "physicsMs": 0.030000001192092896,
+        "movingBodies": 0
+      },
+      {
+        "step": 243,
+        "totalMs": 0.0299999937415123,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 244,
+        "totalMs": 0.0299999937415123,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 245,
+        "totalMs": 0.04500000178813934,
+        "physicsMs": 0.030000001192092896,
+        "movingBodies": 0
+      },
+      {
+        "step": 246,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 247,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 248,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 249,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 250,
+        "totalMs": 0.03999999910593033,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 251,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 252,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 253,
+        "totalMs": 0.0299999937415123,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 254,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.005000002682209015,
+        "movingBodies": 0
+      },
+      {
+        "step": 255,
+        "totalMs": 0.0299999937415123,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 256,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 257,
+        "totalMs": 0.04999999701976776,
+        "physicsMs": 0.03999999910593033,
+        "movingBodies": 0
+      },
+      {
+        "step": 258,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 259,
+        "totalMs": 0.0299999937415123,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 260,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 261,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 262,
+        "totalMs": 0.025000005960464478,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 263,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 264,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 265,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 266,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 267,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 268,
+        "totalMs": 0.03999999910593033,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 269,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 270,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 271,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 272,
+        "totalMs": 0.04500000178813934,
+        "physicsMs": 0.03500000387430191,
+        "movingBodies": 0
+      },
+      {
+        "step": 273,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 274,
+        "totalMs": 0.03999999910593033,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 275,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 276,
+        "totalMs": 0.04500000178813934,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 277,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 278,
+        "totalMs": 0.03500000387430191,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 279,
+        "totalMs": 0.0299999937415123,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 280,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 281,
+        "totalMs": 0.04999999701976776,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 282,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 283,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 284,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 285,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 286,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 287,
+        "totalMs": 0.06000000238418579,
+        "physicsMs": 0.04500000178813934,
+        "movingBodies": 0
+      },
+      {
+        "step": 288,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 289,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 290,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 291,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 292,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 293,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 294,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 295,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 296,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 297,
+        "totalMs": 0.03500000387430191,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 298,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.005000002682209015,
+        "movingBodies": 0
+      },
+      {
+        "step": 299,
+        "totalMs": 0.025000005960464478,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 300,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 301,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 302,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 303,
+        "totalMs": 0.009999997913837433,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 304,
+        "totalMs": 0.03500000387430191,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 305,
+        "totalMs": 0.009999997913837433,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 306,
+        "totalMs": 0.025000005960464478,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 307,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 308,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 309,
+        "totalMs": 0.0650000050663948,
+        "physicsMs": 0.04500000178813934,
+        "movingBodies": 0
+      },
+      {
+        "step": 310,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 311,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 312,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.025000005960464478,
+        "movingBodies": 0
+      },
+      {
+        "step": 313,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 314,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 315,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 316,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 317,
+        "totalMs": 0.06000000238418579,
+        "physicsMs": 0.03999999910593033,
+        "movingBodies": 0
+      },
+      {
+        "step": 318,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 319,
+        "totalMs": 0.03999999910593033,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 320,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 321,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 322,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 323,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 324,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 325,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 326,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 327,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.004999995231628418,
+        "movingBodies": 0
+      },
+      {
+        "step": 328,
+        "totalMs": 0.03500000387430191,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 329,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 330,
+        "totalMs": 0.04999999701976776,
+        "physicsMs": 0.034999996423721313,
+        "movingBodies": 0
+      },
+      {
+        "step": 331,
+        "totalMs": 0.04999999701976776,
+        "physicsMs": 0.03999999910593033,
+        "movingBodies": 0
+      },
+      {
+        "step": 332,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 333,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 334,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 335,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 336,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 337,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 338,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 339,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 340,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 341,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 342,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 343,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 344,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.004999995231628418,
+        "movingBodies": 0
+      },
+      {
+        "step": 345,
+        "totalMs": 0.04500000178813934,
+        "physicsMs": 0.025000005960464478,
+        "movingBodies": 0
+      },
+      {
+        "step": 346,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 347,
+        "totalMs": 0.08500000089406967,
+        "physicsMs": 0.06499999761581421,
+        "movingBodies": 0
+      },
+      {
+        "step": 348,
+        "totalMs": 0.03500000387430191,
+        "physicsMs": 0.025000005960464478,
+        "movingBodies": 0
+      },
+      {
+        "step": 349,
+        "totalMs": 0.03999999910593033,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 350,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.004999995231628418,
+        "movingBodies": 0
+      },
+      {
+        "step": 351,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 352,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.005000002682209015,
+        "movingBodies": 0
+      },
+      {
+        "step": 353,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 354,
+        "totalMs": 0.04500000178813934,
+        "physicsMs": 0.030000001192092896,
+        "movingBodies": 0
+      },
+      {
+        "step": 355,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 356,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 357,
+        "totalMs": 0.01499999314546585,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 358,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 359,
+        "totalMs": 0.025000005960464478,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 360,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 361,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 362,
+        "totalMs": 0.0299999937415123,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 363,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 364,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 365,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 366,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 367,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.004999995231628418,
+        "movingBodies": 0
+      },
+      {
+        "step": 368,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 369,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.005000002682209015,
+        "movingBodies": 0
+      }
+    ],
+    "eye": [
+      10,
+      28,
+      -30
+    ]
+  },
+  "travel": {
+    "start": {
+      "frame": 119,
+      "eye": [
+        10,
+        28,
+        -30
+      ]
+    },
+    "frames": [
+      {
+        "frame": 120,
+        "step": 371,
+        "at": 1796152301826.005,
+        "cpuWorkMs": 0.344970703125,
+        "cpuIntervalMs": 31.739990234375,
+        "completedAt": 1796152301835.095,
+        "gpu": {
+          "frameMs": 7.10064,
+          "rasterMs": 0.5318,
+          "resolveMs": 0.35192,
+          "halfLightMs": 4.72116,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.71136,
+          "plantsMs": 0.24388,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 121,
+        "step": 374,
+        "at": 1796152301856.9949,
+        "cpuWorkMs": 0.3349609375,
+        "cpuIntervalMs": 30.989990234375,
+        "completedAt": 1796152301865.365,
+        "gpu": {
+          "frameMs": 7.17448,
+          "rasterMs": 0.4108,
+          "resolveMs": 0.61944,
+          "halfLightMs": 4.74664,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.71124,
+          "plantsMs": 0.25136,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 122,
+        "step": 376,
+        "at": 1796152301888.345,
+        "cpuWorkMs": 0.300048828125,
+        "cpuIntervalMs": 31.35009765625,
+        "completedAt": 1796152301896.98,
+        "gpu": {
+          "frameMs": 7.28304,
+          "rasterMs": 0.414,
+          "resolveMs": 0.68804,
+          "halfLightMs": 4.7986,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7094,
+          "plantsMs": 0.24216,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 123,
+        "step": 378,
+        "at": 1796152301919.3,
+        "cpuWorkMs": 0.25,
+        "cpuIntervalMs": 30.955078125,
+        "completedAt": 1796152301928.58,
+        "gpu": {
+          "frameMs": 7.33812,
+          "rasterMs": 0.40992,
+          "resolveMs": 0.34904,
+          "halfLightMs": 4.82996,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.71012,
+          "plantsMs": 0.6124,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 124,
+        "step": 380,
+        "at": 1796152301950.8699,
+        "cpuWorkMs": 0.2548828125,
+        "cpuIntervalMs": 31.56982421875,
+        "completedAt": 1796152301960.595,
+        "gpu": {
+          "frameMs": 7.35776,
+          "rasterMs": 0.4094,
+          "resolveMs": 0.35308,
+          "halfLightMs": 4.84352,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.71004,
+          "plantsMs": 0.617,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 125,
+        "step": 382,
+        "at": 1796152301981.915,
+        "cpuWorkMs": 0.25,
+        "cpuIntervalMs": 31.045166015625,
+        "completedAt": 1796152301990.81,
+        "gpu": {
+          "frameMs": 7.33948,
+          "rasterMs": 0.41136,
+          "resolveMs": 0.34992,
+          "halfLightMs": 4.8368,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70948,
+          "plantsMs": 0.60436,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 126,
+        "step": 383,
+        "at": 1796152302013.19,
+        "cpuWorkMs": 0.280029296875,
+        "cpuIntervalMs": 31.27490234375,
+        "completedAt": 1796152302024.365,
+        "gpu": {
+          "frameMs": 7.33148,
+          "rasterMs": 0.41092,
+          "resolveMs": 0.69724,
+          "halfLightMs": 4.83772,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.71124,
+          "plantsMs": 0.24424,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 127,
+        "step": 385,
+        "at": 1796152302044.445,
+        "cpuWorkMs": 0.280029296875,
+        "cpuIntervalMs": 31.255126953125,
+        "completedAt": 1796152302053.75,
+        "gpu": {
+          "frameMs": 7.31648,
+          "rasterMs": 0.4112,
+          "resolveMs": 0.68972,
+          "halfLightMs": 4.83924,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7112,
+          "plantsMs": 0.23952,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 128,
+        "step": 387,
+        "at": 1796152302075.655,
+        "cpuWorkMs": 0.30517578125,
+        "cpuIntervalMs": 31.2099609375,
+        "completedAt": 1796152302086.3398,
+        "gpu": {
+          "frameMs": 7.38184,
+          "rasterMs": 0.41,
+          "resolveMs": 0.35072,
+          "halfLightMs": 4.8854,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.709,
+          "plantsMs": 0.59956,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 129,
+        "step": 389,
+        "at": 1796152302107.21,
+        "cpuWorkMs": 0.294921875,
+        "cpuIntervalMs": 31.554931640625,
+        "completedAt": 1796152302116.3398,
+        "gpu": {
+          "frameMs": 6.70416,
+          "rasterMs": 0.41276,
+          "resolveMs": 0.42536,
+          "halfLightMs": 4.85704,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70964,
+          "plantsMs": 0.24064,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 130,
+        "step": 391,
+        "at": 1796152302138.205,
+        "cpuWorkMs": 0.30517578125,
+        "cpuIntervalMs": 30.9951171875,
+        "completedAt": 1796152302148.325,
+        "gpu": {
+          "frameMs": 6.6906,
+          "rasterMs": 0.41016,
+          "resolveMs": 0.42752,
+          "halfLightMs": 4.84172,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.71356,
+          "plantsMs": 0.23956,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 131,
+        "step": 393,
+        "at": 1796152302169.26,
+        "cpuWorkMs": 0.295166015625,
+        "cpuIntervalMs": 31.054931640625,
+        "completedAt": 1796152302178.4749,
+        "gpu": {
+          "frameMs": 6.70792,
+          "rasterMs": 0.41236,
+          "resolveMs": 0.4254,
+          "halfLightMs": 4.86584,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70824,
+          "plantsMs": 0.237,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 132,
+        "step": 395,
+        "at": 1796152302200.9,
+        "cpuWorkMs": 0.31982421875,
+        "cpuIntervalMs": 31.639892578125,
+        "completedAt": 1796152302211.01,
+        "gpu": {
+          "frameMs": 6.71488,
+          "rasterMs": 0.40796,
+          "resolveMs": 0.42296,
+          "halfLightMs": 4.87444,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70932,
+          "plantsMs": 0.24116,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 133,
+        "step": 397,
+        "at": 1796152302231.865,
+        "cpuWorkMs": 0.275146484375,
+        "cpuIntervalMs": 30.965087890625,
+        "completedAt": 1796152302240.145,
+        "gpu": {
+          "frameMs": 6.70456,
+          "rasterMs": 0.4114,
+          "resolveMs": 0.42336,
+          "halfLightMs": 4.86564,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.71028,
+          "plantsMs": 0.23456,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 134,
+        "step": 398,
+        "at": 1796152302263.07,
+        "cpuWorkMs": 0.30517578125,
+        "cpuIntervalMs": 31.205078125,
+        "completedAt": 1796152302273.21,
+        "gpu": {
+          "frameMs": 6.69592,
+          "rasterMs": 0.40988,
+          "resolveMs": 0.42924,
+          "halfLightMs": 4.85656,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7078,
+          "plantsMs": 0.23316,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 135,
+        "step": 400,
+        "at": 1796152302294.565,
+        "cpuWorkMs": 0.294921875,
+        "cpuIntervalMs": 31.494873046875,
+        "completedAt": 1796152302303.29,
+        "gpu": {
+          "frameMs": 6.74712,
+          "rasterMs": 0.40784,
+          "resolveMs": 0.4282,
+          "halfLightMs": 4.91204,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70888,
+          "plantsMs": 0.2312,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 136,
+        "step": 402,
+        "at": 1796152302325.74,
+        "cpuWorkMs": 0.294921875,
+        "cpuIntervalMs": 31.175048828125,
+        "completedAt": 1796152302335.39,
+        "gpu": {
+          "frameMs": 6.72952,
+          "rasterMs": 0.40568,
+          "resolveMs": 0.4292,
+          "halfLightMs": 4.90276,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70948,
+          "plantsMs": 0.22712,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 137,
+        "step": 404,
+        "at": 1796152302356.81,
+        "cpuWorkMs": 0.315185546875,
+        "cpuIntervalMs": 31.070068359375,
+        "completedAt": 1796152302366.46,
+        "gpu": {
+          "frameMs": 6.77308,
+          "rasterMs": 0.40596,
+          "resolveMs": 0.43264,
+          "halfLightMs": 4.9416,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70776,
+          "plantsMs": 0.22812,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 138,
+        "step": 406,
+        "at": 1796152302388.3398,
+        "cpuWorkMs": 0.294921875,
+        "cpuIntervalMs": 31.52978515625,
+        "completedAt": 1796152302397.75,
+        "gpu": {
+          "frameMs": 6.8046,
+          "rasterMs": 0.40468,
+          "resolveMs": 0.4292,
+          "halfLightMs": 4.97288,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7122,
+          "plantsMs": 0.22744,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 139,
+        "step": 408,
+        "at": 1796152302419.71,
+        "cpuWorkMs": 0.31494140625,
+        "cpuIntervalMs": 31.3701171875,
+        "completedAt": 1796152302428.91,
+        "gpu": {
+          "frameMs": 6.81908,
+          "rasterMs": 0.40568,
+          "resolveMs": 0.43072,
+          "halfLightMs": 4.98416,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.71104,
+          "plantsMs": 0.2294,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 140,
+        "step": 410,
+        "at": 1796152302450.595,
+        "cpuWorkMs": 0.284912109375,
+        "cpuIntervalMs": 30.885009765625,
+        "completedAt": 1796152302459.26,
+        "gpu": {
+          "frameMs": 6.83728,
+          "rasterMs": 0.40452,
+          "resolveMs": 0.43284,
+          "halfLightMs": 5.01188,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70848,
+          "plantsMs": 0.22164,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 141,
+        "step": 412,
+        "at": 1796152302482.18,
+        "cpuWorkMs": 0.349853515625,
+        "cpuIntervalMs": 31.5849609375,
+        "completedAt": 1796152302492.07,
+        "gpu": {
+          "frameMs": 6.83204,
+          "rasterMs": 0.40332,
+          "resolveMs": 0.42672,
+          "halfLightMs": 5.00528,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.712,
+          "plantsMs": 0.22588,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 142,
+        "step": 413,
+        "at": 1796152302513.355,
+        "cpuWorkMs": 0.284912109375,
+        "cpuIntervalMs": 31.175048828125,
+        "completedAt": 1796152302524.24,
+        "gpu": {
+          "frameMs": 6.81184,
+          "rasterMs": 0.40572,
+          "resolveMs": 0.42772,
+          "halfLightMs": 4.98468,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70928,
+          "plantsMs": 0.22712,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 143,
+        "step": 415,
+        "at": 1796152302544.445,
+        "cpuWorkMs": 0.28515625,
+        "cpuIntervalMs": 31.090087890625,
+        "completedAt": 1796152302554.5898,
+        "gpu": {
+          "frameMs": 6.82248,
+          "rasterMs": 0.4052,
+          "resolveMs": 0.4264,
+          "halfLightMs": 5.00128,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.71064,
+          "plantsMs": 0.22116,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 144,
+        "step": 417,
+        "at": 1796152302575.49,
+        "cpuWorkMs": 0.26513671875,
+        "cpuIntervalMs": 31.044921875,
+        "completedAt": 1796152302585.685,
+        "gpu": {
+          "frameMs": 6.84236,
+          "rasterMs": 0.40408,
+          "resolveMs": 0.4272,
+          "halfLightMs": 5.01892,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.71184,
+          "plantsMs": 0.22268,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 145,
+        "step": 419,
+        "at": 1796152302606.8,
+        "cpuWorkMs": 0.280029296875,
+        "cpuIntervalMs": 31.31005859375,
+        "completedAt": 1796152302615.52,
+        "gpu": {
+          "frameMs": 6.85764,
+          "rasterMs": 0.40332,
+          "resolveMs": 0.44292,
+          "halfLightMs": 5.02296,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70472,
+          "plantsMs": 0.22576,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 146,
+        "step": 421,
+        "at": 1796152302638.445,
+        "cpuWorkMs": 0.26513671875,
+        "cpuIntervalMs": 31.64501953125,
+        "completedAt": 1796152302647.21,
+        "gpu": {
+          "frameMs": 6.84992,
+          "rasterMs": 0.40228,
+          "resolveMs": 0.42728,
+          "halfLightMs": 5.02472,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70812,
+          "plantsMs": 0.22904,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 147,
+        "step": 423,
+        "at": 1796152302669.75,
+        "cpuWorkMs": 0.375,
+        "cpuIntervalMs": 31.304931640625,
+        "completedAt": 1796152302680.305,
+        "gpu": {
+          "frameMs": 6.8854,
+          "rasterMs": 0.404,
+          "resolveMs": 0.42972,
+          "halfLightMs": 5.06364,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70964,
+          "plantsMs": 0.22064,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 148,
+        "step": 425,
+        "at": 1796152302700.65,
+        "cpuWorkMs": 0.27001953125,
+        "cpuIntervalMs": 30.89990234375,
+        "completedAt": 1796152302709.365,
+        "gpu": {
+          "frameMs": 6.86596,
+          "rasterMs": 0.39936,
+          "resolveMs": 0.42876,
+          "halfLightMs": 5.04864,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70676,
+          "plantsMs": 0.22496,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 149,
+        "step": 427,
+        "at": 1796152302732.16,
+        "cpuWorkMs": 0.22998046875,
+        "cpuIntervalMs": 31.510009765625,
+        "completedAt": 1796152302741.8599,
+        "gpu": {
+          "frameMs": 6.89044,
+          "rasterMs": 0.40648,
+          "resolveMs": 0.43356,
+          "halfLightMs": 5.06224,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.71144,
+          "plantsMs": 0.21884,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 150,
+        "step": 428,
+        "at": 1796152302763.22,
+        "cpuWorkMs": 0.22509765625,
+        "cpuIntervalMs": 31.06005859375,
+        "completedAt": 1796152302774.005,
+        "gpu": {
+          "frameMs": 6.86092,
+          "rasterMs": 0.40316,
+          "resolveMs": 0.4254,
+          "halfLightMs": 5.04552,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70996,
+          "plantsMs": 0.22184,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 151,
+        "step": 430,
+        "at": 1796152302794.335,
+        "cpuWorkMs": 0.235107421875,
+        "cpuIntervalMs": 31.114990234375,
+        "completedAt": 1796152302803.04,
+        "gpu": {
+          "frameMs": 6.85272,
+          "rasterMs": 0.4034,
+          "resolveMs": 0.43048,
+          "halfLightMs": 5.03412,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.71132,
+          "plantsMs": 0.21796,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 152,
+        "step": 432,
+        "at": 1796152302825.955,
+        "cpuWorkMs": 0.295166015625,
+        "cpuIntervalMs": 31.6201171875,
+        "completedAt": 1796152302836.365,
+        "gpu": {
+          "frameMs": 6.8646,
+          "rasterMs": 0.4008,
+          "resolveMs": 0.43468,
+          "halfLightMs": 5.04132,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70828,
+          "plantsMs": 0.22404,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 153,
+        "step": 434,
+        "at": 1796152302856.75,
+        "cpuWorkMs": 0.28515625,
+        "cpuIntervalMs": 30.794921875,
+        "completedAt": 1796152302865.43,
+        "gpu": {
+          "frameMs": 6.88568,
+          "rasterMs": 0.39956,
+          "resolveMs": 0.44444,
+          "halfLightMs": 5.04984,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7074,
+          "plantsMs": 0.22908,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 154,
+        "step": 436,
+        "at": 1796152302888.31,
+        "cpuWorkMs": 0.28515625,
+        "cpuIntervalMs": 31.56005859375,
+        "completedAt": 1796152302897.955,
+        "gpu": {
+          "frameMs": 6.91116,
+          "rasterMs": 0.4012,
+          "resolveMs": 0.425,
+          "halfLightMs": 5.084,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.71272,
+          "plantsMs": 0.23296,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 155,
+        "step": 438,
+        "at": 1796152302919.41,
+        "cpuWorkMs": 0.27001953125,
+        "cpuIntervalMs": 31.099853515625,
+        "completedAt": 1796152302928.0999,
+        "gpu": {
+          "frameMs": 6.90108,
+          "rasterMs": 0.40228,
+          "resolveMs": 0.42944,
+          "halfLightMs": 5.07364,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70672,
+          "plantsMs": 0.23324,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 156,
+        "step": 440,
+        "at": 1796152302950.615,
+        "cpuWorkMs": 0.294921875,
+        "cpuIntervalMs": 31.205078125,
+        "completedAt": 1796152302960.83,
+        "gpu": {
+          "frameMs": 6.95008,
+          "rasterMs": 0.4002,
+          "resolveMs": 0.42772,
+          "halfLightMs": 5.12412,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70816,
+          "plantsMs": 0.23484,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 157,
+        "step": 442,
+        "at": 1796152302982.305,
+        "cpuWorkMs": 0.344970703125,
+        "cpuIntervalMs": 31.68994140625,
+        "completedAt": 1796152302991.655,
+        "gpu": {
+          "frameMs": 6.97892,
+          "rasterMs": 0.39832,
+          "resolveMs": 0.43172,
+          "halfLightMs": 5.15812,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70628,
+          "plantsMs": 0.2296,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 158,
+        "step": 443,
+        "at": 1796152303013.155,
+        "cpuWorkMs": 0.300048828125,
+        "cpuIntervalMs": 30.85009765625,
+        "completedAt": 1796152303022.765,
+        "gpu": {
+          "frameMs": 7.00452,
+          "rasterMs": 0.39816,
+          "resolveMs": 0.42792,
+          "halfLightMs": 5.178,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70808,
+          "plantsMs": 0.23732,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 159,
+        "step": 445,
+        "at": 1796152303044.47,
+        "cpuWorkMs": 0.330078125,
+        "cpuIntervalMs": 31.31494140625,
+        "completedAt": 1796152303054.165,
+        "gpu": {
+          "frameMs": 6.99252,
+          "rasterMs": 0.40076,
+          "resolveMs": 0.4316,
+          "halfLightMs": 5.16104,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7094,
+          "plantsMs": 0.23432,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 160,
+        "step": 447,
+        "at": 1796152303075.505,
+        "cpuWorkMs": 0.294921875,
+        "cpuIntervalMs": 31.034912109375,
+        "completedAt": 1796152303084.175,
+        "gpu": {
+          "frameMs": 6.9818,
+          "rasterMs": 0.39676,
+          "resolveMs": 0.42572,
+          "halfLightMs": 5.16204,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.71012,
+          "plantsMs": 0.23196,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 161,
+        "step": 449,
+        "at": 1796152303107.1099,
+        "cpuWorkMs": 0.294921875,
+        "cpuIntervalMs": 31.60498046875,
+        "completedAt": 1796152303117.24,
+        "gpu": {
+          "frameMs": 7.02804,
+          "rasterMs": 0.39992,
+          "resolveMs": 0.42692,
+          "halfLightMs": 5.203,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70824,
+          "plantsMs": 0.23252,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 162,
+        "step": 451,
+        "at": 1796152303138.08,
+        "cpuWorkMs": 0.280029296875,
+        "cpuIntervalMs": 30.97021484375,
+        "completedAt": 1796152303147.765,
+        "gpu": {
+          "frameMs": 6.98624,
+          "rasterMs": 0.4004,
+          "resolveMs": 0.43184,
+          "halfLightMs": 5.15812,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7098,
+          "plantsMs": 0.2284,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 163,
+        "step": 453,
+        "at": 1796152303169.7148,
+        "cpuWorkMs": 0.33984375,
+        "cpuIntervalMs": 31.634765625,
+        "completedAt": 1796152303179.32,
+        "gpu": {
+          "frameMs": 6.99304,
+          "rasterMs": 0.40092,
+          "resolveMs": 0.43752,
+          "halfLightMs": 5.1706,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70712,
+          "plantsMs": 0.222,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 164,
+        "step": 455,
+        "at": 1796152303200.915,
+        "cpuWorkMs": 0.300048828125,
+        "cpuIntervalMs": 31.2001953125,
+        "completedAt": 1796152303210.575,
+        "gpu": {
+          "frameMs": 6.99464,
+          "rasterMs": 0.39688,
+          "resolveMs": 0.42816,
+          "halfLightMs": 5.18028,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70584,
+          "plantsMs": 0.22592,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 165,
+        "step": 457,
+        "at": 1796152303231.805,
+        "cpuWorkMs": 0.219970703125,
+        "cpuIntervalMs": 30.889892578125,
+        "completedAt": 1796152303242.095,
+        "gpu": {
+          "frameMs": 7.01252,
+          "rasterMs": 0.393,
+          "resolveMs": 0.43004,
+          "halfLightMs": 5.20328,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70676,
+          "plantsMs": 0.22184,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 166,
+        "step": 458,
+        "at": 1796152303263.48,
+        "cpuWorkMs": 0.300048828125,
+        "cpuIntervalMs": 31.675048828125,
+        "completedAt": 1796152303273.14,
+        "gpu": {
+          "frameMs": 7.01928,
+          "rasterMs": 0.38888,
+          "resolveMs": 0.42716,
+          "halfLightMs": 5.21744,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70412,
+          "plantsMs": 0.22396,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 167,
+        "step": 460,
+        "at": 1796152303294.49,
+        "cpuWorkMs": 0.280029296875,
+        "cpuIntervalMs": 31.010009765625,
+        "completedAt": 1796152303304.2349,
+        "gpu": {
+          "frameMs": 7.01312,
+          "rasterMs": 0.39084,
+          "resolveMs": 0.43656,
+          "halfLightMs": 5.2006,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70696,
+          "plantsMs": 0.21928,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 168,
+        "step": 462,
+        "at": 1796152303325.925,
+        "cpuWorkMs": 0.300048828125,
+        "cpuIntervalMs": 31.43505859375,
+        "completedAt": 1796152303336.525,
+        "gpu": {
+          "frameMs": 7.0444,
+          "rasterMs": 0.39208,
+          "resolveMs": 0.42508,
+          "halfLightMs": 5.24348,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7072,
+          "plantsMs": 0.21788,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 169,
+        "step": 464,
+        "at": 1796152303356.95,
+        "cpuWorkMs": 0.264892578125,
+        "cpuIntervalMs": 31.02490234375,
+        "completedAt": 1796152303367.2349,
+        "gpu": {
+          "frameMs": 7.05336,
+          "rasterMs": 0.39164,
+          "resolveMs": 0.43108,
+          "halfLightMs": 5.25064,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70712,
+          "plantsMs": 0.21464,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 170,
+        "step": 466,
+        "at": 1796152303388.125,
+        "cpuWorkMs": 0.27001953125,
+        "cpuIntervalMs": 31.175048828125,
+        "completedAt": 1796152303397.315,
+        "gpu": {
+          "frameMs": 7.02624,
+          "rasterMs": 0.3872,
+          "resolveMs": 0.42924,
+          "halfLightMs": 5.23276,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70184,
+          "plantsMs": 0.21672,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 171,
+        "step": 468,
+        "at": 1796152303419.7,
+        "cpuWorkMs": 0.31494140625,
+        "cpuIntervalMs": 31.574951171875,
+        "completedAt": 1796152303430.345,
+        "gpu": {
+          "frameMs": 7.04216,
+          "rasterMs": 0.38968,
+          "resolveMs": 0.43796,
+          "halfLightMs": 5.23904,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70564,
+          "plantsMs": 0.21216,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 172,
+        "step": 470,
+        "at": 1796152303450.67,
+        "cpuWorkMs": 0.219970703125,
+        "cpuIntervalMs": 30.969970703125,
+        "completedAt": 1796152303459.385,
+        "gpu": {
+          "frameMs": 7.0726,
+          "rasterMs": 0.38944,
+          "resolveMs": 0.42864,
+          "halfLightMs": 5.27652,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70696,
+          "plantsMs": 0.21232,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 173,
+        "step": 472,
+        "at": 1796152303481.845,
+        "cpuWorkMs": 0.235107421875,
+        "cpuIntervalMs": 31.175048828125,
+        "completedAt": 1796152303490.72,
+        "gpu": {
+          "frameMs": 7.14464,
+          "rasterMs": 0.3894,
+          "resolveMs": 0.43208,
+          "halfLightMs": 5.34076,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70288,
+          "plantsMs": 0.22144,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 174,
+        "step": 473,
+        "at": 1796152303513.16,
+        "cpuWorkMs": 0.284912109375,
+        "cpuIntervalMs": 31.31494140625,
+        "completedAt": 1796152303522.955,
+        "gpu": {
+          "frameMs": 7.16392,
+          "rasterMs": 0.38856,
+          "resolveMs": 0.4298,
+          "halfLightMs": 5.3632,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70484,
+          "plantsMs": 0.21972,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 175,
+        "step": 475,
+        "at": 1796152303544.335,
+        "cpuWorkMs": 0.300048828125,
+        "cpuIntervalMs": 31.175048828125,
+        "completedAt": 1796152303554.52,
+        "gpu": {
+          "frameMs": 7.19916,
+          "rasterMs": 0.39016,
+          "resolveMs": 0.42968,
+          "halfLightMs": 5.40084,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70512,
+          "plantsMs": 0.21596,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 176,
+        "step": 477,
+        "at": 1796152303575.805,
+        "cpuWorkMs": 0.284912109375,
+        "cpuIntervalMs": 31.469970703125,
+        "completedAt": 1796152303585.7148,
+        "gpu": {
+          "frameMs": 7.16928,
+          "rasterMs": 0.38744,
+          "resolveMs": 0.42964,
+          "halfLightMs": 5.38212,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7032,
+          "plantsMs": 0.21252,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 177,
+        "step": 479,
+        "at": 1796152303606.96,
+        "cpuWorkMs": 0.27490234375,
+        "cpuIntervalMs": 31.155029296875,
+        "completedAt": 1796152303617.08,
+        "gpu": {
+          "frameMs": 7.1812,
+          "rasterMs": 0.3886,
+          "resolveMs": 0.44432,
+          "halfLightMs": 5.37356,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70512,
+          "plantsMs": 0.21428,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 178,
+        "step": 481,
+        "at": 1796152303638.45,
+        "cpuWorkMs": 0.27490234375,
+        "cpuIntervalMs": 31.489990234375,
+        "completedAt": 1796152303648.695,
+        "gpu": {
+          "frameMs": 7.18672,
+          "rasterMs": 0.3876,
+          "resolveMs": 0.42704,
+          "halfLightMs": 5.39428,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.706,
+          "plantsMs": 0.21392,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 179,
+        "step": 483,
+        "at": 1796152303669.51,
+        "cpuWorkMs": 0.295166015625,
+        "cpuIntervalMs": 31.06005859375,
+        "completedAt": 1796152303680.175,
+        "gpu": {
+          "frameMs": 7.15316,
+          "rasterMs": 0.38968,
+          "resolveMs": 0.42588,
+          "halfLightMs": 5.36844,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70304,
+          "plantsMs": 0.20784,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 180,
+        "step": 485,
+        "at": 1796152303700.68,
+        "cpuWorkMs": 0.364990234375,
+        "cpuIntervalMs": 31.169921875,
+        "completedAt": 1796152303710.45,
+        "gpu": {
+          "frameMs": 7.16164,
+          "rasterMs": 0.38744,
+          "resolveMs": 0.42928,
+          "halfLightMs": 5.37228,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70036,
+          "plantsMs": 0.21456,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 181,
+        "step": 487,
+        "at": 1796152303731.825,
+        "cpuWorkMs": 0.27001953125,
+        "cpuIntervalMs": 31.14501953125,
+        "completedAt": 1796152303742.195,
+        "gpu": {
+          "frameMs": 7.14416,
+          "rasterMs": 0.39028,
+          "resolveMs": 0.43232,
+          "halfLightMs": 5.34892,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70084,
+          "plantsMs": 0.21392,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 182,
+        "step": 489,
+        "at": 1796152303763.125,
+        "cpuWorkMs": 0.2900390625,
+        "cpuIntervalMs": 31.300048828125,
+        "completedAt": 1796152303772.52,
+        "gpu": {
+          "frameMs": 7.1566,
+          "rasterMs": 0.38996,
+          "resolveMs": 0.42448,
+          "halfLightMs": 5.37172,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70128,
+          "plantsMs": 0.21168,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 183,
+        "step": 490,
+        "at": 1796152303794.42,
+        "cpuWorkMs": 0.2900390625,
+        "cpuIntervalMs": 31.294921875,
+        "completedAt": 1796152303804.095,
+        "gpu": {
+          "frameMs": 7.19924,
+          "rasterMs": 0.3926,
+          "resolveMs": 0.43536,
+          "halfLightMs": 5.39712,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7052,
+          "plantsMs": 0.21108,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 184,
+        "step": 492,
+        "at": 1796152303825.945,
+        "cpuWorkMs": 0.275146484375,
+        "cpuIntervalMs": 31.525146484375,
+        "completedAt": 1796152303835.1099,
+        "gpu": {
+          "frameMs": 7.17652,
+          "rasterMs": 0.39088,
+          "resolveMs": 0.42716,
+          "halfLightMs": 5.3884,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70196,
+          "plantsMs": 0.21064,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 185,
+        "step": 494,
+        "at": 1796152303857.075,
+        "cpuWorkMs": 0.294921875,
+        "cpuIntervalMs": 31.1298828125,
+        "completedAt": 1796152303868.655,
+        "gpu": {
+          "frameMs": 7.17448,
+          "rasterMs": 0.39384,
+          "resolveMs": 0.4304,
+          "halfLightMs": 5.38176,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70088,
+          "plantsMs": 0.2102,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 186,
+        "step": 496,
+        "at": 1796152303888.095,
+        "cpuWorkMs": 0.2900390625,
+        "cpuIntervalMs": 31.02001953125,
+        "completedAt": 1796152303897.23,
+        "gpu": {
+          "frameMs": 7.1446,
+          "rasterMs": 0.3928,
+          "resolveMs": 0.43176,
+          "halfLightMs": 5.34688,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70256,
+          "plantsMs": 0.21308,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 187,
+        "step": 498,
+        "at": 1796152303919.5898,
+        "cpuWorkMs": 0.27490234375,
+        "cpuIntervalMs": 31.494873046875,
+        "completedAt": 1796152303929.8,
+        "gpu": {
+          "frameMs": 7.1438,
+          "rasterMs": 0.39004,
+          "resolveMs": 0.43724,
+          "halfLightMs": 5.352,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7008,
+          "plantsMs": 0.2062,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 188,
+        "step": 500,
+        "at": 1796152303950.875,
+        "cpuWorkMs": 0.275146484375,
+        "cpuIntervalMs": 31.28515625,
+        "completedAt": 1796152303961.155,
+        "gpu": {
+          "frameMs": 7.16012,
+          "rasterMs": 0.38976,
+          "resolveMs": 0.42264,
+          "halfLightMs": 5.3838,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70012,
+          "plantsMs": 0.20908,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 189,
+        "step": 502,
+        "at": 1796152303982.065,
+        "cpuWorkMs": 0.2900390625,
+        "cpuIntervalMs": 31.18994140625,
+        "completedAt": 1796152303991.7349,
+        "gpu": {
+          "frameMs": 7.23948,
+          "rasterMs": 0.38972,
+          "resolveMs": 0.43472,
+          "halfLightMs": 5.4474,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7022,
+          "plantsMs": 0.20952,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 190,
+        "step": 503,
+        "at": 1796152304013.06,
+        "cpuWorkMs": 0.27001953125,
+        "cpuIntervalMs": 30.9951171875,
+        "completedAt": 1796152304023.25,
+        "gpu": {
+          "frameMs": 7.22316,
+          "rasterMs": 0.39052,
+          "resolveMs": 0.4202,
+          "halfLightMs": 5.44708,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.69912,
+          "plantsMs": 0.20868,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 191,
+        "step": 505,
+        "at": 1796152304044.4749,
+        "cpuWorkMs": 0.364990234375,
+        "cpuIntervalMs": 31.414794921875,
+        "completedAt": 1796152304054.63,
+        "gpu": {
+          "frameMs": 7.22308,
+          "rasterMs": 0.3904,
+          "resolveMs": 0.42456,
+          "halfLightMs": 5.44092,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70184,
+          "plantsMs": 0.2078,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 192,
+        "step": 507,
+        "at": 1796152304075.515,
+        "cpuWorkMs": 0.284912109375,
+        "cpuIntervalMs": 31.0400390625,
+        "completedAt": 1796152304086.43,
+        "gpu": {
+          "frameMs": 7.30068,
+          "rasterMs": 0.39028,
+          "resolveMs": 0.4344,
+          "halfLightMs": 5.50712,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70308,
+          "plantsMs": 0.20892,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 193,
+        "step": 509,
+        "at": 1796152304106.845,
+        "cpuWorkMs": 0.27490234375,
+        "cpuIntervalMs": 31.330078125,
+        "completedAt": 1796152304115.9949,
+        "gpu": {
+          "frameMs": 7.28484,
+          "rasterMs": 0.3866,
+          "resolveMs": 0.43684,
+          "halfLightMs": 5.49372,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70256,
+          "plantsMs": 0.2062,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 194,
+        "step": 511,
+        "at": 1796152304138.38,
+        "cpuWorkMs": 0.280029296875,
+        "cpuIntervalMs": 31.534912109375,
+        "completedAt": 1796152304148.535,
+        "gpu": {
+          "frameMs": 7.27444,
+          "rasterMs": 0.38712,
+          "resolveMs": 0.42448,
+          "halfLightMs": 5.498,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.70088,
+          "plantsMs": 0.20584,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 195,
+        "step": 513,
+        "at": 1796152304169.405,
+        "cpuWorkMs": 0.26513671875,
+        "cpuIntervalMs": 31.025146484375,
+        "completedAt": 1796152304179.5999,
+        "gpu": {
+          "frameMs": 7.34844,
+          "rasterMs": 0.38736,
+          "resolveMs": 0.43324,
+          "halfLightMs": 5.56552,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.69732,
+          "plantsMs": 0.20804,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 196,
+        "step": 515,
+        "at": 1796152304200.505,
+        "cpuWorkMs": 0.25,
+        "cpuIntervalMs": 31.099853515625,
+        "completedAt": 1796152304211.16,
+        "gpu": {
+          "frameMs": 7.37516,
+          "rasterMs": 0.38936,
+          "resolveMs": 0.43168,
+          "halfLightMs": 5.58772,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.699,
+          "plantsMs": 0.20936,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 197,
+        "step": 517,
+        "at": 1796152304232.015,
+        "cpuWorkMs": 0.264892578125,
+        "cpuIntervalMs": 31.510009765625,
+        "completedAt": 1796152304242.7,
+        "gpu": {
+          "frameMs": 7.351,
+          "rasterMs": 0.39272,
+          "resolveMs": 0.42412,
+          "halfLightMs": 5.5664,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.69868,
+          "plantsMs": 0.2118,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 198,
+        "step": 519,
+        "at": 1796152304263.045,
+        "cpuWorkMs": 0.2099609375,
+        "cpuIntervalMs": 31.030029296875,
+        "completedAt": 1796152304272.865,
+        "gpu": {
+          "frameMs": 7.36868,
+          "rasterMs": 0.3894,
+          "resolveMs": 0.42696,
+          "halfLightMs": 5.59096,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.6988,
+          "plantsMs": 0.20428,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 199,
+        "step": 520,
+        "at": 1796152304294.3398,
+        "cpuWorkMs": 0.264892578125,
+        "cpuIntervalMs": 31.294921875,
+        "completedAt": 1796152304304.115,
+        "gpu": {
+          "frameMs": 7.416,
+          "rasterMs": 0.38936,
+          "resolveMs": 0.42624,
+          "halfLightMs": 5.63932,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.6988,
+          "plantsMs": 0.20456,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 200,
+        "step": 522,
+        "at": 1796152304325.445,
+        "cpuWorkMs": 0.255126953125,
+        "cpuIntervalMs": 31.105224609375,
+        "completedAt": 1796152304336.26,
+        "gpu": {
+          "frameMs": 7.43368,
+          "rasterMs": 0.388,
+          "resolveMs": 0.42824,
+          "halfLightMs": 5.65824,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.698,
+          "plantsMs": 0.20312,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 201,
+        "step": 524,
+        "at": 1796152304357.175,
+        "cpuWorkMs": 0.26513671875,
+        "cpuIntervalMs": 31.72998046875,
+        "completedAt": 1796152304367.035,
+        "gpu": {
+          "frameMs": 7.49324,
+          "rasterMs": 0.39148,
+          "resolveMs": 0.42672,
+          "halfLightMs": 5.72064,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.69656,
+          "plantsMs": 0.19932,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 202,
+        "step": 526,
+        "at": 1796152304388.97,
+        "cpuWorkMs": 0.304931640625,
+        "cpuIntervalMs": 31.794921875,
+        "completedAt": 1796152304399.93,
+        "gpu": {
+          "frameMs": 7.44272,
+          "rasterMs": 0.3904,
+          "resolveMs": 0.4306,
+          "halfLightMs": 5.67144,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.69524,
+          "plantsMs": 0.1968,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 203,
+        "step": 528,
+        "at": 1796152304419.295,
+        "cpuWorkMs": 0.27001953125,
+        "cpuIntervalMs": 30.324951171875,
+        "completedAt": 1796152304430.505,
+        "gpu": {
+          "frameMs": 8.08676,
+          "rasterMs": 0.39348,
+          "resolveMs": 0.69228,
+          "halfLightMs": 5.68512,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.69608,
+          "plantsMs": 0.19396,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 204,
+        "step": 530,
+        "at": 1796152304450.865,
+        "cpuWorkMs": 0.27001953125,
+        "cpuIntervalMs": 31.570068359375,
+        "completedAt": 1796152304460.52,
+        "gpu": {
+          "frameMs": 8.16068,
+          "rasterMs": 0.39224,
+          "resolveMs": 0.71236,
+          "halfLightMs": 5.72724,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.7022,
+          "plantsMs": 0.1948,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 205,
+        "step": 532,
+        "at": 1796152304481.865,
+        "cpuWorkMs": 0.27001953125,
+        "cpuIntervalMs": 31,
+        "completedAt": 1796152304493.065,
+        "gpu": {
+          "frameMs": 8.11488,
+          "rasterMs": 0.39344,
+          "resolveMs": 0.35148,
+          "halfLightMs": 5.69284,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.69408,
+          "plantsMs": 0.55652,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 206,
+        "step": 533,
+        "at": 1796152304513.3398,
+        "cpuWorkMs": 0.2548828125,
+        "cpuIntervalMs": 31.474853515625,
+        "completedAt": 1796152304523.07,
+        "gpu": {
+          "frameMs": 8.13832,
+          "rasterMs": 0.39636,
+          "resolveMs": 0.689,
+          "halfLightMs": 5.7334,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.6992,
+          "plantsMs": 0.19436,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 207,
+        "step": 535,
+        "at": 1796152304544.435,
+        "cpuWorkMs": 0.2900390625,
+        "cpuIntervalMs": 31.09521484375,
+        "completedAt": 1796152304554.145,
+        "gpu": {
+          "frameMs": 8.2032,
+          "rasterMs": 0.39396,
+          "resolveMs": 0.71756,
+          "halfLightMs": 5.7688,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.6978,
+          "plantsMs": 0.19468,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 208,
+        "step": 537,
+        "at": 1796152304575.5898,
+        "cpuWorkMs": 0.304931640625,
+        "cpuIntervalMs": 31.15478515625,
+        "completedAt": 1796152304587.21,
+        "gpu": {
+          "frameMs": 8.2388,
+          "rasterMs": 0.39404,
+          "resolveMs": 0.3506,
+          "halfLightMs": 5.82052,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.69864,
+          "plantsMs": 0.54876,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 209,
+        "step": 539,
+        "at": 1796152304607.085,
+        "cpuWorkMs": 0.300048828125,
+        "cpuIntervalMs": 31.4951171875,
+        "completedAt": 1796152304618.3398,
+        "gpu": {
+          "frameMs": 8.23864,
+          "rasterMs": 0.39188,
+          "resolveMs": 0.68192,
+          "halfLightMs": 5.84812,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.69648,
+          "plantsMs": 0.1944,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 210,
+        "step": 541,
+        "at": 1796152304638.195,
+        "cpuWorkMs": 0.28515625,
+        "cpuIntervalMs": 31.110107421875,
+        "completedAt": 1796152304649.925,
+        "gpu": {
+          "frameMs": 8.27556,
+          "rasterMs": 0.39468,
+          "resolveMs": 0.69564,
+          "halfLightMs": 5.8662,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.69848,
+          "plantsMs": 0.19304,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 211,
+        "step": 543,
+        "at": 1796152304669.3699,
+        "cpuWorkMs": 0.280029296875,
+        "cpuIntervalMs": 31.1748046875,
+        "completedAt": 1796152304680.01,
+        "gpu": {
+          "frameMs": 8.28036,
+          "rasterMs": 0.39372,
+          "resolveMs": 0.347,
+          "halfLightMs": 5.86916,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.69332,
+          "plantsMs": 0.54028,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 212,
+        "step": 545,
+        "at": 1796152304700.8599,
+        "cpuWorkMs": 0.27490234375,
+        "cpuIntervalMs": 31.489990234375,
+        "completedAt": 1796152304711.575,
+        "gpu": {
+          "frameMs": 8.2636,
+          "rasterMs": 0.39356,
+          "resolveMs": 0.70156,
+          "halfLightMs": 5.85496,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.69608,
+          "plantsMs": 0.19216,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 213,
+        "step": 547,
+        "at": 1796152304731.935,
+        "cpuWorkMs": 0.27001953125,
+        "cpuIntervalMs": 31.0751953125,
+        "completedAt": 1796152304742.635,
+        "gpu": {
+          "frameMs": 8.30156,
+          "rasterMs": 0.39864,
+          "resolveMs": 0.70984,
+          "halfLightMs": 5.8736,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.69516,
+          "plantsMs": 0.1938,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 214,
+        "step": 549,
+        "at": 1796152304763.545,
+        "cpuWorkMs": 0.27490234375,
+        "cpuIntervalMs": 31.60986328125,
+        "completedAt": 1796152304774.57,
+        "gpu": {
+          "frameMs": 8.27208,
+          "rasterMs": 0.38972,
+          "resolveMs": 0.3514,
+          "halfLightMs": 5.89348,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.6956,
+          "plantsMs": 0.5142,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 215,
+        "step": 550,
+        "at": 1796152304794.42,
+        "cpuWorkMs": 0.27001953125,
+        "cpuIntervalMs": 30.875,
+        "completedAt": 1796152304805.16,
+        "gpu": {
+          "frameMs": 8.27448,
+          "rasterMs": 0.39196,
+          "resolveMs": 0.67504,
+          "halfLightMs": 5.89736,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.6922,
+          "plantsMs": 0.18844,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 216,
+        "step": 552,
+        "at": 1796152304825.565,
+        "cpuWorkMs": 0.284912109375,
+        "cpuIntervalMs": 31.14501953125,
+        "completedAt": 1796152304835.79,
+        "gpu": {
+          "frameMs": 8.33112,
+          "rasterMs": 0.3916,
+          "resolveMs": 0.69756,
+          "halfLightMs": 5.94492,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.67884,
+          "plantsMs": 0.18816,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 217,
+        "step": 554,
+        "at": 1796152304857.165,
+        "cpuWorkMs": 0.27001953125,
+        "cpuIntervalMs": 31.60009765625,
+        "completedAt": 1796152304868.365,
+        "gpu": {
+          "frameMs": 8.35732,
+          "rasterMs": 0.39436,
+          "resolveMs": 0.67468,
+          "halfLightMs": 5.9808,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.6926,
+          "plantsMs": 0.18588,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 218,
+        "step": 556,
+        "at": 1796152304888.325,
+        "cpuWorkMs": 0.284912109375,
+        "cpuIntervalMs": 31.159912109375,
+        "completedAt": 1796152304899.945,
+        "gpu": {
+          "frameMs": 8.43356,
+          "rasterMs": 0.3922,
+          "resolveMs": 0.35256,
+          "halfLightMs": 6.0162,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.69424,
+          "plantsMs": 0.55208,
+          "waterMs": 0
+        }
+      },
+      {
+        "frame": 219,
+        "step": 558,
+        "at": 1796152304919.3499,
+        "cpuWorkMs": 0.25,
+        "cpuIntervalMs": 31.02490234375,
+        "completedAt": 1796152304930.565,
+        "gpu": {
+          "frameMs": 8.47956,
+          "rasterMs": 0.39756,
+          "resolveMs": 0.35264,
+          "halfLightMs": 6.05848,
+          "shadowUpdateMs": 0,
+          "composeMs": 0.692,
+          "plantsMs": 0.54396,
+          "waterMs": 0
+        }
+      }
+    ],
+    "steps": [
+      {
+        "step": 373,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 374,
+        "totalMs": 0.009999997913837433,
+        "physicsMs": 0.004999995231628418,
+        "movingBodies": 0
+      },
+      {
+        "step": 375,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 376,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 377,
+        "totalMs": 0.025000005960464478,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 378,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.005000002682209015,
+        "movingBodies": 0
+      },
+      {
+        "step": 379,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 380,
+        "totalMs": 0.009999997913837433,
+        "physicsMs": 0.004999995231628418,
+        "movingBodies": 0
+      },
+      {
+        "step": 381,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 382,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 383,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 384,
+        "totalMs": 0.04500000178813934,
+        "physicsMs": 0.04500000178813934,
+        "movingBodies": 0
+      },
+      {
+        "step": 385,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 386,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 387,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 388,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 389,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 390,
+        "totalMs": 0.0299999937415123,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 391,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 392,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 393,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 394,
+        "totalMs": 0.04500000178813934,
+        "physicsMs": 0.030000001192092896,
+        "movingBodies": 0
+      },
+      {
+        "step": 395,
+        "totalMs": 0.03500000387430191,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 396,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 397,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 398,
+        "totalMs": 0.025000005960464478,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 399,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 400,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 401,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 402,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 403,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 404,
+        "totalMs": 0.025000005960464478,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 405,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 406,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.005000002682209015,
+        "movingBodies": 0
+      },
+      {
+        "step": 407,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 408,
+        "totalMs": 0.025000005960464478,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 409,
+        "totalMs": 0.054999999701976776,
+        "physicsMs": 0.034999996423721313,
+        "movingBodies": 0
+      },
+      {
+        "step": 410,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 411,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 412,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 413,
+        "totalMs": 0.0299999937415123,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 414,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 415,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 416,
+        "totalMs": 0.0299999937415123,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 417,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.005000002682209015,
+        "movingBodies": 0
+      },
+      {
+        "step": 418,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 419,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 420,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 421,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 422,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 423,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 424,
+        "totalMs": 0.03500000387430191,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 425,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.005000002682209015,
+        "movingBodies": 0
+      },
+      {
+        "step": 426,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 427,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 428,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 429,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 430,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 431,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 432,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 433,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 434,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 435,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 436,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 437,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 438,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 439,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 440,
+        "totalMs": 0.009999997913837433,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 441,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 442,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 443,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.01499999314546585,
+        "movingBodies": 0
+      },
+      {
+        "step": 444,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 445,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 446,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 447,
+        "totalMs": 0.025000005960464478,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 448,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 449,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 450,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 451,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 452,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 453,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 454,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 455,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 456,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.01499999314546585,
+        "movingBodies": 0
+      },
+      {
+        "step": 457,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 458,
+        "totalMs": 0.0299999937415123,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 459,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 460,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 461,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 462,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 463,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 464,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 465,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.01499999314546585,
+        "movingBodies": 0
+      },
+      {
+        "step": 466,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 467,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 468,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 469,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.01499999314546585,
+        "movingBodies": 0
+      },
+      {
+        "step": 470,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 471,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 472,
+        "totalMs": 0.01000000536441803,
+        "physicsMs": 0.005000002682209015,
+        "movingBodies": 0
+      },
+      {
+        "step": 473,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 474,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 475,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 476,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 477,
+        "totalMs": 0.025000005960464478,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 478,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 479,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 480,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 481,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 482,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 483,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 484,
+        "totalMs": 0.04500000178813934,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 485,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 486,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 487,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 488,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 489,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.004999995231628418,
+        "movingBodies": 0
+      },
+      {
+        "step": 490,
+        "totalMs": 0.05000000447034836,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 491,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 492,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 493,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 494,
+        "totalMs": 0.034999996423721313,
+        "physicsMs": 0.0299999937415123,
+        "movingBodies": 0
+      },
+      {
+        "step": 495,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 496,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 497,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 498,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.004999995231628418,
+        "movingBodies": 0
+      },
+      {
+        "step": 499,
+        "totalMs": 0.03500000387430191,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 500,
+        "totalMs": 0.025000005960464478,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 501,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 502,
+        "totalMs": 0.0299999937415123,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 503,
+        "totalMs": 0.03500000387430191,
+        "physicsMs": 0.025000005960464478,
+        "movingBodies": 0
+      },
+      {
+        "step": 504,
+        "totalMs": 0.03500000387430191,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 505,
+        "totalMs": 0.03500000387430191,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 506,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 507,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 508,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 509,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 510,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 511,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.004999995231628418,
+        "movingBodies": 0
+      },
+      {
+        "step": 512,
+        "totalMs": 0.025000005960464478,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 513,
+        "totalMs": 0.01499999314546585,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 514,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 515,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 516,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 517,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 518,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 519,
+        "totalMs": 0.009999997913837433,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 520,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 521,
+        "totalMs": 0.054999999701976776,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 522,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.005000002682209015,
+        "movingBodies": 0
+      },
+      {
+        "step": 523,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 524,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 525,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 526,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 527,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 528,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 529,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 530,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.004999995231628418,
+        "movingBodies": 0
+      },
+      {
+        "step": 531,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 532,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.004999995231628418,
+        "movingBodies": 0
+      },
+      {
+        "step": 533,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 534,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 535,
+        "totalMs": 0.03500000387430191,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 536,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 537,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 538,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 539,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 540,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 541,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 542,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 543,
+        "totalMs": 0.01499999314546585,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 544,
+        "totalMs": 0.03500000387430191,
+        "physicsMs": 0.02499999850988388,
+        "movingBodies": 0
+      },
+      {
+        "step": 545,
+        "totalMs": 0.01000000536441803,
+        "physicsMs": 0.01000000536441803,
+        "movingBodies": 0
+      },
+      {
+        "step": 546,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 547,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.005000002682209015,
+        "movingBodies": 0
+      },
+      {
+        "step": 548,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 549,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 550,
+        "totalMs": 0.030000001192092896,
+        "physicsMs": 0.020000003278255463,
+        "movingBodies": 0
+      },
+      {
+        "step": 551,
+        "totalMs": 0.019999995827674866,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 552,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 553,
+        "totalMs": 0.02499999850988388,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 554,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.004999995231628418,
+        "movingBodies": 0
+      },
+      {
+        "step": 555,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      },
+      {
+        "step": 556,
+        "totalMs": 0.015000000596046448,
+        "physicsMs": 0.009999997913837433,
+        "movingBodies": 0
+      },
+      {
+        "step": 557,
+        "totalMs": 0.03500000387430191,
+        "physicsMs": 0.019999995827674866,
+        "movingBodies": 0
+      },
+      {
+        "step": 558,
+        "totalMs": 0.020000003278255463,
+        "physicsMs": 0.015000000596046448,
+        "movingBodies": 0
+      }
+    ],
+    "eye": [
+      15.718204266807449,
+      23.9760784789133,
+      -11.998245826717316
+    ]
+  }
+}

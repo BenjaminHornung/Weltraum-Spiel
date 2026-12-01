@@ -1,0 +1,234 @@
+{
+ "fall": "F3",
+ "objekt": "Kugeltank",
+ "bauart": "scalar",
+ "wiederholung": 1,
+ "software": false,
+ "ohneBild": false,
+ "adapter": {
+  "vendor": "amd",
+  "device": "0x744c",
+  "architecture": "rdna-3",
+  "description": "AMD Radeon RX 7900 XTX",
+  "isFallbackAdapter": false,
+  "timestampQuery": true
+ },
+ "core": {
+  "simd": false,
+  "requested": "6",
+  "threads": 6,
+  "reason": "address",
+  "poolInitMs": 24.450000002980232
+ },
+ "recording": {
+  "format": "hestia-replay/1",
+  "seed": "17845293",
+  "terrain": "stadtblock",
+  "terrainId": 0,
+  "haufenCount": 200,
+  "sceneVersion": "2.3d.1",
+  "materialVersion": "b5e1e31ca5d9c56b",
+  "workLimits": {
+   "workBudgetMs": 6,
+   "particleThreshold": 8,
+   "activeLimit": 150
+  },
+  "wasmSha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+  "simd": false,
+  "threads": 6,
+  "commands": [
+   {
+    "step": 30,
+    "kind": "sphere",
+    "cell": [
+     421,
+     24,
+     183
+    ],
+    "radius": 6,
+    "impulse": 2
+   },
+   {
+    "step": 90,
+    "kind": "sphere",
+    "cell": [
+     447,
+     24,
+     183
+    ],
+    "radius": 6,
+    "impulse": 2
+   }
+  ],
+  "endStep": 900,
+  "stateHash": "d8c1f8636aacff8b"
+ },
+ "viewport": {
+  "width": 1920,
+  "height": 1080
+ },
+ "schrittweise": "Schritte laufen von Hand hintereinander, nicht im 60-Hz-Takt.",
+ "eingriffe": [
+  {
+   "step": 30,
+   "cell": [
+    421,
+    24,
+    183
+   ],
+   "radius": 6,
+   "impuls": 2
+  },
+  {
+   "step": 90,
+   "cell": [
+    447,
+    24,
+    183
+   ],
+   "radius": 6,
+   "impuls": 2
+  }
+ ],
+ "schritte": 900,
+ "zellbilanz": {
+  "ok": true,
+  "anfang": 2946022,
+  "verstoesse": [],
+  "verstoesseGesamt": 0
+ },
+ "endstand": {
+  "schritt": 900,
+  "gelaende": 2945171,
+  "koerperzellen": 0,
+  "partikelzellen": 75,
+  "direktEntfernt": 776,
+  "nichtErzeugt": 0,
+  "koerper": 0,
+  "standregelGeloesteZellen": 0,
+  "maxKoerper": 12,
+  "maxWach": 12,
+  "maxKoerperzellen": 534,
+  "maxPartikelzellen": 75
+ },
+ "vergleichPlaner": {
+  "direktEntfernt": 776,
+  "geloest": 0,
+  "direktEntferntGleich": true
+ },
+ "schrittzeit": {
+  "gesamtMs": {
+   "p50": 0.005000002682209015,
+   "p95": 0.4649999961256981,
+   "p99": 2.1099999994039536,
+   "max": 32.024999998509884
+  },
+  "physikMs": {
+   "p50": 0.004999995231628418,
+   "p95": 0.33500000089406967,
+   "p99": 0.6649999991059303,
+   "max": 23.83500000089407
+  },
+  "aufrufMs": {
+   "p50": 0.014892578125,
+   "p95": 0.4951171875,
+   "p99": 2.134765625,
+   "max": 32.070068359375
+  },
+  "schritteUeber16_7Ms": 1,
+  "schlechtesteSekunde": {
+   "abSchritt": 30,
+   "bisSchritt": 89,
+   "summeMs": 75.34000001102686
+  }
+ },
+ "gpu": {
+  "zeitMs": {
+   "p50": 1.51372,
+   "p95": 2.02648,
+   "p99": 2.02648,
+   "max": 2.02648
+  },
+  "fehlendeZeitstempel": 0,
+  "bilder": [
+   {
+    "frame": 4,
+    "step": 29,
+    "frameMs": 0.39556
+   },
+   {
+    "frame": 5,
+    "step": 31,
+    "frameMs": 1.51372
+   },
+   {
+    "frame": 6,
+    "step": 60,
+    "frameMs": 1.58004
+   },
+   {
+    "frame": 7,
+    "step": 89,
+    "frameMs": 1.35576
+   },
+   {
+    "frame": 8,
+    "step": 102,
+    "frameMs": 1.82972
+   },
+   {
+    "frame": 9,
+    "step": 150,
+    "frameMs": 2.02648
+   },
+   {
+    "frame": 10,
+    "step": 197,
+    "frameMs": 1.84208
+   },
+   {
+    "frame": 11,
+    "step": 288,
+    "frameMs": 1.81808
+   },
+   {
+    "frame": 12,
+    "step": 420,
+    "frameMs": 1.56628
+   },
+   {
+    "frame": 13,
+    "step": 570,
+    "frameMs": 0.25752
+   },
+   {
+    "frame": 14,
+    "step": 692,
+    "frameMs": 0.26204
+   },
+   {
+    "frame": 15,
+    "step": 870,
+    "frameMs": 0.26032
+   },
+   {
+    "frame": 16,
+    "step": 900,
+    "frameMs": 0.26032
+   }
+  ]
+ },
+ "pruefungLaufdaten": "ok",
+ "keinKoerperWachAbSchritt": 284,
+ "keineKoerperUndPartikelAbSchritt": null,
+ "pruefsumme": {
+  "schritt": 900,
+  "hash": "d8c1f8636aacff8b"
+ },
+ "pruefsummeEnde": {
+  "schritt": 900,
+  "hash": "d8c1f8636aacff8b"
+ },
+ "bilder": [],
+ "seitenfehler": []
+}

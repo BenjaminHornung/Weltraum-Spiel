@@ -1,0 +1,831 @@
+{
+  "runs": 70,
+  "differences": 0,
+  "results": [
+    {
+      "id": "ruhe",
+      "variant": "scalar",
+      "expectedFixed": "6f76970cfcf45fd7",
+      "expectedEnd": "6f76970cfcf45fd7",
+      "runs": [
+        {
+          "threads": 0,
+          "steps": 120,
+          "hash": "6f76970cfcf45fd7",
+          "sha256": "2cb91789af37d53d579421a374f606aae24b4c9e045254d395324484e5cf8c3c",
+          "raw": "stadt/ruhe/scalar-0t-1.json"
+        },
+        {
+          "threads": 1,
+          "steps": 120,
+          "hash": "6f76970cfcf45fd7",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/ruhe/scalar-1t-1.json"
+        },
+        {
+          "threads": 2,
+          "steps": 120,
+          "hash": "6f76970cfcf45fd7",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/ruhe/scalar-2t-1.json"
+        },
+        {
+          "threads": 4,
+          "steps": 120,
+          "hash": "6f76970cfcf45fd7",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/ruhe/scalar-4t-1.json"
+        },
+        {
+          "threads": 6,
+          "steps": 120,
+          "hash": "6f76970cfcf45fd7",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/ruhe/scalar-6t-1.json"
+        }
+      ]
+    },
+    {
+      "id": "ruhe",
+      "variant": "simd",
+      "expectedFixed": "6f76970cfcf45fd7",
+      "expectedEnd": "6f76970cfcf45fd7",
+      "runs": [
+        {
+          "threads": 0,
+          "steps": 120,
+          "hash": "6f76970cfcf45fd7",
+          "sha256": "af3145fff8c61a88f9f247694200ed38ad5350edbd01028a098275bea06458fc",
+          "raw": "stadt/ruhe/simd-0t-1.json"
+        },
+        {
+          "threads": 1,
+          "steps": 120,
+          "hash": "6f76970cfcf45fd7",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/ruhe/simd-1t-1.json"
+        },
+        {
+          "threads": 2,
+          "steps": 120,
+          "hash": "6f76970cfcf45fd7",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/ruhe/simd-2t-1.json"
+        },
+        {
+          "threads": 4,
+          "steps": 120,
+          "hash": "6f76970cfcf45fd7",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/ruhe/simd-4t-1.json"
+        },
+        {
+          "threads": 6,
+          "steps": 120,
+          "hash": "6f76970cfcf45fd7",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/ruhe/simd-6t-1.json"
+        }
+      ]
+    },
+    {
+      "id": "F1",
+      "variant": "scalar",
+      "expectedFixed": "722bea622a69ad52",
+      "expectedEnd": "722bea622a69ad52",
+      "runs": [
+        {
+          "threads": 0,
+          "steps": 600,
+          "hash": "722bea622a69ad52",
+          "sha256": "2cb91789af37d53d579421a374f606aae24b4c9e045254d395324484e5cf8c3c",
+          "raw": "stadt/F1/scalar-0t-1.json"
+        },
+        {
+          "threads": 1,
+          "steps": 600,
+          "hash": "722bea622a69ad52",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F1/scalar-1t-1.json"
+        },
+        {
+          "threads": 2,
+          "steps": 600,
+          "hash": "722bea622a69ad52",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F1/scalar-2t-1.json"
+        },
+        {
+          "threads": 4,
+          "steps": 600,
+          "hash": "722bea622a69ad52",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F1/scalar-4t-1.json"
+        },
+        {
+          "threads": 6,
+          "steps": 600,
+          "hash": "722bea622a69ad52",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F1/scalar-6t-1.json"
+        }
+      ]
+    },
+    {
+      "id": "F1",
+      "variant": "simd",
+      "expectedFixed": "d0c961354dbcf915",
+      "expectedEnd": "d0c961354dbcf915",
+      "runs": [
+        {
+          "threads": 0,
+          "steps": 600,
+          "hash": "d0c961354dbcf915",
+          "sha256": "af3145fff8c61a88f9f247694200ed38ad5350edbd01028a098275bea06458fc",
+          "raw": "stadt/F1/simd-0t-1.json"
+        },
+        {
+          "threads": 1,
+          "steps": 600,
+          "hash": "d0c961354dbcf915",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F1/simd-1t-1.json"
+        },
+        {
+          "threads": 2,
+          "steps": 600,
+          "hash": "d0c961354dbcf915",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F1/simd-2t-1.json"
+        },
+        {
+          "threads": 4,
+          "steps": 600,
+          "hash": "d0c961354dbcf915",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F1/simd-4t-1.json"
+        },
+        {
+          "threads": 6,
+          "steps": 600,
+          "hash": "d0c961354dbcf915",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F1/simd-6t-1.json"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "variant": "scalar",
+      "expectedFixed": "ef2ee1c1780589d3",
+      "expectedEnd": "ef2ee1c1780589d3",
+      "runs": [
+        {
+          "threads": 0,
+          "steps": 900,
+          "hash": "ef2ee1c1780589d3",
+          "sha256": "2cb91789af37d53d579421a374f606aae24b4c9e045254d395324484e5cf8c3c",
+          "raw": "stadt/F2/scalar-0t-1.json"
+        },
+        {
+          "threads": 1,
+          "steps": 900,
+          "hash": "ef2ee1c1780589d3",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F2/scalar-1t-1.json"
+        },
+        {
+          "threads": 2,
+          "steps": 900,
+          "hash": "ef2ee1c1780589d3",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F2/scalar-2t-1.json"
+        },
+        {
+          "threads": 4,
+          "steps": 900,
+          "hash": "ef2ee1c1780589d3",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F2/scalar-4t-1.json"
+        },
+        {
+          "threads": 6,
+          "steps": 900,
+          "hash": "ef2ee1c1780589d3",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F2/scalar-6t-1.json"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "variant": "simd",
+      "expectedFixed": "238ce9d3f02f427d",
+      "expectedEnd": "238ce9d3f02f427d",
+      "runs": [
+        {
+          "threads": 0,
+          "steps": 900,
+          "hash": "238ce9d3f02f427d",
+          "sha256": "af3145fff8c61a88f9f247694200ed38ad5350edbd01028a098275bea06458fc",
+          "raw": "stadt/F2/simd-0t-1.json"
+        },
+        {
+          "threads": 1,
+          "steps": 900,
+          "hash": "238ce9d3f02f427d",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F2/simd-1t-1.json"
+        },
+        {
+          "threads": 2,
+          "steps": 900,
+          "hash": "238ce9d3f02f427d",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F2/simd-2t-1.json"
+        },
+        {
+          "threads": 4,
+          "steps": 900,
+          "hash": "238ce9d3f02f427d",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F2/simd-4t-1.json"
+        },
+        {
+          "threads": 6,
+          "steps": 900,
+          "hash": "238ce9d3f02f427d",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F2/simd-6t-1.json"
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "variant": "scalar",
+      "expectedFixed": "d8c1f8636aacff8b",
+      "expectedEnd": "d8c1f8636aacff8b",
+      "runs": [
+        {
+          "threads": 0,
+          "steps": 900,
+          "hash": "d8c1f8636aacff8b",
+          "sha256": "2cb91789af37d53d579421a374f606aae24b4c9e045254d395324484e5cf8c3c",
+          "raw": "stadt/F3/scalar-0t-1.json"
+        },
+        {
+          "threads": 1,
+          "steps": 900,
+          "hash": "d8c1f8636aacff8b",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F3/scalar-1t-1.json"
+        },
+        {
+          "threads": 2,
+          "steps": 900,
+          "hash": "d8c1f8636aacff8b",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F3/scalar-2t-1.json"
+        },
+        {
+          "threads": 4,
+          "steps": 900,
+          "hash": "d8c1f8636aacff8b",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F3/scalar-4t-1.json"
+        },
+        {
+          "threads": 6,
+          "steps": 900,
+          "hash": "d8c1f8636aacff8b",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F3/scalar-6t-1.json"
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "variant": "simd",
+      "expectedFixed": "6af1eb1b0efea21e",
+      "expectedEnd": "6af1eb1b0efea21e",
+      "runs": [
+        {
+          "threads": 0,
+          "steps": 900,
+          "hash": "6af1eb1b0efea21e",
+          "sha256": "af3145fff8c61a88f9f247694200ed38ad5350edbd01028a098275bea06458fc",
+          "raw": "stadt/F3/simd-0t-1.json"
+        },
+        {
+          "threads": 1,
+          "steps": 900,
+          "hash": "6af1eb1b0efea21e",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F3/simd-1t-1.json"
+        },
+        {
+          "threads": 2,
+          "steps": 900,
+          "hash": "6af1eb1b0efea21e",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F3/simd-2t-1.json"
+        },
+        {
+          "threads": 4,
+          "steps": 900,
+          "hash": "6af1eb1b0efea21e",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F3/simd-4t-1.json"
+        },
+        {
+          "threads": 6,
+          "steps": 900,
+          "hash": "6af1eb1b0efea21e",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F3/simd-6t-1.json"
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "variant": "scalar",
+      "expectedFixed": "3f1b36bed6646145",
+      "expectedEnd": "ee13dc00ec2d9393",
+      "runs": [
+        {
+          "threads": 0,
+          "steps": 931,
+          "hash": "ee13dc00ec2d9393",
+          "sha256": "2cb91789af37d53d579421a374f606aae24b4c9e045254d395324484e5cf8c3c",
+          "raw": "stadt/F4/scalar-0t-1.json"
+        },
+        {
+          "threads": 1,
+          "steps": 931,
+          "hash": "ee13dc00ec2d9393",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F4/scalar-1t-1.json"
+        },
+        {
+          "threads": 2,
+          "steps": 931,
+          "hash": "ee13dc00ec2d9393",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F4/scalar-2t-1.json"
+        },
+        {
+          "threads": 4,
+          "steps": 931,
+          "hash": "ee13dc00ec2d9393",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F4/scalar-4t-1.json"
+        },
+        {
+          "threads": 6,
+          "steps": 931,
+          "hash": "ee13dc00ec2d9393",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F4/scalar-6t-1.json"
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "variant": "simd",
+      "expectedFixed": "8307ca3ec731013b",
+      "expectedEnd": "e3f714c2ae4ca55e",
+      "runs": [
+        {
+          "threads": 0,
+          "steps": 1111,
+          "hash": "e3f714c2ae4ca55e",
+          "sha256": "af3145fff8c61a88f9f247694200ed38ad5350edbd01028a098275bea06458fc",
+          "raw": "stadt/F4/simd-0t-1.json"
+        },
+        {
+          "threads": 1,
+          "steps": 1111,
+          "hash": "e3f714c2ae4ca55e",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F4/simd-1t-1.json"
+        },
+        {
+          "threads": 2,
+          "steps": 1111,
+          "hash": "e3f714c2ae4ca55e",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F4/simd-2t-1.json"
+        },
+        {
+          "threads": 4,
+          "steps": 1111,
+          "hash": "e3f714c2ae4ca55e",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F4/simd-4t-1.json"
+        },
+        {
+          "threads": 6,
+          "steps": 1111,
+          "hash": "e3f714c2ae4ca55e",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F4/simd-6t-1.json"
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "variant": "scalar",
+      "expectedFixed": "7ea76e537be85044",
+      "expectedEnd": "7ea76e537be85044",
+      "runs": [
+        {
+          "threads": 0,
+          "steps": 900,
+          "hash": "7ea76e537be85044",
+          "sha256": "2cb91789af37d53d579421a374f606aae24b4c9e045254d395324484e5cf8c3c",
+          "raw": "stadt/F5/scalar-0t-1.json"
+        },
+        {
+          "threads": 1,
+          "steps": 900,
+          "hash": "7ea76e537be85044",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F5/scalar-1t-1.json"
+        },
+        {
+          "threads": 2,
+          "steps": 900,
+          "hash": "7ea76e537be85044",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F5/scalar-2t-1.json"
+        },
+        {
+          "threads": 4,
+          "steps": 900,
+          "hash": "7ea76e537be85044",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F5/scalar-4t-1.json"
+        },
+        {
+          "threads": 6,
+          "steps": 900,
+          "hash": "7ea76e537be85044",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F5/scalar-6t-1.json"
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "variant": "simd",
+      "expectedFixed": "b20be0270e06ac0a",
+      "expectedEnd": "b20be0270e06ac0a",
+      "runs": [
+        {
+          "threads": 0,
+          "steps": 900,
+          "hash": "b20be0270e06ac0a",
+          "sha256": "af3145fff8c61a88f9f247694200ed38ad5350edbd01028a098275bea06458fc",
+          "raw": "stadt/F5/simd-0t-1.json"
+        },
+        {
+          "threads": 1,
+          "steps": 900,
+          "hash": "b20be0270e06ac0a",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F5/simd-1t-1.json"
+        },
+        {
+          "threads": 2,
+          "steps": 900,
+          "hash": "b20be0270e06ac0a",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F5/simd-2t-1.json"
+        },
+        {
+          "threads": 4,
+          "steps": 900,
+          "hash": "b20be0270e06ac0a",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F5/simd-4t-1.json"
+        },
+        {
+          "threads": 6,
+          "steps": 900,
+          "hash": "b20be0270e06ac0a",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F5/simd-6t-1.json"
+        }
+      ]
+    },
+    {
+      "id": "F6",
+      "variant": "scalar",
+      "expectedFixed": "cc045e7ce39f5092",
+      "expectedEnd": "cc045e7ce39f5092",
+      "runs": [
+        {
+          "threads": 0,
+          "steps": 900,
+          "hash": "cc045e7ce39f5092",
+          "sha256": "2cb91789af37d53d579421a374f606aae24b4c9e045254d395324484e5cf8c3c",
+          "raw": "stadt/F6/scalar-0t-1.json"
+        },
+        {
+          "threads": 1,
+          "steps": 900,
+          "hash": "cc045e7ce39f5092",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F6/scalar-1t-1.json"
+        },
+        {
+          "threads": 2,
+          "steps": 900,
+          "hash": "cc045e7ce39f5092",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F6/scalar-2t-1.json"
+        },
+        {
+          "threads": 4,
+          "steps": 900,
+          "hash": "cc045e7ce39f5092",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F6/scalar-4t-1.json"
+        },
+        {
+          "threads": 6,
+          "steps": 900,
+          "hash": "cc045e7ce39f5092",
+          "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+          "raw": "stadt/F6/scalar-6t-1.json"
+        }
+      ]
+    },
+    {
+      "id": "F6",
+      "variant": "simd",
+      "expectedFixed": "f8071bb6f70b1244",
+      "expectedEnd": "f8071bb6f70b1244",
+      "runs": [
+        {
+          "threads": 0,
+          "steps": 900,
+          "hash": "f8071bb6f70b1244",
+          "sha256": "af3145fff8c61a88f9f247694200ed38ad5350edbd01028a098275bea06458fc",
+          "raw": "stadt/F6/simd-0t-1.json"
+        },
+        {
+          "threads": 1,
+          "steps": 900,
+          "hash": "f8071bb6f70b1244",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F6/simd-1t-1.json"
+        },
+        {
+          "threads": 2,
+          "steps": 900,
+          "hash": "f8071bb6f70b1244",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F6/simd-2t-1.json"
+        },
+        {
+          "threads": 4,
+          "steps": 900,
+          "hash": "f8071bb6f70b1244",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F6/simd-4t-1.json"
+        },
+        {
+          "threads": 6,
+          "steps": 900,
+          "hash": "f8071bb6f70b1244",
+          "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+          "raw": "stadt/F6/simd-6t-1.json"
+        }
+      ]
+    }
+  ],
+  "f4": [
+    {
+      "threads": 0,
+      "repeat": 1,
+      "steps": 1111,
+      "physics": {
+        "p50": 2.5150000005960464,
+        "p95": 5.78999999910593,
+        "p99": 7.1400000005960464,
+        "max": 9.304999999701977
+      },
+      "physicsStep": 5.920000001788139,
+      "total": {
+        "p50": 3.214999996125698,
+        "p95": 7.365000002086163,
+        "p99": 11.145000003278255,
+        "max": 16.640000000596046
+      },
+      "over": 0,
+      "worst": {
+        "abSchritt": 153,
+        "bisSchritt": 212,
+        "summeMs": 412.80500001460314
+      },
+      "gpu": {
+        "p50": 2.22824,
+        "p95": 2.5884,
+        "p99": 3.21604,
+        "max": 3.65424
+      },
+      "raw": "viadukt/F4/simd-0t-1.json"
+    },
+    {
+      "threads": 0,
+      "repeat": 2,
+      "steps": 1111,
+      "physics": {
+        "p50": 2.494999997317791,
+        "p95": 5.684999994933605,
+        "p99": 6.884999997913837,
+        "max": 10.244999997317791
+      },
+      "physicsStep": 5.78999999910593,
+      "total": {
+        "p50": 3.25,
+        "p95": 7.219999998807907,
+        "p99": 9.729999996721745,
+        "max": 16.260000005364418
+      },
+      "over": 0,
+      "worst": {
+        "abSchritt": 151,
+        "bisSchritt": 210,
+        "summeMs": 424.76500000059605
+      },
+      "gpu": {
+        "p50": 2.22256,
+        "p95": 2.56756,
+        "p99": 2.72476,
+        "max": 2.9396
+      },
+      "raw": "viadukt/F4/simd-0t-2.json"
+    },
+    {
+      "threads": 0,
+      "repeat": 3,
+      "steps": 1111,
+      "physics": {
+        "p50": 2.524999998509884,
+        "p95": 5.575000002980232,
+        "p99": 6.820000000298023,
+        "max": 11.695000000298023
+      },
+      "physicsStep": 5.674999997019768,
+      "total": {
+        "p50": 3.3599999994039536,
+        "p95": 7.204999998211861,
+        "p99": 11.090000003576279,
+        "max": 18.24499999731779
+      },
+      "over": 2,
+      "worst": {
+        "abSchritt": 47,
+        "bisSchritt": 106,
+        "summeMs": 412.080000013113
+      },
+      "gpu": {
+        "p50": 2.20688,
+        "p95": 2.63956,
+        "p99": 2.9294,
+        "max": 3.26
+      },
+      "raw": "viadukt/F4/simd-0t-3.json"
+    },
+    {
+      "threads": 6,
+      "repeat": 1,
+      "steps": 1111,
+      "physics": {
+        "p50": 1.040000006556511,
+        "p95": 1.875,
+        "p99": 2.2899999991059303,
+        "max": 8.705000005662441
+      },
+      "physicsStep": 1.989999994635582,
+      "total": {
+        "p50": 1.6450000032782555,
+        "p95": 4.220000006258488,
+        "p99": 10.32999999821186,
+        "max": 19.865000002086163
+      },
+      "over": 2,
+      "worst": {
+        "abSchritt": 31,
+        "bisSchritt": 90,
+        "summeMs": 381.9600000232458
+      },
+      "gpu": {
+        "p50": 2.2058,
+        "p95": 2.5878,
+        "p99": 3.6376,
+        "max": 3.6376
+      },
+      "raw": "viadukt/F4/simd-6t-1.json"
+    },
+    {
+      "threads": 6,
+      "repeat": 2,
+      "steps": 1111,
+      "physics": {
+        "p50": 1,
+        "p95": 1.755000002682209,
+        "p99": 2.3549999967217445,
+        "max": 10.974999994039536
+      },
+      "physicsStep": 1.8549999967217445,
+      "total": {
+        "p50": 1.5799999982118607,
+        "p95": 3.9299999997019768,
+        "p99": 9.839999996125698,
+        "max": 19.990000002086163
+      },
+      "over": 3,
+      "worst": {
+        "abSchritt": 31,
+        "bisSchritt": 90,
+        "summeMs": 393.8999999538064
+      },
+      "gpu": {
+        "p50": 2.19664,
+        "p95": 2.66756,
+        "p99": 3.20476,
+        "max": 3.20476
+      },
+      "raw": "viadukt/F4/simd-6t-2.json"
+    },
+    {
+      "threads": 6,
+      "repeat": 3,
+      "steps": 1111,
+      "physics": {
+        "p50": 0.9900000020861626,
+        "p95": 1.75,
+        "p99": 2.1750000044703484,
+        "max": 9.574999995529652
+      },
+      "physicsStep": 1.8550000041723251,
+      "total": {
+        "p50": 1.5850000008940697,
+        "p95": 3.814999997615814,
+        "p99": 9.520000003278255,
+        "max": 18.359999999403954
+      },
+      "over": 1,
+      "worst": {
+        "abSchritt": 31,
+        "bisSchritt": 90,
+        "summeMs": 365.8549999669194
+      },
+      "gpu": {
+        "p50": 2.2448,
+        "p95": 2.62192,
+        "p99": 3.4284,
+        "max": 3.4284
+      },
+      "raw": "viadukt/F4/simd-6t-3.json"
+    }
+  ],
+  "live": {
+    "endStep": 900,
+    "hash": "8307ca3ec731013b",
+    "frames": 463,
+    "gpuSamples": 463,
+    "lowSimulatedSpeed": 1,
+    "firstRenderStep": 1,
+    "lastRenderStep": 899
+  },
+  "host": {
+    "e8-matrix": {
+      "samples": 193,
+      "min": 6.465237166991553,
+      "median": 7.967741935483871,
+      "max": 16.120576671035387
+    },
+    "stadt-host": {
+      "samples": 185,
+      "min": 6.922326941826454,
+      "median": 12.019543973941367,
+      "max": 20.946166394779773
+    },
+    "viadukt-host": {
+      "samples": 40,
+      "min": 9.470934030045722,
+      "median": 11.63245356793744,
+      "max": 19.545454545454547
+    },
+    "viadukt-live-host": {
+      "samples": 15,
+      "min": 9.775171065493646,
+      "median": 10.985093972780298,
+      "max": 12.419354838709678
+    }
+  }
+}

@@ -1,0 +1,286 @@
+{
+  "browser": "158.0.8127.37",
+  "cell": [
+    112,
+    51,
+    80
+  ],
+  "editStep": 75,
+  "endStep": 210,
+  "lanes": [
+    {
+      "name": "3.3-simd",
+      "adapter": {
+        "vendor": "amd",
+        "device": "0x744c",
+        "architecture": "rdna-3",
+        "description": "AMD Radeon RX 7900 XTX",
+        "isFallbackAdapter": false,
+        "timestampQuery": true
+      },
+      "core": {
+        "simd": true,
+        "requested": "0",
+        "threads": 0,
+        "reason": "address"
+      },
+      "edit": {
+        "step": 75,
+        "removed": 4992
+      },
+      "end": {
+        "step": 210,
+        "hash": "f9a76e6cebd2e86c"
+      },
+      "visibility": "visible",
+      "wasmSha256": "ab4f36a5f8f4cf0bfeadbe011aba91916fabdf06ca287d8f1e5c38afb12cf210",
+      "frames": [
+        {
+          "frame": 17,
+          "step": 74,
+          "file": "3.3-simd-74.png",
+          "sha256": "f49703c3cf58f99695a10418264c4ecd1d9ed39a2f4de87d7b75d84466252e18"
+        },
+        {
+          "frame": 26,
+          "step": 105,
+          "file": "3.3-simd-105.png",
+          "sha256": "2e1429da81e345fb0d4ab6c05cb2db0c4dd3917171181dd45f038ff45145a76d"
+        },
+        {
+          "frame": 30,
+          "step": 165,
+          "file": "3.3-simd-165.png",
+          "sha256": "6f1acec1469ccae824587ce740bfe93b500addbc237e453327067877f5fef959"
+        },
+        {
+          "frame": 33,
+          "step": 210,
+          "file": "3.3-simd-210.png",
+          "sha256": "75d2beba330c00e42b1ca452747617649d0792d267a458d65a8d47fd05ace6bc"
+        }
+      ]
+    },
+    {
+      "name": "integration-simd",
+      "adapter": {
+        "vendor": "amd",
+        "device": "0x744c",
+        "architecture": "rdna-3",
+        "description": "AMD Radeon RX 7900 XTX",
+        "isFallbackAdapter": false,
+        "timestampQuery": true
+      },
+      "core": {
+        "simd": true,
+        "requested": "0",
+        "threads": 0,
+        "reason": "address"
+      },
+      "edit": {
+        "step": 75,
+        "removed": 4992
+      },
+      "end": {
+        "step": 210,
+        "hash": "f9a76e6cebd2e86c"
+      },
+      "visibility": "visible",
+      "wasmSha256": "af3145fff8c61a88f9f247694200ed38ad5350edbd01028a098275bea06458fc",
+      "frames": [
+        {
+          "frame": 16,
+          "step": 74,
+          "file": "integration-simd-74.png",
+          "sha256": "f49703c3cf58f99695a10418264c4ecd1d9ed39a2f4de87d7b75d84466252e18"
+        },
+        {
+          "frame": 25,
+          "step": 105,
+          "file": "integration-simd-105.png",
+          "sha256": "2e1429da81e345fb0d4ab6c05cb2db0c4dd3917171181dd45f038ff45145a76d"
+        },
+        {
+          "frame": 29,
+          "step": 165,
+          "file": "integration-simd-165.png",
+          "sha256": "6f1acec1469ccae824587ce740bfe93b500addbc237e453327067877f5fef959"
+        },
+        {
+          "frame": 32,
+          "step": 210,
+          "file": "integration-simd-210.png",
+          "sha256": "75d2beba330c00e42b1ca452747617649d0792d267a458d65a8d47fd05ace6bc"
+        }
+      ]
+    },
+    {
+      "name": "integration-simd-6t",
+      "adapter": {
+        "vendor": "amd",
+        "device": "0x744c",
+        "architecture": "rdna-3",
+        "description": "AMD Radeon RX 7900 XTX",
+        "isFallbackAdapter": false,
+        "timestampQuery": true
+      },
+      "core": {
+        "simd": true,
+        "requested": "6",
+        "threads": 6,
+        "reason": "address",
+        "poolInitMs": 19.58500000089407
+      },
+      "edit": {
+        "step": 75,
+        "removed": 4992
+      },
+      "end": {
+        "step": 210,
+        "hash": "f9a76e6cebd2e86c"
+      },
+      "visibility": "visible",
+      "wasmSha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+      "frames": [
+        {
+          "frame": 16,
+          "step": 74,
+          "file": "integration-simd-6t-74.png",
+          "sha256": "f49703c3cf58f99695a10418264c4ecd1d9ed39a2f4de87d7b75d84466252e18"
+        },
+        {
+          "frame": 23,
+          "step": 105,
+          "file": "integration-simd-6t-105.png",
+          "sha256": "2e1429da81e345fb0d4ab6c05cb2db0c4dd3917171181dd45f038ff45145a76d"
+        },
+        {
+          "frame": 26,
+          "step": 165,
+          "file": "integration-simd-6t-165.png",
+          "sha256": "6f1acec1469ccae824587ce740bfe93b500addbc237e453327067877f5fef959"
+        },
+        {
+          "frame": 29,
+          "step": 210,
+          "file": "integration-simd-6t-210.png",
+          "sha256": "75d2beba330c00e42b1ca452747617649d0792d267a458d65a8d47fd05ace6bc"
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "lane": "integration-simd",
+      "frames": [
+        {
+          "step": 74,
+          "changed": 0,
+          "maxChannel": 0
+        },
+        {
+          "step": 105,
+          "changed": 0,
+          "maxChannel": 0
+        },
+        {
+          "step": 165,
+          "changed": 0,
+          "maxChannel": 0
+        },
+        {
+          "step": 210,
+          "changed": 0,
+          "maxChannel": 0
+        }
+      ]
+    },
+    {
+      "lane": "integration-simd-6t",
+      "frames": [
+        {
+          "step": 74,
+          "changed": 0,
+          "maxChannel": 0
+        },
+        {
+          "step": 105,
+          "changed": 0,
+          "maxChannel": 0
+        },
+        {
+          "step": 165,
+          "changed": 0,
+          "maxChannel": 0
+        },
+        {
+          "step": 210,
+          "changed": 0,
+          "maxChannel": 0
+        }
+      ]
+    }
+  ],
+  "cropChanges": [
+    {
+      "lane": "3.3-simd",
+      "samples": [
+        {
+          "step": 105,
+          "changed": 6328,
+          "maxChannel": 105
+        },
+        {
+          "step": 165,
+          "changed": 6568,
+          "maxChannel": 106
+        },
+        {
+          "step": 210,
+          "changed": 3738,
+          "maxChannel": 108
+        }
+      ]
+    },
+    {
+      "lane": "integration-simd",
+      "samples": [
+        {
+          "step": 105,
+          "changed": 6328,
+          "maxChannel": 105
+        },
+        {
+          "step": 165,
+          "changed": 6568,
+          "maxChannel": 106
+        },
+        {
+          "step": 210,
+          "changed": 3738,
+          "maxChannel": 108
+        }
+      ]
+    },
+    {
+      "lane": "integration-simd-6t",
+      "samples": [
+        {
+          "step": 105,
+          "changed": 6328,
+          "maxChannel": 105
+        },
+        {
+          "step": 165,
+          "changed": 6568,
+          "maxChannel": 106
+        },
+        {
+          "step": 210,
+          "changed": 3738,
+          "maxChannel": 108
+        }
+      ]
+    }
+  ]
+}

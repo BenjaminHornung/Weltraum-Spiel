@@ -1,0 +1,224 @@
+{
+ "fall": "F3",
+ "objekt": "Kugeltank",
+ "bauart": "scalar",
+ "wiederholung": 1,
+ "software": false,
+ "ohneBild": false,
+ "adapter": {
+  "vendor": "amd",
+  "device": "0x744c",
+  "architecture": "rdna-3",
+  "description": "AMD Radeon RX 7900 XTX",
+  "isFallbackAdapter": false,
+  "timestampQuery": true
+ },
+ "core": {
+  "simd": false,
+  "requested": "2",
+  "threads": 2,
+  "reason": "address",
+  "poolInitMs": 12.730000004172325
+ },
+ "recording": {
+  "format": "hestia-replay/1",
+  "seed": "17845293",
+  "terrain": "stadtblock",
+  "terrainId": 0,
+  "haufenCount": 200,
+  "sceneVersion": "2.3d.1",
+  "materialVersion": "b5e1e31ca5d9c56b",
+  "workLimits": {
+   "workBudgetMs": 6,
+   "particleThreshold": 8,
+   "activeLimit": 150
+  },
+  "wasmSha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+  "simd": false,
+  "threads": 2,
+  "commands": [
+   {
+    "step": 30,
+    "kind": "sphere",
+    "cell": [
+     421,
+     24,
+     183
+    ],
+    "radius": 6,
+    "impulse": 2
+   },
+   {
+    "step": 90,
+    "kind": "sphere",
+    "cell": [
+     447,
+     24,
+     183
+    ],
+    "radius": 6,
+    "impulse": 2
+   }
+  ],
+  "endStep": 900,
+  "stateHash": "d8c1f8636aacff8b"
+ },
+ "viewport": {
+  "width": 1920,
+  "height": 1080
+ },
+ "schrittweise": "Schritte laufen von Hand hintereinander, nicht im 60-Hz-Takt.",
+ "eingriffe": [
+  {
+   "step": 30,
+   "cell": [
+    421,
+    24,
+    183
+   ],
+   "radius": 6,
+   "impuls": 2
+  },
+  {
+   "step": 90,
+   "cell": [
+    447,
+    24,
+    183
+   ],
+   "radius": 6,
+   "impuls": 2
+  }
+ ],
+ "schritte": 900,
+ "zellbilanz": {
+  "ok": true,
+  "anfang": 2946022,
+  "verstoesse": [],
+  "verstoesseGesamt": 0
+ },
+ "endstand": {
+  "schritt": 900,
+  "gelaende": 2945171,
+  "koerperzellen": 0,
+  "partikelzellen": 75,
+  "direktEntfernt": 776,
+  "nichtErzeugt": 0,
+  "koerper": 0,
+  "standregelGeloesteZellen": 0,
+  "maxKoerper": 12,
+  "maxWach": 12,
+  "maxKoerperzellen": 534,
+  "maxPartikelzellen": 75
+ },
+ "vergleichPlaner": {
+  "direktEntfernt": 776,
+  "geloest": 0,
+  "direktEntferntGleich": true
+ },
+ "schrittzeit": {
+  "gesamtMs": {
+   "p50": 0.005000002682209015,
+   "p95": 0.375,
+   "p99": 2.255000002682209,
+   "max": 22.024999998509884
+  },
+  "physikMs": {
+   "p50": 0,
+   "p95": 0.29999999701976776,
+   "p99": 0.49000000208616257,
+   "max": 15.91499999910593
+  },
+  "aufrufMs": {
+   "p50": 0.014892578125,
+   "p95": 0.39990234375,
+   "p99": 2.599853515625,
+   "max": 22.06494140625
+  },
+  "schritteUeber16_7Ms": 1,
+  "schlechtesteSekunde": {
+   "abSchritt": 30,
+   "bisSchritt": 89,
+   "summeMs": 55.594999969005585
+  }
+ },
+ "gpu": {
+  "zeitMs": {
+   "p50": 1.50336,
+   "p95": 1.9272,
+   "p99": 1.9272,
+   "max": 1.9272
+  },
+  "fehlendeZeitstempel": 0,
+  "bilder": [
+   {
+    "frame": 4,
+    "step": 30,
+    "frameMs": 1.50336
+   },
+   {
+    "frame": 5,
+    "step": 52,
+    "frameMs": 1.62536
+   },
+   {
+    "frame": 6,
+    "step": 89,
+    "frameMs": 1.36748
+   },
+   {
+    "frame": 7,
+    "step": 103,
+    "frameMs": 1.60092
+   },
+   {
+    "frame": 8,
+    "step": 152,
+    "frameMs": 1.9272
+   },
+   {
+    "frame": 9,
+    "step": 238,
+    "frameMs": 1.6988
+   },
+   {
+    "frame": 10,
+    "step": 360,
+    "frameMs": 1.7826
+   },
+   {
+    "frame": 11,
+    "step": 480,
+    "frameMs": 0.2602
+   },
+   {
+    "frame": 12,
+    "step": 630,
+    "frameMs": 0.26164
+   },
+   {
+    "frame": 13,
+    "step": 780,
+    "frameMs": 0.2698
+   },
+   {
+    "frame": 14,
+    "step": 900,
+    "frameMs": 0.26168
+   }
+  ]
+ },
+ "pruefungLaufdaten": "ok",
+ "keinKoerperWachAbSchritt": 284,
+ "keineKoerperUndPartikelAbSchritt": null,
+ "pruefsumme": {
+  "schritt": 900,
+  "hash": "d8c1f8636aacff8b"
+ },
+ "pruefsummeEnde": {
+  "schritt": 900,
+  "hash": "d8c1f8636aacff8b"
+ },
+ "bilder": [],
+ "seitenfehler": []
+}

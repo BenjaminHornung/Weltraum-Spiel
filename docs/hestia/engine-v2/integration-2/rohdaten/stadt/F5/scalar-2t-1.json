@@ -1,0 +1,519 @@
+{
+ "fall": "F5",
+ "objekt": "Containerstapel",
+ "bauart": "scalar",
+ "wiederholung": 1,
+ "software": false,
+ "ohneBild": false,
+ "adapter": {
+  "vendor": "amd",
+  "device": "0x744c",
+  "architecture": "rdna-3",
+  "description": "AMD Radeon RX 7900 XTX",
+  "isFallbackAdapter": false,
+  "timestampQuery": true
+ },
+ "core": {
+  "simd": false,
+  "requested": "2",
+  "threads": 2,
+  "reason": "address",
+  "poolInitMs": 13.17000000178814
+ },
+ "recording": {
+  "format": "hestia-replay/1",
+  "seed": "17845293",
+  "terrain": "stadtblock",
+  "terrainId": 0,
+  "haufenCount": 200,
+  "sceneVersion": "2.3d.1",
+  "materialVersion": "b5e1e31ca5d9c56b",
+  "workLimits": {
+   "workBudgetMs": 6,
+   "particleThreshold": 8,
+   "activeLimit": 150
+  },
+  "wasmSha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+  "simd": false,
+  "threads": 2,
+  "commands": [
+   {
+    "step": 30,
+    "kind": "sphere",
+    "cell": [
+     388,
+     22,
+     412
+    ],
+    "radius": 14,
+    "impulse": 2
+   },
+   {
+    "step": 90,
+    "kind": "sphere",
+    "cell": [
+     388,
+     22,
+     443
+    ],
+    "radius": 14,
+    "impulse": 2
+   }
+  ],
+  "endStep": 900,
+  "stateHash": "7ea76e537be85044"
+ },
+ "viewport": {
+  "width": 1920,
+  "height": 1080
+ },
+ "schrittweise": "Schritte laufen von Hand hintereinander, nicht im 60-Hz-Takt.",
+ "eingriffe": [
+  {
+   "step": 30,
+   "cell": [
+    388,
+    22,
+    412
+   ],
+   "radius": 14,
+   "impuls": 2
+  },
+  {
+   "step": 90,
+   "cell": [
+    388,
+    22,
+    443
+   ],
+   "radius": 14,
+   "impuls": 2
+  }
+ ],
+ "schritte": 900,
+ "zellbilanz": {
+  "ok": true,
+  "anfang": 2946022,
+  "verstoesse": [],
+  "verstoesseGesamt": 0
+ },
+ "endstand": {
+  "schritt": 900,
+  "gelaende": 2933925,
+  "koerperzellen": 6700,
+  "partikelzellen": 156,
+  "direktEntfernt": 5241,
+  "nichtErzeugt": 0,
+  "koerper": 86,
+  "standregelGeloesteZellen": 0,
+  "maxKoerper": 90,
+  "maxWach": 88,
+  "maxKoerperzellen": 6826,
+  "maxPartikelzellen": 156
+ },
+ "vergleichPlaner": {
+  "direktEntfernt": 5241,
+  "geloest": 0,
+  "direktEntferntGleich": true
+ },
+ "schrittzeit": {
+  "gesamtMs": {
+   "p50": 1.9349999949336052,
+   "p95": 3.5450000017881393,
+   "p99": 7.679999999701977,
+   "max": 21.91499999910593
+  },
+  "physikMs": {
+   "p50": 1.1449999958276749,
+   "p95": 2.524999998509884,
+   "p99": 4.309999994933605,
+   "max": 14.684999994933605
+  },
+  "aufrufMs": {
+   "p50": 1.949951171875,
+   "p95": 3.625,
+   "p99": 7.7099609375,
+   "max": 21.969970703125
+  },
+  "schritteUeber16_7Ms": 1,
+  "schlechtesteSekunde": {
+   "abSchritt": 30,
+   "bisSchritt": 89,
+   "summeMs": 227.8599999845028
+  }
+ },
+ "gpu": {
+  "zeitMs": {
+   "p50": 2.4456,
+   "p95": 2.80788,
+   "p99": 2.90872,
+   "max": 2.90872
+  },
+  "fehlendeZeitstempel": 0,
+  "bilder": [
+   {
+    "frame": 4,
+    "step": 30,
+    "frameMs": 1.11116
+   },
+   {
+    "frame": 5,
+    "step": 32,
+    "frameMs": 0.2238
+   },
+   {
+    "frame": 6,
+    "step": 36,
+    "frameMs": 1.02772
+   },
+   {
+    "frame": 7,
+    "step": 40,
+    "frameMs": 1.8164
+   },
+   {
+    "frame": 8,
+    "step": 43,
+    "frameMs": 1.45488
+   },
+   {
+    "frame": 9,
+    "step": 50,
+    "frameMs": 1.47784
+   },
+   {
+    "frame": 10,
+    "step": 64,
+    "frameMs": 2.184
+   },
+   {
+    "frame": 11,
+    "step": 81,
+    "frameMs": 1.77328
+   },
+   {
+    "frame": 12,
+    "step": 92,
+    "frameMs": 1.64704
+   },
+   {
+    "frame": 13,
+    "step": 100,
+    "frameMs": 1.83132
+   },
+   {
+    "frame": 14,
+    "step": 116,
+    "frameMs": 2.28256
+   },
+   {
+    "frame": 15,
+    "step": 123,
+    "frameMs": 2.391
+   },
+   {
+    "frame": 16,
+    "step": 129,
+    "frameMs": 1.96028
+   },
+   {
+    "frame": 17,
+    "step": 137,
+    "frameMs": 1.8704
+   },
+   {
+    "frame": 18,
+    "step": 146,
+    "frameMs": 1.7986
+   },
+   {
+    "frame": 19,
+    "step": 157,
+    "frameMs": 2.15684
+   },
+   {
+    "frame": 20,
+    "step": 172,
+    "frameMs": 2.48596
+   },
+   {
+    "frame": 21,
+    "step": 182,
+    "frameMs": 1.88804
+   },
+   {
+    "frame": 22,
+    "step": 194,
+    "frameMs": 2.07588
+   },
+   {
+    "frame": 23,
+    "step": 208,
+    "frameMs": 1.97736
+   },
+   {
+    "frame": 24,
+    "step": 223,
+    "frameMs": 2.30596
+   },
+   {
+    "frame": 25,
+    "step": 240,
+    "frameMs": 1.89224
+   },
+   {
+    "frame": 26,
+    "step": 257,
+    "frameMs": 2.05164
+   },
+   {
+    "frame": 27,
+    "step": 274,
+    "frameMs": 1.93736
+   },
+   {
+    "frame": 28,
+    "step": 295,
+    "frameMs": 2.4532
+   },
+   {
+    "frame": 29,
+    "step": 309,
+    "frameMs": 2.63432
+   },
+   {
+    "frame": 30,
+    "step": 325,
+    "frameMs": 2.47228
+   },
+   {
+    "frame": 31,
+    "step": 336,
+    "frameMs": 2.41456
+   },
+   {
+    "frame": 32,
+    "step": 351,
+    "frameMs": 2.58196
+   },
+   {
+    "frame": 33,
+    "step": 364,
+    "frameMs": 2.40676
+   },
+   {
+    "frame": 34,
+    "step": 379,
+    "frameMs": 2.53096
+   },
+   {
+    "frame": 35,
+    "step": 391,
+    "frameMs": 2.54728
+   },
+   {
+    "frame": 36,
+    "step": 406,
+    "frameMs": 2.37992
+   },
+   {
+    "frame": 37,
+    "step": 420,
+    "frameMs": 2.898
+   },
+   {
+    "frame": 38,
+    "step": 434,
+    "frameMs": 2.32528
+   },
+   {
+    "frame": 39,
+    "step": 449,
+    "frameMs": 2.46892
+   },
+   {
+    "frame": 40,
+    "step": 462,
+    "frameMs": 2.55352
+   },
+   {
+    "frame": 41,
+    "step": 478,
+    "frameMs": 2.49152
+   },
+   {
+    "frame": 42,
+    "step": 491,
+    "frameMs": 2.53908
+   },
+   {
+    "frame": 43,
+    "step": 506,
+    "frameMs": 2.44404
+   },
+   {
+    "frame": 44,
+    "step": 518,
+    "frameMs": 2.56188
+   },
+   {
+    "frame": 45,
+    "step": 532,
+    "frameMs": 2.58676
+   },
+   {
+    "frame": 46,
+    "step": 546,
+    "frameMs": 2.49
+   },
+   {
+    "frame": 47,
+    "step": 560,
+    "frameMs": 2.46608
+   },
+   {
+    "frame": 48,
+    "step": 572,
+    "frameMs": 2.45424
+   },
+   {
+    "frame": 49,
+    "step": 586,
+    "frameMs": 2.45148
+   },
+   {
+    "frame": 50,
+    "step": 600,
+    "frameMs": 2.80024
+   },
+   {
+    "frame": 51,
+    "step": 614,
+    "frameMs": 2.5316
+   },
+   {
+    "frame": 52,
+    "step": 628,
+    "frameMs": 2.40328
+   },
+   {
+    "frame": 53,
+    "step": 639,
+    "frameMs": 2.47044
+   },
+   {
+    "frame": 54,
+    "step": 654,
+    "frameMs": 2.7696
+   },
+   {
+    "frame": 55,
+    "step": 668,
+    "frameMs": 2.54508
+   },
+   {
+    "frame": 56,
+    "step": 683,
+    "frameMs": 2.42344
+   },
+   {
+    "frame": 57,
+    "step": 695,
+    "frameMs": 2.41192
+   },
+   {
+    "frame": 58,
+    "step": 709,
+    "frameMs": 2.41076
+   },
+   {
+    "frame": 59,
+    "step": 721,
+    "frameMs": 2.83388
+   },
+   {
+    "frame": 60,
+    "step": 737,
+    "frameMs": 2.44568
+   },
+   {
+    "frame": 61,
+    "step": 750,
+    "frameMs": 2.45228
+   },
+   {
+    "frame": 62,
+    "step": 764,
+    "frameMs": 2.80788
+   },
+   {
+    "frame": 63,
+    "step": 779,
+    "frameMs": 2.43456
+   },
+   {
+    "frame": 64,
+    "step": 792,
+    "frameMs": 2.4546
+   },
+   {
+    "frame": 65,
+    "step": 805,
+    "frameMs": 2.58584
+   },
+   {
+    "frame": 66,
+    "step": 818,
+    "frameMs": 2.42324
+   },
+   {
+    "frame": 67,
+    "step": 833,
+    "frameMs": 2.50072
+   },
+   {
+    "frame": 68,
+    "step": 846,
+    "frameMs": 2.4456
+   },
+   {
+    "frame": 69,
+    "step": 861,
+    "frameMs": 2.48312
+   },
+   {
+    "frame": 70,
+    "step": 873,
+    "frameMs": 2.90872
+   },
+   {
+    "frame": 71,
+    "step": 889,
+    "frameMs": 2.44924
+   },
+   {
+    "frame": 72,
+    "step": 899,
+    "frameMs": 2.56968
+   },
+   {
+    "frame": 73,
+    "step": 900,
+    "frameMs": 2.54796
+   }
+  ]
+ },
+ "pruefungLaufdaten": "ok",
+ "keinKoerperWachAbSchritt": null,
+ "keineKoerperUndPartikelAbSchritt": null,
+ "pruefsumme": {
+  "schritt": 900,
+  "hash": "7ea76e537be85044"
+ },
+ "pruefsummeEnde": {
+  "schritt": 900,
+  "hash": "7ea76e537be85044"
+ },
+ "bilder": [],
+ "seitenfehler": []
+}

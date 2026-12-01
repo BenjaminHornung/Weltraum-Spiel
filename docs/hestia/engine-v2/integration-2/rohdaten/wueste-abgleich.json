@@ -1,0 +1,1264 @@
+[
+  {
+    "directory": "wueste-Wüste-patch-01-Q2-1152x768",
+    "images": {
+      "patch_01-q2-labels.png": {
+        "changed": 0,
+        "maxChannel": 0,
+        "width": 1152,
+        "height": 768
+      },
+      "patch_01-q2.png": {
+        "changed": 37,
+        "maxChannel": 21,
+        "width": 1152,
+        "height": 768
+      }
+    },
+    "visibility": {
+      "previous": {
+        "width": 1152,
+        "height": 768,
+        "eye": [
+          -54,
+          28,
+          -30
+        ],
+        "forward": [
+          0.29609606606089994,
+          -0.2083638983391518,
+          0.9321542820435739
+        ],
+        "tangent": 0.4800000000099512,
+        "totalInstances": 1465,
+        "submittedInstances": 732,
+        "plantPixels": 79806,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 692,
+        "visibleWithin150mXZ": 689,
+        "visibleWithin150m3D": 688,
+        "totalWithin150mXZ": 1101,
+        "visibleTrees": {
+          "desert.dry_branch_tree.adult_03": 4,
+          "desert.dry_branch_tree.adult_01": 2,
+          "desert.dry_branch_tree.young_02": 3,
+          "desert.dry_branch_tree.young_03": 2,
+          "desert.dry_branch_tree.adult_02": 1
+        },
+        "visibleTemplates": {
+          "desert.dry_branch_tree.adult_03": 4,
+          "desert.dry_branch_tree.adult_01": 2,
+          "desert.dry_branch_tree.young_02": 3,
+          "desert.dry_branch_tree.young_03": 2,
+          "desert.barrel_cactus.young_01": 4,
+          "desert.violet_dry_shrub.adult_03": 6,
+          "desert.thorn_shrub.adult_01": 6,
+          "desert.barrel_cactus.adult_03": 9,
+          "desert.candelabra_cactus.adult_01": 7,
+          "desert.barrel_cactus.adult_02": 8,
+          "desert.candelabra_cactus.adult_02": 8,
+          "desert.candelabra_cactus.adult_03": 3,
+          "desert.violet_dry_shrub.adult_01": 6,
+          "desert.thorn_shrub.young_02": 3,
+          "desert.candelabra_cactus.young_02": 3,
+          "desert.violet_dry_shrub.young_03": 2,
+          "desert.barrel_cactus.adult_01": 7,
+          "desert.violet_dry_shrub.adult_02": 6,
+          "desert.violet_dry_shrub.young_02": 6,
+          "desert.thorn_shrub.young_03": 1,
+          "desert.violet_dry_shrub.young_01": 1,
+          "desert.barrel_cactus.young_03": 1,
+          "desert.thorn_shrub.adult_02": 4,
+          "desert.thorn_shrub.adult_03": 3,
+          "desert.desert_grass.young_03": 19,
+          "desert.golden_rosette.adult_01": 71,
+          "desert.golden_rosette.young_03": 17,
+          "desert.golden_rosette.adult_02": 71,
+          "desert.golden_rosette.young_02": 33,
+          "desert.desert_grass.young_01": 18,
+          "desert.desert_grass.adult_01": 70,
+          "desert.golden_rosette.young_01": 16,
+          "desert.desert_grass.young_02": 17,
+          "desert.golden_rosette.adult_03": 58,
+          "desert.desert_grass.adult_03": 65,
+          "desert.desert_grass.adult_02": 66,
+          "desert.sandstone_debris.adult_01": 23,
+          "desert.sandstone_debris.adult_02": 12,
+          "desert.sandstone_debris.young_02": 6,
+          "desert.sandstone_debris.adult_03": 17,
+          "desert.sandstone_debris.young_03": 3,
+          "desert.sandstone_debris.young_01": 3,
+          "desert.dry_branch_tree.adult_02": 1,
+          "desert.candelabra_cactus.young_03": 1,
+          "desert.thorn_shrub.young_01": 0,
+          "desert.candelabra_cactus.young_01": 0,
+          "desert.barrel_cactus.young_02": 0
+        },
+        "visibleDistantTrees": 0,
+        "foregroundPlantPixels": 54307,
+        "foregroundGroundPixels": 344268
+      },
+      "current": {
+        "width": 1152,
+        "height": 768,
+        "eye": [
+          -54,
+          28,
+          -30
+        ],
+        "forward": [
+          0.29609606606089994,
+          -0.2083638983391518,
+          0.9321542820435739
+        ],
+        "tangent": 0.4800000000099512,
+        "totalInstances": 1465,
+        "submittedInstances": 732,
+        "plantPixels": 79806,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 692,
+        "visibleWithin150mXZ": 689,
+        "visibleWithin150m3D": 688,
+        "totalWithin150mXZ": 1101,
+        "visibleTrees": {
+          "desert.dry_branch_tree.adult_03": 4,
+          "desert.dry_branch_tree.adult_01": 2,
+          "desert.dry_branch_tree.young_02": 3,
+          "desert.dry_branch_tree.young_03": 2,
+          "desert.dry_branch_tree.adult_02": 1
+        },
+        "visibleTemplates": {
+          "desert.dry_branch_tree.adult_03": 4,
+          "desert.dry_branch_tree.adult_01": 2,
+          "desert.dry_branch_tree.young_02": 3,
+          "desert.dry_branch_tree.young_03": 2,
+          "desert.barrel_cactus.young_01": 4,
+          "desert.violet_dry_shrub.adult_03": 6,
+          "desert.thorn_shrub.adult_01": 6,
+          "desert.barrel_cactus.adult_03": 9,
+          "desert.candelabra_cactus.adult_01": 7,
+          "desert.barrel_cactus.adult_02": 8,
+          "desert.candelabra_cactus.adult_02": 8,
+          "desert.candelabra_cactus.adult_03": 3,
+          "desert.violet_dry_shrub.adult_01": 6,
+          "desert.thorn_shrub.young_02": 3,
+          "desert.candelabra_cactus.young_02": 3,
+          "desert.violet_dry_shrub.young_03": 2,
+          "desert.barrel_cactus.adult_01": 7,
+          "desert.violet_dry_shrub.adult_02": 6,
+          "desert.violet_dry_shrub.young_02": 6,
+          "desert.thorn_shrub.young_03": 1,
+          "desert.violet_dry_shrub.young_01": 1,
+          "desert.barrel_cactus.young_03": 1,
+          "desert.thorn_shrub.adult_02": 4,
+          "desert.thorn_shrub.adult_03": 3,
+          "desert.desert_grass.young_03": 19,
+          "desert.golden_rosette.adult_01": 71,
+          "desert.golden_rosette.young_03": 17,
+          "desert.golden_rosette.adult_02": 71,
+          "desert.golden_rosette.young_02": 33,
+          "desert.desert_grass.young_01": 18,
+          "desert.desert_grass.adult_01": 70,
+          "desert.golden_rosette.young_01": 16,
+          "desert.desert_grass.young_02": 17,
+          "desert.golden_rosette.adult_03": 58,
+          "desert.desert_grass.adult_03": 65,
+          "desert.desert_grass.adult_02": 66,
+          "desert.sandstone_debris.adult_01": 23,
+          "desert.sandstone_debris.adult_02": 12,
+          "desert.sandstone_debris.young_02": 6,
+          "desert.sandstone_debris.adult_03": 17,
+          "desert.sandstone_debris.young_03": 3,
+          "desert.sandstone_debris.young_01": 3,
+          "desert.dry_branch_tree.adult_02": 1,
+          "desert.candelabra_cactus.young_03": 1,
+          "desert.thorn_shrub.young_01": 0,
+          "desert.candelabra_cactus.young_01": 0,
+          "desert.barrel_cactus.young_02": 0
+        },
+        "visibleDistantTrees": 0,
+        "foregroundPlantPixels": 54307,
+        "foregroundGroundPixels": 344268
+      }
+    }
+  },
+  {
+    "directory": "wueste-Wüste-patch-01-Q3-1152x768",
+    "images": {
+      "patch_01-q3-labels.png": {
+        "changed": 0,
+        "maxChannel": 0,
+        "width": 1152,
+        "height": 768
+      },
+      "patch_01-q3.png": {
+        "changed": 8,
+        "maxChannel": 9,
+        "width": 1152,
+        "height": 768
+      }
+    },
+    "visibility": {
+      "previous": {
+        "width": 1152,
+        "height": 768,
+        "eye": [
+          -54,
+          28,
+          -30
+        ],
+        "forward": [
+          0.29609606606089994,
+          -0.2083638983391518,
+          0.9321542820435739
+        ],
+        "tangent": 0.4800000000099512,
+        "totalInstances": 1465,
+        "submittedInstances": 732,
+        "plantPixels": 79806,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 692,
+        "visibleWithin150mXZ": 689,
+        "visibleWithin150m3D": 688,
+        "totalWithin150mXZ": 1101,
+        "visibleTrees": {
+          "desert.dry_branch_tree.adult_03": 4,
+          "desert.dry_branch_tree.adult_01": 2,
+          "desert.dry_branch_tree.young_02": 3,
+          "desert.dry_branch_tree.young_03": 2,
+          "desert.dry_branch_tree.adult_02": 1
+        },
+        "visibleTemplates": {
+          "desert.dry_branch_tree.adult_03": 4,
+          "desert.dry_branch_tree.adult_01": 2,
+          "desert.dry_branch_tree.young_02": 3,
+          "desert.dry_branch_tree.young_03": 2,
+          "desert.barrel_cactus.young_01": 4,
+          "desert.violet_dry_shrub.adult_03": 6,
+          "desert.thorn_shrub.adult_01": 6,
+          "desert.barrel_cactus.adult_03": 9,
+          "desert.candelabra_cactus.adult_01": 7,
+          "desert.barrel_cactus.adult_02": 8,
+          "desert.candelabra_cactus.adult_02": 8,
+          "desert.candelabra_cactus.adult_03": 3,
+          "desert.violet_dry_shrub.adult_01": 6,
+          "desert.thorn_shrub.young_02": 3,
+          "desert.candelabra_cactus.young_02": 3,
+          "desert.violet_dry_shrub.young_03": 2,
+          "desert.barrel_cactus.adult_01": 7,
+          "desert.violet_dry_shrub.adult_02": 6,
+          "desert.violet_dry_shrub.young_02": 6,
+          "desert.thorn_shrub.young_03": 1,
+          "desert.violet_dry_shrub.young_01": 1,
+          "desert.barrel_cactus.young_03": 1,
+          "desert.thorn_shrub.adult_02": 4,
+          "desert.thorn_shrub.adult_03": 3,
+          "desert.desert_grass.young_03": 19,
+          "desert.golden_rosette.adult_01": 71,
+          "desert.golden_rosette.young_03": 17,
+          "desert.golden_rosette.adult_02": 71,
+          "desert.golden_rosette.young_02": 33,
+          "desert.desert_grass.young_01": 18,
+          "desert.desert_grass.adult_01": 70,
+          "desert.golden_rosette.young_01": 16,
+          "desert.desert_grass.young_02": 17,
+          "desert.golden_rosette.adult_03": 58,
+          "desert.desert_grass.adult_03": 65,
+          "desert.desert_grass.adult_02": 66,
+          "desert.sandstone_debris.adult_01": 23,
+          "desert.sandstone_debris.adult_02": 12,
+          "desert.sandstone_debris.young_02": 6,
+          "desert.sandstone_debris.adult_03": 17,
+          "desert.sandstone_debris.young_03": 3,
+          "desert.sandstone_debris.young_01": 3,
+          "desert.dry_branch_tree.adult_02": 1,
+          "desert.candelabra_cactus.young_03": 1,
+          "desert.thorn_shrub.young_01": 0,
+          "desert.candelabra_cactus.young_01": 0,
+          "desert.barrel_cactus.young_02": 0
+        },
+        "visibleDistantTrees": 0,
+        "foregroundPlantPixels": 54307,
+        "foregroundGroundPixels": 344268
+      },
+      "current": {
+        "width": 1152,
+        "height": 768,
+        "eye": [
+          -54,
+          28,
+          -30
+        ],
+        "forward": [
+          0.29609606606089994,
+          -0.2083638983391518,
+          0.9321542820435739
+        ],
+        "tangent": 0.4800000000099512,
+        "totalInstances": 1465,
+        "submittedInstances": 732,
+        "plantPixels": 79806,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 692,
+        "visibleWithin150mXZ": 689,
+        "visibleWithin150m3D": 688,
+        "totalWithin150mXZ": 1101,
+        "visibleTrees": {
+          "desert.dry_branch_tree.adult_03": 4,
+          "desert.dry_branch_tree.adult_01": 2,
+          "desert.dry_branch_tree.young_02": 3,
+          "desert.dry_branch_tree.young_03": 2,
+          "desert.dry_branch_tree.adult_02": 1
+        },
+        "visibleTemplates": {
+          "desert.dry_branch_tree.adult_03": 4,
+          "desert.dry_branch_tree.adult_01": 2,
+          "desert.dry_branch_tree.young_02": 3,
+          "desert.dry_branch_tree.young_03": 2,
+          "desert.barrel_cactus.young_01": 4,
+          "desert.violet_dry_shrub.adult_03": 6,
+          "desert.thorn_shrub.adult_01": 6,
+          "desert.barrel_cactus.adult_03": 9,
+          "desert.candelabra_cactus.adult_01": 7,
+          "desert.barrel_cactus.adult_02": 8,
+          "desert.candelabra_cactus.adult_02": 8,
+          "desert.candelabra_cactus.adult_03": 3,
+          "desert.violet_dry_shrub.adult_01": 6,
+          "desert.thorn_shrub.young_02": 3,
+          "desert.candelabra_cactus.young_02": 3,
+          "desert.violet_dry_shrub.young_03": 2,
+          "desert.barrel_cactus.adult_01": 7,
+          "desert.violet_dry_shrub.adult_02": 6,
+          "desert.violet_dry_shrub.young_02": 6,
+          "desert.thorn_shrub.young_03": 1,
+          "desert.violet_dry_shrub.young_01": 1,
+          "desert.barrel_cactus.young_03": 1,
+          "desert.thorn_shrub.adult_02": 4,
+          "desert.thorn_shrub.adult_03": 3,
+          "desert.desert_grass.young_03": 19,
+          "desert.golden_rosette.adult_01": 71,
+          "desert.golden_rosette.young_03": 17,
+          "desert.golden_rosette.adult_02": 71,
+          "desert.golden_rosette.young_02": 33,
+          "desert.desert_grass.young_01": 18,
+          "desert.desert_grass.adult_01": 70,
+          "desert.golden_rosette.young_01": 16,
+          "desert.desert_grass.young_02": 17,
+          "desert.golden_rosette.adult_03": 58,
+          "desert.desert_grass.adult_03": 65,
+          "desert.desert_grass.adult_02": 66,
+          "desert.sandstone_debris.adult_01": 23,
+          "desert.sandstone_debris.adult_02": 12,
+          "desert.sandstone_debris.young_02": 6,
+          "desert.sandstone_debris.adult_03": 17,
+          "desert.sandstone_debris.young_03": 3,
+          "desert.sandstone_debris.young_01": 3,
+          "desert.dry_branch_tree.adult_02": 1,
+          "desert.candelabra_cactus.young_03": 1,
+          "desert.thorn_shrub.young_01": 0,
+          "desert.candelabra_cactus.young_01": 0,
+          "desert.barrel_cactus.young_02": 0
+        },
+        "visibleDistantTrees": 0,
+        "foregroundPlantPixels": 54307,
+        "foregroundGroundPixels": 344268
+      }
+    }
+  },
+  {
+    "directory": "wueste-Wüste-patch-02-Q2-1152x768",
+    "images": {
+      "patch_02-q2-labels.png": {
+        "changed": 0,
+        "maxChannel": 0,
+        "width": 1152,
+        "height": 768
+      },
+      "patch_02-q2.png": {
+        "changed": 28,
+        "maxChannel": 20,
+        "width": 1152,
+        "height": 768
+      }
+    },
+    "visibility": {
+      "previous": {
+        "width": 1152,
+        "height": 768,
+        "eye": [
+          10,
+          28,
+          -30
+        ],
+        "forward": [
+          0.29609606606089994,
+          -0.2083638983391518,
+          0.9321542820435739
+        ],
+        "tangent": 0.4800000000099512,
+        "totalInstances": 1465,
+        "submittedInstances": 853,
+        "plantPixels": 95631,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 807,
+        "visibleWithin150mXZ": 807,
+        "visibleWithin150m3D": 807,
+        "totalWithin150mXZ": 1465,
+        "visibleTrees": {
+          "desert.dry_branch_tree.adult_03": 3,
+          "desert.dry_branch_tree.adult_01": 3,
+          "desert.dry_branch_tree.young_02": 2,
+          "desert.dry_branch_tree.young_03": 2,
+          "desert.dry_branch_tree.adult_02": 3
+        },
+        "visibleTemplates": {
+          "desert.dry_branch_tree.adult_03": 3,
+          "desert.dry_branch_tree.adult_01": 3,
+          "desert.dry_branch_tree.young_02": 2,
+          "desert.dry_branch_tree.young_03": 2,
+          "desert.barrel_cactus.young_01": 3,
+          "desert.violet_dry_shrub.adult_03": 6,
+          "desert.thorn_shrub.adult_01": 5,
+          "desert.barrel_cactus.adult_03": 6,
+          "desert.candelabra_cactus.adult_01": 8,
+          "desert.barrel_cactus.adult_02": 7,
+          "desert.candelabra_cactus.adult_02": 10,
+          "desert.candelabra_cactus.adult_03": 1,
+          "desert.violet_dry_shrub.adult_01": 9,
+          "desert.thorn_shrub.young_02": 3,
+          "desert.candelabra_cactus.young_02": 3,
+          "desert.violet_dry_shrub.young_03": 4,
+          "desert.barrel_cactus.adult_01": 10,
+          "desert.violet_dry_shrub.adult_02": 5,
+          "desert.violet_dry_shrub.young_02": 5,
+          "desert.thorn_shrub.young_03": 1,
+          "desert.violet_dry_shrub.young_01": 1,
+          "desert.barrel_cactus.young_03": 2,
+          "desert.thorn_shrub.adult_02": 7,
+          "desert.thorn_shrub.adult_03": 8,
+          "desert.desert_grass.young_03": 21,
+          "desert.golden_rosette.adult_01": 73,
+          "desert.golden_rosette.young_03": 23,
+          "desert.golden_rosette.adult_02": 84,
+          "desert.golden_rosette.young_02": 26,
+          "desert.desert_grass.young_01": 21,
+          "desert.desert_grass.adult_01": 87,
+          "desert.golden_rosette.young_01": 19,
+          "desert.desert_grass.young_02": 17,
+          "desert.golden_rosette.adult_03": 82,
+          "desert.desert_grass.adult_03": 84,
+          "desert.desert_grass.adult_02": 70,
+          "desert.sandstone_debris.adult_01": 22,
+          "desert.sandstone_debris.adult_02": 15,
+          "desert.sandstone_debris.young_02": 11,
+          "desert.sandstone_debris.adult_03": 18,
+          "desert.sandstone_debris.young_03": 6,
+          "desert.sandstone_debris.young_01": 5,
+          "desert.dry_branch_tree.adult_02": 3,
+          "desert.candelabra_cactus.young_03": 2,
+          "desert.thorn_shrub.young_01": 2,
+          "desert.candelabra_cactus.young_01": 1,
+          "desert.barrel_cactus.young_02": 1
+        },
+        "visibleDistantTrees": 0,
+        "foregroundPlantPixels": 60834,
+        "foregroundGroundPixels": 337728
+      },
+      "current": {
+        "width": 1152,
+        "height": 768,
+        "eye": [
+          10,
+          28,
+          -30
+        ],
+        "forward": [
+          0.29609606606089994,
+          -0.2083638983391518,
+          0.9321542820435739
+        ],
+        "tangent": 0.4800000000099512,
+        "totalInstances": 1465,
+        "submittedInstances": 853,
+        "plantPixels": 95631,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 807,
+        "visibleWithin150mXZ": 807,
+        "visibleWithin150m3D": 807,
+        "totalWithin150mXZ": 1465,
+        "visibleTrees": {
+          "desert.dry_branch_tree.adult_03": 3,
+          "desert.dry_branch_tree.adult_01": 3,
+          "desert.dry_branch_tree.young_02": 2,
+          "desert.dry_branch_tree.young_03": 2,
+          "desert.dry_branch_tree.adult_02": 3
+        },
+        "visibleTemplates": {
+          "desert.dry_branch_tree.adult_03": 3,
+          "desert.dry_branch_tree.adult_01": 3,
+          "desert.dry_branch_tree.young_02": 2,
+          "desert.dry_branch_tree.young_03": 2,
+          "desert.barrel_cactus.young_01": 3,
+          "desert.violet_dry_shrub.adult_03": 6,
+          "desert.thorn_shrub.adult_01": 5,
+          "desert.barrel_cactus.adult_03": 6,
+          "desert.candelabra_cactus.adult_01": 8,
+          "desert.barrel_cactus.adult_02": 7,
+          "desert.candelabra_cactus.adult_02": 10,
+          "desert.candelabra_cactus.adult_03": 1,
+          "desert.violet_dry_shrub.adult_01": 9,
+          "desert.thorn_shrub.young_02": 3,
+          "desert.candelabra_cactus.young_02": 3,
+          "desert.violet_dry_shrub.young_03": 4,
+          "desert.barrel_cactus.adult_01": 10,
+          "desert.violet_dry_shrub.adult_02": 5,
+          "desert.violet_dry_shrub.young_02": 5,
+          "desert.thorn_shrub.young_03": 1,
+          "desert.violet_dry_shrub.young_01": 1,
+          "desert.barrel_cactus.young_03": 2,
+          "desert.thorn_shrub.adult_02": 7,
+          "desert.thorn_shrub.adult_03": 8,
+          "desert.desert_grass.young_03": 21,
+          "desert.golden_rosette.adult_01": 73,
+          "desert.golden_rosette.young_03": 23,
+          "desert.golden_rosette.adult_02": 84,
+          "desert.golden_rosette.young_02": 26,
+          "desert.desert_grass.young_01": 21,
+          "desert.desert_grass.adult_01": 87,
+          "desert.golden_rosette.young_01": 19,
+          "desert.desert_grass.young_02": 17,
+          "desert.golden_rosette.adult_03": 82,
+          "desert.desert_grass.adult_03": 84,
+          "desert.desert_grass.adult_02": 70,
+          "desert.sandstone_debris.adult_01": 22,
+          "desert.sandstone_debris.adult_02": 15,
+          "desert.sandstone_debris.young_02": 11,
+          "desert.sandstone_debris.adult_03": 18,
+          "desert.sandstone_debris.young_03": 6,
+          "desert.sandstone_debris.young_01": 5,
+          "desert.dry_branch_tree.adult_02": 3,
+          "desert.candelabra_cactus.young_03": 2,
+          "desert.thorn_shrub.young_01": 2,
+          "desert.candelabra_cactus.young_01": 1,
+          "desert.barrel_cactus.young_02": 1
+        },
+        "visibleDistantTrees": 0,
+        "foregroundPlantPixels": 60834,
+        "foregroundGroundPixels": 337728
+      }
+    }
+  },
+  {
+    "directory": "wueste-Wüste-patch-02-Q2-1920x1080",
+    "gpu": {
+      "fixed": {
+        "previous": {
+          "n": 100,
+          "p95": 1.03552,
+          "max": 1.47652
+        },
+        "current": {
+          "n": 100,
+          "p95": 1.1634,
+          "max": 1.3644
+        }
+      },
+      "travel": {
+        "previous": {
+          "n": 100,
+          "p95": 2.82592,
+          "max": 2.87792
+        },
+        "current": {
+          "n": 100,
+          "p95": 3.03416,
+          "max": 3.13368
+        }
+      }
+    },
+    "edit": {
+      "previous": {
+        "cell": [
+          213,
+          41,
+          180
+        ],
+        "material": 3,
+        "removed": 6213,
+        "changedPixels": 1455
+      },
+      "current": {
+        "cell": [
+          213,
+          41,
+          180
+        ],
+        "material": 3,
+        "removed": 6213,
+        "changedPixels": 1455
+      }
+    },
+    "rest": {
+      "reference": {
+        "changed": 0,
+        "maxChannel": 0,
+        "width": 1920,
+        "height": 1080
+      },
+      "sameRun": {
+        "changed": 0,
+        "maxChannel": 0,
+        "width": 1920,
+        "height": 1080
+      }
+    }
+  },
+  {
+    "directory": "wueste-Wüste-patch-02-Q2-3840x2160",
+    "gpu": {
+      "fixed": {
+        "previous": {
+          "n": 100,
+          "p95": 2.50444,
+          "max": 2.9324
+        },
+        "current": {
+          "n": 100,
+          "p95": 2.74572,
+          "max": 2.92488
+        }
+      },
+      "travel": {
+        "previous": {
+          "n": 100,
+          "p95": 8.61892,
+          "max": 8.71844
+        },
+        "current": {
+          "n": 100,
+          "p95": 9.14004,
+          "max": 9.33276
+        }
+      }
+    }
+  },
+  {
+    "directory": "wueste-Wüste-patch-02-Q3-1152x768",
+    "images": {
+      "patch_02-q3-labels.png": {
+        "changed": 0,
+        "maxChannel": 0,
+        "width": 1152,
+        "height": 768
+      },
+      "patch_02-q3.png": {
+        "changed": 34,
+        "maxChannel": 9,
+        "width": 1152,
+        "height": 768
+      }
+    },
+    "visibility": {
+      "previous": {
+        "width": 1152,
+        "height": 768,
+        "eye": [
+          10,
+          28,
+          -30
+        ],
+        "forward": [
+          0.29609606606089994,
+          -0.2083638983391518,
+          0.9321542820435739
+        ],
+        "tangent": 0.4800000000099512,
+        "totalInstances": 1465,
+        "submittedInstances": 853,
+        "plantPixels": 95631,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 807,
+        "visibleWithin150mXZ": 807,
+        "visibleWithin150m3D": 807,
+        "totalWithin150mXZ": 1465,
+        "visibleTrees": {
+          "desert.dry_branch_tree.adult_03": 3,
+          "desert.dry_branch_tree.adult_01": 3,
+          "desert.dry_branch_tree.young_02": 2,
+          "desert.dry_branch_tree.young_03": 2,
+          "desert.dry_branch_tree.adult_02": 3
+        },
+        "visibleTemplates": {
+          "desert.dry_branch_tree.adult_03": 3,
+          "desert.dry_branch_tree.adult_01": 3,
+          "desert.dry_branch_tree.young_02": 2,
+          "desert.dry_branch_tree.young_03": 2,
+          "desert.barrel_cactus.young_01": 3,
+          "desert.violet_dry_shrub.adult_03": 6,
+          "desert.thorn_shrub.adult_01": 5,
+          "desert.barrel_cactus.adult_03": 6,
+          "desert.candelabra_cactus.adult_01": 8,
+          "desert.barrel_cactus.adult_02": 7,
+          "desert.candelabra_cactus.adult_02": 10,
+          "desert.candelabra_cactus.adult_03": 1,
+          "desert.violet_dry_shrub.adult_01": 9,
+          "desert.thorn_shrub.young_02": 3,
+          "desert.candelabra_cactus.young_02": 3,
+          "desert.violet_dry_shrub.young_03": 4,
+          "desert.barrel_cactus.adult_01": 10,
+          "desert.violet_dry_shrub.adult_02": 5,
+          "desert.violet_dry_shrub.young_02": 5,
+          "desert.thorn_shrub.young_03": 1,
+          "desert.violet_dry_shrub.young_01": 1,
+          "desert.barrel_cactus.young_03": 2,
+          "desert.thorn_shrub.adult_02": 7,
+          "desert.thorn_shrub.adult_03": 8,
+          "desert.desert_grass.young_03": 21,
+          "desert.golden_rosette.adult_01": 73,
+          "desert.golden_rosette.young_03": 23,
+          "desert.golden_rosette.adult_02": 84,
+          "desert.golden_rosette.young_02": 26,
+          "desert.desert_grass.young_01": 21,
+          "desert.desert_grass.adult_01": 87,
+          "desert.golden_rosette.young_01": 19,
+          "desert.desert_grass.young_02": 17,
+          "desert.golden_rosette.adult_03": 82,
+          "desert.desert_grass.adult_03": 84,
+          "desert.desert_grass.adult_02": 70,
+          "desert.sandstone_debris.adult_01": 22,
+          "desert.sandstone_debris.adult_02": 15,
+          "desert.sandstone_debris.young_02": 11,
+          "desert.sandstone_debris.adult_03": 18,
+          "desert.sandstone_debris.young_03": 6,
+          "desert.sandstone_debris.young_01": 5,
+          "desert.dry_branch_tree.adult_02": 3,
+          "desert.candelabra_cactus.young_03": 2,
+          "desert.thorn_shrub.young_01": 2,
+          "desert.candelabra_cactus.young_01": 1,
+          "desert.barrel_cactus.young_02": 1
+        },
+        "visibleDistantTrees": 0,
+        "foregroundPlantPixels": 60834,
+        "foregroundGroundPixels": 337728
+      },
+      "current": {
+        "width": 1152,
+        "height": 768,
+        "eye": [
+          10,
+          28,
+          -30
+        ],
+        "forward": [
+          0.29609606606089994,
+          -0.2083638983391518,
+          0.9321542820435739
+        ],
+        "tangent": 0.4800000000099512,
+        "totalInstances": 1465,
+        "submittedInstances": 853,
+        "plantPixels": 95631,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 807,
+        "visibleWithin150mXZ": 807,
+        "visibleWithin150m3D": 807,
+        "totalWithin150mXZ": 1465,
+        "visibleTrees": {
+          "desert.dry_branch_tree.adult_03": 3,
+          "desert.dry_branch_tree.adult_01": 3,
+          "desert.dry_branch_tree.young_02": 2,
+          "desert.dry_branch_tree.young_03": 2,
+          "desert.dry_branch_tree.adult_02": 3
+        },
+        "visibleTemplates": {
+          "desert.dry_branch_tree.adult_03": 3,
+          "desert.dry_branch_tree.adult_01": 3,
+          "desert.dry_branch_tree.young_02": 2,
+          "desert.dry_branch_tree.young_03": 2,
+          "desert.barrel_cactus.young_01": 3,
+          "desert.violet_dry_shrub.adult_03": 6,
+          "desert.thorn_shrub.adult_01": 5,
+          "desert.barrel_cactus.adult_03": 6,
+          "desert.candelabra_cactus.adult_01": 8,
+          "desert.barrel_cactus.adult_02": 7,
+          "desert.candelabra_cactus.adult_02": 10,
+          "desert.candelabra_cactus.adult_03": 1,
+          "desert.violet_dry_shrub.adult_01": 9,
+          "desert.thorn_shrub.young_02": 3,
+          "desert.candelabra_cactus.young_02": 3,
+          "desert.violet_dry_shrub.young_03": 4,
+          "desert.barrel_cactus.adult_01": 10,
+          "desert.violet_dry_shrub.adult_02": 5,
+          "desert.violet_dry_shrub.young_02": 5,
+          "desert.thorn_shrub.young_03": 1,
+          "desert.violet_dry_shrub.young_01": 1,
+          "desert.barrel_cactus.young_03": 2,
+          "desert.thorn_shrub.adult_02": 7,
+          "desert.thorn_shrub.adult_03": 8,
+          "desert.desert_grass.young_03": 21,
+          "desert.golden_rosette.adult_01": 73,
+          "desert.golden_rosette.young_03": 23,
+          "desert.golden_rosette.adult_02": 84,
+          "desert.golden_rosette.young_02": 26,
+          "desert.desert_grass.young_01": 21,
+          "desert.desert_grass.adult_01": 87,
+          "desert.golden_rosette.young_01": 19,
+          "desert.desert_grass.young_02": 17,
+          "desert.golden_rosette.adult_03": 82,
+          "desert.desert_grass.adult_03": 84,
+          "desert.desert_grass.adult_02": 70,
+          "desert.sandstone_debris.adult_01": 22,
+          "desert.sandstone_debris.adult_02": 15,
+          "desert.sandstone_debris.young_02": 11,
+          "desert.sandstone_debris.adult_03": 18,
+          "desert.sandstone_debris.young_03": 6,
+          "desert.sandstone_debris.young_01": 5,
+          "desert.dry_branch_tree.adult_02": 3,
+          "desert.candelabra_cactus.young_03": 2,
+          "desert.thorn_shrub.young_01": 2,
+          "desert.candelabra_cactus.young_01": 1,
+          "desert.barrel_cactus.young_02": 1
+        },
+        "visibleDistantTrees": 0,
+        "foregroundPlantPixels": 60834,
+        "foregroundGroundPixels": 337728
+      }
+    }
+  },
+  {
+    "directory": "wueste-Wüste-patch-02-Q3-1920x1080",
+    "gpu": {
+      "fixed": {
+        "previous": {
+          "n": 100,
+          "p95": 0.6198,
+          "max": 0.95432
+        },
+        "current": {
+          "n": 100,
+          "p95": 0.61544,
+          "max": 0.81392
+        }
+      },
+      "travel": {
+        "previous": {
+          "n": 100,
+          "p95": 2.53472,
+          "max": 3.06288
+        },
+        "current": {
+          "n": 100,
+          "p95": 2.3932,
+          "max": 2.41552
+        }
+      }
+    }
+  },
+  {
+    "directory": "wueste-Wüste-patch-02-Q3-3840x2160",
+    "gpu": {
+      "fixed": {
+        "previous": {
+          "n": 100,
+          "p95": 2.13504,
+          "max": 2.63716
+        },
+        "current": {
+          "n": 100,
+          "p95": 1.81044,
+          "max": 2.6434
+        }
+      },
+      "travel": {
+        "previous": {
+          "n": 100,
+          "p95": 8.3146,
+          "max": 8.45008
+        },
+        "current": {
+          "n": 100,
+          "p95": 8.28036,
+          "max": 8.47956
+        }
+      }
+    }
+  },
+  {
+    "directory": "wueste-Wüste-patch-03-Q2-1152x768",
+    "images": {
+      "patch_03-q2-labels.png": {
+        "changed": 0,
+        "maxChannel": 0,
+        "width": 1152,
+        "height": 768
+      },
+      "patch_03-q2.png": {
+        "changed": 0,
+        "maxChannel": 0,
+        "width": 1152,
+        "height": 768
+      }
+    },
+    "visibility": {
+      "previous": {
+        "width": 1152,
+        "height": 768,
+        "eye": [
+          74,
+          28,
+          -30
+        ],
+        "forward": [
+          0.29609606606089994,
+          -0.2083638983391518,
+          0.9321542820435739
+        ],
+        "tangent": 0.4800000000099512,
+        "totalInstances": 1465,
+        "submittedInstances": 580,
+        "plantPixels": 81421,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 559,
+        "visibleWithin150mXZ": 559,
+        "visibleWithin150m3D": 559,
+        "totalWithin150mXZ": 1424,
+        "visibleTrees": {
+          "desert.dry_branch_tree.adult_03": 0,
+          "desert.dry_branch_tree.adult_01": 5,
+          "desert.dry_branch_tree.young_02": 3,
+          "desert.dry_branch_tree.young_03": 1,
+          "desert.dry_branch_tree.adult_02": 1
+        },
+        "visibleTemplates": {
+          "desert.dry_branch_tree.adult_03": 0,
+          "desert.dry_branch_tree.adult_01": 5,
+          "desert.dry_branch_tree.young_02": 3,
+          "desert.dry_branch_tree.young_03": 1,
+          "desert.barrel_cactus.young_01": 3,
+          "desert.violet_dry_shrub.adult_03": 6,
+          "desert.thorn_shrub.adult_01": 4,
+          "desert.barrel_cactus.adult_03": 2,
+          "desert.candelabra_cactus.adult_01": 2,
+          "desert.barrel_cactus.adult_02": 6,
+          "desert.candelabra_cactus.adult_02": 8,
+          "desert.candelabra_cactus.adult_03": 1,
+          "desert.violet_dry_shrub.adult_01": 7,
+          "desert.thorn_shrub.young_02": 1,
+          "desert.candelabra_cactus.young_02": 2,
+          "desert.violet_dry_shrub.young_03": 4,
+          "desert.barrel_cactus.adult_01": 5,
+          "desert.violet_dry_shrub.adult_02": 4,
+          "desert.violet_dry_shrub.young_02": 2,
+          "desert.thorn_shrub.young_03": 1,
+          "desert.violet_dry_shrub.young_01": 1,
+          "desert.barrel_cactus.young_03": 1,
+          "desert.thorn_shrub.adult_02": 4,
+          "desert.thorn_shrub.adult_03": 6,
+          "desert.desert_grass.young_03": 9,
+          "desert.golden_rosette.adult_01": 65,
+          "desert.golden_rosette.young_03": 19,
+          "desert.golden_rosette.adult_02": 58,
+          "desert.golden_rosette.young_02": 17,
+          "desert.desert_grass.young_01": 17,
+          "desert.desert_grass.adult_01": 51,
+          "desert.golden_rosette.young_01": 13,
+          "desert.desert_grass.young_02": 13,
+          "desert.golden_rosette.adult_03": 62,
+          "desert.desert_grass.adult_03": 48,
+          "desert.desert_grass.adult_02": 47,
+          "desert.sandstone_debris.adult_01": 16,
+          "desert.sandstone_debris.adult_02": 11,
+          "desert.sandstone_debris.young_02": 4,
+          "desert.sandstone_debris.adult_03": 16,
+          "desert.sandstone_debris.young_03": 4,
+          "desert.sandstone_debris.young_01": 4,
+          "desert.dry_branch_tree.adult_02": 1,
+          "desert.candelabra_cactus.young_03": 1,
+          "desert.thorn_shrub.young_01": 2,
+          "desert.candelabra_cactus.young_01": 1,
+          "desert.barrel_cactus.young_02": 1
+        },
+        "visibleDistantTrees": 0,
+        "foregroundPlantPixels": 58971,
+        "foregroundGroundPixels": 339598
+      },
+      "current": {
+        "width": 1152,
+        "height": 768,
+        "eye": [
+          74,
+          28,
+          -30
+        ],
+        "forward": [
+          0.29609606606089994,
+          -0.2083638983391518,
+          0.9321542820435739
+        ],
+        "tangent": 0.4800000000099512,
+        "totalInstances": 1465,
+        "submittedInstances": 580,
+        "plantPixels": 81421,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 559,
+        "visibleWithin150mXZ": 559,
+        "visibleWithin150m3D": 559,
+        "totalWithin150mXZ": 1424,
+        "visibleTrees": {
+          "desert.dry_branch_tree.adult_03": 0,
+          "desert.dry_branch_tree.adult_01": 5,
+          "desert.dry_branch_tree.young_02": 3,
+          "desert.dry_branch_tree.young_03": 1,
+          "desert.dry_branch_tree.adult_02": 1
+        },
+        "visibleTemplates": {
+          "desert.dry_branch_tree.adult_03": 0,
+          "desert.dry_branch_tree.adult_01": 5,
+          "desert.dry_branch_tree.young_02": 3,
+          "desert.dry_branch_tree.young_03": 1,
+          "desert.barrel_cactus.young_01": 3,
+          "desert.violet_dry_shrub.adult_03": 6,
+          "desert.thorn_shrub.adult_01": 4,
+          "desert.barrel_cactus.adult_03": 2,
+          "desert.candelabra_cactus.adult_01": 2,
+          "desert.barrel_cactus.adult_02": 6,
+          "desert.candelabra_cactus.adult_02": 8,
+          "desert.candelabra_cactus.adult_03": 1,
+          "desert.violet_dry_shrub.adult_01": 7,
+          "desert.thorn_shrub.young_02": 1,
+          "desert.candelabra_cactus.young_02": 2,
+          "desert.violet_dry_shrub.young_03": 4,
+          "desert.barrel_cactus.adult_01": 5,
+          "desert.violet_dry_shrub.adult_02": 4,
+          "desert.violet_dry_shrub.young_02": 2,
+          "desert.thorn_shrub.young_03": 1,
+          "desert.violet_dry_shrub.young_01": 1,
+          "desert.barrel_cactus.young_03": 1,
+          "desert.thorn_shrub.adult_02": 4,
+          "desert.thorn_shrub.adult_03": 6,
+          "desert.desert_grass.young_03": 9,
+          "desert.golden_rosette.adult_01": 65,
+          "desert.golden_rosette.young_03": 19,
+          "desert.golden_rosette.adult_02": 58,
+          "desert.golden_rosette.young_02": 17,
+          "desert.desert_grass.young_01": 17,
+          "desert.desert_grass.adult_01": 51,
+          "desert.golden_rosette.young_01": 13,
+          "desert.desert_grass.young_02": 13,
+          "desert.golden_rosette.adult_03": 62,
+          "desert.desert_grass.adult_03": 48,
+          "desert.desert_grass.adult_02": 47,
+          "desert.sandstone_debris.adult_01": 16,
+          "desert.sandstone_debris.adult_02": 11,
+          "desert.sandstone_debris.young_02": 4,
+          "desert.sandstone_debris.adult_03": 16,
+          "desert.sandstone_debris.young_03": 4,
+          "desert.sandstone_debris.young_01": 4,
+          "desert.dry_branch_tree.adult_02": 1,
+          "desert.candelabra_cactus.young_03": 1,
+          "desert.thorn_shrub.young_01": 2,
+          "desert.candelabra_cactus.young_01": 1,
+          "desert.barrel_cactus.young_02": 1
+        },
+        "visibleDistantTrees": 0,
+        "foregroundPlantPixels": 58971,
+        "foregroundGroundPixels": 339598
+      }
+    }
+  },
+  {
+    "directory": "wueste-Wüste-patch-03-Q3-1152x768",
+    "images": {
+      "patch_03-q3-labels.png": {
+        "changed": 0,
+        "maxChannel": 0,
+        "width": 1152,
+        "height": 768
+      },
+      "patch_03-q3.png": {
+        "changed": 0,
+        "maxChannel": 0,
+        "width": 1152,
+        "height": 768
+      }
+    },
+    "visibility": {
+      "previous": {
+        "width": 1152,
+        "height": 768,
+        "eye": [
+          74,
+          28,
+          -30
+        ],
+        "forward": [
+          0.29609606606089994,
+          -0.2083638983391518,
+          0.9321542820435739
+        ],
+        "tangent": 0.4800000000099512,
+        "totalInstances": 1465,
+        "submittedInstances": 580,
+        "plantPixels": 81421,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 559,
+        "visibleWithin150mXZ": 559,
+        "visibleWithin150m3D": 559,
+        "totalWithin150mXZ": 1424,
+        "visibleTrees": {
+          "desert.dry_branch_tree.adult_03": 0,
+          "desert.dry_branch_tree.adult_01": 5,
+          "desert.dry_branch_tree.young_02": 3,
+          "desert.dry_branch_tree.young_03": 1,
+          "desert.dry_branch_tree.adult_02": 1
+        },
+        "visibleTemplates": {
+          "desert.dry_branch_tree.adult_03": 0,
+          "desert.dry_branch_tree.adult_01": 5,
+          "desert.dry_branch_tree.young_02": 3,
+          "desert.dry_branch_tree.young_03": 1,
+          "desert.barrel_cactus.young_01": 3,
+          "desert.violet_dry_shrub.adult_03": 6,
+          "desert.thorn_shrub.adult_01": 4,
+          "desert.barrel_cactus.adult_03": 2,
+          "desert.candelabra_cactus.adult_01": 2,
+          "desert.barrel_cactus.adult_02": 6,
+          "desert.candelabra_cactus.adult_02": 8,
+          "desert.candelabra_cactus.adult_03": 1,
+          "desert.violet_dry_shrub.adult_01": 7,
+          "desert.thorn_shrub.young_02": 1,
+          "desert.candelabra_cactus.young_02": 2,
+          "desert.violet_dry_shrub.young_03": 4,
+          "desert.barrel_cactus.adult_01": 5,
+          "desert.violet_dry_shrub.adult_02": 4,
+          "desert.violet_dry_shrub.young_02": 2,
+          "desert.thorn_shrub.young_03": 1,
+          "desert.violet_dry_shrub.young_01": 1,
+          "desert.barrel_cactus.young_03": 1,
+          "desert.thorn_shrub.adult_02": 4,
+          "desert.thorn_shrub.adult_03": 6,
+          "desert.desert_grass.young_03": 9,
+          "desert.golden_rosette.adult_01": 65,
+          "desert.golden_rosette.young_03": 19,
+          "desert.golden_rosette.adult_02": 58,
+          "desert.golden_rosette.young_02": 17,
+          "desert.desert_grass.young_01": 17,
+          "desert.desert_grass.adult_01": 51,
+          "desert.golden_rosette.young_01": 13,
+          "desert.desert_grass.young_02": 13,
+          "desert.golden_rosette.adult_03": 62,
+          "desert.desert_grass.adult_03": 48,
+          "desert.desert_grass.adult_02": 47,
+          "desert.sandstone_debris.adult_01": 16,
+          "desert.sandstone_debris.adult_02": 11,
+          "desert.sandstone_debris.young_02": 4,
+          "desert.sandstone_debris.adult_03": 16,
+          "desert.sandstone_debris.young_03": 4,
+          "desert.sandstone_debris.young_01": 4,
+          "desert.dry_branch_tree.adult_02": 1,
+          "desert.candelabra_cactus.young_03": 1,
+          "desert.thorn_shrub.young_01": 2,
+          "desert.candelabra_cactus.young_01": 1,
+          "desert.barrel_cactus.young_02": 1
+        },
+        "visibleDistantTrees": 0,
+        "foregroundPlantPixels": 58971,
+        "foregroundGroundPixels": 339598
+      },
+      "current": {
+        "width": 1152,
+        "height": 768,
+        "eye": [
+          74,
+          28,
+          -30
+        ],
+        "forward": [
+          0.29609606606089994,
+          -0.2083638983391518,
+          0.9321542820435739
+        ],
+        "tangent": 0.4800000000099512,
+        "totalInstances": 1465,
+        "submittedInstances": 580,
+        "plantPixels": 81421,
+        "unmatchedPlantPixels": 0,
+        "complete": true,
+        "visibleInstances": 559,
+        "visibleWithin150mXZ": 559,
+        "visibleWithin150m3D": 559,
+        "totalWithin150mXZ": 1424,
+        "visibleTrees": {
+          "desert.dry_branch_tree.adult_03": 0,
+          "desert.dry_branch_tree.adult_01": 5,
+          "desert.dry_branch_tree.young_02": 3,
+          "desert.dry_branch_tree.young_03": 1,
+          "desert.dry_branch_tree.adult_02": 1
+        },
+        "visibleTemplates": {
+          "desert.dry_branch_tree.adult_03": 0,
+          "desert.dry_branch_tree.adult_01": 5,
+          "desert.dry_branch_tree.young_02": 3,
+          "desert.dry_branch_tree.young_03": 1,
+          "desert.barrel_cactus.young_01": 3,
+          "desert.violet_dry_shrub.adult_03": 6,
+          "desert.thorn_shrub.adult_01": 4,
+          "desert.barrel_cactus.adult_03": 2,
+          "desert.candelabra_cactus.adult_01": 2,
+          "desert.barrel_cactus.adult_02": 6,
+          "desert.candelabra_cactus.adult_02": 8,
+          "desert.candelabra_cactus.adult_03": 1,
+          "desert.violet_dry_shrub.adult_01": 7,
+          "desert.thorn_shrub.young_02": 1,
+          "desert.candelabra_cactus.young_02": 2,
+          "desert.violet_dry_shrub.young_03": 4,
+          "desert.barrel_cactus.adult_01": 5,
+          "desert.violet_dry_shrub.adult_02": 4,
+          "desert.violet_dry_shrub.young_02": 2,
+          "desert.thorn_shrub.young_03": 1,
+          "desert.violet_dry_shrub.young_01": 1,
+          "desert.barrel_cactus.young_03": 1,
+          "desert.thorn_shrub.adult_02": 4,
+          "desert.thorn_shrub.adult_03": 6,
+          "desert.desert_grass.young_03": 9,
+          "desert.golden_rosette.adult_01": 65,
+          "desert.golden_rosette.young_03": 19,
+          "desert.golden_rosette.adult_02": 58,
+          "desert.golden_rosette.young_02": 17,
+          "desert.desert_grass.young_01": 17,
+          "desert.desert_grass.adult_01": 51,
+          "desert.golden_rosette.young_01": 13,
+          "desert.desert_grass.young_02": 13,
+          "desert.golden_rosette.adult_03": 62,
+          "desert.desert_grass.adult_03": 48,
+          "desert.desert_grass.adult_02": 47,
+          "desert.sandstone_debris.adult_01": 16,
+          "desert.sandstone_debris.adult_02": 11,
+          "desert.sandstone_debris.young_02": 4,
+          "desert.sandstone_debris.adult_03": 16,
+          "desert.sandstone_debris.young_03": 4,
+          "desert.sandstone_debris.young_01": 4,
+          "desert.dry_branch_tree.adult_02": 1,
+          "desert.candelabra_cactus.young_03": 1,
+          "desert.thorn_shrub.young_01": 2,
+          "desert.candelabra_cactus.young_01": 1,
+          "desert.barrel_cactus.young_02": 1
+        },
+        "visibleDistantTrees": 0,
+        "foregroundPlantPixels": 58971,
+        "foregroundGroundPixels": 339598
+      }
+    }
+  }
+]

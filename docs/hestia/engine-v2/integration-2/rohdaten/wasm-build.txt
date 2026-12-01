@@ -1,0 +1,345 @@
+   Compiling unicode-ident v1.0.27
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.1
+   Compiling libm v0.2.16
+   Compiling wasm-bindgen-shared v0.2.130
+   Compiling bytemuck v1.25.2
+   Compiling rustversion v1.0.23
+   Compiling rawpointer v0.2.1
+   Compiling heapless v0.8.0
+   Compiling byteorder v1.5.0
+   Compiling typenum v1.20.1
+   Compiling thiserror v2.0.21
+   Compiling serde_core v1.0.229
+   Compiling stable_deref_trait v1.2.1
+   Compiling bumpalo v3.20.4
+   Compiling smallvec v1.16.6
+   Compiling log v0.4.35
+   Compiling foldhash v0.2.0
+   Compiling zmij v1.0.23
+   Compiling downcast-rs v2.0.2
+   Compiling static_assertions v1.1.0
+   Compiling bitflags v2.13.2
+   Compiling serde_json v1.0.154
+   Compiling either v1.19.0
+   Compiling slab v0.4.12
+   Compiling arrayvec v0.7.8
+   Compiling serde v1.0.229
+   Compiling cfg-if v1.0.5
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling wide v1.7.1
+   Compiling hash32 v0.3.1
+   Compiling ena v0.14.4
+   Compiling hashbrown v0.17.2
+   Compiling num-traits v0.2.19
+   Compiling matrixmultiply v0.3.11
+   Compiling wasm-bindgen v0.2.130
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling approx v0.5.1
+   Compiling num-complex v0.4.6
+   Compiling num-integer v0.1.47
+   Compiling ordered-float v5.5.1
+   Compiling rstar v0.13.1
+   Compiling glam v0.33.12
+   Compiling num-rational v0.4.2
+   Compiling nalgebra-macros v0.3.0
+   Compiling profiling-procmacros v1.0.18
+   Compiling profiling v1.0.18
+   Compiling wasm-bindgen-macro-support v0.2.130
+   Compiling thiserror-impl v2.0.21
+   Compiling num-derive v0.5.1
+   Compiling serde_derive v1.0.229
+   Compiling simba v0.10.2
+   Compiling wasm-bindgen-macro v0.2.130
+   Compiling nalgebra v0.35.0
+   Compiling glamx v0.3.1
+   Compiling parry3d v0.31.1 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core\vendor\parry3d)
+   Compiling rapier3d v0.36.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core\vendor\rapier-r03\crates\rapier3d)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 1m 15s
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          2CB91789AF37D53D579421A374F606AAE24B4C9E045254D395324484E5CF8C3C       E:\DEV\Weltraum-Spiel\City33-RX\…
+   Compiling unicode-ident v1.0.27
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.1
+   Compiling libm v0.2.16
+   Compiling wasm-bindgen-shared v0.2.130
+   Compiling bytemuck v1.25.2
+   Compiling rustversion v1.0.23
+   Compiling byteorder v1.5.0
+   Compiling heapless v0.8.0
+   Compiling rawpointer v0.2.1
+   Compiling serde_core v1.0.229
+   Compiling stable_deref_trait v1.2.1
+   Compiling typenum v1.20.1
+   Compiling thiserror v2.0.21
+   Compiling foldhash v0.2.0
+   Compiling log v0.4.35
+   Compiling zmij v1.0.23
+   Compiling bumpalo v3.20.4
+   Compiling smallvec v1.16.6
+   Compiling static_assertions v1.1.0
+   Compiling slab v0.4.12
+   Compiling downcast-rs v2.0.2
+   Compiling serde v1.0.229
+   Compiling either v1.19.0
+   Compiling serde_json v1.0.154
+   Compiling arrayvec v0.7.8
+   Compiling bitflags v2.13.2
+   Compiling cfg-if v1.0.5
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.19
+   Compiling wide v1.7.1
+   Compiling hash32 v0.3.1
+   Compiling hashbrown v0.17.2
+   Compiling ena v0.14.4
+   Compiling num-traits v0.2.19
+   Compiling matrixmultiply v0.3.11
+   Compiling wasm-bindgen v0.2.130
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling approx v0.5.1
+   Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
+   Compiling rstar v0.13.1
+   Compiling ordered-float v5.5.1
+   Compiling glam v0.33.12
+   Compiling num-rational v0.4.2
+   Compiling nalgebra-macros v0.3.0
+   Compiling profiling-procmacros v1.0.18
+   Compiling wasm-bindgen-macro-support v0.2.130
+   Compiling profiling v1.0.18
+   Compiling thiserror-impl v2.0.21
+   Compiling num-derive v0.5.1
+   Compiling serde_derive v1.0.229
+   Compiling simba v0.10.2
+   Compiling wasm-bindgen-macro v0.2.130
+   Compiling nalgebra v0.35.0
+   Compiling glamx v0.3.1
+   Compiling parry3d v0.31.1 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core\vendor\parry3d)
+   Compiling rapier3d v0.36.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core\vendor\rapier-r03\crates\rapier3d)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 1m 12s
+SHA256          AF3145FFF8C61A88F9F247694200ED38AD5350EDBD01028A098275BEA06458FC       E:\DEV\Weltraum-Spiel\City33-RX\…
+   Compiling compiler_builtins v0.1.160 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\compiler-builtins\compiler-builtins)
+   Compiling core v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\core)
+   Compiling libc v0.2.191
+   Compiling object v0.39.1
+   Compiling std v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std)
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.1
+   Compiling wasm-bindgen-shared v0.2.130
+   Compiling libm v0.2.16
+   Compiling rustversion v1.0.23
+   Compiling bumpalo v3.20.4
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling heapless v0.8.0
+   Compiling thiserror v2.0.21
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling num-traits v0.2.19
+   Compiling matrixmultiply v0.3.11
+   Compiling wasm-bindgen v0.2.130
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling nalgebra-macros v0.3.0
+   Compiling profiling-procmacros v1.0.18
+   Compiling wasm-bindgen-macro-support v0.2.130
+   Compiling thiserror-impl v2.0.21
+   Compiling num-derive v0.5.1
+   Compiling serde_derive v1.0.229
+   Compiling wasm-bindgen-macro v0.2.130
+   Compiling rustc-std-workspace-core v1.99.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\rustc-std-workspace-core)
+   Compiling alloc v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc)
+   Compiling adler2 v2.0.1
+   Compiling cfg-if v1.0.4
+   Compiling memchr v2.8.3
+   Compiling rustc-demangle v0.1.28
+   Compiling rustc-literal-escaper v0.0.8
+   Compiling unwind v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\unwind)
+   Compiling dlmalloc v0.2.14
+   Compiling rustc-std-workspace-alloc v1.99.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\rustc-std-workspace-alloc)
+   Compiling panic_unwind v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\panic_unwind)
+   Compiling panic_abort v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\panic_abort)
+   Compiling gimli v0.34.0
+   Compiling std_detect v0.1.5 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std_detect)
+   Compiling miniz_oxide v0.9.1
+   Compiling hashbrown v0.17.1
+   Compiling addr2line v0.27.1
+   Compiling proc_macro v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\proc_macro)
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling pin-project-lite v0.2.18
+   Compiling cfg-if v1.0.5
+   Compiling futures-core v0.3.34
+   Compiling bytemuck v1.25.2
+   Compiling rawpointer v0.2.1
+   Compiling byteorder v1.5.0
+   Compiling either v1.19.0
+   Compiling typenum v1.20.1
+   Compiling stable_deref_trait v1.2.1
+   Compiling log v0.4.35
+   Compiling smallvec v1.16.6
+   Compiling foldhash v0.2.0
+   Compiling arrayvec v0.7.8
+   Compiling bitflags v2.13.2
+   Compiling static_assertions v1.1.0
+   Compiling downcast-rs v2.0.2
+   Compiling itoa v1.0.19
+   Compiling profiling v1.0.18
+   Compiling hashbrown v0.17.2
+   Compiling wide v1.7.1
+   Compiling hash32 v0.3.1
+   Compiling futures-util v0.3.34
+   Compiling ena v0.14.4
+   Compiling crossbeam-channel v0.5.17
+   Compiling approx v0.5.1
+   Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
+   Compiling ordered-float v5.5.1
+   Compiling rstar v0.13.1
+   Compiling glam v0.33.12
+   Compiling num-rational v0.4.2
+   Compiling js-sys v0.3.107
+   Compiling simba v0.10.2
+   Compiling web-sys v0.3.107
+   Compiling nalgebra v0.35.0
+   Compiling wasm_sync v0.1.2
+   Compiling rayon v1.12.0
+   Compiling wasm-bindgen-rayon v1.3.0
+   Compiling glamx v0.3.1
+   Compiling parry3d v0.31.1 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core\vendor\parry3d)
+   Compiling rapier3d v0.36.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core\vendor\rapier-r03\crates\rapier3d)
+warning: unused import: `crate::geometry::ColliderHandle`
+  --> vendor\rapier-r03\crates\rapier3d\..\..\src\pipeline\physics_pipeline\substep.rs:11:5
+   |
+11 | use crate::geometry::ColliderHandle;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rapier3d` (lib) generated 1 warning (run `cargo fix --lib -p rapier3d` to apply 1 suggestion)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 1m 30s
+SHA256          DE6B5CFB9BF540DD88C6AF8085FAA283791266F329922B3244419415B3FE7CA7       E:\DEV\Weltraum-Spiel\City33-RX\…
+   Compiling compiler_builtins v0.1.160 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\compiler-builtins\compiler-builtins)
+   Compiling core v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\core)
+   Compiling libc v0.2.191
+   Compiling object v0.39.1
+   Compiling std v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std)
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.1
+   Compiling wasm-bindgen-shared v0.2.130
+   Compiling libm v0.2.16
+   Compiling rustversion v1.0.23
+   Compiling bumpalo v3.20.4
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling heapless v0.8.0
+   Compiling serde_core v1.0.229
+   Compiling thiserror v2.0.21
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling num-traits v0.2.19
+   Compiling matrixmultiply v0.3.11
+   Compiling wasm-bindgen v0.2.130
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling nalgebra-macros v0.3.0
+   Compiling profiling-procmacros v1.0.18
+   Compiling wasm-bindgen-macro-support v0.2.130
+   Compiling thiserror-impl v2.0.21
+   Compiling num-derive v0.5.1
+   Compiling serde_derive v1.0.229
+   Compiling wasm-bindgen-macro v0.2.130
+   Compiling rustc-std-workspace-core v1.99.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\rustc-std-workspace-core)
+   Compiling alloc v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc)
+   Compiling memchr v2.8.3
+   Compiling adler2 v2.0.1
+   Compiling cfg-if v1.0.4
+   Compiling rustc-demangle v0.1.28
+   Compiling rustc-literal-escaper v0.0.8
+   Compiling unwind v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\unwind)
+   Compiling dlmalloc v0.2.14
+   Compiling rustc-std-workspace-alloc v1.99.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\rustc-std-workspace-alloc)
+   Compiling panic_abort v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\panic_abort)
+   Compiling panic_unwind v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\panic_unwind)
+   Compiling gimli v0.34.0
+   Compiling hashbrown v0.17.1
+   Compiling miniz_oxide v0.9.1
+   Compiling std_detect v0.1.5 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std_detect)
+   Compiling addr2line v0.27.1
+   Compiling proc_macro v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\proc_macro)
+   Compiling futures-core v0.3.34
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling cfg-if v1.0.5
+   Compiling pin-project-lite v0.2.18
+   Compiling bytemuck v1.25.2
+   Compiling rawpointer v0.2.1
+   Compiling byteorder v1.5.0
+   Compiling either v1.19.0
+   Compiling stable_deref_trait v1.2.1
+   Compiling typenum v1.20.1
+   Compiling smallvec v1.16.6
+   Compiling log v0.4.35
+   Compiling foldhash v0.2.0
+   Compiling arrayvec v0.7.8
+   Compiling bitflags v2.13.2
+   Compiling static_assertions v1.1.0
+   Compiling downcast-rs v2.0.2
+   Compiling itoa v1.0.19
+   Compiling profiling v1.0.18
+   Compiling hash32 v0.3.1
+   Compiling hashbrown v0.17.2
+   Compiling futures-util v0.3.34
+   Compiling ena v0.14.4
+   Compiling wide v1.7.1
+   Compiling crossbeam-channel v0.5.17
+   Compiling approx v0.5.1
+   Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
+   Compiling ordered-float v5.5.1
+   Compiling rstar v0.13.1
+   Compiling glam v0.33.12
+   Compiling num-rational v0.4.2
+   Compiling js-sys v0.3.107
+   Compiling simba v0.10.2
+   Compiling web-sys v0.3.107
+   Compiling nalgebra v0.35.0
+   Compiling wasm_sync v0.1.2
+   Compiling rayon v1.12.0
+   Compiling wasm-bindgen-rayon v1.3.0
+   Compiling glamx v0.3.1
+   Compiling parry3d v0.31.1 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core\vendor\parry3d)
+   Compiling rapier3d v0.36.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core\vendor\rapier-r03\crates\rapier3d)
+warning: unused import: `crate::geometry::ColliderHandle`
+  --> vendor\rapier-r03\crates\rapier3d\..\..\src\pipeline\physics_pipeline\substep.rs:11:5
+   |
+11 | use crate::geometry::ColliderHandle;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rapier3d` (lib) generated 1 warning (run `cargo fix --lib -p rapier3d` to apply 1 suggestion)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 1m 28s
+SHA256          33C54FC83906FEF34DA3FE1577B1A3DA29363B086303C55DC9985B85CC7AA1E4       E:\DEV\Weltraum-Spiel\City33-RX\…

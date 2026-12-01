@@ -1,0 +1,295 @@
+{
+  "runs": 372,
+  "bindings": 300,
+  "differences": 0,
+  "lanes": [
+    {
+      "variant": "scalar",
+      "lane": "0",
+      "threads": 0,
+      "runs": 31,
+      "differences": 0,
+      "sphereHash": "dba8cf55d2eee0b0",
+      "bindings": 0,
+      "sha256": "aee031f4da5889c997571491bb6bb1805b23f0eabfeb616da07d1e3fbb2d8046",
+      "file": "parity-scalar-0.json"
+    },
+    {
+      "variant": "scalar",
+      "lane": "rebuilt",
+      "threads": 0,
+      "runs": 31,
+      "differences": 0,
+      "sphereHash": "dba8cf55d2eee0b0",
+      "bindings": 30,
+      "sha256": "2cb91789af37d53d579421a374f606aae24b4c9e045254d395324484e5cf8c3c",
+      "file": "parity-scalar-rebuilt.json"
+    },
+    {
+      "variant": "scalar",
+      "lane": "1",
+      "threads": 1,
+      "runs": 31,
+      "differences": 0,
+      "sphereHash": "dba8cf55d2eee0b0",
+      "bindings": 30,
+      "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+      "file": "parity-scalar-1.json"
+    },
+    {
+      "variant": "scalar",
+      "lane": "2",
+      "threads": 2,
+      "runs": 31,
+      "differences": 0,
+      "sphereHash": "dba8cf55d2eee0b0",
+      "bindings": 30,
+      "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+      "file": "parity-scalar-2.json"
+    },
+    {
+      "variant": "scalar",
+      "lane": "4",
+      "threads": 4,
+      "runs": 31,
+      "differences": 0,
+      "sphereHash": "dba8cf55d2eee0b0",
+      "bindings": 30,
+      "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+      "file": "parity-scalar-4.json"
+    },
+    {
+      "variant": "scalar",
+      "lane": "6",
+      "threads": 6,
+      "runs": 31,
+      "differences": 0,
+      "sphereHash": "dba8cf55d2eee0b0",
+      "bindings": 30,
+      "sha256": "de6b5cfb9bf540dd88c6af8085faa283791266f329922b3244419415b3fe7ca7",
+      "file": "parity-scalar-6.json"
+    },
+    {
+      "variant": "simd",
+      "lane": "0",
+      "threads": 0,
+      "runs": 31,
+      "differences": 0,
+      "sphereHash": "56158ea3a33131c3",
+      "bindings": 0,
+      "sha256": "399c5ebcae0ddc63fc8a7e140247d812b655d0900b4b4443bc78d7e34e81467b",
+      "file": "parity-simd-0.json"
+    },
+    {
+      "variant": "simd",
+      "lane": "rebuilt",
+      "threads": 0,
+      "runs": 31,
+      "differences": 0,
+      "sphereHash": "56158ea3a33131c3",
+      "bindings": 30,
+      "sha256": "af3145fff8c61a88f9f247694200ed38ad5350edbd01028a098275bea06458fc",
+      "file": "parity-simd-rebuilt.json"
+    },
+    {
+      "variant": "simd",
+      "lane": "1",
+      "threads": 1,
+      "runs": 31,
+      "differences": 0,
+      "sphereHash": "56158ea3a33131c3",
+      "bindings": 30,
+      "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+      "file": "parity-simd-1.json"
+    },
+    {
+      "variant": "simd",
+      "lane": "2",
+      "threads": 2,
+      "runs": 31,
+      "differences": 0,
+      "sphereHash": "56158ea3a33131c3",
+      "bindings": 30,
+      "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+      "file": "parity-simd-2.json"
+    },
+    {
+      "variant": "simd",
+      "lane": "4",
+      "threads": 4,
+      "runs": 31,
+      "differences": 0,
+      "sphereHash": "56158ea3a33131c3",
+      "bindings": 30,
+      "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+      "file": "parity-simd-4.json"
+    },
+    {
+      "variant": "simd",
+      "lane": "6",
+      "threads": 6,
+      "runs": 31,
+      "differences": 0,
+      "sphereHash": "56158ea3a33131c3",
+      "bindings": 30,
+      "sha256": "33c54fc83906fef34da3fe1577b1a3da29363b086303c55dc9985b85cc7aa1e4",
+      "file": "parity-simd-6.json"
+    }
+  ],
+  "archivedHashesDifferentFromE8": [
+    {
+      "variant": "scalar",
+      "case": "Archiv-2",
+      "original": "f9113d9b138984f1",
+      "e8": "a58bce174db140a8",
+      "previousWasmSha256": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-4",
+      "original": "e53226403f1f8730",
+      "e8": "0591005e41652170",
+      "previousWasmSha256": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-5",
+      "original": "12350e97aaea990a",
+      "e8": "51a473c77d21b07d",
+      "previousWasmSha256": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-6",
+      "original": "276e2817c986cb40",
+      "e8": "6bfd79d79f520eac",
+      "previousWasmSha256": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-7",
+      "original": "a701bad011865123",
+      "e8": "c3b643c6faeade16",
+      "previousWasmSha256": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-8",
+      "original": "224d516e4fad31f3",
+      "e8": "a0d213e6dfb1db65",
+      "previousWasmSha256": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-10",
+      "original": "6002d1ecccf44147",
+      "e8": "3575db2adda2b002",
+      "previousWasmSha256": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-11",
+      "original": "b37b5bff58d8ae91",
+      "e8": "c11686659e8bc7b7",
+      "previousWasmSha256": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-12",
+      "original": "211d5e98ade296a1",
+      "e8": "e42c74d3502dfe98",
+      "previousWasmSha256": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-13",
+      "original": "406cceabef56b1ce",
+      "e8": "585e92ae30ec54ce",
+      "previousWasmSha256": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-14",
+      "original": "89ce390c547c468c",
+      "e8": "e830e5ae8afe29e0",
+      "previousWasmSha256": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-15",
+      "original": "b3b21cd0067a3677",
+      "e8": "b49611a49ff3ea61",
+      "previousWasmSha256": "90db01e74b80e60850890036afba9e3a4a2f968bf83ddab5af64c56fdacf0106"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-16",
+      "original": "12350e97aaea990a",
+      "e8": "51a473c77d21b07d",
+      "previousWasmSha256": "61cc6c09f8ee9c0076264bb30bb436bd121bcd8286901596d332d361a1ea0e2e"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-17",
+      "original": "276e2817c986cb40",
+      "e8": "6bfd79d79f520eac",
+      "previousWasmSha256": "61cc6c09f8ee9c0076264bb30bb436bd121bcd8286901596d332d361a1ea0e2e"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-18",
+      "original": "a701bad011865123",
+      "e8": "c3b643c6faeade16",
+      "previousWasmSha256": "61cc6c09f8ee9c0076264bb30bb436bd121bcd8286901596d332d361a1ea0e2e"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-19",
+      "original": "224d516e4fad31f3",
+      "e8": "a0d213e6dfb1db65",
+      "previousWasmSha256": "61cc6c09f8ee9c0076264bb30bb436bd121bcd8286901596d332d361a1ea0e2e"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-21",
+      "original": "6002d1ecccf44147",
+      "e8": "3575db2adda2b002",
+      "previousWasmSha256": "61cc6c09f8ee9c0076264bb30bb436bd121bcd8286901596d332d361a1ea0e2e"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-22",
+      "original": "b37b5bff58d8ae91",
+      "e8": "c11686659e8bc7b7",
+      "previousWasmSha256": "61cc6c09f8ee9c0076264bb30bb436bd121bcd8286901596d332d361a1ea0e2e"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-23",
+      "original": "211d5e98ade296a1",
+      "e8": "e42c74d3502dfe98",
+      "previousWasmSha256": "61cc6c09f8ee9c0076264bb30bb436bd121bcd8286901596d332d361a1ea0e2e"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-24",
+      "original": "406cceabef56b1ce",
+      "e8": "585e92ae30ec54ce",
+      "previousWasmSha256": "61cc6c09f8ee9c0076264bb30bb436bd121bcd8286901596d332d361a1ea0e2e"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-25",
+      "original": "89ce390c547c468c",
+      "e8": "e830e5ae8afe29e0",
+      "previousWasmSha256": "61cc6c09f8ee9c0076264bb30bb436bd121bcd8286901596d332d361a1ea0e2e"
+    },
+    {
+      "variant": "scalar",
+      "case": "Archiv-26",
+      "original": "b3b21cd0067a3677",
+      "e8": "b49611a49ff3ea61",
+      "previousWasmSha256": "61cc6c09f8ee9c0076264bb30bb436bd121bcd8286901596d332d361a1ea0e2e"
+    }
+  ]
+}
