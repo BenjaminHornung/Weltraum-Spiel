@@ -47,6 +47,19 @@ Die Windows-Release-Messung am Kernstand `9d953026` reproduziert die Größenord
 
 Wiederholbar im Ordner `engine/hestia-core` mit `cargo test --release --locked --lib structure::voxel_scene::tests::measure_idle_snapshot_handoff -- --exact --ignored --nocapture`. Die äußere Wanduhr umschließt nur `world.step()`. Die Abholung des ersten Snapshots dauerte separat 6,17 bis 7,38 ms.
 
+### Prüfung der Messwerterfassung
+
+Bei fester Übersichtskamera im sichtbaren Chrome auf der RX 7900 XTX wurde die vollständige Zellbilanz in allen 480 aufgezeichneten Ruheschritten geprüft. Die vier Läufe endeten jeweils mit `6f76970cfcf45fd7`. Für alle 256 gerenderten Bilder im Messfenster lag eine WebGPU-Zeitstempelabfrage vor. Das Messfenster umfasst die Simulationsschritte 1 bis 120. Das Startbild vor Schritt 1 ist ausgenommen. Ein Kameratest folgte nach Abschluss des Messfensters.
+
+| Ausführung | Kern p95 / max. (ms) | GPU p95 / max. (ms) | Höchste Summe über 60 aufeinanderfolgende Schritte (ms) |
+|---|---:|---:|---:|
+| [Scalar 1](browser/s01-messung-scalar/stadtblock-Stadtblock-Kern-803a0-Kamera-im-normalen-Einstieg/stadtansicht.json) | 0,1 / 1,7 | 0,201 / 0,202 | 2,5 |
+| [Scalar 2](browser/s01-messung-scalar/stadtblock-Stadtblock-Kern-803a0-Kamera-im-normalen-Einstieg-repeat1/stadtansicht.json) | 0,1 / 1,9 | 0,201 / 0,207 | 2,9 |
+| [SIMD 1](browser/s01-messung-simd/stadtblock-Stadtblock-Kern-803a0-Kamera-im-normalen-Einstieg/stadtansicht.json) | 0,1 / 3,0 | 0,200 / 0,204 | 4,1 |
+| [SIMD 2](browser/s01-messung-simd/stadtblock-Stadtblock-Kern-803a0-Kamera-im-normalen-Einstieg-repeat1/stadtansicht.json) | 0,1 / 2,7 | 0,201 / 0,207 | 3,7 |
+
+Die Rohdaten enthalten p50, p95, p99 und Maximum, Schritte über 16,7 ms, GPU-Messlücken sowie Belegung und Körperzahlen je Simulationsschritt. Ein negativer Kontrollversuch mit Kopien der Messdaten bestätigte, dass die Auswertung einen doppelten Schritt und eine fehlende Zelle zurückweist. Fehlende GPU-Zeitstempel bleiben als fehlende Werte sichtbar.
+
 ## Sechs Stadtfälle
 
 | Nr. | Fall | Nachweis in der Stadtwelt |

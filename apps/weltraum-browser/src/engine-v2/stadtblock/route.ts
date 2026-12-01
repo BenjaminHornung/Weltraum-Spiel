@@ -34,7 +34,7 @@ interface ToyCore {
 interface Graphics {
   adapterInfo: unknown;
   canRender(): boolean;
-  render(view: View, options: { recordGpuTime: false }): { done: Promise<unknown> };
+  render(view: View, options: { recordGpuTime: boolean }): { done: Promise<unknown>; gpu?: Promise<{frameMs:number}> };
   updateToyPose(index: number, pose: Float32Array): void;
   dispose(): void;
 }
@@ -117,12 +117,14 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
   let city: { occupiedCells: number; step: number } | undefined;
   let cityStepPending = false;
   const idleSamples: CityIdleStep[] = [];
+  const gpuFrames: {frame:number;step:number;frameMs:number|null}[] = [];
+  let pendingGpuFrames = 0;
   function snapshot() {
     return { state:root.dataset.state, error:fault, frames, renderedStep, renderedCamera, camera:mode, eye:view?.eye.toArray(),
       projection:view && { forward:view.forward.toArray(), right:view.right.toArray(), up:view.up.toArray(),
         tangent:view.tangent, aspect:canvas.clientWidth/Math.max(1,canvas.clientHeight) },
       adapter:graphics?.adapterInfo, variant, city, exhibitOrigin:exhibit ? exhibitOrigin : undefined,
-      stepSamples:stepSamples.slice(), idleSamples:idleSamples.slice(),
+      stepSamples:stepSamples.slice(), idleSamples:idleSamples.slice(), gpuFrames:gpuFrames.slice(), pendingGpuFrames,
       toy:toy && { action, released:toy.released, moving:toy.moving, settled:toy.settled, step:toy.stepCount,
         cells:toy.cellCount, particleCells:toy.particleCells, instances:toy.instanceCount,
         poses:Array.from({length:toy.instanceCount},(_,i)=>Array.from(toy!.pose(i))) } };
@@ -280,9 +282,21 @@ export async function startStadtblock(params: URLSearchParams, graphicsFactory: 
           status.textContent = "Stapel zur Ruhe gekommen.";
         }
         if (!document.hidden && graphics.canRender()) {
-          void graphics.render(view,{recordGpuTime:false}).done.catch(error => fail(String(error)));
+          const step = toy?.stepCount ?? city?.step ?? 0;
+          const recordGpuTime = measure && !!city && step >= 1 && step <= 120;
+          const frame = graphics.render(view,{recordGpuTime});
+          void frame.done.catch(error => fail(String(error)));
           frames++;
-          renderedStep = toy?.stepCount ?? city?.step ?? 0;
+          if (recordGpuTime) {
+            const sample: {frame:number; step:number; frameMs:number|null} = {frame:frames, step, frameMs:null};
+            gpuFrames.push(sample);
+            if (frame.gpu) {
+              pendingGpuFrames++;
+              void frame.gpu.then(times => { sample.frameMs = times.frameMs; })
+                .catch(error => fail(String(error))).finally(() => pendingGpuFrames--);
+            }
+          }
+          renderedStep = step;
           renderedCamera = mode;
           showReleasePose = false;
         }

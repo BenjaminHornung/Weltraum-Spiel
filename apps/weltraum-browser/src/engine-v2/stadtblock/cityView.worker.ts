@@ -27,10 +27,9 @@ interface CityCore {
   World: { material_id(name: string): number };
 }
 
-export interface CityIdleStep {
-  step: number;
-  totalMs: number;
-  physicsMs: number;
+export interface CityIdleStep extends Pick<StepReport, "step" | "totalMs" | "physicsMs" | "initialCells"
+  | "terrainCells" | "bodyCells" | "particleCells" | "directRemovedCellsTotal" | "unspawnedCells"
+  | "activeBodies" | "bodyCount"> {
   stateHash?: string;
 }
 
@@ -96,6 +95,9 @@ async function load({ moduleUrl, wasmUrl, measure }: CityViewStart) {
           step = report.step;
           if (measure && step <= 120) {
             samples.push({ step, totalMs:report.totalMs, physicsMs:report.physicsMs,
+              initialCells:report.initialCells, terrainCells:report.terrainCells, bodyCells:report.bodyCells,
+              particleCells:report.particleCells, directRemovedCellsTotal:report.directRemovedCellsTotal,
+              unspawnedCells:report.unspawnedCells, activeBodies:report.activeBodies, bodyCount:report.bodyCount,
               stateHash:step === 120 ? world.state_hash() : undefined });
           }
         }
