@@ -309,6 +309,25 @@ Die Zeiten gelten für den Rechner des Planers und für den zweiten Lauf, in dem
   - Gelaufen (kopfloses Chromium, ohne Bild, Rechner des Planers): 14 von 14 Läufen (sieben Fälle, zwei Bauarten), Zellbilanz in jedem Schritt richtig. Ruhelauf mit Prüfsumme `6f76970cfcf45fd7` wie unter Windows. Direkt entfernte Zellen nach dem Eingriff wie nativ; nur der Viadukt fällt (83.347 gelöste Zellen, kein Körper mehr wach ab Schritt 919 ohne SIMD und 1.107 mit SIMD). Vom Planer wiederholt: Fall F3 in beiden Bauarten, Prüfsummen gleich.
   - **Nicht gelaufen: alles mit Bild.** Der Renderer startet auf dem Software-Treiber nicht (auch der Sprengplatz bricht dort ab). Ungesehen sind damit die Seite selbst, die Stofffarben, das Zeichnen von Trümmern und Partikeln und die festen Kameras. `npm run build` und die vollen Unit-Tests laufen hier nicht, weil ein gebautes Fremdpaket fehlt (`vendor/rapier-phy01-positive-margin-r05/dist`); die Typprüfung meldet in den Engine-Dateien nichts.
   - Rest für den lokalen Agenten: auf der RX 7900 XTX bauen, die Vergleichsläufe von Lagune, Wüste und Sprengplatz wiederholen (geteilte Dateien wurden angefasst), die Stadtroute ansehen und nachbessern, den Messlauf mit Bild fahren.
+- **Messung auf der RX 7900 XTX (01.12. abends, neuer lokaler Agent, Commit `de558e3b` auf demselben Branch; vom Planer geprüft: Bericht gelesen, alle 28 Läufe aus den Rohdaten nachgerechnet, Diff gelesen, Bilder angesehen): Paket 3.3 ist abgenommen, 7 von 7 Fällen.**
+  - 28 Läufe im sichtbaren Chrome (sieben Fälle, ohne und mit SIMD, je zweimal): 21.364 Schritte ohne einen Fehler in der Zellbilanz; die zwei Wiederholungen je Bauart haben dieselbe Prüfsumme, und sie gleicht dem Lauf ohne Bild unter Linux. 140 Bilder, 1.121 Bildzeiten der Grafikkarte.
+  - Die Liste der Eingriffe ist unverändert. Geändert wurden nur die Kameras, eine Korrektur im Stadtmesh (ein reiner Stoffwechsel baut das Netz neu) und die Klickposition in einem Sprengplatz-Test (fester Bildpunkt statt Rechnung aus der Kamera).
+  - Bilder: Die Stadt steht mit Stofffarben und Schatten. Der Viadukt bricht sichtbar zusammen (Fahrbahn zerlegt sich, Trümmer in Stofffarben). Wohnhaus b steht nach fünf entfernten Stützen sichtbar auf zwei Stützen und dem Kern; Tank und Halle ebenso auf Resten.
+
+| Fall | direkt entfernt | durch Standregel gelöst | Körper höchstens | Kernzeit p95 / Höchstwert | Bildzeit p95 | kein Körper wach ab Schritt |
+|---|---:|---:|---:|---:|---:|---:|
+| Ruhe | 0 | 0 | 0 | 0,1 / 2,7 ms | 0,3 ms | 1 |
+| F1 Wohnhaus a | 612 | 0 | 14 | 0,3–0,5 / 20,1 ms | 1,4 ms | 121–122 |
+| F2 Wohnhaus b | 890 | 0 | 7–8 | 2,5–2,7 / 18,5 ms | 1,5–1,7 ms | 377–392 |
+| F3 Kugeltank | 776 | 0 | 12 | 0,2–0,3 / 17,8 ms | 1,9–2,4 ms | 284–301 |
+| F4 Viadukt | 1.730–1.738 | 83.347 | 182–192 | 7,2–8,2 / 18,9 ms | 2,6–2,7 ms | 919 ohne SIMD, 1.107 mit SIMD |
+| F5 Containerstapel | 5.241–5.328 | 0 | 88–90 | 4,9–5,4 / 22,8 ms | 2,6–2,9 ms | 319 mit SIMD; ohne SIMD nach 900 Schritten noch 83 wach |
+| F6 Werkhalle | 1.219 | 0 | 56–58 | 2,5–3,0 / 17,3 ms | 1,9–2,0 ms | 375–385 |
+
+  - Viadukt im Einzelnen: Physik p95 5,5 bis 6,3 ms; ohne SIMD sind in der schlechtesten Sekunde 80 % der Kernzeit Physik. 0 bis 3 Schritte über 16,7 ms. Von den gelösten Zellen enden 29.084 (mit SIMD) bis 36.513 (ohne SIMD) als Partikel, das sind 35 bis 44 %.
+  - Gegenprüfung der anderen Routen: Lagune 12 von 12 (0 von 12.441.600 Pixeln verschieden), Wüste 10 von 10 (nach Ruhe des Kerns alle 2.073.600 Pixel gleich; vier frühe Bilder weichen um 17 bis 34 Pixel ab, der Bau vor dem Umbau weicht dort genauso ab), Sprengplatz 7 von 7.
+  - Offen: (1) Partikel haben keine Stofffarbe, weil der Kern für Partikel keinen Stoff ausgibt. (2) Volle Unit-Suite: 51 von 3.529 Tests rot, alle im alten Teil der Anwendung (HVP, R05-Bindung, Windows-Pfade, alter Tragwerk-Test), keiner in der Engine V2; 16 davon sind auf dem Stand vor dem Umbau nachgestellt, für die übrigen fehlt der Vergleich. (3) Gemessen wurde in Folgen einzelner Schritte, nicht im laufenden 60-Hz-Betrieb. (4) In fast jedem Fall kostet der Schritt mit dem Eingriff einmalig 15 bis 23 ms.
+  - Was der Planer daraus zieht: Die Stadt ist als Testgelände brauchbar. Der Viadukt ist der Prüffall für Threads (Physik füllt den Schritt) und für die Schuttschicht (ein Drittel der Masse wird zu Partikeln). Wohnhaus b, Tank und Halle sind die Prüffälle für „Tragfähigkeit, Stufe 1". Der Containerstapel ohne SIMD ist ein Prüffall für die Ruheerkennung.
 
 ## 6. Recherche (ChatGPT Pro) und Urteil des Planers
 
@@ -896,8 +915,8 @@ Reihenfolge nach der Gesamtauswertung vom 01.12. (ersetzt die frühere Liste; 2.
 
 Kernspur:
 
-1. Zusammenführung von Kern 2.3d und Lagune 3.1 (läuft beim Agenten von 3.1).
-2. Kernpaket „Stoffe, harte Grenzen und Schuttschicht": Stoffkatalog im Kern (echte Stoffe je Zelle, Katalogversion); Obergrenze für Eingriffe je Schritt, faire Bedienung von Bruchplanung und Rückführung, Größengrenze im Partikel-Ausweichweg, jedes verschwundene Material als Ereignis; Partikel tragen Stoff und Form; Schuttschicht nach dem Datenvertrag der Rechenprobe, zunächst ohne Wasser.
+1. Zusammenführung 2 (Stand 01.12. abends): Paket 3.2 (`aa1893ca`), Paket 3.3 mit Stadtroute (`de558e3b` auf `feature/hestia-engine-v2-paket-3-3-browser`) und Kern mit Threads (`22d77087`) in einen Branch. Dabei ein Kern je Bauart: Der Stadtlader kommt in die normalen WASM-Dateien, die Stadtkopien entfallen; die Welten müssen unverändert bleiben (Prüfsummen aller 31 Fälle und der sieben Stadtfälle), Aufzeichnungen werden an die neuen Dateien gebunden. Dazu der Viadukt mit Threads und die Einordnung der 51 roten Unit-Tests.
+2. Kernpaket „Stoffe, harte Grenzen und Schuttschicht": Stoffkatalog im Kern (echte Stoffe je Zelle, Katalogversion); Obergrenze für Eingriffe je Schritt, faire Bedienung von Bruchplanung und Rückführung, Größengrenze im Partikel-Ausweichweg, jedes verschwundene Material als Ereignis; Partikel tragen Stoff und Form (der Kern gibt den Stoff je Partikel aus, damit sie ihre Farbe behalten); Schuttschicht nach dem Datenvertrag der Rechenprobe, zunächst ohne Wasser.
 3. Kernpaket „Tragfähigkeit, Stufe 1": begrenzte Auflagerkräfte an der Basis aufliegender Stücke (Regel R, billige Fassung) und Druck je Schnitt (Regel D); der überlastete Querschnitt wird zu Schutt, damit der obere Teil fällt; hängende Teile auf Zug prüfen; Kraglänge auch für Fels und zusammengeführt mit einer festen Spannweite je Stoff; Aufstandsfläche nur aus Kontakten von unten; Auflage für liegenden Schutt.
 4. Große Welt: Ladezustände, Änderungsketten, kompakter Zusammenhang mit frühem Ausstieg.
 5. Wasser. Danach Explosion nach Energie (braucht Stoffe und Schuttschicht), dann Wetter. Feuer zuletzt, mit einem eigenen einfachen Spielmodell.
