@@ -1,10 +1,12 @@
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 
 use rapier3d::math::{Pose, Vector};
 use rapier3d::prelude::{ColliderHandle, PhysicsWorld, RigidBodyHandle};
 
 use crate::material::material;
-use crate::structure::{CELL_METERS, Cell};
+use crate::sprengplatz::{RegionBox, Voronoi};
+use crate::structure::{CELL_METERS, Cell, Face, Voxel, neighbors};
+use crate::work::WorkBudget;
 
 const MIN_CLOSING_SPEED: f32 = 0.75;
 
@@ -13,6 +15,7 @@ pub struct Motion {
     pub center: Vector,
     pub linear: Vector,
     pub angular: Vector,
+    pub specific_kinetic_energy: f32,
 }
 
 impl Motion {
@@ -21,16 +24,17 @@ impl Motion {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(serde::Serialize, Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Target {
     Terrain { cell: Cell, material: u8 },
     Body { id: u32, cell: Cell },
 }
 
-#[derive(Clone, Copy)]
+#[derive(serde::Serialize, Clone, Copy)]
 pub struct PendingImpact {
     pub target: Target,
     pub force_n: f32,
+    pub energy_j_kg: f32,
 }
 
 pub struct ContactLoad {
@@ -38,17 +42,20 @@ pub struct ContactLoad {
     pub point: Vector,
     pub inward: Vector,
     pub force_n: f32,
+    pub energy_j_kg: f32,
 }
 
 struct ForceWitness {
     force_n: f32,
+    energy_j_kg: f32,
     normal: Vector,
     first: Vector,
     second: Vector,
 }
 
-pub fn breaks(material_id: u8, force_n: f32) -> bool {
-    force_n > material(material_id).strength_n
+pub fn breaks(material_id: u8, force_n: f32, energy_j_kg: f32) -> bool {
+    let material = material(material_id);
+    force_n > material.strength_n && energy_j_kg > material.fracture_energy_j_kg
 }
 
 pub(crate) fn body_force(
@@ -89,12 +96,12 @@ pub(crate) fn body_force(
 pub fn sample(
     world: &PhysicsWorld,
     motions: &HashMap<RigidBodyHandle, Motion>,
+    step_dt: f32,
 ) -> Vec<ContactLoad> {
     let mut loads = Vec::new();
     if motions.is_empty() {
         return loads;
     }
-    let dt = world.integration_parameters.dt;
     for pair in world.contact_pairs() {
         let handles = [pair.collider1, pair.collider2];
         let previous = handles.map(|handle| {
@@ -117,26 +124,33 @@ pub fn sample(
                     continue;
                 };
                 let impulse = point.data.impulse.max(0.0);
-                force += impulse / dt;
+                force += impulse / step_dt;
                 if impulse > peak {
                     peak = impulse;
-                    witness = Some(
-                        manifold
-                            .data
-                            .solver_contact_world_points(contact, &world.bodies),
-                    );
+                    witness = Some(contact);
                 }
             }
-            let Some((p1, p2)) = witness else { continue };
+            let Some(witness) = witness else { continue };
+            let (p1, p2) = manifold
+                .data
+                .solver_contact_world_points(witness, &world.bodies);
             let v1 = previous[0].map_or(Vector::ZERO, |motion| motion.at(p1));
             let v2 = previous[1].map_or(Vector::ZERO, |motion| motion.at(p2));
-            if !(force.is_finite() && (v1 - v2).dot(normal) >= MIN_CLOSING_SPEED)
+            let closing_speed = (v1 - v2).dot(normal);
+            if !(force.is_finite() && closing_speed >= MIN_CLOSING_SPEED)
                 || strongest.as_ref().is_some_and(|old| old.force_n >= force)
             {
                 continue;
             }
             strongest = Some(ForceWitness {
                 force_n: force,
+                // A slender rotating body can first land close to its pivot;
+                // its contact-point speed alone misses the energy in the shaft.
+                energy_j_kg: previous
+                    .iter()
+                    .flatten()
+                    .map(|motion| motion.specific_kinetic_energy)
+                    .fold(0.5 * closing_speed.powi(2), f32::max),
                 normal,
                 first: p1,
                 second: p2,
@@ -144,6 +158,7 @@ pub fn sample(
         }
         if let Some(ForceWitness {
             force_n,
+            energy_j_kg,
             normal,
             first,
             second,
@@ -154,12 +169,14 @@ pub fn sample(
                 point: first,
                 inward: -normal,
                 force_n,
+                energy_j_kg,
             });
             loads.push(ContactLoad {
                 collider: handles[1],
                 point: second,
                 inward: normal,
                 force_n,
+                energy_j_kg,
             });
         }
     }
@@ -171,4 +188,167 @@ pub fn sample(
         })
     });
     loads
+}
+
+#[derive(serde::Serialize)]
+pub(crate) struct BodyFracture {
+    pub body_id: u32,
+    impact_cell: Cell,
+    depth_squared: f32,
+    seed: u64,
+    region_box: RegionBox,
+    scale: i32,
+    patterns: [Option<Voronoi>; crate::material::COUNT],
+    #[serde(serialize_with = "crate::checksum::sorted_map")]
+    regions: HashMap<Cell, AssignedVoxel>,
+    classified: usize,
+    next_member: usize,
+    current_region: usize,
+    component: Vec<Voxel>,
+    visited: usize,
+    groups: Vec<Vec<Voxel>>,
+    chip: Option<Voxel>,
+}
+
+#[derive(serde::Serialize)]
+struct AssignedVoxel {
+    material: u8,
+    region: usize,
+}
+
+#[derive(serde::Serialize)]
+pub(crate) struct BodySplit {
+    pub body_id: u32,
+    pub chip: Option<Voxel>,
+    pub fragments: Vec<Vec<Voxel>>,
+}
+
+impl BodyFracture {
+    pub(crate) fn new(
+        body_id: u32,
+        origin: Cell,
+        size: [i32; 3],
+        members: &[Voxel],
+        impact_cell: Cell,
+        energy_j_kg: f32,
+        seed: u64,
+    ) -> Self {
+        let index = members
+            .binary_search_by_key(&impact_cell.order_zyx(), |voxel| voxel.cell.order_zyx())
+            .expect("impact cell belongs to the body");
+        let chip = members[index];
+        let material = material(chip.material_id);
+        let excess = (energy_j_kg / material.fracture_energy_j_kg - 1.0).max(0.0);
+        let span = material.fracture_cells.into_iter().max().unwrap() as f32;
+        let diagonal = Vector::from_array(size.map(|axis| axis as f32)).length();
+        let (scale, depth) = match members.len() {
+            20_000.. => (4, diagonal * (0.55 + 0.7 * excess.sqrt())),
+            3_000.. => (2, diagonal * (0.30 + 0.65 * excess.sqrt())),
+            _ => (1, (span * excess.sqrt()).max(2.0)),
+        };
+        Self {
+            body_id,
+            impact_cell,
+            depth_squared: depth.powi(2),
+            seed,
+            region_box: RegionBox::new(origin.0, size),
+            scale,
+            patterns: std::array::from_fn(|_| None),
+            regions: HashMap::with_capacity(members.len()),
+            classified: 0,
+            next_member: 0,
+            current_region: 0,
+            component: Vec::new(),
+            visited: 0,
+            groups: Vec::new(),
+            chip: Some(chip),
+        }
+    }
+
+    pub(crate) fn advance(
+        &mut self,
+        members: &[Voxel],
+        released_faces: &BTreeSet<Face>,
+        work: &mut WorkBudget,
+    ) -> Option<BodySplit> {
+        while self.classified < members.len() {
+            if !work.try_charge(1) {
+                return None;
+            }
+            for &voxel in members[self.classified..].iter().take(4) {
+                if voxel.cell == self.impact_cell {
+                    continue;
+                }
+                let distance_squared: i32 = (0..3)
+                    .map(|axis| (voxel.cell.0[axis] - self.impact_cell.0[axis]).pow(2))
+                    .sum();
+                let region = if distance_squared as f32 <= self.depth_squared {
+                    let pattern =
+                        self.patterns[voxel.material_id as usize].get_or_insert_with(|| {
+                            let size = material(voxel.material_id)
+                                .fracture_cells
+                                .map(|n| n * self.scale);
+                            Voronoi::new(self.seed, self.region_box, size)
+                        });
+                    1 + pattern.region(voxel.cell) * crate::material::COUNT
+                        + voxel.material_id as usize
+                } else {
+                    0
+                };
+                self.regions.insert(
+                    voxel.cell,
+                    AssignedVoxel {
+                        material: voxel.material_id,
+                        region,
+                    },
+                );
+            }
+            self.classified += 4;
+        }
+        while work.try_charge(1) {
+            for _ in 0..4 {
+                if let Some(&voxel) = self.component.get(self.visited) {
+                    self.visited += 1;
+                    self.visit_neighbors(voxel.cell, released_faces);
+                    continue;
+                }
+                if !self.component.is_empty() {
+                    let mut component = std::mem::take(&mut self.component);
+                    component.sort_unstable_by_key(|voxel| voxel.cell.order_zyx());
+                    self.groups.push(component);
+                    self.visited = 0;
+                }
+                let Some(&voxel) = members.get(self.next_member) else {
+                    return Some(BodySplit {
+                        body_id: self.body_id,
+                        chip: self.chip.take(),
+                        fragments: std::mem::take(&mut self.groups),
+                    });
+                };
+                self.next_member += 1;
+                if let Some(voxel_region) = self.regions.remove(&voxel.cell) {
+                    self.current_region = voxel_region.region;
+                    self.component.push(voxel);
+                }
+            }
+        }
+        None
+    }
+
+    fn visit_neighbors(&mut self, cell: Cell, released_faces: &BTreeSet<Face>) {
+        for (neighbor, face) in neighbors(cell) {
+            if self
+                .regions
+                .get(&neighbor)
+                .is_some_and(|voxel| voxel.region == self.current_region)
+                && !released_faces.contains(&face)
+            {
+                let voxel = self.regions.remove(&neighbor).unwrap();
+                self.component.push(Voxel {
+                    cell: neighbor,
+                    material_id: voxel.material,
+                });
+            }
+        }
+    }
 }

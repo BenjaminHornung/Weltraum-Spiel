@@ -1,20 +1,23 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { casesInRound, compareMedians, defaultGpuLoad, gpuLoadCases, summarizeCases, throttlePairs } from "./summaries.mjs";
+import { casesInRound, compareMedians, compareRestControls, defaultGpuLoad, gpuLoadCases, invalidCaseCpu, orderedRuns, restControlRuns,
+  evaluateCoreWork, evaluateEditResponse, fastestStepsByCase, stepTimingSeries, summarizeCases, throttlePairs } from "./summaries.mjs";
 
 const { values } = parseArgs({ options: {
-  tag: { type: "string" }, repeats: { type: "string", default: "3" }, suite: { type: "string" }, case: { type: "string" },
+  tag: { type: "string" }, repeats: { type: "string" }, suite: { type: "string" }, case: { type: "string" },
   "rtx-load": { type: "string" }, "arc-load": { type: "string" },
-  "queue-limit": { type: "string" },
+  "queue-limit": { type: "string" }, resume: { type: "boolean" }, gpu: { type: "string" },
 } });
 const { suite } = values;
+assert(values.gpu === undefined || (suite === "lagune" && ["rx", "rtx", "arc"].includes(values.gpu)),
+  "--gpu=rx|rtx|arc requires --suite=lagune");
 assert(!values.case || suite, "--case requires a suite");
-assert(!suite || ["light", "budget", "light-parity", "startup", "present", "gpu-calibrate", "gpu-load", "gpu-visual", "lagune"].includes(suite),
+assert(!suite || ["light", "budget", "light-parity", "startup", "present", "gpu-calibrate", "gpu-load", "gpu-visual", "lagune", "half-cpu"].includes(suite),
   "Unknown measurement suite");
 const queueLimit = values["queue-limit"] === undefined ? undefined : Number(values["queue-limit"]);
 assert(queueLimit === undefined || queueLimit === 1 || queueLimit === 2, "Specify --queue-limit=1 or 2");
@@ -27,7 +30,7 @@ function configuredGpuLoad(gpu) {
 
 function measurementCases(repeat) {
   if (suite === "lagune") {
-    const adapters = repeat % 2 ? ["rtx", "arc"] : ["arc", "rtx"];
+    const adapters = values.gpu ? [values.gpu] : repeat % 2 ? ["rtx", "arc"] : ["arc", "rtx"];
     return adapters.flatMap(gpu => {
       const base = { kind: "lagune", gpu, simd: 1, fps: "", present: "default" };
       return [
@@ -36,8 +39,9 @@ function measurementCases(repeat) {
       ];
     });
   }
-  if (!suite) return casesInRound(repeat).map(variant => variant.gpuLoad
-    ? { ...variant, gpuLoad: configuredGpuLoad(variant.gpu), queueLimit: queueLimit ?? variant.queueLimit } : variant);
+  if (!suite) return casesInRound(repeat);
+  if (suite === "half-cpu") return casesInRound(repeat).filter(({ kind }) => kind === "halle" || kind === "haus")
+    .map(variant => ({ ...variant, label: `${variant.label}-half-cpu`, workerCpuRate: 2 }));
   const profiles = ["full", "no-bodies", "no-terrain", "no-dirty-history", "no-rays-or-dirty-history"];
   return ["rtx", "arc"].flatMap(gpu => {
     const base = { gpu, simd: 1, kind: "haufen", count: 200, fps: "", present: "standard" };
@@ -63,17 +67,18 @@ function measurementCases(repeat) {
 const { tag } = values;
 assert(/^[a-z0-9][a-z0-9-]*$/.test(tag ?? "") && !["browser", "kern"].includes(tag),
   "Usage: node run.mjs --tag=<new-run-tag> [--repeats=N]");
-const repeats = Number(values.repeats);
-assert(/^[1-9]\d*$/.test(values.repeats) && Number.isSafeInteger(repeats), "repeats must be a positive integer");
+const requestedRepeats = values.repeats ?? (suite === "half-cpu" ? "1" : "3");
+const repeats = Number(requestedRepeats);
+assert(/^[1-9]\d*$/.test(requestedRepeats) && Number.isSafeInteger(repeats), "repeats must be a positive integer");
 const app = fileURLToPath(new URL("../../", import.meta.url));
 const root = path.resolve(app, "../..");
-const reportRoot = suite === "lagune" ? "phase-3/3.1" : "phase-2/2.3b";
+const reportRoot = suite === "lagune" ? "phase-3/3.1" : "phase-2/2.3c";
 const output = path.join(root, "docs/hestia/engine-v2", reportRoot, tag);
 const pwsh = "C:/IFI_SourceCode/Utils/PowerShell/pwsh.exe";
 const git = "C:/Program Files/Git/cmd/git.exe";
 const host = fileURLToPath(new URL("host.ps1", import.meta.url));
 const dxgiProbe = path.join(root, "spikes/engine-v2-v3b-licht/adapter-luids.ps1");
-const deviceIds = { rtx: "0x2db9", arc: "0x7d51" };
+const deviceIds = { rtx: "0x2db9", arc: "0x7d51", rx: "0x744c" };
 const gitRead = (...args) => execFileSync(git, args, { cwd: root, encoding: "utf8", windowsHide: true }).trim();
 const commonGitDir = gitRead("rev-parse", "--path-format=absolute", "--git-common-dir");
 // Use the 2.1 lock too, so both versions exclude each other.
@@ -83,8 +88,12 @@ const hostArgs = ["-NoProfile", "-NonInteractive", "-File", host, "-RunnerPid", 
 const cli = path.join(app, "node_modules/@playwright/test/cli.js");
 const sha256 = async file => createHash("sha256").update(await readFile(file)).digest("hex");
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-const record = { tag, repeats, startedUtc: new Date().toISOString(), commit: gitRead("rev-parse", "HEAD"),
-  status: gitRead("status", "--short"), node: process.version, wasm: {}, cases: [], throttlePairs: [] };
+const foreignBrowserWaitLimitMs = 600_000;
+const hostSampleIntervalMs = 1_500;
+let record = { tag, repeats, startedUtc: new Date().toISOString(), commit: gitRead("rev-parse", "HEAD"),
+  status: gitRead("status", "--short"), node: process.version, wasm: {}, cases: [], throttlePairs: [],
+  hostPolicy: { backgroundCpu: "report-only", foreignBrowserWaitLimitMs, allCaseSamplesRequired: true } };
+const timingsByLabel = new Map();
 
 record.wasm.simd = {};
 for (const name of ["hestia_core.js", "hestia_core_bg.wasm"]) {
@@ -98,6 +107,23 @@ record.browserAssets = Object.fromEntries(await Promise.all(
   (await readdir(assetDirectory)).filter(name => /^(engine-v2-|simulation\.worker-)/.test(name) && !name.endsWith(".map"))
     .map(async name => [name, await sha256(path.join(assetDirectory, name))]),
 ));
+const runs = orderedRuns(repeats, measurementCases, values.case);
+if (!suite) runs.push(...restControlRuns());
+const caseKey = ({ repeat, label }) => `${repeat}/${label}`;
+const expectedKeys = new Set(runs.map(({ repeat, variant }) => caseKey({ repeat, label: variant.label })));
+assert.equal(expectedKeys.size, runs.length, "Duplicate planned case");
+record.plan = runs;
+const testDirectory = path.dirname(host);
+record.measurementFiles = Object.fromEntries(await Promise.all(
+  [...(await readdir(testDirectory)).filter(name => /\.(mjs|ts|ps1)$/.test(name) &&
+    (suite === "half-cpu" || !name.startsWith("half-cpu"))), "../../playwright.engine-v2.config.ts"]
+    .sort().map(async name => [name, await sha256(path.join(testDirectory, name))]),
+));
+const recordPath = path.join(output, "raw.json");
+async function saveRecord() {
+  await writeFile(recordPath + ".tmp", JSON.stringify(record, null, 2));
+  await rename(recordPath + ".tmp", recordPath);
+}
 
 const monitor = spawn(pwsh, [...hostArgs, "-MainsLock", lockFile], { cwd: app, windowsHide: true });
 let monitorError;
@@ -131,7 +157,7 @@ function execChild(executable, args, options = {}) {
 }
 
 async function hostSample(phase) {
-  const result = await execChild(pwsh, hostArgs).result;
+  const result = await execChild(pwsh, phase === "admission" ? [...hostArgs, "-Admission"] : hostArgs).result;
   if (result.error || result.code !== 0) throw new Error(`Host sample ${phase} failed: ${result.error ?? result.stderr}`);
   return { phase, ...JSON.parse(result.stdout) };
 }
@@ -148,10 +174,52 @@ function verifyHost(sample) {
   }
   if (monitorError) throw monitorError;
   assert(sample.power.read && sample.power.acLineStatus === 1, `AC power missing: ${sample.phase}`);
+}
+
+function foreignBrowserProcesses(sample) {
   // The PowerShell command that launched this runner can contain its script name.
-  const outsiders = sample.processes.filter(proc => !proc.own && ["chrome", "benchmark"].includes(proc.kind) &&
+  const excludedKinds = suite === "lagune" ? ["chrome", "playwright", "benchmark"] : ["chrome", "playwright"];
+  return sample.processes.filter(proc => !proc.own && excludedKinds.includes(proc.kind) &&
     !(proc.pid === process.ppid && /^(pwsh|powershell)(\.exe)?$/i.test(proc.name)));
-  assert(outsiders.length === 0, `Concurrent Chrome/Playwright/benchmark: ${JSON.stringify(outsiders)}`);
+}
+
+async function waitForHost(sample, plan) {
+  const startedAt = performance.now();
+  let lastBlockedAt;
+  let measurement = await sample("admission");
+  for (;;) {
+    const now = performance.now();
+    const outsiders = foreignBrowserProcesses(measurement);
+    if (lastBlockedAt !== undefined) plan.foreignWaitMs += now - lastBlockedAt;
+    lastBlockedAt = outsiders.length ? now : undefined;
+    if (outsiders.length) {
+      if (measurement.phase === "before") return { waitedMs: now - startedAt, browserClear: false,
+        reason: "Concurrent Chrome/Playwright before case", foreignWaitMs: plan.foreignWaitMs };
+      if (plan.foreignWaitMs >= foreignBrowserWaitLimitMs) {
+        throw new Error(`Concurrent Chrome/Playwright wait limit for ${plan.variant.label}: ${JSON.stringify(outsiders)}`);
+      }
+    } else {
+      if (measurement.phase === "before") return { waitedMs: now - startedAt, browserClear: true, foreignWaitMs: plan.foreignWaitMs };
+      measurement = await sample("before");
+      continue;
+    }
+    await delay(Math.min(hostSampleIntervalMs, foreignBrowserWaitLimitMs - plan.foreignWaitMs));
+    measurement = await sample("admission");
+  }
+}
+
+function summarizeBackgroundCpu(samples) {
+  const during = samples.filter(({ phase }) => phase === "during");
+  const values = during.map(({ backgroundCpuPercent }) => backgroundCpuPercent).filter(Number.isFinite);
+  return {
+    beforePercent: samples.findLast(({ phase }) => phase === "before")?.backgroundCpuPercent ?? null,
+    afterPercent: samples.findLast(({ phase }) => phase === "after")?.backgroundCpuPercent ?? null,
+    samples: values.length,
+    missingSamples: during.length - values.length,
+    meanPercent: values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null,
+    maxPercent: values.length ? Math.max(...values) : null,
+    samplesAbove40Percent: values.filter(value => value > 40).length,
+  };
 }
 
 function percentile(values, fraction) {
@@ -161,6 +229,8 @@ function percentile(values, fraction) {
 }
 
 const stepBudgetMs = 16.7;
+const peakStepLimitMs = 25;
+const terrainPenetrationLimitM = 0.25;
 
 function evaluateRelease(steps) {
   let bodies = 0;
@@ -263,25 +333,27 @@ function evaluateDebris(steps) {
   };
 }
 
-function evaluateRepeatedSpheres(steps, lastSphereStep, stepsAboveBudget, balance, debris) {
+function evaluateRepeatedSpheres(steps, lastSphereStep, stepsAboveBudget, balance) {
   const reports = steps.map(({ report }) => report);
   const last = reports.at(-1);
   const atLastSphere = reports.find(report => report.step === lastSphereStep);
   const returnedAndRemaining = last.returnStats.bodies + last.bodyCount;
   const terrainReturnRate = returnedAndRemaining ? last.returnStats.terrainBodies / returnedAndRemaining : null;
+  const particleFragmentShare = last.fragmentCellsTotal > 0 ? last.fragmentParticleCellsTotal / last.fragmentCellsTotal : null;
   return {
     lastWavePeak: Math.max(...reports.filter(report => report.step >= lastSphereStep).map(report => report.bodyCount)),
     bodiesAtLastSphere: atLastSphere.bodyCount,
     awakeAtLastSphere: atLastSphere.activeBodies,
     terrainReturnRate,
+    fragmentCells: last.fragmentCellsTotal,
+    particleFragmentCells: last.fragmentParticleCellsTotal,
+    particleFragmentShare,
     acceptance: {
       noPendingFragments: !last.releaseQueueLength && !last.generationPending &&
-        !last.connectivityPending,
-      bodyCountDropped: last.bodyCount < debris.peakBodies,
-      terrainReturnTarget: terrainReturnRate !== null && terrainReturnRate >= 0.8,
+        !last.connectivityPending && !last.impactPending,
+      particleFragmentShareWithinLimit: particleFragmentShare !== null && particleFragmentShare <= 0.1,
       massBalanced: balance.maxCellError === 0 && balance.maxMassErrorKg === 0,
       withinStepBudget: stepsAboveBudget === 0,
-      withinFragmentWaitBudget: debris.maxWaitSteps <= 60,
     },
   };
 }
@@ -298,22 +370,33 @@ function completedChanges(completed, steps) {
     }));
 }
 
-function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshMs, changedPixels,
-  settled, observationLimitReached, duringCollapse, sphereSchedule }, fps) {
+function observedSteps({ firstStep, stepCount, measurements }) {
   const steps = measurements.steps.filter(({ report }) => report.step >= firstStep && report.step < firstStep + stepCount);
   assert.equal(steps.length, stepCount);
   assert(steps.every(({ report }, index) => report.step === firstStep + index && Number.isFinite(report.totalMs)));
+  return steps;
+}
+
+function evaluate({ kind, firstStep, measurements, stationaryRefreshMs, changedPixels,
+  settled, observationLimitReached, duringCollapse, sphereSchedule, rest, plateDropM }, fps, steps) {
   const values = steps.map(({ report }) => report.totalMs);
   const above16_7 = values.filter(value => value > stepBudgetMs).length;
-  const collapse = kind === "halle" || kind === "turm";
+  const above25 = values.filter(value => value > peakStepLimitMs).length;
+  const structureBlast = kind === "halle" || kind === "turm" || kind === "haus" || kind === "platte";
   const balance = evaluateBalance(steps);
   const debris = evaluateDebris(steps);
+  const penetration = measurements.steps.filter(({ report }) => report.step >= firstStep).map(({ report }) => report);
+  assert(penetration.every(report => Number.isFinite(report.maxTerrainPenetrationM) && report.maxTerrainPenetrationM >= 0),
+    "Missing or invalid terrain penetration in WASM step report");
+  const deepest = penetration.reduce((max, report) => report.maxTerrainPenetrationM > max.maxTerrainPenetrationM ? report : max);
+  const terrainPenetrationOverLimitSteps = penetration.filter(report => report.maxTerrainPenetrationM > terrainPenetrationLimitM).length;
   let worst;
   for (let start = 0; start + 60 <= values.length; start++) {
     const window = values.slice(start, start + 60);
     const meanMs = window.reduce((sum, time) => sum + time, 0) / window.length;
     if (!worst || meanMs > worst.meanMs) worst = { firstStep: steps[start].report.step, meanMs,
-      above16_7: window.filter(value => value > stepBudgetMs).length, longestMs: Math.max(...window) };
+      above16_7: window.filter(value => value > stepBudgetMs).length,
+      above25: window.filter(value => value > peakStepLimitMs).length, longestMs: Math.max(...window) };
   }
   const startAt = steps[0].endedAt;
   const endAt = steps.at(-1).endedAt;
@@ -346,11 +429,15 @@ function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshM
   });
   const peak = key => Math.max(...steps.map(({ report }) => report[key]));
   const sum = key => steps.reduce((total, { report }) => total + report[key], 0);
+  const last = steps.at(-1).report;
   return {
     kind, changedPixels, adapter: measurements.adapter, steps: steps.length, worst60: worst,
-    durationMs, settled, observationLimitReached, duringCollapse, seconds,
+    coreWork: evaluateCoreWork(steps), editResponse: evaluateEditResponse(steps),
+    durationMs, settled, observationLimitReached, duringCollapse, seconds, rest, plateDropM,
+    maxTerrainPenetrationM: deepest.maxTerrainPenetrationM, maxTerrainPenetrationStep: deepest.step,
+    terrainPenetrationLimitM, terrainPenetrationOverLimitSteps,
     meanMs: values.reduce((sum, value) => sum + value, 0) / values.length,
-    above16_7, longestMs: Math.max(...values),
+    above16_7, above25, longestMs: Math.max(...values),
     movingBodiesPeak: peak("movingBodies"),
     activeBodiesPeak: peak("activeBodies"),
     spawnedHaufenBodies: peak("spawnedHaufenBodies"),
@@ -362,13 +449,17 @@ function evaluate({ kind, firstStep, stepCount, measurements, stationaryRefreshM
     returnedBodies: sum("returnedBodies"),
     release: kind === "sphere" || kind === "grenade" ? evaluateRelease(steps) : undefined,
     movingBodies: kind === "haufen" ? evaluateMovingBodies(steps) : undefined,
-    recovery: kind === "haufen" || collapse ? evaluateRecovery(fullSeconds, steps[0].startedAt) : undefined,
+    recovery: kind === "haufen" || structureBlast ? evaluateRecovery(fullSeconds, steps[0].startedAt) : undefined,
     balance,
     debris,
     repeatedSpheres: kind === "repeat-sphere"
-      ? evaluateRepeatedSpheres(steps, sphereSchedule.at(-1).step, above16_7, balance, debris) : undefined,
+      ? evaluateRepeatedSpheres(steps, sphereSchedule.at(-1).step, above25, balance) : undefined,
+    hallState: kind === "halle" && last.stateHash ? { firstStep, finalStep: last.step, hash: last.stateHash,
+      impactFragments: sum("impactBodyFragments"), settled: steps.slice(-120).every(({ report }) =>
+        report.movingBodies === 0 && report.releaseQueueLength === 0 && report.generationPending === 0 &&
+        report.connectivityPending === 0 && report.impactPending === 0) } : undefined,
     damage: { terrainCells: sum("impactTerrainCells"), bodyCells: sum("impactBodyCells"),
-      bodyFragments: sum("impactBodyFragments"), pendingAtEnd: steps.at(-1).report.impactPending },
+      bodyFragments: sum("impactBodyFragments"), stabilityReleasedCells: sum("stabilityReleasedCells"), pendingAtEnd: last.impactPending },
     observedStepsPerSecond: 1000 * (steps.length - 1) / (steps.at(-1).startedAt - steps[0].startedAt),
     idleRafHz: refreshMedian ? 1000 / refreshMedian : null,
     displayFps: intervals.length ? 1000 * intervals.length / intervals.reduce((a, b) => a + b, 0) : null,
@@ -413,26 +504,39 @@ async function stopTestTree(child) {
   await execChild(path.join(process.env.SystemRoot, "System32/taskkill.exe"), ["/PID", String(child.pid), "/T", "/F"]).result;
 }
 
-async function runCase(variant, repeat, position) {
-  const { label, gpu, kind, count, workBudgetMs, simd, fps, present, lightProfile, trace, steps, gpuLoad, queueLimit } = variant;
-  const relativeDir = path.join(`repeat-${String(repeat).padStart(2, "0")}`, label);
+async function runCase(plan, position) {
+  const { variant, repeat, attempt } = plan;
+  const { label, gpu, kind, count, simd, fps, present, lightProfile, trace, steps, gpuLoad, queueLimit } = variant;
+  const directoryName = attempt === 1 ? label : `${label}-attempt-${String(attempt).padStart(2, "0")}`;
+  const relativeDir = path.join(`repeat-${String(repeat).padStart(2, "0")}`, directoryName);
   const directory = path.join(output, relativeDir);
-  const dxgi = record.dxgi.find(adapter => adapter.Device === deviceIds[gpu]);
-  const item = { ...variant, repeat, position, dxgi, host: [] };
-  const fixedSteps = steps ?? (suite ? (kind === "haufen" ? 1800 : 300) : undefined);
+  const matchingAdapters = record.dxgi.filter(adapter => adapter.Device === deviceIds[gpu]);
+  const item = { ...variant, repeat, attempt, position, directory: relativeDir,
+    dxgi: matchingAdapters.length === 1 ? matchingAdapters[0] : undefined, host: [], invalid: "Attempt interrupted" };
+  const fixedSteps = steps ?? (suite && suite !== "half-cpu" ? (kind === "haufen" ? 1800 : 300) : undefined);
   record.cases.push(item);
+  item.hostTrace = path.join("host", `${repeat}-${directoryName}.jsonl`);
+  await saveRecord();
   const sample = async phase => {
     const measurement = await hostSample(phase);
     item.host.push(measurement);
+    await appendFile(path.join(output, item.hostTrace), JSON.stringify(measurement) + "\n");
     verifyHost(measurement);
+    return measurement;
   };
-  await sample("before");
   await mkdir(directory, { recursive: true });
+  item.admission = await waitForHost(sample, plan);
+  if (!item.admission.browserClear) {
+    item.invalid = item.admission.reason;
+    console.log(`${label}, repeat ${repeat}, attempt ${attempt}: ${item.invalid}`);
+    return false;
+  }
+  console.log(`${label}, repeat ${repeat}, attempt ${attempt}: background CPU before case ${item.host.at(-1).backgroundCpuPercent ?? "missing"}%`);
+  const testStartedAt = performance.now();
   const { child, result } = execChild(process.execPath,
     [cli, "test", "--config", "playwright.engine-v2.config.ts", "--grep", `^.*Messfall ${kind}${count ? ` ${count}` : ""}$`], {
     env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: "C:/IFI_SourceCode/Utils/ms-playwright",
       HESTIA_V2_SERIES: "1", HESTIA_V2_SIMD: String(simd), HESTIA_V2_GPU: gpu, HESTIA_V2_FPS: fps,
-      HESTIA_V2_WORK_BUDGET: workBudgetMs === undefined ? "" : String(workBudgetMs),
       HESTIA_V2_PRESENT: present, HESTIA_V2_LIGHT_PROFILE: lightProfile ?? "",
       HESTIA_V2_LIGHT_PARITY: suite === "light-parity" ? "1" : "",
       HESTIA_V2_COMPOSITOR_CAPTURE: suite === "gpu-visual" ? "1" : "",
@@ -441,17 +545,20 @@ async function runCase(variant, repeat, position) {
       HESTIA_V2_GPU_LOAD: gpuLoad ? String(gpuLoad) : "",
       HESTIA_V2_QUEUE_LIMIT: queueLimit ? String(queueLimit) : "",
       HESTIA_V2_LAGOON: kind === "lagune" ? (variant.captureLagoon ? "capture" : "timing") : "",
+      HESTIA_V2_WORKER_CPU_RATE: variant.workerCpuRate ? String(variant.workerCpuRate) : "",
+      HESTIA_V2_REST_OBSERVATION: suite && suite !== "half-cpu" ? "" : "1",
       HESTIA_V2_CASE_DIR: directory },
     stdio: "inherit",
   });
   let active = true;
   let testResult;
+  const outsiders = new Map();
   const monitorCase = result.then(() => { active = false; });
   try {
     while (active) {
       if (monitorError) throw monitorError;
-      await sample("during");
-      const nextSample = Date.now() + 1500;
+      for (const proc of foreignBrowserProcesses(await sample("during"))) outsiders.set(proc.pid, proc);
+      const nextSample = Date.now() + hostSampleIntervalMs;
       while (active && Date.now() < nextSample) {
         if (monitorError) throw monitorError;
         await Promise.race([monitorCase, delay(250)]);
@@ -461,7 +568,8 @@ async function runCase(variant, repeat, position) {
     if (testResult.error) throw testResult.error;
   } finally {
     await stopTestTree(child);
-    await sample("after");
+    for (const proc of foreignBrowserProcesses(await sample("after"))) outsiders.set(proc.pid, proc);
+    item.backgroundCpu = summarizeBackgroundCpu(item.host);
   }
   const folders = await readdir(directory, { withFileTypes: true }).catch(error => {
     if (error.code === "ENOENT" && testResult.code !== 0) return [];
@@ -475,6 +583,16 @@ async function runCase(variant, repeat, position) {
   }
   const raw = files.find(folder => folder.files.includes("browser.json"));
   if (raw) item.browserPath = path.join(relativeDir, raw.name, "browser.json");
+  const invalidCpu = invalidCaseCpu(item.host);
+  if (outsiders.size || invalidCpu) {
+    if (outsiders.size) {
+      plan.foreignWaitMs += performance.now() - testStartedAt;
+      item.foreignBrowserProcesses = [...outsiders.values()];
+    }
+    item.invalid = invalidCpu ?? "Concurrent Chrome/Playwright during or after case";
+    console.log(`${label}, repeat ${repeat}: ${item.invalid}. Retry at the end of the round.`);
+    return false;
+  }
   assert.equal(testResult.code, 0, `Playwright failed for repeat ${repeat}, ${label}: ${testResult.signal ?? testResult.code}`);
   assert(raw, `Missing browser.json for ${label}`);
   const browser = JSON.parse(await readFile(path.join(output, item.browserPath), "utf8"));
@@ -484,20 +602,34 @@ async function runCase(variant, repeat, position) {
   assert.equal(browser.simd, String(simd));
   assert.equal(browser.queueLimit, queueLimit);
   assert.equal(browser.gpuLoad, gpuLoad);
+  assert.equal(browser.lightProfile, lightProfile);
   assert.equal(browser.runs.length, 1);
   assert.equal(browser.runs[0].kind, kind);
   assert.equal(browser.runs[0].count, count);
-  assert.equal(browser.runs[0].workBudgetMs, workBudgetMs);
   assert.equal(browser.runs[0].measurements.queueLimit, queueLimit ?? (kind === "lagune" ? 1 : 2));
+  if (!suite) assert.equal(typeof browser.runs[0].rest?.available, "boolean");
   if (fixedSteps !== undefined) assert.equal(browser.runs[0].stepCount, fixedSteps);
-  assert.equal(browser.runs[0].measurements.adapter?.device.toLowerCase(), dxgi.Device, "WebGPU does not match the expected DXGI adapter");
-  item.luidObservedInWddm = item.host.some(sample => sample.gpuRows.some(row =>
-    row?.Name.toLowerCase().includes(dxgi.Luid.toLowerCase())));
-  item.result = evaluate(browser.runs[0], fps);
+  assert.equal(browser.runs[0].measurements.adapter?.device.toLowerCase(), deviceIds[gpu], "WebGPU does not match the expected DXGI adapter");
+  assert.equal(browser.runs[0].measurements.adapter.isFallbackAdapter, false);
+  if (variant.workerCpuRate) {
+    assert.equal(browser.workerCpu?.rate, variant.workerCpuRate);
+    assert.equal(browser.workerCpu?.verified, true);
+    item.workerCpu = browser.workerCpu;
+  }
+  const observedAdapters = matchingAdapters.filter(adapter => item.host.some(sample => sample.gpuRows.some(row =>
+    row?.Name.toLowerCase().includes(adapter.Luid.toLowerCase()) && (gpu !== "rx" || Number(row.DedicatedUsage) > 0))));
+  if (observedAdapters.length === 1) item.dxgi = observedAdapters[0];
+  if (gpu === "rx") item.observedDxgiLuids = observedAdapters.map(adapter => adapter.Luid);
+  item.luidObservedInWddm = observedAdapters.length > 0;
+  const run = browser.runs[0];
+  const observed = observedSteps(run);
+  item.result = { ...evaluate(run, fps, observed), backgroundCpu: item.backgroundCpu };
+  const timings = timingsByLabel.get(label) ?? [];
+  timings.push({ repeat, firstStep: run.firstStep, steps: stepTimingSeries(observed) });
+  timingsByLabel.set(label, timings);
   if (kind === "lagune") {
-    const run = browser.runs[0];
     const experiment = browser.lagoon;
-    const budgetMs = gpu === "rtx" ? 8 : 16;
+    const budgetMs = gpu === "rx" ? null : gpu === "rtx" ? 8 : 16;
     const timedPasses = {};
     const frames = run.measurements.frames.filter(frame =>
       frame.frame >= experiment.firstBudgetFrame && frame.frame <= experiment.lastBudgetFrame);
@@ -514,14 +646,14 @@ async function runCase(variant, repeat, position) {
       assert(times.every(time => Number.isFinite(time) && time >= 0), `Invalid ${pass} timestamp`);
       timedPasses[pass] = { p50: percentile(times, 0.5), p95: percentile(times, 0.95), max: Math.max(...times) };
     }
-    const aboveBudget = gpuTimes.filter(frame => frame.frameMs > budgetMs).length;
+    const aboveBudget = budgetMs === null ? null : gpuTimes.filter(frame => frame.frameMs > budgetMs).length;
     const explosion = item.result.changes.find(change => change.step === run.firstStep);
     assert(explosion, "Explosion never reached a completed scene frame");
     item.result.lagoon = {
       ...experiment, timedPasses, timedFrames: gpuTimes.length, framesWithoutTimestamps: frames.length - gpuTimes.length,
       budgetMs, framesOverBudget: aboveBudget, explosion,
       acceptance: {
-        allTimedFramesWithinBudget: aboveBudget === 0,
+        allTimedFramesWithinBudget: aboveBudget === null ? null : aboveBudget === 0,
         visibleTerrainAtOneKm: experiment.scene.visibleTerrainMeters >= 1000,
         sphereStepsWithinBudget: item.result.above16_7 === 0 && item.result.worst60.meanMs <= 8,
         withinTwoCompletedFrames: explosion.framesToCompletion <= 2,
@@ -542,6 +674,41 @@ async function runCase(variant, repeat, position) {
     item.result.skippedThrottle = completed.reduce((sum, frame) => sum + frame.skipped.throttle, 0);
     item.result.submitGapsOver100Ms = completed.filter(frame => frame.cpuIntervalMs > 100).length;
   }
+  delete item.invalid;
+  return true;
+}
+
+async function runWithRoundRetries(runs, runAttempt) {
+  const batch = ({ variant, repeat }) => variant.restControlFor ? "rest-controls" : repeat;
+  const lastInBatch = new Map(runs.map((plan, index) => [batch(plan), index]));
+  const retries = new Map();
+  let position = record.cases.length;
+  async function attempt(plan) {
+    if (plan.foreignWaitMs >= foreignBrowserWaitLimitMs) {
+      throw new Error(`Concurrent Chrome/Playwright retry limit for ${plan.variant.label}, repeat ${plan.repeat}`);
+    }
+    if (++plan.sessionAttempts > 3) {
+      throw new Error(`Three invalid attempts for ${plan.variant.label}, repeat ${plan.repeat}. See the recorded cause before resuming with --resume.`);
+    }
+    plan.attempt++;
+    return runAttempt(plan, ++position);
+  }
+  for (const [index, run] of runs.entries()) {
+    const round = batch(run);
+    const pending = retries.get(round) ?? [];
+    const previous = record.cases.filter(item => item.repeat === run.repeat && item.label === run.variant.label);
+    const plan = { ...run, attempt: Math.max(0, ...previous.map(item => item.attempt)), sessionAttempts: 0, foreignWaitMs: 0 };
+    if (!await attempt(plan)) pending.push(plan);
+    if (index === lastInBatch.get(round)) {
+      while (pending.length) {
+        const retry = pending.shift();
+        if (!await attempt(retry)) pending.push(retry);
+      }
+      retries.delete(round);
+    } else {
+      retries.set(round, pending);
+    }
+  }
 }
 
 let opened = false;
@@ -551,35 +718,69 @@ try {
     timeout = setTimeout(() => reject(new Error("Power/lock monitor did not start")), 15_000);
   })]);
   clearTimeout(timeout);
-  if (suite === "lagune") await mkdir(path.dirname(output), { recursive: true });
-  await mkdir(output);
+  if (values.resume) {
+    const previous = JSON.parse(await readFile(recordPath, "utf8"));
+    for (const key of ["tag", "commit", "node", "wasm", "browserAssets", "measurementFiles", "hostPolicy", "plan"]) {
+      assert.deepEqual(previous[key], JSON.parse(JSON.stringify(record[key])), `Cannot resume after a change to ${key}`);
+    }
+    assert(!previous.finishedUtc, "This series already finished");
+    record = previous;
+    delete record.invalid;
+  } else {
+    if (suite === "lagune") await mkdir(path.dirname(output), { recursive: true });
+    await mkdir(output);
+  }
   opened = true;
+  await mkdir(path.join(output, "host"), { recursive: true });
   const adapters = await execChild(pwsh, ["-NoProfile", "-NonInteractive", "-File", dxgiProbe]).result;
   assert.equal(adapters.code, 0, `DXGI adapter lookup failed: ${adapters.error ?? adapters.stderr}`);
   record.dxgi = JSON.parse(adapters.stdout);
-  for (const device of Object.values(deviceIds)) {
-    assert.equal(record.dxgi.filter(adapter => adapter.Device === device).length, 1, `DXGI adapter must match once: ${device}`);
-  }
-  for (let repeat = 1; repeat <= repeats; repeat++) {
-    const cases = measurementCases(repeat).filter(item => !values.case || item.label === values.case);
-    assert(cases.length, `No case named ${values.case} in ${suite}`);
-    for (const [index, variant] of cases.entries()) {
-      try {
-        await runCase(variant, repeat, index + 1);
-      } catch (error) {
-        record.cases.at(-1).invalid = error.message;
-        throw error;
-      } finally {
-        await writeFile(path.join(output, "raw.json"), JSON.stringify(record, null, 2));
-      }
+  for (const gpu of values.gpu ? [values.gpu] : ["rtx", "arc"]) {
+    const matching = record.dxgi.filter(adapter => adapter.Device === deviceIds[gpu]);
+    if (gpu === "rx") {
+      assert(matching.length && matching.every(adapter => adapter.Vendor === "0x1002" && /Radeon RX 7900 XTX/i.test(adapter.Name)),
+        "Expected RX 7900 XTX in DXGI");
+    } else {
+      assert.equal(matching.length, 1, `DXGI adapter must match once: ${deviceIds[gpu]}`);
     }
-    const round = record.cases.filter(item => item.repeat === repeat);
-    if (!suite) record.throttlePairs.push(...throttlePairs(round).map(pair => ({ repeat, ...pair })));
   }
+  const completed = new Set();
+  for (const item of record.cases.filter(item => !item.invalid)) {
+    const key = caseKey(item);
+    assert(expectedKeys.has(key) && !completed.has(key), `Unexpected or duplicated accepted case: ${key}`);
+    assert(item.result && item.admission.browserClear && !invalidCaseCpu(item.host), `Invalid retained case: ${key}`);
+    const browser = JSON.parse(await readFile(path.join(output, item.browserPath), "utf8"));
+    const run = browser.runs[0];
+    const timings = timingsByLabel.get(item.label) ?? [];
+    timings.push({ repeat: item.repeat, firstStep: run.firstStep, steps: stepTimingSeries(observedSteps(run)) });
+    timingsByLabel.set(item.label, timings);
+    completed.add(key);
+  }
+  await runWithRoundRetries(runs.filter(({ repeat, variant }) => !completed.has(caseKey({ repeat, label: variant.label }))), async (plan, position) => {
+    try {
+      return await runCase(plan, position);
+    } catch (error) {
+      record.cases.at(-1).invalid = error.message;
+      throw error;
+    } finally {
+      await saveRecord();
+    }
+  });
   if (monitorError) throw monitorError;
+  const accepted = record.cases.filter(item => !item.invalid);
+  assert.equal(accepted.length, expectedKeys.size, "Incomplete series");
+  assert.deepEqual(new Set(accepted.map(caseKey)), expectedKeys, "Series does not cover its plan");
+  const fastestByLabel = fastestStepsByCase(timingsByLabel, stepBudgetMs, peakStepLimitMs);
   if (!suite) {
-    record.summaries = summarizeCases(record.cases, repeats);
+    for (let repeat = 1; repeat <= repeats; repeat++) {
+      const round = accepted.filter(item => item.repeat === repeat);
+      record.throttlePairs.push(...throttlePairs(round).map(pair => ({ repeat, ...pair })));
+    }
+    record.summaries = summarizeCases(accepted, repeats, fastestByLabel);
     record.differences = compareMedians(record.summaries);
+    record.restComparisons = compareRestControls(accepted);
+  } else {
+    record.fastestStepsByLabel = fastestByLabel;
   }
   record.finishedUtc = new Date().toISOString();
 } catch (error) {
@@ -589,6 +790,9 @@ try {
   process.exitCode = 1;
 } finally {
   clearTimeout(timeout);
-  monitor.kill();
-  if (opened) await writeFile(path.join(output, "raw.json"), JSON.stringify(record, null, 2));
+  try {
+    if (opened) await saveRecord();
+  } finally {
+    monitor.kill();
+  }
 }

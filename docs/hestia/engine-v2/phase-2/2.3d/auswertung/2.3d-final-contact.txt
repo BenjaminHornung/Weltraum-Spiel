@@ -1,0 +1,19 @@
+   Compiling parry3d v0.31.1 (C:\IFI_SourceCode\Temp\Hestia\.worktrees\hestia-engine-v2-phase-2-3d\engine\hestia-core\target\parry-compare-z8vmuatv\engine\hestia-core\vendor\parry3d)
+   Compiling rapier3d v0.36.0 (C:\IFI_SourceCode\Temp\Hestia\.worktrees\hestia-engine-v2-phase-2-3d\engine\hestia-core\vendor\rapier-r03\crates\rapier3d)
+   Compiling hestia-core v0.1.0 (C:\IFI_SourceCode\Temp\Hestia\.worktrees\hestia-engine-v2-phase-2-3d\engine\hestia-core)
+warning: linker stdout:    Bibliothek "C:\IFI_SourceCode\Temp\Hestia\.worktrees\hestia-engine-v2-phase-2-3d\engine\hestia-core\target\release\deps\hestia_core.dll.lib" und Objekt "C:\IFI_SourceCode\Temp\Hestia\.worktrees\hestia-engine-v2-phase-2-3d\engine\hestia-core\target\release\deps\hestia_core.dll.exp" werden erstellt.
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `hestia-core` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 08s
+     Running `target\release\examples\voxel_contacts.exe`
+   Compiling hestia-core v0.1.0 (C:\IFI_SourceCode\Temp\Hestia\.worktrees\hestia-engine-v2-phase-2-3d\engine\hestia-core)
+warning: linker stdout:    Bibliothek "C:\IFI_SourceCode\Temp\Hestia\.worktrees\hestia-engine-v2-phase-2-3d\engine\hestia-core\target\release\deps\hestia_core.dll.lib" und Objekt "C:\IFI_SourceCode\Temp\Hestia\.worktrees\hestia-engine-v2-phase-2-3d\engine\hestia-core\target\release\deps\hestia_core.dll.exp" werden erstellt.
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `hestia-core` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 28.35s
+     Running `target\release\examples\voxel_contacts.exe`
+12 matching frames, 45 contacts, SHA-256 d4aceead769dc87021daf53c3374bae45b154a3964310a90d1a770947dd1f784

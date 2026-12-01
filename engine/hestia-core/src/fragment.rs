@@ -8,7 +8,7 @@ use serde::Deserialize;
 use crate::structure::cells;
 use crate::structure::{CELL_METERS, Cell, Voxel};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(serde::Serialize, Clone, Copy, Debug, PartialEq, Eq)]
 #[cfg_attr(test, derive(Deserialize))]
 pub struct BoxCells {
     pub min: Cell,

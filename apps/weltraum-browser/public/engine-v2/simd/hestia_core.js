@@ -206,6 +206,21 @@ export class World {
         return World.__wrap(ret[0]);
     }
     /**
+     * @returns {string}
+     */
+    material_version() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.world_material_version(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
      * @param {bigint} seed
      * @param {number | null} [terrain]
      * @param {number | null} [haufen_count]
@@ -227,6 +242,36 @@ export class World {
         let deferred1_1;
         try {
             const ret = wasm.world_retirement_diagnostics(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
+     * @returns {string}
+     */
+    scene_version() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.world_scene_version(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
+     * @returns {string}
+     */
+    state_hash() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.world_state_hash(this.__wbg_ptr);
             deferred1_0 = ret[0];
             deferred1_1 = ret[1];
             return getStringFromWasm0(ret[0], ret[1]);
@@ -261,6 +306,12 @@ export class World {
             throw takeFromExternrefTable0(ret[0]);
         }
     }
+    submit_house_side_blast() {
+        wasm.world_submit_house_side_blast(this.__wbg_ptr);
+    }
+    submit_house_wall_hole() {
+        wasm.world_submit_house_wall_hole(this.__wbg_ptr);
+    }
     submit_remove_supports() {
         wasm.world_submit_remove_supports(this.__wbg_ptr);
     }
@@ -281,11 +332,35 @@ export class World {
         wasm.world_submit_structure_blast(this.__wbg_ptr);
     }
     /**
+     * @param {number} index
+     */
+    submit_support_group(index) {
+        const ret = wasm.world_submit_support_group(this.__wbg_ptr, index);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
      * @returns {ChangeSnapshot}
      */
     take_changes() {
         const ret = wasm.world_take_changes(this.__wbg_ptr);
         return ChangeSnapshot.__wrap(ret);
+    }
+    /**
+     * @returns {string}
+     */
+    work_limits() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.world_work_limits(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
     }
 }
 if (Symbol.dispose) World.prototype[Symbol.dispose] = World.prototype.free;

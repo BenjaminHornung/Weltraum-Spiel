@@ -8,7 +8,7 @@ name = "hestia_core"
 crate-type = ["rlib", "cdylib"]
 
 [dependencies]
-rapier3d = { path = "../../handoff/hestia-other-pc-2026-10-13/ProducerSource/PHY-01/phy-01-rapier-followup/revisions/positive-margin-safe-compile-closure-r03/candidate/source/crates/rapier3d" }
+rapier3d = { path = "vendor/rapier-r03/crates/rapier3d" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
@@ -16,4 +16,8 @@ serde_json = "1"
 wasm-bindgen = "=0.2.130"
 
 [patch.crates-io]
-parry3d = { path = "../../handoff/hestia-other-pc-2026-10-13/ProducerSource/PHY-01/phy-01-rapier-followup/revisions/positive-margin-safe-compile-closure-r03/candidate/parry3d" }
+parry3d = { path = "vendor/parry3d" }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1

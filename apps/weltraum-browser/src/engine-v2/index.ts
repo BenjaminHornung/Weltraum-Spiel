@@ -1,4 +1,5 @@
 import { createCamera } from "./camera";
+import { isReferenceScene, referenceScenes } from "./referenceScenes";
 import { clockMs, plannedMinimumTimeScale, type Changes, type EngineEdit, type HaufenCount, type TerrainEdit,
   type TerrainKind, type TimeScaleSample, type WorkerCommand, type WorkerUpdate } from "./protocol";
 import { createRenderer, type GpuTimes, type LightProfile } from "./renderer";
@@ -55,14 +56,17 @@ declare global {
 
 export async function startEngineV2(params: URLSearchParams) {
   const route = params.get("engineV2");
-  // Halle und Turm laufen über die bestehende Route einsturz; main.ts bleibt unverändert.
-  const terrain: TerrainKind = route === "einsturz" ? (params.get("bauwerk") === "turm" ? "turm" : "halle") :
+  const building = params.get("bauwerk");
+  const terrain: TerrainKind = route === "einsturz"
+    ? (isReferenceScene(building) || building === "haus" || building === "turm" || building === "platte" ? building : "halle") :
     route === "haufen" || route === "lagune" ? route : "sprengplatz";
   const seedParam = params.get("seed");
   const lagoonSeed = seedParam && /^\d{1,10}$/.test(seedParam) && Number(seedParam) <= 0xffffffff
     ? Number(seedParam) : lagoonDefaultSeed;
-  const name = { sprengplatz: "Sprengplatz", haufen: "Haufen", halle: "Halle", turm: "Turm", lagune: "Lagune" }[terrain];
-  const structure = terrain === "halle" || terrain === "turm";
+  const reference = isReferenceScene(terrain) ? referenceScenes[terrain] : undefined;
+  const name = isReferenceScene(terrain) ? referenceScenes[terrain].name :
+    { sprengplatz: "Sprengplatz", haufen: "Haufen", halle: "Halle", turm: "Turm", haus: "Haus", platte: "Platte", lagune: "Lagune" }[terrain];
+  const structure = route === "einsturz";
   const count = Number(params.get("count"));
   const haufenCount: HaufenCount = terrain === "haufen" && (count === 400 || count === 800) ? count : 200;
   const root = document.createElement("main");
@@ -81,14 +85,29 @@ export async function startEngineV2(params: URLSearchParams) {
   const help = document.createElement("p");
   help.textContent = "WASD bewegen · Leertaste / Umschalt Höhe · Rechts ziehen dreht" +
     (terrain === "sprengplatz" || terrain === "lagune" ? " · X wechselt Modus · Linksklick ändert Gelände"
-      : structure ? " · X löst die Explosion aus" : "");
+      : reference ? " · X entfernt das gewählte Auflager"
+      : terrain === "haus" ? " · X sprengt eine Erdgeschossseite" : structure ? " · X löst die Explosion aus" : "");
   const mode = document.createElement("button");
   mode.type = "button";
+  const support = reference ? document.createElement("select") : undefined;
+  if (support && reference) {
+    support.setAttribute("aria-label", "Auflager");
+    for (let index = 0; index < reference.supportGroups; index++) {
+      support.add(new Option(`Auflager ${index + 1}`, String(index)));
+    }
+  }
+  const wallHole = terrain === "haus" ? document.createElement("button") : undefined;
+  if (wallHole) {
+    wallHole.type = "button";
+    wallHole.textContent = "Wandloch sprengen";
+  }
   const status = document.createElement("output");
   status.setAttribute("role", "status");
   status.textContent = "Lade WebGPU und Simulationskern …";
   panel.append(title);
+  if (support) panel.append(support);
   if (terrain !== "haufen") panel.append(mode);
+  if (wallHole) panel.append(wallHole);
   panel.append(help, status);
   root.append(canvas, particleCanvas, panel);
   document.body.replaceChildren(root);
@@ -127,12 +146,27 @@ export async function startEngineV2(params: URLSearchParams) {
   const setMode = () => {
     mode.textContent = { grenade: "Granate (M)", cut: "Einzelschnitt (S)", sphere: "Kugelexplosion" }[selected];
   };
-  if (structure) mode.textContent = "Explosion auslösen";
+  if (support) mode.textContent = "Auflager entfernen";
+  else if (structure) mode.textContent = terrain === "haus" ? "Erdgeschossseite sprengen" : "Explosion auslösen";
   else setMode();
+  if (wallHole) wallHole.onclick = () => {
+    if (!sendEdit({ kind: "house-wall-hole" })) return;
+    mode.disabled = true;
+    wallHole.disabled = true;
+    canvas.focus();
+  };
   mode.onclick = () => {
-    if (structure) {
+    if (support) {
+      const option = support.selectedOptions[0];
+      if (!option || option.disabled || !sendEdit({ kind: "remove-support", index: Number(option.value) })) return;
+      option.disabled = true;
+      const next = Array.from(support.options).find(candidate => !candidate.disabled);
+      if (next) support.value = next.value;
+      else support.disabled = mode.disabled = true;
+    } else if (structure) {
       if (!sendEdit({ kind: "structure-blast" })) return;
       mode.disabled = true;
+      if (wallHole) wallHole.disabled = true;
     } else {
       selected = selected === "grenade" ? "cut" : selected === "cut" ? "sphere" : "grenade";
       setMode();
@@ -142,12 +176,17 @@ export async function startEngineV2(params: URLSearchParams) {
   window.addEventListener("keydown", event => {
     if (terrain !== "haufen" && event.code === "KeyX" && !event.repeat) mode.click();
   });
-  const camera = createCamera(canvas, terrain, (origin, ray) => {
+  const cameraTerrain = reference?.view ?? (terrain === "haus" ? "sprengplatz" : terrain === "platte" ? "halle" : terrain);
+  const camera = createCamera(canvas, cameraTerrain, (origin, ray) => {
     if (terrain !== "sprengplatz" && terrain !== "lagune") return;
     const cell = projection.pick(origin, ray);
     if (cell) sendEdit({ kind: selected, cell });
   });
-  if (terrain === "haufen" && haufenCount !== 200) {
+  if (reference) {
+    camera.view.eye.set(...reference.center).addScaledVector(camera.view.forward, -reference.distance);
+  } else if (terrain === "haus") {
+    camera.view.eye.set(12, 3, 9).addScaledVector(camera.view.forward, -22);
+  } else if (terrain === "haufen" && haufenCount !== 200) {
     const center = haufenCount === 400 ? 8 : 10;
     camera.view.eye.set(center, center / 2, center).addScaledVector(camera.view.forward, -4.3 * center);
   }

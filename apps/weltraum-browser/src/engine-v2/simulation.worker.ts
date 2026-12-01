@@ -1,7 +1,34 @@
-import { clockMs, plannedMinimumTimeScale, sphereEdit, stepIntervalMs, type Changes, type EditKind, type Poses,
-  type StepReport, type TimeScaleSample, type WorkerCommand, type WorkerUpdate } from "./protocol";
-
+import { clockMs, plannedMinimumTimeScale, sphereEdit, stepIntervalMs, type Changes, type EditKind, type Poses, type RestPoseDelta,
+  type Cell, type HaufenCount, type ScheduledEdit, type StepReport, type TerrainKind,
+  type TimeScaleSample, type WorkerCommand, type WorkerUpdate } from "./protocol";
 import { encodeLagoonTerrain, lagoonDefaultSeed } from "./lagoonTerrain";
+import { isReferenceScene, referenceScenes } from "./referenceScenes";
+
+interface WorkLimits {
+  workBudgetMs: number;
+  particleThreshold: number;
+  activeLimit: number;
+}
+
+type RecordedEdit = ScheduledEdit & { radius?: number; impulse?: number };
+
+export interface EngineReplay {
+  format: "hestia-replay/1";
+  seed: string;
+  terrain: TerrainKind;
+  terrainId: number;
+  haufenCount: HaufenCount;
+  sceneVersion: string;
+  materialVersion: string;
+  workLimits: WorkLimits;
+  wasmSha256: string;
+  commands: RecordedEdit[];
+  endStep: number;
+  stateHash: string;
+}
+
+type Start = Extract<WorkerCommand, { type: "start" }> & { replay?: EngineReplay; recordReplay?: boolean };
+type Inbound = WorkerCommand | Start | { type: "capture-replay" };
 
 interface WasmChanges {
   block_keys(): Int32Array;
@@ -28,14 +55,20 @@ interface WasmWorld {
   submit(kind: number, x: number, y: number, z: number): void;
   submit_sphere(x: number, y: number, z: number, radius: number, impulse: number): void;
   submit_structure_blast(): void;
-  configure_work(workBudgetMs: number, particleThreshold: number, activeLimit: number): void;
+  submit_house_wall_hole(): void;
+  submit_support_group(index: number): void;
+  state_hash(): string;
+  work_limits(): string;
+  scene_version(): string;
+  material_version(): string;
+  configure_work(budgetMs: number, threshold: number, limit: number): void;
   step(): string;
   bodies(): WasmStates;
   take_changes(): WasmChanges;
 }
 
 interface WasmModule {
-  default(): Promise<{ memory: WebAssembly.Memory }>;
+  default(options?: { module_or_path: ArrayBuffer }): Promise<{ memory: WebAssembly.Memory }>;
   World: {
     new (seed: bigint, terrain: number, haufenCount: number): WasmWorld;
     lagoon(seed: bigint, terrain: Uint8Array): WasmWorld;
@@ -43,7 +76,7 @@ interface WasmModule {
 }
 
 const worker = self as unknown as {
-  onmessage: (event: MessageEvent<WorkerCommand>) => void;
+  onmessage: (event: MessageEvent<Inbound>) => void;
   postMessage: (update: WorkerUpdate, transfer?: ArrayBuffer[]) => void;
 };
 
@@ -71,6 +104,29 @@ function readPoses(world: WasmWorld): Poses {
   }
 }
 
+function compareRestPoses(previous: Pick<Poses, "ids" | "poses">, current: Poses): RestPoseDelta {
+  const previousOffsets = new Map<number, number>();
+  previous.ids.forEach((id, index) => previousOffsets.set(id, index * 7));
+  let comparedBodies = 0, translationMm = 0, rotationDegrees = 0;
+  current.ids.forEach((id, index) => {
+    const offset = previousOffsets.get(id);
+    if (offset === undefined) return;
+    const at = index * 7;
+    const a = current.poses, b = previous.poses;
+    comparedBodies++;
+    translationMm = Math.max(translationMm, 1000 * Math.hypot(a[at] - b[offset], a[at + 1] - b[offset + 1], a[at + 2] - b[offset + 2]));
+    const difference = Math.hypot(a[at + 3] - b[offset + 3], a[at + 4] - b[offset + 4],
+      a[at + 5] - b[offset + 5], a[at + 6] - b[offset + 6]);
+    const opposite = Math.hypot(a[at + 3] + b[offset + 3], a[at + 4] + b[offset + 4],
+      a[at + 5] + b[offset + 5], a[at + 6] + b[offset + 6]);
+    // q and -q represent the same rotation. Chord distance also preserves small changes.
+    const degrees = 4 * Math.asin(Math.min(1, Math.min(difference, opposite) / 2)) * 180 / Math.PI;
+    rotationDegrees = Math.max(rotationDegrees, degrees);
+  });
+  return { comparedBodies, membershipChanges: current.ids.length + previous.ids.length - 2 * comparedBodies,
+    translationMm, rotationDegrees };
+}
+
 function publish(update: Extract<WorkerUpdate, { type: "step" | "ready" }>) {
   const arrays: ArrayBufferView[] = Object.values(update.changes);
   if (update.type === "step") arrays.push(...Object.values(update.states));
@@ -78,53 +134,136 @@ function publish(update: Extract<WorkerUpdate, { type: "step" | "ready" }>) {
 }
 
 const pendingEdits: Extract<WorkerCommand, { type: "edit" }>[] = [];
+let observeRestPoses = false;
+let advanceStep: (() => void) | undefined;
+let captureReplay = false;
 const reportError = (error: unknown) =>
   worker.postMessage({ type: "error", message: error instanceof Error ? error.message : String(error) });
 
-async function start({ wasmUrl, terrain, haufenCount, workBudgetMs, measure, sphereSchedule,
-  seed = lagoonDefaultSeed }: Extract<WorkerCommand, { type: "start" }>) {
-  const module: WasmModule = await import(/* @vite-ignore */ wasmUrl);
-  const { memory } = await module.default();
-  const terrainIds = { sprengplatz: 0, haufen: 1, halle: 2, turm: 3 };
-  const world = terrain === "lagune" ? module.World.lagoon(BigInt(seed), encodeLagoonTerrain(seed))
-    : new module.World(17845293n, terrainIds[terrain], haufenCount);
-  const measureMemory = measure && terrain === "lagune";
-  if (workBudgetMs !== undefined) {
-    // Retain the kernel defaults for the other two limits when varying only the work budget.
-    world.configure_work(workBudgetMs, 8, 150);
+function submit(world: WasmWorld, edit: RecordedEdit): RecordedEdit {
+  const { step, kind } = edit;
+  if (kind === "structure-blast") {
+    world.submit_structure_blast();
+    return { step, kind };
   }
+  if (kind === "house-wall-hole") {
+    world.submit_house_wall_hole();
+    return { step, kind };
+  }
+  if (kind === "remove-support") {
+    world.submit_support_group(edit.index);
+    return { step, kind, index: edit.index };
+  }
+  const cell: Cell = [...edit.cell];
+  if (kind === "sphere") {
+    const radius = edit.radius ?? sphereEdit.radius;
+    const impulse = edit.impulse ?? sphereEdit.impulse;
+    world.submit_sphere(...cell, radius, impulse);
+    return { step, kind, cell, radius, impulse };
+  }
+  if (kind !== "cut" && kind !== "grenade") throw new Error("Unknown replay edit");
+  world.submit(kind === "cut" ? 0 : 1, ...cell);
+  return { step, kind, cell };
+}
+
+async function start(command: Start) {
+  const { wasmUrl, measure, scheduledEdits, replay } = command;
+  const stateHashStep = replay?.endStep ?? command.stateHashStep;
+  const recording = stateHashStep !== undefined || command.recordReplay === true;
+  const terrain = replay?.terrain ?? command.terrain;
+  const haufenCount = replay?.haufenCount ?? command.haufenCount;
+  const seed = replay?.seed ?? (terrain === "lagune" ? String(command.seed ?? lagoonDefaultSeed) : "17845293");
+  const module: WasmModule = await import(/* @vite-ignore */ wasmUrl);
+  let wasmSha256 = "";
+  let wasmBytes: ArrayBuffer | undefined;
+  if (recording) {
+    const response = await fetch(new URL("hestia_core_bg.wasm", wasmUrl));
+    if (!response.ok) throw new Error(`WASM fetch failed: HTTP ${response.status}`);
+    wasmBytes = await response.arrayBuffer();
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", wasmBytes));
+    wasmSha256 = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
+    if (replay && (replay.format !== "hestia-replay/1" || replay.wasmSha256 !== wasmSha256)) {
+      throw new Error("Replay format or WASM SHA-256 mismatch");
+    }
+  }
+  const { memory } = await module.default(wasmBytes ? { module_or_path: wasmBytes } : undefined);
+  const measureMemory = measure && terrain === "lagune";
+  const manualSteps = command.manualSteps && !replay;
+  const terrainId = isReferenceScene(terrain) ? referenceScenes[terrain].terrainId : { sprengplatz: 0, lagune: 0, haufen: 1, halle: 2, turm: 3, haus: 4, platte: 5 }[terrain];
+  if (replay && terrainId !== replay.terrainId) throw new Error("Replay terrain ID mismatch");
+  const world = terrain === "lagune" ? module.World.lagoon(BigInt(seed), encodeLagoonTerrain(Number(seed)))
+    : new module.World(BigInt(seed), terrainId, haufenCount);
+  if (replay) {
+    if (world.scene_version() !== replay.sceneVersion || world.material_version() !== replay.materialVersion) {
+      throw new Error("Replay scene or material version mismatch");
+    }
+    const limits = replay.workLimits;
+    world.configure_work(limits.workBudgetMs, limits.particleThreshold, limits.activeLimit);
+    let previousStep = 1;
+    for (const edit of replay.commands) {
+      if (!Number.isSafeInteger(edit.step) || edit.step < previousStep || edit.step > replay.endStep) {
+        throw new Error("Replay command steps must be ordered and within the recording");
+      }
+      if (edit.kind === "sphere" && (edit.radius === undefined || edit.impulse === undefined)) {
+        throw new Error("Replay sphere requires radius and impulse");
+      }
+      previousStep = edit.step;
+    }
+  }
+  if (stateHashStep !== undefined && (!Number.isSafeInteger(stateHashStep) || stateHashStep < 1)) {
+    throw new Error("Invalid replay end step");
+  }
+  const commands: RecordedEdit[] = [];
   publish({ type: "ready", changes: takeChanges(world), coreMemoryBytes: measureMemory ? memory.buffer.byteLength : undefined });
 
   let deadline = performance.now() + stepIntervalMs;
   let secondStart = clockMs(), stepsInSecond = 0;
-  const scheduledSpheres = measure && terrain === "sprengplatz" ? sphereSchedule ?? [] : [];
+  const schedule: RecordedEdit[] = replay?.commands ?? (measure ? scheduledEdits ?? [] : []);
   let lastStep = 0;
-  let nextSphere = 0;
+  let nextEdit = 0;
+  const playback = replay ? new MessageChannel() : undefined;
+  if (playback) playback.port1.onmessage = tick;
+  let previousRestPoses: Pick<Poses, "ids" | "poses"> | undefined;
   function tick() {
     try {
       const now = performance.now();
-      if (now < deadline) {
+      if (!replay && !advanceStep && now < deadline) {
         setTimeout(tick, Math.ceil(deadline - now));
         return;
       }
 
       const edits: EditKind[] = [];
-      const scheduled = scheduledSpheres[nextSphere];
-      if (scheduled?.step === lastStep + 1) {
-        pendingEdits.push({ type: "edit", kind: "sphere", cell: scheduled.cell });
-        nextSphere++;
+      if (replay && pendingEdits.length) throw new Error("Unexpected live edit during replay");
+      const inputs: RecordedEdit[] = pendingEdits.splice(0).map(edit => ({ ...edit, step: lastStep + 1 }));
+      while (schedule[nextEdit]?.step === lastStep + 1) {
+        inputs.push(schedule[nextEdit]);
+        nextEdit++;
       }
-      for (const edit of pendingEdits.splice(0)) {
-        if (edit.kind === "sphere") world.submit_sphere(...edit.cell, sphereEdit.radius, sphereEdit.impulse);
-        else if (edit.kind === "structure-blast") world.submit_structure_blast();
-        else world.submit(edit.kind === "cut" ? 0 : 1, ...edit.cell);
+      for (const edit of inputs) {
+        const submitted = submit(world, edit);
+        if (recording) commands.push(submitted);
         edits.push(edit.kind);
       }
       const startedAt = clockMs();
       const result = world.step();
       const endedAt = clockMs();
-      const report = JSON.parse(result) as StepReport;
+      const report = JSON.parse(result) as StepReport & { replay?: EngineReplay };
       lastStep = report.step;
+      if (playback && lastStep < replay!.endStep) {
+        world.take_changes().free();
+        playback.port2.postMessage(null);
+        return;
+      }
+      if (recording && (lastStep === stateHashStep || captureReplay)) {
+        captureReplay = false;
+        report.stateHash = world.state_hash();
+        if (replay && replay.stateHash !== report.stateHash) {
+          throw new Error(`Replay differs at step ${lastStep}: expected ${replay.stateHash}, got ${report.stateHash}`);
+        }
+        report.replay = { format: "hestia-replay/1", seed, terrain, terrainId, haufenCount,
+          sceneVersion: world.scene_version(), materialVersion: world.material_version(),
+          workLimits: JSON.parse(world.work_limits()), wasmSha256, commands, endStep: lastStep, stateHash: report.stateHash };
+      }
       const timeScale: TimeScaleSample[] = [];
       if (measure) {
         while (endedAt >= secondStart + 1000) {
@@ -134,9 +273,28 @@ async function start({ wasmUrl, terrain, haufenCount, workBudgetMs, measure, sph
         }
         stepsInSecond++;
       }
-      publish({ type: "step", report, startedAt, endedAt, states: readPoses(world), changes: takeChanges(world), edits, timeScale,
+      const states = readPoses(world);
+      if (measure && terrain === "platte" && states.ids.length === 1) report.plateHeightM = states.poses[1];
+      if (measure && observeRestPoses) {
+        if (previousRestPoses) report.restPoseDelta = compareRestPoses(previousRestPoses, states);
+        // The live arrays are transferred to the main thread below.
+        previousRestPoses = { ids: states.ids.slice(), poses: states.poses.slice() };
+      }
+      if (measure && terrain === "turm" && states.ids.length === 1) {
+        const x = states.poses[3], z = states.poses[5];
+        // In the packed quaternion, X and Z determine how far the local Y axis tilts from up.
+        const upright = 1 - 2 * (x * x + z * z);
+        report.towerTiltDegrees = Math.acos(Math.max(-1, Math.min(1, upright))) * 180 / Math.PI;
+      }
+      publish({ type: "step", report, startedAt, endedAt, states, changes: takeChanges(world), edits, timeScale,
         coreMemoryBytes: measureMemory ? memory.buffer.byteLength : undefined });
+      if (playback) {
+        playback.port1.close();
+        playback.port2.close();
+        return;
+      }
 
+      if (advanceStep) return;
       // Preserve phase through timer jitter. During overload, drop elapsed slots and yield to the browser.
       const publishedAt = performance.now();
       if (publishedAt >= deadline + stepIntervalMs) {
@@ -151,10 +309,14 @@ async function start({ wasmUrl, terrain, haufenCount, workBudgetMs, measure, sph
       reportError(error);
     }
   }
-  setTimeout(tick, Math.ceil(stepIntervalMs));
+  if (measure && manualSteps) advanceStep = tick;
+  else setTimeout(tick, Math.ceil(stepIntervalMs));
 }
 
 worker.onmessage = ({ data }) => {
   if (data.type === "edit") pendingEdits.push(data);
+  else if (data.type === "capture-replay") captureReplay = true;
+  else if (data.type === "observe-rest") observeRestPoses = true;
+  else if (data.type === "advance-step") advanceStep?.();
   else void start(data).catch(reportError);
 };

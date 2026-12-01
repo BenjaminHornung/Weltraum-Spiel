@@ -4,9 +4,10 @@ import { Vector3 } from "three";
 import { initialView } from "../../src/engine-v2/camera";
 import { lagoonHeight } from "../../src/engine-v2/lagoonTerrain";
 import { changedPixels } from "./changed-pixels";
+import { expectRx7900Xtx } from "./rx-adapter";
 import { locateEditInCompositorFrames, recordCompositorFrames, type CompositorFrame } from "./compositor-capture";
 
-const gpu = process.env.HESTIA_V2_GPU === "arc" ? "arc" : "rtx";
+const gpu = process.env.HESTIA_V2_GPU === "rx" ? "rx" : process.env.HESTIA_V2_GPU === "arc" ? "arc" : "rtx";
 const quality = gpu === "arc" ? 1 : 2;
 const capture = process.env.HESTIA_V2_LAGOON === "capture";
 const seed = 17845293;
@@ -49,9 +50,13 @@ test("Messfall lagune", async ({ page, browser }, testInfo) => {
   await writeFile(testInfo.outputPath("adapter.json"), JSON.stringify([{ kind, adapter }], null, 2));
   expect(adapter?.isFallbackAdapter).toBe(false);
   expect(adapter?.timestampQuery).toBe(true);
-  expect(adapter?.vendor).toMatch(gpu === "arc" ? /^(intel|0x8086)$/i : /^(nvidia|0x10de)$/i);
-  expect(adapter?.device.toLowerCase()).toBe(gpu === "arc" ? "0x7d51" : "0x2db9");
-  expect(adapter?.description).toMatch(gpu === "arc" ? /Arc.*Pro 140T/i : /RTX PRO 500/i);
+  if (gpu === "rx") {
+    expectRx7900Xtx(adapter);
+  } else {
+    expect(adapter?.vendor).toMatch(gpu === "arc" ? /^(intel|0x8086)$/i : /^(nvidia|0x10de)$/i);
+    expect(adapter?.device.toLowerCase()).toBe(gpu === "arc" ? "0x7d51" : "0x2db9");
+    expect(adapter?.description).toMatch(gpu === "arc" ? /Arc.*Pro 140T/i : /RTX PRO 500/i);
+  }
 
   const position = shoreClick(canvasSize.width, canvasSize.height);
   expect(position.x).toBeGreaterThan(60);

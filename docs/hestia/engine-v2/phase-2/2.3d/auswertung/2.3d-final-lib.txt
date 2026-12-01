@@ -1,0 +1,108 @@
+   Compiling libm v0.2.16
+   Compiling bytemuck v1.25.2
+   Compiling safe_arch v1.2.0
+   Compiling wide v1.7.1
+   Compiling num-traits v0.2.19
+   Compiling approx v0.5.1
+   Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
+   Compiling byteorder v1.5.0
+   Compiling rawpointer v0.2.1
+   Compiling matrixmultiply v0.3.11
+   Compiling hash32 v0.3.1
+   Compiling num-rational v0.4.2
+   Compiling glam v0.33.12
+   Compiling simba v0.10.2
+   Compiling stable_deref_trait v1.2.1
+   Compiling typenum v1.20.1
+   Compiling heapless v0.8.0
+   Compiling foldhash v0.2.0
+   Compiling log v0.4.35
+   Compiling smallvec v1.16.6
+   Compiling rstar v0.13.1
+   Compiling nalgebra v0.35.0
+   Compiling ena v0.14.4
+   Compiling hashbrown v0.17.2
+   Compiling thiserror v2.0.21
+   Compiling serde_core v1.0.229
+   Compiling ordered-float v5.5.1
+   Compiling either v1.19.0
+   Compiling bitflags v2.13.2
+   Compiling static_assertions v1.1.0
+   Compiling downcast-rs v2.0.2
+   Compiling slab v0.4.12
+   Compiling arrayvec v0.7.8
+   Compiling profiling v1.0.18
+   Compiling zmij v1.0.23
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling serde_json v1.0.154
+   Compiling glamx v0.3.1
+   Compiling parry3d v0.31.1 (C:\IFI_SourceCode\Temp\Hestia\.worktrees\hestia-engine-v2-phase-2-3d\engine\hestia-core\vendor\parry3d)
+   Compiling serde v1.0.229
+   Compiling rapier3d v0.36.0 (C:\IFI_SourceCode\Temp\Hestia\.worktrees\hestia-engine-v2-phase-2-3d\engine\hestia-core\vendor\rapier-r03\crates\rapier3d)
+   Compiling hestia-core v0.1.0 (C:\IFI_SourceCode\Temp\Hestia\.worktrees\hestia-engine-v2-phase-2-3d\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 1m 35s
+     Running unittests src\lib.rs (engine\hestia-core\target\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 40 tests
+test haufen::tests::crossing_uses_rim_height_at_the_wall_instead_of_final_height ... ok
+material cells=Cell([71, 36, 69]),Cell([72, 36, 69]); regions=Cell([10, 5, 10]),Cell([10, 6, 10]); historical shifted region=Cell([10, 6, 9]); child sizes=1,1
+test physics::ownership_tests::body_impact_uses_the_original_material_coordinates_at_the_audited_y_boundary ... ok
+test physics::tests::audit_beam_rechecks_the_seventeen_cell_remainder_under_budget ... ok
+test bauwerke::tests::expanded_reference_geometry_and_every_support_match_the_python_fixtures ... ok
+test physics::tests::collider_only_rebuild_does_not_republish_the_terrain_block ... ok
+angular sweep: chunk radius 1.5233 m, occupied 0.3584 m, outer 0.3940 m, centered 0.3062 m
+test physics::tests::angular_sweep_bounds_occupied_voxels_about_the_rotated_bodys_mass_center ... ok
+test physics::state_hash::tests::replay_hash_distinguishes_velocity_and_future_work_at_the_same_pose ... ok
+ring: material crack=Face { lower: Cell([37, 21, 15]), axis: 0 }, surviving bodies at its ends=4,3
+
+thread 'physics::tests::pinned_parry_panics_when_two_internal_chunks_are_emptied' (56952) panicked at vendor\parry3d\src\partitioning\bvh\bvh_tree.rs:2404:47:
+key not present
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test physics::ownership_tests::detached_ring_keeps_its_crack_when_a_second_hit_removes_the_other_path ... ok
+test physics::tests::pinned_parry_panics_when_two_internal_chunks_are_emptied - should panic ... ok
+test physics::tests::a_fast_body_substeps_only_if_its_sweep_can_touch_terrain_or_a_body ... ok
+partial support: loaded supports=2, sleeping steps=12, right witnesses=[Vec3(8.198438, 0.478563, 3.9998438), Vec3(8.198485, 0.47850472, 3.7498438)], rasterTop=0.375, comX=5.5000315, retained=true, decisionStep=14
+test physics::ownership_tests::raised_rotated_support_under_sleeping_two_support_beam_survives_a_lost_contact_patch ... ok
+test physics::tests::a_local_hall_roof_hole_does_not_release_distant_roof_cells ... ok
+test physics::tests::large_plate_keeps_terrain_ownership_while_its_collider_is_prepared ... ok
+Halle: first damaging roof contact step 72, fall 3.998 m, cell [24, 34, 119], force 47059056 N
+test physics::state_hash::tests::replay_hash_retains_particle_trajectories_after_delivery ... ok
+test physics::tests::overloaded_release_sends_small_then_far_fragments_to_particles ... ok
+test physics::tests::sleeping_body_that_cannot_fit_a_return_keeps_its_cells_without_rasterizing ... ok
+Halle: split by step 104, fragments 25, body chips 1, floor chips 24
+test physics::tests::waking_a_neighbor_preserves_the_awake_parents_slot_for_its_largest_child ... ok
+Turm: first damaging shaft contact step 156, 90.0°, tip corner 0.252 m, contact 10.875 m above cut, force 29356782 N
+Turm: split by step 172, fragments 13, body chips 1, floor chips 26
+test physics::tests::building_stays_whole_until_contact_then_fractures_with_exact_balance ... ok
+test stability::tests::a_balanced_beam_sheds_only_the_overlength_regions ... ok
+test stability::tests::a_side_attached_rock_ledge_supports_a_beam_until_its_last_rock_face_opens ... ok
+test physics::tests::actual_drop_breaks_only_with_enough_energy_and_contact_force ... ok
+test stability::tests::losing_one_support_tips_a_connected_span_but_a_small_hole_does_not ... ok
+test stability::tests::raised_rock_supports_contribute_at_their_actual_contacts ... ok
+test structure::tests::dense_seed_rows_keep_lattice_order_across_negative_coordinates_and_word_seams ... ok
+test structure::tests::filled_column_only_supports_the_upper_blocks_across_an_intact_seam ... ok
+test structure::tests::releasing_a_face_detaches_an_otherwise_anchored_neighbor ... ok
+Halle: 5 impact events and 25 new bodies from splits in 320 steps
+Haus: 1728 directly removed cells, 27952 stability cells released, 62 bodies created by step 143, last block change 261, last pose change 244, fall 2.768 m, angle 67.2°, rest pose rate 0.000 mm/s
+test physics::tests::only_the_house_side_loss_brings_down_the_house ... ok
+test sprengplatz::tests::grenade_on_sparse_overhang_repeats_its_fracture_pattern_for_the_same_seed ... ok
+Turm: 5 impact events and 13 new bodies from splits in 320 steps
+test physics::tests::structural_impact_order_ignores_timing_telemetry ... ok
+test physics::tests::editing_a_block_seam_keeps_unaffected_collider_shapes ... ok
+test physics::tests::debris_below_the_playable_floor_frees_capacity_without_losing_mass ... ok
+return and cut: 1 returned, opposite corner Cell([41, 32, 41]) detached on step 62
+test physics::tests::cut_preserves_ownership_and_mass_through_release_and_return ... ok
+test physics::tests::release_discards_prepared_collider_after_a_change_in_its_block ... ok
+test physics::tests::waiting_fragments_still_become_bodies_below_the_limit ... ok
+test physics::tests::grenade_releases_nearest_fragments_before_farther_ones ... ok
+test physics::tests::retiring_a_fragment_leaves_unaffected_sleeper_on_same_block_asleep ... ok
+test physics::tests::sleeping_stack_returns_its_support_before_the_top ... ok
+72/72 Referenzfälle stimmen
+test reference::typescript_component_index_reference ... ok
+test physics::tests::repeated_spheres_empty_the_release_queue_and_retire_sleepers ... ok
+test physics::tests::repeat_sphere_replay_is_independent_of_measured_physics_time ... ok
+
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.62s
+

@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use rapier3d::math::{Pose, Vector};
 use rapier3d::parry::bounding_volume::Aabb;
@@ -7,9 +7,10 @@ use rapier3d::parry::shape::{Cuboid, Voxels};
 use serde::Serialize;
 
 use crate::material::Stock;
-use crate::physics::{local_meters, now_ms};
+use crate::physics::local_meters;
 use crate::sprengplatz::SIZE_CELLS;
-use crate::structure::{CELL_METERS, Cell, Terrain, Voxel, cells, neighbors};
+use crate::structure::{CELL_METERS, Cell, Face, Terrain, Voxel, cells, neighbors};
+use crate::work::WorkBudget;
 
 const CELL_SIZE: f32 = CELL_METERS as f32;
 const PLACEMENT_RADIUS: i32 = 2;
@@ -23,7 +24,7 @@ pub(crate) struct Blocker<'a> {
 }
 
 impl Blocker<'_> {
-    fn overlaps(&self, cell: Cell) -> bool {
+    pub(crate) fn overlaps(&self, cell: Cell) -> bool {
         let min = local_meters(cell, Cell([0; 3]));
         let max = min + Vector::splat(CELL_SIZE);
         if !(0..3).all(|axis| {
@@ -48,86 +49,140 @@ impl Blocker<'_> {
     }
 }
 
+#[derive(serde::Serialize)]
 pub(crate) struct Placement {
     pub terrain: Vec<Voxel>,
+    pub released_faces: Vec<Face>,
     pub particles: Vec<Voxel>,
     pub no_room_cells: usize,
 }
 
 pub(crate) fn rasterize(
     source: &[Voxel],
+    released_faces: &BTreeSet<Face>,
     source_origin: Cell,
     pose: Pose,
     terrain: &Terrain,
     blockers: &[Blocker<'_>],
-    deadline: f64,
-) -> Option<Placement> {
-    let mut occupied = HashSet::with_capacity(source.len());
-    let mut proposed = Vec::with_capacity(source.len());
-    let mut particles = Vec::new();
-    for (index, &voxel) in source.iter().enumerate() {
-        if index % 32 == 0 && now_ms() >= deadline {
-            return None;
-        }
-        let center =
-            pose * (local_meters(voxel.cell, source_origin) + Vector::splat(0.5 * CELL_SIZE));
-        let Some(cell) = nearest_free(center, terrain, &occupied, blockers) else {
-            particles.push(voxel);
-            continue;
-        };
-        occupied.insert(cell);
-        proposed.push(Voxel { cell, ..voxel });
-    }
+) -> Placement {
+    Rasterization::default()
+        .advance(
+            source,
+            released_faces,
+            source_origin,
+            pose,
+            terrain,
+            &HashSet::new(),
+            blockers,
+            &mut WorkBudget::new(usize::MAX),
+        )
+        .unwrap()
+}
 
-    let no_room_cells = particles.len();
-    // Keep only components that are attached to the terrain. A rotated
-    // piece can give disconnected single cells after rounding.
-    let mut stack = Vec::new();
-    let mut supported = HashSet::new();
-    for (index, voxel) in proposed.iter().enumerate() {
-        if index % 64 == 0 && now_ms() >= deadline {
-            return None;
+#[derive(serde::Serialize, Default)]
+pub(crate) struct Rasterization {
+    #[serde(serialize_with = "crate::checksum::sorted_map")]
+    source_at: HashMap<Cell, Cell>,
+    released_faces: Vec<Face>,
+    proposed: Vec<Voxel>,
+    rejected: Vec<Voxel>,
+    placed: Vec<Voxel>,
+    #[serde(serialize_with = "crate::checksum::sorted_set")]
+    supported: HashSet<Cell>,
+    stack: Vec<Cell>,
+    processed: usize,
+    support_seed: usize,
+    checked: usize,
+    no_room: usize,
+}
+
+impl Rasterization {
+    pub(crate) fn advance(
+        &mut self,
+        source: &[Voxel],
+        source_faces: &BTreeSet<Face>,
+        origin: Cell,
+        pose: Pose,
+        terrain: &Terrain,
+        staged: &HashSet<Cell>,
+        blockers: &[Blocker<'_>],
+        budget: &mut WorkBudget,
+    ) -> Option<Placement> {
+        let fixed = |cell| terrain.contains(cell) || staged.contains(&cell);
+        while let Some(&voxel) = source.get(self.processed) {
+            if !budget.try_charge(2 + blockers.len().min(6).div_ceil(3)) {
+                return None;
+            }
+            self.processed += 1;
+            let center = pose * (local_meters(voxel.cell, origin) + Vector::splat(0.5 * CELL_SIZE));
+            let Some(cell) = nearest_free(center, fixed, &self.source_at, blockers) else {
+                self.rejected.push(voxel);
+                self.no_room += 1;
+                continue;
+            };
+            self.source_at.insert(cell, voxel.cell);
+            self.proposed.push(Voxel { cell, ..voxel });
         }
-        let cell = voxel.cell;
-        if cell.0[1] == 0 || neighbors(cell).any(|(neighbor, _)| terrain.contains(neighbor)) {
-            supported.insert(cell);
-            stack.push(cell);
-        }
-    }
-    let mut visited = 0;
-    while let Some(cell) = stack.pop() {
-        if visited % 64 == 0 && now_ms() >= deadline {
-            return None;
-        }
-        visited += 1;
-        for (neighbor, _) in neighbors(cell) {
-            if occupied.contains(&neighbor) && supported.insert(neighbor) {
-                stack.push(neighbor);
+        // Trace the load path into terrain or a lower, already rasterized
+        // member of the same batch before publishing any part of the batch.
+        while let Some(voxel) = self.proposed.get(self.support_seed) {
+            if !budget.try_charge(1) {
+                return None;
+            }
+            self.support_seed += 1;
+            let cell = voxel.cell;
+            if cell.0[1] == 0 || neighbors(cell).any(|(neighbor, _)| fixed(neighbor)) {
+                self.supported.insert(cell);
+                self.stack.push(cell);
             }
         }
-    }
-    let mut placed = Vec::with_capacity(supported.len());
-    for (index, voxel) in proposed.into_iter().enumerate() {
-        if index % 128 == 0 && now_ms() >= deadline {
-            return None;
+        while let Some(&cell) = self.stack.last() {
+            if !budget.try_charge(1) {
+                return None;
+            }
+            self.stack.pop();
+            for (neighbor, _) in neighbors(cell) {
+                if self.source_at.contains_key(&neighbor) && self.supported.insert(neighbor) {
+                    self.stack.push(neighbor);
+                }
+            }
         }
-        if supported.contains(&voxel.cell) {
-            placed.push(voxel);
-        } else {
-            particles.push(voxel);
+        while let Some(&voxel) = self.proposed.get(self.checked) {
+            if !budget.try_charge(3) {
+                return None;
+            }
+            self.checked += 1;
+            if self.supported.contains(&voxel.cell) {
+                self.placed.push(voxel);
+                let source = self.source_at[&voxel.cell];
+                for (neighbor, face) in neighbors(voxel.cell) {
+                    if fixed(neighbor) {
+                        // Contact with an older body or the ground transmits no tensile bond.
+                        self.released_faces.push(face);
+                    } else if face.lower == voxel.cell && self.supported.contains(&neighbor) {
+                        let old_face = Face::between(source, self.source_at[&neighbor]);
+                        if old_face.is_none_or(|old| source_faces.contains(&old)) {
+                            self.released_faces.push(face);
+                        }
+                    }
+                }
+            } else {
+                self.rejected.push(voxel);
+            }
         }
+        Some(Placement {
+            terrain: std::mem::take(&mut self.placed),
+            released_faces: std::mem::take(&mut self.released_faces),
+            particles: std::mem::take(&mut self.rejected),
+            no_room_cells: self.no_room,
+        })
     }
-    Some(Placement {
-        terrain: placed,
-        particles,
-        no_room_cells,
-    })
 }
 
 fn nearest_free(
     position: Vector,
-    terrain: &Terrain,
-    occupied: &HashSet<Cell>,
+    fixed: impl Fn(Cell) -> bool,
+    occupied: &HashMap<Cell, Cell>,
     blockers: &[Blocker<'_>],
 ) -> Option<Cell> {
     if !position.is_finite() {
@@ -153,8 +208,8 @@ fn nearest_free(
             .into_iter()
             .zip(SIZE_CELLS)
             .any(|(value, size)| !(0..size).contains(&value))
-            || terrain.contains(cell)
-            || occupied.contains(&cell)
+            || fixed(cell)
+            || occupied.contains_key(&cell)
         {
             return false;
         }
@@ -212,9 +267,11 @@ pub struct Transfer {
     pub before_cells: usize,
     pub terrain_cells: usize,
     pub particle_cells: usize,
+    pub removed_cells: usize,
     pub before_mass_kg: f64,
     pub terrain_mass_kg: f64,
     pub particle_mass_kg: f64,
+    pub removed_mass_kg: f64,
 }
 
 #[derive(Clone, Copy, Debug, Default, Serialize)]
@@ -225,11 +282,13 @@ pub struct Stats {
     pub before_cells: usize,
     pub terrain_cells: usize,
     pub particle_cells: usize,
+    pub removed_cells: usize,
     pub lost_cells: usize,
     pub gained_cells: usize,
     pub before_mass_kg: f64,
     pub terrain_mass_kg: f64,
     pub particle_mass_kg: f64,
+    pub removed_mass_kg: f64,
     pub lost_mass_kg: f64,
     pub gained_mass_kg: f64,
     pub max_cell_deviation: usize,
@@ -245,17 +304,21 @@ impl Stats {
         before: Stock,
         terrain: Stock,
         particles: Stock,
+        removed: Stock,
     ) -> Transfer {
         self.bodies += 1;
         self.terrain_bodies += usize::from(terrain.cells > 0);
         self.before_cells += before.cells;
         self.terrain_cells += terrain.cells;
         self.particle_cells += particles.cells;
+        self.removed_cells += removed.cells;
         self.before_mass_kg += before.mass_kg;
         self.terrain_mass_kg += terrain.mass_kg;
         self.particle_mass_kg += particles.mass_kg;
-        let cell_delta = before.cells as i64 - (terrain.cells + particles.cells) as i64;
-        let mass_delta = before.mass_kg - terrain.mass_kg - particles.mass_kg;
+        self.removed_mass_kg += removed.mass_kg;
+        let cell_delta =
+            before.cells as i64 - (terrain.cells + particles.cells + removed.cells) as i64;
+        let mass_delta = before.mass_kg - terrain.mass_kg - particles.mass_kg - removed.mass_kg;
         self.lost_cells += cell_delta.max(0) as usize;
         self.gained_cells += (-cell_delta).max(0) as usize;
         self.lost_mass_kg += mass_delta.max(0.0);
@@ -275,9 +338,11 @@ impl Stats {
             before_cells: before.cells,
             terrain_cells: terrain.cells,
             particle_cells: particles.cells,
+            removed_cells: removed.cells,
             before_mass_kg: before.mass_kg,
             terrain_mass_kg: terrain.mass_kg,
             particle_mass_kg: particles.mass_kg,
+            removed_mass_kg: removed.mass_kg,
         }
     }
 }

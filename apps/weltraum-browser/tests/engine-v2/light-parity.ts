@@ -13,12 +13,15 @@ export async function installLightParity(page: Page, omitBodyHits: boolean) {
       if (omitBodyHits) code = replace(code, "if (node.item != innerNode) {", "if (false) {");
       code = replace(code, "fn occluded(", "fn occludedTree(");
       code = replace(code, "fn invalidatedAt(", "fn invalidatedTree(");
-      code = replace(code, "@fragment fn halfLight(@builtin(position) pixel: vec4f) -> @location(0) vec4f",
-        "fn calculateHalfLight(pixel: vec4f) -> vec4f");
-      code = replace(code, "let pixel = vec2i(position.xy);", `let pixel = vec2i(position.xy);
-        let parity = textureLoad(history, pixel / 2, 0).z;
-        if (parity < 0.0) { return vec4f(1, 0, 1, 1); }
-        if (parity > 0.0) { return vec4f(0, 1, 1, 1); }`);
+      code = replace(code, "@fragment fn halfLight(@builtin(position) pixel: vec4f) -> @location(0) u32",
+        "fn calculateHalfLight(pixel: vec4f) -> u32");
+      code = replace(code, "let factors = reconstructLight(pixel, point, surface);", `let factors = reconstructLight(pixel, point, surface);
+        let parity = textureLoad(history, pixel / 2, 0).x;
+        let phase = u32(pixel.x & 1) | (u32(pixel.y & 1) << 1u);
+        let stale = frame.control.w != 0.0 && phase != u32(frame.control.x) &&
+          (lightSlot(parity, phase) & lightValidBit) != 0u && scanDirtyBounds(point, inverseDirection(frame.sun.xyz));
+        if (mismatch || stale || (parity & (1u << 20u)) != 0u) { return vec4f(1, 0, 1, 1); }
+        if (referenceBodyHit || (parity & (1u << 21u)) != 0u) { return vec4f(0, 1, 1, 1); }`);
       code += /* wgsl */ `
         var<private> mismatch: bool;
         var<private> referenceBodyHit: bool;
@@ -65,9 +68,10 @@ export async function installLightParity(page: Page, omitBodyHits: boolean) {
           return indexed;
         }
 
-        @fragment fn halfLight(@builtin(position) pixel: vec4f) -> @location(0) vec4f {
+        @fragment fn halfLight(@builtin(position) pixel: vec4f) -> @location(0) u32 {
           let value = calculateHalfLight(pixel);
-          return vec4f(value.xy, select(select(0.0, 1.0, referenceBodyHit), -1.0, mismatch), value.w);
+          // The four light samples use bits 0–19. Keep parity markers in unused bits.
+          return value | select(0u, 1u << 20u, mismatch) | select(0u, 1u << 21u, referenceBodyHit);
         }
       `;
       return original.call(this, { ...descriptor, code });

@@ -13,6 +13,7 @@ pub const MAX_POPULATION: usize = 800;
 const LARGE_PILE_SPAWN_HEIGHT_M: f32 = 6.0;
 const SPAWN_WALL_CLEARANCE_M: f32 = 0.25;
 
+#[derive(serde::Serialize)]
 pub struct Basin {
     side: i32,
     top: i32,
@@ -45,7 +46,7 @@ impl Basin {
         for cell in cells(Cell([0; 3]), Cell([self.side, self.top, self.side])) {
             let [x, y, z] = cell.0;
             if y < FLOOR || x.min(z).min(self.side - 1 - x).min(self.side - 1 - z) < self.wall {
-                terrain.insert(Voxel {
+                terrain.insert_ground(Voxel {
                     cell,
                     material_id: 1,
                 });
@@ -55,6 +56,7 @@ impl Basin {
     }
 }
 
+#[derive(serde::Serialize)]
 pub struct Haufen {
     pub basin: Basin,
     pub stock: VecDeque<Vec<Voxel>>,

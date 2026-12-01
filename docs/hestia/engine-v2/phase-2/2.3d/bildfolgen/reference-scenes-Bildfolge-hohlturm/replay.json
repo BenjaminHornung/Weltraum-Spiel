@@ -1,0 +1,24 @@
+{
+  "format": "hestia-replay/1",
+  "seed": "17845293",
+  "terrain": "hohlturm",
+  "terrainId": 12,
+  "haufenCount": 200,
+  "sceneVersion": "2.3d.1",
+  "materialVersion": "366de4cfa10c2663",
+  "workLimits": {
+    "workBudgetMs": 6,
+    "particleThreshold": 8,
+    "activeLimit": 240
+  },
+  "wasmSha256": "61cc6c09f8ee9c0076264bb30bb436bd121bcd8286901596d332d361a1ea0e2e",
+  "commands": [
+    {
+      "step": 2,
+      "kind": "remove-support",
+      "index": 0
+    }
+  ],
+  "endStep": 511,
+  "stateHash": "224d516e4fad31f3"
+}

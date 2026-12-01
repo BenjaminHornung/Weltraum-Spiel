@@ -1,12 +1,18 @@
+mod bauwerke;
+mod checksum;
 mod einsturz;
 mod fragment;
 mod haufen;
 mod impact;
 mod material;
 mod physics;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod replay;
 mod retirement;
 mod sprengplatz;
+mod stability;
 mod structure;
+mod work;
 
 #[cfg(target_arch = "wasm32")]
 mod wasm;
@@ -14,6 +20,7 @@ mod wasm;
 #[cfg(test)]
 mod reference;
 
+pub use bauwerke::BuildingScene;
 pub use physics::{
     BlockChange, BodyState, BodyStates, Edit, NewBody, Particle, StepReport, TerrainKind,
     WorkLimits, World, WorldChanges, WorldConfig,

@@ -29,10 +29,11 @@ impl WasmWorld {
             1 => TerrainKind::Haufen,
             2 => TerrainKind::Halle,
             3 => TerrainKind::Turm,
+            4 => TerrainKind::Haus,
+            5 => TerrainKind::Platte,
+            id @ 6..=15 => TerrainKind::Bauwerk(crate::BuildingScene::from_id(id).unwrap()),
             _ => {
-                return Err(JsError::new(
-                    "terrain must be 0 (Sprengplatz), 1 (Haufen), 2 (Halle) or 3 (Turm)",
-                ));
+                return Err(JsError::new("terrain must be a scene id from 0 to 15"));
             }
         };
         Ok(Self(World::new(WorldConfig {
@@ -52,6 +53,40 @@ impl WasmWorld {
 
     pub fn submit_structure_blast(&mut self) {
         self.0.submit(Edit::StructureBlast);
+    }
+
+    pub fn submit_house_side_blast(&mut self) {
+        self.0.submit(Edit::HouseSideBlast);
+    }
+
+    pub fn submit_house_wall_hole(&mut self) {
+        self.0.submit(Edit::HouseWallHole);
+    }
+
+    pub fn submit_support_group(&mut self, index: u32) -> Result<(), JsError> {
+        if !self.0.has_support_group(index) {
+            return Err(JsError::new("no such support group in the current scene"));
+        }
+        self.0.submit(Edit::SupportGroup { index });
+        Ok(())
+    }
+
+    pub fn state_hash(&self) -> String {
+        self.0.state_hash()
+    }
+
+    pub fn work_limits(&self) -> String {
+        serde_json::to_string(&self.0.work_limits()).expect("serialize effective limits")
+    }
+
+    pub fn material_version(&self) -> String {
+        let mut hash = crate::checksum::Checksum::default();
+        hash.bytes(include_bytes!("../materials.json"));
+        hash.finish()
+    }
+
+    pub fn scene_version(&self) -> String {
+        "2.3d.1".into()
     }
 
     pub fn submit(&mut self, kind: u32, x: i32, y: i32, z: i32) -> Result<(), JsError> {

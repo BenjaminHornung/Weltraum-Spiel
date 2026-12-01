@@ -12,6 +12,9 @@ pub struct Material {
     density_kg_m3: f64,
     pub strength_n: f32,
     pub fracture_cells: [i32; 3],
+    #[serde(rename = "fractureEnergyJKg")]
+    pub fracture_energy_j_kg: f32,
+    pub cantilever_m: f64,
     pub compression_strength_ratio: Option<f32>,
 }
 
@@ -26,7 +29,7 @@ pub fn cell_mass(id: u8) -> f64 {
     material(id).density_kg_m3 * CELL_METERS.powi(3)
 }
 
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(serde::Serialize, Clone, Copy, Debug, Default)]
 pub struct Stock {
     pub cells: usize,
     pub mass_kg: f64,

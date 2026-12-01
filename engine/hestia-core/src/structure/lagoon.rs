@@ -1,4 +1,4 @@
-use super::{Block, Cell, Terrain, Voxel, WIDTH};
+use super::{BEDROCK_COLUMN, Block, Cell, ROCK, Terrain, Voxel, WIDTH};
 use crate::sprengplatz::SIZE_CELLS;
 
 impl Terrain {
@@ -38,7 +38,7 @@ impl Terrain {
                             let block = &mut layers[layer];
                             let count = (height - y0).min(side);
                             for y in 0..count {
-                                block.slots[x + side * (y + side * z)] = STONE;
+                                block.slots[x + side * (y + side * z)] = STONE | ROCK | BEDROCK_COLUMN;
                             }
                             block.occupied += count;
                         }
@@ -69,9 +69,46 @@ impl Terrain {
             let x = (column % width) as i32;
             let z = (column / width) as i32;
             for y in bottom..top {
-                terrain.insert(Voxel { cell: Cell([x, i32::from(y), z]), material_id: STONE });
+                terrain.insert_ground(Voxel { cell: Cell([x, i32::from(y), z]), material_id: STONE });
             }
         }
         Ok(terrain)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::stability::StabilitySearch;
+    use crate::structure::{Changes, Face};
+    use crate::work::WorkBudget;
+
+    #[test]
+    fn lagoon_rock_ledge_supports_building_until_its_last_terrain_face_opens() {
+        let [width, _, depth] = SIZE_CELLS;
+        let mut data = vec![0; (width * depth) as usize];
+        data[15] = 17;
+        data.extend_from_slice(b"LGN\x01");
+        for column in 16_u32..=18 {
+            data.extend_from_slice(&column.to_le_bytes());
+            data.extend_from_slice(&[16, 17]);
+        }
+        let mut terrain = Terrain::lagoon(&data).unwrap();
+        let built = Cell([18, 17, 0]);
+        terrain.insert(Voxel { cell: built, material_id: 1 });
+        let assess = |terrain: &Terrain| {
+            StabilitySearch::from_seeds(vec![built], 17_845_293)
+                .advance(terrain, &mut WorkBudget::new(usize::MAX), None)
+                .unwrap()
+        };
+        let supported = assess(&terrain);
+        assert!(supported.faces.is_empty());
+        assert_eq!(supported.unsupported_cells, 0);
+
+        terrain.apply(&Changes {
+            released_faces: vec![Face { lower: Cell([15, 16, 0]), axis: 0 }],
+            ..Changes::default()
+        });
+        assert_eq!(assess(&terrain).unsupported_cells, 4);
     }
 }

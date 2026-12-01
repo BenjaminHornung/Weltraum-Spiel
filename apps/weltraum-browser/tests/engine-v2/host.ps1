@@ -1,7 +1,9 @@
 param(
     [Parameter(Mandatory)][int]$RunnerPid,
     [string]$MainsLock,
-    [switch]$CheckIdleMcpBrowser
+    [switch]$CheckIdleMcpBrowser,
+    [switch]$Admission,
+    [switch]$AllowBattery
 )
 $ErrorActionPreference = 'Stop'
 
@@ -30,13 +32,15 @@ if ($MainsLock) {
     try {
         $announced = $false
         while (Get-Process -Id $RunnerPid -ErrorAction SilentlyContinue) {
-            $power = Read-Power
-            if (-not $power.read -or $power.acLineStatus -ne 1) {
-                Write-Output 'OFF'
-                exit 1
+            if (-not $AllowBattery) {
+                $power = Read-Power
+                if (-not $power.read -or $power.acLineStatus -ne 1) {
+                    Write-Output 'OFF'
+                    exit 1
+                }
             }
             if (-not $announced) {
-                Write-Output 'AC'
+                if ($AllowBattery) { Write-Output 'LOCKED' } else { Write-Output 'AC' }
                 $announced = $true
             }
             Start-Sleep -Milliseconds 500
@@ -58,10 +62,13 @@ do {
 
 $processes = foreach ($proc in $all) {
     $kind = if ($proc.Name -match '^(chrome|chrome-headless-shell|chromium)(\.exe)?$') { 'chrome' }
+        elseif ($proc.Name -match '^playwright(\.exe)?$' -or
+            ($proc.Name -match '^(node|cmd|pwsh|powershell)(\.exe)?$' -and
+            $proc.CommandLine -match '(?:playwright(?:-core)?(?:[\\/]test)?[\\/]cli\.js|\bplaywright(?:\.cmd)?\s+test\b)')) { 'playwright' }
         elseif ($proc.Name -eq 'sprengplatz.exe' -or
-            ($proc.Name -match '^(node|playwright|pwsh|powershell)(\.exe)?$' -and
-            $proc.CommandLine -match '(?:playwright(?:(?:[\\/]test)?[\\/]cli\.js|(?:\.cmd)?\s+test)|[\\/](?:measure|benchmark|bench)[\w-]*\.(?:ps1|mjs|js|ts)|(?:engine-v2|renderer)[^"\r\n]*[\\/](?:run|perf)[\w-]*\.(?:mjs|js|ps1))')) { 'benchmark' }
-        elseif ($proc.Name -match '^(msedge|node|playwright)(\.exe)?$') { 'other' }
+            ($proc.Name -match '^(node|pwsh|powershell)(\.exe)?$' -and
+            $proc.CommandLine -match '(?:[\\/](?:measure|benchmark|bench)[\w-]*\.(?:ps1|mjs|js|ts)|(?:engine-v2|renderer)[^"\r\n]*[\\/](?:run|perf)[\w-]*\.(?:mjs|js|ps1))')) { 'benchmark' }
+        elseif ($proc.Name -match '^(msedge|node)(\.exe)?$') { 'other' }
         else { continue }
     [pscustomobject]@{ name = $proc.Name; pid = $proc.ProcessId; parent = $proc.ParentProcessId
         kind = $kind; own = $owned.Contains([int]$proc.ProcessId); created = $proc.CreationDate.ToUniversalTime().ToString("o") }
@@ -121,12 +128,23 @@ if ($CheckIdleMcpBrowser) {
     }
 }
 
-$gpuRows = foreach ($proc in $all) {
-    if ($owned.Contains([int]$proc.ProcessId) -and $proc.Name -eq 'chrome.exe' -and
-        $proc.CommandLine -match '(?:^|\s)--type=gpu-process(?:\s|$)') {
-        Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUProcessMemory -Filter "Name LIKE 'pid_$($proc.ProcessId)_%'" |
-            Select-Object Name,DedicatedUsage,SharedUsage
-    }
+$gpuRows = @()
+$displays = @()
+if (-not $Admission) {
+    $gpuRows = @(foreach ($proc in $all) {
+        if ($owned.Contains([int]$proc.ProcessId) -and $proc.Name -eq 'chrome.exe' -and
+            $proc.CommandLine -match '(?:^|\s)--type=gpu-process(?:\s|$)') {
+            Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUProcessMemory -Filter "Name LIKE 'pid_$($proc.ProcessId)_%'" |
+                Select-Object Name,DedicatedUsage,SharedUsage
+        }
+    })
+    $displays = @(Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion,CurrentRefreshRate,
+        CurrentHorizontalResolution,CurrentVerticalResolution)
+}
+
+$backgroundCpu = $null
+if ($background.Count -and -not @($background | Where-Object { $null -eq $_.PercentProcessorTime }).Count) {
+    $backgroundCpu = ($background | Measure-Object -Property PercentProcessorTime -Sum).Sum / $logical
 }
 
 @{
@@ -134,12 +152,11 @@ $gpuRows = foreach ($proc in $all) {
     power = Read-Power
     totalCpuPercent = $cpu
     logicalProcessors = $logical
-    backgroundCpuPercent = ($background | Measure-Object -Property PercentProcessorTime -Sum).Sum / $logical
+    backgroundCpuPercent = $backgroundCpu
     topBackground = $top
     mcpBrowserLoad = $idleMcp
     interactiveBrowserLoad = $idleInteractive
     processes = @($processes)
-    gpuRows = @($gpuRows)
-    displays = @(Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion,CurrentRefreshRate,
-        CurrentHorizontalResolution,CurrentVerticalResolution)
+    gpuRows = $gpuRows
+    displays = $displays
 } | ConvertTo-Json -Depth 5 -Compress

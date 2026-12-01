@@ -1,0 +1,610 @@
+diff --git a/engine/hestia-core/vendor/parry3d/src/query/contact_manifolds/contact_manifolds_cuboid_cuboid.rs b/engine/hestia-core/vendor/parry3d/src/query/contact_manifolds/contact_manifolds_cuboid_cuboid.rs
+index 5b36bed6..445ded0b 100644
+--- a/engine/hestia-core/vendor/parry3d/src/query/contact_manifolds/contact_manifolds_cuboid_cuboid.rs
++++ b/engine/hestia-core/vendor/parry3d/src/query/contact_manifolds/contact_manifolds_cuboid_cuboid.rs
+@@ -76,9 +76,18 @@ pub fn contact_manifold_cuboid_cuboid<'a, ManifoldData, ContactData: Default + C
+         best_sep = sep3;
+     }
+ 
+-    // We do this clone to perform contact tracking and transfer impulses.
+-    // TODO: find a more efficient way of doing this.
+-    let old_manifold_points = manifold.points.clone();
++    // Reuse a stack buffer for typical <= 8 cuboid-cuboid contacts to avoid heap churn.
++    let mut old_stack = arrayvec::ArrayVec::<_, 8>::new();
++    let old_heap;
++    let old_manifold_points: &[_] = if manifold.points.is_empty() {
++        &[]
++    } else if manifold.points.len() <= 8 {
++        old_stack.extend(manifold.points.iter().copied());
++        &old_stack
++    } else {
++        old_heap = manifold.points.clone();
++        &old_heap
++    };
+     manifold.clear();
+ 
+     let local_n2 = pos21.rotation * -best_sep.1;
+@@ -96,5 +105,7 @@ pub fn contact_manifold_cuboid_cuboid<'a, ManifoldData, ContactData: Default + C
+     manifold.local_n2 = local_n2;
+ 
+     // Transfer impulses.
+-    manifold.match_contacts(&old_manifold_points);
++    if !old_manifold_points.is_empty() {
++        manifold.match_contacts(old_manifold_points);
++    }
+ }
+diff --git a/engine/hestia-core/vendor/parry3d/src/query/contact_manifolds/contact_manifolds_voxels_shape.rs b/engine/hestia-core/vendor/parry3d/src/query/contact_manifolds/contact_manifolds_voxels_shape.rs
+index f0b50e6d..d2b07338 100644
+--- a/engine/hestia-core/vendor/parry3d/src/query/contact_manifolds/contact_manifolds_voxels_shape.rs
++++ b/engine/hestia-core/vendor/parry3d/src/query/contact_manifolds/contact_manifolds_voxels_shape.rs
+@@ -334,15 +334,21 @@ pub(crate) struct CanonicalVoxelShape {
+ }
+ 
+ impl CanonicalVoxelShape {
++    #[inline]
+     pub fn from_voxel(voxels: &Voxels, vox: &VoxelData) -> Self {
++        Self::from_voxel_with_domain(voxels.domain(), vox)
++    }
++
++    #[inline]
++    pub fn from_voxel_with_domain(domain: [IVector; 2], vox: &VoxelData) -> Self {
+         let mut key_low = vox.grid_coords;
+         let mut key_high = key_low;
+ 
+         // NOTE: the mins/maxs here are offset by 1 so we can expand past the last voxel if it
+         //       happens to also be infinite along the same axis (due to cross-voxels internal edges
+         //       detection).
+-        let mins = voxels.domain()[0] - IVector::splat(1);
+-        let maxs = voxels.domain()[1];
++        let mins = domain[0] - IVector::splat(1);
++        let maxs = domain[1];
+         let counts = maxs - mins;
+         let mask1 = vox.state.free_faces();
+ 
+diff --git a/engine/hestia-core/vendor/parry3d/src/query/contact_manifolds/contact_manifolds_voxels_voxels.rs b/engine/hestia-core/vendor/parry3d/src/query/contact_manifolds/contact_manifolds_voxels_voxels.rs
+index 630ab3a6..7994b716 100644
+--- a/engine/hestia-core/vendor/parry3d/src/query/contact_manifolds/contact_manifolds_voxels_voxels.rs
++++ b/engine/hestia-core/vendor/parry3d/src/query/contact_manifolds/contact_manifolds_voxels_voxels.rs
+@@ -1,14 +1,18 @@
++#[cfg(feature = "dim2")]
++use crate::bounding_volume::Aabb;
+ use crate::bounding_volume::BoundingVolume;
+-use crate::math::{Pose, Real, Vector};
+-use crate::query::contact_manifolds::{CanonicalVoxelShape, VoxelsShapeContactManifoldsWorkspace};
++use crate::math::{vect_to_ivect, IVector, Pose, Real, Vector};
++use crate::query::contact_manifolds::{
++    contact_manifold_cuboid_cuboid, CanonicalVoxelShape, VoxelsShapeContactManifoldsWorkspace,
++};
+ use crate::query::details::VoxelsShapeSubDetector;
+ use crate::query::{
+-    ContactManifold, ContactManifoldsWorkspace, PersistentQueryDispatcher, PointQuery,
+-    TypedWorkspaceData, WorkspaceData,
++    ContactManifold, ContactManifoldsWorkspace, PersistentQueryDispatcher, TypedWorkspaceData,
++    WorkspaceData,
+ };
+ use crate::shape::{Cuboid, Shape, SupportMap, VoxelData, VoxelType, Voxels};
+ use crate::utils::hashmap::Entry;
+-use crate::utils::PoseOpt;
++use crate::utils::PoseOps;
+ use alloc::{boxed::Box, vec::Vec};
+ 
+ impl WorkspaceData for VoxelsShapeContactManifoldsWorkspace<4> {
+@@ -41,9 +45,9 @@ pub fn contact_manifolds_voxels_voxels_shapes<ManifoldData, ContactData>(
+     }
+ }
+ 
+-/// Computes the contact manifold between a convex shape and a ball.
++/// Computes the contact manifold between two voxel shapes.
+ pub fn contact_manifolds_voxels_voxels<'a, ManifoldData, ContactData>(
+-    dispatcher: &dyn PersistentQueryDispatcher<ManifoldData, ContactData>,
++    _dispatcher: &dyn PersistentQueryDispatcher<ManifoldData, ContactData>,
+     pos12: &Pose,
+     voxels1: &'a Voxels,
+     voxels2: &'a Voxels,
+@@ -60,8 +64,8 @@ pub fn contact_manifolds_voxels_voxels<'a, ManifoldData, ContactData>(
+     let new_timestamp = !workspace.timestamp;
+     workspace.timestamp = new_timestamp;
+ 
+-    // TODO: avoid reallocating the new `manifolds` vec at each step.
+     let mut old_manifolds = core::mem::take(manifolds);
++    manifolds.reserve(old_manifolds.len());
+ 
+     let radius1 = voxels1.voxel_size() / 2.0;
+     let radius2 = voxels2.voxel_size() / 2.0;
+@@ -71,8 +75,6 @@ pub fn contact_manifolds_voxels_voxels<'a, ManifoldData, ContactData>(
+ 
+     let pos21 = pos12.inverse();
+ 
+-    let mut checked_hits = 0;
+-
+     if let Some((intersection_aabb1, intersection_aabb2)) =
+         aabb1.aligned_intersections(pos12, &aabb2)
+     {
+@@ -86,11 +88,17 @@ pub fn contact_manifolds_voxels_voxels<'a, ManifoldData, ContactData>(
+             .intersection(&aabb2.add_half_extents(domain_margin))
+             .unwrap_or(full_domain1_2);
+ 
++        let domain1 = voxels1.domain();
++        let domain2 = voxels2.domain();
++        let test_half1 = radius1 + Vector::splat(1.0e-2);
++        let test_half2 = radius2 + Vector::splat(1.0e-2);
++        let cuboid1 = Cuboid::new(radius1);
++        let cuboid2 = Cuboid::new(radius2);
++
+         let mut detect_hit = |canon1: CanonicalVoxelShape,
+                               canon2: CanonicalVoxelShape,
+                               vox1: &VoxelData,
+                               vox2: &VoxelData| {
+-            // Compute canonical shapes and dispatch.
+             let workspace_key = [
+                 canon1.workspace_key[0],
+                 canon1.workspace_key[1],
+@@ -98,10 +106,6 @@ pub fn contact_manifolds_voxels_voxels<'a, ManifoldData, ContactData>(
+                 canon2.workspace_key[1],
+             ];
+ 
+-            checked_hits += 1;
+-
+-            // TODO: could we refactor the workspace system with the Voxels-Shape
+-            //       collision detection system?
+             let (sub_detector, manifold_updated) =
+                 match workspace.sub_detectors.entry(workspace_key.into()) {
+                     Entry::Occupied(entry) => {
+@@ -142,22 +146,17 @@ pub fn contact_manifolds_voxels_voxels<'a, ManifoldData, ContactData>(
+              * Update the contact manifold if needed.
+              */
+             let manifold = &mut manifolds[sub_detector.manifold_id];
+-            let (canonical_center1, canonical_pseudo_cube1) =
+-                canon1.cuboid(voxels1, vox1, domain2_1);
+-            let (canonical_center2, canonical_pseudo_cube2) =
+-                canon2.cuboid(voxels2, vox2, domain1_2);
+ 
+             if !manifold_updated {
++                let (canonical_center1, canonical_pseudo_cube1) =
++                    canon1.cuboid(voxels1, vox1, domain2_1);
++                let (canonical_center2, canonical_pseudo_cube2) =
++                    canon2.cuboid(voxels2, vox2, domain1_2);
++
+                 let canonical_pos12 = Pose::from_translation(-canonical_center1)
+                     * pos12
+                     * Pose::from_translation(canonical_center2);
+ 
+-                // If we already computed contacts in the previous simulation step, their
+-                // local points are relative to the previously calculated canonical shape
+-                // which might not have the same local center as the one computed in this
+-                // step (because it’s based on the position of shape2 relative to voxels1).
+-                // So we need to adjust the local points to account for the position difference
+-                // and keep the point at the same "canonical-shape-space" location as in the previous frame.
+                 let prev_center1 = manifold
+                     .subshape_pos1()
+                     .as_ref()
+@@ -176,15 +175,12 @@ pub fn contact_manifolds_voxels_voxels<'a, ManifoldData, ContactData>(
+                     pt.local_p2 -= delta_center2;
+                 }
+ 
+-                // Update contacts.
+                 manifold.set_subshape_pos1(Some(Pose::from_translation(canonical_center1)));
+                 manifold.set_subshape_pos2(Some(Pose::from_translation(canonical_center2)));
+-                let _ = dispatcher.contact_manifold_convex_convex(
++                contact_manifold_cuboid_cuboid(
+                     &canonical_pos12,
+                     &canonical_pseudo_cube1,
+                     &canonical_pseudo_cube2,
+-                    None,
+-                    None,
+                     prediction,
+                     manifold,
+                 );
+@@ -193,121 +189,178 @@ pub fn contact_manifolds_voxels_voxels<'a, ManifoldData, ContactData>(
+             /*
+              * Filter-out points that don’t belong to this block.
+              */
+-            let test_voxel1 = Cuboid::new(radius1 + Vector::splat(1.0e-2));
+-            let test_voxel2 = Cuboid::new(radius2 + Vector::splat(1.0e-2));
++            let npts = manifold.points.len();
++            if npts == 0 {
++                return;
++            }
++            let all_selected = if npts < 32 {
++                (1u32 << npts) - 1
++            } else {
++                u32::MAX
++            };
++            if sub_detector.selected_contacts == all_selected {
++                return;
++            }
++
++            let sub_t1 = manifold
++                .subshape_pos1()
++                .as_ref()
++                .map(|p| p.translation)
++                .unwrap_or_default();
++            let sub_t2 = manifold
++                .subshape_pos2()
++                .as_ref()
++                .map(|p| p.translation)
++                .unwrap_or_default();
+             let penetration_dir1 = manifold.local_n1;
++            let mut cached_test_dist: Option<Real> = None;
+ 
+             for (i, pt) in manifold.points.iter().enumerate() {
+-                if pt.dist < 0.0 {
+-                    // If this is a penetration, double-check that we are not hitting the
+-                    // interior of the infinitely expanded canonical shape by checking if
+-                    // the opposite normal had led to a better vector.
+-                    let cuboid1 = Cuboid::new(radius1);
+-                    let cuboid2 = Cuboid::new(radius2);
+-                    let sp1 = cuboid1.local_support_point(-penetration_dir1) + vox1.center;
+-                    let sp2 = cuboid2.support_point(
+-                        &(pos12 * Pose::from_translation(vox2.center)),
+-                        penetration_dir1,
+-                    );
+-                    let test_dist = (sp2 - sp1).dot(-penetration_dir1);
+-                    let keep = test_dist < pt.dist;
++                let bit = 1u32 << i;
++                if (sub_detector.selected_contacts & bit) != 0 {
++                    continue;
++                }
++
++                let p1 = (pt.local_p1 + sub_t1 - vox1.center).abs();
++                if !p1.cmple(test_half1).all() {
++                    continue;
++                }
++                let p2 = (pt.local_p2 + sub_t2 - vox2.center).abs();
++                if !p2.cmple(test_half2).all() {
++                    continue;
++                }
+ 
+-                    if !keep {
+-                        // We don’t want to keep this point as it is an incorrect penetration
+-                        // caused by the canonical shape expansion.
++                if pt.dist < 0.0 {
++                    let test_dist = *cached_test_dist.get_or_insert_with(|| {
++                        let sp1 = cuboid1.local_support_point(-penetration_dir1) + vox1.center;
++                        let sp2 = cuboid2.support_point(
++                            &(pos12 * Pose::from_translation(vox2.center)),
++                            penetration_dir1,
++                        );
++                        (sp2 - sp1).dot(-penetration_dir1)
++                    });
++                    if !(test_dist < pt.dist) {
+                         continue;
+                     }
+                 }
+ 
+-                let pt_in_voxel_space1 =
+-                    manifold.subshape_pos1().transform_point(pt.local_p1) - vox1.center;
+-                let pt_in_voxel_space2 =
+-                    manifold.subshape_pos2().transform_point(pt.local_p2) - vox2.center;
+-                sub_detector.selected_contacts |=
+-                    ((test_voxel1.contains_local_point(pt_in_voxel_space1) as u32) << i)
+-                        & ((test_voxel2.contains_local_point(pt_in_voxel_space2) as u32) << i);
++                sub_detector.selected_contacts |= bit;
+             }
+         };
+ 
+-        for vox1 in voxels1.voxels_intersecting_local_aabb(&intersection_aabb1) {
+-            let type1 = vox1.state.voxel_type();
+-            match type1 {
+-                #[cfg(feature = "dim2")]
+-                VoxelType::Vertex => { /* Ok */ }
+-                #[cfg(feature = "dim3")]
+-                VoxelType::Vertex | VoxelType::Edge => { /* Ok */ }
+-                _ => continue,
+-            }
+-
+-            let canon1 = CanonicalVoxelShape::from_voxel(voxels1, &vox1);
+-            let centered_aabb1_2 = Cuboid::new(radius1 + Vector::splat(prediction))
+-                .compute_aabb(&(pos21 * Pose::from_translation(vox1.center)));
+-
+-            for vox2 in voxels2.voxels_intersecting_local_aabb(&centered_aabb1_2) {
+-                let type2 = vox2.state.voxel_type();
++        #[cfg(feature = "dim3")]
++        {
++            let half_ext1_in_2 = pos21.absolute_transform_vector(radius1 + Vector::splat(prediction));
++            let half_ext2_in_1 = pos12.absolute_transform_vector(radius2 + Vector::splat(prediction));
++            let inv_vs1 = Vector::ONE / voxels1.voxel_size();
++            let inv_vs2 = Vector::ONE / voxels2.voxel_size();
++
++            let [mins1, maxs1] = voxels1.voxel_range_intersecting_local_aabb(&intersection_aabb1);
++            let mut chunk_cache2 = (IVector::splat(i32::MAX), None);
++            voxels1.for_each_voxel_in_range(
++                mins1,
++                maxs1,
++                None,
++                |state| matches!(state.voxel_type(), VoxelType::Vertex | VoxelType::Edge),
++                |vox1| {
++                    let type1 = vox1.state.voxel_type();
++                    let canon1 = CanonicalVoxelShape::from_voxel_with_domain(domain1, &vox1);
++                    let center2 = pos21 * vox1.center;
++                    let qmin2 = vect_to_ivect(((center2 - half_ext1_in_2) * inv_vs2).floor());
++                    let qmax2 = vect_to_ivect(((center2 + half_ext1_in_2) * inv_vs2).ceil());
++
++                    voxels2.for_each_voxel_in_range(
++                        qmin2,
++                        qmax2,
++                        Some(&mut chunk_cache2),
++                        |state| match (type1, state.voxel_type()) {
++                            (
++                                VoxelType::Vertex,
++                                VoxelType::Vertex | VoxelType::Edge | VoxelType::Face,
++                            )
++                            | (VoxelType::Edge, VoxelType::Vertex | VoxelType::Edge) => true,
++                            _ => false,
++                        },
++                        |vox2| {
++                            let canon2 =
++                                CanonicalVoxelShape::from_voxel_with_domain(domain2, &vox2);
++                            detect_hit(canon1, canon2, &vox1, &vox2);
++                        },
++                    );
++                },
++            );
++
++            let [mins2, maxs2] = voxels2.voxel_range_intersecting_local_aabb(&intersection_aabb2);
++            let mut chunk_cache1 = (IVector::splat(i32::MAX), None);
++            voxels2.for_each_voxel_in_range(
++                mins2,
++                maxs2,
++                None,
++                |state| matches!(state.voxel_type(), VoxelType::Vertex | VoxelType::Edge),
++                |vox2| {
++                    let type2 = vox2.state.voxel_type();
++                    let canon2 = CanonicalVoxelShape::from_voxel_with_domain(domain2, &vox2);
++                    let center1 = pos12 * vox2.center;
++                    let qmin1 = vect_to_ivect(((center1 - half_ext2_in_1) * inv_vs1).floor());
++                    let qmax1 = vect_to_ivect(((center1 + half_ext2_in_1) * inv_vs1).ceil());
++
++                    voxels1.for_each_voxel_in_range(
++                        qmin1,
++                        qmax1,
++                        Some(&mut chunk_cache1),
++                        |state| match (state.voxel_type(), type2) {
++                            (
++                                VoxelType::Vertex,
++                                VoxelType::Vertex | VoxelType::Edge | VoxelType::Face,
++                            )
++                            | (VoxelType::Edge, VoxelType::Vertex | VoxelType::Edge)
++                            | (VoxelType::Face, VoxelType::Vertex) => true,
++                            _ => false,
++                        },
++                        |vox1| {
++                            let canon1 =
++                                CanonicalVoxelShape::from_voxel_with_domain(domain1, &vox1);
++                            detect_hit(canon1, canon2, &vox1, &vox2);
++                        },
++                    );
++                },
++            );
++        }
+ 
+-                #[cfg(feature = "dim2")]
+-                match (type1, type2) {
+-                    (VoxelType::Vertex, VoxelType::Vertex)
+-                    | (VoxelType::Vertex, VoxelType::Face)
+-                    | (VoxelType::Face, VoxelType::Vertex) => { /* OK */ }
+-                    _ => continue, /* Ignore */
++        #[cfg(feature = "dim2")]
++        {
++            for vox1 in voxels1.voxels_intersecting_local_aabb(&intersection_aabb1) {
++                let type1 = vox1.state.voxel_type();
++                if type1 != VoxelType::Vertex {
++                    continue;
+                 }
+-
+-                #[cfg(feature = "dim3")]
+-                match (type1, type2) {
+-                    (VoxelType::Vertex, VoxelType::Vertex)
+-                    | (VoxelType::Vertex, VoxelType::Edge)
+-                    | (VoxelType::Vertex, VoxelType::Face)
+-                    | (VoxelType::Edge, VoxelType::Vertex)
+-                    | (VoxelType::Edge, VoxelType::Edge)
+-                    | (VoxelType::Face, VoxelType::Vertex) => { /* OK */ }
+-                    _ => continue, /* Ignore */
++                let canon1 = CanonicalVoxelShape::from_voxel_with_domain(domain1, &vox1);
++                let centered_aabb1_2 = Aabb::from_half_extents(
++                    pos21 * vox1.center,
++                    pos21.absolute_transform_vector(radius1 + Vector::splat(prediction)),
++                );
++                for vox2 in voxels2.voxels_intersecting_local_aabb(&centered_aabb1_2) {
++                    if matches!(vox2.state.voxel_type(), VoxelType::Vertex | VoxelType::Face) {
++                        let canon2 = CanonicalVoxelShape::from_voxel_with_domain(domain2, &vox2);
++                        detect_hit(canon1, canon2, &vox1, &vox2);
++                    }
+                 }
+-
+-                let canon2 = CanonicalVoxelShape::from_voxel(voxels2, &vox2);
+-                detect_hit(canon1, canon2, &vox1, &vox2);
+             }
+-        }
+-
+-        for vox2 in voxels2.voxels_intersecting_local_aabb(&intersection_aabb2) {
+-            let type2 = vox2.state.voxel_type();
+-            match type2 {
+-                #[cfg(feature = "dim2")]
+-                VoxelType::Vertex => { /* Ok */ }
+-                #[cfg(feature = "dim3")]
+-                VoxelType::Vertex | VoxelType::Edge => { /* Ok */ }
+-                _ => continue,
+-            }
+-
+-            let canon2 = CanonicalVoxelShape::from_voxel(voxels2, &vox2);
+-            let centered_aabb2_1 = Cuboid::new(radius2 + Vector::splat(prediction))
+-                .compute_aabb(&(pos12 * Pose::from_translation(vox2.center)));
+-
+-            for vox1 in voxels1.voxels_intersecting_local_aabb(&centered_aabb2_1) {
+-                let type1 = vox1.state.voxel_type();
+-
+-                #[cfg(feature = "dim2")]
+-                match (type1, type2) {
+-                    (VoxelType::Vertex, VoxelType::Vertex)
+-                    | (VoxelType::Vertex, VoxelType::Face)
+-                    | (VoxelType::Face, VoxelType::Vertex) => { /* OK */ }
+-                    _ => continue, /* Ignore */
++            for vox2 in voxels2.voxels_intersecting_local_aabb(&intersection_aabb2) {
++                if vox2.state.voxel_type() != VoxelType::Vertex {
++                    continue;
+                 }
+-
+-                #[cfg(feature = "dim3")]
+-                match (type1, type2) {
+-                    (VoxelType::Vertex, VoxelType::Vertex)
+-                    | (VoxelType::Vertex, VoxelType::Edge)
+-                    | (VoxelType::Vertex, VoxelType::Face)
+-                    | (VoxelType::Edge, VoxelType::Vertex)
+-                    | (VoxelType::Edge, VoxelType::Edge)
+-                    | (VoxelType::Face, VoxelType::Vertex) => { /* OK */ }
+-                    _ => continue, /* Ignore */
++                let canon2 = CanonicalVoxelShape::from_voxel_with_domain(domain2, &vox2);
++                let centered_aabb2_1 = Aabb::from_half_extents(
++                    pos12 * vox2.center,
++                    pos12.absolute_transform_vector(radius2 + Vector::splat(prediction)),
++                );
++                for vox1 in voxels1.voxels_intersecting_local_aabb(&centered_aabb2_1) {
++                    if vox1.state.voxel_type() == VoxelType::Face {
++                        let canon1 = CanonicalVoxelShape::from_voxel_with_domain(domain1, &vox1);
++                        detect_hit(canon1, canon2, &vox1, &vox2);
++                    }
+                 }
+-
+-                let canon1 = CanonicalVoxelShape::from_voxel(voxels1, &vox1);
+-                detect_hit(canon1, canon2, &vox1, &vox2);
+             }
+         }
+ 
+diff --git a/engine/hestia-core/vendor/parry3d/src/shape/voxels/voxels.rs b/engine/hestia-core/vendor/parry3d/src/shape/voxels/voxels.rs
+index 892b9f50..c195e784 100644
+--- a/engine/hestia-core/vendor/parry3d/src/shape/voxels/voxels.rs
++++ b/engine/hestia-core/vendor/parry3d/src/shape/voxels/voxels.rs
+@@ -5,7 +5,7 @@ use super::{
+ use crate::bounding_volume::{Aabb, BoundingVolume};
+ #[cfg(not(feature = "std"))]
+ use crate::math::ComplexField;
+-use crate::math::{ivect_to_vect, vect_to_ivect, IVector, Int, Vector};
++use crate::math::{ivect_to_vect, vect_to_ivect, IVector, Int, Real, Vector};
+ use crate::partitioning::{Bvh, BvhBuildStrategy, BvhNode};
+ use crate::shape::voxels::voxels_chunk::{VoxelsChunk, VoxelsChunkHeader};
+ use crate::shape::VoxelsChunkRef;
+@@ -938,26 +938,109 @@ impl Voxels {
+             })
+     }
+ 
+-    fn voxel_to_chunk_key(voxel_key: IVector) -> IVector {
+-        fn div_floor(a: Int, b: usize) -> Int {
+-            let sign = (a < 0) as Int;
+-            (a + sign) / b as Int - sign
++    /// Visits all non-empty voxels within `[mins, maxs)` whose state satisfies `accept`,
++    /// avoiding BVH traversal on small ranges and avoiding `VoxelData` creation for skipped cells.
++    #[cfg(feature = "dim3")]
++    #[inline]
++    pub(crate) fn for_each_voxel_in_range(
++        &self,
++        mins: IVector,
++        maxs: IVector,
++        mut cache: Option<&mut (IVector, Option<usize>)>,
++        mut accept: impl FnMut(VoxelState) -> bool,
++        mut f: impl FnMut(VoxelData),
++    ) {
++        if mins.x >= maxs.x || mins.y >= maxs.y || mins.z >= maxs.z {
++            return;
++        }
++        let cmin = Self::voxel_to_chunk_key(mins);
++        let cmax = Self::voxel_to_chunk_key(maxs - IVector::ONE);
++        let vs = self.voxel_size;
++
++        let mut visit_chunk = |chunk_id: usize| {
++            let chunk_key = self.chunk_keys[chunk_id];
++            let [chunk_mins, chunk_maxs] = VoxelsChunk::keys_bounds(&chunk_key);
++            let lo = mins.max(chunk_mins);
++            let hi = maxs.min(chunk_maxs);
++            if lo.x >= hi.x || lo.y >= hi.y || lo.z >= hi.z {
++                return;
++            }
++            let states = &self.chunks[chunk_id].states;
++            let lx0 = (lo.x - chunk_mins.x) as usize;
++            let lx1 = (hi.x - chunk_mins.x) as usize;
++            let ly0 = (lo.y - chunk_mins.y) as usize;
++            let ly1 = (hi.y - chunk_mins.y) as usize;
++            let lz0 = (lo.z - chunk_mins.z) as usize;
++            let lz1 = (hi.z - chunk_mins.z) as usize;
++            for lx in lx0..lx1 {
++                let ix = chunk_mins.x + lx as Int;
++                let cx = (ix as Real + 0.5) * vs.x;
++                for ly in ly0..ly1 {
++                    let iy = chunk_mins.y + ly as Int;
++                    let cy = (iy as Real + 0.5) * vs.y;
++                    let xy_off = lx + (ly << 3);
++                    for lz in lz0..lz1 {
++                        let id_in_chunk = xy_off + (lz << 6);
++                        let state = states[id_in_chunk];
++                        if state.is_empty() || !accept(state) {
++                            continue;
++                        }
++                        let iz = chunk_mins.z + lz as Int;
++                        f(VoxelData {
++                            linear_id: VoxelIndex {
++                                chunk_id,
++                                id_in_chunk,
++                            },
++                            grid_coords: IVector::new(ix, iy, iz),
++                            center: Vector::new(cx, cy, (iz as Real + 0.5) * vs.z),
++                            state,
++                        });
++                    }
++                }
++            }
++        };
++
++        let dx = (cmax.x - cmin.x + 1) as i64;
++        let dy = (cmax.y - cmin.y + 1) as i64;
++        let dz = (cmax.z - cmin.z + 1) as i64;
++        let span = dx.saturating_mul(dy).saturating_mul(dz);
++        if span == 1 {
++            let id = if let Some(ref mut cached) = cache {
++                if cached.0 == cmin {
++                    cached.1
++                } else {
++                    let found = self.chunk_headers.get(&cmin).map(|h| h.id);
++                    **cached = (cmin, found);
++                    found
++                }
++            } else {
++                self.chunk_headers.get(&cmin).map(|h| h.id)
++            };
++            if let Some(chunk_id) = id {
++                visit_chunk(chunk_id);
++            }
++        } else {
++            let range_aabb = Aabb::new(self.voxel_center(mins), self.voxel_center(maxs));
++            for chunk_id in self
++                .chunk_bvh
++                .leaves(move |node: &BvhNode| node.aabb().intersects(&range_aabb))
++            {
++                visit_chunk(chunk_id as usize);
++            }
+         }
++    }
+ 
++    #[inline]
++    fn voxel_to_chunk_key(voxel_key: IVector) -> IVector {
+         #[cfg(feature = "dim2")]
+         {
+-            IVector::new(
+-                div_floor(voxel_key.x, VoxelsChunk::VOXELS_PER_CHUNK_DIM),
+-                div_floor(voxel_key.y, VoxelsChunk::VOXELS_PER_CHUNK_DIM),
+-            )
++            const _: () = assert!(VoxelsChunk::VOXELS_PER_CHUNK_DIM == 16);
++            IVector::new(voxel_key.x >> 4, voxel_key.y >> 4)
+         }
+         #[cfg(feature = "dim3")]
+         {
+-            IVector::new(
+-                div_floor(voxel_key.x, VoxelsChunk::VOXELS_PER_CHUNK_DIM),
+-                div_floor(voxel_key.y, VoxelsChunk::VOXELS_PER_CHUNK_DIM),
+-                div_floor(voxel_key.z, VoxelsChunk::VOXELS_PER_CHUNK_DIM),
+-            )
++            const _: () = assert!(VoxelsChunk::VOXELS_PER_CHUNK_DIM == 8);
++            IVector::new(voxel_key.x >> 3, voxel_key.y >> 3, voxel_key.z >> 3)
+         }
+     }
+ 
