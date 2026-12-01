@@ -191,73 +191,6 @@ export class ChangeSnapshot {
 }
 if (Symbol.dispose) ChangeSnapshot.prototype[Symbol.dispose] = ChangeSnapshot.prototype.free;
 
-export class CityViewWorld {
-    __destroy_into_raw() {
-        const ptr = this.__wbg_ptr;
-        this.__wbg_ptr = 0;
-        CityViewWorldFinalization.unregister(this);
-        return ptr;
-    }
-    free() {
-        const ptr = this.__destroy_into_raw();
-        wasm.__wbg_cityviewworld_free(ptr, 0);
-    }
-    /**
-     * @param {bigint} seed
-     * @param {Uint8Array | number[]} bytes
-     */
-    constructor(seed, bytes) {
-        const val2 = BigInt.asIntN(64, seed);
-        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.cityviewworld_new(val2, ptr0, len0);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        this.__wbg_ptr = ret[0];
-        CityViewWorldFinalization.register(this, this.__wbg_ptr, this);
-        return this;
-    }
-    /**
-     * @returns {string}
-     */
-    state_hash() {
-        let deferred1_0;
-        let deferred1_1;
-        try {
-            const ret = wasm.cityviewworld_state_hash(this.__wbg_ptr);
-            deferred1_0 = ret[0];
-            deferred1_1 = ret[1];
-            return getStringFromWasm0(ret[0], ret[1]);
-        } finally {
-            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-        }
-    }
-    /**
-     * @returns {string}
-     */
-    step() {
-        let deferred1_0;
-        let deferred1_1;
-        try {
-            const ret = wasm.cityviewworld_step(this.__wbg_ptr);
-            deferred1_0 = ret[0];
-            deferred1_1 = ret[1];
-            return getStringFromWasm0(ret[0], ret[1]);
-        } finally {
-            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-        }
-    }
-    /**
-     * @returns {ChangeSnapshot}
-     */
-    take_changes() {
-        const ret = wasm.cityviewworld_take_changes(this.__wbg_ptr);
-        return ChangeSnapshot.__wrap(ret);
-    }
-}
-if (Symbol.dispose) CityViewWorld.prototype[Symbol.dispose] = CityViewWorld.prototype.free;
-
 /**
  * Isolated P03 play prop. Each source group keeps its full render geometry and one cuboid collider.
  */
@@ -646,6 +579,22 @@ export class World {
         return ret;
     }
     /**
+     * Loads a voxel scene file with the unchanged standing rule. Only the floor group is ground.
+     * @param {bigint} seed
+     * @param {Uint8Array | number[]} bytes
+     * @returns {World}
+     */
+    static voxel_scene(seed, bytes) {
+        const val2 = BigInt.asIntN(64, seed);
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.world_voxel_scene(val2, ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return World.__wrap(ret[0]);
+    }
+    /**
      * @returns {string}
      */
     work_limits() {
@@ -730,9 +679,6 @@ const BodySnapshotFinalization = (typeof FinalizationRegistry === 'undefined')
 const ChangeSnapshotFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_changesnapshot_free(ptr, 1));
-const CityViewWorldFinalization = (typeof FinalizationRegistry === 'undefined')
-    ? { register: () => {}, unregister: () => {} }
-    : new FinalizationRegistry(ptr => wasm.__wbg_cityviewworld_free(ptr, 1));
 const ToyContainerFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_toycontainer_free(ptr, 1));

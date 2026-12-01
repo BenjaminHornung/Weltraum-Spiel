@@ -73,9 +73,9 @@ function tip(ToyContainer, gripper = false) {
   }
 }
 
-function idleRun(CityViewWorld, memory) {
+function idleRun(World, memory) {
   const started = performance.now();
-  const world = new CityViewWorld(17845293n, block);
+  const world = World.voxel_scene(17845293n, block);
   const buildMs = performance.now() - started;
   try {
     const initial = world.take_changes();
@@ -99,13 +99,13 @@ function idleRun(CityViewWorld, memory) {
 
 for (const variant of ["scalar", "simd"]) {
   const dir = new URL(`../../apps/weltraum-browser/src/engine-v2/city/${variant}/`, import.meta.url);
-  const { default: init, validateVoxelScene, validateCityStandingRule, CityViewWorld, ToyContainer } = await import(new URL("hestia_core.js", dir));
+  const { default: init, validateVoxelScene, validateCityStandingRule, World, ToyContainer } = await import(new URL("hestia_core.js", dir));
   const wasm = await readFile(new URL("hestia_core_bg.wasm", dir));
   const { memory } = await init({ module_or_path: wasm });
   assert.equal(validateVoxelScene(block), true);
   const standingRulePassed = validateCityStandingRule(block);
   assert.equal(standingRulePassed, true, "original S01 must pass the strict initial standing check");
-  const idle = [idleRun(CityViewWorld, memory), idleRun(CityViewWorld, memory)];
+  const idle = [idleRun(World, memory), idleRun(World, memory)];
   assert.equal(idle[0].stateHash, idle[1].stateHash);
   console.log(JSON.stringify({ variant, standingRulePassed, idle }));
   assert.throws(() => validateVoxelScene(block.subarray(0, 23)), /header/);
