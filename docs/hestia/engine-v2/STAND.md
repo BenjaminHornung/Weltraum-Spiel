@@ -642,6 +642,24 @@ Vom Planer geprüft:
 - Brauchbar: der Energievertrag mit Konten und „ungelöst"; die gemeinsame Auswertung je Wellenfront (unabhängig von der Reihenfolge, vom Prüfer mit Zufallsreihenfolgen bestätigt); die Trennung der vier Stoffgrößen; die Impulsregel mit Energiegrenze; dünne Scheiben als eigene Bauteile statt als volle Zellen.
 - Was der Planer daraus zieht: Explosion nach Energie kommt nach der Schuttschicht, nicht davor, weil erst sie dem Aushub ein Ziel und dem Krater die richtige Form gibt. Erste Voraussetzung ist ein Stoffkatalog im Kern mit echten Stoffen je Zelle. Die Zahl der Richtungen muss mit der Kratergröße wachsen, und die Richtungen müssen symmetrisch liegen.
 
+**Feuer, Rauch und verkohlter Schutt (Bericht 30 KB, Einbauvertrag und Python-Rechenprobe; vom Planer ganz gelesen; durch Unteragent geprüft: 55 Tests, alle fünf Hausläufe neu gerechnet und bitgleich, eigene Grenzfälle):** eine saubere physikalische Rechenprobe für Holz. Für die Engine in dieser Form weder schnell genug noch spielbar.
+
+- Modell: feste Zellen von 0,125 m mit einer dünnen heißen Oberflächenschicht und einem Kern; Luft in Zellen von 0,5 m mit sechs Stoffen (Sauerstoff, Stickstoff, Brenngas, Kohlendioxid, Wasserdampf, Ruß) und Wärme. Wind, Auftrieb und eine Druckrechnung lenken die Strömung um Wände. Holz wird warm, verliert Wasser und zerfällt zu Brenngas und Kohle; Gas brennt nur mit Sauerstoff und Zündung; Kohle glüht getrennt. Reste gehen einmalig an ein Schuttkonto.
+- Bilanz: Masse, einzelne Elemente und Wärme stimmen bis auf Rundung (10⁻¹¹ kg), die Wiederholung ist bitgleich. Es ist aber Gleitkomma, nicht die ganzzahlige Buchführung des Kerns; das Schuttkonto führt nur Massen und Wärme, keine Volumenteile.
+- Ergebnis im Holzhaus (6 × 4 × 3 m, 9 t Holz, Zündquelle 80 kW für 2 Minuten): ein örtlicher Brand mit höchstens 139 kW, der nach 30 Minuten von selbst ausgeht. Nach einer Stunde sind 99,96 % des Holzes noch da, keine einzige Zelle ist verbrannt. Ein einzelner Holzwürfel braucht unter starker Dauerbeheizung 47 Minuten bis zum Rest.
+- Mängel aus der Prüfung:
+  - **Feuer breitet sich an einem freien Balken nicht aus.** Ein Balken von 8 m, an einem Ende mit bis zu 480 MJ beheizt: Keine Zelle außerhalb der Heizstelle beginnt zu zerfallen, die Nachbarzelle bleibt bei 20 °C.
+  - Es gibt keine Selbstzündung. Gas brennt nur an einer gesetzten Zündstelle oder wenn eine ganze Luftzelle 500 °C erreicht; im Haus hält allein eine Fortsetzungsregel die Flamme.
+  - Nur Holz. Stein, Beton, Stahl, Gras und Laub sind bloß Tabellenzeilen. Kein Regen, kein Löschen. Der Prüfer hat Wasser von Hand eingebracht: Das Feuer geht aus, die Wärme wird richtig gebucht.
+  - Dünne Wände: Eine Wand von 0,25 m genau auf dem Luftraster hält Rauch dicht. Liegt sie mitten in einer Luftzelle, bricht die Rechnung mit Fehler ab. Durch eine Wand von einer Zelle Dicke geht Wärme sofort (Rückseite nach 90 s bei 474 °C).
+  - Nicht ausgerechnet: Die Spitzenleistung fällt von 139 kW beim Schritt 0,5 s auf 111 kW bei 1/60 s und fällt weiter.
+  - Tragfähigkeit im Brand ist nur beschrieben.
+- Kosten: Das kleine Haus kostet im Takt des Kerns rund 0,95 Mio. Zellbesuche je Schritt, ein Haus mit 50.000 Zellen 4 bis 4,6 Mio., eine Straße mit acht Häusern über 30 Mio. Dazu kommt die Druckrechnung, die nach jeder Änderung der Geometrie neu aufgebaut wird. Speicher 220 Byte je feste Zelle. Zum Vergleich: Das Arbeitsbudget des Kerns liegt bei 6.000 Einheiten je Schritt. Der Einbauvertrag nennt 5 bis 10 Rechnungen je Sekunde nur für heiße Bereiche; gebaut oder gemessen ist das nicht.
+- Geschlossener Raum: Die Flamme erlischt nach 2 bis 3 Minuten aus Sauerstoffmangel; mit offener Tür brennt es weiter. Das Verhalten ist richtig, die Schwelle ist ein Modellwert.
+- Quellen: zwei bestätigt (Grundlage der Strömungsrechnung; Heizwert von Holz), die übrigen nicht erreichbar.
+- Brauchbar: die Stoffbilanz der Verbrennung (Rauch wiegt mehr als das verbrannte Holz, weil Sauerstoff dazukommt); die Trennung von Zerfall und Flamme; Sauerstoff als Grenze; die einmalige Übergabe an den Schutt; und die Regel aus dem Einbauvertrag, Zeitraffung nur als ausdrücklich benanntes Spielprofil zu führen.
+- Was der Planer daraus zieht: Feuer ist das späteste Kernthema. Es braucht vorher Stoffe je Zelle, die Schuttschicht (für Kohle und Asche) und das Volumenraster für Rauch. Die Engine braucht ein eigenes, viel einfacheres Spielmodell (Ausbreitung von Zelle zu Zelle über Wärme, Abbrand in Sekunden bis Minuten, Sauerstoff grob je Raum), das an dieser Referenz geeicht wird. Das wird ein eigener Auftrag, wenn es so weit ist.
+
 ### Gesamtauswertung der Berichte vom 01.12. (Planer)
 
 | Bericht | Urteil | Übernehmen | Vorher nötig |
@@ -656,7 +674,10 @@ Vom Planer geprüft:
 | Windraster V5 | Verfahren B mit einer Rundung am Ende | Datenlayout | Elternkette auf dem Prozessor; Flächenkosten messen |
 | WebGPU-Stand | stimmt fast durchweg | Reihenfolge der Bildspur | Funktionslisten der drei Karten |
 | Strahlenlicht | gehaltvoll; Quellen stimmen, Referenz brauchbar | Referenzbilder als Abnahme; Umbauplan (Speicher, Treffer mit Stoff, Sonden) | Bildgrundlage; dieselbe Szene in der Engine ladbar; Rechenversuch zu Sonden |
-| Threads | als Text nachgereicht; vorsichtig, nichts gemessen | Bauweg, eine Kopfzeile in Chrome und Edge, Paketgröße 64 | nativer Messversuch mit parallelem Rapier |
+| Threads | als Text nachgereicht; vorsichtig, nichts gemessen | Bauweg, eine Kopfzeile in Chrome und Edge, Paketgröße 64 | Messversuch auf den Zielrechnern (eigener Versuch des Planers: Kugelfall lohnt) |
+| Explosionen | ehrlicher Entwurf, Energiekonten sauber; Kraterform und große Ladungen nicht brauchbar | Energievertrag, Wellenfronten, Impulsregel, Scheiben als Bauteile | Stoffkatalog im Kern; Schuttschicht |
+| Nebel und Wolken | gründlicher Entwurf, nur Standbilder vom Prozessor, Zeiten geraten | Rechenregeln, Speicherrechnung, Regeln zu Sonne und Schatten | lineare Farben; Versuch auf der Grafikkarte; Nebel muss die Welt kennen |
+| Feuer und Rauch | saubere Physik für Holz; zu teuer und zu langsam für ein Spiel; keine Ausbreitung am Balken | Stoffbilanz, Trennung von Zerfall und Flamme, Übergabe an den Schutt | Stoffkatalog, Schuttschicht, Volumenraster; eigenes einfaches Spielmodell |
 
 Übergreifende Befunde:
 
@@ -666,6 +687,10 @@ Vom Planer geprüft:
 4. **Einstellwerte werden als Ergebnis ausgegeben:** Windverstärkung, Spannweitenfaktoren, Auflockerung, Stoffwerte, Bremsstrecke. Das sind Spielparameter; sie werden als solche geführt und vom Eigentümer entschieden.
 5. **Datenpakete sind formal sauber, aber weit von den Konzeptbildern entfernt** (Biome, Stadt). Form und Bild müssen in der Engine entstehen; von ChatGPT kommen dafür Rohformen, Modelle und Regeln.
 6. **Licht:** Rückstrahllicht macht im Schatten 43 % aus und ist wärmer. Volle Pfadverfolgung kostet rund das Dreifache des größten Budgets. Also gespeichertes Rückstrahllicht mit wenigen Strahlen je Bild, und davor die Bildgrundlage.
+7. **Echte Stoffe je Zelle im Kern fehlen überall** (dritte Lieferung). Die Lagune besteht physikalisch aus einem einzigen Stoff; Sand, Gras und nasser Fels sind Farben im Shader. Explosion nach Stoff, Feuer, Schutt mit Stoff, Biome und Stadt brauchen zuerst einen Stoffkatalog im Kern (Kennung je Zelle, Werte je Stoff, Katalogversion).
+8. **Explosion, Feuer und Nebel sind als Entwurf alle zu teuer oder ungemessen**, und alle schlagen dasselbe vor: Aufträge in Portionen über mehrere Schritte mit einem eigenen Konto für Unerledigtes. Das passt zu Befund 1.
+9. **Ein gemeinsames Volumenraster** soll Nebel, Rauch und Staub tragen, nicht drei getrennte Wege.
+10. **Threads** sind gemessen: Sie helfen, wo die Physik den Schritt füllt (Kugelfall), und nicht, wo eigene Arbeit ihn füllt (Dachschnitte).
 
 Vorschlag des Planers: zwei Spuren nebeneinander wie bisher. Kernspur: Zusammenführung, Schuttschicht mit Tragfähigkeit, Große Welt, Wasser, Wetter. Bildspur: Bildgrundlage, Strahlenlicht, Nebel und Wolken mit Tageszeit, Hochskalierung; zuletzt nativer Bau mit Hersteller-Verfahren und Zwischenbildern.
 
@@ -677,15 +702,17 @@ Paket 3.1: Bildhalt 3 mit nachgebessertem Untergrund liegt vor (Tischrechner). O
 
 Messversuch V3c: Tischrechner gemessen (30.11.), Laptop-Karten RTX PRO 500 und Arc Pro 140T stehen aus. Danach: Pflanzen und Ferne in die Strahlstruktur, Glättung, Spiegelungen (eigener Auftrag, Phase 6).
 
+Laut Eigentümer am 01.12.: Die Zusammenführung läuft, dazu bei den lokalen Agenten die Aufträge 3.2 (Testgelände als Daten) und 3.3 (Stadtblock); die fünf Folgeaufträge an ChatGPT sind gestartet. Im Berichte-Branch liegt `Hestia-Integration-1.zip` (vom Planer noch nicht geprüft).
+
 Reihenfolge nach der Gesamtauswertung vom 01.12. (ersetzt die frühere Liste; 2.3c und 2.3d sind erledigt):
 
 Kernspur:
 
 1. Zusammenführung von Kern 2.3d und Lagune 3.1 (läuft beim Agenten von 3.1).
-2. Kernpaket „Harte Grenzen und Schuttschicht": Obergrenze für Eingriffe je Schritt, faire Bedienung von Bruchplanung und Rückführung, Größengrenze im Partikel-Ausweichweg, jedes verschwundene Material als Ereignis; Partikel tragen Stoff und Form; Schuttschicht nach dem Datenvertrag der Rechenprobe, zunächst ohne Wasser.
+2. Kernpaket „Stoffe, harte Grenzen und Schuttschicht": Stoffkatalog im Kern (echte Stoffe je Zelle, Katalogversion); Obergrenze für Eingriffe je Schritt, faire Bedienung von Bruchplanung und Rückführung, Größengrenze im Partikel-Ausweichweg, jedes verschwundene Material als Ereignis; Partikel tragen Stoff und Form; Schuttschicht nach dem Datenvertrag der Rechenprobe, zunächst ohne Wasser.
 3. Kernpaket „Tragfähigkeit, Stufe 1": Regel D als örtliche Prüfung, die den überlasteten Querschnitt zu Schutt macht; Kraglänge auch für Fels; Aufstandsfläche nur aus Kontakten von unten; Auflage für liegenden Schutt.
 4. Große Welt: Ladezustände, Änderungsketten, kompakter Zusammenhang mit frühem Ausstieg.
-5. Wasser, danach Wetter und Feuer.
+5. Wasser. Danach Explosion nach Energie (braucht Stoffe und Schuttschicht), dann Wetter. Feuer zuletzt, mit einem eigenen einfachen Spielmodell.
 6. Threads: zuerst ein nativer Messversuch (paralleles Rapier, Kugelfall, 1 bis 6 Threads, Prüfsumme und Schrittzeit); erst danach die Entscheidung über einen Browser-Bau mit Threads.
 
 Bildspur:
@@ -702,7 +729,7 @@ Testgelände:
 2. Wüste und Stadtblock S01.
 3. Weitere Biome nach Nacharbeit der Geländeformen.
 
-Folgeaufträge an ChatGPT (01.12., vom Eigentümer bestellt): Schuttprobe nachbessern (vier Mängel, Stücke mit Form und Stoff); Lastrechnung über Auflagerkräfte je Bauteil, gemessen an den sechs Testbauwerken und den drei Stadtgebäuden gegen die Referenz und gegen die heutige Kernregel (mit Ergänzung: hängende Teile, Ausmitte, feste Spannweite je Stoff, „nicht geprüft" als eigene Spalte); feine Biom-Ausschnitte an den typischen Stellen; Bericht zu Threads (geliefert, siehe oben); Lichtversuch (Sonden, Zwischenspeicher und Entrauschen gegen die Referenz bei festem Strahlenbudget, dazu Prüfstrahlen). Explosion nach Energie, Nebel und Wolken, Feuer und Rauch sind am 01.12. geliefert (Branch-Stand `202093b9`); Urteile folgen in Abschnitt 6.
+Folgeaufträge an ChatGPT (01.12., vom Eigentümer bestellt): Schuttprobe nachbessern (vier Mängel, Stücke mit Form und Stoff); Lastrechnung über Auflagerkräfte je Bauteil, gemessen an den sechs Testbauwerken und den drei Stadtgebäuden gegen die Referenz und gegen die heutige Kernregel (mit Ergänzung: hängende Teile, Ausmitte, feste Spannweite je Stoff, „nicht geprüft" als eigene Spalte); feine Biom-Ausschnitte an den typischen Stellen; Bericht zu Threads (geliefert, siehe oben); Lichtversuch (Sonden, Zwischenspeicher und Entrauschen gegen die Referenz bei festem Strahlenbudget, dazu Prüfstrahlen). Explosion nach Energie, Nebel und Wolken, Feuer und Rauch sind am 01.12. geliefert (Branch-Stand `202093b9`) und in Abschnitt 6 bewertet.
 
 ## 8. Arbeitsregeln, die sich bewährt haben
 
