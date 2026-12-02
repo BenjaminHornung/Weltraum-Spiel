@@ -925,6 +925,26 @@ Vom Planer geprüft:
 - Die Stoffnummern von Biomdaten und Stadt bedeuten Verschiedenes; die Palette trennt beide Namensräume.
 - Shader-Funktion kompiliert in WebGPU ohne Meldung (vom Planer geprüft; im Bericht als ungeprüft genannt).
 
+**Regen · Regenschatten, Nässe und Wechselwirkungen (ChatGPT, 02.12., Ordner `Regen/`; vom Planer ganz gelesen; durch Unteragent nachgerechnet: alle Läufe selbst erzeugt, eigene Gegenproben mit anderen Löchern und Winkeln):** hält stand. Der Regenschatten ist als Verfahren brauchbar.
+
+- Verfahren: Je Feld von 0,125 m fällt ein schräger Strahl durch die Voxelwelt (hier 4 Zellen Fall auf 1 Zelle Versatz) bis zum ersten festen Treffer, auch Glas. Eine senkrechte Höhenkarte reicht für schrägen Regen nicht. Je Strahl wird der Treffer gespeichert.
+- Nach einer Änderung werden nur die Strahlen neu verfolgt, die durch geänderte Zellen laufen: nach dem Dachabriss (17.536 Zellen) 3.168 und 3.200 von 278.528, rund 1,1 %. Das Teilergebnis ist bytegleich zum vollständigen Neuaufbau, auch in 16 eigenen Gegenproben des Prüfers.
+- Ergebnis am Stadtblock (nachgerechnet): oberes Geschoss vorher trocken, nach dem Abriss 1.976 und 1.944 von 2.328 freien Zellen nass; unter dem Viadukt bleibt der Kern trocken, die Ränder werden bei schrägem Regen nass.
+- Kosten nativ: Teilupdate 1,7 bis 2,5 ms; je geänderter Zelle 0,1 bis 0,2 Mikrosekunden, fast linear (60.000 Zellen 7,6 ms, 137.000 Zellen 15 ms). Vollaufbau 76 bis 236 ms, nötig bei jedem Wechsel der Windrichtung. Speicher 36 MiB je Regenzustand.
+- Nässe: ganzzahlige Wassermenge je Fläche in Mikrolitern, Filmkapazität und Abtrocknen je Stoff als Spielwerte, Abdunklung und Glätte fürs Bild daraus abgeleitet. Mulden als Konten, Überlauf als Übergabe an eine spätere Wassersimulation. Bilanz in jedem Schritt geschlossen.
+- Mängel aus der Prüfung: (1) Streifen an Wänden: bei der Neigung 1:4 trifft der Regen an senkrechten Wänden nur jede vierte Höhenschicht, die dafür vierfach; im Bericht nicht genannt. (2) Nur eine feste Neigung; flacherer Regen kostet bis zum Dreifachen. (3) Die Wechselwirkungen mit Rauch, Staub, Feuer und Nebel sind nur Regeln mit drei kleinen Bilanzbeispielen, nicht mit der Stadt verbunden. (4) Der Muldenindex wird jedes Mal ganz neu gebaut (212 bis 243 ms).
+- Was der Planer daraus zieht: Verfahren und Datenvertrag übernehmen. Vor dem Einbau: Wandtreffer über die Höhe verteilen, zwei bis drei feste Neigungen, die Arbeit nach großen Änderungen und nach Winddrehungen über mehrere Schritte verteilen.
+
+**Wetterfeld · ein Zustand, aus dem alles folgt (ChatGPT, 02.12., Ordner `Wetterfeld/`; vom Planer ganz gelesen; durch Unteragent nachgerechnet: voller Tageslauf, C++-Gegenrechnung, sieben Startwerte über je zehn Tage):** der beste der sechs Berichte für E9 und E10.
+
+- Das Wetter ist kein gespeicherter Zustand, sondern eine Funktion aus Modellversion, Startwert, Spielzeit und einer sortierten Befehlsliste. Jeder Rechner kann es an jedem Ort und zu jeder Zeit ausrechnen; zu übertragen sind 482 Byte. Abfragereihenfolge und spätere Befehle ändern nichts Früheres.
+- Sieben Werte je Zelle von 250 m (14 Byte): Bewölkung, Wolkenunterkante, Regenrate, Nebelneigung, Wind in x und z, Gewitterstärke. Fenster 16 × 16 km, Abfragen außerhalb möglich.
+- Nachgerechnet und gleich: zwei Tagesläufe bytegleich (395 MB verglichen), 296 Prüfwerte zwischen Python und C++ gleich, 19 Randfälle. Größte Änderung je Schritt: Wind 1 cm/s, Regen 0,002 mm/h; keine Sprünge, auch nicht am Fensterrand.
+- Alle fünf Wetterlagen kommen vor und bleiben nicht stecken (sieben Startwerte, je zehn Tage): klar 9 bis 14 % der Zeit, Regen 28 bis 35 %, Gewitter 2 bis 3 %, Morgennebel 10 bis 13 %.
+- Kosten: eine Karte 64 × 64 in C++ 1,5 ms; eine einzelne Abfrage 2 Mikrosekunden.
+- Mängel aus der Prüfung: (1) viel zu nass: Regen in rund der Hälfte der Zeit, 54 bis 67 mm je Tag, bei allen Startwerten; der Bericht nennt nur den Prüftag „sehr nass". (2) Gesetztes Wetter erscheint als Quadrat; im Rauschen sind Blockmuster zu sehen. (3) Die Windrichtung dreht bei fast stillem Wind sprunghaft (im Bericht genannt). (4) Wolkenschatten nur als grobe Näherung; ein Schatten kann 11 km versetzt liegen, das Fenster von 16 km reicht dafür nicht.
+- Was der Planer daraus zieht: Bauart und Datenvertrag übernehmen. Nachstellen: Häufigkeit und Menge des Regens, runde statt quadratische Eingriffe. Das Wetterfeld liefert den Grundwind für das Luftraster und die Regenrate für den Regenschatten.
+
 ### Gesamtauswertung der Berichte vom 01.12. (Planer)
 
 | Bericht | Urteil | Übernehmen | Vorher nötig |
