@@ -945,6 +945,30 @@ Vom Planer geprüft:
 - Mängel aus der Prüfung: (1) viel zu nass: Regen in rund der Hälfte der Zeit, 54 bis 67 mm je Tag, bei allen Startwerten; der Bericht nennt nur den Prüftag „sehr nass". (2) Gesetztes Wetter erscheint als Quadrat; im Rauschen sind Blockmuster zu sehen. (3) Die Windrichtung dreht bei fast stillem Wind sprunghaft (im Bericht genannt). (4) Wolkenschatten nur als grobe Näherung; ein Schatten kann 11 km versetzt liegen, das Fenster von 16 km reicht dafür nicht.
 - Was der Planer daraus zieht: Bauart und Datenvertrag übernehmen. Nachstellen: Häufigkeit und Menge des Regens, runde statt quadratische Eingriffe. Das Wetterfeld liefert den Grundwind für das Luftraster und die Regenrate für den Regenschatten.
 
+**Luftraster 1 · Rauch und Nebel füllen Räume (ChatGPT, 02.12., Ordner `Luftraster_Rauch/`; vom Planer ganz gelesen; durch Unteragent nachgerechnet: alles gebaut und gelaufen, Prüfsummen gleich den gelieferten, eigene Gegenproben):** brauchbar und ehrlich.
+
+- Raster 128 × 32 × 128 mit Zellen von 0,5 m über dem Kern. Wichtigster Befund zur Belegung: Eine Dichte je Zelle reicht nicht, weil dünne Wände mitten durch eine Luftzelle laufen. Jede Zelle bekommt deshalb getrennte „Luftteile" (am Stadtblock brauchen 59 Zellen zwei). Öffnungen ab 0,25 m bleiben offen, Wände von 0,125 m bleiben dicht (72 Grenzfälle bestanden).
+- Zwei Verfahren verglichen. Füllen nach Abstand von der Quelle: sehr billig (0,02 ms je Schritt), aber bei einem neuen Loch springen in einem Schritt 2,8 Millionen Einheiten nach draußen, und es lehnt Mengen ab, die nicht in den Raum passen. Ausgleich zwischen Nachbarn: Menge wandert nur örtlich, auch durch vorhandene Türen; 0,4 bis 2,6 ms je Schritt und Quelle, rund 125 Nanosekunden je aktivem Luftteil. Empfehlung des Berichts und des Prüfers: Ausgleich zwischen Nachbarn.
+- Bestätigt: Mengenbilanz in 24.000 Schritten exakt; zehn Läufe bitgleich, sogar mit anderem Compiler dieselben Prüfsummen. Geschlossener Kasten: nichts kommt hinein oder heraus. Doppelte Menge breitet sich doppelt aus.
+- Mängel aus der Prüfung: Speicher 125 MiB für ein Raster (logisch 43 MiB mit Kanten; der Bericht nennt 26,7 ohne). Gespiegelt ist das Ergebnis nicht exakt gleich (0,4 bis 3 % Abweichung), weil das Prüfraster nicht symmetrisch liegt. Die Ausbreitung ist reine Vermischung (0,47 m²/s) ohne Wind und Auftrieb; eine Rauchgranate würde sich damit langsam und verwaschen entfalten.
+
+**Luftraster 2 · Wind um Hindernisse und Druckstoß (ChatGPT, 02.12., Ordner `Luftraster_Wind/`; vom Planer ganz gelesen; durch Unteragent nachgerechnet: gebaut, gelaufen, Prüfsummen gleich, eigene Gegenproben):** Die Zahlen stimmen, das Verfahren ist so zu teuer, und der Druckstoß bringt fast nichts.
+
+- Wind: Geschwindigkeiten auf den Zellflächen, sechs Durchläufe einer Druckkorrektur je Schritt. Ergebnis am Stadtblock (nachgerechnet): Die Straße bündelt den Wind auf 3,8 m/s, im Haus bleiben 0,006 bis 0,017 m/s. Windschatten und ruhige Innenräume sind aber zum Teil vorgegeben und nicht errechnet; die Bilder zeigen rechteckige Schatten.
+- Kosten: 44 ms je Schritt nativ, rund das Dreifache eines ganzen Schritts. Fast alle Zellen sind aktiv (99,5 %); nur aktive Zellen zu rechnen spart höchstens ein Sechstel.
+- Gleichmäßiger Nebel verändert sich örtlich um bis zu +11,7 %, obwohl die Menge stimmt, weil das Windfeld nach sechs Durchläufen nicht frei von Quellen ist.
+- **Druckstoß:** Mit den Bezugswerten (20 kPa in 2 m) und einer Dauer von 1 bis 4 ms verschiebt die Welle die Luft nur um Zentimeter (4,9 cm in 2 m bei der mittleren Ladung). Loch im Nebel: keines, 0,75 m³ und 5,5 m³ für klein, mittel, groß; alles innerhalb von 2 m. Eine realistische Druckwelle räumt Nebel also nicht sichtbar weg.
+- Bestätigt: Mengen exakt erhalten, Läufe bitgleich, kein Aufschaukeln in 60 Sekunden, geschlossener Kasten bleibt windstill, gespiegelte Szene ergibt das gespiegelte Ergebnis.
+- Die beiden Datenverträge passen nicht zusammen: gleich sind nur Rastergröße, Zellgröße und Takt. Verschieden sind Belegung (Luftteile mit Öffnungen ab 0,25 m gegen „frei nur, wenn alle 64 Voxel frei sind"), Mengeneinheit, Zahl der Arten, Rand (geschlossen gegen umlaufend) und Zerfall.
+
+**Was der Planer aus den beiden Luftraster-Versuchen zieht:**
+
+1. Die Belegung aus dem Rauchversuch gilt für das ganze Luftraster (Luftteile, Öffnungen ab 0,25 m). Die grobe Belegung des Windversuchs scheidet aus.
+2. Rauch als Weltzustand: Ausgleich zwischen Nachbarn, in geringerem Takt als die Physik und nur auf aktiven Luftteilen. Für Rauchgranaten zusätzlich eine schnelle Entfaltung auf ein festes Volumen.
+3. Wind nicht in jedem Schritt neu lösen. Er ändert sich langsam: als Karte führen, die in kleinen Portionen nachgerechnet wird. Gleichmäßiger Nebel wird gar nicht transportiert; gespeichert wird nur die Abweichung vom Hintergrund aus dem Wetterfeld.
+4. Explosion im Nebel und Rauch: nicht über die Druckwelle, sondern über das Gasvolumen der Explosion, das Rauch und Nebel verdrängt und danach wieder zuläuft. Das ist billig, erhält die Menge und ist sichtbar.
+5. Ein gemeinsamer Datenvertrag (eine Mengeneinheit, offene Ränder mit dem Wetterfeld als Außenwert) ist der nächste Schritt vor jedem Einbau.
+
 ### Gesamtauswertung der Berichte vom 01.12. (Planer)
 
 | Bericht | Urteil | Übernehmen | Vorher nötig |
