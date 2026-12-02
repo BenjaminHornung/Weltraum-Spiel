@@ -361,6 +361,17 @@ Die harte Grenze steht und ist belegt. Abgenommen ist das Paket nicht: Die Grenz
 - Die Abnahmegrenze „kein Schritt über 16,7 ms in allen Bauarten und im Haufen mit 800 Körpern" war vom Planer zu weit gefasst. Für schwache Bauarten und Überlast der Physik gilt die vorhandene Zeitdehnung; gemessen wird künftig an der Bauart, die das Gerät wählt.
 - Folge: Nacharbeit im selben Branch (Preise der Einheiten an echter Zeit eichen, Fortschritt unter laufenden Eingriffen garantieren, Stau begrenzen, Anlaufspitze der Physik ins Laden verlegen). Erst danach die Schuttschicht.
 
+### Bildpaket 1 · Lineare Farben und Tonwertkurve (02.12., Branch `feature/hestia-engine-v2-bild-1`, Commit `61a05973`; vom Planer geprüft: Bericht und Referenzvergleich ganz gelesen, Vorher-Nachher-Bilder angesehen, Sollwerte der Kurve gegen den unabhängigen Farbbericht verglichen)
+
+Technisch richtig umgebaut. Das Bild ist dadurch aber flauer geworden, nicht besser.
+
+- Erfüllt: Licht, Wasser und Partikel rechnen linear in ein Zwischenbild mit 16 Bit je Kanal; Farbeingaben werden beim Laden umgerechnet; Belichtung −0,5 Blenden und die Kurve des Referenzbilds als letzter Schritt. Prüfbild auf der RX 7900 XTX: alle 26 Felder treffen den Sollwert, Abweichung 0 von 255. Die Sollwerte stimmen mit der Tabelle des Farbberichts von ChatGPT überein (zwei unabhängige Wege, gleiche Zahlen). Land- und Pflanzenmasken pixelgleich. Partikel werden jetzt im Bild der Grafikkarte gemischt statt auf einer eigenen Zeichenfläche. Auskunft der RX als JSON (22 Funktionen, 36 Grenzen, 101 Formate).
+- **Bildeindruck (Planer):** Lagune und Stadt wirken blasser und kontrastärmer als vorher: Himmel weniger blau, Sand fast weiß, Schatten heller, die Stadt wie im Dunst. Ursachen: Die Farben und der Dunst waren auf die alte Rechnung abgestimmt, und die Kurve des Referenzbilds entsättigt (laut Farbbericht bleibt beim Sand nur 76 % der Farbsättigung, heller Himmel verliert fast alle).
+- Bildzeit: Ziel höchstens +0,3 ms, erreicht in zwei von sechs Ansichten. Lagune +0,8 ms, Wüste bis +0,5 ms, Lagune Ferne +3,0 ms. Dort liegt die Mehrzeit zwischen den Durchgängen und ist nicht zugeordnet; je Ansicht nur ein Lauf. Ungeklärt.
+- **Vergleich mit dem Referenzbild ist so nicht brauchbar:** Der Fehler liegt bei rund 100 von 255 Stufen, vorher wie nachher. Die Lagune der Engine und die Szene des Referenzbilds unterscheiden sich in Gelände, Pflanzen, Sonnenrichtung, Himmel und Wasser. Die Abnahme „direktes Licht gegen das Referenzbild" setzt voraus, dass die Engine die Referenzszene selbst lädt.
+- Laptop-Karten nicht verfügbar.
+- Folge: Nacharbeit „Bildpaket 1b" (Kurve für das Produkt wechseln, Aussehen neu abstimmen, Stofffarben übernehmen, Mehrzeit klären). Die Referenzszene als eigener Standort kommt mit Bildpaket 2.
+
 ## 6. Recherche (ChatGPT Pro) und Urteil des Planers
 
 | Ergebnis | Urteil | Übernehmen | Nicht übernehmen |
@@ -897,6 +908,23 @@ Vom Planer geprüft:
   - Ursache: Je Umlagerung wandern im Mittel nur 0,01 bis 0,04 Zellen (die Regel verschiebt die Hälfte des Überschusses in Schritten von 1/4096 Zelle). Jede Umlagerung weckt zweimal 36 Zellen; auf eine Umlagerung kommen 48 Prüfungen. 87 % der Arbeit stecken im Nachrutschen, die Suche nach dem Ablageplatz braucht nur 4 %.
 - Folgerung für das Kernpaket: Die Regeln stimmen, der Rechenkern muss anders gebaut werden. Vorgaben: größere Mengenstufen (etwa 1/16 Zelle statt 1/4096) mit einer Toleranz von einer Stufe; große Eingänge zuerst als Höhen je Spalte ausgleichen und nur den Rand fein nachrutschen lassen; Ziel höchstens 20 Mikrosekunden Rechenzeit je abgelegter Zelle und 10.000 Zellen in höchstens 300 Schritten zur Ruhe. Die gelieferte Rechenprobe dient als Vergleich für Mengenbilanz und Haufenform an kleinen Fällen.
 
+**Farben 1 · Tonwertkurve und Belichtung (ChatGPT, 02.12., Ordner `Farben_Tonwertkurve/`; vom Planer ganz gelesen, Rechenbeispiel nachgerechnet, Shader-Datei im Browser kompiliert):** sauber und nützlich.
+
+- Die bisherige Kurve ist die bekannte ACES-Näherung nach Narkowicz. Beide gelieferten Referenzbilder ließen sich daraus ohne einen abweichenden Farbwert nachbilden.
+- Verglichen an den linearen Bildern der Lagune (Sandfläche: Farbtonverschiebung und verbleibende Sättigung): bisherige Kurve 5,5° und 76 %; Reinhard 0° und 100 %; AgX 3,3° und 59 %; Khronos PBR Neutral 0,4° und 112 %. Heller Himmel verliert mit der bisherigen Kurve fast alle Farbe (14 % Sättigung bei +3 Blenden), mit PBR Neutral bleiben 61 %.
+- Empfehlung des Berichts: die bisherige Kurve behalten, damit der Vergleich mit dem Referenzbild eindeutig bleibt. Automatische Belichtung als Regel mit Zeitkonstanten (0,35 s heller, 1,5 s dunkler) vorgeschlagen, für Abnahmen fest.
+- Anzeige mit großem Helligkeitsumfang im Browser: möglich seit Chrome 129, zunächst nicht nutzen.
+- Shader-Datei mit allen fünf Kurven: kompiliert in WebGPU ohne Meldung (vom Planer geprüft). 20 Grau-Sollwerte als Test.
+- Was der Planer daraus zieht: Für das Produkt die Kurve „PBR Neutral" nehmen, weil sie die gesetzten Stofffarben erhält; die bisherige Kurve bleibt als Schalter für Vergleiche mit dem Referenzbild.
+
+**Farben 2 · Stofffarben für Wüste und Stadt (ChatGPT, 02.12., Ordner `Stofffarben/`; vom Planer ganz gelesen, Shader-Datei im Browser kompiliert):** brauchbarer Farbsatz mit Quellen, bescheidene Wirkung.
+
+- Farbsatz in linearen Werten für zehn Stoffe, mit Rückstrahlwerten aus Messungen als Anker (Beton 0,50, Ziegel 0,11, Holz 0,31 aus Spektren gerechnet; Sand 0,36, Erde 0,13, Asphalt 0,05 nach Tabellenwerten; Sandstein als Gestaltungswahl). Stahl und Glas sind getrennt geführt (Spiegelung und Durchlass statt Farbe).
+- Variationsregel je Zelle aus den Weltkoordinaten: feines Rauschen, grobes Feld über 4 m, vorhandene Schichtvarianten als dunkel, neutral, hell, leichte Farbtonverschiebung. Wirkung: 1,6 % Kontrast zwischen Nachbarzellen (vorher 0). Bruchstücke müssen dafür ihre ursprünglichen Zellkoordinaten behalten.
+- Kein Gewinn gegenüber dem Konzeptbild (sagt der Bericht selbst): Formen, Schatten und Pflanzen fehlen der Vorschau.
+- Die Stoffnummern von Biomdaten und Stadt bedeuten Verschiedenes; die Palette trennt beide Namensräume.
+- Shader-Funktion kompiliert in WebGPU ohne Meldung (vom Planer geprüft; im Bericht als ungeprüft genannt).
+
 ### Gesamtauswertung der Berichte vom 01.12. (Planer)
 
 | Bericht | Urteil | Übernehmen | Vorher nötig |
@@ -1007,3 +1035,4 @@ Folgeaufträge an ChatGPT (01.12., vom Eigentümer bestellt): Schuttprobe nachbe
 - 01.12.: Der vom Planer genannte Bruch bei zwei Stützen unter einer schweren Platte stammte aus einem Grenzfall eines Unteragenten und ließ sich mit der Referenz nicht nachstellen.
 - 01.12.: Der im ersten Lauf der sechs Stadtfälle gemessene Leerlauf von 4,4 ms je Schritt und alle Zeiten dieses Laufs waren durch einen Fehler im Test des Planers verfälscht (Schnappschuss nie abgeholt). Die Tabelle in Abschnitt 5 zeigt die Zeiten des zweiten Laufs.
 - 02.12.: Die Abnahmegrenze G1 im Auftrag „Harte Grenzen" (kein Schritt über 16,7 ms in allen Bauarten, auch seriell ohne SIMD und im Haufen mit 800 Körpern) war zu weit gefasst; sie mischte die eigene Arbeit des Kerns mit Überlast der Physik. Zudem fehlten im Auftrag Vorgaben gegen Stau und Verzögerung; die erste Fassung hat deshalb eine Grenze geliefert, die hält, aber die Welt träge macht.
+- 02.12.: Die für die Bildspur geplante Abnahme „direktes Licht der Engine gegen das Referenzbild messen" war so nicht möglich. Die Lagune der Engine ist eine andere Szene als die des Referenzbilds (Gelände, Pflanzen, Sonne, Himmel, Wasser). Der Vergleich braucht die Referenzszene als eigenen Standort in der Engine.
