@@ -1,9 +1,10 @@
 import type { TerrainSite } from "./terrains/sites";
 import { sitePlantPalette } from "./sitePlants";
+import { srgbToLinear } from "./colorSpace";
 
 type Color = readonly [number, number, number];
 
-// Scene data in display RGB, distances in metres. All biomes use the same shading equations.
+// Appearance colors are linear RGB. Distances are in metres.
 export interface BiomeAppearance {
   sun: readonly [number, number, number];
   haze: Color;
@@ -48,6 +49,11 @@ function color(values: readonly number[]): Color {
   return vector(values);
 }
 
+function decodeDisplayColor(values: readonly number[]): Color {
+  const [r, g, b] = color(values);
+  return [srgbToLinear(r), srgbToLinear(g), srgbToLinear(b)];
+}
+
 export function siteAppearance(site: TerrainSite): BiomeAppearance {
   const { ground, water, sky, light, haze } = site;
   if (ground.surface !== "coast" && ground.surface !== "uniform" && ground.surface !== "materials") throw new Error(`Unknown ground surface: ${ground.surface}`);
@@ -68,20 +74,24 @@ export function siteAppearance(site: TerrainSite): BiomeAppearance {
   if (!(haze.density >= 0 && Number.isFinite(haze.startMeters)) || !light.sun.some(Boolean)) throw new Error("Invalid haze or sun");
   const colors = ground.colors;
   return {
-    groundSurface: ground.surface, uniformAlbedo: ground.surface === "materials" ? color(ground.albedo ?? colors.sand) : ground.albedo && color(ground.albedo),
-    blockMaterials: ground.blockMaterials && Object.fromEntries(Object.entries(ground.blockMaterials).map(([id, value]) => [id, color(value)])),
+    groundSurface: ground.surface, uniformAlbedo: ground.surface === "materials"
+      ? decodeDisplayColor(ground.albedo ?? colors.sand) : ground.albedo && decodeDisplayColor(ground.albedo),
+    blockMaterials: ground.blockMaterials && Object.fromEntries(Object.entries(ground.blockMaterials).map(([id, value]) => [id, decodeDisplayColor(value)])),
     blockEmission: ground.blockEmission && Object.fromEntries(Object.entries(ground.blockEmission).map(([id, value]) => [id, color(value)])),
     emission: color(ground.emission), cloudCover, sunGlow: sky.sunGlow ?? .09,
     sun: vector(light.sun), sunTint: color(light.sunTint), directIrradiance,
     ambientBase: color(light.ambientBase), ambientOpen: color(light.ambientOpen),
-    haze: color(haze.color), hazeStart: haze.startMeters, hazeDensity: haze.density,
-    sky: { horizon: color(sky.horizon), low: color(sky.low), middle: color(sky.middle), high: color(sky.high),
-      cloudShade: color(sky.cloudShade), cloudBody: color(sky.cloudBody), cloudLit: color(sky.cloudLit) },
-    sand: color(colors.sand), wetSand: color(colors.wetSand), stoneTop: color(colors.stoneTop), stoneFace: color(colors.stoneFace),
-    mineralGrain: color(colors.mineralGrain), wetStone: color(colors.wetStone), highland: color(colors.highland),
-    grassTips: color(colors.grassTips), floorGrowth: color(colors.floorGrowth), floorGrowthEdge: color(colors.floorGrowthEdge),
-    shallowWater: color(water?.shallow ?? [0,0,0]), deepWater: color(water?.deep ?? [0,0,0]),
+    haze: decodeDisplayColor(haze.color), hazeStart: haze.startMeters, hazeDensity: haze.density,
+    sky: { horizon: decodeDisplayColor(sky.horizon), low: decodeDisplayColor(sky.low),
+      middle: decodeDisplayColor(sky.middle), high: decodeDisplayColor(sky.high),
+      cloudShade: decodeDisplayColor(sky.cloudShade), cloudBody: decodeDisplayColor(sky.cloudBody), cloudLit: decodeDisplayColor(sky.cloudLit) },
+    sand: decodeDisplayColor(colors.sand), wetSand: decodeDisplayColor(colors.wetSand),
+    stoneTop: decodeDisplayColor(colors.stoneTop), stoneFace: decodeDisplayColor(colors.stoneFace),
+    mineralGrain: decodeDisplayColor(colors.mineralGrain), wetStone: decodeDisplayColor(colors.wetStone), highland: decodeDisplayColor(colors.highland),
+    grassTips: decodeDisplayColor(colors.grassTips), floorGrowth: decodeDisplayColor(colors.floorGrowth),
+    floorGrowthEdge: decodeDisplayColor(colors.floorGrowthEdge),
+    shallowWater: decodeDisplayColor(water?.shallow ?? [0,0,0]), deepWater: decodeDisplayColor(water?.deep ?? [0,0,0]),
     absorption: color(water?.absorption ?? [0,0,0]), waterLevel: water?.levelMeters ?? 0,
-    foliage: [...site.groundcoverPalette.map(color), ...sitePlantPalette(site.plants)],
+    foliage: [...site.groundcoverPalette, ...sitePlantPalette(site.plants)].map(decodeDisplayColor),
   };
 }

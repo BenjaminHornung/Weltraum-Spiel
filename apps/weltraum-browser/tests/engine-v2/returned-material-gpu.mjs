@@ -85,7 +85,9 @@ fn materialPixel(id:u32) -> vec4u {
     gpu.update({materialBlockKeys:new Int32Array([22,6,15]),materialBlockOffsets:new Uint32Array([0,1]),materialBlockValues:new Uint8Array([1])});
     const replacedRock = await read(ground,[group]);
     const result = {before,returnedSand,exteriorRock,firstBody,secondBody,replacedRock};
-    const sand = [220,188,121,3], rock = [170,139,92,1];
+    // Reference bytes are round(255 * ((sRGB / 255 + .055) / 1.055)^2.4).
+    // Sand uses sRGB (220,188,121) and rock uses (170,139,92) from the source palette.
+    const sand = [183,128,49,3], rock = [103,66,27,1];
     const expected = [[...sand.slice(0,3),0],sand,rock,sand,rock,rock];
     if (JSON.stringify(Object.values(result)) !== JSON.stringify(expected)) throw Error(JSON.stringify({expected,result}));
     return result;

@@ -4,7 +4,6 @@ import { clockMs, plannedMinimumTimeScale, type Changes, type EngineEdit, type H
   type TerrainKind, type TimeScaleSample, type WorkerCommand, type WorkerUpdate } from "./protocol";
 import { createRenderer, type GpuTimes, type LightProfile } from "./renderer";
 import { TerrainProjection } from "./terrain";
-import { createParticles } from "./particles";
 import { isTerrainSite, terrainSite } from "./terrains/sites";
 import { lagoonQualityProfiles, qualityFromProbe, requestedLagoonQuality, type LagoonQuality } from "./lagoonQuality";
 import { cityRestSteps, cityScheduledEdits, cityCases, cityView, isCityCase, type CityCaseId } from "./stadtblock/faelle";
@@ -59,12 +58,13 @@ declare global {
 
 export async function startEngineV2(params: URLSearchParams) {
   const route = params.get("engineV2");
+  const colorChart = params.get("pruefbild") === "1";
   // The container exhibit keeps its own static city route. The city world itself runs on the normal engine below.
   if (route === "stadtblock" && params.get("greifer") === "1") {
     const { startStadtblock } = await import("./stadtblock/route");
     return startStadtblock(params, async (canvas, mesh, fail) => {
       const renderer = await createRenderer(canvas, params.get("measure") === "1", fail,
-        "high-performance", false, undefined, undefined, undefined, mesh);
+        "high-performance", false, { colorChart }, undefined, undefined, mesh);
       renderer.updateTerrain(new TerrainProjection());
       return renderer;
     }, (canvas, initial) => createCamera(canvas, "sprengplatz", () => {}, undefined, initial));
@@ -93,10 +93,6 @@ export async function startEngineV2(params: URLSearchParams) {
   const canvas = document.createElement("canvas");
   canvas.tabIndex = 0;
   canvas.setAttribute("aria-label", name);
-  const particleCanvas = document.createElement("canvas");
-  particleCanvas.className = "sprengplatz-particles";
-  particleCanvas.setAttribute("aria-hidden", "true");
-  const particles = createParticles(particleCanvas);
   const panel = document.createElement("section");
   panel.className = "sprengplatz-controls";
   const title = document.createElement("h1");
@@ -128,7 +124,7 @@ export async function startEngineV2(params: URLSearchParams) {
   if (terrain !== "haufen") panel.append(mode);
   if (wallHole) panel.append(wallHole);
   panel.append(help, status);
-  root.append(canvas, particleCanvas, panel);
+  root.append(canvas, panel);
   document.body.replaceChildren(root);
   canvas.focus();
 
@@ -218,7 +214,7 @@ export async function startEngineV2(params: URLSearchParams) {
     let quality = forcedQuality ?? 2;
     const makeRenderer = (level: LagoonQuality, probeQuality = false) => createRenderer(canvas, measure, fail,
       params.get("gpu") === "arc" ? undefined : "high-performance", cacheScene,
-      { ...diagnostic, queueLimit, quality: level, probeQuality }, siteId ? siteSeed : undefined, siteId, undefined, city);
+      { ...diagnostic, queueLimit, quality: level, probeQuality, colorChart }, siteId ? siteSeed : undefined, siteId, undefined, city);
     let renderer = await makeRenderer(quality, autoQuality);
     if (measurement) {
       measurement.adapter = renderer.adapterInfo;
@@ -255,6 +251,8 @@ export async function startEngineV2(params: URLSearchParams) {
       Reflect.set(window, "__stadtblockStep", () => worker!.postMessage({ type: "advance-step" }));
     }
     const bodyChanges: Changes[] = [];
+    // The automatic quality probe may replace its GPU device before the first presented frame.
+    const pendingParticles: Parameters<typeof renderer.addParticles>[] = [];
     const editsForNextFrame: StepSample[] = [];
     const changesForNextFrame: StepSample[] = [];
     let latest: Extract<WorkerUpdate, { type: "step" }> | undefined;
@@ -326,7 +324,8 @@ export async function startEngineV2(params: URLSearchParams) {
         return;
       }
       if (!diagnostic?.omitDynamicProjection && data.changes.particleCellCounts.length) {
-        particles.add(data.changes, data.report.step);
+        const { particlePositions, particleVelocities, particleCellCounts } = data.changes;
+        pendingParticles.push([{ particlePositions, particleVelocities, particleCellCounts }, data.report.step]);
       }
       latest = data;
       if (measurement) {
@@ -389,9 +388,10 @@ export async function startEngineV2(params: URLSearchParams) {
       }
       if (!diagnostic?.omitDynamicProjection) {
         if (latest && latest.report.step !== lastPresentedStep) renderer.updatePoses(latest.states);
-        particles.render(camera.view, latest?.report.step ?? 0);
+        for (const [changes, step] of pendingParticles) renderer.addParticles(changes, step);
+        pendingParticles.length = 0;
       }
-      const frame = renderer.render(camera.view);
+      const frame = renderer.render(camera.view, { particleStep: latest?.report.step ?? 0 });
 
       nextFrameAt = nextFrameAt > 0 && now - nextFrameAt < frameInterval
         ? nextFrameAt + frameInterval

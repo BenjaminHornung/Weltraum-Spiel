@@ -1,6 +1,7 @@
 import type { BiomeAppearance } from "./biomeAppearance";
 import { landscapeShadowSampling, shadowCoordinates } from "./landscapeShadows";
 import { canopyOrigin, canopySpan } from "./canopyShade";
+import { srgbColorWGSL } from "./colorSpace";
 
 export function landscapeShader(style: BiomeAppearance, reduced: boolean) {
   const rgb = (values: readonly number[]) => `vec3f(${values.join(",")})`;
@@ -9,13 +10,6 @@ export function landscapeShader(style: BiomeAppearance, reduced: boolean) {
   const leaves = style.foliage.length ? style.foliage : [[0, 0, 0]];
   const blockEmission = Object.entries(style.blockEmission ?? {});
   const materialLighting = materialSurface ? /* wgsl */ `
-fn srgbToLinear(c:vec3f)->vec3f {
-  return select(pow((c+.055)/1.055,vec3f(2.4)),c/12.92,c<=vec3f(.04045));
-}
-fn linearToSrgb(value:vec3f)->vec3f {
-  let c=max(vec3f(0),value);
-  return select(1.055*pow(c,vec3f(1./2.4))-.055,12.92*c,c<=vec3f(.0031308));
-}
 fn landscapeColor(pixel:vec2i,p:vec4f,surface:vec4f)->vec3f {
   let normal=normalize(surface.xyz);
   let visibility=sunVisibility(p.xyz,normal);
@@ -35,7 +29,7 @@ fn landscapeColor(pixel:vec2i,p:vec4f,surface:vec4f)->vec3f {
   let ambient=(${rgb(style.ambientBase)}+${rgb(style.ambientOpen)}*light.y)*skyVisibility;
   let direct=${rgb(style.sunTint)}*f32(${style.directIrradiance})/3.14159265
     *max(0.,dot(normal,frame.sun.xyz))*min(visibility,light.x);
-  return srgbToLinear(albedo)*(ambient+direct)+emission;
+  return albedo*(ambient+direct)+emission;
 }` : "";
   return /* wgsl */ `
 ${shadowCoordinates}
@@ -62,7 +56,7 @@ fn skyColor(dir: vec3f) -> vec3f {
 fn fogColor(color:vec3f, point:vec3f) -> vec3f {
   let d=length(point-frame.eye.xyz);
   ${materialSurface ? `let transmittance=exp(-max(0.,d-f32(${style.hazeStart}))*${style.hazeDensity});
-  return linearToSrgb(mix(srgbToLinear(${rgb(style.haze)}),color,transmittance));` : `let luminance = dot(color,vec3f(.2126,.7152,.0722));
+  return mix(${rgb(style.haze)},color,transmittance);` : `let luminance = dot(color,vec3f(.2126,.7152,.0722));
   let graded = max(vec3f(0),mix(vec3f(luminance),color,1.12));
   let distanceHaze=1-exp(-max(0.,d-f32(${style.hazeStart}))*${style.hazeDensity});
   return mix(graded,${rgb(style.haze)},.74*distanceHaze);`}
@@ -107,10 +101,10 @@ fn groundColor(point:vec3f,n:vec3f, planted: f32) -> GroundSurface {
   let wetness=1.-smoothstep(0.,.32,height);
   let sand=mix(${rgb(style.sand)},${rgb(style.wetSand)},wetness)*(.94+.085*grit);
   let site=mineralNoise(floor(point.xz*2.)*.075);
-  let oldTint=mix(vec3f(.79,.70,.59),vec3f(.80,.78,.72),upward);
+  let oldTint=mix(${srgbColorWGSL(.79,.70,.59)},${srgbColorWGSL(.80,.78,.72)},upward);
   let oldSeam=1.-smoothstep(.07,.26,abs(beds));
   let oldInclusions=smoothstep(.68,.96,grit)*(.16+.18*site);
-  let oldRock=mix(oldTint,vec3f(.62,.57,.52),oldInclusions)
+  let oldRock=mix(oldTint,${srgbColorWGSL(.62,.57,.52)},oldInclusions)
     *(.96+.09*beds+.08*broad+.12*(grit-.5)-.31*oldSeam*(1.-.6*upward));
   let mineralTint=mix(${rgb(style.stoneFace)},${rgb(style.stoneTop)},upward);
   let inclusions=smoothstep(.76,.98,grit)*(.08+.06*site);
@@ -133,7 +127,7 @@ fn groundColor(point:vec3f,n:vec3f, planted: f32) -> GroundSurface {
     let woodland=mineralNoise(point.xz*.038);
     let forest=smoothstep(.29,.64,woodland+.30*upward)*smoothstep(2.,11.,height)*smoothstep(310.,420.,distance);
     cover=max(cover,.90*forest);
-    sod=mix(sod,vec3f(.22,.38,.20)*(.80+.31*woodland),forest);
+    sod=mix(sod,${srgbColorWGSL(.22,.38,.20)}*(.80+.31*woodland),forest);
   }
   let substrate=select(1u,2u,stone>.5);
   let kind=select(select(substrate,3u,cover*.91>.5),4u,wash>.5);
@@ -235,7 +229,7 @@ fn screenReflection(origin:vec3f,direction:vec3f,waterY:f32)->vec4f {
         let hit=textureLoad(positions,pixel,0);
         let delta=depth-dot(hit.xyz-frame.eye.xyz,frame.forward.xyz);
         if(hit.w>0. && hit.y>=waterY && delta>=0. && delta<1.+(nextDistance-previousDistance)) {
-          return vec4f(${materialSurface ? "linearToSrgb(landscapeColor(pixel,hit,textureLoad(normals,pixel,0)))" : "landscapeColor(pixel,hit,textureLoad(normals,pixel,0))"},1.);
+          return vec4f(landscapeColor(pixel,hit,textureLoad(normals,pixel,0)),1.);
         }
       }
     }
@@ -272,10 +266,10 @@ fn screenReflection(origin:vec3f,direction:vec3f,waterY:f32)->vec4f {
   let coast=1.-smoothstep(.07,.46,waterDepth);
   let shoreGrain=mineralNoise(floor(p.xz*4.)*.2);
   let foam=coast*smoothstep(.58,.88,shoreGrain)*.22;
-  color=mix(color,vec3f(.91,.99,.90),foam);
+  color=mix(color,${srgbColorWGSL(.91,.99,.90)},foam);
   color+=.035*smoothstep(.97,1.30,ripple)*attenuation;
   let alpha=clamp(.15+.46*depthFade+.24*fresnel+.63*foam,.15,.98);
-  return vec4f(fogColor(${materialSurface ? "srgbToLinear(color)" : "color"},p),alpha);
+  return vec4f(fogColor(color,p),alpha);
 }
 `;
 }

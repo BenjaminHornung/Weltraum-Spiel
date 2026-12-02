@@ -1,0 +1,60 @@
+{
+  "stage": "vorher",
+  "source": "E:\\DEV\\Weltraum-Spiel\\Bild-1-Vorher-a78e2053\\apps\\weltraum-browser",
+  "checkout": "E:\\DEV\\Weltraum-Spiel\\Bild-1",
+  "head": "a78e2053ccf6b9c4acc5b7eacf1d9f04b0f24ccf",
+  "baseline": "a78e2053ccf6b9c4acc5b7eacf1d9f04b0f24ccf",
+  "started": "2026-12-02T14:26:56.236Z",
+  "settings": {
+    "quality": 2,
+    "waterTime": 12,
+    "width": 1920,
+    "height": 1080,
+    "queueLimit": 1,
+    "warmup": 12,
+    "settle": 7,
+    "samples": 100
+  },
+  "chromeArgs": [
+    "--enable-webgpu-developer-features",
+    "--force-high-performance-gpu",
+    "--force-dark-mode",
+    "--force-device-scale-factor=1",
+    "--window-size=2000,1200"
+  ],
+  "views": {},
+  "files": {
+    "package.json": {
+      "sha256": "e8d917b420a3bbd233a1803f175294b3760ee4519aa4c9dd6911b46ab1470d36",
+      "gitBlob": "024cb343ea9fe685cd1216535999f761d1c781c2"
+    },
+    "package-lock.json": {
+      "sha256": "780419ccb247d69a8d831e2ddf3020c2c95f112897cb0bd6cc95953e81e702a7",
+      "gitBlob": "420e5358caa1add6268b9df1e8a83ac4f98b3536"
+    },
+    "src/engine-v2/renderer.ts": {
+      "sha256": "19eb8531d8f50b6fdc51399e579f8fdd87231d53696e33818b88783129077275",
+      "gitBlob": "48b5e036e69b487dc073a1ac2a51fa108867d357"
+    },
+    "src/engine-v2/shaders.ts": {
+      "sha256": "e8f7d0d6094cd3be8e23afe20fa6df03de4b20cd070abe2bb408afcede23031c",
+      "gitBlob": "c31ab39b1f46b333174942c75db4171f5788d4ad"
+    },
+    "src/engine-v2/lagoonShaders.ts": {
+      "sha256": "1c51f73aae75af82c076eb438eb365186c06c71d9c41f7b9cdc25d4484260a47",
+      "gitBlob": "bc4745a8ced56308e17bb4f3fe4884ad5c0662ac"
+    },
+    "public/engine-v2/simd/hestia_core_bg.wasm": {
+      "sha256": "af3145fff8c61a88f9f247694200ed38ad5350edbd01028a098275bea06458fc",
+      "gitBlob": "96588a85c0fc1dcc9cfc9b4574680a3bfd6514af"
+    },
+    "vendor/rapier-phy01-migration2/package.json": {
+      "sha256": "9a07a7ba8b704529d3bfc243e00bceee6e2dfedb7fda7e0d24bf97cc7470a52a",
+      "gitBlob": "154d6984a28b40471d22544471074312b3304faf"
+    }
+  },
+  "harnessSha256": "2aa98c4f1cd93a08c5bed507efc664247d767d520e157d9992792ca6835c2c87",
+  "status": "FAIL",
+  "error": "Error: Messsperre beendet: 1\n    at ChildProcess.<anonymous> (file:///E:/DEV/Weltraum-Spiel/Bild-1/docs/hestia/engine-v2/phase-4/bild-1/messung/aufnahme.mjs:297:20)\n    at ChildProcess.wrapper (node:events:639:12)\n    at ChildProcess.emit (node:events:514:20)\n    at ChildProcess._handle.onexit (node:internal/child_process:323:12)",
+  "ended": "2026-12-02T14:26:57.244Z"
+}

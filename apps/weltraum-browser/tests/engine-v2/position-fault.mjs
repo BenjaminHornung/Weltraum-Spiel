@@ -1,3 +1,7 @@
+export function readRgba16Float(view, offset) {
+  return Array.from({length:4},(_,channel)=>view.getFloat16(offset+channel*2,true));
+}
+
 // Browser-only diagnostic. Writes just one pair of raw position texels per injection.
 export function installPositionFaults(bypass) {
   const normalViews=new WeakMap(),passInfo=new WeakMap(),bindings=new WeakMap();
@@ -7,6 +11,7 @@ export function installPositionFaults(bypass) {
   const texture=GPUDevice.prototype.createTexture;
   GPUDevice.prototype.createTexture=function(desc){
     if(desc.format==="rgba32float")desc={...desc,usage:desc.usage|GPUTextureUsage.COPY_DST|GPUTextureUsage.COPY_SRC};
+    if(desc.label==="Scene linear RGB")desc={...desc,usage:desc.usage|GPUTextureUsage.COPY_SRC};
     return texture.call(this,desc);
   };
   const createView=GPUTexture.prototype.createView;
@@ -31,6 +36,7 @@ export function installPositionFaults(bypass) {
     if(plant)desc={...desc,depthStencilAttachment:{...desc.depthStencilAttachment,depthStoreOp:"store"}};
     if(desc.label==="Lagoon water"&&requested.length){
       const target=normalViews.get(desc.colorAttachments[0].view);
+      if(target?.format!=="rgba16float")throw Error("Pre-Water erwartet rgba16float, erhalten: "+target?.format);
       composed=device.createBuffer({size:requested.length*256,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
       for(let i=0;i<requested.length;i++){
         this.copyTextureToBuffer({texture:target,origin:requested[i]},{buffer:composed,offset:i*256},[1,1]);
@@ -105,12 +111,13 @@ export function installPositionFaults(bypass) {
     }
     device.queue.submit([encoder.finish()]);
     await Promise.all([submit,copy.mapAsync(GPUMapMode.READ),colors.mapAsync(GPUMapMode.READ),composed.mapAsync(GPUMapMode.READ)]);
-    const floats=new Float32Array(copy.getMappedRange()),bytes=new Uint8Array(colors.getMappedRange()),pre=new Uint8Array(composed.getMappedRange());
+    const floats=new Float32Array(copy.getMappedRange()),bytes=new Uint8Array(colors.getMappedRange()),pre=new DataView(composed.getMappedRange());
     const data=points.map(([x,y],i)=>{
-      const start=i*16,k=i*256,color=Array.from(bytes.subarray(k,k+4)),compose=Array.from(pre.subarray(k,k+4));
-      if(output.format==="bgra8unorm")for(const rgb of [color,compose])[rgb[0],rgb[2]]=[rgb[2],rgb[0]];
+      const start=i*16,k=i*256,color=Array.from(bytes.subarray(k,k+4));
+      if(output.format==="bgra8unorm")[color[0],color[2]]=[color[2],color[0]];
       return {x,y,raw:Array.from(floats.subarray(start,start+4)),canonical:Array.from(floats.subarray(start+4,start+8)),
-        normal:Array.from(floats.subarray(start+8,start+12)),depth:floats[start+12],plane:plane?floats[start+13]:null,compose,color};
+        normal:Array.from(floats.subarray(start+8,start+12)),depth:floats[start+12],plane:plane?floats[start+13]:null,
+        preWaterLinearRgba:readRgba16Float(pre,k),color};
     });
     copy.unmap();colors.unmap();composed.unmap();for(const b of [coords,packed,copy,colors,composed])b.destroy();
     return {repairShaders,writes,data};

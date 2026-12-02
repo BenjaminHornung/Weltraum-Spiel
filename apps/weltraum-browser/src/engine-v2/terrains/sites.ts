@@ -1,8 +1,8 @@
 import catalog from "./sites.json" with { type: "json" };
 export type TerrainSiteId = keyof typeof catalog;
 type SiteRecord = typeof catalog.lagune;
-type CameraPose = SiteRecord["camera"] & { horizontalFovDegrees?: number };
-export type TerrainSite = Omit<SiteRecord, "plants" | "water" | "ground" | "camera" | "sky" | "light"> & {
+type CameraPose = SiteRecord["camera"] & { horizontalFovDegrees?: number; verticalFovDegrees?: number };
+export type TerrainSite = Omit<SiteRecord, "plants" | "water" | "ground" | "camera" | "cameras" | "sky" | "light"> & {
   plants: string | null;
   camera: CameraPose;
   cameras?: Record<string, CameraPose>;

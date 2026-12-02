@@ -1,0 +1,64 @@
+{
+  "stage": "vorher",
+  "source": "E:\\DEV\\Weltraum-Spiel\\Bild-1-Vorher-a78e2053\\apps\\weltraum-browser",
+  "checkout": "E:\\DEV\\Weltraum-Spiel\\Bild-1",
+  "head": "a78e2053ccf6b9c4acc5b7eacf1d9f04b0f24ccf",
+  "baseline": "a78e2053ccf6b9c4acc5b7eacf1d9f04b0f24ccf",
+  "started": "2026-12-02T14:13:37.396Z",
+  "settings": {
+    "quality": 2,
+    "waterTime": 12,
+    "width": 1920,
+    "height": 1080,
+    "queueLimit": 1,
+    "warmup": 12,
+    "settle": 7,
+    "samples": 100
+  },
+  "chromeArgs": [
+    "--enable-webgpu-developer-features",
+    "--force-high-performance-gpu",
+    "--force-dark-mode",
+    "--force-device-scale-factor=1",
+    "--window-size=2000,1200"
+  ],
+  "views": {},
+  "files": {
+    "package.json": {
+      "sha256": "e8d917b420a3bbd233a1803f175294b3760ee4519aa4c9dd6911b46ab1470d36",
+      "gitBlob": "024cb343ea9fe685cd1216535999f761d1c781c2"
+    },
+    "package-lock.json": {
+      "sha256": "780419ccb247d69a8d831e2ddf3020c2c95f112897cb0bd6cc95953e81e702a7",
+      "gitBlob": "420e5358caa1add6268b9df1e8a83ac4f98b3536"
+    },
+    "src/engine-v2/renderer.ts": {
+      "sha256": "19eb8531d8f50b6fdc51399e579f8fdd87231d53696e33818b88783129077275",
+      "gitBlob": "48b5e036e69b487dc073a1ac2a51fa108867d357"
+    },
+    "src/engine-v2/shaders.ts": {
+      "sha256": "e8f7d0d6094cd3be8e23afe20fa6df03de4b20cd070abe2bb408afcede23031c",
+      "gitBlob": "c31ab39b1f46b333174942c75db4171f5788d4ad"
+    },
+    "src/engine-v2/lagoonShaders.ts": {
+      "sha256": "1c51f73aae75af82c076eb438eb365186c06c71d9c41f7b9cdc25d4484260a47",
+      "gitBlob": "bc4745a8ced56308e17bb4f3fe4884ad5c0662ac"
+    },
+    "public/engine-v2/simd/hestia_core_bg.wasm": {
+      "sha256": "af3145fff8c61a88f9f247694200ed38ad5350edbd01028a098275bea06458fc",
+      "gitBlob": "96588a85c0fc1dcc9cfc9b4574680a3bfd6514af"
+    },
+    "vendor/rapier-phy01-migration2/package.json": {
+      "sha256": "9a07a7ba8b704529d3bfc243e00bceee6e2dfedb7fda7e0d24bf97cc7470a52a",
+      "gitBlob": "154d6984a28b40471d22544471074312b3304faf"
+    }
+  },
+  "harnessSha256": "4c4855eada8c530871df07a52bfa22d3f08b7726fe77734a9bcfbf48b31d5235",
+  "powerAndLock": {
+    "power": "AC",
+    "lock": "E:\\DEV\\Weltraum-Spiel\\City33-RX\\.hestia-engine-v2-2.1-measure.lock"
+  },
+  "status": "FAIL",
+  "error": "browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-webgpu-developer-features --force-high-performance-gpu --force-dark-mode --force-device-scale-factor=1 --window-size=2000,1200 --user-data-dir=C:\\Users\\benni\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{545cba66-271c-4a52-bbde-51e1f28e4213}\\Temp\\playwright_chromiumdev_profile-wlGSRC --remote-debugging-pipe --no-startup-window\n<launched> pid=28648\n[pid=28648][err] [1202/151338.661:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: The pipe has been ended. (0x6D)\n[pid=28648][err] [1202/151338.699:ERROR:third_party\\crashpad\\crashpad\\client\\crashpad_client_win.cc:145] crash server failed to launch, self-terminating\nCall log:\n\u001b[2m  - <launching> C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-webgpu-developer-features --force-high-performance-gpu --force-dark-mode --force-device-scale-factor=1 --window-size=2000,1200 --user-data-dir=C:\\Users\\benni\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{545cba66-271c-4a52-bbde-51e1f28e4213}\\Temp\\playwright_chromiumdev_profile-wlGSRC --remote-debugging-pipe --no-startup-window\u001b[22m\n\u001b[2m  - <launched> pid=28648\u001b[22m\n\u001b[2m  - [pid=28648][err] [1202/151338.661:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:136] TransactNamedPipe: The pipe has been ended. (0x6D)\u001b[22m\n\u001b[2m  - [pid=28648][err] [1202/151338.699:ERROR:third_party\\crashpad\\crashpad\\client\\crashpad_client_win.cc:145] crash server failed to launch, self-terminating\u001b[22m\n\u001b[2m  - [pid=28648] <gracefully close start>\u001b[22m\n\u001b[2m  - [pid=28648] <kill>\u001b[22m\n\u001b[2m  - [pid=28648] <will force kill>\u001b[22m\n\u001b[2m  - [pid=28648] taskkill stderr: ERROR: The user name or password is incorrect.\u001b[22m\n\u001b[2m  - [pid=28648] <process did exit: exitCode=4294930433, signal=null>\u001b[22m\n\u001b[2m  - [pid=28648] starting temporary directories cleanup\u001b[22m\n\u001b[2m  - [pid=28648] finished temporary directories cleanup\u001b[22m\n\u001b[2m  - [pid=28648] <gracefully close end>\u001b[22m\n\n    at E:\\DEV\\Weltraum-Spiel\\Bild-1\\docs\\hestia\\engine-v2\\phase-4\\bild-1\\messung\\aufnahme.mjs:287:20",
+  "ended": "2026-12-02T14:13:38.752Z"
+}

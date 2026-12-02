@@ -1,0 +1,208 @@
+{
+  "schema": "hestia-reference-camera-lighting/1",
+  "axes": "XYZ, Y up, metres",
+  "world_translation_m": [
+    476.0,
+    0.0,
+    464.0
+  ],
+  "camera_local": {
+    "position": [
+      30,
+      36,
+      8
+    ],
+    "target": [
+      32,
+      3,
+      33
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "verticalFovDegrees": 28
+  },
+  "camera_world": {
+    "position": [
+      506.0,
+      36.0,
+      472.0
+    ],
+    "target": [
+      508.0,
+      3.0,
+      497.0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ]
+  },
+  "basis": {
+    "forward_world": [
+      0.04825234406533808,
+      -0.7961636770780783,
+      0.603154300816726
+    ],
+    "right_world": [
+      -0.996815278536125,
+      0.0,
+      0.07974522228288998
+    ],
+    "up_orthonormal_world": [
+      0.0634902494021544,
+      0.6050813162720474,
+      0.7936281175269302
+    ]
+  },
+  "camera_to_world_row_major": [
+    [
+      -0.996815278536125,
+      0.0634902494021544,
+      -0.04825234406533808,
+      506.0
+    ],
+    [
+      0.0,
+      0.6050813162720474,
+      0.7961636770780783,
+      36.0
+    ],
+    [
+      0.07974522228288998,
+      0.7936281175269302,
+      -0.603154300816726,
+      472.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "world_to_camera_row_major": [
+    [
+      -0.9968152785361251,
+      5.008471648742969e-18,
+      0.07974522228289,
+      466.7487860217552
+    ],
+    [
+      0.06349024940215439,
+      0.6050813162720473,
+      0.7936281175269301,
+      -428.50146505599486
+    ],
+    [
+      -0.04825234406533808,
+      0.7961636770780782,
+      -0.603154300816726,
+      280.44262370774493
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "camera_matrix_convention": "column vectors; local camera forward is -Z; matrices serialized as rows",
+  "projection": {
+    "type": "perspective",
+    "vertical_fov_degrees": 28,
+    "horizontal_fov_degrees": 47.8106102781238,
+    "aspect_ratio": 1.7777777777777777,
+    "width": 1280,
+    "height": 720,
+    "depth_of_field": false
+  },
+  "pixel_ray_formula": "normalize(forward + (2u-1)*tan(vfov/2)*aspect*right + (1-2v)*tan(vfov/2)*up), u=(x+jitterX)/width, v=(y+jitterY)/height; y=0 is top",
+  "framing_de": "Nahansicht der Terrassen und Pflanzen innerhalb des 64×64-m-Datenausschnitts; keine Draufsicht auf das gesamte Quadrat.",
+  "seed": 20261201,
+  "sun": {
+    "directionToSun": [
+      -0.65275257742,
+      0.73978625441,
+      0.163188144355
+    ],
+    "normalPlaneIrradiance": [
+      3.8,
+      3.55,
+      3.05
+    ],
+    "angularRadiusDegrees": 0.266
+  },
+  "sky": {
+    "horizonRadiance": [
+      0.26,
+      0.34,
+      0.45
+    ],
+    "zenithRadiance": [
+      0.12,
+      0.24,
+      0.45
+    ],
+    "lowerHemisphere": "black",
+    "gradient": "linear in positive direction.y"
+  },
+  "exposure_stops": -0.5,
+  "display_transform": "exposure stops; ACES fitted curve; sRGB transfer; only PPM",
+  "integrator": {
+    "max_diffuse_bounces": 8,
+    "limits": {
+      "pathSegments": 256,
+      "shadowSegments": 256,
+      "rayOriginOffsetMetres": 0.00015,
+      "russianRouletteFromDiffuse": 3
+    },
+    "water": {
+      "ior": 1.333,
+      "absorption": "material transmissionTint is Beer transmission per metre",
+      "shadowNEE": "blocked by water interfaces; refractive caustics only through low-probability BSDF paths",
+      "cameraInitialMedium": "air"
+    },
+    "denoising": false,
+    "spatial_filtering": false,
+    "temporal_reuse": false,
+    "radiance_clamping": false
+  },
+  "optical_material_assumptions": {
+    "source_statement": "Terrain albedo and transmission are new renderer assumptions. Plant color palette is source data converted from sRGB to linear; optical properties are not measurements.",
+    "water_materials": [
+      {
+        "index": 4,
+        "name": "Wasser",
+        "type": 2,
+        "albedo_linear_rgb": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "transparency_probability": 0.0,
+        "transmission_tint": [
+          0.88,
+          0.96,
+          0.985
+        ],
+        "optics": "Beer transmission per metre; dielectric IOR owned by integrator"
+      }
+    ],
+    "leaf_models": [
+      {
+        "transmission_probability_per_outer_boundary": 0.35,
+        "transmission_tint": [
+          0.7,
+          0.95,
+          0.6
+        ]
+      }
+    ]
+  },
+  "source_scene_sha256": "42aaa0a91ac4bb00fce35db1d2661fbae1d03ccef15e88306d9b133cdaad2e7c",
+  "source_manifest_sha256": "f986c4cd6070a5123483a8c0e6907b0d1eee2539c672d846dbf0e4b604b3d6a1"
+}

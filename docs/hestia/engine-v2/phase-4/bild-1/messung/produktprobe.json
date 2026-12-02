@@ -1,0 +1,86 @@
+{
+  "route": {
+    "camera": [
+      30,
+      36,
+      8
+    ],
+    "quality": 2,
+    "adapter": {
+      "vendor": "amd",
+      "device": "0x744c",
+      "architecture": "rdna-3",
+      "description": "AMD Radeon RX 7900 XTX",
+      "isFallbackAdapter": false,
+      "timestampQuery": true
+    },
+    "completedRepeats": 5,
+    "fatal": null
+  },
+  "materials": {
+    "before": [
+      183,
+      128,
+      49,
+      0
+    ],
+    "returnedSand": [
+      183,
+      128,
+      49,
+      3
+    ],
+    "exteriorRock": [
+      103,
+      66,
+      27,
+      1
+    ],
+    "firstBody": [
+      183,
+      128,
+      49,
+      3
+    ],
+    "secondBody": [
+      103,
+      66,
+      27,
+      1
+    ],
+    "replacedRock": [
+      103,
+      66,
+      27,
+      1
+    ]
+  },
+  "particle": {
+    "background": [
+      131,
+      156,
+      174
+    ],
+    "opaque": [
+      184,
+      134,
+      72
+    ],
+    "cached": [
+      184,
+      134,
+      72
+    ],
+    "half": [
+      163,
+      146,
+      139
+    ],
+    "expired": [
+      131,
+      156,
+      174
+    ]
+  },
+  "errors": []
+}

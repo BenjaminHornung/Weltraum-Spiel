@@ -1,0 +1,855 @@
+{
+  "browser": "158.0.8127.89",
+  "measuredAt": "2026-12-02T14:43:47.862Z",
+  "adapter": {
+    "vendor": "amd",
+    "architecture": "rdna-3",
+    "device": "0x744c",
+    "description": "AMD Radeon RX 7900 XTX",
+    "subgroupMinSize": 32,
+    "subgroupMaxSize": 64,
+    "isFallbackAdapter": false,
+    "driver": "D3D12 driver version 32.0.32029.2010",
+    "backend": "D3D12",
+    "type": "discrete GPU",
+    "memoryHeaps": [
+      {
+        "size": 25707741184,
+        "properties": 1
+      },
+      {
+        "size": 50576449536,
+        "properties": 30
+      }
+    ],
+    "d3dShaderModel": 68,
+    "vkDriverVersion": null,
+    "powerPreference": "high-performance"
+  },
+  "features": [
+    "atomic-vec2u-min-max",
+    "bgra8unorm-storage",
+    "clip-distances",
+    "core-features-and-limits",
+    "depth-clip-control",
+    "depth32float-stencil8",
+    "dual-source-blending",
+    "float32-blendable",
+    "float32-filterable",
+    "indirect-first-instance",
+    "primitive-index",
+    "rg11b10ufloat-renderable",
+    "shader-f16",
+    "subgroup-size-control",
+    "subgroups",
+    "texture-component-swizzle",
+    "texture-compression-bc",
+    "texture-compression-bc-sliced-3d",
+    "texture-compression-unaligned",
+    "texture-formats-tier1",
+    "texture-formats-tier2",
+    "timestamp-query"
+  ],
+  "limits": {
+    "maxTextureDimension1D": 16384,
+    "maxTextureDimension2D": 16384,
+    "maxTextureDimension3D": 2048,
+    "maxTextureArrayLayers": 2048,
+    "maxBindGroups": 4,
+    "maxBindGroupsPlusVertexBuffers": 24,
+    "maxBindingsPerBindGroup": 1000,
+    "maxDynamicUniformBuffersPerPipelineLayout": 10,
+    "maxDynamicStorageBuffersPerPipelineLayout": 8,
+    "maxSampledTexturesPerShaderStage": 48,
+    "maxSamplersPerShaderStage": 16,
+    "maxStorageBuffersPerShaderStage": 16,
+    "maxStorageTexturesPerShaderStage": 8,
+    "maxUniformBuffersPerShaderStage": 12,
+    "maxUniformBufferBindingSize": 65536,
+    "maxStorageBufferBindingSize": 2147483644,
+    "minUniformBufferOffsetAlignment": 256,
+    "minStorageBufferOffsetAlignment": 256,
+    "maxVertexBuffers": 8,
+    "maxBufferSize": 2147483648,
+    "maxVertexAttributes": 30,
+    "maxVertexBufferArrayStride": 2048,
+    "maxInterStageShaderVariables": 28,
+    "maxColorAttachments": 8,
+    "maxColorAttachmentBytesPerSample": 128,
+    "maxComputeWorkgroupStorageSize": 32768,
+    "maxComputeInvocationsPerWorkgroup": 1024,
+    "maxComputeWorkgroupSizeX": 1024,
+    "maxComputeWorkgroupSizeY": 1024,
+    "maxComputeWorkgroupSizeZ": 64,
+    "maxComputeWorkgroupsPerDimension": 65535,
+    "maxImmediateSize": 64,
+    "maxStorageBuffersInFragmentStage": 16,
+    "maxStorageTexturesInFragmentStage": 8,
+    "maxStorageBuffersInVertexStage": 16,
+    "maxStorageTexturesInVertexStage": 8
+  },
+  "enabledFeatures": [
+    "bgra8unorm-storage",
+    "core-features-and-limits",
+    "depth32float-stencil8",
+    "float32-blendable",
+    "float32-filterable",
+    "rg11b10ufloat-renderable",
+    "texture-component-swizzle",
+    "texture-compression-bc",
+    "texture-compression-bc-sliced-3d",
+    "texture-compression-unaligned",
+    "texture-formats-tier1",
+    "texture-formats-tier2"
+  ],
+  "deviceLimits": {
+    "maxTextureDimension1D": 8192,
+    "maxTextureDimension2D": 8192,
+    "maxTextureDimension3D": 2048,
+    "maxTextureArrayLayers": 256,
+    "maxBindGroups": 4,
+    "maxBindGroupsPlusVertexBuffers": 24,
+    "maxBindingsPerBindGroup": 1000,
+    "maxDynamicUniformBuffersPerPipelineLayout": 8,
+    "maxDynamicStorageBuffersPerPipelineLayout": 4,
+    "maxSampledTexturesPerShaderStage": 16,
+    "maxSamplersPerShaderStage": 16,
+    "maxStorageBuffersPerShaderStage": 8,
+    "maxStorageTexturesPerShaderStage": 4,
+    "maxUniformBuffersPerShaderStage": 12,
+    "maxUniformBufferBindingSize": 65536,
+    "maxStorageBufferBindingSize": 134217728,
+    "minUniformBufferOffsetAlignment": 256,
+    "minStorageBufferOffsetAlignment": 256,
+    "maxVertexBuffers": 8,
+    "maxBufferSize": 268435456,
+    "maxVertexAttributes": 16,
+    "maxVertexBufferArrayStride": 2048,
+    "maxInterStageShaderVariables": 16,
+    "maxColorAttachments": 8,
+    "maxColorAttachmentBytesPerSample": 32,
+    "maxComputeWorkgroupStorageSize": 16384,
+    "maxComputeInvocationsPerWorkgroup": 256,
+    "maxComputeWorkgroupSizeX": 256,
+    "maxComputeWorkgroupSizeY": 256,
+    "maxComputeWorkgroupSizeZ": 64,
+    "maxComputeWorkgroupsPerDimension": 65535,
+    "maxImmediateSize": 64,
+    "maxStorageBuffersInFragmentStage": 8,
+    "maxStorageTexturesInFragmentStage": 4,
+    "maxStorageBuffersInVertexStage": 8,
+    "maxStorageTexturesInVertexStage": 4
+  },
+  "preferredCanvasFormat": "bgra8unorm",
+  "powerPreference": "high-performance",
+  "formatInventory": "GPUTextureFormat from the installed TypeScript DOM library; each createTexture/createView probed separately with the listed usage and format features enabled",
+  "formats": {
+    "astc-10x10-unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-10x10-unorm-srgb": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-10x5-unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-10x5-unorm-srgb": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-10x6-unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-10x6-unorm-srgb": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-10x8-unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-10x8-unorm-srgb": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-12x10-unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-12x10-unorm-srgb": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-12x12-unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-12x12-unorm-srgb": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-4x4-unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-4x4-unorm-srgb": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-5x4-unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-5x4-unorm-srgb": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-5x5-unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-5x5-unorm-srgb": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-6x5-unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-6x5-unorm-srgb": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-6x6-unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-6x6-unorm-srgb": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-8x5-unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-8x5-unorm-srgb": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-8x6-unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-8x6-unorm-srgb": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-8x8-unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "astc-8x8-unorm-srgb": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "bc1-rgba-unorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "bc1-rgba-unorm-srgb": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "bc2-rgba-unorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "bc2-rgba-unorm-srgb": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "bc3-rgba-unorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "bc3-rgba-unorm-srgb": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "bc4-r-snorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "bc4-r-unorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "bc5-rg-snorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "bc5-rg-unorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "bc6h-rgb-float": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "bc6h-rgb-ufloat": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "bc7-rgba-unorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "bc7-rgba-unorm-srgb": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "bgra8unorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "bgra8unorm-srgb": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "depth16unorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "depth24plus": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "depth24plus-stencil8": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "depth32float": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "depth32float-stencil8": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "eac-r11snorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "eac-r11unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "eac-rg11snorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "eac-rg11unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "etc2-rgb8a1unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "etc2-rgb8a1unorm-srgb": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "etc2-rgb8unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "etc2-rgb8unorm-srgb": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "etc2-rgba8unorm": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "etc2-rgba8unorm-srgb": {
+      "TEXTURE_BINDING": false,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": false,
+      "COPY_DST": false
+    },
+    "r16float": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "r16sint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "r16snorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "r16uint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "r16unorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "r32float": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "r32sint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "r32uint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "r8sint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "r8snorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "r8uint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "r8unorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rg11b10ufloat": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rg16float": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rg16sint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rg16snorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rg16uint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rg16unorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rg32float": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rg32sint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rg32uint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rg8sint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rg8snorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rg8uint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rg8unorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rgb10a2uint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rgb10a2unorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rgb9e5ufloat": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": false,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rgba16float": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rgba16sint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rgba16snorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rgba16uint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rgba16unorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rgba32float": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rgba32sint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rgba32uint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rgba8sint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rgba8snorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rgba8uint": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rgba8unorm": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": true,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "rgba8unorm-srgb": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    },
+    "stencil8": {
+      "TEXTURE_BINDING": true,
+      "RENDER_ATTACHMENT": true,
+      "STORAGE_BINDING": false,
+      "COPY_SRC": true,
+      "COPY_DST": true
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import { blockSize, cellMeters } from "./protocol";
 import { brickCount, coarseCount, terrainBricks } from "./voxelLighting";
+import { srgbColorWGSL } from "./colorSpace";
 
 const surfaceProjection = /* wgsl */ `
 struct Frame {
@@ -109,7 +110,7 @@ fn resolvePositions(@builtin(global_invocation_id) id: vec3u) {
 `;
 
 export function createMeshShader(paletteShader = "") {
-  const defaultAlbedo = "mix(slate, vec3f(0.67, 0.46, 0.29), surface.w)";
+  const defaultAlbedo = `mix(slate, ${srgbColorWGSL(0.67, 0.46, 0.29)}, surface.w)`;
   const albedo = paletteShader ? `sceneColor(surface.w, ${defaultAlbedo})` : defaultAlbedo;
   return surfaceProjection + paletteShader + /* wgsl */ `
 struct Object {
@@ -422,7 +423,7 @@ fn reconstructLight(pixel: vec2i, point: vec4f, surface: vec4f) -> vec2f {
 @fragment fn compose(@builtin(position) position: vec4f) -> @location(0) vec4f {
   let pixel = vec2i(position.xy);
   let point = textureLoad(positions, pixel, 0);
-  let sky = mix(vec3f(0.66, 0.73, 0.77), vec3f(0.24, 0.40, 0.54),
+  let sky = mix(${srgbColorWGSL(0.66, 0.73, 0.77)}, ${srgbColorWGSL(0.24, 0.40, 0.54)},
     clamp(1.0 - position.y / frame.screen.y, 0, 1));
   if (point.w == 0.0) { return vec4f(sky, 1); }
   let surface = textureLoad(normals, pixel, 0);
@@ -430,7 +431,7 @@ fn reconstructLight(pixel: vec2i, point: vec4f, surface: vec4f) -> vec2f {
   let factors = reconstructLight(pixel, point, surface);
   let cell = floor((point.xyz - normal * 0.001) / pitch);
   let variation = 0.91 + 0.12 * fract(sin(dot(cell, vec3f(12.9898, 65.39, 78.233))) * 43758.5453);
-  let slate = mix(vec3f(0.39, 0.38, 0.33), vec3f(0.63, 0.57, 0.45), clamp(point.y * 0.6, 0, 1));
+  let slate = mix(${srgbColorWGSL(0.39, 0.38, 0.33)}, ${srgbColorWGSL(0.63, 0.57, 0.45)}, clamp(point.y * 0.6, 0, 1));
   let color = ${albedo} * variation;
   let intensity = 0.31 + 0.31 * factors.y + 0.65 * max(0.0, dot(normal, frame.sun.xyz)) * factors.x;
   let mist = 1.0 - exp(-length(point.xyz - frame.eye.xyz) * 0.006);

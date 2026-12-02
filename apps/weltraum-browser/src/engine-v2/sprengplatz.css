@@ -16,12 +16,6 @@
   touch-action: none;
 }
 
-.sprengplatz .sprengplatz-particles {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
 .sprengplatz-controls {
   position: absolute;
   inset: 16px auto auto 16px;

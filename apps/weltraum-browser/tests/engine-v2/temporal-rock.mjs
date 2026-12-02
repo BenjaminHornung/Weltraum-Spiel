@@ -48,7 +48,9 @@ try {
     log.sourceHashes[name]=sha(await readFile(path.join(app,"src/engine-v2",name)));
   }
   log.harnessSha256=sha(await readFile(fileURLToPath(import.meta.url)));
-  if(control.startsWith("fault")||control.startsWith("spots"))log.faultHarnessSha256=sha(await readFile(new URL("./position-fault.mjs",import.meta.url)));
+  if(control.startsWith("fault")||control.startsWith("spots")||control==="water"||control==="mrt"){
+    log.faultHarnessSha256=sha(await readFile(new URL("./position-fault.mjs",import.meta.url)));
+  }
   if(control.startsWith("clear-")){
     log.clearHarnessSha256=sha(await readFile(new URL("./position-clear-probe.mjs",import.meta.url)));
     log.clearWarmups=[];
@@ -77,11 +79,14 @@ try {
     const {createRenderer} = await import("/src/engine-v2/renderer.ts");
     const {initialView} = await import("/src/engine-v2/camera.ts");
     const {TerrainProjection} = await import("/src/engine-v2/terrain.ts");
-    const faults=control.startsWith("fault")||control.startsWith("spots")?(await import("/tests/engine-v2/position-fault.mjs")).installPositionFaults(control==="fault-bypass"):undefined;
+    const waterProbe=control==="water"||control==="mrt";
+    const faultProbe=control.startsWith("fault")||control.startsWith("spots");
+    const faultModule=waterProbe||faultProbe?await import("/tests/engine-v2/position-fault.mjs"):undefined;
+    const faults=faultProbe?faultModule.installPositionFaults(control==="fault-bypass"):undefined;
     const canvas = document.querySelector("canvas");
     let fatal, device, attachments, phase, history,previousLight,currentLight,preWaterRead,collectWater=false;
     let prePlantReads,depthTexture,depthPipeline,lastUsedSet,nextSet=0,oldAttachments,groupMatches;
-    const setIds=new WeakMap(),waterProbe=control==="water"||control==="mrt";
+    const setIds=new WeakMap();
     const waterBand={x:1152,y:752,width:768,height:264};
     const watchPoints=[[1328,890],[1329,890],[1262,793],[1263,793],[1306,833],[1307,833],[1596,937],[1597,937],
       [1266,779],[1267,779],[1446,844],[1447,844],[1862,922],[1863,922]];
@@ -94,7 +99,9 @@ try {
     };
     const createTexture=GPUDevice.prototype.createTexture;
     GPUDevice.prototype.createTexture=function(desc) {
-      if(waterProbe && desc.format==="r32uint" || desc.format==="rgba16float" && (waterProbe || desc.size[0]===1920 && desc.size[1]===1080)) {
+      const linearScene=desc.label==="Scene linear RGB";
+      const fullSizeNormals=!linearScene && desc.format==="rgba16float" && desc.size[0]===1920 && desc.size[1]===1080;
+      if(fullSizeNormals || (waterProbe && (desc.format==="r32uint" || linearScene))) {
         desc={...desc,usage:desc.usage|GPUTextureUsage.COPY_SRC};
       }
       return createTexture.call(this,desc);
@@ -118,7 +125,9 @@ try {
       }
       if(collectWater && desc.label==="Lagoon water"){
         const {x,y,width,height}=waterBand;
-        preWaterRead=readTexture(this,views.get(desc.colorAttachments[0].view),x,y,width,height,4);
+        const target=views.get(desc.colorAttachments[0].view);
+        if(target?.format!=="rgba16float")throw Error("Pre-Water erwartet rgba16float, erhalten: "+target?.format);
+        preWaterRead=readTexture(this,target,x,y,width,height,8);
       }
       return pass.call(this,desc);
     };
@@ -320,19 +329,32 @@ try {
           const water={bands:await Promise.all(waterReads.map(read=>read())),pixels:data,set:lastUsedSet};
           const oldWater=waterHistory.get(pose);
           function channels(w,xx,yy){
-            const [composed,p,n,lit,prior]=w.bands,local=(yy-y)*width+xx-x;
+            const [preWater,p,n,lit,prior]=w.bands,local=(yy-y)*width+xx-x;
             const half=(Math.floor((yy-y)/stride)*(width/stride)+Math.floor((xx-x)/stride))*4;
-            const half4=(a,i)=>Array.from({length:4},(_,j)=>new DataView(a.buffer).getFloat16(i+j*2,true));
+            const half4=(a,i)=>faultModule.readRgba16Float(new DataView(a.buffer),i);
             const point=b=>Array.from(new Float32Array(b.buffer,local*16,4));
             const z=b=>new DataView(b.buffer).getFloat32(local*4,true);
             const mrt=w.bands.length>5?{set:w.set,prePlantPosition:point(w.bands[5]),prePlantNormal:half4(w.bands[6],local*8),
               prePlantDepth:z(w.bands[7]),postPlantDepth:z(w.bands[8]),
               priorPosition:point(w.bands[9]),priorNormal:half4(w.bands[10],local*8)}:{};
-            return {final:rgba(w.pixels,4*(yy*1920+xx)),compose:rgba(composed,local*4),...mrt,
+            return {final:rgba(w.pixels,4*(yy*1920+xx)),preWaterLinearRgba:half4(preWater,local*8),...mrt,
               position:Array.from(new Float32Array(p.buffer,local*16,4)),normal:half4(n,local*8),
               currentLight:new DataView(lit.buffer).getUint32(half,true),priorLight:new DataView(prior.buffer).getUint32(half,true)};
           }
-          photo.water={watch:watchPoints.map(([xx,yy])=>({x:xx,y:yy,...channels(water,xx,yy)})),changes:[]};
+          let preWaterLinearRgbChanges=null;
+          if(oldWater){
+            const previous=new DataView(oldWater.bands[0].buffer), current=new DataView(water.bands[0].buffer);
+            let changedPixels=0, maxChannelDelta=0;
+            for(let i=0;i<current.byteLength;i+=8){
+              let delta=0;
+              for(let c=0;c<6;c+=2)delta=Math.max(delta,Math.abs(current.getFloat16(i+c,true)-previous.getFloat16(i+c,true)));
+              if(delta)changedPixels++;
+              maxChannelDelta=Math.max(maxChannelDelta,delta);
+            }
+            preWaterLinearRgbChanges={changed:changedPixels,maxChannelDelta};
+          }
+          photo.water={preWaterFormat:"rgba16float",preWaterLinearRgbChanges,
+            watch:watchPoints.map(([xx,yy])=>({x:xx,y:yy,...channels(water,xx,yy)})),changes:[]};
           if(oldWater&&changed>0&&changed<=100){
             for(let yy=y;yy<y+height;yy++)for(let xx=x;xx<x+width;xx++){
               const i=yy*1920+xx;if(old[i]===pixels[i])continue;

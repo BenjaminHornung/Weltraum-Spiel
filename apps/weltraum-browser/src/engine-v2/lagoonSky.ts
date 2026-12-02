@@ -1,3 +1,4 @@
+import { DataUtils } from "three";
 import type { BiomeAppearance } from "./biomeAppearance";
 
 function cloudCorner(x: number,z: number,seed: number) {
@@ -22,7 +23,7 @@ const clamp = (n:number) => Math.max(0,Math.min(1,n));
 export function lagoonSky(device:GPUDevice, seed:number, appearance: BiomeAppearance) {
   const {sun, sky} = appearance;
   const width=2048, height=512;
-  const pixels=new Uint8Array(width*height*4);
+  const radiance=new Float32Array(width*height*3);
   const front=new Float32Array(width*height);
   for(let y=0;y<height;y++) {
     const elevation=(y+.5)/height;
@@ -35,9 +36,8 @@ export function lagoonSky(device:GPUDevice, seed:number, appearance: BiomeAppear
       const radial=Math.sqrt(1-elevation*elevation);
       const horizontal=Math.cos(angle)*radial, forward=Math.sin(angle)*radial;
       const glow=Math.pow(Math.max(0,sun[0]*horizontal+sun[1]*elevation+sun[2]*forward),20)*appearance.sunGlow;
-      const offset=(x+y*width)*4;
-      for (let c=0;c<3;c++) pixels[offset+c]=255*clamp(base[c]+glow);
-      pixels[offset+3]=255;
+      const offset=(x+y*width)*3;
+      for (let c=0;c<3;c++) radiance[offset+c]=base[c]+glow;
     }
   }
 
@@ -74,8 +74,8 @@ export function lagoonSky(device:GPUDevice, seed:number, appearance: BiomeAppear
       const to = light < .56 ? sky.cloudBody : sky.cloudLit;
       const t = light < .56 ? light/.56 : (light-.56)/.44;
       const colors = from.map((value,c)=>(value+(to[c]-value)*t)*(1-haze)+sky.horizon[c]*haze);
-      const offset=address*4;
-      for(let c=0;c<3;c++) pixels[offset+c]=pixels[offset+c]*(1-alpha)+255*clamp(colors[c])*alpha;
+      const offset=address*3;
+      for(let c=0;c<3;c++) radiance[offset+c]=radiance[offset+c]*(1-alpha)+colors[c]*alpha;
     }
   }
 
@@ -104,9 +104,17 @@ export function lagoonSky(device:GPUDevice, seed:number, appearance: BiomeAppear
       }
     }
   }
-  const texture=device.createTexture({label:"Lagoon cloud dome",size:[width,height],format:"rgba8unorm",
+  const pixels=new Uint16Array(width*height*4);
+  const opaque=DataUtils.toHalfFloat(1);
+  for(let i=0, j=0;i<radiance.length;i+=3,j+=4) {
+    pixels[j]=DataUtils.toHalfFloat(radiance[i]);
+    pixels[j+1]=DataUtils.toHalfFloat(radiance[i+1]);
+    pixels[j+2]=DataUtils.toHalfFloat(radiance[i+2]);
+    pixels[j+3]=opaque;
+  }
+  const texture=device.createTexture({label:"Lagoon cloud dome",size:[width,height],format:"rgba16float",
     usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});
-  device.queue.writeTexture({texture},pixels,{bytesPerRow:width*4},[width,height]);
+  device.queue.writeTexture({texture},pixels,{bytesPerRow:width*8},[width,height]);
   return { view:texture.createView(), bytes:pixels.byteLength,
     sampler:device.createSampler({addressModeU:"repeat",addressModeV:"clamp-to-edge",magFilter:"linear",minFilter:"linear"}) };
 }

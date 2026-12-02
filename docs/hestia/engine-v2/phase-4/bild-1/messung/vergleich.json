@@ -1,0 +1,104 @@
+{
+  "lagune-start": {
+    "p95_ms": {
+      "vorher": 2.29764,
+      "nachher": 3.0924
+    },
+    "delta_ms": 0.7947600000000001,
+    "budget": "FAIL",
+    "geanderte_landpixel": 0,
+    "geanderte_pflanzenpixel": 0,
+    "geanderte_maskenpixel": 0,
+    "geanderte_farbpixel": 2073600,
+    "farbreferenz": {
+      "path": "lagune-start.png",
+      "sha256": "0f9003adf53a823db41914371a2f38f257347254bba687b4b2b9c646ad121df5",
+      "rgbaSha256": "6625c3baceaf7547695d33de5fa7dac7f3a20d47763a880fa3d9f520a0fae2b6"
+    }
+  },
+  "lagune-vordergrund": {
+    "p95_ms": {
+      "vorher": 2.41212,
+      "nachher": 3.22732
+    },
+    "delta_ms": 0.8152000000000004,
+    "budget": "FAIL",
+    "geanderte_landpixel": 0,
+    "geanderte_pflanzenpixel": 0,
+    "geanderte_maskenpixel": 0,
+    "geanderte_farbpixel": 2073588,
+    "farbreferenz": {
+      "path": "lagune-vordergrund.png",
+      "sha256": "0c4657fe4015c152cd795c7e65fc11562379cebf99cf9240c7f175967d980006",
+      "rgbaSha256": "baa38cc63b37830713d342b24c66fd315cbfc86dec08e6fd6a2b2e8e50c9180d"
+    }
+  },
+  "lagune-ferne": {
+    "p95_ms": {
+      "vorher": 2.36892,
+      "nachher": 5.39768
+    },
+    "delta_ms": 3.02876,
+    "budget": "FAIL",
+    "geanderte_landpixel": 0,
+    "geanderte_pflanzenpixel": 0,
+    "geanderte_maskenpixel": 0,
+    "geanderte_farbpixel": 2073599,
+    "farbreferenz": {
+      "path": "lagune-ferne.png",
+      "sha256": "4e401624c31656f8a48a2455feb49eccb29921c82625ff4502cb55dc8e773a7c",
+      "rgbaSha256": "caade62d6e985bbd93e9d35419d3ec91e40cbee484d10aa6341a528016aaf188"
+    }
+  },
+  "wueste-patch_01": {
+    "p95_ms": {
+      "vorher": 3.17264,
+      "nachher": 3.3554
+    },
+    "delta_ms": 0.18276000000000003,
+    "budget": "PASS",
+    "geanderte_landpixel": 0,
+    "geanderte_pflanzenpixel": 0,
+    "geanderte_maskenpixel": 0,
+    "geanderte_farbpixel": 2073600,
+    "farbreferenz": {
+      "path": "wueste-patch_01.png",
+      "sha256": "4f0627ab696ebe873eb48cdb4f052c14b593846fafb4ae29e71a4750beaad886",
+      "rgbaSha256": "f0dee744497e40d84c36070f4fdf412972aa806252a16c0170bd0f8b61999a21"
+    }
+  },
+  "wueste-patch_02": {
+    "p95_ms": {
+      "vorher": 2.74896,
+      "nachher": 3.28652
+    },
+    "delta_ms": 0.53756,
+    "budget": "FAIL",
+    "geanderte_landpixel": 0,
+    "geanderte_pflanzenpixel": 0,
+    "geanderte_maskenpixel": 0,
+    "geanderte_farbpixel": 2073600,
+    "farbreferenz": {
+      "path": "wueste-patch_02.png",
+      "sha256": "eafd16e784f75ccdaf5f48af2983380190f5307d320d0c86b1574812543367ef",
+      "rgbaSha256": "09110faaf1ebea3adc47ddbe4a0165c8100693d8e4f645a188a6b28cdf7412d0"
+    }
+  },
+  "stadt-uebersicht": {
+    "p95_ms": {
+      "vorher": 0.93784,
+      "nachher": 1.22708
+    },
+    "delta_ms": 0.28923999999999994,
+    "budget": "PASS",
+    "geanderte_landpixel": 0,
+    "geanderte_pflanzenpixel": 0,
+    "geanderte_maskenpixel": 0,
+    "geanderte_farbpixel": 2073600,
+    "farbreferenz": {
+      "path": "stadt-uebersicht.png",
+      "sha256": "afa4a1f3c6f19158aafce2cc1ebf55a04ca8a2e2a328dc9702afd7e25aa5a281",
+      "rgbaSha256": "c59b95c2bfc265a48cd5cd3be553921625afc501e8d1a164f1008d8d5bca4d21"
+    }
+  }
+}

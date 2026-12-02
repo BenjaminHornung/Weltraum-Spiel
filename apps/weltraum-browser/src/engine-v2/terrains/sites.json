@@ -5,6 +5,9 @@
     "profile": "lagune-profile",
     "plants": "lagune-plants",
     "camera": { "eye": [10, 10.5, 3], "target": [13, 5.1, 54] },
+    "cameras": {
+      "referenz": { "eye": [30, 36, 8], "target": [32, 3, 33], "verticalFovDegrees": 28 }
+    },
     "exteriorBaseMeters": -5,
     "ground": {
       "material": "stone",

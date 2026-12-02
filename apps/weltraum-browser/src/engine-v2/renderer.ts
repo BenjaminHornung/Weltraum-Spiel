@@ -7,6 +7,8 @@ import { bodyMesh, type TerrainProjection } from "./terrain";
 import { createMeshShader, sprengplatzShader, surfacePositionResolveShader } from "./shaders";
 import { createVoxelLighting, updateCasterPose, type VoxelBody } from "./voxelLighting";
 import { createGpuLoad } from "./gpuLoad";
+import { displayShader, exposureEV } from "./displayTransform";
+import { createParticles } from "./particles";
 import { createLandscapeScene, plantBuffers } from "./lagoonScene";
 import { landscapeShader } from "./lagoonShaders";
 import { terrainSite, type TerrainSiteId } from "./terrains/sites";
@@ -37,7 +39,7 @@ export interface View {
   tangent: number;
 }
 
-export interface GpuTimes { frameMs: number; rasterMs: number; resolveMs: number; halfLightMs: number; composeMs: number; loadMs?: number; plantsMs?: number; waterMs?: number; shadowUpdateMs?: number }
+export interface GpuTimes { frameMs: number; rasterMs: number; resolveMs: number; halfLightMs: number; composeMs: number; displayMs: number; loadMs?: number; plantsMs?: number; waterMs?: number; shadowUpdateMs?: number }
 
 const vertexBuffers: GPUVertexBufferLayout[] = [{
   arrayStride: 24, stepMode: "instance",
@@ -48,6 +50,7 @@ const posFormat = "rgba32float";
 const normalFormat = "rgba16float";
 const planeFormat = "r32float";
 const depthFormat = "depth24plus";
+const radianceFormat = "rgba16float";
 const sun = new Vector3(-0.62, 0.61, 0.49).normalize();
 const blockMeters = blockSize * cellMeters;
 
@@ -64,6 +67,7 @@ function createBuffers(device: GPUDevice, width: number, height: number, sampleP
   const halfSize = [Math.ceil(width / lightStride), Math.ceil(height / lightStride)];
   const rawPosition = textureTarget(device, fullSize, posFormat, samplePositions, GPUTextureUsage.RENDER_ATTACHMENT, "Raw surface positions");
   const plane = textureTarget(device, fullSize, planeFormat, samplePositions, GPUTextureUsage.RENDER_ATTACHMENT, "Surface planes");
+  const radiance = textureTarget(device, fullSize, radianceFormat, false, GPUTextureUsage.RENDER_ATTACHMENT, "Scene linear RGB");
   const sets = [0, 1].map(() => ({
     position: textureTarget(device, fullSize, posFormat, samplePositions, GPUTextureUsage.STORAGE_BINDING, "Resolved surface positions"),
     normal: textureTarget(device, fullSize, normalFormat),
@@ -71,8 +75,9 @@ function createBuffers(device: GPUDevice, width: number, height: number, sampleP
     light: textureTarget(device, halfSize, lightFormat),
   }));
   return {
-    sets, rawPosition, plane,
+    sets, rawPosition, plane, radiance,
     destroy() {
+      radiance.texture.destroy();
       rawPosition.texture.destroy();
       plane.texture.destroy();
       for (const { position, normal, depth, light } of sets) {
@@ -89,7 +94,7 @@ export type LightProfile = "no-bodies" | "no-terrain" | "no-dirty-history" | "no
 
 export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean, fail: (message: string) => void,
   powerPreference?: GPUPowerPreference, cacheScene = false,
-  diagnostic?: { lightProfile?: LightProfile; gpuLoad?: number; queueLimit?: 1 | 2; quality?: LagoonQuality; probeQuality?: boolean },
+  diagnostic?: { lightProfile?: LightProfile; gpuLoad?: number; queueLimit?: 1 | 2; quality?: LagoonQuality; probeQuality?: boolean; colorChart?: boolean },
   landscapeSeed?: number, siteId: TerrainSiteId = "lagune", city?: CityScene, cityColors = Boolean(city)) {
   const { lightProfile, gpuLoad, queueLimit = 2 } = diagnostic ?? {};
   const adapter = await navigator.gpu?.requestAdapter(powerPreference ? { powerPreference } : undefined);
@@ -101,10 +106,24 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   const context = canvas.getContext("webgpu");
   if (!context) throw new Error("WebGPU-Canvas fehlt.");
   const format = navigator.gpu.getPreferredCanvasFormat();
-  context.configure({ device, format, alphaMode: "opaque",
+  const displayFormat: GPUTextureFormat = format === "bgra8unorm" ? "bgra8unorm-srgb" : "rgba8unorm-srgb";
+  context.configure({ device, format, viewFormats: [displayFormat], colorSpace: "srgb", alphaMode: "opaque",
     ...(cacheScene ? { usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST } : {}) });
   device.addEventListener("uncapturederror", event => fail(event.error.message));
   void device.lost.then(info => { if (info.reason !== "destroyed") fail(info.message); });
+
+  const output = device.createShaderModule({ label: "Reference display transform", code: displayShader });
+  const display = await device.createRenderPipelineAsync({
+    label: "Exposure and tone curve to sRGB", layout: "auto",
+    vertex: { module: output, entryPoint: "fullScreen" },
+    fragment: { module: output, entryPoint: "display", constants: { exposureEV }, targets: [{ format: displayFormat }] },
+  });
+  const chart = diagnostic?.colorChart && await device.createRenderPipelineAsync({
+    label: "26 linear calibration patches", layout: "auto",
+    vertex: { module: output, entryPoint: "fullScreen" },
+    fragment: { module: output, entryPoint: "chart", targets: [{ format: radianceFormat }] },
+  });
+  const particles = createParticles(device);
 
   const quality = diagnostic?.quality ?? 2;
   const profile = lagoonQualityProfiles[quality];
@@ -209,7 +228,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       layout: lightLayout,
       vertex: { module, entryPoint: "fullScreen" },
       fragment: { module, entryPoint: lagoon ? "composeLagoon" : "compose",
-        constants: { lightStride, ...traceOptions }, targets: [{ format }] },
+        constants: { lightStride, ...traceOptions }, targets: [{ format: radianceFormat }] },
     }),
     gpuLoad ? createGpuLoad(device, gpuLoad) : undefined,
   ]);
@@ -230,7 +249,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     }),
     site.water && device.createRenderPipelineAsync({
       label: "Lagoon water", layout: lightLayout, vertex: { module, entryPoint: "fullScreen" },
-      fragment: { module, entryPoint: "lagoonWater", constants: { lightStride, ...traceOptions }, targets: [{ format, blend: {
+      fragment: { module, entryPoint: "lagoonWater", constants: { lightStride, ...traceOptions }, targets: [{ format: radianceFormat, blend: {
         color: { srcFactor: "src-alpha", dstFactor: "one-minus-src-alpha", operation: "add" },
         alpha: { srcFactor: "one", dstFactor: "one-minus-src-alpha", operation: "add" },
       } }] },
@@ -250,6 +269,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   let resolveGroups: GPUBindGroup[];
   let composedImage: GPUTexture | undefined;
   let composedView: GPUTextureView | undefined;
+  let displayGroup: GPUBindGroup;
   let halfGroups: GPUBindGroup[], composeGroups: GPUBindGroup[];
   let frameIndex = 0, inFlight = 0;
   let visibleTerrainMeters = 0;
@@ -267,7 +287,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   const loadStamp = lightStamp + 2;
   const composeStamp = loadStamp + (drawLoad ? 2 : 0);
   const waterStamp = composeStamp + 2;
-  const lastStamp = waterPipeline ? waterStamp + 1 : composeStamp + 1;
+  const displayStamp = waterPipeline ? waterStamp + 2 : composeStamp + 2;
+  const lastStamp = displayStamp + 1;
   const queryCount = lastStamp + 1;
   const queryBytes = queryCount * 8;
   const queries = timed ? device.createQuerySet({ type: "timestamp", count: queryCount }) : undefined;
@@ -417,6 +438,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     canvas.height = height;
     buffers?.destroy();
     buffers = createBuffers(device, width, height, Boolean(measure && lagoon), lightFormat, lightStride);
+    displayGroup = device.createBindGroup({ layout: display.getBindGroupLayout(0),
+      entries: [{ binding: 0, resource: buffers.radiance.view }] });
     const { sets, rawPosition, plane } = buffers;
     resolveGroups = sets.map((current, index) => {
       const previous = sets[1 - index];
@@ -429,8 +452,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     if (cacheScene) {
       composedImage?.destroy();
       composedImage = device.createTexture({ label: "Cached scene for repeated presentation",
-        size: [width, height], format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC });
-      composedView = composedImage.createView();
+        size: [width, height], format, viewFormats: [displayFormat], usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC });
+      composedView = composedImage.createView({ format: displayFormat });
     }
     historyValid = false;
     bindingRevision = -1;
@@ -479,8 +502,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     return submit(encoder);
   }
 
-  function render(view: View, { recordGpuTime = measure, inspect = false, waterTime, exportLandMask = false }: {
-    recordGpuTime?: boolean; inspect?: boolean; waterTime?: number; exportLandMask?: boolean;
+  function render(view: View, { recordGpuTime = measure, inspect = false, waterTime, exportLandMask = false, particleStep }: {
+    recordGpuTime?: boolean; inspect?: boolean; waterTime?: number; exportLandMask?: boolean; particleStep?: number;
   } = {}) {
     const width = Math.max(1, Math.min(device.limits.maxTextureDimension2D, Math.round(canvas.clientWidth * devicePixelRatio)));
     const height = Math.max(1, Math.min(device.limits.maxTextureDimension2D, Math.round(canvas.clientHeight * devicePixelRatio)));
@@ -565,22 +588,33 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     lightPass.draw(3);
     lightPass.end();
     drawLoad?.(encoder, timestamps(loadStamp).timestampWrites);
-    const targetView = composedView ?? context!.getCurrentTexture().createView();
+    const linearView = buffers!.radiance.view;
     const composePass = encoder.beginRenderPass({
-      colorAttachments: [attachment(targetView)], ...timestamps(composeStamp),
+      colorAttachments: [attachment(linearView)], ...timestamps(composeStamp),
     });
-    composePass.setPipeline(compose);
-    composePass.setBindGroup(0, composeGroups[index]);
+    composePass.setPipeline(chart || compose);
+    if (!chart) composePass.setBindGroup(0, composeGroups[index]);
     composePass.draw(3);
+    if (!waterPipeline && !chart && particleStep !== undefined) particles.draw(composePass, view, particleStep, width, height);
     composePass.end();
     if (waterPipeline) {
       const water = encoder.beginRenderPass({ label: "Lagoon water",
-        colorAttachments:[{view:targetView,loadOp:"load",storeOp:"store"}], ...timestamps(waterStamp) });
-      water.setPipeline(waterPipeline);
-      water.setBindGroup(0,composeGroups[index]);
-      water.draw(3);
+        colorAttachments:[{view:linearView,loadOp:"load",storeOp:"store"}], ...timestamps(waterStamp) });
+      if (!chart) {
+        water.setPipeline(waterPipeline);
+        water.setBindGroup(0,composeGroups[index]);
+        water.draw(3);
+        if (particleStep !== undefined) particles.draw(water, view, particleStep, width, height);
+      }
       water.end();
     }
+    const targetView = composedView ?? context!.getCurrentTexture().createView({ format: displayFormat });
+    const displayPass = encoder.beginRenderPass({ label: "Display transform",
+      colorAttachments: [attachment(targetView)], ...timestamps(displayStamp) });
+    displayPass.setPipeline(display);
+    displayPass.setBindGroup(0, displayGroup);
+    displayPass.draw(3);
+    displayPass.end();
     if (composedImage) blit(encoder, composedImage);
     if (readback && queries && resolved) {
       readback.busy = true;
@@ -628,7 +662,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       const result = { frameMs: ms(firstStamp, lastStamp), rasterMs: ms(rasterStamp, rasterStamp+1), resolveMs: ms(resolveStamp, resolveStamp + 1),
         halfLightMs: ms(lightStamp, lightStamp + 1),
         ...(shadows ? {shadowUpdateMs:redrawShadow ? ms(0,1) : 0} : {}),
-        composeMs: ms(composeStamp, composeStamp + 1),
+        composeMs: ms(composeStamp, composeStamp + 1), displayMs: ms(displayStamp, lastStamp),
         ...(lagoon ? { plantsMs: ms(plantStamp, plantStamp + 1), waterMs: waterPipeline ? ms(waterStamp, waterStamp + 1) : 0 } : {}),
         ...(drawLoad ? { loadMs: ms(loadStamp, loadStamp + 1) } : {}) };
       readback.buffer.unmap();
@@ -645,7 +679,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   }
 
   return {
-    adapterInfo, render, repeatPresent, updateTerrain, updateBodies, updatePoses,
+    adapterInfo, render, repeatPresent, updateTerrain, updateBodies, updatePoses, addParticles: particles.add,
     updateMaterialBlocks(changes: Changes) { materialGpu?.update(changes); },
     updateToyPose(index: number, pose: Float32Array) {
       if (cityGeometry?.updateToyPose(index,pose,invalidation)) bodyPosesChanged = true;
@@ -659,7 +693,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       if (!lagoon) return undefined;
       const pixels=canvas.width*canvas.height;
       const halfPixels=Math.ceil(canvas.width/lightStride)*Math.ceil(canvas.height/lightStride);
-      const targets=buffers ? 76*pixels + 8*halfPixels + (composedImage ? 4*pixels : 0) : 0;
+      const targets=buffers ? 84*pixels + 8*halfPixels + (composedImage ? 4*pixels : 0) : 0;
       let bytes=targets+frame.size+stationaryObject.size+(farObject?.size??0)+16+lagoon.sky.bytes+lagoon.canopy.bytes+
         lagoon.stats.geometryBytes+lagoon.stats.plantBytes+(resolved?.size??0)+readbacks.reduce((sum,r)=>sum+r.buffer.size,0);
       for(const item of terrain.values()) bytes+=item.buffer.size;

@@ -14,6 +14,7 @@ export function initialView(terrain: TerrainKind = "sprengplatz", cameraId?: str
     const camera = cameraId && site.cameras && Object.hasOwn(site.cameras, cameraId) ? site.cameras[cameraId] : site.camera;
     eye.fromArray(camera.eye);
     forward.fromArray(camera.target).sub(eye);
+    if (camera.verticalFovDegrees !== undefined) tangent = Math.tan(camera.verticalFovDegrees * Math.PI / 360);
     if (camera.horizontalFovDegrees !== undefined) tangent = Math.tan(camera.horizontalFovDegrees * Math.PI / 360) / aspect;
   } else switch (terrain) {
     case "halle":
