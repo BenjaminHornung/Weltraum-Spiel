@@ -342,9 +342,9 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
   expect(steps.every(({ report, changes }) => changes.removedBodies >= report.returnedBodies + report.escapedDebrisBodies &&
     (!report.returnTransfers.some(transfer => transfer.terrainCells > 0) || changes.blocks > 0))).toBe(true);
   expect(steps.every(({ report }) => report.initialCells === report.terrainCells + report.bodyCells + report.particleCells +
-    report.directRemovedCellsTotal + report.unspawnedCells)).toBe(true);
+    report.directRemovedCellsTotal + report.implicitLostCellsTotal + report.unspawnedCells)).toBe(true);
   expect(steps.every(({ report }) => Math.abs(report.initialMassKg - report.terrainMassKg - report.bodyMassKg -
-    report.particleMassKg - report.directRemovedMassKg - report.unspawnedMassKg) <= report.initialMassKg * 1e-6)).toBe(true);
+    report.particleMassKg - report.directRemovedMassKg - report.implicitLostMassKg - report.unspawnedMassKg) <= report.initialMassKg * 1e-6)).toBe(true);
   if (pile) {
     const spawned = Math.max(...steps.map(({ report }) => report.spawnedHaufenBodies));
     expect(spawned).toBeGreaterThan(0);
@@ -358,8 +358,12 @@ test(`Messfall ${kind}${count ? ` ${count}` : ""}`, async ({ page, browser }, te
     expect(firstStep).toBe(1);
     expect(steps.filter(sample => sample.edits.includes("sphere")).map(({ report }) => report.step))
       .toEqual(sphereSchedule.map(({ step }) => step));
-    expect(steps.filter(sample => sample.edits.includes("sphere")).every(({ report }) => report.removedCells > 0))
-      .toBe(true);
+    for (const [index, { step }] of sphereSchedule.entries()) {
+      const next = sphereSchedule[index + 1]?.step ?? repeatedSpheresEndStep + 1;
+      const reports = steps.filter(sample => sample.report.step >= step && sample.report.step < next).map(sample => sample.report);
+      expect(reports.some(report => report.removedCells > 0), `Removal after sphere offered at step ${step}`).toBe(true);
+      expect(reports.at(-1), `Completed sphere offered at step ${step}`).toMatchObject({ editsWaiting: 0, editsInProgress: 0 });
+    }
     expect(steps.at(-1)!.report.step).toBe(repeatedSpheresEndStep);
     expect(steps.every(({ report }) => [report.bodyCount, report.releaseWaitMaxSteps, report.releaseWaitMeanSteps,
       report.oldestQueuedWaitSteps, report.overloadParticleFragments, report.escapedDebrisBodies,

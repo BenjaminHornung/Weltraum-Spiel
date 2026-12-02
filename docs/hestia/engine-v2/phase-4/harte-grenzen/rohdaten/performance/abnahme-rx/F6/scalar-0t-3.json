@@ -1,0 +1,266 @@
+{
+  "profile": "candidate",
+  "fixture": "F6",
+  "lane": "scalar-0t",
+  "repeat": 3,
+  "begin": "2026-12-02T11:26:00.080Z",
+  "finishedAt": "2026-12-02T11:26:03.922Z",
+  "chrome": "158.0.8127.89",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "route": "http://127.0.0.1:5188/?engineV2=stadtblock&stadtfall=F6&stadtschritt=hand&measure=1&simd=0&kernThreads=0",
+  "adapter": {
+    "vendor": "amd",
+    "device": "0x744c",
+    "architecture": "rdna-3",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false,
+    "timestampQuery": true
+  },
+  "core": {
+    "simd": false,
+    "requested": "0",
+    "threads": 0,
+    "reason": "address",
+    "constructionTimings": {
+      "inputPreparationMs": 378.23000000044703,
+      "structurePreparationMs": 145.31500000692904,
+      "standingValidationMs": 368.58499998785555,
+      "settlementPreparationMs": 0,
+      "colliderPreparationMs": 277.5450000204146,
+      "initialPhysicsMs": 7.254999998956919,
+      "sliceCount": 3262,
+      "peakSliceWorkUnits": 768,
+      "peakSliceMs": 7.254999998956919,
+      "coreTotalMs": 1198.574999999255
+    }
+  },
+  "visible": true,
+  "crossOriginIsolated": true,
+  "mode": "manual steps batched up to 30 through the product worker, rendered with the product WebGPU path",
+  "pictureSteps": [],
+  "expectedInputs": 3,
+  "editAdmission": {
+    "offered": 3,
+    "accepted": 3,
+    "admissionErrors": [],
+    "external": 3,
+    "firstStepOffered": 0,
+    "peakWaiting": 0,
+    "endWaiting": 0,
+    "endInProgress": 0,
+    "oldestWaitSteps": 0
+  },
+  "expectedWasmSha256": "75af6862af9e59de249249a6072ca05c0aa352c8610af9ed1896c26ef74564bd",
+  "fixedReplay": {
+    "format": "hestia-replay/1",
+    "seed": "17845293",
+    "terrain": "stadtblock",
+    "terrainId": 0,
+    "haufenCount": 200,
+    "sceneVersion": "2.3d.1",
+    "materialVersion": "b5e1e31ca5d9c56b",
+    "workLimits": {
+      "workBudgetMs": 6,
+      "particleThreshold": 8,
+      "activeLimit": 150
+    },
+    "wasmSha256": "75af6862af9e59de249249a6072ca05c0aa352c8610af9ed1896c26ef74564bd",
+    "simd": false,
+    "threads": 0,
+    "commands": [
+      {
+        "step": 30,
+        "kind": "sphere",
+        "cell": [
+          394,
+          22,
+          60
+        ],
+        "radius": 6,
+        "impulse": 2
+      },
+      {
+        "step": 90,
+        "kind": "sphere",
+        "cell": [
+          432,
+          22,
+          60
+        ],
+        "radius": 6,
+        "impulse": 2
+      },
+      {
+        "step": 150,
+        "kind": "sphere",
+        "cell": [
+          470,
+          22,
+          60
+        ],
+        "radius": 6,
+        "impulse": 2
+      }
+    ],
+    "endStep": 900,
+    "stateHash": "a6899bfbd83f840d"
+  },
+  "endReplay": {
+    "format": "hestia-replay/1",
+    "seed": "17845293",
+    "terrain": "stadtblock",
+    "terrainId": 0,
+    "haufenCount": 200,
+    "sceneVersion": "2.3d.1",
+    "materialVersion": "b5e1e31ca5d9c56b",
+    "workLimits": {
+      "workBudgetMs": 6,
+      "particleThreshold": 8,
+      "activeLimit": 150
+    },
+    "wasmSha256": "75af6862af9e59de249249a6072ca05c0aa352c8610af9ed1896c26ef74564bd",
+    "simd": false,
+    "threads": 0,
+    "commands": [
+      {
+        "step": 30,
+        "kind": "sphere",
+        "cell": [
+          394,
+          22,
+          60
+        ],
+        "radius": 6,
+        "impulse": 2
+      },
+      {
+        "step": 90,
+        "kind": "sphere",
+        "cell": [
+          432,
+          22,
+          60
+        ],
+        "radius": 6,
+        "impulse": 2
+      },
+      {
+        "step": 150,
+        "kind": "sphere",
+        "cell": [
+          470,
+          22,
+          60
+        ],
+        "radius": 6,
+        "impulse": 2
+      }
+    ],
+    "endStep": 900,
+    "stateHash": "a6899bfbd83f840d"
+  },
+  "timing": {
+    "steps": 900,
+    "stateHash": "a6899bfbd83f840d",
+    "coreMs": {
+      "p50": 0.015000000596046448,
+      "p95": 3.2599999997764826,
+      "p99": 5.205000000074506,
+      "max": 16.56000000052154
+    },
+    "physicsMs": {
+      "p50": 0.004999998956918716,
+      "p95": 1.3699999991804361,
+      "p99": 2.4700000006705523,
+      "max": 14.614999998360872
+    },
+    "stepsOver16_7Ms": 0,
+    "worstSimulatedSecond": {
+      "firstStep": 150,
+      "lastStep": 209,
+      "totalCoreMs": 150.714999999851
+    },
+    "continuouslyAsleepFrom": 374,
+    "gpuFrames": 28,
+    "missingGpuFrames": 1,
+    "gpuMs": {
+      "p50": 2.37352,
+      "p95": 12.44536,
+      "p99": 13.22292,
+      "max": 13.22292
+    }
+  },
+  "phaseErrors": [],
+  "phaseMax": {
+    "applyMs": 0.4450000002980232,
+    "connectivityMs": 1.0099999997764826,
+    "damageMs": 7.435000000521541,
+    "directEditsMs": 2.105000000447035,
+    "formationMs": 0.18500000052154064,
+    "generateMs": 0.8899999987334013,
+    "impactBodyPlanningMs": 0.10000000149011612,
+    "impactBodyTransferMs": 0.26999999955296516,
+    "impactObservationMs": 0.07499999925494194,
+    "invalidateReleasesMs": 0,
+    "penetrationCheckMs": 0,
+    "physicsMs": 14.614999998360872,
+    "physicsReserveMs": 14.614999998360872,
+    "physicsStepMs": 14.720000000670552,
+    "physicsSweepMs": 0.07000000029802322,
+    "queueDisconnectedMs": 0.1900000013411045,
+    "rapierTransferMs": 1.6099999975413084,
+    "releaseColliderMs": 1.099999999627471,
+    "releaseMs": 1.2100000008940697,
+    "releasePrepareMs": 1.0150000005960464,
+    "returnColliderMs": 1.449999999254942,
+    "returnMs": 2.719999998807907,
+    "searchSetupMs": 0.24000000022351742,
+    "stabilityMs": 7.429999999701977
+  },
+  "worstAverageMs": 2.5119166666641832,
+  "checks": {
+    "worstAverageLe8": null,
+    "cellAndMassBalance": true,
+    "workBudget": true
+  },
+  "longSteps": [],
+  "workUnitsMax": 6000,
+  "unitViolations": [],
+  "colliderUnitViolations": [],
+  "violations": [],
+  "lossProtocolErrors": [],
+  "eventCells": 0,
+  "eventMassKg": 0,
+  "peakResidentBodies": 61,
+  "peakAwakeBodies": 44,
+  "peakPendingImpactCells": 0,
+  "spawnedHaufenBodies": 0,
+  "effectSteps": {
+    "input": 30,
+    "firstRemoval": 30,
+    "firstRelease": 48,
+    "firstBurstDrain": null
+  },
+  "firstMovement": 49,
+  "firstMovementDelaySteps": 19,
+  "particleFractionFixed": {
+    "fragmentCells": 1675,
+    "fragmentParticleCells": 208,
+    "fragmentShare": 0.12417910447761193,
+    "particleCells": 211,
+    "initialCells": 2946022,
+    "presentParticleShare": 0.00007162200418055262
+  },
+  "particleFractionEnd": {
+    "fragmentCells": 1675,
+    "fragmentParticleCells": 208,
+    "fragmentShare": 0.12417910447761193,
+    "particleCells": 211,
+    "initialCells": 2946022,
+    "presentParticleShare": 0.00007162200418055262
+  },
+  "errors": []
+}

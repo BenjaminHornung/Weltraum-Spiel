@@ -219,10 +219,20 @@ impl BuildingScene {
         }
     }
 
+    #[cfg(test)]
     pub(crate) fn support_cells(self, index: u32) -> impl Iterator<Item = Cell> {
         cells(Cell([0; 3]), Cell(self.dimensions()))
             .filter(move |cell| self.support_group(cell.0) == Some(index) && self.occupied(cell.0))
             .flat_map(move |cell| cells(self.world_cell(cell), Cell([self.scale(); 3])))
+    }
+
+    pub(crate) fn support_grid(self) -> crate::sprengplatz::RegionBox {
+        crate::sprengplatz::RegionBox::new([0; 3], self.dimensions())
+    }
+
+    pub(crate) fn support_region(self, index: u32, cell: Cell) -> Option<crate::sprengplatz::RegionBox> {
+        (self.support_group(cell.0) == Some(index) && self.occupied(cell.0))
+            .then(|| crate::sprengplatz::RegionBox::new(self.world_cell(cell).0, [self.scale(); 3]))
     }
 
     pub(crate) fn terrain(self) -> Terrain {

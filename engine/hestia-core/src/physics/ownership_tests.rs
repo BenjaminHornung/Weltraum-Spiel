@@ -24,6 +24,179 @@ fn fixture(terrain: Terrain) -> World {
 }
 
 #[test]
+fn returned_pages_preserve_weld_order_support_roles_and_source_revisions() {
+    let terrain = || {
+        let mut terrain = Terrain::default();
+        for y in 0..21 {
+            terrain.insert_ground(voxel(Cell([2, y, 2])));
+        }
+        let cached_seam = Face { lower: Cell([15, 2, 2]), axis: 0 };
+        terrain.insert(voxel(cached_seam.lower));
+        terrain.insert(voxel(cached_seam.upper()));
+        assert!(terrain.release_face(cached_seam));
+        terrain.remove(cached_seam.upper());
+        terrain
+    };
+    let inserted = voxel(Cell([16, 2, 2]));
+    let released = Face { lower: Cell([2, 15, 2]), axis: 1 };
+    let mut expected = terrain();
+    expected.weld_insert(inserted);
+    assert!(expected.release_face(released));
+
+    let mut live = terrain();
+    let mut pages = ReturnedTerrain::default();
+    pages.stage_voxel(&live, inserted);
+    pages.stage_face(&live, released);
+    assert!(!pages.advance_column(&live, &mut WorkBudget::new(1)));
+    assert!(!live.contains(inserted.cell));
+    assert!(!live.face_released(released));
+    assert!(pages.advance_column(&live, &mut WorkBudget::new(10)));
+    assert!(pages.is_current(&live));
+    pages.commit(&mut live, &BTreeSet::from([inserted.cell.block()]));
+    let fingerprint = |terrain: &Terrain| {
+        let mut hash = crate::checksum::Checksum::default();
+        terrain.hash_into(|bytes| hash.bytes(bytes));
+        hash.finish()
+    };
+    assert_eq!(fingerprint(&live), fingerprint(&expected));
+    assert_eq!(live.stock().cells, expected.stock().cells);
+    assert_eq!(live.stock().mass_kg, expected.stock().mass_kg);
+
+    let mut live = terrain();
+    let mut stale = ReturnedTerrain::default();
+    stale.stage_voxel(&live, inserted);
+    stale.stage_face(&live, released);
+    assert!(live.release_face(Face { lower: Cell([2, 11, 2]), axis: 1 }));
+    assert!(!stale.is_current(&live));
+    assert!(!live.contains(inserted.cell));
+}
+
+#[test]
+fn return_group_over_the_ceiling_keeps_its_owner_and_leaves_other_groups_runnable() {
+    let large = Cell([32, 1, 32]);
+    let small = Cell([144, 1, 32]);
+    let positions = [(large, Cell([80, 1, 80])), (small, Cell([2, 1, 2]))];
+    let mut terrain = Terrain::default();
+    for (origin, dimensions) in positions {
+        for cell in cells(origin.offset(1, -1), dimensions) {
+            terrain.insert(voxel(cell));
+        }
+    }
+    let mut world = fixture(terrain);
+    world.step = RETURN_AFTER_STEPS + 1;
+    for (origin, dimensions) in positions {
+        let members: Vec<_> = cells(origin, dimensions).map(voxel).collect();
+        world.initial_stock.add(Stock::from_voxels(&members));
+        let handle = world.insert_fragment(
+            PreparedFragment::new(&members),
+            members,
+            Pose::from_translation(local_meters(origin, WORLD_ORIGIN)),
+            Vector::ZERO,
+        );
+        world.physics.bodies[handle].sleep();
+        world.bodies.last_mut().unwrap().sleeping_since = Some(0);
+    }
+    let owners = [world.bodies[0].handle, world.bodies[1].handle];
+    let mut rejected = false;
+    for _ in 0..200 {
+        let mut work = WorkBudget::new(250);
+        let mut report = StepReport::default();
+        world.advance_retirement(&mut work, 250, &mut report);
+        assert!(work.used() <= 250);
+        if report.return_commit_demand_units > 250 {
+            assert!(world.bodies[0].return_budget_blocks(world.terrain_revision, 250));
+            assert!(world.physics.bodies.contains(owners[0]));
+            assert!(!world.terrain.contains(large));
+            rejected = true;
+        }
+        if report.returned_bodies > 0 {
+            assert!(rejected);
+            assert_eq!(report.returned_bodies, 1);
+            assert_eq!(report.return_transfer.unwrap().body_id, 2);
+            assert!(world.physics.bodies.contains(owners[0]));
+            assert!(!world.physics.bodies.contains(owners[1]));
+            assert!(world.terrain.contains(small));
+            assert_eq!(world.terrain.stock().cells + world.bodies[0].members.len(), world.initial_stock.cells);
+            return;
+        }
+    }
+    panic!("a group that cannot fit held up an unrelated group");
+}
+
+#[test]
+fn direct_edit_backlog_leaves_work_for_body_fracture_and_retirement() {
+    let mut terrain = Terrain::default();
+    for cell in cells(Cell([24, 0, 24]), Cell([24, 1, 24])) {
+        terrain.insert(voxel(cell));
+    }
+    for cell in cells(Cell([204, 0, 224]), Cell([33, 33, 33])) {
+        terrain.insert_ground(voxel(cell));
+    }
+    let mut world = fixture(terrain);
+    world.limits.work_budget_ms = 0.25;
+    world.step = 100;
+    let retiring_origin = Cell([24, 1, 24]);
+    let impacted_origin = Cell([112, 16, 24]);
+    for (origin, dimensions) in [(retiring_origin, [16, 2, 16]), (impacted_origin, [16; 3])] {
+        let members: Vec<_> = cells(origin, Cell(dimensions)).map(voxel).collect();
+        world.initial_stock.add(Stock::from_voxels(&members));
+        world.insert_fragment(
+            PreparedFragment::new(&members),
+            members,
+            Pose::from_translation(local_meters(origin, WORLD_ORIGIN)),
+            Vector::ZERO,
+        );
+    }
+    world.physics.step();
+    world.physics.bodies[world.bodies[0].handle].sleep();
+    world.bodies[0].sleeping_since = Some(0);
+    let impacted_id = world.bodies[1].id;
+    world.impacts.push_back(PendingImpact {
+        queued_step: 95,
+        target: Target::Body {
+            id: impacted_id,
+            cell: impacted_origin.offset(0, 7).offset(1, 7).offset(2, 7),
+        },
+        force_n: 200_000.0,
+        energy_j_kg: 8.0,
+    });
+    for (damage, queued_step) in [(&mut world.damage, 95), (&mut world.next_damage, 95)] {
+        let mut edit = sprengplatz::FractureEdit::new(
+            &world.terrain,
+            Edit::Sphere {
+                center: [36, 1, 36],
+                radius: 16,
+                impulse: 0.0,
+            },
+        ).unwrap();
+        assert!(edit.advance(&world.terrain, &mut WorkBudget::new(usize::MAX)));
+        damage.plans.push_back(edit.finish(world.config.seed, queued_step).unwrap());
+    }
+    for x in [220, 270, 320] {
+        world.submit(Edit::Sphere {
+            center: [x, 16, 240],
+            radius: 16,
+            impulse: 0.0,
+        });
+    }
+    for (current_age, next_age, body_age) in [(80, 95, 95), (95, 80, 95), (95, 95, 80)] {
+        world.damage.plans[0].queued_step = current_age;
+        world.next_damage.plans[0].queued_step = next_age;
+        world.impacts[0].queued_step = body_age;
+        let report = world.step();
+        assert!(report.edits_waiting + report.edits_in_progress > 0);
+        assert!(report.edit_work_units > 0);
+        assert!(report.body_plan_work_units > 0);
+        assert!(report.return_work_units > 0);
+        assert!(world.body_fracture.is_some());
+        assert!(world.retirement_batch.is_some());
+        assert_eq!(report.fracture_plans_pending, 2);
+        assert_eq!(report.oldest_plan_wait_steps, report.step - 80);
+        assert!(report.work_units <= report.work_available_units);
+    }
+}
+
+#[test]
 fn detached_ring_keeps_its_crack_when_a_second_hit_removes_the_other_path() {
     let mut terrain = Terrain::default();
     let x = 36;
@@ -65,6 +238,7 @@ fn detached_ring_keeps_its_crack_when_a_second_hit_removes_the_other_path() {
             .unwrap();
         assert!(parent.released_faces.contains(&crack));
         world.impacts.push_back(PendingImpact {
+            queued_step: world.step,
             target: Target::Body {
                 id: parent.id,
                 cell: hit,
@@ -74,7 +248,7 @@ fn detached_ring_keeps_its_crack_when_a_second_hit_removes_the_other_path() {
         });
         let mut report = StepReport::default();
         for _ in 0..10 {
-            world.apply_body_impact(&mut WorkBudget::new(10_000), &mut report);
+            world.apply_body_impact(&mut WorkBudget::new(10_000), 10_000, &mut report);
             if world.impacts.is_empty() {
                 break;
             }
@@ -192,6 +366,7 @@ fn raised_rotated_support_under_sleeping_two_support_beam_survives_a_lost_contac
                 + report.body_cells
                 + report.particle_cells
                 + report.direct_removed_cells_total
+                + report.implicit_lost_cells_total
         );
         assert_eq!(
             report.initial_mass_kg,
@@ -199,6 +374,7 @@ fn raised_rotated_support_under_sleeping_two_support_beam_survives_a_lost_contac
                 + report.body_mass_kg
                 + report.particle_mass_kg
                 + report.direct_removed_mass_kg
+                + report.implicit_lost_mass_kg
         );
     };
     for _ in 0..RETURN_AFTER_STEPS {

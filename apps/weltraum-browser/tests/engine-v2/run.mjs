@@ -297,16 +297,19 @@ function evaluateRecovery(seconds, startAt) {
 function evaluateBalance(steps) {
   let maxCellError = 0, maxMassErrorKg = 0;
   for (const { report } of steps) {
-    const cells = report.terrainCells + report.bodyCells + report.particleCells + report.directRemovedCellsTotal + report.unspawnedCells;
+    const cells = report.terrainCells + report.bodyCells + report.particleCells + report.directRemovedCellsTotal +
+      report.implicitLostCellsTotal + report.unspawnedCells;
     const massKg = report.terrainMassKg + report.bodyMassKg + report.particleMassKg +
-      report.directRemovedMassKg + report.unspawnedMassKg;
+      report.directRemovedMassKg + report.implicitLostMassKg + report.unspawnedMassKg;
     maxCellError = Math.max(maxCellError, Math.abs(report.initialCells - cells));
     maxMassErrorKg = Math.max(maxMassErrorKg, Math.abs(report.initialMassKg - massKg));
   }
-  const { initialCells, terrainCells, bodyCells, particleCells, directRemovedCellsTotal, unspawnedCells, initialMassKg,
-    terrainMassKg, bodyMassKg, particleMassKg, directRemovedMassKg, unspawnedMassKg } = steps.at(-1).report;
+  const { initialCells, terrainCells, bodyCells, particleCells, directRemovedCellsTotal, implicitLostCellsTotal, unspawnedCells,
+    initialMassKg, terrainMassKg, bodyMassKg, particleMassKg, directRemovedMassKg, implicitLostMassKg,
+    unspawnedMassKg } = steps.at(-1).report;
   return { maxCellError, maxMassErrorKg, final: { initialCells, terrainCells, bodyCells, particleCells,
-    directRemovedCellsTotal, unspawnedCells, initialMassKg, terrainMassKg, bodyMassKg, particleMassKg, directRemovedMassKg, unspawnedMassKg } };
+    directRemovedCellsTotal, implicitLostCellsTotal, unspawnedCells, initialMassKg, terrainMassKg, bodyMassKg,
+    particleMassKg, directRemovedMassKg, implicitLostMassKg, unspawnedMassKg } };
 }
 
 function evaluateDebris(steps) {

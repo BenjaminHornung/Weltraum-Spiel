@@ -162,6 +162,15 @@ export class ChangeSnapshot {
         return v1;
     }
     /**
+     * @returns {Uint8Array}
+     */
+    particle_material_ids() {
+        const ret = wasm.changesnapshot_particle_material_ids(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+    /**
      * @returns {Float32Array}
      */
     particle_positions() {
@@ -350,6 +359,21 @@ export class World {
         const ret = wasm.world_configure_work(this.__wbg_ptr, work_budget_ms, particle_threshold, active_limit);
         if (ret[1]) {
             throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * @returns {string}
+     */
+    construction_timings() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.world_construction_timings(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
         }
     }
     /**
@@ -612,6 +636,122 @@ export class World {
 }
 if (Symbol.dispose) World.prototype[Symbol.dispose] = World.prototype.free;
 
+export class WorldLoader {
+    static __wrap(ptr) {
+        const obj = Object.create(WorldLoader.prototype);
+        obj.__wbg_ptr = ptr;
+        WorldLoaderFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        WorldLoaderFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_worldloader_free(ptr, 0);
+    }
+    /**
+     * @param {number} units
+     * @returns {boolean}
+     */
+    advance(units) {
+        const ret = wasm.worldloader_advance(this.__wbg_ptr, units);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return ret[0] !== 0;
+    }
+    /**
+     * @param {bigint} seed
+     * @param {number | null} [terrain]
+     * @param {number | null} [haufen_count]
+     * @returns {WorldLoader}
+     */
+    static builtin(seed, terrain, haufen_count) {
+        const ret = wasm.worldloader_builtin(seed, isLikeNone(terrain) ? Number.MAX_SAFE_INTEGER : (terrain) >>> 0, isLikeNone(haufen_count) ? Number.MAX_SAFE_INTEGER : (haufen_count) >>> 0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return WorldLoader.__wrap(ret[0]);
+    }
+    /**
+     * @returns {World}
+     */
+    finish() {
+        const ptr = this.__destroy_into_raw();
+        const ret = wasm.worldloader_finish(ptr);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return World.__wrap(ret[0]);
+    }
+    /**
+     * @param {bigint} seed
+     * @param {Uint8Array | number[]} heights
+     * @param {number} base_material
+     * @returns {WorldLoader}
+     */
+    static heightfield(seed, heights, base_material) {
+        const val2 = BigInt.asIntN(64, seed);
+        const val3 = +base_material;
+        const ptr0 = passArray8ToWasm0(heights, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.worldloader_heightfield(val2, ptr0, len0, val3);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return WorldLoader.__wrap(ret[0]);
+    }
+    /**
+     * @param {bigint} seed
+     * @param {Uint32Array | number[]} offsets
+     * @param {Uint32Array | number[]} runs
+     * @param {Uint8Array | number[]} palette
+     * @returns {WorldLoader}
+     */
+    static material_columns(seed, offsets, runs, palette) {
+        const val4 = BigInt.asIntN(64, seed);
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passArray32ToWasm0(offsets, wasm.__wbindgen_malloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passArray32ToWasm0(runs, wasm.__wbindgen_malloc);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passArray8ToWasm0(palette, wasm.__wbindgen_malloc);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 4, 4); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 4, 4); }
+            throw e;
+        }
+        const ret = wasm.worldloader_material_columns(val4, ptr0, len0, ptr1, len1, ptr2, len2);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return WorldLoader.__wrap(ret[0]);
+    }
+    /**
+     * @param {bigint} seed
+     * @param {Uint8Array | number[]} bytes
+     * @returns {WorldLoader}
+     */
+    static voxel_scene(seed, bytes) {
+        const val2 = BigInt.asIntN(64, seed);
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.worldloader_voxel_scene(val2, ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return WorldLoader.__wrap(ret[0]);
+    }
+}
+if (Symbol.dispose) WorldLoader.prototype[Symbol.dispose] = WorldLoader.prototype.free;
+
 /**
  * @param {Uint8Array | number[]} bytes
  * @returns {boolean}
@@ -685,6 +825,9 @@ const ToyContainerFinalization = (typeof FinalizationRegistry === 'undefined')
 const WorldFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_world_free(ptr, 1));
+const WorldLoaderFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_worldloader_free(ptr, 1));
 
 function getArrayF32FromWasm0(ptr, len) {
     ptr = ptr >>> 0;

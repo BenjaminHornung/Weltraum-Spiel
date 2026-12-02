@@ -28,8 +28,16 @@ self.onmessage = async ({ data: { build, threads, jobs, bind } }) => {
       poolInitMs = performance.now() - start;
     }
     const cases = [];
-    for (const { name, replay, timing, stressLimit } of jobs) {
-      const world = new pkg.World(BigInt(replay.seed), replay.terrainId, replay.haufenCount);
+    let city;
+    for (const { name, replay, timing, stressLimit, fixedStep, audit } of jobs) {
+      if (replay.terrain === "stadtblock" && !city) {
+        const response = await fetch("/city-block.bin");
+        if (!response.ok) throw new Error(`City binary fetch failed: ${response.status}`);
+        city = new Uint8Array(await response.arrayBuffer());
+      }
+      const world = replay.terrain === "stadtblock"
+        ? pkg.World.voxel_scene(BigInt(replay.seed), city)
+        : new pkg.World(BigInt(replay.seed), replay.terrainId, replay.haufenCount);
       try {
         if (stressLimit !== undefined) {
           if (stressLimit !== 480 && stressLimit !== 800) throw new Error("Unexpected stress admission limit");
@@ -43,13 +51,25 @@ self.onmessage = async ({ data: { build, threads, jobs, bind } }) => {
         }
         world.take_changes().free();
         const totalMs = [], physicsStepMs = [];
-        let next = 0, hash, awakePeak = 0, residentPeak = 0;
+        let next = 0, hash, fixedHash, balance, awakePeak = 0, residentPeak = 0;
         const before = new Date().toISOString();
         for (let step = 1; step <= replay.endStep; step++) {
           while (replay.commands[next]?.step === step) submit(world, replay.commands[next++]);
           const report = world.step();
-          if (timing || stressLimit) {
+          if (timing || stressLimit || audit) {
             const parsed = JSON.parse(report);
+            if (audit) {
+              const { initialCells, terrainCells, bodyCells, particleCells, directRemovedCellsTotal, unspawnedCells,
+                implicitLostCellsTotal, initialMassKg, terrainMassKg, bodyMassKg, particleMassKg,
+                directRemovedMassKg, unspawnedMassKg, implicitLostMassKg } = parsed;
+              if (parsed.step !== step ||
+                initialCells !== terrainCells + bodyCells + particleCells + directRemovedCellsTotal + unspawnedCells + implicitLostCellsTotal ||
+                initialMassKg !== terrainMassKg + bodyMassKg + particleMassKg + directRemovedMassKg + unspawnedMassKg + implicitLostMassKg) {
+                throw new Error(`${name}, step ${step}: invalid cell balance ${report}`);
+              }
+              balance = { initialCells, terrainCells, bodyCells, particleCells, directRemovedCellsTotal, unspawnedCells, implicitLostCellsTotal,
+                initialMassKg, terrainMassKg, bodyMassKg, particleMassKg, directRemovedMassKg, unspawnedMassKg, implicitLostMassKg };
+            }
             awakePeak = Math.max(awakePeak, parsed.activeBodiesBeforePhysics, parsed.activeBodies);
             residentPeak = Math.max(residentPeak, parsed.bodyCount);
             if (timing) {
@@ -58,6 +78,7 @@ self.onmessage = async ({ data: { build, threads, jobs, bind } }) => {
             }
           }
           if (step === replay.endStep) hash = world.state_hash();
+          if (step === fixedStep) fixedHash = hash ?? world.state_hash();
           // The 2.3d pressure probe retained changes after initialization. Replays drain per step.
           if (!replay.probe) world.take_changes().free();
         }
@@ -66,7 +87,7 @@ self.onmessage = async ({ data: { build, threads, jobs, bind } }) => {
           ...replay, wasmSha256, simd, threads, stateHash: hash, sceneVersion: world.scene_version(),
           materialVersion: world.material_version(), workLimits: JSON.parse(world.work_limits()),
         } : undefined;
-        cases.push({ name, hash, start: before, end: new Date().toISOString(),
+        cases.push({ name, hash, fixedHash, balance, start: before, end: new Date().toISOString(),
           memoryBytes: memory.buffer.byteLength, recording, ...(timing ? { totalMs, physicsStepMs, awakePeak, residentPeak } : {}),
           ...(stressLimit ? { stressLimit, awakePeak, residentPeak } : {}) });
       } finally {

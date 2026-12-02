@@ -1,0 +1,131 @@
+{
+  "format": "hestia-replay/1",
+  "seed": "17845293",
+  "terrain": "sprengplatz",
+  "terrainId": 0,
+  "haufenCount": 200,
+  "sceneVersion": "2.3d.1",
+  "materialVersion": "b5e1e31ca5d9c56b",
+  "workLimits": {
+    "workBudgetMs": 6,
+    "particleThreshold": 8,
+    "activeLimit": 150
+  },
+  "wasmSha256": "b1bd11d7e28c542a1e947d1af4c9c6570f90f353254764efe3112bfe51048396",
+  "simd": true,
+  "threads": 6,
+  "commands": [
+    {
+      "step": 61,
+      "kind": "sphere",
+      "cell": [
+        112,
+        51,
+        80
+      ],
+      "radius": 14,
+      "impulse": 2
+    },
+    {
+      "step": 181,
+      "kind": "sphere",
+      "cell": [
+        184,
+        31,
+        136
+      ],
+      "radius": 14,
+      "impulse": 2
+    },
+    {
+      "step": 301,
+      "kind": "sphere",
+      "cell": [
+        256,
+        31,
+        136
+      ],
+      "radius": 14,
+      "impulse": 2
+    },
+    {
+      "step": 421,
+      "kind": "sphere",
+      "cell": [
+        328,
+        31,
+        136
+      ],
+      "radius": 14,
+      "impulse": 2
+    },
+    {
+      "step": 541,
+      "kind": "sphere",
+      "cell": [
+        184,
+        31,
+        208
+      ],
+      "radius": 14,
+      "impulse": 2
+    },
+    {
+      "step": 661,
+      "kind": "sphere",
+      "cell": [
+        256,
+        31,
+        208
+      ],
+      "radius": 14,
+      "impulse": 2
+    },
+    {
+      "step": 781,
+      "kind": "sphere",
+      "cell": [
+        328,
+        31,
+        208
+      ],
+      "radius": 14,
+      "impulse": 2
+    },
+    {
+      "step": 901,
+      "kind": "sphere",
+      "cell": [
+        184,
+        31,
+        280
+      ],
+      "radius": 14,
+      "impulse": 2
+    },
+    {
+      "step": 1021,
+      "kind": "sphere",
+      "cell": [
+        256,
+        31,
+        280
+      ],
+      "radius": 14,
+      "impulse": 2
+    },
+    {
+      "step": 1141,
+      "kind": "sphere",
+      "cell": [
+        328,
+        31,
+        280
+      ],
+      "radius": 14,
+      "impulse": 2
+    }
+  ],
+  "endStep": 4388,
+  "stateHash": "207e696db0c8d47d"
+}

@@ -1,0 +1,49 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: unused import: `crate::geometry::ColliderHandle`
+  --> vendor\rapier-r03\crates\rapier3d\..\..\src\pipeline\physics_pipeline\substep.rs:11:5
+   |
+11 | use crate::geometry::ColliderHandle;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rapier3d` (lib) generated 1 warning (run `cargo fix --lib -p rapier3d` to apply 1 suggestion)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: struct `Changes` is never constructed
+   --> src\structure.rs:462:12
+    |
+462 | pub struct Changes {
+    |            ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `apply` is never used
+   --> src\structure.rs:943:12
+    |
+598 | impl Terrain {
+    | ------------ method in this implementation
+...
+943 |     pub fn apply(&mut self, changes: &Changes) -> AppliedChanges {
+    |            ^^^^^
+
+warning: associated function `new` is never used
+    --> src\structure.rs:1096:12
+     |
+1081 | impl ConnectivitySearch {
+     | ----------------------- associated function in this implementation
+...
+1096 |     pub fn new(changes: &AppliedChanges, seeds: Vec<Cell>) -> Self {
+     |            ^^^
+
+warning: `hestia-core` (lib) generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 35.98s
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          49ACBCE6F0CA11E70C197174CF0D364658A957F79C38B951890DF1910C31FF34       E:\DEV\Weltraum-Spiel\City33-RX\…
+

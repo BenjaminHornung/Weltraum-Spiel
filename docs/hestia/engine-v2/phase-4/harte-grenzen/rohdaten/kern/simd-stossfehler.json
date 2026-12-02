@@ -1,0 +1,78 @@
+{
+  "scenario": "sphere-burst",
+  "runtime": "Node.js v26.13.0",
+  "schedule": {
+    "scene": "Halle",
+    "terrainId": 2,
+    "seed": "17845293",
+    "edits": 20,
+    "offeredBeforeStep": 1,
+    "radiusCells": 16,
+    "impulse": 2,
+    "targetStep": 600
+  },
+  "originalScalar": {
+    "wasmSha256": "9ada7e59bdbf2bf6c7374c47e5577c49ff81a6f09767be98dee0456e165c2966",
+    "lastCompletedStep": 600,
+    "stateHash": "744ef07f87df3e63"
+  },
+  "originalSimd": {
+    "wasmSha256": "5b937a18f1240429bacd4adfd0052173ca1c18ffd09d3101f1a53089a9481a15",
+    "lastCompletedStep": 270,
+    "failingStep": 271,
+    "error": "RuntimeError: unreachable",
+    "function": "hestia_core::physics::World::advance_retirement",
+    "wasmFunctionIndex": 13,
+    "wasmProgramCounter": "0x6d1f2",
+    "calledFunction": "rapier3d::geometry::collider_set::ColliderSet::index",
+    "callerLocationPointer": 1083992,
+    "callerLocation": {
+      "source": "src/physics.rs",
+      "line": 3896,
+      "column": 60,
+      "expression": "self.physics.colliders[other].parent()"
+    }
+  },
+  "originalThreadedSimd": {
+    "threads": 6,
+    "wasmSha256": "0c59a98f6a49a6f10c1a5afab19ea9043717f821494fc7e60544ad091c8b5425",
+    "lastCompletedStep": 270,
+    "failingStep": 271,
+    "error": "RuntimeError: unreachable",
+    "function": "hestia_core::physics::World::advance_retirement",
+    "wasmFunctionIndex": 22,
+    "wasmProgramCounter": "0x68edd",
+    "calledFunction": "rapier3d::geometry::collider_set::ColliderSet::index"
+  },
+  "repairedSimd": {
+    "threads": 0,
+    "wasmSha256": "07f418df1e0da2d25f8eed5c28a0a803693ae47f32d300aa3e030b1ac656d28e",
+    "lastCompletedStep": 600,
+    "stateHash": "55e2f4419df07529",
+    "maxWorkUnits": 6000,
+    "lossCells": 26,
+    "lossMassKg": 91.40625,
+    "pendingImpacts": 0,
+    "perStepCellMassLossAndWorkChecks": "PASS"
+  },
+  "repairedThreadedSimd": {
+    "threads": 6,
+    "wasmSha256": "2f436113d0dc222b3af988e600b8e558e3ddf0db490dafdcfdc6edd81465f3a2",
+    "lastCompletedStep": 600,
+    "stateHash": "55e2f4419df07529",
+    "maxWorkUnits": 6000,
+    "lossCells": 26,
+    "lossMassKg": 91.40625,
+    "pendingImpacts": 0,
+    "perStepCellMassLossAndWorkChecks": "PASS"
+  },
+  "nativeRegression": {
+    "passed": [
+      "retirement_ignores_removed_collider_edges_before_the_next_physics_step",
+      "sleeping_stack_returns_its_support_before_the_top",
+      "retiring_a_fragment_leaves_unaffected_sleeper_on_same_block_asleep"
+    ]
+  },
+  "cause": "begin_retirement follows an active contact edge whose collider generation has already been removed from the arena. Rapier removes the contact graph edge when the physics pipeline processes the queued removal. Hestia inspects the contact graph before that pipeline step.",
+  "locationMethod": "Node inspector Debugger.disassembleWasmModule mapped the original trap PC to the collider index call. The Rust track-caller Location argument was decoded from that WASM instance's linear memory."
+}

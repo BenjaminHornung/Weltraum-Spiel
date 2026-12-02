@@ -1,0 +1,31 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: unused import: `crate::geometry::ColliderHandle`
+  --> vendor\rapier-r03\crates\rapier3d\..\..\src\pipeline\physics_pipeline\substep.rs:11:5
+   |
+11 | use crate::geometry::ColliderHandle;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rapier3d` (lib) generated 1 warning (run `cargo fix --lib -p rapier3d` to apply 1 suggestion)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: associated function `new` is never used
+    --> src\structure.rs:1087:12
+     |
+1072 | impl ConnectivitySearch {
+     | ----------------------- associated function in this implementation
+...
+1087 |     pub fn new(changes: &AppliedChanges, seeds: Vec<Cell>) -> Self {
+     |            ^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `hestia-core` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 33.54s
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          0C59A98F6A49A6F10C1A5AFAB19EA9043717F821494FC7E60544AD091C8B5425       E:\DEV\Weltraum-Spiel\City33-RX\…
+

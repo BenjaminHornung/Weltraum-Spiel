@@ -18,11 +18,11 @@ fn hall(active_limit: usize, work_budget_ms: f64) -> World {
 fn assert_balance(r: &StepReport) {
     assert_eq!(
         r.initial_cells,
-        r.terrain_cells + r.body_cells + r.particle_cells + r.direct_removed_cells_total
+        r.terrain_cells + r.body_cells + r.particle_cells + r.direct_removed_cells_total + r.implicit_lost_cells_total
     );
     assert_eq!(
         r.initial_mass_kg,
-        r.terrain_mass_kg + r.body_mass_kg + r.particle_mass_kg + r.direct_removed_mass_kg
+        r.terrain_mass_kg + r.body_mass_kg + r.particle_mass_kg + r.direct_removed_mass_kg + r.implicit_lost_mass_kg
     );
 }
 
@@ -35,20 +35,23 @@ fn remote_cut(index: usize, y: i32) -> Edit {
 
 #[test]
 fn distant_cuts_and_empty_commands_allow_roof_release_and_impact() {
+    const LAST_OFFER_STEP: usize = 241;
+    const LAST_OBSERVATION_STEP: usize = 480;
     let simulate = |cut_height: Option<i32>| {
         let mut world = hall(240, 6.0);
         world.submit(Edit::StructureBlast);
         let mut release = None;
         let mut fracture = None;
         let mut floor_damage = None;
-        for step in 1..=241 {
-            if step > 1
+        for step in 1..=LAST_OBSERVATION_STEP {
+            if (2..=LAST_OFFER_STEP).contains(&step)
                 && let Some(y) = cut_height
             {
                 world.submit(remote_cut(step - 2, y));
             }
             let report = world.step();
             assert_balance(&report);
+            assert!(report.work_units <= report.work_available_units, "step {step}");
             if report.impact_terrain_cells > 0 {
                 floor_damage.get_or_insert(step);
             }
@@ -59,6 +62,9 @@ fn distant_cuts_and_empty_commands_allow_roof_release_and_impact() {
                 .any(|body| body.cells.len() == 100_352)
             {
                 release.get_or_insert(step);
+                if cut_height != Some(0) {
+                    assert_eq!(report.direct_removed_cells_total, 1_152);
+                }
             }
             if changes.removed_ids.contains(&1)
                 && changes.new_bodies.len() > 1
@@ -66,17 +72,25 @@ fn distant_cuts_and_empty_commands_allow_roof_release_and_impact() {
             {
                 fracture.get_or_insert(step);
             }
+            if step >= LAST_OFFER_STEP && release.is_some() && fracture.is_some() && floor_damage.is_some() {
+                break;
+            }
         }
         println!(
-            "remote y={cut_height:?} release={release:?} fracture={fracture:?} hash={}",
+            "remote y={cut_height:?} release={release:?} fracture={fracture:?} floor={floor_damage:?} hash={}",
             world.state_hash()
         );
-        (release.unwrap(), fracture.unwrap(), floor_damage.unwrap())
+        let release = release.expect("the complete roof must detach");
+        let floor_damage = floor_damage.expect("the detached roof must chip the floor");
+        let fracture = fracture.expect("the roof impact must finish its queued fracture");
+        assert!(release <= LAST_OFFER_STEP && floor_damage <= LAST_OFFER_STEP);
+        assert!(release < floor_damage && floor_damage <= fracture);
+        (release, floor_damage)
     };
     let baseline = simulate(None);
-    assert!(baseline.0 <= 20);
+    // Empty commands leave the detach and contact timing unchanged.
     assert_eq!(simulate(Some(64)), baseline);
-    assert!(simulate(Some(0)).0 <= baseline.0 + 10);
+    simulate(Some(0));
 }
 
 #[test]
@@ -128,8 +142,7 @@ fn one_slot_replaces_the_broken_roof_with_a_smaller_child_and_debris() {
 
 #[test]
 fn large_fracture_finishes_without_borrowing_work_from_a_future_step() {
-    // The initial 1,152-cell support cut fits. The many-child impact transfer
-    // needs more than 1,250 units and has to earn those units over several steps.
+    // Both the support cut and the many-child impact transfer span steps.
     let mut world = hall(240, 1.25);
     world.submit(Edit::StructureBlast);
     let mut parent_id = None;

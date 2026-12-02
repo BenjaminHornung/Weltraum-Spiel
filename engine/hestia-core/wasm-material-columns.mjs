@@ -49,6 +49,7 @@ for (const variant of ["scalar", "simd"]) {
       assert.equal(report.initialCells, observation.solidCells);
       assert.equal(report.initialMassKg, observation.massKg);
       assert.equal(report.directRemovedCellsTotal, 0);
+      assert.equal(report.implicitLostCellsTotal, 0);
       assert.equal(report.terrainCells + report.bodyCells + report.particleCells, report.initialCells);
       assert.equal(report.terrainMassKg + report.bodyMassKg + report.particleMassKg, report.initialMassKg);
       if (report.releasedBodies || report.particleCells) firstRelease ??= step;

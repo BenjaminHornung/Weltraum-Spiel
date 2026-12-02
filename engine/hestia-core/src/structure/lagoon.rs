@@ -47,7 +47,9 @@ impl Terrain {
                             let block = &mut layers[layer];
                             let count = (height - y0).min(side);
                             for y in 0..count {
-                                block.slots[x + side * (y + side * z)] = column_slot;
+                                let index = x + side * (y + side * z);
+                                block.slots[index] = column_slot;
+                                block.occupancy[index / 8] |= 1 << (index % 8);
                             }
                             block.occupied += count;
                         }
@@ -122,7 +124,9 @@ impl Terrain {
                         let key = Cell([(x / side) as i32, (bottom / side) as i32, (z / side) as i32]);
                         let block = terrain.blocks.entry(key).or_default();
                         for y in bottom..end {
-                            block.slots[x % side + side * (y % side + side * (z % side))] = slot;
+                            let index = x % side + side * (y % side + side * (z % side));
+                            block.slots[index] = slot;
+                            block.occupancy[index / 8] |= 1 << (index % 8);
                         }
                         block.occupied += end - bottom;
                         bottom = end;
@@ -144,6 +148,41 @@ mod tests {
     use crate::stability::StabilitySearch;
     use crate::structure::{Changes, Face};
     use crate::work::WorkBudget;
+    use crate::World;
+
+    #[test]
+    fn bulk_import_publishes_all_occupied_cells() {
+        let [width, height, depth] = SIZE_CELLS.map(|n| n as usize);
+        let mut heights = vec![0; width * depth];
+        heights[15] = 17;
+        heights[16 + 16 * width] = 2;
+        let mut offsets = vec![0];
+        let mut runs = Vec::new();
+        for &top in &heights {
+            if top > 0 {
+                runs.push((u32::from(top) << 8) | 1);
+            }
+            runs.push((height as u32) << 8);
+            offsets.push(runs.len() as u32);
+        }
+        let occupied = (0..17).map(|y| Cell([15, y, 0]))
+            .chain((0..2).map(|y| Cell([16, y, 16])));
+        for (name, mut world) in [
+            ("heightfield", World::heightfield(7, &heights, STONE).unwrap()),
+            ("material columns", World::material_columns(7, &offsets, &runs, &[0, STONE]).unwrap()),
+        ] {
+            let blocks = world.take_changes().blocks;
+            let published: usize = blocks.iter().flat_map(|block| block.bits.iter())
+                .map(|bits| bits.count_ones() as usize).sum();
+            assert_eq!(world.step().initial_cells, 19, "{name}");
+            assert_eq!(published, 19, "{name}");
+            for cell in occupied.clone() {
+                let block = blocks.iter().find(|block| block.key == cell.block().0).unwrap();
+                let index = cell.index();
+                assert_ne!(block.bits[index / 8] & (1 << (index % 8)), 0, "{name}: {cell:?}");
+            }
+        }
+    }
 
     #[test]
     fn material_updates_preserve_occupied_replacements_uniform_blocks_and_empty_blocks() {

@@ -181,9 +181,9 @@ for (const building of buildings) {
       }
       for (const { report } of steps) {
         expect(report.terrainCells + report.bodyCells + report.particleCells + report.directRemovedCellsTotal +
-          report.unspawnedCells, `Zellbilanz in Schritt ${report.step}`).toBe(report.initialCells);
+          report.implicitLostCellsTotal + report.unspawnedCells, `Zellbilanz in Schritt ${report.step}`).toBe(report.initialCells);
         expect(report.terrainMassKg + report.bodyMassKg + report.particleMassKg + report.directRemovedMassKg +
-          report.unspawnedMassKg, `Massenbilanz in Schritt ${report.step}`).toBe(report.initialMassKg);
+          report.implicitLostMassKg + report.unspawnedMassKg, `Massenbilanz in Schritt ${report.step}`).toBe(report.initialMassKg);
       }
       await verifyWorkerReplay(page, testInfo);
     } finally {

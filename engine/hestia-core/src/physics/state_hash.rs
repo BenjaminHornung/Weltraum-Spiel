@@ -12,11 +12,21 @@ impl World {
             &self.initial_stock,
             &self.unspawned_stock,
             &self.direct_removed,
+            &self.implicit_lost,
             &self.particle_stock,
             self.fragment_cells_total,
             self.fragment_particle_cells_total,
             self.particle_history.finish(),
         ));
+        hash.value(&self.escaped_scan);
+        hash.value(&self.escaped_loss.as_ref().map(|job| {
+            (
+                job.body_id,
+                job.body_index,
+                job.next_cell,
+                job.centers.0.map(|(cells, center)| (cells, center.to_array())),
+            )
+        }));
 
         let mut bodies: Vec<_> = self.bodies.iter().collect();
         bodies.sort_unstable_by_key(|body| body.id);
@@ -53,6 +63,7 @@ impl World {
                 body.sleeping_since,
                 body.return_attempts,
                 body.raster_rejected_at,
+                body.return_budget_blocked_at,
                 pose_values(body.previous_pose),
                 body.previous_center.to_array(),
                 body.center_drift_per_step.to_array(),
@@ -74,9 +85,11 @@ impl World {
         self.hash_contacts(&mut hash);
         hash.value(&(
             &self.pending_edits,
+            &self.active_edit,
+            self.edits_offered,
+            &self.release_invalidation,
             &self.damage,
             &self.next_damage,
-            &self.release_payment,
             &self.release_queue,
             &self.queued_blocks,
         ));
@@ -97,23 +110,52 @@ impl World {
         ));
         hash.value(&self.prepared_body_impact.is_some());
         if let Some(impact) = &self.prepared_body_impact {
-            hash.value(&impact.split);
-            hash.value(&impact.transfer_paid);
-            // Collider geometry follows from the corresponding split fragment.
-            hash.value(
-                &impact
-                    .colliders
-                    .iter()
-                    .map(|fragment| fragment.as_ref().map(|body| &body.released_faces))
-                    .collect::<Vec<_>>(),
-            );
+            hash_impact_preparation(&mut hash, impact);
+        }
+        if let Some(transfer) = &self.body_impact_transfer {
+            hash.bytes(b"impact-transfer/1\n");
+            hash.value(&(
+                &transfer.stock,
+                transfer.queued_step,
+                transfer.bodies_remaining,
+                transfer.admission_limit,
+                transfer.ordered_by_size,
+                transfer.part_count,
+                transfer.next_part,
+                transfer.active_part,
+                transfer.active_part_overloaded,
+                transfer.no_slot_since,
+                transfer.next_particle,
+            ));
+            hash.value(&(
+                pose_values(transfer.motion.pose),
+                transfer.motion.origin,
+                transfer.motion.center.to_array(),
+                transfer.motion.linear.to_array(),
+                transfer.motion.angular.to_array(),
+            ));
+            hash_impact_preparation(&mut hash, &transfer.prepared);
         }
         hash.value(&self.large_release.is_some());
         if let Some(release) = &self.large_release {
-            hash.value(&release.released_faces);
-            let removed: BTreeSet<_> = release.removed_cells.iter().collect();
-            hash.value(&(release.next_cell, &release.bounds, &release.blocks, removed));
-            hash.value(&shape_keys(&release.terrain_shapes));
+            hash.value(&(
+                release.packet,
+                release.formation.as_ref().map(BodyFormation::hash_state),
+                release.next_particle_cell,
+                &release.blocks,
+                &release.boundary_blocks,
+                release.removed_by_block.iter().collect::<Vec<_>>(),
+                &release.pending_seams,
+            ));
+            for shapes in [&release.terrain_shapes, &release.joined_shapes] {
+                hash.value(&shapes.iter()
+                    .map(|(key, shape)| (*key, shape.is_some()))
+                    .collect::<Vec<_>>());
+            }
+            hash.value(&release.shape_work.as_ref().map(|(key, shape)| {
+                (key, shape.removed_cursor, shape.collider.hash_state())
+            }));
+            hash.value(&release.seam_work.as_ref().map(|(key, seam)| (key, seam.hash_state())));
         }
         hash.value(&self.release_collider_previews.len());
         for (key, preview) in &self.release_collider_previews {
@@ -143,6 +185,27 @@ impl World {
                 &batch.raster,
                 staged,
             ));
+            hash.value(&sleeping_member(&batch.seed));
+            hash.value(&batch.prefixes.as_ref().map(|prefixes| {
+                (prefixes.next_len, prefixes.members.iter().map(sleeping_member).collect::<Vec<_>>())
+            }));
+            hash.value(&batch.staging.is_some());
+            if let Some(staging) = &batch.staging {
+                hash.value(&(
+                    &staging.placement,
+                    staging.origin,
+                    staging.next_cell,
+                    staging.next_face,
+                    staging.next_remnant,
+                    staging.terrain_stock,
+                    staging.particle_stock,
+                    staging.centers.0.map(|(count, center)| (count, center.to_array())),
+                ));
+                hash.value(&return_emissions(&staging.emissions));
+            }
+            batch.pages.terrain.hash(&mut hash);
+            let connectivity: BTreeSet<_> = batch.pages.connectivity.iter().collect();
+            hash.value(&(&batch.pages.dirty, connectivity, &batch.pages.returned, &batch.pages.adjacent));
             for group in [
                 &batch.members,
                 &batch.nearby,
@@ -152,11 +215,32 @@ impl World {
                 hash.value(&group.iter().map(sleeping_member).collect::<Vec<_>>());
             }
             hash.value(&batch.placements.len());
-            for (member, placement) in &batch.placements {
-                hash.value(&(sleeping_member(member), placement));
+            for placement in &batch.placements {
+                hash.value(&(
+                    sleeping_member(&placement.member),
+                    placement.terrain_stock,
+                    placement.particle_stock,
+                    placement.implicit_loss,
+                    return_emissions(&placement.emissions),
+                ));
             }
             hash.value(&batch.changed_blocks.iter().collect::<Vec<_>>());
+            hash.value(&batch.unjoined_shapes.iter().map(|(key, shape)| (*key, shape.is_some())).collect::<Vec<_>>());
+            hash.value(&batch.pending_seams);
             hash.value(&shape_keys(&batch.prepared_shapes));
+            hash.value(&batch.shape_work.as_ref().map(collider_work::ColliderShapeWork::hash_state));
+            hash.value(&batch.seam_work.as_ref().map(collider_work::ColliderSeamWork::hash_state));
+            hash.value(&batch.collider_sources.iter().collect::<Vec<_>>());
+            let scan = &batch.contact_scan;
+            let supports: BTreeSet<_> = scan.supports_to_keep.iter()
+                .map(|handle| handle.into_raw_parts())
+                .collect();
+            hash.value(&(
+                scan.next_nearby,
+                scan.support_chain.iter().map(|handle| handle.into_raw_parts()).collect::<Vec<_>>(),
+                scan.wakes.iter().map(|handle| handle.into_raw_parts()).collect::<Vec<_>>(),
+                supports,
+            ));
             hash.value(&batch.wakes.as_ref().map(|wakes| {
                 wakes
                     .iter()
@@ -236,12 +320,33 @@ impl World {
     }
 }
 
+fn hash_impact_preparation(hash: &mut Checksum, impact: &PreparedImpact) {
+    hash.value(&impact.split);
+    hash.value(&(
+        &impact.priorities,
+        impact.body_count,
+        impact.particle_count,
+        impact.next_particle,
+        impact.processed_cells,
+        &impact.particles,
+        impact.formation.as_ref().map(BodyFormation::hash_state),
+    ));
+    for part in &impact.parts {
+        hash.value(&part.particles);
+        hash.value(&part.body.as_ref().map(|(body, _, _)| &body.released_faces));
+    }
+}
+
+fn return_emissions(emissions: &[(u8, u32, Vector)]) -> Vec<(u8, u32, [f32; 3])> {
+    emissions.iter().map(|&(material, count, position)| (material, count, position.to_array())).collect()
+}
+
 fn pose_values(pose: Pose) -> ([f32; 3], [f32; 4]) {
     (pose.translation.to_array(), pose.rotation.to_array())
 }
 
-fn sleeping_member(member: &SleepingMember) -> (u32, ([f32; 3], [f32; 4])) {
-    (member.id, pose_values(member.pose))
+fn sleeping_member(member: &SleepingMember) -> (u32, ([f32; 3], [f32; 4]), bool) {
+    (member.id, pose_values(member.pose), member.sleeping)
 }
 
 fn shape_keys(shapes: &[(Cell, Option<SharedShape>)]) -> Vec<(Cell, bool)> {
@@ -292,7 +397,7 @@ mod tests {
 
         world.submit(Edit::Cut { cell: [1, 2, 3] });
         let queued = world.state_hash();
-        world.pending_edits[0] = Edit::Cut { cell: [3, 2, 1] };
+        world.pending_edits[0].edit = Edit::Cut { cell: [3, 2, 1] };
         assert_ne!(
             world.state_hash(),
             queued,
@@ -322,7 +427,13 @@ mod tests {
             material_id: 1,
         }];
         for (world, velocity) in [(&mut first, Vector::X), (&mut second, Vector::Y)] {
-            world.publish_particle(&members, Vector::ONE, velocity, &mut StepReport::default());
+            world.publish_particle(
+                &members,
+                WORLD_ORIGIN,
+                Pose::IDENTITY,
+                |_| velocity,
+                &mut StepReport::default(),
+            );
             assert_eq!(world.take_changes().particles.len(), 1);
         }
         assert_eq!(first.particle_stock.mass_kg, second.particle_stock.mass_kg);

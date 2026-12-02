@@ -1,0 +1,66 @@
+{
+  "adapter": {
+    "vendor": "amd",
+    "device": "0x744c",
+    "architecture": "rdna-3",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false,
+    "timestampQuery": true
+  },
+  "core": {
+    "simd": true,
+    "requested": "0",
+    "threads": 0,
+    "reason": "address",
+    "constructionTimings": {
+      "structurePreparationMs": 0.005000000819563866,
+      "standingValidationMs": 171.5449999999255,
+      "colliderPreparationMs": 739.0149999987334,
+      "coreTotalMs": 1878.4650000017136
+    }
+  },
+  "visibility": "visible",
+  "browser": "158.0.8127.89",
+  "cell": [
+    112,
+    51,
+    80
+  ],
+  "radius": 14,
+  "impulse": 2,
+  "editStep": 75,
+  "endStep": 210,
+  "end": {
+    "hash": "056dc2c796ec6af1",
+    "removed": 4992,
+    "offeredAt": 75,
+    "firstRemovedAt": 76,
+    "lastRemovedAt": 80
+  },
+  "frames": [
+    {
+      "frame": 22,
+      "step": 74,
+      "at": 1796205309308.5898,
+      "file": "kugel-74.png"
+    },
+    {
+      "frame": 40,
+      "step": 105,
+      "at": 1796205309901.21,
+      "file": "kugel-105.png"
+    },
+    {
+      "frame": 53,
+      "step": 165,
+      "at": 1796205310338.75,
+      "file": "kugel-165.png"
+    },
+    {
+      "frame": 66,
+      "step": 210,
+      "at": 1796205310776.24,
+      "file": "kugel-210.png"
+    }
+  ]
+}

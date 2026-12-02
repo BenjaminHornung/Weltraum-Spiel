@@ -23,7 +23,7 @@ mod reference;
 pub use bauwerke::BuildingScene;
 pub use material::material_id;
 pub use physics::{
-    BlockChange, BodyState, BodyStates, Edit, NewBody, Particle, StepReport, TerrainKind,
+    BlockChange, BodyState, BodyStates, ConstructionTimings, Edit, NewBody, Particle, StepReport, TerrainKind,
     WorkLimits, World, WorldChanges, WorldConfig,
 };
 pub use retirement::{BodyRetirementStatus, Stats as ReturnStats, Transfer as ReturnTransfer};

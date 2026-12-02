@@ -1,0 +1,111 @@
+{
+  "adapter": {
+    "vendor": "amd",
+    "device": "0x744c",
+    "architecture": "rdna-3",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false,
+    "timestampQuery": true
+  },
+  "core": {
+    "simd": true,
+    "requested": "6",
+    "threads": 6,
+    "reason": "address",
+    "poolInitMs": 43.605000000447035,
+    "constructionTimings": {
+      "structurePreparationMs": 0.004999998956918716,
+      "standingValidationMs": 437.5400000009686,
+      "colliderPreparationMs": 285.660000000149,
+      "coreTotalMs": 1048.155000001192
+    }
+  },
+  "visibility": "visible",
+  "palette": {
+    "1": {
+      "name": "Beton",
+      "rgb": [
+        184,
+        190,
+        184
+      ],
+      "color": "#b8beb8"
+    },
+    "2": {
+      "name": "Stahl",
+      "rgb": [
+        79,
+        102,
+        111
+      ],
+      "color": "#4f666f"
+    },
+    "3": {
+      "name": "Glas",
+      "rgb": [
+        80,
+        157,
+        175
+      ],
+      "color": "#509daf"
+    },
+    "4": {
+      "name": "Ziegel",
+      "rgb": [
+        162,
+        92,
+        65
+      ],
+      "color": "#a25c41"
+    },
+    "5": {
+      "name": "Holz",
+      "rgb": [
+        157,
+        124,
+        75
+      ],
+      "color": "#9d7c4b"
+    },
+    "6": {
+      "name": "Asphalt",
+      "rgb": [
+        55,
+        66,
+        72
+      ],
+      "color": "#374248"
+    },
+    "7": {
+      "name": "Erde",
+      "rgb": [
+        111,
+        137,
+        79
+      ],
+      "color": "#6f894f"
+    }
+  },
+  "emitted": {
+    "14:6": {
+      "coreId": 14,
+      "paletteId": 6,
+      "particles": 1,
+      "cells": 7,
+      "lastStep": 87
+    }
+  },
+  "pixel": {
+    "x": 1393,
+    "y": 432,
+    "alpha": 0.9722222222222222,
+    "color": "#374248",
+    "rgba": [
+      54,
+      66,
+      72,
+      248
+    ]
+  },
+  "errors": []
+}

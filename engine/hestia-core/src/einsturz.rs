@@ -1,4 +1,5 @@
 use crate::physics::TerrainKind;
+use crate::sprengplatz::RegionBox;
 use crate::structure::{Cell, Terrain, Voxel, cells};
 
 pub(crate) const MASONRY: u8 = 5;
@@ -83,14 +84,14 @@ pub(crate) fn house() -> Terrain {
     terrain
 }
 
-pub(crate) fn house_wall_edit(hole: bool) -> impl Iterator<Item = Cell> {
+pub(crate) fn house_wall_edit(hole: bool) -> RegionBox {
     let [x, y, z] = HOUSE_MIN;
     let (start, size) = if hole {
         ([x, y + 5, z + 32], [2, 6, 6])
     } else {
         (HOUSE_MIN, [2, 22, HOUSE_SIZE[2]])
     };
-    cells(Cell(start), Cell(size))
+    RegionBox::new(start, size)
 }
 
 #[derive(serde::Serialize)]
@@ -130,23 +131,27 @@ impl Blast {
         }
     }
 
-    pub(crate) fn cells(&self) -> Box<dyn Iterator<Item = Cell> + '_> {
+    pub(crate) fn regions(&self) -> Vec<RegionBox> {
         let Some(radius) = self.radius else {
-            return Box::new(ROOF_SUPPORT_X.into_iter().flat_map(move |x| {
+            return ROOF_SUPPORT_X.into_iter().flat_map(move |x| {
                 ROOF_SUPPORT_Z
                     .into_iter()
-                    .flat_map(move |z| cells(Cell([x, self.bottom, z]), Cell([3, self.height, 3])))
-            }));
+                    .map(move |z| RegionBox::new([x, self.bottom, z], [3, self.height, 3]))
+            }).collect();
         };
         let [x, _, z] = self.center.0;
         let diameter = 2 * radius + 1;
-        Box::new(
-            cells(
-                Cell([x - radius, self.bottom, z - radius]),
-                Cell([diameter, self.height, diameter]),
-            )
-            .filter(move |cell| (cell.0[0] - x).pow(2) + (cell.0[2] - z).pow(2) <= radius.pow(2)),
-        )
+        vec![RegionBox::new(
+            [x - radius, self.bottom, z - radius],
+            [diameter, self.height, diameter],
+        )]
+    }
+
+    pub(crate) fn contains(&self, cell: Cell) -> bool {
+        let [x, _, z] = self.center.0;
+        self.radius.is_none_or(|radius| {
+            (cell.0[0] - x).pow(2) + (cell.0[2] - z).pow(2) <= radius.pow(2)
+        })
     }
 }
 

@@ -1,0 +1,22 @@
+[
+  {
+    "variant": "scalar",
+    "sha256": "f28ee2eff47360319c7daaeb362e653bffb936a174251d7036fd2c8cf5b0badb",
+    "distSha256": "f28ee2eff47360319c7daaeb362e653bffb936a174251d7036fd2c8cf5b0badb"
+  },
+  {
+    "variant": "simd",
+    "sha256": "dd00f6b7e9b51f3db026a62df449bcf8109a8204b8c2602034ec9b75c099586d",
+    "distSha256": "dd00f6b7e9b51f3db026a62df449bcf8109a8204b8c2602034ec9b75c099586d"
+  },
+  {
+    "variant": "threaded-scalar",
+    "sha256": "e665f8915e35b4e15b70bde38864b33bb6505f8852a6639109946ff784f8c3b5",
+    "distSha256": "e665f8915e35b4e15b70bde38864b33bb6505f8852a6639109946ff784f8c3b5"
+  },
+  {
+    "variant": "threaded-simd",
+    "sha256": "8be5df550ba5758a88b6336764a6916742f8af1f827dc61e040599bff083d1f1",
+    "distSha256": "8be5df550ba5758a88b6336764a6916742f8af1f827dc61e040599bff083d1f1"
+  }
+]

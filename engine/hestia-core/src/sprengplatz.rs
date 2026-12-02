@@ -2,6 +2,7 @@ use crate::physics::{Edit, MAX_SPHERE_RADIUS};
 #[cfg(test)]
 use crate::structure::Changes;
 use crate::structure::{Cell, Face, Terrain, Voxel, cells};
+use crate::work::WorkBudget;
 
 pub const SIZE_CELLS: [i32; 3] = [512, 128, 512];
 pub const DEFAULT_SEED: u64 = 17845293;
@@ -78,11 +79,11 @@ impl RegionBox {
         cells(self.min, self.size)
     }
 
-    fn volume(self) -> usize {
+    pub(crate) fn volume(self) -> usize {
         self.size.0.into_iter().map(|size| size as usize).product()
     }
 
-    fn cell_at(self, index: usize) -> Cell {
+    pub(crate) fn cell_at(self, index: usize) -> Cell {
         let [sx, sy, _] = self.size.0;
         let index = index as i32;
         Cell([
@@ -108,152 +109,256 @@ impl RegionBox {
     }
 }
 
-pub(crate) fn plan(terrain: &Terrain, seed: u64, edit: Edit) -> Option<FracturePlan> {
-    let hit = Cell(match edit {
-        Edit::StructureBlast
-        | Edit::HouseSideBlast
-        | Edit::HouseWallHole
-        | Edit::SupportGroup { .. } => return None,
-        Edit::Cut { cell } | Edit::Grenade { cell } | Edit::Impact { cell, .. } => cell,
-        Edit::Sphere { center, .. } => center,
-    });
-    if !matches!(edit, Edit::Sphere { .. }) && !terrain.contains(hit) {
-        return None;
-    }
-    let impact_radius = match edit {
-        Edit::Impact { energy_j_kg, .. } => {
-            let material = crate::material::material(terrain.material_at(hit)?);
-            let material_span = *material.fracture_cells.iter().max().unwrap();
-            let excess = (energy_j_kg / material.fracture_energy_j_kg - 1.0).max(0.0);
-            (excess.sqrt() * material_span as f32)
-                .ceil()
-                .clamp(3.0, 24.0) as i32
+#[derive(serde::Serialize)]
+pub(crate) struct FractureEdit {
+    edit: Edit,
+    hit: Cell,
+    cut: RegionBox,
+    damage: RegionBox,
+    release_border: bool,
+    impact_radius: i32,
+    cursor: usize,
+    removed: Vec<Cell>,
+    nearby: std::collections::BTreeSet<(i32, [i32; 3])>,
+    cut_mask: Vec<bool>,
+    regions: Vec<usize>,
+    mask_cursor: usize,
+}
+
+impl FractureEdit {
+    pub(crate) fn new(terrain: &Terrain, edit: Edit) -> Option<Self> {
+        let hit = Cell(match edit {
+            Edit::StructureBlast
+            | Edit::HouseSideBlast
+            | Edit::HouseWallHole
+            | Edit::SupportGroup { .. } => return None,
+            Edit::Cut { cell } | Edit::Grenade { cell } | Edit::Impact { cell, .. } => cell,
+            Edit::Sphere { center, .. } => center,
+        });
+        if !matches!(edit, Edit::Sphere { .. }) && !terrain.contains(hit) {
+            return None;
         }
-        _ => 0,
-    };
-    let impact_chip_radius = (impact_radius / 10).max(1);
-    let (cut, mut damage, release_border) = match edit {
-        Edit::StructureBlast
-        | Edit::HouseSideBlast
-        | Edit::HouseWallHole
-        | Edit::SupportGroup { .. } => return None,
-        Edit::Cut { cell } => (
-            RegionBox::new(cell, [4, 4, 4]),
-            RegionBox::new(cell.map(|v| v - 1), [6, 6, 6]),
-            false,
-        ),
-        Edit::Impact { cell, .. } => (
-            RegionBox::new(
-                cell.map(|v| v - impact_chip_radius),
-                [2 * impact_chip_radius + 1; 3],
+        let impact_radius = match edit {
+            Edit::Impact { energy_j_kg, .. } => {
+                let material = crate::material::material(terrain.material_at(hit)?);
+                let material_span = *material.fracture_cells.iter().max().unwrap();
+                let excess = (energy_j_kg / material.fracture_energy_j_kg - 1.0).max(0.0);
+                (excess.sqrt() * material_span as f32)
+                    .ceil()
+                    .clamp(3.0, 24.0) as i32
+            }
+            _ => 0,
+        };
+        let impact_chip_radius = (impact_radius / 10).max(1);
+        let (cut, damage, release_border) = match edit {
+            Edit::StructureBlast
+            | Edit::HouseSideBlast
+            | Edit::HouseWallHole
+            | Edit::SupportGroup { .. } => return None,
+            Edit::Cut { cell } => (
+                RegionBox::new(cell, [4, 4, 4]),
+                RegionBox::new(cell.map(|v| v - 1), [6, 6, 6]),
+                false,
             ),
-            RegionBox::new(cell.map(|v| v - impact_radius), [2 * impact_radius + 1; 3]),
-            false,
-        ),
-        Edit::Grenade { .. } => {
-            let cut = grenade_cut(terrain, hit);
-            let [x, y, z] = cut.min.0;
-            let min = [
-                (x - 9).clamp(0, SIZE_CELLS[0] - 43),
-                (y - 2).clamp(1, SIZE_CELLS[1] - 12),
-                (z - 9).clamp(0, SIZE_CELLS[2] - 43),
-            ];
-            (cut, RegionBox::new(min, [43, 12, 43]), true)
-        }
-        Edit::Sphere { radius, .. } => {
-            if !(1..=MAX_SPHERE_RADIUS).contains(&radius)
-                || hit
-                    .0
-                    .into_iter()
-                    .zip(SIZE_CELLS)
-                    .any(|(v, size)| !(-16..size + 16).contains(&v))
-            {
-                return None;
+            Edit::Impact { cell, .. } => (
+                RegionBox::new(
+                    cell.map(|v| v - impact_chip_radius),
+                    [2 * impact_chip_radius + 1; 3],
+                ),
+                RegionBox::new(cell.map(|v| v - impact_radius), [2 * impact_radius + 1; 3]),
+                false,
+            ),
+            Edit::Grenade { .. } => {
+                let cut = grenade_cut(terrain, hit);
+                let [x, y, z] = cut.min.0;
+                let min = [
+                    (x - 9).clamp(0, SIZE_CELLS[0] - 43),
+                    (y - 2).clamp(1, SIZE_CELLS[1] - 12),
+                    (z - 9).clamp(0, SIZE_CELLS[2] - 43),
+                ];
+                (cut, RegionBox::new(min, [43, 12, 43]), true)
             }
-            let box_around = |r: i32| RegionBox::new(hit.0.map(|v| v - r), [2 * r + 1; 3]);
-            (
-                box_around(radius as i32),
-                box_around(radius as i32 + SPHERE_FRACTURE_MARGIN as i32),
-                true,
-            )
-        }
-    };
-    let mut removed: Vec<_> = cut
-        .cells()
-        .filter(|&cell| {
-            if let Edit::Impact {
-                force_n,
-                energy_j_kg,
-                ..
-            } = edit
-            {
-                return distance_squared(cell, hit) <= impact_chip_radius.pow(2)
-                    && terrain
-                        .material_at(cell)
-                        .is_some_and(|id| crate::impact::breaks(id, force_n, energy_j_kg));
+            Edit::Sphere { radius, .. } => {
+                if !(1..=MAX_SPHERE_RADIUS).contains(&radius)
+                    || hit
+                        .0
+                        .into_iter()
+                        .zip(SIZE_CELLS)
+                        .any(|(v, size)| !(-16..size + 16).contains(&v))
+                {
+                    return None;
+                }
+                let box_around = |r: i32| RegionBox::new(hit.0.map(|v| v - r), [2 * r + 1; 3]);
+                (
+                    box_around(radius as i32),
+                    box_around(radius as i32 + SPHERE_FRACTURE_MARGIN as i32),
+                    true,
+                )
             }
-            if let Edit::Sphere { radius, .. } = edit
-                && distance_squared(cell, hit) > (radius as i32).pow(2)
-            {
+        };
+        Some(Self {
+            edit,
+            hit,
+            cut,
+            damage,
+            release_border,
+            impact_radius,
+            cursor: 0,
+            removed: Vec::new(),
+            nearby: Default::default(),
+            cut_mask: Vec::new(),
+            regions: Vec::new(),
+            mask_cursor: 0,
+        })
+    }
+
+    pub(crate) fn advance(&mut self, terrain: &Terrain, work: &mut crate::work::WorkBudget) -> bool {
+        const VISITS_PER_UNIT: usize = 16;
+        let (edit, hit) = (self.edit, self.hit);
+        let impact_chip_radius = (self.impact_radius / 10).max(1);
+        let cut_volume = self.cut.volume();
+        while self.cursor < cut_volume {
+            if !work.try_charge(1) {
                 return false;
             }
-            terrain.contains(cell)
+            let end = (self.cursor + VISITS_PER_UNIT).min(cut_volume);
+            for index in self.cursor..end {
+                let cell = self.cut.cell_at(index);
+                let removed = if let Edit::Impact {
+                    force_n,
+                    energy_j_kg,
+                    ..
+                } = edit
+                {
+                    distance_squared(cell, hit) <= impact_chip_radius.pow(2)
+                        && terrain
+                            .material_at(cell)
+                            .is_some_and(|id| crate::impact::breaks(id, force_n, energy_j_kg))
+                } else if let Edit::Sphere { radius, .. } = edit
+                    && distance_squared(cell, hit) > (radius as i32).pow(2)
+                {
+                    false
+                } else {
+                    terrain.contains(cell)
+                };
+                if removed {
+                    self.removed.push(cell);
+                }
+            }
+            self.cursor = end;
+            if self.cursor == cut_volume && matches!(edit, Edit::Impact { .. }) {
+                self.removed.sort_unstable_by_key(|&cell| (distance_squared(cell, hit), cell.order_zyx()));
+                self.removed.truncate(7);
+            }
+        }
+
+        if matches!(edit, Edit::Grenade { .. }) {
+            // Keep only the nearest missing cells, in the same order as the full sort.
+            let radius = [20, 16, 20];
+            let min = std::array::from_fn(|axis| hit.0[axis] - radius[axis]);
+            let box_ = RegionBox::new(min, radius.map(|r| 2 * r + 1));
+            let end = cut_volume + box_.volume();
+            let missing = GRENADE_CELLS - self.removed.len();
+            while missing > 0 && self.cursor < end {
+                if !work.try_charge(1) {
+                    return false;
+                }
+                let next = (self.cursor + VISITS_PER_UNIT).min(end);
+                for index in self.cursor..next {
+                    let cell = box_.cell_at(index - cut_volume);
+                    if cell.0[1] > 0 && self.cut.index(cell).is_none() && terrain.contains(cell) {
+                        self.nearby.insert((distance_squared(cell, hit), cell.order_zyx()));
+                        if self.nearby.len() > missing {
+                            self.nearby.pop_last();
+                        }
+                    }
+                }
+                self.cursor = next;
+            }
+            while !self.nearby.is_empty() {
+                if !work.try_charge(1) {
+                    return false;
+                }
+                for _ in 0..VISITS_PER_UNIT {
+                    let Some((_, [z, y, x])) = self.nearby.pop_first() else { break };
+                    let cell = Cell([x, y, z]);
+                    self.damage.include_with_margin(cell);
+                    self.removed.push(cell);
+                }
+            }
+        }
+
+        if self.removed.is_empty() {
+            return true;
+        }
+        let volume = self.damage.volume();
+        while self.regions.len() < volume {
+            if !work.try_charge(1) {
+                return false;
+            }
+            let next = (self.regions.len() + 256).min(volume);
+            self.regions.resize(next, NO_REGION);
+            self.cut_mask.resize(next, false);
+        }
+        while self.mask_cursor < self.removed.len() {
+            if !work.try_charge(1) {
+                return false;
+            }
+            let next = (self.mask_cursor + VISITS_PER_UNIT).min(self.removed.len());
+            for &cell in &self.removed[self.mask_cursor..next] {
+                if let Some(index) = self.damage.index(cell) {
+                    self.cut_mask[index] = true;
+                }
+            }
+            self.mask_cursor = next;
+        }
+        true
+    }
+
+    pub(crate) fn finish(self, seed: u64, queued_step: u64) -> Option<FracturePlan> {
+        if self.removed.is_empty() {
+            return None;
+        }
+        let edit = self.edit;
+        Some(FracturePlan {
+            queued_step,
+            damage: self.damage,
+            removed: self.removed,
+            cut_mask: self.cut_mask,
+            release_border: self.release_border,
+            sphere_limit: match edit {
+                Edit::Sphere { center, radius, .. } => Some((
+                    Cell(center),
+                    ((radius + SPHERE_FRACTURE_MARGIN) as i32).pow(2),
+                )),
+                Edit::Impact { cell, .. } => Some((Cell(cell), self.impact_radius.pow(2))),
+                _ => None,
+            },
+            impact_load: match edit {
+                Edit::Impact {
+                    force_n,
+                    energy_j_kg,
+                    ..
+                } => Some(ImpactLoad {
+                    force_n,
+                    energy_j_kg,
+                }),
+                _ => None,
+            },
+            seed,
+            patterns: std::array::from_fn(|_| None),
+            regions: self.regions,
+            rim: std::collections::BTreeSet::new(),
+            pattern_pending: None,
+            cursor: 0,
+            faces: Vec::new(),
         })
-        .collect();
-    if matches!(edit, Edit::Impact { .. }) {
-        removed.sort_unstable_by_key(|&cell| (distance_squared(cell, hit), cell.order_zyx()));
-        removed.truncate(7);
     }
-    if matches!(edit, Edit::Grenade { .. }) && removed.len() < GRENADE_CELLS {
-        for cell in fill_sparse_cut(terrain, cut, hit, GRENADE_CELLS - removed.len()) {
-            damage.include_with_margin(cell);
-            removed.push(cell);
-        }
-    }
-    if removed.is_empty() {
-        return None;
-    }
-    let mut cut_mask = vec![false; damage.volume()];
-    for &cell in &removed {
-        if let Some(index) = damage.index(cell) {
-            cut_mask[index] = true;
-        }
-    }
-    Some(FracturePlan {
-        damage,
-        removed,
-        cut_mask,
-        release_border,
-        sphere_limit: match edit {
-            Edit::Sphere { center, radius, .. } => Some((
-                Cell(center),
-                ((radius + SPHERE_FRACTURE_MARGIN) as i32).pow(2),
-            )),
-            Edit::Impact { cell, .. } => Some((Cell(cell), impact_radius.pow(2))),
-            _ => None,
-        },
-        impact_load: match edit {
-            Edit::Impact {
-                force_n,
-                energy_j_kg,
-                ..
-            } => Some(ImpactLoad {
-                force_n,
-                energy_j_kg,
-            }),
-            _ => None,
-        },
-        seed,
-        patterns: std::array::from_fn(|_| None),
-        regions: vec![NO_REGION; damage.volume()],
-        rim: Vec::new(),
-        cursor: 0,
-        faces: Vec::new(),
-    })
 }
 
 #[derive(serde::Serialize)]
 pub(crate) struct FracturePlan {
+    pub(crate) queued_step: u64,
     damage: RegionBox,
     pub(crate) removed: Vec<Cell>,
     cut_mask: Vec<bool>,
@@ -263,41 +368,44 @@ pub(crate) struct FracturePlan {
     seed: u64,
     patterns: [Option<Voronoi>; crate::material::REGION_SLOTS],
     regions: Vec<usize>,
-    rim: Vec<(u64, usize)>,
+    rim: std::collections::BTreeSet<(u64, usize)>,
+    pattern_pending: Option<usize>,
     cursor: usize,
     faces: Vec<Face>,
 }
 
 impl FracturePlan {
-    pub(crate) fn intersects(&self, members: &[Voxel]) -> bool {
+    pub(crate) fn check_intersection(
+        &self,
+        members: &[Voxel],
+        cursor: &mut usize,
+        visits: usize,
+    ) -> (bool, bool) {
         let [x, y, z] = self.damage.min.0;
         let [width, height, depth] = self.damage.size.0;
         let Some(first) = members.first() else {
-            return false;
+            return (false, true);
         };
         let first_z = z.max(first.cell.0[2]);
         let last_z = (z + depth - 1).min(members.last().unwrap().cell.0[2]);
         if first_z > last_z {
-            return false;
+            return (false, true);
         }
-        let rows = (last_z - first_z + 1) * height;
-        if members.len() <= rows as usize {
-            return members
-                .iter()
-                .any(|voxel| self.damage.index(voxel.cell).is_some());
-        }
-        for z in first_z..=last_z {
-            for y in y..y + height {
+        let rows = ((last_z - first_z + 1) * height) as usize;
+        let len = members.len().min(rows);
+        let end = (*cursor + visits).min(len);
+        let touches = if members.len() <= rows {
+            members[*cursor..end].iter().any(|voxel| self.damage.index(voxel.cell).is_some())
+        } else {
+            (*cursor..end).any(|row| {
+                let z = first_z + row as i32 / height;
+                let y = y + row as i32 % height;
                 let i = members.partition_point(|voxel| voxel.cell.order_zyx() < [z, y, x]);
-                if members
-                    .get(i)
-                    .is_some_and(|voxel| voxel.cell.order_zyx() < [z, y, x + width])
-                {
-                    return true;
-                }
-            }
-        }
-        false
+                members.get(i).is_some_and(|voxel| voxel.cell.order_zyx() < [z, y, x + width])
+            })
+        };
+        *cursor = end;
+        (touches, end == len)
     }
 
     pub(crate) fn affected_blocks(&self) -> impl Iterator<Item = Cell> {
@@ -340,21 +448,29 @@ impl FracturePlan {
         // Charge groups of cells and keep the ordering of both passes.
         const FRACTURE_VISITS_PER_UNIT: usize = 16;
         while self.cursor < 2 * volume {
+            if let Some(slot) = self.pattern_pending {
+                let pattern = self.patterns[slot].as_mut().unwrap();
+                if !pattern.advance_seeds(self.seed, budget) {
+                    return None;
+                }
+                self.pattern_pending = None;
+            }
             if !budget.try_charge(1) {
                 return None;
             }
             let visits = (2 * volume - self.cursor).min(FRACTURE_VISITS_PER_UNIT);
             for _ in 0..visits {
                 if self.cursor == volume {
-                    self.rim.sort_unstable();
-                    for &(_, index) in self.rim.iter().take(RIM_CHIPS) {
+                    for &(_, index) in &self.rim {
                         self.regions[index] = usize::MAX / 2 + index;
                     }
                 }
                 let index = self.cursor % volume;
                 let cell = self.damage.cell_at(index);
                 if self.cursor < volume {
-                    self.assign_region(terrain, cell, index);
+                    if !self.assign_region(terrain, cell, index) {
+                        break;
+                    }
                 } else {
                     self.release_faces(terrain, cell, index);
                 }
@@ -364,33 +480,33 @@ impl FracturePlan {
         Some(std::mem::take(&mut self.faces))
     }
 
-    fn assign_region(&mut self, terrain: &Terrain, cell: Cell, index: usize) {
+    fn assign_region(&mut self, terrain: &Terrain, cell: Cell, index: usize) -> bool {
         if cell.0[1] == 0
             || self.cut_mask[index]
             || self
                 .sphere_limit
                 .is_some_and(|(center, limit)| distance_squared(cell, center) > limit)
         {
-            return;
+            return true;
         }
         let Some(material_id) = terrain.material_at(cell) else {
-            return;
+            return true;
         };
         if self
             .impact_load
             .as_ref()
             .is_some_and(|load| !crate::impact::breaks(material_id, load.force_n, load.energy_j_kg))
         {
-            return;
+            return true;
         }
         let id = crate::material::region_slot(material_id);
-        let pattern = self.patterns[id].get_or_insert_with(|| {
-            Voronoi::new(
-                self.seed,
-                self.damage,
-                crate::material::material(material_id).fracture_cells,
-            )
-        });
+        let Some(pattern) = &self.patterns[id] else {
+            self.patterns[id] = Some(Voronoi::unseeded(
+                self.damage, crate::material::material(material_id).fracture_cells,
+            ));
+            self.pattern_pending = Some(id);
+            return false;
+        };
         self.regions[index] = pattern.region(cell) * crate::material::REGION_SLOTS + id;
         if self.release_border
             && (0..3).any(|axis| {
@@ -399,9 +515,12 @@ impl FracturePlan {
                     .any(|sign| self.removed_at(cell.offset(axis, sign)))
             })
         {
-            self.rim
-                .push((spatial_hash(self.seed ^ 0x0dce_ba5e, cell), index));
+            self.rim.insert((spatial_hash(self.seed ^ 0x0dce_ba5e, cell), index));
+            if self.rim.len() > RIM_CHIPS {
+                self.rim.pop_last();
+            }
         }
+        true
     }
 
     fn release_faces(&mut self, terrain: &Terrain, cell: Cell, index: usize) {
@@ -436,13 +555,18 @@ impl FracturePlan {
 }
 
 #[cfg(test)]
-fn changes(terrain: &Terrain, seed: u64, edit: Edit) -> Changes {
-    let Some(mut plan) = plan(terrain, seed, edit) else {
+fn changes(terrain: &Terrain, seed: u64, edit: Edit, fracture_slice: usize) -> Changes {
+    let Some(mut edit) = FractureEdit::new(terrain, edit) else {
         return Changes::default();
     };
-    let released_faces = plan
-        .advance(terrain, &mut crate::work::WorkBudget::new(usize::MAX))
-        .unwrap();
+    let mut work = crate::work::WorkBudget::new(usize::MAX);
+    assert!(edit.advance(terrain, &mut work));
+    let Some(mut plan) = edit.finish(seed, 0) else {
+        return Changes::default();
+    };
+    let released_faces = (0..1_000_000)
+        .find_map(|_| plan.advance(terrain, &mut WorkBudget::new(fracture_slice)))
+        .expect("fracture generation makes progress at each positive slice");
     Changes {
         removed: plan.removed,
         released_faces,
@@ -470,24 +594,6 @@ fn grenade_cut(terrain: &Terrain, hit: Cell) -> RegionBox {
     RegionBox::new(min, GRENADE_SIZE)
 }
 
-fn fill_sparse_cut(
-    terrain: &Terrain,
-    cut: RegionBox,
-    hit: Cell,
-    missing: usize,
-) -> impl Iterator<Item = Cell> {
-    // Overhangs and stepped faces may have air inside the primary cut.
-    // Fill the remaining budget with nearby occupied cells, leaving the base anchored.
-    let radius = [20, 16, 20];
-    let min = std::array::from_fn(|axis| hit.0[axis] - radius[axis]);
-    let mut nearby: Vec<_> = RegionBox::new(min, radius.map(|r| 2 * r + 1))
-        .cells()
-        .filter(|&cell| cell.0[1] > 0 && cut.index(cell).is_none() && terrain.contains(cell))
-        .collect();
-    nearby.sort_unstable_by_key(|&cell| (distance_squared(cell, hit), cell.order_zyx()));
-    nearby.into_iter().take(missing)
-}
-
 #[derive(serde::Serialize)]
 pub(crate) struct Voronoi {
     tiles: RegionBox,
@@ -497,6 +603,12 @@ pub(crate) struct Voronoi {
 
 impl Voronoi {
     pub(crate) fn new(seed: u64, damage: RegionBox, tile_size: [i32; 3]) -> Self {
+        let mut pattern = Self::unseeded(damage, tile_size);
+        pattern.advance_seeds(seed, &mut WorkBudget::new(usize::MAX));
+        pattern
+    }
+
+    pub(crate) fn unseeded(damage: RegionBox, tile_size: [i32; 3]) -> Self {
         let first = tile_at(damage.min, tile_size);
         let last = tile_at(
             Cell(std::array::from_fn(|axis| {
@@ -508,15 +620,25 @@ impl Voronoi {
             first.0.map(|v| v - 1),
             std::array::from_fn(|axis| last.0[axis] - first.0[axis] + 3),
         );
-        let seeds = tiles
-            .cells()
-            .map(|tile| tile_center(seed, tile, tile_size))
-            .collect();
         Self {
             tiles,
-            seeds,
+            seeds: Vec::new(),
             tile_size,
         }
+    }
+
+    pub(crate) fn advance_seeds(&mut self, seed: u64, work: &mut WorkBudget) -> bool {
+        let total = self.tiles.volume();
+        while self.seeds.len() < total {
+            if !work.try_charge(1) {
+                return false;
+            }
+            let end = (self.seeds.len() + 16).min(total);
+            for index in self.seeds.len()..end {
+                self.seeds.push(tile_center(seed, self.tiles.cell_at(index), self.tile_size));
+            }
+        }
+        true
     }
 
     pub(crate) fn region(&self, cell: Cell) -> usize {
@@ -631,9 +753,9 @@ mod tests {
         let terrain = terrain();
         let hit = [41, 41, 41];
         let edit = Edit::Grenade { cell: hit };
-        let first = changes(&terrain, DEFAULT_SEED, edit);
-        let repeat = changes(&terrain, DEFAULT_SEED, edit);
-        let other_seed = changes(&terrain, DEFAULT_SEED + 1, edit);
+        let first = changes(&terrain, DEFAULT_SEED, edit, usize::MAX);
+        let repeat = changes(&terrain, DEFAULT_SEED, edit, 1);
+        let other_seed = changes(&terrain, DEFAULT_SEED + 1, edit, usize::MAX);
         assert_eq!(first.removed.len(), 5000);
         assert!(first.removed.contains(&Cell(hit)));
         assert_eq!(first.removed, repeat.removed);

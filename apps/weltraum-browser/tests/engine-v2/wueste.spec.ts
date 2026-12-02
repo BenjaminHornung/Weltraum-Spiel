@@ -95,14 +95,19 @@ async function inspectEdit(page: Page, path: (file:string)=>string) {
   await page.getByLabel(site.title,{exact:true}).click({position});
   await page.waitForFunction(()=>window.__engineV2!.steps.some(s=>s.edits.includes("sphere")),undefined,{timeout:10_000});
   await page.waitForFunction(()=>{
-    const p=window.__engineV2!, s=p.steps.find(s=>s.edits.includes("sphere"))!;
-    return p.frames.some(f=>f.step>=s.report.step+5 && f.completedAt!==undefined);
+    const p=window.__engineV2!;
+    const complete=p.steps.find(({report:r})=>r.directRemovedCellsTotal>0 && r.editsWaiting===0 && r.editsInProgress===0);
+    return complete && p.frames.some(f=>f.step>=complete.report.step+5 && f.completedAt!==undefined);
   });
   const after=await saveProductImage(page,path("sand-nachher.png"));
   const edit=await page.evaluate(()=>{
-    const p=window.__engineV2!, s=p.steps.find(s=>s.edits.includes("sphere"))!;
-    const shown=p.frames.find(f=>f.shown.some(update=>update.step===s.report.step));
-    return {input:p.inputs.at(-1),core:s,frame:shown};
+    const p=window.__engineV2!, offered=p.steps.find(s=>s.edits.includes("sphere"))!;
+    const applied=p.steps.filter(({report:r})=>r.step>=offered.report.step && r.removedCells>0);
+    const first=applied[0].report.step, last=applied.at(-1)!.report.step;
+    const shown=p.frames.find(f=>f.shown.some(update=>update.step>=first && update.step<=last));
+    return {input:p.inputs.at(-1),core:offered,frame:shown,
+      application:{firstStep:first,lastStep:last,removed:applied.at(-1)!.report.directRemovedCellsTotal,
+        blocks:applied.reduce((sum,s)=>sum+s.changes.blocks,0)}};
   });
   const profile=parseTerrainProfile(profileData);
   await loadTerrainProfileAssets(profile,async url=>new Uint8Array(await readFile(url)).buffer);
@@ -126,8 +131,9 @@ async function inspectEdit(page: Page, path: (file:string)=>string) {
   },{images:[before.toString("base64"),after.toString("base64")],position});
   await writeFile(path("sand-eingriff.json"),JSON.stringify({position,material,changedPixels:changed,...edit},null,2));
   expect(material,"source voxel material at click").toBe(3);
-  expect(edit.core.report.removedCells).toBeGreaterThan(0);
-  expect(edit.core.changes.blocks).toBeGreaterThan(0);
+  expect(cell).toEqual([213,41,180]);
+  expect(edit.application.removed).toBe(6213);
+  expect(edit.application.blocks).toBeGreaterThan(0);
   expect(edit.frame).toBeDefined();
   expect(changed).toBeGreaterThan(0);
 }

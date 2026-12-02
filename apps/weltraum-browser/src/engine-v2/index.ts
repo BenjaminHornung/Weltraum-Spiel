@@ -96,7 +96,7 @@ export async function startEngineV2(params: URLSearchParams) {
   const particleCanvas = document.createElement("canvas");
   particleCanvas.className = "sprengplatz-particles";
   particleCanvas.setAttribute("aria-hidden", "true");
-  const particles = createParticles(particleCanvas);
+  const particles = createParticles(particleCanvas, city, site || undefined);
   const panel = document.createElement("section");
   panel.className = "sprengplatz-controls";
   const title = document.createElement("h1");

@@ -16,17 +16,23 @@ pub struct BoxCells {
 }
 
 pub fn bounds(members: &[Voxel]) -> BoxCells {
-    let mut min = members[0].cell;
-    let mut max = min;
+    let mut bounds = BoxCells::at(members[0].cell);
     for voxel in members {
-        for axis in 0..3 {
-            min.0[axis] = min.0[axis].min(voxel.cell.0[axis]);
-            max.0[axis] = max.0[axis].max(voxel.cell.0[axis]);
-        }
+        bounds.include(voxel.cell);
     }
-    BoxCells {
-        min,
-        max: Cell(max.0.map(|v| v + 1)),
+    bounds
+}
+
+impl BoxCells {
+    pub(crate) fn at(cell: Cell) -> Self {
+        Self { min: cell, max: Cell(cell.0.map(|v| v + 1)) }
+    }
+
+    pub(crate) fn include(&mut self, cell: Cell) {
+        for axis in 0..3 {
+            self.min.0[axis] = self.min.0[axis].min(cell.0[axis]);
+            self.max.0[axis] = self.max.0[axis].max(cell.0[axis] + 1);
+        }
     }
 }
 
@@ -65,7 +71,7 @@ pub fn exact_boxes(members: &[Voxel]) -> Vec<BoxCells> {
     boxes
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Default, serde::Serialize)]
 #[cfg_attr(test, derive(Deserialize), serde(rename_all = "camelCase"))]
 pub struct Mass {
     pub total_mass_kg: f64,
@@ -83,22 +89,35 @@ fn voxel_center(voxel: &Voxel, origin: Cell) -> [f64; 3] {
 }
 
 pub fn mass_from_cells(members: &[Voxel], origin: Cell) -> Mass {
-    let mut total_mass_kg = 0.0;
-    let mut moment = [0.0; 3];
+    let mut mass = Mass::default();
     for voxel in members {
+        mass.add_moment(voxel, origin);
+    }
+    mass.finish_center();
+    for voxel in members {
+        mass.add_inertia(voxel, origin);
+    }
+    mass
+}
+
+impl Mass {
+    pub(crate) fn add_moment(&mut self, voxel: &Voxel, origin: Cell) {
         let mass = voxel_mass(voxel);
-        total_mass_kg += mass;
-        for (sum, center) in moment.iter_mut().zip(voxel_center(voxel, origin)) {
+        self.total_mass_kg += mass;
+        for (sum, center) in self.center.iter_mut().zip(voxel_center(voxel, origin)) {
             *sum += mass * center;
         }
     }
-    let center = moment.map(|value| value / total_mass_kg);
-    let mut inertia = [0.0; 6];
-    let self_inertia = CELL_METERS.powi(2) / 6.0;
-    for voxel in members {
+
+    pub(crate) fn finish_center(&mut self) {
+        self.center = self.center.map(|value| value / self.total_mass_kg);
+    }
+
+    pub(crate) fn add_inertia(&mut self, voxel: &Voxel, origin: Cell) {
         let mass = voxel_mass(voxel);
         let position = voxel_center(voxel, origin);
-        let [x, y, z] = std::array::from_fn(|axis| position[axis] - center[axis]);
+        let [x, y, z] = std::array::from_fn(|axis| position[axis] - self.center[axis]);
+        let self_inertia = CELL_METERS.powi(2) / 6.0;
         let terms = [
             self_inertia + y * y + z * z,
             self_inertia + x * x + z * z,
@@ -107,13 +126,8 @@ pub fn mass_from_cells(members: &[Voxel], origin: Cell) -> Mass {
             -x * z,
             -y * z,
         ];
-        for (sum, term) in inertia.iter_mut().zip(terms) {
+        for (sum, term) in self.inertia.iter_mut().zip(terms) {
             *sum += mass * term;
         }
-    }
-    Mass {
-        total_mass_kg,
-        center,
-        inertia,
     }
 }

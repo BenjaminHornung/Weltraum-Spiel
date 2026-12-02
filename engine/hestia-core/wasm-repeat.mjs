@@ -77,9 +77,11 @@ function run(scenario, recording) {
       above25 += Number(report.totalMs > 25);
       assert.ok(report.maxTerrainPenetrationM <= 0.25,
         `${scenario} penetrated ${report.maxTerrainPenetrationM} m in step ${report.step}`);
-      assert.equal(report.terrainCells + report.bodyCells + report.particleCells + report.directRemovedCellsTotal + report.unspawnedCells,
+      assert.equal(report.terrainCells + report.bodyCells + report.particleCells +
+        report.directRemovedCellsTotal + report.implicitLostCellsTotal + report.unspawnedCells,
         report.initialCells, `${scenario} cell balance at step ${step}`);
-      assert.equal(report.terrainMassKg + report.bodyMassKg + report.particleMassKg + report.directRemovedMassKg + report.unspawnedMassKg,
+      assert.equal(report.terrainMassKg + report.bodyMassKg + report.particleMassKg +
+        report.directRemovedMassKg + report.implicitLostMassKg + report.unspawnedMassKg,
         report.initialMassKg, `${scenario} mass balance at step ${step}`);
       reports.push(Object.fromEntries(Object.entries(report).filter(([name]) => !name.endsWith("Ms"))));
       if (step + 1 === steps) stateHash = world.state_hash();

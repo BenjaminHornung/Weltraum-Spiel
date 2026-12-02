@@ -1,0 +1,122 @@
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: associated function `city_view` is never used
+    --> src\physics.rs:1494:19
+     |
+1452 | impl World {
+     | ---------- associated function in this implementation
+...
+1494 |     pub(crate) fn city_view(seed: u64, bytes: &[u8]) -> Result<Self, String> {
+     |                   ^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `new` is never used
+    --> src\structure.rs:1087:12
+     |
+1072 | impl ConnectivitySearch {
+     | ----------------------- associated function in this implementation
+...
+1087 |     pub fn new(changes: &AppliedChanges, seeds: Vec<Cell>) -> Self {
+     |            ^^^
+
+warning: linker stdout:    Creating library E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\hestia_core.dll.lib and object E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\hestia_core.dll.exp
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `hestia-core` (lib) generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 1m 19s
+     Running unittests src\lib.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-2e6f964318fd9563.exe)
+
+running 68 tests
+test haufen::tests::crossing_uses_rim_height_at_the_wall_instead_of_final_height ... ok
+test material::tests::city_material_ids_and_pattern_slots_are_stable ... ok
+test physics::edits::tests::low_budget_collider_preparation_leaves_terrain_and_shape_in_sync ... ok
+test physics::edits::tests::release_invalidation_keeps_fifo_and_seeds_surviving_cells_at_original_age ... ok
+test physics::ownership_tests::body_impact_uses_the_original_material_coordinates_at_the_audited_y_boundary ... ok
+test bauwerke::tests::expanded_reference_geometry_and_every_support_match_the_python_fixtures ... ok
+test physics::edits::tests::radius_sixteen_and_backlog_drain_in_fifo_slices ... ok
+test physics::ownership_tests::detached_ring_keeps_its_crack_when_a_second_hit_removes_the_other_path ... ok
+test physics::ownership_tests::returned_pages_preserve_weld_order_support_roles_and_source_revisions ... ok
+test physics::ownership_tests::direct_edit_backlog_leaves_work_for_body_fracture_and_retirement ... ok
+test physics::ownership_tests::raised_rotated_support_under_sleeping_two_support_beam_survives_a_lost_contact_patch ... ok
+test physics::ownership_tests::return_group_over_the_ceiling_keeps_its_owner_and_leaves_other_groups_runnable ... ok
+test physics::state_hash::tests::replay_hash_distinguishes_velocity_and_future_work_at_the_same_pose ... ok
+test physics::tests::a_fast_body_substeps_only_if_its_sweep_can_touch_terrain_or_a_body ... ok
+test physics::tests::angular_sweep_bounds_occupied_voxels_about_the_rotated_bodys_mass_center ... ok
+test physics::tests::audit_beam_rechecks_the_seventeen_cell_remainder_under_budget ... ok
+test physics::state_hash::tests::replay_hash_retains_particle_trajectories_after_delivery ... ok
+test physics::tests::a_local_hall_roof_hole_does_not_release_distant_roof_cells ... ok
+test physics::tests::collider_only_rebuild_does_not_republish_the_terrain_block ... ok
+test physics::tests::actual_drop_breaks_only_with_enough_energy_and_contact_force ... ok
+test physics::tests::disconnected_queue_keeps_age_distance_and_position_order_across_slices ... ok
+test physics::tests::building_stays_whole_until_contact_then_fractures_with_exact_balance ... ok
+test physics::tests::cut_preserves_ownership_and_mass_through_release_and_return ... ok
+test physics::tests::lagoon_returns_an_error_for_an_isolated_floating_rock ... ok
+test physics::tests::debris_below_the_playable_floor_frees_capacity_without_losing_mass ... ok
+test physics::tests::large_plate_keeps_terrain_ownership_while_its_collider_is_prepared ... ok
+test physics::tests::overlapping_edit_preserves_detachment_age_before_release_handoff ... ok
+test physics::tests::editing_a_block_seam_keeps_unaffected_collider_shapes ... ok
+test physics::tests::oversized_impact_drains_bodies_and_particles_within_the_250_unit_policy ... ok
+test physics::tests::particles_preserve_material_centers_and_cap_each_emission ... ok
+test physics::tests::overloaded_release_drains_fragments_in_queue_order ... ok
+test physics::tests::pinned_parry_panics_when_two_internal_chunks_are_emptied - should panic ... ok
+test physics::tests::persistent_overload_drains_a_large_release_in_bounded_particles ... ok
+test physics::tests::grenade_releases_nearest_fragments_before_farther_ones ... ok
+test physics::tests::release_discards_prepared_collider_after_a_change_in_its_block ... ok
+test physics::tests::only_the_house_side_loss_brings_down_the_house ... ok
+test physics::tests::return_remnants_report_loss_at_the_body_pose_by_material ... ok
+test physics::tests::sleeping_body_that_cannot_fit_a_return_keeps_its_cells_without_rasterizing ... ok
+test physics::tests::repeated_spheres_empty_the_release_queue_and_retire_sleepers ... ok
+test physics::tests::sparse_release_larger_than_a_full_budget_falls_back_without_cell_loss ... ok
+test physics::tests::staged_release_refreshes_changed_occupancy_and_new_seam_neighbors ... ok
+test physics::tests::retiring_a_fragment_leaves_unaffected_sleeper_on_same_block_asleep ... ok
+test physics::tests::sleeping_stack_returns_its_support_before_the_top ... ok
+test physics::tests::waking_a_neighbor_preserves_the_awake_parents_slot_for_its_largest_child ... ok
+test physics::toy_container::tests::delivered_groups_preserve_source_cells_and_settle_after_the_game_action ... ok
+test physics::toy_container::tests::gripper_rotates_the_selection_then_gravity_drops_it_onto_contacts ... ok
+test physics::tests::structural_impact_order_ignores_timing_telemetry ... ok
+test physics::tests::waiting_fragments_still_become_bodies_below_the_limit ... ok
+test stability::tests::a_balanced_beam_sheds_only_the_overlength_regions ... ok
+test stability::tests::a_side_attached_rock_ledge_supports_a_beam_until_its_last_rock_face_opens ... ok
+test stability::tests::losing_one_support_tips_a_connected_span_but_a_small_hole_does_not ... ok
+test stability::tests::raised_rock_supports_contribute_at_their_actual_contacts ... ok
+test stability::tests::undercut_sand_separates_while_lateral_rock_stays_anchored ... ok
+test structure::lagoon::tests::lagoon_rock_ledge_supports_building_until_its_last_terrain_face_opens ... ok
+test structure::lagoon::tests::material_updates_preserve_occupied_replacements_uniform_blocks_and_empty_blocks ... ok
+test structure::tests::a_cold_block_search_does_not_build_all_labels_on_its_first_unit ... ok
+test structure::tests::dense_seed_rows_keep_lattice_order_across_negative_coordinates_and_word_seams ... ok
+test structure::tests::filled_column_only_supports_the_upper_blocks_across_an_intact_seam ... ok
+test structure::tests::releasing_a_face_detaches_an_otherwise_anchored_neighbor ... ok
+test sprengplatz::tests::grenade_on_sparse_overhang_repeats_its_fracture_pattern_for_the_same_seed ... ok
+test structure::voxel_scene::tests::measure_idle_snapshot_handoff ... ignored, native S01 timing experiment; run explicitly in release mode
+test structure::voxel_scene::tests::delivered_scene_preserves_occupied_cells_and_floor_connection ... ok
+test reference::typescript_component_index_reference ... ok
+test structure::voxel_scene::tests::preserves_labels_and_requires_face_connection_to_floor ... ok
+test structure::voxel_scene::tests::rejects_overlaps_and_unassigned_labels ... ok
+test structure::voxel_scene::tests::original_s01_passes_the_unmodified_initial_standing_rule ... ok
+test structure::voxel_scene::tests::original_s01_remains_idle_for_120_steps ... ok
+test physics::tests::repeat_sphere_replay_is_independent_of_measured_physics_time ... ok
+
+test result: ok. 67 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 11.29s
+
+     Running unittests src\bin\sprengplatz.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\sprengplatz-3b660d1558c2fec0.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\continuous_damage.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\continuous_damage-e5e420e6af57b37f.exe)
+
+running 3 tests
+test one_slot_replaces_the_broken_roof_with_a_smaller_child_and_debris ... ok
+test large_fracture_finishes_without_borrowing_work_from_a_future_step ... ok
+test distant_cuts_and_empty_commands_allow_roof_release_and_impact ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+
+   Doc-tests hestia_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

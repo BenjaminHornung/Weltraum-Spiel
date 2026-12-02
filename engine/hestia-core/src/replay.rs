@@ -79,11 +79,13 @@ impl Case {
                     + report.body_cells
                     + report.particle_cells
                     + report.direct_removed_cells_total
+                    + report.implicit_lost_cells_total
                 || report.initial_mass_kg
                     != report.terrain_mass_kg
                         + report.body_mass_kg
                         + report.particle_mass_kg
                         + report.direct_removed_mass_kg
+                        + report.implicit_lost_mass_kg
             {
                 return Err(format!(
                     "{self:?}: cell or mass balance failed in step {}",

@@ -20,7 +20,7 @@ const matrix = process.env.HESTIA_CITY_MATRIX === "1";
 const threadCounts = (process.env.HESTIA_CITY_THREADS ?? "0").split(",");
 if (threadCounts.some(value => !["0", "1", "2", "4", "6"].includes(value))) throw new Error("Invalid city thread count");
 const takePictures = !imageless && !matrix;
-const restHash = "6f76970cfcf45fd7";
+const restHash = "7fd9c552ee0ef1b9";
 const cityCells = 2_946_022;
 // Native reference values of the planner (directly removed cells, cells released by the standing rule).
 const planner: Record<CityCaseId, { removed: number; released?: number }> = {
@@ -56,7 +56,7 @@ if (soft) {
 
 interface Row {
   step: number; totalMs: number; physicsMs: number; callMs: number; initial: number; terrain: number; bodyCells: number;
-  particleCells: number; removed: number; unspawned: number; released: number; bodyCount: number; active: number;
+  particleCells: number; removed: number; implicitLost: number; unspawned: number; released: number; bodyCount: number; active: number;
   queue: number; hash?: string;
   phases?: Record<Phase, number>;
 }
@@ -105,14 +105,16 @@ async function picture(page: import("@playwright/test").Page, step: number, path
 const rows = (page: import("@playwright/test").Page, includePhases = false): Promise<Row[]> => page.evaluate(fields => window.__engineV2!.steps.map(({ report: r, startedAt, endedAt }) => ({
   step: r.step, totalMs: r.totalMs, physicsMs: r.physicsMs, callMs: endedAt - startedAt, initial: r.initialCells,
   terrain: r.terrainCells, bodyCells: r.bodyCells, particleCells: r.particleCells, removed: r.directRemovedCellsTotal,
-  unspawned: r.unspawnedCells, released: r.stabilityReleasedCells, bodyCount: r.bodyCount, active: r.activeBodies,
+  implicitLost: r.implicitLostCellsTotal, unspawned: r.unspawnedCells, released: r.stabilityReleasedCells,
+  bodyCount: r.bodyCount, active: r.activeBodies,
   queue: r.releaseQueueLength, hash: r.stateHash,
   phases: fields.length ? Object.fromEntries(fields.map(field => [field, (r as typeof r & Record<Phase, number>)[field]])) as Record<Phase, number> : undefined,
 })), includePhases ? phases : []);
 
 function balance(list: Row[]) {
-  return list.filter(r => r.initial !== r.terrain + r.bodyCells + r.particleCells + r.removed + r.unspawned)
-    .map(r => ({ step: r.step, initial: r.initial, sum: r.terrain + r.bodyCells + r.particleCells + r.removed + r.unspawned }));
+  return list.map(r => ({ step: r.step, initial: r.initial,
+    sum: r.terrain + r.bodyCells + r.particleCells + r.removed + r.implicitLost + r.unspawned }))
+    .filter(r => r.initial !== r.sum);
 }
 
 for (const threads of threadCounts) for (const variant of ["scalar", "simd"] as const) {
@@ -229,7 +231,8 @@ for (const threads of threadCounts) for (const variant of ["scalar", "simd"] as 
       try {
         run = summarizeCityRun(list.map(r => ({ step: r.step, totalMs: r.totalMs, physicsMs: r.physicsMs, stateHash: r.hash,
           initialCells: r.initial, terrainCells: r.terrain, bodyCells: r.bodyCells, particleCells: r.particleCells,
-          directRemovedCellsTotal: r.removed, unspawnedCells: r.unspawned, activeBodies: r.active, bodyCount: r.bodyCount })),
+          directRemovedCellsTotal: r.removed, implicitLostCellsTotal: r.implicitLost, unspawnedCells: r.unspawned,
+          activeBodies: r.active, bodyCount: r.bodyCount })),
         frames, endStep, cityCells);
       } catch (error) { runError = String(error); }
       const quietFrom = (test: (r: Row) => boolean) => {
@@ -275,6 +278,7 @@ for (const threads of threadCounts) for (const variant of ["scalar", "simd"] as 
         verlauf: { schritt: list.map(r => r.step), gesamtMs: list.map(r => r.totalMs), physikMs: list.map(r => r.physicsMs),
           koerperzellen: list.map(r => r.bodyCells), partikelzellen: list.map(r => r.particleCells), koerper: list.map(r => r.bodyCount),
           wach: list.map(r => r.active), gelaende: list.map(r => r.terrain), direktEntfernt: list.map(r => r.removed),
+          implizitVerloren: list.map(r => r.implicitLost),
           nichtErzeugt: list.map(r => r.unspawned), geloest: list.map(r => r.released), warteschlange: list.map(r => r.queue) },
         seitenfehler: errors,
       };

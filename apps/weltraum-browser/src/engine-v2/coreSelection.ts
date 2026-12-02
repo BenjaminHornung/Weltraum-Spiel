@@ -9,7 +9,21 @@ export interface CoreChoice {
   reason: CoreReason;
   calibrationMs?: number;
   poolInitMs?: number;
+  constructionTimings?: WorldConstructionTimings;
   fallbackError?: string;
+}
+
+export interface WorldConstructionTimings {
+  coreTotalMs: number;
+  inputPreparationMs?: number;
+  structurePreparationMs?: number;
+  standingValidationMs?: number;
+  settlementPreparationMs?: number;
+  colliderPreparationMs?: number;
+  initialPhysicsMs?: number;
+  sliceCount?: number;
+  peakSliceWorkUnits?: number;
+  peakSliceMs?: number;
 }
 
 interface CachedCore {

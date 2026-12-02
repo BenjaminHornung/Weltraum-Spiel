@@ -1,0 +1,42 @@
+[WebServer] (node:47984) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node.EXE --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:9176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\engine-v2\harte-grenzen.spec.ts:80:3 › F4 simd-6t (9.3s)
+  x  2 tests\engine-v2\harte-grenzen.spec.ts:80:3 › hall-spheres simd-6t (9.8s)
+(node:47680) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok 3 tests\engine-v2\harte-grenzen.spec.ts:80:3 › F4 simd-6t (7.4s)
+  ok 4 tests\engine-v2\harte-grenzen.spec.ts:80:3 › hall-spheres simd-6t (10.2s)
+(node:49012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok 5 tests\engine-v2\harte-grenzen.spec.ts:80:3 › F4 simd-6t (7.2s)
+  ok 6 tests\engine-v2\harte-grenzen.spec.ts:80:3 › hall-spheres simd-6t (8.5s)
+
+
+  1) tests\engine-v2\harte-grenzen.spec.ts:80:3 › hall-spheres simd-6t ─────────────────────────────
+
+    Error: G2 schlechteste Sekunde höchstens 8 ms je Schritt
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      287 |       expect.soft(admissionErrors, "A1 Warteschlange je Schritt vollständig gebucht").toEqual([]);
+      288 |       if (summary.checks.worstAverageLe8 !== null) {
+    > 289 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+          |                                                                                                          ^
+      290 |       }
+      291 |       if (fixture.id === "sphere-burst") {
+      292 |         expect.soft(editAdmission, "A1 alle 20 Eingaben ohne Verlust").toMatchObject({
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:289:106
+
+    Error Context: ..\..\docs\hestia\engine-v2\phase-4\harte-grenzen\rohdaten\performance\pruefung-zeitfenster\playwright\harte-grenzen-hall-spheres-simd-6t\error-context.md
+
+  1 failed
+    tests\engine-v2\harte-grenzen.spec.ts:80:3 › hall-spheres simd-6t ──────────────────────────────
+  5 passed (55.2s)

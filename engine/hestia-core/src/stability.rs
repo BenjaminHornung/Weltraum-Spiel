@@ -1,9 +1,10 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use crate::material::{cell_mass, material};
 use crate::sprengplatz::material_region;
 use crate::structure::{
-    AppliedChanges, CELL_METERS, Cell, Face, GroundRole, Terrain, Voxel, neighbors,
+    AppliedChanges, BlockCellSet, CELL_METERS, Cell, Face, GroundRole, SearchSeeds, Terrain, Voxel,
+    neighbors,
 };
 use crate::work::WorkBudget;
 
@@ -27,6 +28,7 @@ pub(crate) fn initial_standing_check(
     (search, result)
 }
 
+#[derive(Default)]
 pub(crate) struct StructureRegions {
     cells: HashMap<Cell, StructureCellRegions>,
 }
@@ -38,24 +40,12 @@ struct StructureCellRegions {
 }
 
 impl StructureRegions {
-    pub(crate) fn prepare(terrain: &Terrain, seed: u64) -> Self {
-        let cells = terrain
-            .structure_cells()
-            .into_iter()
-            .map(|cell| {
-                let material_id = terrain.material_at(cell).unwrap();
-                let voxel = Voxel { cell, material_id };
-                (
-                    cell,
-                    StructureCellRegions {
-                        material_id,
-                        fine: material_region(seed, voxel, 1),
-                        coarse: material_region(seed, voxel, 4),
-                    },
-                )
-            })
-            .collect();
-        Self { cells }
+    pub(crate) fn prepare_cell(&mut self, voxel: Voxel, seed: u64) {
+        self.cells.insert(voxel.cell, StructureCellRegions {
+            material_id: voxel.material_id,
+            fine: material_region(seed, voxel, 1),
+            coarse: material_region(seed, voxel, 4),
+        });
     }
 
     fn get(&self, voxel: Voxel) -> Option<&StructureCellRegions> {
@@ -68,30 +58,48 @@ impl StructureRegions {
 #[derive(serde::Serialize)]
 pub(crate) struct StabilitySearch {
     seed: u64,
-    seeds: Vec<Cell>,
-    next_seed: usize,
-    #[serde(serialize_with = "crate::checksum::sorted_set")]
-    visited: HashSet<Cell>,
+    seeds: SearchSeeds,
+    explicit: Option<Vec<Cell>>,
+    #[serde(serialize_with = "serialize_visited")]
+    visited: BlockCellSet,
     ground: GroundSearch,
     component: Option<Component>,
+    completed: Option<Separation>,
+    merged_faces: usize,
+    merged_remainder: usize,
     result: Separation,
 }
 
+fn serialize_visited<S: serde::Serializer>(visited: &BlockCellSet, serializer: S) -> Result<S::Ok, S::Error> {
+    serde::Serialize::serialize(&visited.cells().collect::<BTreeSet<_>>(), serializer)
+}
+
 impl StabilitySearch {
-    pub(crate) fn checked_structure_cells(self) -> Vec<Cell> {
-        let mut cells: Vec<_> = self.visited.into_iter().collect();
-        crate::structure::sort_unique_seeds(&mut cells);
-        cells
+    pub(crate) fn visited(&self, cell: Cell) -> bool {
+        self.visited.contains(cell)
     }
 
-    pub(crate) fn retain_seeds(&mut self, mut retain: impl FnMut(Cell) -> bool) {
-        self.seeds.retain(|&cell| retain(cell));
+    pub(crate) fn add_initial_seed(&mut self, cell: Cell) {
+        self.seeds.insert(cell);
     }
 
     pub(crate) fn touches(&self, cell: Cell) -> bool {
-        self.visited.contains(&cell)
+        self.visited.contains(cell)
             || self.ground_depends_on(cell)
-            || neighbors(cell).any(|(neighbor, _)| self.visited.contains(&neighbor))
+            || neighbors(cell).any(|(neighbor, _)| self.visited.contains(neighbor))
+    }
+
+    pub(crate) fn touches_return(&self, returned: &BlockCellSet, adjacent: &BlockCellSet) -> bool {
+        self.visited.intersects(adjacent)
+            || self.ground.rock_dependencies.intersects(returned)
+            || returned.blocks().any(|(key, changed)| {
+                let [x, y, z] = key.0;
+                y >= 0 && self.ground.column_blocks.get(&[x, z]).is_some_and(|columns| {
+                    columns.iter().zip(changed).any(|(&top, &mask)| {
+                        mask != 0 && y * 16 + mask.trailing_zeros() as i32 <= top
+                    })
+                })
+            })
     }
 
     pub(crate) fn ground_depends_on(&self, cell: Cell) -> bool {
@@ -104,32 +112,47 @@ impl StabilitySearch {
                 .is_some_and(|&top| (0..=top).contains(&y))
     }
 
-    pub(crate) fn new(changes: &AppliedChanges, seed: u64) -> Self {
-        let seeds = changes
-            .removed
-            .iter()
-            .flat_map(|&cell| neighbors(cell).map(|(neighbor, _)| neighbor))
-            .chain(
-                changes
-                    .released_faces
-                    .iter()
-                    .flat_map(|face| [face.lower, face.upper()]),
-            )
-            .collect();
-        Self::from_seeds(seeds, seed)
+    #[cfg(test)]
+    fn new(changes: &AppliedChanges, seed: u64) -> Self {
+        let mut search = Self::pending(seed);
+        search.prepare(changes, &mut WorkBudget::new(usize::MAX), |_| true);
+        search
     }
 
-    pub(crate) fn from_seeds(mut seeds: Vec<Cell>, seed: u64) -> Self {
-        crate::structure::sort_unique_seeds(&mut seeds);
+    pub(crate) fn from_seeds(seeds: Vec<Cell>, seed: u64) -> Self {
+        Self { explicit: Some(seeds), ..Self::pending(seed) }
+    }
+
+    pub(crate) fn pending(seed: u64) -> Self {
         Self {
             seed,
-            seeds,
-            next_seed: 0,
-            visited: HashSet::new(),
+            seeds: SearchSeeds::default(),
+            explicit: None,
+            visited: BlockCellSet::default(),
             ground: GroundSearch::default(),
             component: None,
+            completed: None,
+            merged_faces: 0,
+            merged_remainder: 0,
             result: Separation::default(),
         }
+    }
+
+    pub(crate) fn prepare(
+        &mut self,
+        changes: &AppliedChanges,
+        work: &mut WorkBudget,
+        retain: impl FnMut(Cell) -> bool,
+    ) -> bool {
+        let ready = if let Some(explicit) = &self.explicit {
+            self.seeds.prepare(&AppliedChanges::default(), explicit, work, |_| true)
+        } else {
+            self.seeds.prepare(changes, &[], work, retain)
+        };
+        if ready {
+            self.explicit = None;
+        }
+        ready
     }
 
     pub(crate) fn advance(
@@ -138,7 +161,35 @@ impl StabilitySearch {
         work: &mut WorkBudget,
         regions: Option<&StructureRegions>,
     ) -> Option<Separation> {
+        if !self.prepare(&AppliedChanges::default(), work, |_| true) {
+            return None;
+        }
         loop {
+            if let Some(separation) = &mut self.completed {
+                if self.result.faces.is_empty() {
+                    self.result.faces = std::mem::take(&mut separation.faces);
+                }
+                if self.result.remainder.is_empty() {
+                    self.result.remainder = std::mem::take(&mut separation.remainder);
+                }
+                while let Some(&face) = separation.faces.get(self.merged_faces) {
+                    if !work.try_charge(1) {
+                        return None;
+                    }
+                    self.merged_faces += 1;
+                    self.result.faces.push(face);
+                }
+                while let Some(&cell) = separation.remainder.get(self.merged_remainder) {
+                    if !work.try_charge(1) {
+                        return None;
+                    }
+                    self.merged_remainder += 1;
+                    self.result.remainder.push(cell);
+                }
+                self.merged_faces = 0;
+                self.merged_remainder = 0;
+                self.completed = None;
+            }
             if let Some(component) = &mut self.component {
                 let separation = component.advance(
                     terrain,
@@ -148,14 +199,14 @@ impl StabilitySearch {
                     &mut self.visited,
                     &mut self.ground,
                 )?;
-                self.result.faces.extend(separation.faces);
                 self.result.cells += separation.cells;
                 self.result.unsupported_cells += separation.unsupported_cells;
                 self.result.center_outside_support |= separation.center_outside_support;
-                self.result.remainder.extend(separation.remainder);
                 self.component = None;
+                self.completed = Some(separation);
+                continue;
             }
-            let Some(&cell) = self.seeds.get(self.next_seed) else {
+            let Some(cell) = self.seeds.first() else {
                 return Some(std::mem::take(&mut self.result));
             };
             if self.ground.frontier.is_empty() && !work.try_charge(1) {
@@ -167,7 +218,7 @@ impl StabilitySearch {
             {
                 self.component = Some(Component::new(Voxel { cell, material_id }));
             }
-            self.next_seed += 1;
+            self.seeds.pop_first();
         }
     }
 }
@@ -180,6 +231,10 @@ struct GroundSearch {
     component: HashMap<Cell, usize>,
     #[serde(serialize_with = "crate::checksum::sorted_map")]
     columns: HashMap<[i32; 2], i32>,
+    #[serde(skip)]
+    column_blocks: HashMap<[i32; 2], Box<[i32]>>,
+    #[serde(skip)]
+    rock_dependencies: BlockCellSet,
     anchored: Vec<bool>,
     frontier: Vec<Cell>,
 }
@@ -189,6 +244,11 @@ impl GroundSearch {
         let [x, y, z] = cell.0;
         let top = self.columns.entry([x, z]).or_insert(y);
         *top = (*top).max(y);
+        let [bx, _, bz] = cell.block().0;
+        let [lx, _, lz] = cell.local().0;
+        self.column_blocks
+            .entry([bx, bz])
+            .or_insert_with(|| vec![i32::MIN; 256].into_boxed_slice())[(lx + 16 * lz) as usize] = *top;
     }
 
     fn known(&self, cell: Cell, role: GroundRole) -> bool {
@@ -217,6 +277,7 @@ impl GroundSearch {
                 return Some(self.known(start, role));
             }
             self.component.insert(start, self.anchored.len());
+            self.rock_dependencies.insert(start);
             self.anchored.push(false);
             self.frontier.push(start);
         }
@@ -243,6 +304,7 @@ impl GroundSearch {
                             }
                         } else {
                             self.component.insert(next, current);
+                            self.rock_dependencies.insert(next);
                             self.frontier.push(next);
                         }
                     }
@@ -287,7 +349,11 @@ struct Component {
     mass: f64,
     moment: [f64; 2],
     contacts: Vec<(Face, Voxel)>,
+    hull: HullBuild,
     footprint: Option<Vec<[i32; 2]>>,
+    center_outside: Option<bool>,
+    hull_query: HullQuery,
+    contact_cursor: usize,
     measured: usize,
     #[serde(serialize_with = "crate::checksum::sorted_map")]
     tile_membership: HashMap<Cell, Region>,
@@ -296,6 +362,7 @@ struct Component {
     #[serde(serialize_with = "crate::checksum::sorted_set")]
     supported: HashSet<Region>,
     separated: usize,
+    separation_credit: usize,
     result: Separation,
 }
 
@@ -308,12 +375,17 @@ impl Component {
             mass: 0.0,
             moment: [0.0; 2],
             contacts: Vec::new(),
+            hull: HullBuild::default(),
             footprint: None,
+            center_outside: None,
+            hull_query: HullQuery::default(),
+            contact_cursor: 0,
             measured: 0,
             tile_membership: HashMap::new(),
             overhang: HashSet::new(),
             supported: HashSet::new(),
             separated: 0,
+            separation_credit: 0,
             result: Separation::default(),
         }
     }
@@ -324,7 +396,7 @@ impl Component {
         work: &mut WorkBudget,
         seed: u64,
         regions: Option<&StructureRegions>,
-        visited: &mut HashSet<Cell>,
+        visited: &mut BlockCellSet,
         ground: &mut GroundSearch,
     ) -> Option<Separation> {
         while let Some(&voxel) = self.members.get(self.explored) {
@@ -337,6 +409,7 @@ impl Component {
                 {
                     if ground.resolve(cell, role, terrain, work)? {
                         self.contacts.push((face, voxel));
+                        self.hull.points.extend(projected_face(face));
                     } else if visited.insert(cell) {
                         self.members.push(Voxel { cell, material_id });
                     }
@@ -358,29 +431,27 @@ impl Component {
                 ..Separation::default()
             });
         }
-        let footprint = self.footprint.get_or_insert_with(|| {
-            convex_hull(
-                self.contacts
-                    .iter()
-                    .flat_map(|(face, _)| projected_face(*face))
-                    .collect(),
-            )
-        });
-        if !contains(footprint, self.moment.map(|moment| moment / self.mass)) {
+        if self.footprint.is_none() {
+            self.footprint = Some(self.hull.advance(work)?);
+        }
+        let footprint = self.footprint.as_ref().unwrap();
+        if self.center_outside.is_none() {
+            let center = self.moment.map(|moment| moment / self.mass);
+            self.center_outside = Some(self.hull_query.advance(footprint, center, false, work)? > 0.0);
+            self.hull_query = HullQuery::default();
+        }
+        if self.center_outside == Some(true) {
             self.result.center_outside_support = true;
             return self.separate_tipping_component(terrain, work, seed, regions, ground);
         }
 
         while let Some(&voxel) = self.members.get(self.measured) {
-            if !work.try_charge(1) {
-                return None;
-            }
-            self.measured += 1;
             let point = projected_center(voxel.cell);
+            let distance = self.hull_query.advance(footprint, point, true, work)?;
+            self.hull_query = HullQuery::default();
+            self.measured += 1;
             let limit = material(voxel.material_id).cantilever_m / CELL_METERS;
-            if !contains(footprint, point)
-                && hull_distance_squared(footprint, point) > limit * limit
-            {
+            if distance > limit * limit {
                 let region = Region::at(seed, voxel, 1, regions);
                 self.overhang.insert(region);
                 self.tile_membership.insert(voxel.cell, region);
@@ -389,13 +460,15 @@ impl Component {
         if self.overhang.is_empty() {
             return Some(Separation::default());
         }
-        if self.separated == 0 {
-            for &(_, voxel) in &self.contacts {
-                self.supported.insert(Region::at(seed, voxel, 1, regions));
+        while let Some(&(_, voxel)) = self.contacts.get(self.contact_cursor) {
+            if !work.try_charge(1) {
+                return None;
             }
+            self.contact_cursor += 1;
+            self.supported.insert(Region::at(seed, voxel, 1, regions));
         }
         while let Some(&voxel) = self.members.get(self.separated) {
-            if !work.try_charge(5) {
+            if !self.pay_separation(5, work) {
                 return None;
             }
             self.separated += 1;
@@ -435,11 +508,13 @@ impl Component {
         regions: Option<&StructureRegions>,
         ground: &GroundSearch,
     ) -> Option<Separation> {
-        if self.result.faces.is_empty() {
-            self.result
-                .faces
-                .extend(self.contacts.iter().map(|(face, _)| *face));
-            self.result.cells = self.members.len();
+        self.result.cells = self.members.len();
+        while let Some(&(face, _)) = self.contacts.get(self.contact_cursor) {
+            if !work.try_charge(1) {
+                return None;
+            }
+            self.contact_cursor += 1;
+            self.result.faces.push(face);
         }
         let scale = if self.members.len() >= 3_000 { 4 } else { 1 };
         while let Some(&voxel) = self.members.get(self.separated) {
@@ -448,7 +523,7 @@ impl Component {
             } else {
                 6
             };
-            if !work.try_charge(cost) {
+            if !self.pay_separation(cost, work) {
                 return None;
             }
             self.separated += 1;
@@ -479,6 +554,17 @@ impl Component {
         }
         Some(std::mem::take(&mut self.result))
     }
+
+    fn pay_separation(&mut self, cost: usize, work: &mut WorkBudget) -> bool {
+        let charge = (cost - self.separation_credit).min(work.remaining());
+        work.charge(charge);
+        self.separation_credit += charge;
+        if self.separation_credit < cost {
+            return false;
+        }
+        self.separation_credit = 0;
+        true
+    }
 }
 
 pub(crate) fn projected_center(cell: Cell) -> [f64; 2] {
@@ -503,61 +589,103 @@ fn cross(a: [i32; 2], b: [i32; 2], c: [f64; 2]) -> f64 {
     (bx - ax) * (c[1] - az) - (bz - az) * (c[0] - ax)
 }
 
-pub(crate) fn convex_hull(mut points: Vec<[i32; 2]>) -> Vec<[i32; 2]> {
-    points.sort_unstable();
-    points.dedup();
-    if points.len() <= 2 {
-        return points;
-    }
-    fn half(points: impl Iterator<Item = [i32; 2]>) -> Vec<[i32; 2]> {
-        let mut result = Vec::new();
-        for point in points {
-            while result.len() >= 2
-                && cross(
-                    result[result.len() - 2],
-                    result[result.len() - 1],
-                    point.map(f64::from),
-                ) <= 0.0
-            {
-                result.pop();
+#[derive(serde::Serialize, Default)]
+struct HullBuild {
+    points: BTreeSet<[i32; 2]>,
+    lower: Vec<[i32; 2]>,
+    upper: Vec<[i32; 2]>,
+    lower_done: bool,
+    joining: bool,
+}
+
+impl HullBuild {
+    fn advance(&mut self, work: &mut WorkBudget) -> Option<Vec<[i32; 2]>> {
+        while let Some(&point) = self.points.first() {
+            if !work.try_charge(1) {
+                return None;
             }
-            result.push(point);
+            let chain = if self.lower_done { &mut self.upper } else { &mut self.lower };
+            if chain.len() >= 2 {
+                let turn = cross(chain[chain.len() - 2], chain[chain.len() - 1], point.map(f64::from));
+                if (self.lower_done && turn >= 0.0) || (!self.lower_done && turn <= 0.0) {
+                    chain.pop();
+                    continue;
+                }
+            }
+            chain.push(point);
+            if self.lower_done {
+                self.points.pop_first();
+            }
+            self.lower_done = !self.lower_done;
         }
-        result.pop();
-        result
-    }
-    let mut hull = half(points.iter().copied());
-    hull.extend(half(points.iter().rev().copied()));
-    hull
-}
-
-fn edges(hull: &[[i32; 2]]) -> impl Iterator<Item = ([i32; 2], [i32; 2])> + '_ {
-    hull.iter()
-        .copied()
-        .zip(hull.iter().copied().cycle().skip(1))
-}
-
-pub(crate) fn contains(hull: &[[i32; 2]], point: [f64; 2]) -> bool {
-    if hull.len() <= 2 {
-        return hull_distance_squared(hull, point) == 0.0;
-    }
-    edges(hull).all(|(a, b)| cross(a, b, point) >= 0.0)
-}
-
-pub(crate) fn hull_distance_squared(hull: &[[i32; 2]], [x, z]: [f64; 2]) -> f64 {
-    edges(hull)
-        .map(|(a, b)| {
-            let [ax, az] = a.map(f64::from);
-            let [bx, bz] = b.map(f64::from);
-            let [dx, dz] = [bx - ax, bz - az];
-            let length_squared = dx * dx + dz * dz;
-            if length_squared == 0.0 {
-                return (x - ax).powi(2) + (z - az).powi(2);
+        if !self.joining {
+            if self.lower.len() == 1 {
+                return Some(std::mem::take(&mut self.lower));
             }
-            let fraction = (((x - ax) * dx + (z - az) * dz) / length_squared).clamp(0.0, 1.0);
-            (x - ax - fraction * dx).powi(2) + (z - az - fraction * dz).powi(2)
-        })
-        .fold(f64::INFINITY, f64::min)
+            // Both chains were built left to right. Keep each endpoint once.
+            self.lower.pop();
+            self.joining = true;
+        }
+        while self.upper.len() > 1 {
+            if !work.try_charge(1) {
+                return None;
+            }
+            self.lower.push(self.upper.pop().unwrap());
+        }
+        Some(std::mem::take(&mut self.lower))
+    }
+}
+
+#[derive(serde::Serialize, Default)]
+struct HullQuery {
+    edge: usize,
+    distance: bool,
+    closest: Option<f64>,
+}
+
+impl HullQuery {
+    fn advance(
+        &mut self,
+        hull: &[[i32; 2]],
+        point: [f64; 2],
+        need_distance: bool,
+        work: &mut WorkBudget,
+    ) -> Option<f64> {
+        self.distance |= hull.len() <= 2;
+        while self.edge < hull.len() {
+            if !work.try_charge(1) {
+                return None;
+            }
+            for _ in 0..8 {
+                let Some(&a) = hull.get(self.edge) else { break };
+                let b = hull[(self.edge + 1) % hull.len()];
+                self.edge += 1;
+                if self.distance {
+                    let distance = edge_distance_squared(a, b, point);
+                    self.closest = Some(self.closest.map_or(distance, |best| best.min(distance)));
+                } else if cross(a, b, point) < 0.0 {
+                    if !need_distance {
+                        return Some(f64::INFINITY);
+                    }
+                    self.distance = true;
+                    self.edge = 0;
+                }
+            }
+        }
+        Some(self.closest.unwrap_or(0.0))
+    }
+}
+
+fn edge_distance_squared(a: [i32; 2], b: [i32; 2], [x, z]: [f64; 2]) -> f64 {
+    let [ax, az] = a.map(f64::from);
+    let [bx, bz] = b.map(f64::from);
+    let [dx, dz] = [bx - ax, bz - az];
+    let length_squared = dx * dx + dz * dz;
+    if length_squared == 0.0 {
+        return (x - ax).powi(2) + (z - az).powi(2);
+    }
+    let fraction = (((x - ax) * dx + (z - az) * dz) / length_squared).clamp(0.0, 1.0);
+    (x - ax - fraction * dx).powi(2) + (z - az - fraction * dz).powi(2)
 }
 
 #[cfg(test)]
@@ -687,12 +815,9 @@ mod tests {
             }
 
             let mut search = StabilitySearch::from_seeds(vec![Cell([8, 9, 0])], 17_845_293);
-            let separation = loop {
-                let mut budget = WorkBudget::new(8);
-                if let Some(result) = search.advance(&terrain, &mut budget, None) {
-                    break result;
-                }
-            };
+            let separation = (0..3000)
+                .find_map(|_| search.advance(&terrain, &mut WorkBudget::new(1), None))
+                .expect("stability must make progress with a one-unit slice");
             assert_eq!(separation.center_outside_support, open_face);
             if open_face {
                 assert_eq!(

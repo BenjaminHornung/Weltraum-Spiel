@@ -12,7 +12,9 @@ const app = fileURLToPath(new URL("../../", import.meta.url));
 const [tag, source, lock] = process.argv.slice(2);
 assert(/^[a-z0-9][a-z0-9-]+$/.test(tag) && path.isAbsolute(source) && path.isAbsolute(lock),
   "lagoon-comparison.mjs LAUFNAME ABSOLUTER_APP_PFAD ABSOLUTE_MESSSPERRE");
-const out = path.resolve(app, "../../docs/hestia/engine-v2/phase-3/3.2/vergleich", tag);
+const out = process.env.HESTIA_LAGOON_OUT
+  ? path.resolve(process.env.HESTIA_LAGOON_OUT)
+  : path.resolve(app, "../../docs/hestia/engine-v2/phase-3/3.2/vergleich", tag);
 const require = createRequire(import.meta.url);
 const { PNG } = require(path.join(path.dirname(require.resolve("playwright-core/package.json")), "lib/utilsBundle.js"));
 const sha = data => createHash("sha256").update(data).digest("hex");

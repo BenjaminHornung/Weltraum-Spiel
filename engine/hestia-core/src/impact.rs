@@ -1,4 +1,4 @@
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, VecDeque};
 
 use rapier3d::math::{Pose, Vector};
 use rapier3d::prelude::{ColliderHandle, PhysicsWorld, RigidBodyHandle};
@@ -32,6 +32,7 @@ pub enum Target {
 
 #[derive(serde::Serialize, Clone, Copy)]
 pub struct PendingImpact {
+    pub queued_step: u64,
     pub target: Target,
     pub force_n: f32,
     pub energy_j_kg: f32,
@@ -204,16 +205,17 @@ pub(crate) struct BodyFracture {
     classified: usize,
     next_member: usize,
     current_region: usize,
-    component: Vec<Voxel>,
-    visited: usize,
+    frontier: VecDeque<Cell>,
+    component_len: usize,
     groups: Vec<Vec<Voxel>>,
+    next_output: usize,
     chip: Option<Voxel>,
 }
 
 #[derive(serde::Serialize)]
 struct AssignedVoxel {
-    material: u8,
     region: usize,
+    fragment: Option<usize>,
 }
 
 #[derive(serde::Serialize)]
@@ -254,13 +256,14 @@ impl BodyFracture {
             region_box: RegionBox::new(origin.0, size),
             scale,
             patterns: std::array::from_fn(|_| None),
-            regions: HashMap::with_capacity(members.len()),
+            regions: HashMap::new(),
             classified: 0,
             next_member: 0,
             current_region: 0,
-            component: Vec::new(),
-            visited: 0,
+            frontier: VecDeque::new(),
+            component_len: 0,
             groups: Vec::new(),
+            next_output: 0,
             chip: Some(chip),
         }
     }
@@ -271,82 +274,94 @@ impl BodyFracture {
         released_faces: &BTreeSet<Face>,
         work: &mut WorkBudget,
     ) -> Option<BodySplit> {
-        while self.classified < members.len() {
-            if !work.try_charge(1) {
-                return None;
-            }
-            for &voxel in members[self.classified..].iter().take(4) {
-                if voxel.cell == self.impact_cell {
-                    continue;
+        let mut classify_slots = 0;
+        while let Some(voxel) = members.get(self.classified) {
+            let distance_squared: i32 = (0..3)
+                .map(|axis| (voxel.cell.0[axis] - self.impact_cell.0[axis]).pow(2))
+                .sum();
+            let inside = voxel.cell != self.impact_cell && distance_squared as f32 <= self.depth_squared;
+            let slot = crate::material::region_slot(voxel.material_id);
+            if inside {
+                let pattern = self.patterns[slot].get_or_insert_with(|| {
+                    let size = material(voxel.material_id).fracture_cells.map(|n| n * self.scale);
+                    Voronoi::unseeded(self.region_box, size)
+                });
+                if !pattern.advance_seeds(self.seed, work) {
+                    return None;
                 }
-                let distance_squared: i32 = (0..3)
-                    .map(|axis| (voxel.cell.0[axis] - self.impact_cell.0[axis]).pow(2))
-                    .sum();
-                let region = if distance_squared as f32 <= self.depth_squared {
-                    let slot = crate::material::region_slot(voxel.material_id);
-                    let pattern = self.patterns[slot].get_or_insert_with(|| {
-                        let size = material(voxel.material_id)
-                            .fracture_cells
-                            .map(|n| n * self.scale);
-                        Voronoi::new(self.seed, self.region_box, size)
-                    });
-                    1 + pattern.region(voxel.cell) * crate::material::REGION_SLOTS + slot
+            }
+            if classify_slots == 0 {
+                if !work.try_charge(1) {
+                    return None;
+                }
+                classify_slots = 4;
+            }
+            classify_slots -= 1;
+            self.classified += 1;
+            if voxel.cell != self.impact_cell {
+                let region = if inside {
+                    1 + self.patterns[slot].as_ref().unwrap().region(voxel.cell)
+                        * crate::material::REGION_SLOTS + slot
                 } else {
                     0
                 };
-                self.regions.insert(
-                    voxel.cell,
-                    AssignedVoxel {
-                        material: voxel.material_id,
-                        region,
-                    },
-                );
+                self.regions.insert(voxel.cell, AssignedVoxel { region, fragment: None });
             }
-            self.classified += 4;
         }
-        while work.try_charge(1) {
+        while self.next_member < members.len() || !self.frontier.is_empty() || self.component_len != 0 {
+            if !work.try_charge(1) {
+                return None;
+            }
             for _ in 0..4 {
-                if let Some(&voxel) = self.component.get(self.visited) {
-                    self.visited += 1;
-                    self.visit_neighbors(voxel.cell, released_faces);
+                if let Some(cell) = self.frontier.pop_front() {
+                    self.visit_neighbors(cell, released_faces);
                     continue;
                 }
-                if !self.component.is_empty() {
-                    let mut component = std::mem::take(&mut self.component);
-                    component.sort_unstable_by_key(|voxel| voxel.cell.order_zyx());
-                    self.groups.push(component);
-                    self.visited = 0;
+                if self.component_len != 0 {
+                    self.groups.push(Vec::with_capacity(std::mem::take(&mut self.component_len)));
                 }
-                let Some(&voxel) = members.get(self.next_member) else {
-                    return Some(BodySplit {
-                        body_id: self.body_id,
-                        chip: self.chip.take(),
-                        fragments: std::mem::take(&mut self.groups),
-                    });
+                let Some(voxel) = members.get(self.next_member) else {
+                    break;
                 };
                 self.next_member += 1;
-                if let Some(voxel_region) = self.regions.remove(&voxel.cell) {
-                    self.current_region = voxel_region.region;
-                    self.component.push(voxel);
+                if let Some(assignment) = self.regions.get_mut(&voxel.cell)
+                    && assignment.fragment.is_none()
+                {
+                    self.current_region = assignment.region;
+                    assignment.fragment = Some(self.groups.len());
+                    self.frontier.push_back(voxel.cell);
+                    self.component_len = 1;
                 }
             }
         }
-        None
+        // The parent is already in deterministic cell order. Gather each component
+        // in that order over work slices instead of sorting a large component at once.
+        while let Some(&voxel) = members.get(self.next_output) {
+            if self.next_output % 4 == 0 && !work.try_charge(1) {
+                return None;
+            }
+            self.next_output += 1;
+            if let Some(assignment) = self.regions.get(&voxel.cell) {
+                self.groups[assignment.fragment.unwrap()].push(voxel);
+            }
+        }
+        Some(BodySplit {
+            body_id: self.body_id,
+            chip: self.chip.take(),
+            fragments: std::mem::take(&mut self.groups),
+        })
     }
 
     fn visit_neighbors(&mut self, cell: Cell, released_faces: &BTreeSet<Face>) {
         for (neighbor, face) in neighbors(cell) {
-            if self
-                .regions
-                .get(&neighbor)
-                .is_some_and(|voxel| voxel.region == self.current_region)
+            if let Some(assignment) = self.regions.get_mut(&neighbor)
+                && assignment.region == self.current_region
+                && assignment.fragment.is_none()
                 && !released_faces.contains(&face)
             {
-                let voxel = self.regions.remove(&neighbor).unwrap();
-                self.component.push(Voxel {
-                    cell: neighbor,
-                    material_id: voxel.material,
-                });
+                assignment.fragment = Some(self.groups.len());
+                self.frontier.push_back(neighbor);
+                self.component_len += 1;
             }
         }
     }

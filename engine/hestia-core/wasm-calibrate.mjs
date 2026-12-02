@@ -102,14 +102,15 @@ for (const budget of budgets) {
       escapedDebrisBodies: reports.reduce((total, report) => total + report.escapedDebrisBodies, 0),
       escapedDebrisCells: reports.reduce((total, report) => total + report.escapedDebrisCells, 0),
       directRemovedCellsTotal: final.directRemovedCellsTotal,
+      implicitLostCellsTotal: final.implicitLostCellsTotal,
       impactBodyFragments: reports.reduce((total, report) => total + report.impactBodyFragments, 0),
       impactBodyCells: reports.reduce((total, report) => total + report.impactBodyCells, 0),
       impactTerrainCells: reports.reduce((total, report) => total + report.impactTerrainCells, 0),
       balanceErrorSteps: reports.filter(report =>
         report.initialCells !== report.terrainCells + report.bodyCells + report.particleCells +
-          report.directRemovedCellsTotal + report.unspawnedCells ||
+          report.directRemovedCellsTotal + report.implicitLostCellsTotal + report.unspawnedCells ||
         report.initialMassKg !== report.terrainMassKg + report.bodyMassKg + report.particleMassKg +
-          report.directRemovedMassKg + report.unspawnedMassKg).length,
+          report.directRemovedMassKg + report.implicitLostMassKg + report.unspawnedMassKg).length,
       spawned: final.spawnedHaufenBodies, heightM: final.haufenHeightM,
       overWall: final.escapedOverWall, throughWall: final.escapedThroughWall, throughFloor: final.escapedThroughFloor,
     };

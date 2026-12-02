@@ -1,0 +1,1425 @@
+{
+  "requiredRuns": 120,
+  "completedRequiredRuns": 6,
+  "missing": [
+    {
+      "fixture": "F1",
+      "lane": "scalar-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F1",
+      "lane": "scalar-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F1",
+      "lane": "scalar-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F1",
+      "lane": "simd-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F1",
+      "lane": "simd-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F1",
+      "lane": "simd-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F1",
+      "lane": "scalar-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F1",
+      "lane": "scalar-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F1",
+      "lane": "scalar-6t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F1",
+      "lane": "simd-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F1",
+      "lane": "simd-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F1",
+      "lane": "simd-6t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F2",
+      "lane": "scalar-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F2",
+      "lane": "scalar-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F2",
+      "lane": "scalar-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F2",
+      "lane": "simd-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F2",
+      "lane": "simd-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F2",
+      "lane": "simd-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F2",
+      "lane": "scalar-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F2",
+      "lane": "scalar-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F2",
+      "lane": "scalar-6t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F2",
+      "lane": "simd-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F2",
+      "lane": "simd-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F2",
+      "lane": "simd-6t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F3",
+      "lane": "scalar-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F3",
+      "lane": "scalar-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F3",
+      "lane": "scalar-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F3",
+      "lane": "simd-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F3",
+      "lane": "simd-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F3",
+      "lane": "simd-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F3",
+      "lane": "scalar-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F3",
+      "lane": "scalar-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F3",
+      "lane": "scalar-6t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F3",
+      "lane": "simd-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F3",
+      "lane": "simd-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F3",
+      "lane": "simd-6t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F4",
+      "lane": "scalar-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F4",
+      "lane": "scalar-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F4",
+      "lane": "scalar-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F4",
+      "lane": "simd-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F4",
+      "lane": "simd-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F4",
+      "lane": "simd-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F4",
+      "lane": "scalar-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F4",
+      "lane": "scalar-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F4",
+      "lane": "scalar-6t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F5",
+      "lane": "scalar-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F5",
+      "lane": "scalar-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F5",
+      "lane": "scalar-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F5",
+      "lane": "simd-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F5",
+      "lane": "simd-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F5",
+      "lane": "simd-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F5",
+      "lane": "scalar-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F5",
+      "lane": "scalar-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F5",
+      "lane": "scalar-6t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F5",
+      "lane": "simd-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F5",
+      "lane": "simd-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F5",
+      "lane": "simd-6t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F6",
+      "lane": "scalar-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F6",
+      "lane": "scalar-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F6",
+      "lane": "scalar-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F6",
+      "lane": "simd-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F6",
+      "lane": "simd-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F6",
+      "lane": "simd-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F6",
+      "lane": "scalar-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F6",
+      "lane": "scalar-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F6",
+      "lane": "scalar-6t",
+      "repeat": 3
+    },
+    {
+      "fixture": "F6",
+      "lane": "simd-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "F6",
+      "lane": "simd-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "F6",
+      "lane": "simd-6t",
+      "repeat": 3
+    },
+    {
+      "fixture": "hall-spheres",
+      "lane": "scalar-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "hall-spheres",
+      "lane": "scalar-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "hall-spheres",
+      "lane": "scalar-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "hall-spheres",
+      "lane": "simd-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "hall-spheres",
+      "lane": "simd-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "hall-spheres",
+      "lane": "simd-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "hall-spheres",
+      "lane": "scalar-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "hall-spheres",
+      "lane": "scalar-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "hall-spheres",
+      "lane": "scalar-6t",
+      "repeat": 3
+    },
+    {
+      "fixture": "hall-roof-cuts",
+      "lane": "scalar-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "hall-roof-cuts",
+      "lane": "scalar-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "hall-roof-cuts",
+      "lane": "scalar-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "hall-roof-cuts",
+      "lane": "simd-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "hall-roof-cuts",
+      "lane": "simd-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "hall-roof-cuts",
+      "lane": "simd-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "hall-roof-cuts",
+      "lane": "scalar-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "hall-roof-cuts",
+      "lane": "scalar-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "hall-roof-cuts",
+      "lane": "scalar-6t",
+      "repeat": 3
+    },
+    {
+      "fixture": "hall-roof-cuts",
+      "lane": "simd-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "hall-roof-cuts",
+      "lane": "simd-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "hall-roof-cuts",
+      "lane": "simd-6t",
+      "repeat": 3
+    },
+    {
+      "fixture": "sphere-burst",
+      "lane": "scalar-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "sphere-burst",
+      "lane": "scalar-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "sphere-burst",
+      "lane": "scalar-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "sphere-burst",
+      "lane": "simd-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "sphere-burst",
+      "lane": "simd-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "sphere-burst",
+      "lane": "simd-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "sphere-burst",
+      "lane": "scalar-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "sphere-burst",
+      "lane": "scalar-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "sphere-burst",
+      "lane": "scalar-6t",
+      "repeat": 3
+    },
+    {
+      "fixture": "sphere-burst",
+      "lane": "simd-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "sphere-burst",
+      "lane": "simd-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "sphere-burst",
+      "lane": "simd-6t",
+      "repeat": 3
+    },
+    {
+      "fixture": "haufen800",
+      "lane": "scalar-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "haufen800",
+      "lane": "scalar-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "haufen800",
+      "lane": "scalar-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "haufen800",
+      "lane": "simd-0t",
+      "repeat": 1
+    },
+    {
+      "fixture": "haufen800",
+      "lane": "simd-0t",
+      "repeat": 2
+    },
+    {
+      "fixture": "haufen800",
+      "lane": "simd-0t",
+      "repeat": 3
+    },
+    {
+      "fixture": "haufen800",
+      "lane": "scalar-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "haufen800",
+      "lane": "scalar-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "haufen800",
+      "lane": "scalar-6t",
+      "repeat": 3
+    },
+    {
+      "fixture": "haufen800",
+      "lane": "simd-6t",
+      "repeat": 1
+    },
+    {
+      "fixture": "haufen800",
+      "lane": "simd-6t",
+      "repeat": 2
+    },
+    {
+      "fixture": "haufen800",
+      "lane": "simd-6t",
+      "repeat": 3
+    }
+  ],
+  "groups": [
+    {
+      "fixture": "F4",
+      "lane": "simd-6t",
+      "runs": [
+        1,
+        2,
+        3
+      ],
+      "validatedLiveRun": true,
+      "maxMs": 16.265000000596046,
+      "worstAverageMs": 2.6139166666194797,
+      "longSteps": 0,
+      "checkedSteps": 4143,
+      "unitViolations": 0,
+      "balanceViolations": 0,
+      "lossProtocolErrors": 0,
+      "explicitLossEventCells": 2448,
+      "maxWorkUnits": 6000,
+      "g2": [
+        true,
+        true,
+        true
+      ],
+      "workBudgetOk": true,
+      "balanceOk": true,
+      "repeatableFixedAndEndHashes": true,
+      "hostMaxBackgroundPercent": 28.63219895287958,
+      "hostGaps": []
+    },
+    {
+      "fixture": "hall-spheres",
+      "lane": "simd-6t",
+      "runs": [
+        1,
+        2,
+        3
+      ],
+      "validatedLiveRun": true,
+      "maxMs": 17.265000000596046,
+      "worstAverageMs": 8.225583333428949,
+      "longSteps": 1,
+      "checkedSteps": 5400,
+      "unitViolations": 0,
+      "balanceViolations": 0,
+      "lossProtocolErrors": 0,
+      "explicitLossEventCells": 402,
+      "maxWorkUnits": 6000,
+      "g2": [
+        false,
+        true,
+        true
+      ],
+      "workBudgetOk": true,
+      "balanceOk": true,
+      "repeatableFixedAndEndHashes": true,
+      "hostMaxBackgroundPercent": 24.022346368715084,
+      "hostGaps": []
+    }
+  ],
+  "runs": [
+    {
+      "fixture": "F4",
+      "lane": "simd-6t",
+      "repeat": 1,
+      "path": "F4/simd-6t-1.json",
+      "raw": "F4/simd-6t-1.steps.json.gz",
+      "fixed": {
+        "step": 900,
+        "hash": "2fd18659db5aad9c"
+      },
+      "end": {
+        "step": 1381,
+        "hash": "15ddb5e06917bde4"
+      },
+      "coreOk": true,
+      "wasmSha256": "4e4ae9672de4261f812d5320b8c1fb37d590ff602e4415fd9ac2feb5c2b3cd38",
+      "chrome": "158.0.8127.89",
+      "gpuSamples": 102,
+      "timingError": null,
+      "phaseErrors": [],
+      "stepCount": 1381,
+      "maxMs": 16.265000000596046,
+      "worst60": {
+        "firstStep": 215,
+        "lastStep": 274,
+        "totalCoreMs": 156.83499999716878
+      },
+      "worstAverageMs": 2.6139166666194797,
+      "longSteps": [],
+      "maxWorkUnits": 6000,
+      "unitViolations": 0,
+      "balanceViolations": 0,
+      "lossProtocolErrors": 0,
+      "eventsCells": 816,
+      "eventsMassKg": 3825,
+      "cellAndMassBalanceOk": true,
+      "workBudgetOk": true,
+      "editAdmission": {
+        "offered": 31,
+        "accepted": 31,
+        "admissionErrors": [],
+        "external": 1,
+        "firstStepOffered": 0,
+        "peakWaiting": 0,
+        "endWaiting": 0,
+        "endInProgress": 0,
+        "oldestWaitSteps": 0
+      },
+      "effectSteps": {
+        "input": 30,
+        "firstRemoval": 30,
+        "firstRelease": 100,
+        "firstBurstDrain": null
+      },
+      "peakPendingImpactCells": 0,
+      "peakAwakeBodies": 180,
+      "peakResidentBodies": 192,
+      "spawnedHaufenBodies": 0,
+      "firstMovement": 110,
+      "firstMovementDelaySteps": 80,
+      "particleFractionFixed": {
+        "fragmentCells": 162414,
+        "fragmentParticleCells": 29729,
+        "fragmentShare": 0.18304456512369624,
+        "particleCells": 29905,
+        "initialCells": 2946022,
+        "presentParticleShare": 0.01015097646928638
+      },
+      "particleFractionEnd": {
+        "fragmentCells": 185349,
+        "fragmentParticleCells": 41593,
+        "fragmentShare": 0.22440369249362013,
+        "particleCells": 41769,
+        "initialCells": 2946022,
+        "presentParticleShare": 0.014178101860746457
+      },
+      "g2": true,
+      "hostSamples": 5,
+      "hostMaxBackgroundPercent": 14.808866045615162,
+      "hostMeanBackgroundPercent": 9.702753414512765
+    },
+    {
+      "fixture": "F4",
+      "lane": "simd-6t",
+      "repeat": 2,
+      "path": "F4/simd-6t-2.json",
+      "raw": "F4/simd-6t-2.steps.json.gz",
+      "fixed": {
+        "step": 900,
+        "hash": "2fd18659db5aad9c"
+      },
+      "end": {
+        "step": 1381,
+        "hash": "15ddb5e06917bde4"
+      },
+      "coreOk": true,
+      "wasmSha256": "4e4ae9672de4261f812d5320b8c1fb37d590ff602e4415fd9ac2feb5c2b3cd38",
+      "chrome": "158.0.8127.89",
+      "gpuSamples": 90,
+      "timingError": null,
+      "phaseErrors": [],
+      "stepCount": 1381,
+      "maxMs": 13.155000001192093,
+      "worst60": {
+        "firstStep": 480,
+        "lastStep": 539,
+        "totalCoreMs": 156.02499999292195
+      },
+      "worstAverageMs": 2.600416666548699,
+      "longSteps": [],
+      "maxWorkUnits": 6000,
+      "unitViolations": 0,
+      "balanceViolations": 0,
+      "lossProtocolErrors": 0,
+      "eventsCells": 816,
+      "eventsMassKg": 3825,
+      "cellAndMassBalanceOk": true,
+      "workBudgetOk": true,
+      "editAdmission": {
+        "offered": 31,
+        "accepted": 31,
+        "admissionErrors": [],
+        "external": 1,
+        "firstStepOffered": 0,
+        "peakWaiting": 0,
+        "endWaiting": 0,
+        "endInProgress": 0,
+        "oldestWaitSteps": 0
+      },
+      "effectSteps": {
+        "input": 30,
+        "firstRemoval": 30,
+        "firstRelease": 100,
+        "firstBurstDrain": null
+      },
+      "peakPendingImpactCells": 0,
+      "peakAwakeBodies": 180,
+      "peakResidentBodies": 192,
+      "spawnedHaufenBodies": 0,
+      "firstMovement": 110,
+      "firstMovementDelaySteps": 80,
+      "particleFractionFixed": {
+        "fragmentCells": 162414,
+        "fragmentParticleCells": 29729,
+        "fragmentShare": 0.18304456512369624,
+        "particleCells": 29905,
+        "initialCells": 2946022,
+        "presentParticleShare": 0.01015097646928638
+      },
+      "particleFractionEnd": {
+        "fragmentCells": 185349,
+        "fragmentParticleCells": 41593,
+        "fragmentShare": 0.22440369249362013,
+        "particleCells": 41769,
+        "initialCells": 2946022,
+        "presentParticleShare": 0.014178101860746457
+      },
+      "g2": true,
+      "hostSamples": 5,
+      "hostMaxBackgroundPercent": 28.63219895287958,
+      "hostMeanBackgroundPercent": 24.05129802855721
+    },
+    {
+      "fixture": "F4",
+      "lane": "simd-6t",
+      "repeat": 3,
+      "path": "F4/simd-6t-3.json",
+      "raw": "F4/simd-6t-3.steps.json.gz",
+      "fixed": {
+        "step": 900,
+        "hash": "2fd18659db5aad9c"
+      },
+      "end": {
+        "step": 1381,
+        "hash": "15ddb5e06917bde4"
+      },
+      "coreOk": true,
+      "wasmSha256": "4e4ae9672de4261f812d5320b8c1fb37d590ff602e4415fd9ac2feb5c2b3cd38",
+      "chrome": "158.0.8127.89",
+      "gpuSamples": 82,
+      "timingError": null,
+      "phaseErrors": [],
+      "stepCount": 1381,
+      "maxMs": 16.244999999180436,
+      "worst60": {
+        "firstStep": 480,
+        "lastStep": 539,
+        "totalCoreMs": 138.39000000432134
+      },
+      "worstAverageMs": 2.306500000072022,
+      "longSteps": [],
+      "maxWorkUnits": 6000,
+      "unitViolations": 0,
+      "balanceViolations": 0,
+      "lossProtocolErrors": 0,
+      "eventsCells": 816,
+      "eventsMassKg": 3825,
+      "cellAndMassBalanceOk": true,
+      "workBudgetOk": true,
+      "editAdmission": {
+        "offered": 31,
+        "accepted": 31,
+        "admissionErrors": [],
+        "external": 1,
+        "firstStepOffered": 0,
+        "peakWaiting": 0,
+        "endWaiting": 0,
+        "endInProgress": 0,
+        "oldestWaitSteps": 0
+      },
+      "effectSteps": {
+        "input": 30,
+        "firstRemoval": 30,
+        "firstRelease": 100,
+        "firstBurstDrain": null
+      },
+      "peakPendingImpactCells": 0,
+      "peakAwakeBodies": 180,
+      "peakResidentBodies": 192,
+      "spawnedHaufenBodies": 0,
+      "firstMovement": 110,
+      "firstMovementDelaySteps": 80,
+      "particleFractionFixed": {
+        "fragmentCells": 162414,
+        "fragmentParticleCells": 29729,
+        "fragmentShare": 0.18304456512369624,
+        "particleCells": 29905,
+        "initialCells": 2946022,
+        "presentParticleShare": 0.01015097646928638
+      },
+      "particleFractionEnd": {
+        "fragmentCells": 185349,
+        "fragmentParticleCells": 41593,
+        "fragmentShare": 0.22440369249362013,
+        "particleCells": 41769,
+        "initialCells": 2946022,
+        "presentParticleShare": 0.014178101860746457
+      },
+      "g2": true,
+      "hostSamples": 5,
+      "hostMaxBackgroundPercent": 17.526109660574413,
+      "hostMeanBackgroundPercent": 13.526090796561116
+    },
+    {
+      "fixture": "hall-spheres",
+      "lane": "simd-6t",
+      "repeat": 1,
+      "path": "hall-spheres/simd-6t-1.json",
+      "raw": "hall-spheres/simd-6t-1.steps.json.gz",
+      "fixed": {
+        "step": 1800,
+        "hash": "3db5e5cb48bbc5db"
+      },
+      "end": {
+        "step": 1800,
+        "hash": "3db5e5cb48bbc5db"
+      },
+      "coreOk": true,
+      "wasmSha256": "4e4ae9672de4261f812d5320b8c1fb37d590ff602e4415fd9ac2feb5c2b3cd38",
+      "chrome": "158.0.8127.89",
+      "gpuSamples": 208,
+      "timingError": null,
+      "phaseErrors": [],
+      "stepCount": 1800,
+      "maxMs": 17.265000000596046,
+      "worst60": {
+        "firstStep": 1657,
+        "lastStep": 1716,
+        "totalCoreMs": 493.53500000573695
+      },
+      "worstAverageMs": 8.225583333428949,
+      "longSteps": [
+        {
+          "step": 3,
+          "totalMs": 17.265000000596046,
+          "largestNamedPhase": {
+            "name": "physicsStepMs",
+            "ms": 15.985000001266599
+          }
+        }
+      ],
+      "maxWorkUnits": 6000,
+      "unitViolations": 0,
+      "balanceViolations": 0,
+      "lossProtocolErrors": 0,
+      "eventsCells": 134,
+      "eventsMassKg": 471.09375,
+      "cellAndMassBalanceOk": true,
+      "workBudgetOk": true,
+      "editAdmission": {
+        "offered": 171,
+        "accepted": 171,
+        "admissionErrors": [],
+        "external": 120,
+        "firstStepOffered": 1,
+        "peakWaiting": 7,
+        "endWaiting": 0,
+        "endInProgress": 0,
+        "oldestWaitSteps": 39
+      },
+      "effectSteps": {
+        "input": 1,
+        "firstRemoval": 1,
+        "firstRelease": 3,
+        "firstBurstDrain": null
+      },
+      "peakPendingImpactCells": 0,
+      "peakAwakeBodies": 271,
+      "peakResidentBodies": 301,
+      "spawnedHaufenBodies": 0,
+      "firstMovement": 3,
+      "firstMovementDelaySteps": 2,
+      "particleFractionFixed": {
+        "fragmentCells": 34859,
+        "fragmentParticleCells": 21720,
+        "fragmentShare": 0.6230815571301529,
+        "particleCells": 22036,
+        "initialCells": 147584,
+        "presentParticleShare": 0.14931157849089333
+      },
+      "particleFractionEnd": {
+        "fragmentCells": 34859,
+        "fragmentParticleCells": 21720,
+        "fragmentShare": 0.6230815571301529,
+        "particleCells": 22036,
+        "initialCells": 147584,
+        "presentParticleShare": 0.14931157849089333
+      },
+      "g2": false,
+      "hostSamples": 6,
+      "hostMaxBackgroundPercent": 21.100618690980138,
+      "hostMeanBackgroundPercent": 17.800293904986095
+    },
+    {
+      "fixture": "hall-spheres",
+      "lane": "simd-6t",
+      "repeat": 2,
+      "path": "hall-spheres/simd-6t-2.json",
+      "raw": "hall-spheres/simd-6t-2.steps.json.gz",
+      "fixed": {
+        "step": 1800,
+        "hash": "3db5e5cb48bbc5db"
+      },
+      "end": {
+        "step": 1800,
+        "hash": "3db5e5cb48bbc5db"
+      },
+      "coreOk": true,
+      "wasmSha256": "4e4ae9672de4261f812d5320b8c1fb37d590ff602e4415fd9ac2feb5c2b3cd38",
+      "chrome": "158.0.8127.89",
+      "gpuSamples": 208,
+      "timingError": null,
+      "phaseErrors": [],
+      "stepCount": 1800,
+      "maxMs": 15.095000000670552,
+      "worst60": {
+        "firstStep": 1626,
+        "lastStep": 1685,
+        "totalCoreMs": 479.50000000558794
+      },
+      "worstAverageMs": 7.991666666759799,
+      "longSteps": [],
+      "maxWorkUnits": 6000,
+      "unitViolations": 0,
+      "balanceViolations": 0,
+      "lossProtocolErrors": 0,
+      "eventsCells": 134,
+      "eventsMassKg": 471.09375,
+      "cellAndMassBalanceOk": true,
+      "workBudgetOk": true,
+      "editAdmission": {
+        "offered": 171,
+        "accepted": 171,
+        "admissionErrors": [],
+        "external": 120,
+        "firstStepOffered": 1,
+        "peakWaiting": 7,
+        "endWaiting": 0,
+        "endInProgress": 0,
+        "oldestWaitSteps": 39
+      },
+      "effectSteps": {
+        "input": 1,
+        "firstRemoval": 1,
+        "firstRelease": 3,
+        "firstBurstDrain": null
+      },
+      "peakPendingImpactCells": 0,
+      "peakAwakeBodies": 271,
+      "peakResidentBodies": 301,
+      "spawnedHaufenBodies": 0,
+      "firstMovement": 3,
+      "firstMovementDelaySteps": 2,
+      "particleFractionFixed": {
+        "fragmentCells": 34859,
+        "fragmentParticleCells": 21720,
+        "fragmentShare": 0.6230815571301529,
+        "particleCells": 22036,
+        "initialCells": 147584,
+        "presentParticleShare": 0.14931157849089333
+      },
+      "particleFractionEnd": {
+        "fragmentCells": 34859,
+        "fragmentParticleCells": 21720,
+        "fragmentShare": 0.6230815571301529,
+        "particleCells": 22036,
+        "initialCells": 147584,
+        "presentParticleShare": 0.14931157849089333
+      },
+      "g2": true,
+      "hostSamples": 6,
+      "hostMaxBackgroundPercent": 24.022346368715084,
+      "hostMeanBackgroundPercent": 19.853592203526695
+    },
+    {
+      "fixture": "hall-spheres",
+      "lane": "simd-6t",
+      "repeat": 3,
+      "path": "hall-spheres/simd-6t-3.json",
+      "raw": "hall-spheres/simd-6t-3.steps.json.gz",
+      "fixed": {
+        "step": 1800,
+        "hash": "3db5e5cb48bbc5db"
+      },
+      "end": {
+        "step": 1800,
+        "hash": "3db5e5cb48bbc5db"
+      },
+      "coreOk": true,
+      "wasmSha256": "4e4ae9672de4261f812d5320b8c1fb37d590ff602e4415fd9ac2feb5c2b3cd38",
+      "chrome": "158.0.8127.89",
+      "gpuSamples": 183,
+      "timingError": null,
+      "phaseErrors": [],
+      "stepCount": 1800,
+      "maxMs": 13.93500000052154,
+      "worst60": {
+        "firstStep": 1656,
+        "lastStep": 1715,
+        "totalCoreMs": 449.10499999299645
+      },
+      "worstAverageMs": 7.485083333216608,
+      "longSteps": [],
+      "maxWorkUnits": 6000,
+      "unitViolations": 0,
+      "balanceViolations": 0,
+      "lossProtocolErrors": 0,
+      "eventsCells": 134,
+      "eventsMassKg": 471.09375,
+      "cellAndMassBalanceOk": true,
+      "workBudgetOk": true,
+      "editAdmission": {
+        "offered": 171,
+        "accepted": 171,
+        "admissionErrors": [],
+        "external": 120,
+        "firstStepOffered": 1,
+        "peakWaiting": 7,
+        "endWaiting": 0,
+        "endInProgress": 0,
+        "oldestWaitSteps": 39
+      },
+      "effectSteps": {
+        "input": 1,
+        "firstRemoval": 1,
+        "firstRelease": 3,
+        "firstBurstDrain": null
+      },
+      "peakPendingImpactCells": 0,
+      "peakAwakeBodies": 271,
+      "peakResidentBodies": 301,
+      "spawnedHaufenBodies": 0,
+      "firstMovement": 3,
+      "firstMovementDelaySteps": 2,
+      "particleFractionFixed": {
+        "fragmentCells": 34859,
+        "fragmentParticleCells": 21720,
+        "fragmentShare": 0.6230815571301529,
+        "particleCells": 22036,
+        "initialCells": 147584,
+        "presentParticleShare": 0.14931157849089333
+      },
+      "particleFractionEnd": {
+        "fragmentCells": 34859,
+        "fragmentParticleCells": 21720,
+        "fragmentShare": 0.6230815571301529,
+        "particleCells": 22036,
+        "initialCells": 147584,
+        "presentParticleShare": 0.14931157849089333
+      },
+      "g2": true,
+      "hostSamples": 6,
+      "hostMaxBackgroundPercent": 16.099773242630384,
+      "hostMeanBackgroundPercent": 13.805098599352126
+    }
+  ],
+  "comparisons": [
+    {
+      "fixture": "F4",
+      "repeat": 1,
+      "firstMovementBase": 49,
+      "firstMovementCandidate": 110,
+      "firstMovementShift": 61,
+      "fixed": {
+        "baselineStep": 900,
+        "candidateStep": 900,
+        "baseline": {
+          "fragmentCells": 196135,
+          "fragmentParticleCells": 28884,
+          "fragmentShare": 0.14726591378387335,
+          "particleCells": 29081,
+          "initialCells": 2946022,
+          "presentParticleShare": 0.009871277268126307
+        },
+        "candidate": {
+          "fragmentCells": 162414,
+          "fragmentParticleCells": 29729,
+          "fragmentShare": 0.18304456512369624,
+          "particleCells": 29905,
+          "initialCells": 2946022,
+          "presentParticleShare": 0.01015097646928638
+        }
+      },
+      "end": {
+        "baselineStep": 1111,
+        "candidateStep": 1381,
+        "baseline": {
+          "fragmentCells": 196135,
+          "fragmentParticleCells": 28884,
+          "fragmentShare": 0.14726591378387335,
+          "particleCells": 29084,
+          "initialCells": 2946022,
+          "presentParticleShare": 0.009872295590460628
+        },
+        "candidate": {
+          "fragmentCells": 185349,
+          "fragmentParticleCells": 41593,
+          "fragmentShare": 0.22440369249362013,
+          "particleCells": 41769,
+          "initialCells": 2946022,
+          "presentParticleShare": 0.014178101860746457
+        }
+      }
+    },
+    {
+      "fixture": "F4",
+      "repeat": 2,
+      "firstMovementBase": 49,
+      "firstMovementCandidate": 110,
+      "firstMovementShift": 61,
+      "fixed": {
+        "baselineStep": 900,
+        "candidateStep": 900,
+        "baseline": {
+          "fragmentCells": 196135,
+          "fragmentParticleCells": 28884,
+          "fragmentShare": 0.14726591378387335,
+          "particleCells": 29081,
+          "initialCells": 2946022,
+          "presentParticleShare": 0.009871277268126307
+        },
+        "candidate": {
+          "fragmentCells": 162414,
+          "fragmentParticleCells": 29729,
+          "fragmentShare": 0.18304456512369624,
+          "particleCells": 29905,
+          "initialCells": 2946022,
+          "presentParticleShare": 0.01015097646928638
+        }
+      },
+      "end": {
+        "baselineStep": 1111,
+        "candidateStep": 1381,
+        "baseline": {
+          "fragmentCells": 196135,
+          "fragmentParticleCells": 28884,
+          "fragmentShare": 0.14726591378387335,
+          "particleCells": 29084,
+          "initialCells": 2946022,
+          "presentParticleShare": 0.009872295590460628
+        },
+        "candidate": {
+          "fragmentCells": 185349,
+          "fragmentParticleCells": 41593,
+          "fragmentShare": 0.22440369249362013,
+          "particleCells": 41769,
+          "initialCells": 2946022,
+          "presentParticleShare": 0.014178101860746457
+        }
+      }
+    },
+    {
+      "fixture": "F4",
+      "repeat": 3,
+      "firstMovementBase": 49,
+      "firstMovementCandidate": 110,
+      "firstMovementShift": 61,
+      "fixed": {
+        "baselineStep": 900,
+        "candidateStep": 900,
+        "baseline": {
+          "fragmentCells": 196135,
+          "fragmentParticleCells": 28884,
+          "fragmentShare": 0.14726591378387335,
+          "particleCells": 29081,
+          "initialCells": 2946022,
+          "presentParticleShare": 0.009871277268126307
+        },
+        "candidate": {
+          "fragmentCells": 162414,
+          "fragmentParticleCells": 29729,
+          "fragmentShare": 0.18304456512369624,
+          "particleCells": 29905,
+          "initialCells": 2946022,
+          "presentParticleShare": 0.01015097646928638
+        }
+      },
+      "end": {
+        "baselineStep": 1111,
+        "candidateStep": 1381,
+        "baseline": {
+          "fragmentCells": 196135,
+          "fragmentParticleCells": 28884,
+          "fragmentShare": 0.14726591378387335,
+          "particleCells": 29084,
+          "initialCells": 2946022,
+          "presentParticleShare": 0.009872295590460628
+        },
+        "candidate": {
+          "fragmentCells": 185349,
+          "fragmentParticleCells": 41593,
+          "fragmentShare": 0.22440369249362013,
+          "particleCells": 41769,
+          "initialCells": 2946022,
+          "presentParticleShare": 0.014178101860746457
+        }
+      }
+    },
+    {
+      "fixture": "hall-spheres",
+      "repeat": 1,
+      "firstMovementBase": 2,
+      "firstMovementCandidate": 3,
+      "firstMovementShift": 1,
+      "fixed": {
+        "baselineStep": 1800,
+        "candidateStep": 1800,
+        "baseline": {
+          "fragmentCells": 66833,
+          "fragmentParticleCells": 33631,
+          "fragmentShare": 0.5032094923166699,
+          "particleCells": 34380,
+          "initialCells": 147584,
+          "presentParticleShare": 0.23295208152645272
+        },
+        "candidate": {
+          "fragmentCells": 34859,
+          "fragmentParticleCells": 21720,
+          "fragmentShare": 0.6230815571301529,
+          "particleCells": 22036,
+          "initialCells": 147584,
+          "presentParticleShare": 0.14931157849089333
+        }
+      },
+      "end": {
+        "baselineStep": 1800,
+        "candidateStep": 1800,
+        "baseline": {
+          "fragmentCells": 66833,
+          "fragmentParticleCells": 33631,
+          "fragmentShare": 0.5032094923166699,
+          "particleCells": 34380,
+          "initialCells": 147584,
+          "presentParticleShare": 0.23295208152645272
+        },
+        "candidate": {
+          "fragmentCells": 34859,
+          "fragmentParticleCells": 21720,
+          "fragmentShare": 0.6230815571301529,
+          "particleCells": 22036,
+          "initialCells": 147584,
+          "presentParticleShare": 0.14931157849089333
+        }
+      }
+    },
+    {
+      "fixture": "hall-spheres",
+      "repeat": 2,
+      "firstMovementBase": 2,
+      "firstMovementCandidate": 3,
+      "firstMovementShift": 1,
+      "fixed": {
+        "baselineStep": 1800,
+        "candidateStep": 1800,
+        "baseline": {
+          "fragmentCells": 66833,
+          "fragmentParticleCells": 33631,
+          "fragmentShare": 0.5032094923166699,
+          "particleCells": 34380,
+          "initialCells": 147584,
+          "presentParticleShare": 0.23295208152645272
+        },
+        "candidate": {
+          "fragmentCells": 34859,
+          "fragmentParticleCells": 21720,
+          "fragmentShare": 0.6230815571301529,
+          "particleCells": 22036,
+          "initialCells": 147584,
+          "presentParticleShare": 0.14931157849089333
+        }
+      },
+      "end": {
+        "baselineStep": 1800,
+        "candidateStep": 1800,
+        "baseline": {
+          "fragmentCells": 66833,
+          "fragmentParticleCells": 33631,
+          "fragmentShare": 0.5032094923166699,
+          "particleCells": 34380,
+          "initialCells": 147584,
+          "presentParticleShare": 0.23295208152645272
+        },
+        "candidate": {
+          "fragmentCells": 34859,
+          "fragmentParticleCells": 21720,
+          "fragmentShare": 0.6230815571301529,
+          "particleCells": 22036,
+          "initialCells": 147584,
+          "presentParticleShare": 0.14931157849089333
+        }
+      }
+    },
+    {
+      "fixture": "hall-spheres",
+      "repeat": 3,
+      "firstMovementBase": 2,
+      "firstMovementCandidate": 3,
+      "firstMovementShift": 1,
+      "fixed": {
+        "baselineStep": 1800,
+        "candidateStep": 1800,
+        "baseline": {
+          "fragmentCells": 66833,
+          "fragmentParticleCells": 33631,
+          "fragmentShare": 0.5032094923166699,
+          "particleCells": 34380,
+          "initialCells": 147584,
+          "presentParticleShare": 0.23295208152645272
+        },
+        "candidate": {
+          "fragmentCells": 34859,
+          "fragmentParticleCells": 21720,
+          "fragmentShare": 0.6230815571301529,
+          "particleCells": 22036,
+          "initialCells": 147584,
+          "presentParticleShare": 0.14931157849089333
+        }
+      },
+      "end": {
+        "baselineStep": 1800,
+        "candidateStep": 1800,
+        "baseline": {
+          "fragmentCells": 66833,
+          "fragmentParticleCells": 33631,
+          "fragmentShare": 0.5032094923166699,
+          "particleCells": 34380,
+          "initialCells": 147584,
+          "presentParticleShare": 0.23295208152645272
+        },
+        "candidate": {
+          "fragmentCells": 34859,
+          "fragmentParticleCells": 21720,
+          "fragmentShare": 0.6230815571301529,
+          "particleCells": 22036,
+          "initialCells": 147584,
+          "presentParticleShare": 0.14931157849089333
+        }
+      }
+    }
+  ],
+  "overrunPhases": [
+    {
+      "phase": "physicsStepMs",
+      "steps": 1,
+      "coreMaxMs": 17.265000000596046,
+      "namedPhaseMaxMs": 15.985000001266599
+    }
+  ]
+}

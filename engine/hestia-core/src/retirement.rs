@@ -167,7 +167,10 @@ impl Rasterization {
                     }
                 }
             } else {
-                self.rejected.push(voxel);
+                self.rejected.push(Voxel {
+                    cell: self.source_at[&voxel.cell],
+                    ..voxel
+                });
             }
         }
         Some(Placement {

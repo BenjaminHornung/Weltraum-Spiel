@@ -248,7 +248,7 @@ mod tests {
             }
             let hash = world.state_hash();
             if publish_after == 0 {
-                assert_eq!(hash, "6f76970cfcf45fd7");
+                assert_eq!(hash, "7fd9c552ee0ef1b9");
             } else {
                 assert_eq!(delayed_hash.get_or_insert_with(|| hash.clone()), &hash);
             }

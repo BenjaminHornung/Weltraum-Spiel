@@ -3,6 +3,15 @@ import type { TerrainSiteId } from "./terrains/sites";
 import type { CoreChoice } from "./coreSelection";
 
 export type Cell = [number, number, number];
+export interface ImplicitLoss {
+  reason: "returnRemnant" | "belowFloor";
+  bodyId: number;
+  positionM: [number, number, number];
+  materialId: number;
+  cellCount: number;
+  massKg: number;
+}
+
 export type TerrainEdit = { kind: "cut" | "grenade" | "sphere"; cell: Cell };
 export type EngineEdit = TerrainEdit | { kind: "structure-blast" } | { kind: "house-wall-hole" }
   | { kind: "remove-support"; index: number };
@@ -58,6 +67,19 @@ export interface StepReport {
   maxTerrainPenetrationM: number;
   workUnits: number;
   workBudgetUnits: number;
+  workAvailableUnits: number;
+  editsOffered: number;
+  editsAccepted: number;
+  editsWaiting: number;
+  editsInProgress: number;
+  oldestEditWaitSteps: number;
+  editWorkUnits: number;
+  oldestPlanWaitSteps: number;
+  bodyPlanWorkUnits: number;
+  returnWorkUnits: number;
+  returnColliderWorkUnits: number;
+  returnColliderOperations: number;
+  returnColliderFullOperations: number;
   removedCells: number;
   newBodies: number;
   movingBodies: number;
@@ -90,14 +112,21 @@ export interface StepReport {
   initialCells: number;
   terrainCells: number;
   bodyCells: number;
+  /** Prepared fragments awaiting publication, included in bodyCells. */
+  pendingImpactCells: number;
   particleCells: number;
   directRemovedCellsTotal: number;
+  implicitLostCellsTotal: number;
+  implicitLosses: ImplicitLoss[];
   unspawnedCells: number;
   initialMassKg: number;
   terrainMassKg: number;
   bodyMassKg: number;
+  /** Prepared fragment mass awaiting publication, included in bodyMassKg. */
+  pendingImpactMassKg: number;
   particleMassKg: number;
   directRemovedMassKg: number;
+  implicitLostMassKg: number;
   unspawnedMassKg: number;
   impactTerrainCells: number;
   impactBodyCells: number;
@@ -153,6 +182,8 @@ export interface Changes {
   particlePositions: Float32Array;
   particleVelocities: Float32Array;
   particleCellCounts: Uint32Array;
+  particleMaterialIds: Uint8Array;
+  particlePaletteIds?: Uint8Array;
 }
 
 export interface Poses {

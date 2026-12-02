@@ -21,7 +21,19 @@ impl WorkBudget {
     }
 
     pub(crate) fn charge(&mut self, units: usize) {
+        assert!(units <= self.remaining(), "work exceeded its step allocation");
         self.used += units;
+    }
+
+    pub(crate) fn with_allowance<T>(
+        &mut self,
+        units: usize,
+        run: impl FnOnce(&mut Self) -> T,
+    ) -> T {
+        let mut slice = Self::new(units.min(self.remaining()));
+        let result = run(&mut slice);
+        self.charge(slice.used());
+        result
     }
 
     pub(crate) fn advance_at_rate<T>(

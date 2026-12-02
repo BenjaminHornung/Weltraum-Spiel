@@ -1,0 +1,1931 @@
+{
+  "a": {
+    "frame": 102,
+    "step": 342,
+    "eye": [
+      10,
+      28,
+      -30
+    ]
+  },
+  "b": {
+    "frame": 123,
+    "step": 387,
+    "eye": [
+      10,
+      28,
+      -30
+    ]
+  },
+  "signalNames": [
+    "movingBodies",
+    "activeBodies",
+    "maxPoseDeltaMmPerSecond",
+    "changedTerrainBlocks",
+    "generationPending",
+    "connectivityPending",
+    "impactPending",
+    "returnedBodies",
+    "returnTransfers",
+    "releaseQueueLength"
+  ],
+  "steps": [
+    {
+      "step": 303,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 304,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 305,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 306,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 307,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 308,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 309,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 310,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 311,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 312,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 313,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 314,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 315,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 316,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 317,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 318,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 319,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 320,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 321,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 322,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 323,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 324,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 325,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 326,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 327,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 328,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 329,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 330,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 331,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 332,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 333,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 334,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 335,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 336,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 337,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 338,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 339,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 340,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 341,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 342,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 343,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 344,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 345,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 346,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 347,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 348,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 349,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 350,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 351,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 352,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 353,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 354,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 355,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 356,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 357,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 358,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 359,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 360,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 361,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 362,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 363,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 364,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 365,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 366,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 367,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 368,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 369,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 370,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 371,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 372,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 373,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 374,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 375,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 376,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 377,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 378,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 379,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 380,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 381,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 382,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 383,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 384,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 385,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 386,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    },
+    {
+      "step": 387,
+      "signals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changes": {
+        "blocks": 0,
+        "createdBodies": 0,
+        "removedBodies": 0,
+        "particles": 0
+      }
+    }
+  ],
+  "frames": [
+    {
+      "frame": 102,
+      "step": 342,
+      "submittedAt": 1796211273872.1848
+    },
+    {
+      "frame": 103,
+      "step": 348,
+      "submittedAt": 1796211273970.615
+    },
+    {
+      "frame": 104,
+      "step": 350,
+      "submittedAt": 1796211274003.65
+    },
+    {
+      "frame": 105,
+      "step": 352,
+      "submittedAt": 1796211274036.22
+    },
+    {
+      "frame": 106,
+      "step": 354,
+      "submittedAt": 1796211274069.19
+    },
+    {
+      "frame": 107,
+      "step": 356,
+      "submittedAt": 1796211274101.7148
+    },
+    {
+      "frame": 108,
+      "step": 358,
+      "submittedAt": 1796211274134.7998
+    },
+    {
+      "frame": 109,
+      "step": 360,
+      "submittedAt": 1796211274167.115
+    },
+    {
+      "frame": 110,
+      "step": 362,
+      "submittedAt": 1796211274200.135
+    },
+    {
+      "frame": 111,
+      "step": 364,
+      "submittedAt": 1796211274232.4548
+    },
+    {
+      "frame": 112,
+      "step": 366,
+      "submittedAt": 1796211274264.9148
+    },
+    {
+      "frame": 113,
+      "step": 368,
+      "submittedAt": 1796211274297.9648
+    },
+    {
+      "frame": 114,
+      "step": 370,
+      "submittedAt": 1796211274330.51
+    },
+    {
+      "frame": 115,
+      "step": 372,
+      "submittedAt": 1796211274362.74
+    },
+    {
+      "frame": 116,
+      "step": 373,
+      "submittedAt": 1796211274396.0398
+    },
+    {
+      "frame": 117,
+      "step": 375,
+      "submittedAt": 1796211274429.085
+    },
+    {
+      "frame": 118,
+      "step": 377,
+      "submittedAt": 1796211274462.125
+    },
+    {
+      "frame": 119,
+      "step": 379,
+      "submittedAt": 1796211274494.255
+    },
+    {
+      "frame": 120,
+      "step": 381,
+      "submittedAt": 1796211274526.785
+    },
+    {
+      "frame": 121,
+      "step": 383,
+      "submittedAt": 1796211274559.855
+    },
+    {
+      "frame": 122,
+      "step": 385,
+      "submittedAt": 1796211274592.375
+    },
+    {
+      "frame": 123,
+      "step": 387,
+      "submittedAt": 1796211274625.565
+    }
+  ]
+}

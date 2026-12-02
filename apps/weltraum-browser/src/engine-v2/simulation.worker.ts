@@ -7,7 +7,7 @@ import { siteProfile } from "./terrains/siteProfile";
 import { coreMaterialColumns, loadTerrainProfileAssets } from "./terrains/terrainProfile";
 import { isReferenceScene, referenceScenes } from "./referenceScenes";
 import cityCatalog from "./city/city-block.json" with { type: "json" };
-import { cachedCoreChoice, type CoreProbe, type CoreProbeResult, type CoreThreads } from "./coreSelection";
+import { cachedCoreChoice, type CoreProbe, type CoreProbeResult, type CoreThreads, type WorldConstructionTimings } from "./coreSelection";
 
 interface WorkLimits {
   workBudgetMs: number;
@@ -52,6 +52,7 @@ interface WasmChanges {
   particle_positions(): Float32Array;
   particle_velocities(): Float32Array;
   particle_cell_counts(): Uint32Array;
+  particle_material_ids(): Uint8Array;
   free(): void;
 }
 
@@ -74,14 +75,27 @@ interface WasmWorld {
   scene_version(): string;
   material_version(): string;
   configure_work(budgetMs: number, threshold: number, limit: number): void;
+  construction_timings?(): string;
   step(): string;
   bodies(): WasmStates;
   take_changes(): WasmChanges;
 }
 
+interface WasmWorldLoader {
+  free(): void;
+  advance(units: number): boolean;
+  finish(): WasmWorld;
+}
+
 interface WasmModule {
   default(options?: { module_or_path: ArrayBuffer }): Promise<{ memory: WebAssembly.Memory }>;
   initThreadPool?(count: number): Promise<void>;
+  WorldLoader?: {
+    builtin(seed: bigint, terrain: number, haufenCount: number): WasmWorldLoader;
+    heightfield(seed: bigint, terrain: Uint8Array, material: number): WasmWorldLoader;
+    material_columns(seed: bigint, offsets: Uint32Array, runs: Uint32Array, palette: Uint8Array): WasmWorldLoader;
+    voxel_scene(seed: bigint, bytes: Uint8Array): WasmWorldLoader;
+  };
   World: {
     new (seed: bigint, terrain: number, haufenCount: number): WasmWorld;
     heightfield(seed: bigint, terrain: Uint8Array, material: number): WasmWorld;
@@ -89,6 +103,27 @@ interface WasmModule {
     material_columns(seed: bigint, offsets: Uint32Array, runs: Uint32Array, palette: Uint8Array): WasmWorld;
     voxel_scene(seed: bigint, bytes: Uint8Array): WasmWorld;
   };
+}
+
+const loadSliceUnits = 768;
+
+async function advanceWorldLoader(loader: WasmWorldLoader): Promise<WasmWorld> {
+  const channel = new MessageChannel();
+  try {
+    while (!loader.advance(loadSliceUnits)) {
+      await new Promise<void>(resolve => {
+        channel.port1.onmessage = () => resolve();
+        channel.port2.postMessage(null);
+      });
+    }
+  } catch (error) {
+    loader.free();
+    throw error;
+  } finally {
+    channel.port1.close();
+    channel.port2.close();
+  }
+  return loader.finish();
 }
 
 const worker = self as unknown as {
@@ -100,6 +135,7 @@ function takeChanges(world: WasmWorld, sourceIds?: Uint8Array): Changes {
   const changes = world.take_changes();
   try {
     const materialChanges: Partial<Changes> = {};
+    const particleMaterialIds = changes.particle_material_ids();
     if (sourceIds) {
       const translate = (ids: Uint8Array) => {
         for (let i = 0; i < ids.length; i++) {
@@ -117,6 +153,7 @@ function takeChanges(world: WasmWorld, sourceIds?: Uint8Array): Changes {
       }
       const bodies = changes.body_materials();
       if (bodies.length) materialChanges.bodyMaterials = translate(bodies);
+      if (particleMaterialIds.length) materialChanges.particlePaletteIds = translate(particleMaterialIds.slice());
     }
     return {
       ...materialChanges,
@@ -125,6 +162,7 @@ function takeChanges(world: WasmWorld, sourceIds?: Uint8Array): Changes {
       bodyCells: changes.body_cells(), removedIds: changes.removed_ids(),
       particlePositions: changes.particle_positions(), particleVelocities: changes.particle_velocities(),
       particleCellCounts: changes.particle_cell_counts(),
+      particleMaterialIds,
     };
   } finally {
     changes.free();
@@ -301,6 +339,21 @@ async function start(command: Start) {
     { sprengplatz: 0, haufen: 1, stadtblock: 0, halle: 2, turm: 3, haus: 4, platte: 5 }[terrain];
   if (replay && terrainId !== replay.terrainId) throw new Error("Replay terrain ID mismatch");
   let world: WasmWorld;
+  let constructionTimings: WorldConstructionTimings | undefined;
+  const Loader = module.WorldLoader;
+  async function construct(
+    createLegacy: () => WasmWorld,
+    createLoader: (type: NonNullable<WasmModule["WorldLoader"]>) => WasmWorldLoader,
+  ): Promise<WasmWorld> {
+    const started = measure ? performance.now() : 0;
+    const result = Loader ? await advanceWorldLoader(createLoader(Loader)) : createLegacy();
+    if (measure) {
+      const coreTotalMs = performance.now() - started;
+      const phases = result.construction_timings ? JSON.parse(result.construction_timings()) : {};
+      constructionTimings = { ...phases, coreTotalMs };
+    }
+    return result;
+  }
   let sourceIds: Uint8Array | undefined;
   if (site) {
     const profile = siteProfile(site);
@@ -317,16 +370,27 @@ async function start(command: Start) {
         if (sourceIds[palette[id]] !== 255) throw new Error(`Ambiguous core material ${name}`);
         sourceIds[palette[id]] = id;
       }
-      world = module.World.material_columns(BigInt(seed), offsets, runs, palette);
+      world = await construct(
+        () => module.World.material_columns(BigInt(seed), offsets, runs, palette),
+        type => type.material_columns(BigInt(seed), offsets, runs, palette),
+      );
     } else {
       const id = module.World.material_id(site.ground.material);
-      world = module.World.heightfield(BigInt(seed), encodeTerrainForProfile(Number(seed), profile), id);
+      const terrainHeights = encodeTerrainForProfile(Number(seed), profile);
+      world = await construct(
+        () => module.World.heightfield(BigInt(seed), terrainHeights, id),
+        type => type.heightfield(BigInt(seed), terrainHeights, id),
+      );
     }
   } else if (terrain === "stadtblock") {
     // The city file is loaded with the unchanged standing rule; only its floor group is ground.
     const response = await fetch(new URL("./city/city-block.bin", import.meta.url));
     if (!response.ok) throw new Error(`Stadtblock: HTTP ${response.status}`);
-    world = module.World.voxel_scene(BigInt(seed), new Uint8Array(await response.arrayBuffer()));
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    world = await construct(
+      () => module.World.voxel_scene(BigInt(seed), bytes),
+      type => type.voxel_scene(BigInt(seed), bytes),
+    );
     // The renderer colours by city palette ID. "Erde" is stone in the core.
     sourceIds = new Uint8Array(256).fill(255);
     sourceIds[0] = 0;
@@ -336,7 +400,10 @@ async function start(command: Start) {
       sourceIds[core] = id;
     }
   } else {
-    world = new module.World(BigInt(seed), terrainId, haufenCount);
+    world = await construct(
+      () => new module.World(BigInt(seed), terrainId, haufenCount),
+      type => type.builtin(BigInt(seed), terrainId, haufenCount),
+    );
   }
   if (replay) {
     if (world.scene_version() !== replay.sceneVersion || world.material_version() !== replay.materialVersion) {
@@ -360,7 +427,7 @@ async function start(command: Start) {
   }
   const commands: RecordedEdit[] = [];
   publish({ type: "ready", changes: takeChanges(world, sourceIds), coreMemoryBytes: measureMemory ? memory.buffer.byteLength : undefined,
-    core: command.core && { ...command.core, poolInitMs } });
+    core: command.core && { ...command.core, poolInitMs, constructionTimings } });
 
   let deadline = performance.now() + stepIntervalMs;
   let secondStart = clockMs(), stepsInSecond = 0;

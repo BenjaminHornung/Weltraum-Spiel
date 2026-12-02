@@ -1,0 +1,36 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: struct `Changes` is never constructed
+   --> src\structure.rs:489:12
+    |
+489 | pub struct Changes {
+    |            ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `apply` is never used
+   --> src\structure.rs:968:12
+    |
+625 | impl Terrain {
+    | ------------ method in this implementation
+...
+968 |     pub fn apply(&mut self, changes: &Changes) -> AppliedChanges {
+    |            ^^^^^
+
+warning: associated function `new` is never used
+    --> src\structure.rs:1121:12
+     |
+1106 | impl ConnectivitySearch {
+     | ----------------------- associated function in this implementation
+...
+1121 |     pub fn new(changes: &AppliedChanges, seeds: Vec<Cell>) -> Self {
+     |            ^^^
+
+warning: `hestia-core` (lib) generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 40.46s
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          75AF6862AF9E59DE249249A6072CA05C0AA352C8610AF9ED1896C26EF74564BD       E:\DEV\Weltraum-Spiel\City33-RX\…
+

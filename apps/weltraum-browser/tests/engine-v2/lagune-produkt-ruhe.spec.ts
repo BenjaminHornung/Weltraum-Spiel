@@ -78,17 +78,33 @@ test("Lagune Produkt-RAF mit festem Wasser und gehaltenem Kernschritt", async ({
   await armSceneFrameReadback(page, 1);
   const before = await readSeries(page, true);
   await page.getByLabel("Lagune", { exact: true }).click({ position: { x: 969, y: 584 } });
-  await armSceneFrameReadback(page, 2);
-  await page.evaluate(() => window.__stepLagoon!());
+  let appliedStep;
+  for (let step = 2; step < 62; step++) {
+    await page.evaluate(() => window.__stepLagoon!());
+    await page.waitForFunction(step => window.__engineV2!.fatal || window.__engineV2!.steps.at(-1)?.report.step === step, step);
+    const finished = await page.evaluate(() => {
+      const { fatal, steps } = window.__engineV2!;
+      if (fatal) throw new Error(fatal);
+      const report = steps.at(-1)!.report;
+      return report.directRemovedCellsTotal > 0 && report.editsWaiting === 0 && report.editsInProgress === 0;
+    });
+    if (finished) { appliedStep = step; break; }
+  }
+  if (appliedStep === undefined) throw new Error("The lagoon sphere did not complete within 60 steps");
+  await armSceneFrameReadback(page, appliedStep);
   const after = await readSeries(page);
-  await armSceneFrameReadback(page, 2);
+  await armSceneFrameReadback(page, appliedStep);
   const late = await readSeries(page);
   await assertDarkCover(page);
   const product = await page.evaluate(() => {
     const probe = window.__engineV2!;
-    const edit = probe.steps.find(s => s.edits.includes("sphere"));
-    return { visibility: document.visibilityState, fatal: probe.fatal, inputs: probe.inputs, step: edit?.report.step,
-      removed: edit?.report.removedCells, blocks: edit?.changes.blocks, fixedWaterFrames: window.__fixedWaterFrames };
+    const offered = probe.steps.find(s => s.edits.includes("sphere"));
+    const applied = probe.steps.filter(s => s.report.removedCells > 0);
+    return { visibility: document.visibilityState, fatal: probe.fatal, inputs: probe.inputs, step: offered?.report.step,
+      application: { firstStep: applied[0]?.report.step, lastStep: applied.at(-1)?.report.step,
+        completeStep: probe.steps.at(-1)?.report.step },
+      removed: applied.at(-1)?.report.directRemovedCellsTotal,
+      blocks: applied.reduce((sum, step) => sum + step.changes.blocks, 0), fixedWaterFrames: window.__fixedWaterFrames };
   });
   await writeFile(testInfo.outputPath("produkt-raf.json"), JSON.stringify({ browser: browser.version(), adapter, product,
     regions, fixedWaterSeconds: 12, before, after, late }, null, 2));
@@ -96,11 +112,12 @@ test("Lagune Produkt-RAF mit festem Wasser und gehaltenem Kernschritt", async ({
   expect(product.fatal).toBeUndefined();
   expect(product.inputs).toHaveLength(1);
   expect(product.inputs[0]).toMatchObject({ kind: "sphere", cell: [95,38,335] });
-  expect(product.removed).toBeGreaterThan(0);
+  expect(product.step).toBe(2);
+  expect(product.removed).toBe(4935);
   expect(product.blocks).toBeGreaterThan(0);
   expect(product.fixedWaterFrames).toBeGreaterThanOrEqual(15);
   expect(late.fromIntact!.hole.changed).toBeGreaterThan(0);
-  for (const [step, series] of [[1,before],[2,after],[2,late]] as const) {
+  for (const [step, series] of [[1,before],[appliedStep,after],[appliedStep,late]] as const) {
     expect(series.full.frameSamples.every(frame => frame.step === step)).toBe(true);
   }
 });

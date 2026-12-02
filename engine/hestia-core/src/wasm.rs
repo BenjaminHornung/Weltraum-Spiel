@@ -4,7 +4,7 @@ use wasm_bindgen::prelude::*;
 #[allow(unused_imports)] // wasm-bindgen exports the Rayon entry point to JavaScript.
 pub use wasm_bindgen_rayon::init_thread_pool;
 
-use crate::physics::MAX_SPHERE_RADIUS;
+use crate::physics::{MAX_SPHERE_RADIUS, WorldLoader};
 use crate::{Edit, TerrainKind, WorkLimits, World, WorldChanges, WorldConfig};
 
 #[wasm_bindgen]
@@ -16,6 +16,84 @@ extern "C" {
 #[wasm_bindgen(js_name = World)]
 pub struct WasmWorld(World);
 
+fn builtin_config(
+    seed: u64,
+    terrain: Option<u32>,
+    haufen_count: Option<u32>,
+) -> Result<WorldConfig, JsError> {
+    let haufen_count = haufen_count.unwrap_or(200) as usize;
+    if ![200, 400, 800].contains(&haufen_count) {
+        return Err(JsError::new("haufenCount must be 200, 400 or 800"));
+    }
+    let terrain = match terrain.unwrap_or(0) {
+        0 => TerrainKind::Sprengplatz,
+        1 => TerrainKind::Haufen,
+        2 => TerrainKind::Halle,
+        3 => TerrainKind::Turm,
+        4 => TerrainKind::Haus,
+        5 => TerrainKind::Platte,
+        id @ 6..=15 => TerrainKind::Bauwerk(crate::BuildingScene::from_id(id).unwrap()),
+        _ => return Err(JsError::new("terrain must be a scene id from 0 to 15")),
+    };
+    Ok(WorldConfig { terrain, seed, haufen_count })
+}
+
+fn heightfield_material(base_material: f64) -> Result<u8, JsError> {
+    let id = base_material as u8;
+    if f64::from(id) != base_material {
+        return Err(JsError::new("expected an integer solid heightfield material ID"));
+    }
+    Ok(id)
+}
+
+#[wasm_bindgen(js_name = WorldLoader)]
+pub struct WasmWorldLoader {
+    loader: WorldLoader,
+    source: &'static str,
+}
+
+#[wasm_bindgen(js_class = WorldLoader)]
+impl WasmWorldLoader {
+    pub fn builtin(seed: u64, terrain: Option<u32>, haufen_count: Option<u32>) -> Result<WasmWorldLoader, JsError> {
+        let config = builtin_config(seed, terrain, haufen_count)?;
+        Ok(Self { loader: World::builtin_loader(config), source: "built-in scene" })
+    }
+
+    pub fn heightfield(seed: u64, heights: &[u8], base_material: f64) -> Result<WasmWorldLoader, JsError> {
+        let loader = World::heightfield_loader(seed, heights, heightfield_material(base_material)?)
+            .map_err(JsError::new)?;
+        Ok(Self { loader, source: "lagoon terrain" })
+    }
+
+    pub fn material_columns(seed: u64, offsets: &[u32], runs: &[u32], palette: &[u8]) -> Result<WasmWorldLoader, JsError> {
+        let loader = World::material_columns_loader(seed, offsets, runs, palette)
+            .map_err(|error| JsError::new(&error))?;
+        Ok(Self { loader, source: "material columns" })
+    }
+
+    pub fn voxel_scene(seed: u64, bytes: &[u8]) -> Result<WasmWorldLoader, JsError> {
+        let loader = World::city_loader(seed, bytes).map_err(|error| JsError::new(&error))?;
+        Ok(Self { loader, source: "city" })
+    }
+
+    pub fn advance(&mut self, units: u32) -> Result<bool, JsError> {
+        if !(1..=6000).contains(&units) {
+            return Err(JsError::new("world load slice must use 1 to 6000 work units"));
+        }
+        self.loader.advance(units as usize).map_err(|(_, faces, unsupported)| {
+            JsError::new(&format!(
+                "{} has unstable initial geometry: {faces} released faces, {unsupported} unsupported cells",
+                self.source
+            ))
+        })
+    }
+
+    pub fn finish(self) -> Result<WasmWorld, JsError> {
+        self.loader.finish().map(WasmWorld)
+            .ok_or_else(|| JsError::new("world has not finished construction"))
+    }
+}
+
 #[wasm_bindgen(js_class = World)]
 impl WasmWorld {
     #[wasm_bindgen(constructor)]
@@ -24,27 +102,7 @@ impl WasmWorld {
         terrain: Option<u32>,
         haufen_count: Option<u32>,
     ) -> Result<WasmWorld, JsError> {
-        let haufen_count = haufen_count.unwrap_or(200) as usize;
-        if ![200, 400, 800].contains(&haufen_count) {
-            return Err(JsError::new("haufenCount must be 200, 400 or 800"));
-        }
-        let terrain = match terrain.unwrap_or(0) {
-            0 => TerrainKind::Sprengplatz,
-            1 => TerrainKind::Haufen,
-            2 => TerrainKind::Halle,
-            3 => TerrainKind::Turm,
-            4 => TerrainKind::Haus,
-            5 => TerrainKind::Platte,
-            id @ 6..=15 => TerrainKind::Bauwerk(crate::BuildingScene::from_id(id).unwrap()),
-            _ => {
-                return Err(JsError::new("terrain must be a scene id from 0 to 15"));
-            }
-        };
-        Ok(Self(World::new(WorldConfig {
-            terrain,
-            seed,
-            haufen_count,
-        })))
+        Ok(Self(World::new(builtin_config(seed, terrain, haufen_count)?)))
     }
 
     pub fn lagoon(seed: u64, heights: &[u8]) -> Result<WasmWorld, JsError> {
@@ -52,10 +110,7 @@ impl WasmWorld {
     }
 
     pub fn heightfield(seed: u64, heights: &[u8], base_material: f64) -> Result<WasmWorld, JsError> {
-        let id = base_material as u8;
-        if f64::from(id) != base_material {
-            return Err(JsError::new("expected an integer solid heightfield material ID"));
-        }
+        let id = heightfield_material(base_material)?;
         World::heightfield(seed, heights, id).map(Self).map_err(JsError::new)
     }
 
@@ -170,6 +225,10 @@ impl WasmWorld {
         serde_json::to_string(&self.0.step()).expect("serialize step report")
     }
 
+    pub fn construction_timings(&self) -> String {
+        serde_json::to_string(&self.0.construction_timings()).expect("serialize construction timings")
+    }
+
     pub fn retirement_diagnostics(&self) -> String {
         serde_json::to_string(&self.0.retirement_diagnostics())
             .expect("serialize retirement diagnostics")
@@ -232,6 +291,7 @@ pub struct ChangeSnapshot {
     particle_positions: Vec<f32>,
     particle_velocities: Vec<f32>,
     particle_cell_counts: Vec<u32>,
+    particle_material_ids: Vec<u8>,
 }
 
 impl From<WorldChanges> for ChangeSnapshot {
@@ -250,6 +310,7 @@ impl From<WorldChanges> for ChangeSnapshot {
             particle_positions: Vec::with_capacity(3 * changes.particles.len()),
             particle_velocities: Vec::with_capacity(3 * changes.particles.len()),
             particle_cell_counts: Vec::with_capacity(changes.particles.len()),
+            particle_material_ids: Vec::with_capacity(changes.particles.len()),
         };
         snapshot.body_offsets.push(0);
         for block in changes.blocks {
@@ -268,6 +329,7 @@ impl From<WorldChanges> for ChangeSnapshot {
             snapshot.particle_positions.extend(particle.position);
             snapshot.particle_velocities.extend(particle.velocity);
             snapshot.particle_cell_counts.push(particle.cell_count);
+            snapshot.particle_material_ids.push(particle.material_id);
         }
         snapshot
     }
@@ -329,5 +391,9 @@ impl ChangeSnapshot {
 
     pub fn particle_cell_counts(&mut self) -> Vec<u32> {
         std::mem::take(&mut self.particle_cell_counts)
+    }
+
+    pub fn particle_material_ids(&mut self) -> Vec<u8> {
+        std::mem::take(&mut self.particle_material_ids)
     }
 }

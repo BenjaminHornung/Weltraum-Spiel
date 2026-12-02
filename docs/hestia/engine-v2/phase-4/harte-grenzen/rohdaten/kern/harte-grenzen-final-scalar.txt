@@ -1,0 +1,22 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: associated function `new` is never used
+    --> src\structure.rs:1087:12
+     |
+1072 | impl ConnectivitySearch {
+     | ----------------------- associated function in this implementation
+...
+1087 |     pub fn new(changes: &AppliedChanges, seeds: Vec<Cell>) -> Self {
+     |            ^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `hestia-core` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 36.62s
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          9ADA7E59BDBF2BF6C7374C47E5577C49FF81A6F09767BE98DEE0456E165C2966       E:\DEV\Weltraum-Spiel\City33-RX\…
+
