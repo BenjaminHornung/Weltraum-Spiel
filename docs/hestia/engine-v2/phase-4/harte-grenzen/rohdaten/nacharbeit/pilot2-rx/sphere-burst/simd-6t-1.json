@@ -1,0 +1,770 @@
+{
+  "profile": "pilot",
+  "fixture": "sphere-burst",
+  "lane": "simd-6t",
+  "repeat": 1,
+  "begin": "2026-12-02T13:57:15.189Z",
+  "finishedAt": "2026-12-02T13:57:18.369Z",
+  "chrome": "158.0.8127.89",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "route": "http://127.0.0.1:5188/?engineV2=einsturz&bauwerk=halle&measure=1&simd=1&kernThreads=6",
+  "adapter": {
+    "vendor": "amd",
+    "device": "0x744c",
+    "architecture": "rdna-3",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false,
+    "timestampQuery": true
+  },
+  "core": {
+    "simd": true,
+    "requested": "6",
+    "threads": 6,
+    "reason": "address",
+    "poolInitMs": 18.734999999403954,
+    "constructionTimings": {
+      "inputPreparationMs": 11.46000000089407,
+      "inputPreparationPeakSliceMs": 11.46000000089407,
+      "inputPreparationSliceCount": 0,
+      "structurePreparationMs": 15.605000015348196,
+      "standingValidationMs": 50.88500002026558,
+      "settlementPreparationMs": 0,
+      "colliderPreparationMs": 16.96500000730157,
+      "initialPhysicsMs": 4.074999999254942,
+      "physicsWarmupMs": 8.990000002086163,
+      "physicsWarmupFreeFlightMs": 5.96000000089407,
+      "physicsWarmupContactsMs": 2.369999997317791,
+      "physicsWarmupContactPoints": 8,
+      "physicsWarmupBodyContactPoints": 4,
+      "retirementWarmupMs": 3.5399999991059303,
+      "retirementWarmupContactPoints": 12,
+      "retirementWarmupBlockedCells": 4,
+      "retirementWarmupTerrainCells": 4,
+      "retirementWarmupBalanced": true,
+      "sliceCount": 461,
+      "peakSliceWorkUnits": 768,
+      "peakSliceMs": 8.990000002086163,
+      "coreTotalMs": 115.27500000223517,
+      "workerLoadCallsMs": 113.19999998807907,
+      "workerPeakLoadCallMs": 12.024999998509884
+    }
+  },
+  "visible": true,
+  "crossOriginIsolated": true,
+  "mode": "manual steps batched up to 30 through the product worker, rendered with the product WebGPU path",
+  "pictureSteps": [
+    0,
+    120,
+    600
+  ],
+  "expectedInputs": 20,
+  "editAdmission": {
+    "offered": 61,
+    "accepted": 61,
+    "admissionErrors": [],
+    "external": 20,
+    "firstStepOffered": 20,
+    "peakWaiting": 19,
+    "endWaiting": 0,
+    "endInProgress": 0,
+    "oldestWaitSteps": 58
+  },
+  "expectedWasmSha256": "d209f60eb477c7f659f81037b0a4a68d713de0f513f16306f4fd820cb5c114a7",
+  "returnColliderFullUnits": 164,
+  "fixedReplay": {
+    "format": "hestia-replay/1",
+    "seed": "17845293",
+    "terrain": "halle",
+    "terrainId": 2,
+    "haufenCount": 200,
+    "sceneVersion": "2.3d.1",
+    "materialVersion": "b5e1e31ca5d9c56b",
+    "workLimits": {
+      "workBudgetMs": 6,
+      "particleThreshold": 8,
+      "activeLimit": 240
+    },
+    "wasmSha256": "d209f60eb477c7f659f81037b0a4a68d713de0f513f16306f4fd820cb5c114a7",
+    "simd": true,
+    "threads": 6,
+    "commands": [
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          28,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          37,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          46,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          55,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          64,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          73,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          82,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          91,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          100,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          109,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          118,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          127,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          28,
+          37,
+          22
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          37,
+          37,
+          22
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          46,
+          37,
+          22
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          55,
+          37,
+          22
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          64,
+          37,
+          22
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          73,
+          37,
+          22
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          82,
+          37,
+          22
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          91,
+          37,
+          22
+        ],
+        "radius": 16,
+        "impulse": 2
+      }
+    ],
+    "endStep": 600,
+    "stateHash": "f55dad6765b53c8b"
+  },
+  "endReplay": {
+    "format": "hestia-replay/1",
+    "seed": "17845293",
+    "terrain": "halle",
+    "terrainId": 2,
+    "haufenCount": 200,
+    "sceneVersion": "2.3d.1",
+    "materialVersion": "b5e1e31ca5d9c56b",
+    "workLimits": {
+      "workBudgetMs": 6,
+      "particleThreshold": 8,
+      "activeLimit": 240
+    },
+    "wasmSha256": "d209f60eb477c7f659f81037b0a4a68d713de0f513f16306f4fd820cb5c114a7",
+    "simd": true,
+    "threads": 6,
+    "commands": [
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          28,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          37,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          46,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          55,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          64,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          73,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          82,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          91,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          100,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          109,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          118,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          127,
+          37,
+          12
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          28,
+          37,
+          22
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          37,
+          37,
+          22
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          46,
+          37,
+          22
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          55,
+          37,
+          22
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          64,
+          37,
+          22
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          73,
+          37,
+          22
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          82,
+          37,
+          22
+        ],
+        "radius": 16,
+        "impulse": 2
+      },
+      {
+        "step": 1,
+        "kind": "sphere",
+        "cell": [
+          91,
+          37,
+          22
+        ],
+        "radius": 16,
+        "impulse": 2
+      }
+    ],
+    "endStep": 600,
+    "stateHash": "f55dad6765b53c8b"
+  },
+  "timing": {
+    "steps": 600,
+    "stateHash": "f55dad6765b53c8b",
+    "coreMs": {
+      "p50": 1.1600000001490116,
+      "p95": 4.185000002384186,
+      "p99": 6.155000001192093,
+      "max": 11.105000000447035
+    },
+    "physicsMs": {
+      "p50": 0.04500000178813934,
+      "p95": 2.530000001192093,
+      "p99": 3.1400000005960464,
+      "max": 4.37500000372529
+    },
+    "stepsOver16_7Ms": 0,
+    "worstSimulatedSecond": {
+      "firstStep": 66,
+      "lastStep": 125,
+      "totalCoreMs": 211.76000000536442
+    },
+    "continuouslyAsleepFrom": 426,
+    "gpuFrames": 39,
+    "missingGpuFrames": 1,
+    "gpuMs": {
+      "p50": 1.56668,
+      "p95": 2.59664,
+      "p99": 3.21392,
+      "max": 3.21392
+    }
+  },
+  "phaseErrors": [],
+  "phaseMax": {
+    "applyMs": 0.7899999991059303,
+    "connectivityMs": 3.5049999989569187,
+    "damageMs": 9.570000000298023,
+    "directEditsMs": 6.375,
+    "formationMs": 0.45499999821186066,
+    "generateMs": 5.62499999627471,
+    "impactBodyPlanningMs": 0.25999999791383743,
+    "impactBodyTransferMs": 0.07999999821186066,
+    "impactObservationMs": 0.2850000001490116,
+    "invalidateReleasesMs": 0.5199999995529652,
+    "penetrationCheckMs": 0.8599999994039536,
+    "physicsMs": 4.37500000372529,
+    "physicsReserveMs": 4.37500000372529,
+    "physicsStepMs": 4.449999999254942,
+    "physicsSweepMs": 0.12000000104308128,
+    "queueDisconnectedMs": 0.5500000007450581,
+    "rapierTransferMs": 5.5949999913573265,
+    "releaseColliderMs": 0.6799999997019768,
+    "releaseMs": 0.9899999983608723,
+    "releasePrepareMs": 0.7200000025331974,
+    "returnColliderMs": 0.7450000010430813,
+    "returnMs": 1.5100000016391277,
+    "searchSetupMs": 4.474999997764826,
+    "stabilityMs": 9.560000002384186
+  },
+  "worstAverageMs": 3.5293333334227404,
+  "maxResidualMs": 9.625,
+  "theoreticalTimeFactor": 1,
+  "gateMeasures": {
+    "g1": true,
+    "g2": false,
+    "g3": true,
+    "b": null,
+    "c": false,
+    "d": null,
+    "e": true
+  },
+  "waitHistory": {
+    "errors": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90
+    ],
+    "peakDetachedCells": 3061,
+    "endDetachedCells": 0,
+    "peakDetachedParts": 142644,
+    "endDetachedParts": 0,
+    "countInexactSteps": 73,
+    "endCountsExact": true,
+    "maxDetachedAge": 47,
+    "maxPublishedAge": 30,
+    "maxPlanAge": 71,
+    "maxCompletedPlanAge": 71,
+    "maxBodyImpactAge": 62,
+    "endDetachedAge": 0,
+    "endPlanAge": 0,
+    "endBodyImpactAge": 0
+  },
+  "physicsAfterRelease": {
+    "releasedAt": 66,
+    "physicsAt": 66,
+    "physicsMs": 0.9800000004470348,
+    "physicsStepMs": 1.0850000008940697,
+    "totalMs": 4.509999997913837
+  },
+  "workKindErrors": [],
+  "checks": {
+    "worstAverageLe8": null,
+    "cellAndMassBalance": true,
+    "workBudget": true
+  },
+  "longSteps": [],
+  "workUnitsMax": 5999,
+  "unitViolations": [],
+  "colliderUnitViolations": [],
+  "violations": [],
+  "lossProtocolErrors": [],
+  "eventCells": 0,
+  "eventMassKg": 0,
+  "peakResidentBodies": 103,
+  "peakAwakeBodies": 103,
+  "peakPendingImpactCells": 0,
+  "spawnedHaufenBodies": 0,
+  "effectSteps": {
+    "input": 1,
+    "firstRemoval": 1,
+    "firstRelease": 66,
+    "firstBurstDrain": 60
+  },
+  "firstMovement": 67,
+  "firstMovementDelaySteps": 66,
+  "particleFractionFixed": {
+    "fragmentCells": 6464,
+    "fragmentParticleCells": 591,
+    "fragmentShare": 0.09142945544554455,
+    "particleCells": 873,
+    "initialCells": 147584,
+    "presentParticleShare": 0.005915275368603643
+  },
+  "particleFractionEnd": {
+    "fragmentCells": 6464,
+    "fragmentParticleCells": 591,
+    "fragmentShare": 0.09142945544554455,
+    "particleCells": 873,
+    "initialCells": 147584,
+    "presentParticleShare": 0.005915275368603643
+  },
+  "errors": []
+}

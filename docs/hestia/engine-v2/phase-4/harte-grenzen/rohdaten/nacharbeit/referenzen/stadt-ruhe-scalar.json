@@ -1,0 +1,26 @@
+{
+  "variant": "scalar",
+  "wasm": "247a97a8e9d54967463c2240d8e82995cb062ce24cd73000d03ee14a8cdae59c",
+  "repetitions": [
+    {
+      "run": 1,
+      "step": 120,
+      "stateHash": "4639df4734530c99",
+      "workLimits": {
+        "workBudgetMs": 6,
+        "particleThreshold": 8,
+        "activeLimit": 150
+      }
+    },
+    {
+      "run": 2,
+      "step": 120,
+      "stateHash": "4639df4734530c99",
+      "workLimits": {
+        "workBudgetMs": 6,
+        "particleThreshold": 8,
+        "activeLimit": 150
+      }
+    }
+  ]
+}

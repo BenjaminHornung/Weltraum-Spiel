@@ -1,0 +1,50 @@
+{
+  "scalar": {
+    "hestia_core.js": {
+      "public": "bdc7bea97b82d180181cf0b3ff0cd654a59b429afca45119572d8d79c2c28f49",
+      "dist": "bdc7bea97b82d180181cf0b3ff0cd654a59b429afca45119572d8d79c2c28f49"
+    },
+    "hestia_core_bg.wasm": {
+      "public": "247a97a8e9d54967463c2240d8e82995cb062ce24cd73000d03ee14a8cdae59c",
+      "dist": "247a97a8e9d54967463c2240d8e82995cb062ce24cd73000d03ee14a8cdae59c"
+    }
+  },
+  "simd": {
+    "hestia_core.js": {
+      "public": "bdc7bea97b82d180181cf0b3ff0cd654a59b429afca45119572d8d79c2c28f49",
+      "dist": "bdc7bea97b82d180181cf0b3ff0cd654a59b429afca45119572d8d79c2c28f49"
+    },
+    "hestia_core_bg.wasm": {
+      "public": "d49ef16dc51ea406e0a1476bc0683b6b2ff1081b05c147f8f144f61b8f188c64",
+      "dist": "d49ef16dc51ea406e0a1476bc0683b6b2ff1081b05c147f8f144f61b8f188c64"
+    }
+  },
+  "threaded-scalar": {
+    "hestia_core.js": {
+      "public": "627d705e4714deef702b99a695cce2c16f21bbca5bab95b0eef25614e43b6a39",
+      "dist": "627d705e4714deef702b99a695cce2c16f21bbca5bab95b0eef25614e43b6a39"
+    },
+    "hestia_core_bg.wasm": {
+      "public": "63379d5e85032f8906eb02897f573fee0c5432ac5f8db156fa2eb8125f5469e7",
+      "dist": "63379d5e85032f8906eb02897f573fee0c5432ac5f8db156fa2eb8125f5469e7"
+    },
+    "snippets/wasm-bindgen-rayon-38edf6e439f6d70d/src/workerHelpers.no-bundler.js": {
+      "public": "9801503f464f848c6c7405462fca9a5c721556904c5fee5ee0afcb0887ea1b7f",
+      "dist": "9801503f464f848c6c7405462fca9a5c721556904c5fee5ee0afcb0887ea1b7f"
+    }
+  },
+  "threaded-simd": {
+    "hestia_core.js": {
+      "public": "627d705e4714deef702b99a695cce2c16f21bbca5bab95b0eef25614e43b6a39",
+      "dist": "627d705e4714deef702b99a695cce2c16f21bbca5bab95b0eef25614e43b6a39"
+    },
+    "hestia_core_bg.wasm": {
+      "public": "2cbad26544dce52a215e42c8ca19c2a02bdd48d10d2f94ed96f441c3c8c68ef6",
+      "dist": "2cbad26544dce52a215e42c8ca19c2a02bdd48d10d2f94ed96f441c3c8c68ef6"
+    },
+    "snippets/wasm-bindgen-rayon-38edf6e439f6d70d/src/workerHelpers.no-bundler.js": {
+      "public": "9801503f464f848c6c7405462fca9a5c721556904c5fee5ee0afcb0887ea1b7f",
+      "dist": "9801503f464f848c6c7405462fca9a5c721556904c5fee5ee0afcb0887ea1b7f"
+    }
+  }
+}

@@ -1,0 +1,127 @@
+PS> cargo test --manifest-path engine/hestia-core/Cargo.toml --release --locked --lib physics::progress_tests::roof_cuts_keep_releasing_under_continuous_input -- --exact --ignored --nocapture --test-threads=1
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 13.16s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-2c3c0bbfa19777ef.exe)
+
+running 1 test
+full prefix 600: CutTrace { first_release: Some(218), threshold_cut_committed: None, first_movement: Some(218), steps: 218, releases: 3584, completed_searches: 3, restarts: 49, edits_accepted: 218, edits_waiting: 0, terrain_cells: 130048, body_cells: 3584, particle_cells: 0, detached_waiting_cells: 3584, removed_cells: 13952, implicit_lost_cells: 0 }
+prefix 300: CutTrace { first_release: Some(218), threshold_cut_committed: None, first_movement: Some(218), steps: 218, releases: 3584, completed_searches: 3, restarts: 49, edits_accepted: 218, edits_waiting: 0, terrain_cells: 130048, body_cells: 3584, particle_cells: 0, detached_waiting_cells: 3584, removed_cells: 13952, implicit_lost_cells: 0 }
+prefix 150: CutTrace { first_release: Some(183), threshold_cut_committed: Some(172), first_movement: Some(183), steps: 183, releases: 3584, completed_searches: 3, restarts: 36, edits_accepted: 150, edits_waiting: 0, terrain_cells: 134400, body_cells: 3584, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 9600, implicit_lost_cells: 0 }
+prefix 75: CutTrace { first_release: None, threshold_cut_committed: Some(114), first_movement: None, steps: 156, releases: 0, completed_searches: 3, restarts: 28, edits_accepted: 75, edits_waiting: 0, terrain_cells: 142784, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 4800, implicit_lost_cells: 0 }
+prefix 112: CutTrace { first_release: Some(178), threshold_cut_committed: Some(120), first_movement: Some(178), steps: 178, releases: 3584, completed_searches: 3, restarts: 34, edits_accepted: 112, edits_waiting: 0, terrain_cells: 136832, body_cells: 3584, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 7168, implicit_lost_cells: 0 }
+prefix 93: CutTrace { first_release: None, threshold_cut_committed: Some(117), first_movement: None, steps: 199, releases: 0, completed_searches: 4, restarts: 31, edits_accepted: 93, edits_waiting: 0, terrain_cells: 141632, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 5952, implicit_lost_cells: 0 }
+prefix 102: CutTrace { first_release: None, threshold_cut_committed: Some(118), first_movement: None, steps: 200, releases: 0, completed_searches: 4, restarts: 32, edits_accepted: 102, edits_waiting: 0, terrain_cells: 141056, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 6528, implicit_lost_cells: 0 }
+prefix 107: CutTrace { first_release: None, threshold_cut_committed: Some(119), first_movement: None, steps: 201, releases: 0, completed_searches: 4, restarts: 33, edits_accepted: 107, edits_waiting: 0, terrain_cells: 140736, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 6848, implicit_lost_cells: 0 }
+prefix 109: CutTrace { first_release: None, threshold_cut_committed: Some(119), first_movement: None, steps: 201, releases: 0, completed_searches: 4, restarts: 33, edits_accepted: 109, edits_waiting: 0, terrain_cells: 140608, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 6976, implicit_lost_cells: 0 }
+prefix 110: CutTrace { first_release: None, threshold_cut_committed: Some(120), first_movement: None, steps: 202, releases: 0, completed_searches: 4, restarts: 34, edits_accepted: 110, edits_waiting: 0, terrain_cells: 140544, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 7040, implicit_lost_cells: 0 }
+prefix 111: CutTrace { first_release: None, threshold_cut_committed: Some(120), first_movement: None, steps: 202, releases: 0, completed_searches: 4, restarts: 34, edits_accepted: 111, edits_waiting: 0, terrain_cells: 140480, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 7104, implicit_lost_cells: 0 }
+boundary 111/112: Some(CutTrace { first_release: None, threshold_cut_committed: Some(120), first_movement: None, steps: 202, releases: 0, completed_searches: 4, restarts: 34, edits_accepted: 111, edits_waiting: 0, terrain_cells: 140480, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 7104, implicit_lost_cells: 0 }) / CutTrace { first_release: Some(178), threshold_cut_committed: Some(120), first_movement: Some(178), steps: 178, releases: 3584, completed_searches: 3, restarts: 34, edits_accepted: 112, edits_waiting: 0, terrain_cells: 136832, body_cells: 3584, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 7168, implicit_lost_cells: 0 }; sustained CutTrace { first_release: Some(218), threshold_cut_committed: Some(120), first_movement: Some(218), steps: 600, releases: 105682, completed_searches: 58, restarts: 54, edits_accepted: 661, edits_waiting: 0, terrain_cells: 45723, body_cells: 72180, particle_cells: 8625, detached_waiting_cells: 0, removed_cells: 21056, implicit_lost_cells: 0 }
+test physics::progress_tests::roof_cuts_keep_releasing_under_continuous_input ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 4.16s
+
+exit=0
+PS> E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native/release/deps/hestia_core-2c3c0bbfa19777ef.exe physics::progress_tests::city_f4_and_hall_blast_first_movement --exact --nocapture --test-threads=1 --ignored
+
+running 1 test
+step 30: removed=1069, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 31: removed=661, stability=890, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 50: removed=0, stability=874, connectivity=3200, detached=83347, queued=0, bodies=0, moving=0
+  graph 0.274ms, 714 units, 1745 label / 0 order / 745 seam operations
+step 51: removed=0, stability=0, connectivity=3199, detached=0, queued=0, bodies=0, moving=0
+  graph 2.190ms, 3199 units, 3208 label / 3677 order / 7106 seam operations
+step 52: removed=0, stability=0, connectivity=3199, detached=0, queued=0, bodies=0, moving=0
+  graph 1.931ms, 3199 units, 3697 label / 2957 order / 7772 seam operations
+step 53: removed=0, stability=0, connectivity=3199, detached=0, queued=0, bodies=0, moving=0
+  graph 2.078ms, 3199 units, 3315 label / 3798 order / 6000 seam operations
+step 54: removed=0, stability=0, connectivity=3029, detached=0, queued=0, bodies=0, moving=0
+  graph 1.689ms, 3029 units, 4000 label / 1938 order / 7816 seam operations
+step 55: removed=0, stability=0, connectivity=3199, detached=0, queued=0, bodies=0, moving=0
+  graph 2.406ms, 3199 units, 3549 label / 2389 order / 3944 seam operations
+step 56: removed=0, stability=0, connectivity=2364, detached=0, queued=0, bodies=0, moving=0
+  graph 1.382ms, 1374 units, 0 label / 1173 order / 2657 seam operations
+step 60: removed=0, stability=0, connectivity=0, detached=0, queued=122, bodies=1, moving=1
+step 1: removed=168, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 2: removed=200, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 3: removed=72, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 4: removed=132, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 5: removed=88, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 6: removed=100, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 7: removed=120, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 8: removed=264, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 9: removed=8, stability=0, connectivity=1132, detached=0, queued=0, bodies=0, moving=0
+  graph 0.500ms, 940 units, 2400 label / 0 order / 513 seam operations
+step 10: removed=0, stability=0, connectivity=1874, detached=0, queued=0, bodies=0, moving=0
+  graph 1.266ms, 1874 units, 4000 label / 0 order / 4261 seam operations
+step 11: removed=0, stability=0, connectivity=2060, detached=0, queued=0, bodies=0, moving=0
+  graph 1.283ms, 2060 units, 4000 label / 0 order / 5867 seam operations
+step 12: removed=0, stability=0, connectivity=2158, detached=0, queued=0, bodies=0, moving=0
+  graph 1.380ms, 2158 units, 4000 label / 0 order / 6805 seam operations
+step 13: removed=0, stability=0, connectivity=3199, detached=0, queued=0, bodies=0, moving=0
+  graph 2.664ms, 3199 units, 2888 label / 3833 order / 7642 seam operations
+step 14: removed=0, stability=0, connectivity=1575, detached=0, queued=0, bodies=0, moving=0
+  graph 1.568ms, 1575 units, 0 label / 4500 order / 0 seam operations
+step 15: removed=0, stability=0, connectivity=1575, detached=0, queued=0, bodies=0, moving=0
+  graph 1.832ms, 1575 units, 0 label / 4500 order / 0 seam operations
+step 16: removed=0, stability=0, connectivity=1575, detached=0, queued=0, bodies=0, moving=0
+  graph 0.773ms, 1575 units, 0 label / 4500 order / 0 seam operations
+step 17: removed=0, stability=0, connectivity=2276, detached=0, queued=0, bodies=0, moving=0
+  graph 0.429ms, 1182 units, 1560 label / 1483 order / 0 seam operations
+step 30: removed=0, stability=0, connectivity=0, detached=0, queued=0, bodies=1, moving=1
+D first movement: F4=60, hall blast=30
+test physics::progress_tests::city_f4_and_hall_blast_first_movement ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 0.96s
+
+exit=0
+PS> E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native/release/deps/hestia_core-2c3c0bbfa19777ef.exe physics::tests::sleeping_stack_returns_its_support_before_the_top --exact --nocapture --test-threads=1 
+
+running 1 test
+test physics::tests::sleeping_stack_returns_its_support_before_the_top ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 1.31s
+
+exit=0
+PS> E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native/release/deps/hestia_core-2c3c0bbfa19777ef.exe physics::ownership_tests::raised_rotated_support_under_sleeping_two_support_beam_survives_a_lost_contact_patch --exact --nocapture --test-threads=1 
+
+running 1 test
+partial support: loaded supports=2, sleeping steps=12, right witnesses=[Vec3(8.198438, 0.478563, 3.9998438), Vec3(8.198485, 0.47850472, 3.7498438)], rasterTop=0.375, comX=5.5000315, retained=true, decisionStep=14
+test physics::ownership_tests::raised_rotated_support_under_sleeping_two_support_beam_survives_a_lost_contact_patch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 0.07s
+
+exit=0
+PS> E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native/release/deps/hestia_core-2c3c0bbfa19777ef.exe retirement::tests::a_single_anchor_proves_the_connected_raster_without_revisiting_all_seeds --exact --nocapture --test-threads=1 
+
+running 1 test
+test retirement::tests::a_single_anchor_proves_the_connected_raster_without_revisiting_all_seeds ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 0.00s
+
+exit=0
+PS> E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native/release/deps/hestia_core-2c3c0bbfa19777ef.exe retirement::tests::nearest_candidate_matches_exhaustive_search_with_ties_and_rotated_blockers --exact --nocapture --test-threads=1 
+
+running 1 test
+test retirement::tests::nearest_candidate_matches_exhaustive_search_with_ties_and_rotated_blockers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 0.00s
+
+exit=0
+PS> E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native/release/deps/hestia_core-2c3c0bbfa19777ef.exe physics::tests::repeat_sphere_replay_is_independent_of_measured_physics_time --exact --nocapture --test-threads=1 
+
+running 1 test
+test physics::tests::repeat_sphere_replay_is_independent_of_measured_physics_time ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 10.14s
+
+exit=0
+PS> E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native/release/deps/hestia_core-2c3c0bbfa19777ef.exe physics::tests::hall_retirement_comparison --exact --nocapture --test-threads=1 --ignored
+
+running 1 test
+hall cuts=false end=720 firstReturn=Some(392) lastReturn=Some(392) first146Returns=None lastMove=291 peakPenetration=0.0051892847 tailMotion=0 returnSteps=89 returnUnits=437350 returned=25 terrainReturned=99663 lost=687 lostKg=2415.234375 bodies=0 awake=0 pending=0/0/0 hash=d63bd3e0c2d84bba
+hall cuts=true end=1200 firstReturn=Some(627) lastReturn=Some(1152) first146Returns=Some(1152) lastMove=981 peakPenetration=0.12509939 tailMotion=0 returnSteps=708 returnUnits=2386294 returned=146 terrainReturned=27465 lost=88 lostKg=309.375 bodies=160 awake=0 pending=0/0/0 hash=b0f0a65779201c9d
+test physics::tests::hall_retirement_comparison ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 2.82s
+
+exit=0

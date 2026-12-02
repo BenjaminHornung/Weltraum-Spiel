@@ -55,17 +55,44 @@ export const plannedMinimumTimeScale = 0.5;
 export const sphereEdit = { radius: 14, impulse: 2 } as const;
 export const clockMs = () => performance.timeOrigin + performance.now();
 
+export interface WorkMeasure {
+  units: number;
+  ms: number;
+}
+
+export interface WorkByKind {
+  edit: WorkMeasure;
+  stability: WorkMeasure;
+  connectivity: WorkMeasure;
+  searchSetup: WorkMeasure;
+  bodyPlanning: WorkMeasure;
+  bodyFormation: WorkMeasure;
+  release: WorkMeasure;
+  colliderBuild: WorkMeasure;
+  retirement: WorkMeasure;
+  impactFracture: WorkMeasure;
+}
+
 export interface StepReport {
   step: number;
   totalMs: number;
   generateMs: number;
   applyMs: number;
   connectivityMs: number;
+  connectivityLabelOperations?: number;
+  connectivityOrderOperations?: number;
+  connectivitySeamOperations?: number;
+  enqueueMemberVisits?: number;
+  enqueueGeometryVisits?: number;
+  enqueueOrderVisits?: number;
+  enqueueDistanceVisits?: number;
   formationMs: number;
   rapierTransferMs: number;
   physicsMs: number;
   maxTerrainPenetrationM: number;
   workUnits: number;
+  workByKind?: WorkByKind;
+  unclassifiedWorkUnits?: number;
   workBudgetUnits: number;
   workAvailableUnits: number;
   editsOffered: number;
@@ -75,6 +102,12 @@ export interface StepReport {
   oldestEditWaitSteps: number;
   editWorkUnits: number;
   oldestPlanWaitSteps: number;
+  completedPlanAgeSteps: number;
+  oldestDetachedWaitSteps: number;
+  detachedWaitingCells: number;
+  detachedWaitingParts: number;
+  detachedWaitingCountsExact: boolean;
+  oldestBodyImpactWaitSteps: number;
   bodyPlanWorkUnits: number;
   returnWorkUnits: number;
   returnColliderWorkUnits: number;

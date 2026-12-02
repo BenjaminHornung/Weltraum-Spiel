@@ -1,0 +1,11 @@
+[WebServer] (node:2836) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:52520) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\engine-v2\harte-grenzen.spec.ts:566:3 › Halle · 120 Kugeln (44.6s)
+  ok 2 tests\engine-v2\harte-grenzen.spec.ts:566:3 › Halle · 600 Dachschnitte (15.5s)
+
+  2 passed (1.0m)

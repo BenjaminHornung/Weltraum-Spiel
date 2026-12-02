@@ -1,0 +1,315 @@
+{
+  "profile": "nacharbeit",
+  "fixture": "F3",
+  "lane": "scalar-0t",
+  "repeat": 1,
+  "begin": "2026-12-02T15:08:02.218Z",
+  "finishedAt": "2026-12-02T15:08:19.115Z",
+  "chrome": "158.0.8127.89",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "route": "http://127.0.0.1:5188/?engineV2=stadtblock&stadtfall=F3&measure=1&simd=0&kernThreads=0",
+  "adapter": {
+    "vendor": "amd",
+    "device": "0x744c",
+    "architecture": "rdna-3",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false,
+    "timestampQuery": true
+  },
+  "core": {
+    "simd": false,
+    "requested": "0",
+    "threads": 0,
+    "reason": "address",
+    "constructionTimings": {
+      "inputPreparationMs": 312.2950000241399,
+      "inputPreparationPeakSliceMs": 3.175000000745058,
+      "inputPreparationSliceCount": 248,
+      "structurePreparationMs": 144.99000000953674,
+      "standingValidationMs": 258.3900000676513,
+      "settlementPreparationMs": 0,
+      "colliderPreparationMs": 271.7299999706447,
+      "initialPhysicsMs": 5.769999999552965,
+      "physicsWarmupMs": 10.734999999403954,
+      "physicsWarmupFreeFlightMs": 7.269999999552965,
+      "physicsWarmupContactsMs": 2.6349999979138374,
+      "physicsWarmupContactPoints": 8,
+      "physicsWarmupBodyContactPoints": 4,
+      "retirementWarmupMs": 4.004999998956919,
+      "retirementWarmupContactPoints": 12,
+      "retirementWarmupBlockedCells": 4,
+      "retirementWarmupTerrainCells": 4,
+      "retirementWarmupBalanced": true,
+      "sliceCount": 3512,
+      "peakSliceWorkUnits": 768,
+      "peakSliceMs": 10.734999999403954,
+      "coreTotalMs": 1033.6350000016391,
+      "workerLoadCallsMs": 1012.9450000599027,
+      "workerPeakLoadCallMs": 10.734999999403954
+    }
+  },
+  "visible": true,
+  "crossOriginIsolated": true,
+  "mode": "normal product-clock execution, rendered with the product WebGPU path",
+  "pictureSteps": [],
+  "expectedInputs": 2,
+  "editAdmission": {
+    "offered": 2,
+    "accepted": 2,
+    "admissionErrors": [],
+    "external": 2,
+    "firstStepOffered": 0,
+    "peakWaiting": 0,
+    "endWaiting": 0,
+    "endInProgress": 0,
+    "oldestWaitSteps": 0
+  },
+  "expectedWasmSha256": "247a97a8e9d54967463c2240d8e82995cb062ce24cd73000d03ee14a8cdae59c",
+  "returnColliderFullUnits": 128,
+  "fixedReplay": {
+    "format": "hestia-replay/1",
+    "seed": "17845293",
+    "terrain": "stadtblock",
+    "terrainId": 0,
+    "haufenCount": 200,
+    "sceneVersion": "2.3d.1",
+    "materialVersion": "b5e1e31ca5d9c56b",
+    "workLimits": {
+      "workBudgetMs": 6,
+      "particleThreshold": 8,
+      "activeLimit": 150
+    },
+    "wasmSha256": "247a97a8e9d54967463c2240d8e82995cb062ce24cd73000d03ee14a8cdae59c",
+    "simd": false,
+    "threads": 0,
+    "commands": [
+      {
+        "step": 30,
+        "kind": "sphere",
+        "cell": [
+          421,
+          24,
+          183
+        ],
+        "radius": 6,
+        "impulse": 2
+      },
+      {
+        "step": 90,
+        "kind": "sphere",
+        "cell": [
+          447,
+          24,
+          183
+        ],
+        "radius": 6,
+        "impulse": 2
+      }
+    ],
+    "endStep": 900,
+    "stateHash": "5812e6bdc2fec980"
+  },
+  "endReplay": {
+    "format": "hestia-replay/1",
+    "seed": "17845293",
+    "terrain": "stadtblock",
+    "terrainId": 0,
+    "haufenCount": 200,
+    "sceneVersion": "2.3d.1",
+    "materialVersion": "b5e1e31ca5d9c56b",
+    "workLimits": {
+      "workBudgetMs": 6,
+      "particleThreshold": 8,
+      "activeLimit": 150
+    },
+    "wasmSha256": "247a97a8e9d54967463c2240d8e82995cb062ce24cd73000d03ee14a8cdae59c",
+    "simd": false,
+    "threads": 0,
+    "commands": [
+      {
+        "step": 30,
+        "kind": "sphere",
+        "cell": [
+          421,
+          24,
+          183
+        ],
+        "radius": 6,
+        "impulse": 2
+      },
+      {
+        "step": 90,
+        "kind": "sphere",
+        "cell": [
+          447,
+          24,
+          183
+        ],
+        "radius": 6,
+        "impulse": 2
+      }
+    ],
+    "endStep": 900,
+    "stateHash": "5812e6bdc2fec980"
+  },
+  "timing": {
+    "steps": 900,
+    "stateHash": "5812e6bdc2fec980",
+    "coreMs": {
+      "p50": 0.015000000596046448,
+      "p95": 0.35999999940395355,
+      "p99": 1.6799999997019768,
+      "max": 4.100000001490116
+    },
+    "physicsMs": {
+      "p50": 0.005000002682209015,
+      "p95": 0.2800000011920929,
+      "p99": 0.39000000059604645,
+      "max": 0.9250000007450581
+    },
+    "stepsOver16_7Ms": 0,
+    "worstSimulatedSecond": {
+      "firstStep": 90,
+      "lastStep": 149,
+      "totalCoreMs": 31.259999983012676
+    },
+    "continuouslyAsleepFrom": 299,
+    "gpuFrames": 465,
+    "missingGpuFrames": 0,
+    "gpuMs": {
+      "p50": 0.27868,
+      "p95": 1.94688,
+      "p99": 2.46436,
+      "max": 3.67976
+    }
+  },
+  "phaseErrors": [],
+  "phaseMax": {
+    "applyMs": 0.2850000038743019,
+    "connectivityMs": 1.844999998807907,
+    "damageMs": 3.7850000001490116,
+    "directEditsMs": 1.8399999998509884,
+    "formationMs": 0.17000000178813934,
+    "generateMs": 0.7600000016391277,
+    "impactBodyPlanningMs": 0,
+    "impactBodyTransferMs": 0,
+    "impactObservationMs": 0.08500000089406967,
+    "invalidateReleasesMs": 0,
+    "penetrationCheckMs": 0,
+    "physicsMs": 0.9250000007450581,
+    "physicsReserveMs": 0.9250000007450581,
+    "physicsStepMs": 1.2599999979138374,
+    "physicsSweepMs": 0.03999999910593033,
+    "queueDisconnectedMs": 0.24500000104308128,
+    "rapierTransferMs": 0.3200000002980232,
+    "releaseColliderMs": 0.26499999687075615,
+    "releaseMs": 0.4299999997019768,
+    "releasePrepareMs": 0.6649999991059303,
+    "returnColliderMs": 0.9349999986588955,
+    "returnMs": 1.0899999998509884,
+    "searchSetupMs": 0.14499999955296516,
+    "stabilityMs": 3.7799999974668026
+  },
+  "worstAverageMs": 0.5209999997168779,
+  "maxResidualMs": 4.060000002384186,
+  "theoreticalTimeFactor": 1,
+  "liveTimeScale": {
+    "samples": 15,
+    "minimum": 0.9833333333333333,
+    "average": 0.9988888888888889,
+    "minimumStepsPerSecond": 59,
+    "belowSixtySeconds": 1,
+    "elapsedFirstToLastMs": 14983.695068359375
+  },
+  "liveCheckpoints": [
+    {
+      "requestedStep": 29,
+      "gpuFrame": 3,
+      "observedStep": 32,
+      "exact": false
+    },
+    {
+      "requestedStep": 149,
+      "gpuFrame": 66,
+      "observedStep": 150,
+      "exact": false
+    },
+    {
+      "requestedStep": 900,
+      "gpuFrame": 466,
+      "observedStep": 900,
+      "exact": true
+    }
+  ],
+  "waitHistory": {
+    "errors": [],
+    "peakDetachedCells": 298,
+    "endDetachedCells": 0,
+    "peakDetachedParts": 33,
+    "peakDetachedPartsUpperBound": 0,
+    "endDetachedParts": 0,
+    "countInexactSteps": 0,
+    "endCountsExact": true,
+    "maxDetachedAge": 3,
+    "maxPublishedAge": 4,
+    "maxPlanAge": 1,
+    "maxCompletedPlanAge": 1,
+    "maxBodyImpactAge": 0,
+    "endDetachedAge": 0,
+    "endPlanAge": 0,
+    "endBodyImpactAge": 0
+  },
+  "physicsAfterRelease": {
+    "releasedAt": 39,
+    "physicsAt": 39,
+    "physicsMs": 0.48000000044703484,
+    "physicsStepMs": 0.5350000001490116,
+    "totalMs": 1.425000000745058
+  },
+  "workKindErrors": [],
+  "checks": {
+    "worstAverageLe8": null,
+    "cellAndMassBalance": true,
+    "workBudget": true
+  },
+  "longSteps": [],
+  "workUnitsMax": 4262,
+  "unitViolations": [],
+  "colliderUnitViolations": [],
+  "violations": [],
+  "lossProtocolErrors": [],
+  "eventCells": 0,
+  "eventMassKg": 0,
+  "peakResidentBodies": 10,
+  "peakAwakeBodies": 10,
+  "peakPendingImpactCells": 0,
+  "spawnedHaufenBodies": 0,
+  "effectSteps": {
+    "input": 30,
+    "firstRemoval": 30,
+    "firstRelease": 39,
+    "firstBurstDrain": null
+  },
+  "firstMovement": 40,
+  "firstMovementDelaySteps": 10,
+  "particleFractionFixed": {
+    "fragmentCells": 596,
+    "fragmentParticleCells": 60,
+    "fragmentShare": 0.10067114093959731,
+    "particleCells": 62,
+    "initialCells": 2946022,
+    "presentParticleShare": 0.000021045328242626838
+  },
+  "particleFractionEnd": {
+    "fragmentCells": 596,
+    "fragmentParticleCells": 60,
+    "fragmentShare": 0.10067114093959731,
+    "particleCells": 62,
+    "initialCells": 2946022,
+    "presentParticleShare": 0.000021045328242626838
+  },
+  "errors": []
+}

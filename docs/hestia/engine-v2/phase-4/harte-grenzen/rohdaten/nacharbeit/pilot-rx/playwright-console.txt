@@ -1,0 +1,153 @@
+[WebServer] (node:7648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node.EXE --trace-warnings ...` to show where the warning was created)
+
+Running 11 tests using 1 worker
+
+(node:13896) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\engine-v2\harte-grenzen.spec.ts:113:3 › F1 simd-6t (5.4s)
+  x   2 tests\engine-v2\harte-grenzen.spec.ts:113:3 › F2 simd-6t (5.6s)
+(node:18880) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok  3 tests\engine-v2\harte-grenzen.spec.ts:113:3 › F3 simd-6t (6.0s)
+  x   4 tests\engine-v2\harte-grenzen.spec.ts:113:3 › F4 simd-6t (10.1s)
+(node:37624) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok  5 tests\engine-v2\harte-grenzen.spec.ts:113:3 › F5 simd-6t (5.5s)
+  ok  6 tests\engine-v2\harte-grenzen.spec.ts:113:3 › F6 simd-6t (4.7s)
+  x   7 tests\engine-v2\harte-grenzen.spec.ts:113:3 › hall-spheres simd-6t (8.8s)
+(node:45332) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok  8 tests\engine-v2\harte-grenzen.spec.ts:113:3 › hall-roof-cuts simd-6t (4.7s)
+  x   9 tests\engine-v2\harte-grenzen.spec.ts:113:3 › hall-roof simd-6t (2.2s)
+(node:30028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  10 tests\engine-v2\harte-grenzen.spec.ts:113:3 › sphere-burst simd-6t (4.4s)
+(node:41152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok 11 tests\engine-v2\harte-grenzen.spec.ts:113:3 › hall-roof-cuts-control simd-6t (3.1s)
+
+
+  1) tests\engine-v2\harte-grenzen.spec.ts:113:3 › F2 simd-6t ──────────────────────────────────────
+
+    Error: Nacharbeit G2
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      447 |       }
+      448 |       if (gateMeasures) for (const [gate, pass] of Object.entries(gateMeasures)) {
+    > 449 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+          |                                                                                  ^
+      450 |       }
+      451 |       if (summary.checks.worstAverageLe8 !== null) {
+      452 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:449:82
+
+    Error Context: ..\..\docs\hestia\engine-v2\phase-4\harte-grenzen\rohdaten\nacharbeit\pilot-rx\playwright\harte-grenzen-F2-simd-6t\error-context.md
+
+  2) tests\engine-v2\harte-grenzen.spec.ts:113:3 › F4 simd-6t ──────────────────────────────────────
+
+    Error: Nacharbeit G2
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      447 |       }
+      448 |       if (gateMeasures) for (const [gate, pass] of Object.entries(gateMeasures)) {
+    > 449 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+          |                                                                                  ^
+      450 |       }
+      451 |       if (summary.checks.worstAverageLe8 !== null) {
+      452 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:449:82
+
+    Error Context: ..\..\docs\hestia\engine-v2\phase-4\harte-grenzen\rohdaten\nacharbeit\pilot-rx\playwright\harte-grenzen-F4-simd-6t\error-context.md
+
+  3) tests\engine-v2\harte-grenzen.spec.ts:113:3 › hall-spheres simd-6t ────────────────────────────
+
+    Error: Nacharbeit G2
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      447 |       }
+      448 |       if (gateMeasures) for (const [gate, pass] of Object.entries(gateMeasures)) {
+    > 449 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+          |                                                                                  ^
+      450 |       }
+      451 |       if (summary.checks.worstAverageLe8 !== null) {
+      452 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:449:82
+
+    Error Context: ..\..\docs\hestia\engine-v2\phase-4\harte-grenzen\rohdaten\nacharbeit\pilot-rx\playwright\harte-grenzen-hall-spheres-simd-6t\error-context.md
+
+  4) tests\engine-v2\harte-grenzen.spec.ts:113:3 › hall-roof simd-6t ───────────────────────────────
+
+    Error: Nacharbeit G1
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      447 |       }
+      448 |       if (gateMeasures) for (const [gate, pass] of Object.entries(gateMeasures)) {
+    > 449 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+          |                                                                                  ^
+      450 |       }
+      451 |       if (summary.checks.worstAverageLe8 !== null) {
+      452 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:449:82
+
+    Error: Nacharbeit G2
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      447 |       }
+      448 |       if (gateMeasures) for (const [gate, pass] of Object.entries(gateMeasures)) {
+    > 449 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+          |                                                                                  ^
+      450 |       }
+      451 |       if (summary.checks.worstAverageLe8 !== null) {
+      452 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:449:82
+
+    Error Context: ..\..\docs\hestia\engine-v2\phase-4\harte-grenzen\rohdaten\nacharbeit\pilot-rx\playwright\harte-grenzen-hall-roof-simd-6t\error-context.md
+
+  5) tests\engine-v2\harte-grenzen.spec.ts:113:3 › sphere-burst simd-6t ────────────────────────────
+
+    Error: Nacharbeit G2
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      447 |       }
+      448 |       if (gateMeasures) for (const [gate, pass] of Object.entries(gateMeasures)) {
+    > 449 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+          |                                                                                  ^
+      450 |       }
+      451 |       if (summary.checks.worstAverageLe8 !== null) {
+      452 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:449:82
+
+    Error Context: ..\..\docs\hestia\engine-v2\phase-4\harte-grenzen\rohdaten\nacharbeit\pilot-rx\playwright\harte-grenzen-sphere-burst-simd-6t\error-context.md
+
+  5 failed
+    tests\engine-v2\harte-grenzen.spec.ts:113:3 › F2 simd-6t ───────────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:113:3 › F4 simd-6t ───────────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:113:3 › hall-spheres simd-6t ─────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:113:3 › hall-roof simd-6t ────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:113:3 › sphere-burst simd-6t ─────────────────────────────
+  6 passed (1.1m)

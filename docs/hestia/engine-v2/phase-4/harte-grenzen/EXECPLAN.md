@@ -18,3 +18,15 @@ Standregel, Tragfähigkeit, Schuttschicht, Stoffwerte, Physikbibliothek und Zahl
 ## Fortschritt und Abnahme
 
 Die Ausführung, tatsächlichen Prüfkommandos, Rohdaten und offenen Gates stehen in `ERGEBNIS.md`. Ein Arbeitsschritt mit unvollständiger Eigentumsübertragung oder falscher Bilanz sperrt die fachliche Abnahme. Stand und Ausgangsrevision sind über getrennte Git-Refs wiederherstellbar. Lieferung ausschließlich auf dem Feature-Branch.
+
+## Nacharbeit ab 8b33c042
+
+Maßgeblich sind der Abschnitt „Kernpaket Harte Grenzen“ in `STAND.md` bei `7d284304` und die dort ausgewerteten RX-Läufe. Der bisherige Ergebnisbericht und seine Rohdaten bleiben als Ausgangsvergleich erhalten.
+
+1. Zehn disjunkte Arbeitspreise anhand tatsächlicher Arbeit, Zeit und Einheiten im isolierten Ausgangsstand messen. Auf denselben Szenen die festen Preise prüfen, einschließlich langsamer Einzeloperationen. Unterbrochene Arbeit und Zeitmessung dürfen die deterministischen Entscheidungen nicht beeinflussen.
+2. Fortlaufende Schnitte und Bruchpläne bis zur wirklichen Übergabe verfolgen. Den Schnitt, der das Dach trennt, durch identische abgeschnittene Eingabefolgen ermitteln. Die Altersprüfung zählt auch bereits begonnene Arbeit und die noch ans Gelände gebundenen Zellen. Absolute erste Bewegung in F4 und bei der Hallendachsprengung erfassen.
+3. Die erste Aktivierung von dynamischen Körpern mit und ohne Aufwärmen vergleichen. Den Testlauf während des Ladens vom Produktweltzustand isolieren. Dekodierung und Aufbau des echten Stadtpakets über den Produktlader in Scheiben messen, einschließlich der längsten Einzelzeit.
+4. Verhaltensprüfungen nativ ausführen, alle vier WASM-Bauarten bauen und die tatsächlich geladenen Dateien prüfen. Die maßgebliche sichtbare RX-Serie läuft dreimal je Fall mit SIMD6. Serielle Bauarten und der Haufen mit 800 Körpern liefern getrennte Vergleichswerte. Fremdlast über 15 % je Lauf kennzeichnen.
+5. Für alle 38 Fälle beide Wiederholungen und fünf Threadzahlen je SIMD-Art prüfen und Aufzeichnungen neu binden. Lagune, Wüste, Sprengplatz und Licht auf dem ausgelieferten Stand prüfen sowie die Wüstenabweichung am gleichen Simulationszustand untersuchen. Zahlen, Rohdaten und PASS/FAIL je Auftragspunkt nach `ERGEBNIS.md` übernehmen. Auf dem bestehenden Feature-Branch liefern.
+
+Bei einer Budget- oder Bestandsverletzung wird der verursachende Übergang vor der Endmessung korrigiert. Verfehlte Zeit- und Altersziele werden mit Schritt, Lauf und Arbeitsphase festgehalten. Frühere Läufe und Prüfsummen bleiben auf ihren tatsächlichen Quellstand bezogen.

@@ -71,7 +71,7 @@ impl WasmWorldLoader {
         Ok(Self { loader, source: "material columns" })
     }
 
-    pub fn voxel_scene(seed: u64, bytes: &[u8]) -> Result<WasmWorldLoader, JsError> {
+    pub fn voxel_scene(seed: u64, bytes: Vec<u8>) -> Result<WasmWorldLoader, JsError> {
         let loader = World::city_loader(seed, bytes).map_err(|error| JsError::new(&error))?;
         Ok(Self { loader, source: "city" })
     }
@@ -80,12 +80,8 @@ impl WasmWorldLoader {
         if !(1..=6000).contains(&units) {
             return Err(JsError::new("world load slice must use 1 to 6000 work units"));
         }
-        self.loader.advance(units as usize).map_err(|(_, faces, unsupported)| {
-            JsError::new(&format!(
-                "{} has unstable initial geometry: {faces} released faces, {unsupported} unsupported cells",
-                self.source
-            ))
-        })
+        self.loader.advance(units as usize)
+            .map_err(|failure| JsError::new(&failure.describe(self.source)))
     }
 
     pub fn finish(self) -> Result<WasmWorld, JsError> {

@@ -1,0 +1,17 @@
+
+running 1 test
+
+thread 'structure::voxel_scene::tests::measure_idle_snapshot_handoff' (33152) panicked at src\structure\voxel_scene.rs:388:17:
+assertion `left == right` failed
+  left: "4639df4734530c99"
+ right: "7fd9c552ee0ef1b9"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test structure::voxel_scene::tests::measure_idle_snapshot_handoff ... FAILED
+
+failures:
+
+failures:
+    structure::voxel_scene::tests::measure_idle_snapshot_handoff
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 99 filtered out; finished in 0.76s
+

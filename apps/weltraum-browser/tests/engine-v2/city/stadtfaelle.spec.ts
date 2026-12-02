@@ -20,7 +20,7 @@ const matrix = process.env.HESTIA_CITY_MATRIX === "1";
 const threadCounts = (process.env.HESTIA_CITY_THREADS ?? "0").split(",");
 if (threadCounts.some(value => !["0", "1", "2", "4", "6"].includes(value))) throw new Error("Invalid city thread count");
 const takePictures = !imageless && !matrix;
-const restHash = "7fd9c552ee0ef1b9";
+const restHash = "4639df4734530c99";
 const cityCells = 2_946_022;
 // Native reference values of the planner (directly removed cells, cells released by the standing rule).
 const planner: Record<CityCaseId, { removed: number; released?: number }> = {

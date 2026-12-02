@@ -1,0 +1,61 @@
+{
+  "pilotWasmSha256": "187ce13d4e794bdfd0a72d8be2af3cb026c437ac55d8d74efbebc094bcecd907",
+  "pilotSourceRows": "pilot-rx/matrix.json",
+  "fixtures": 10,
+  "windowMinimumUnits": 1000,
+  "medianAndP99Unit": "ms per 1000 paid work units",
+  "pilotMedianAndP99": {
+    "edit": [0.451, 2.061],
+    "stability": [0.222, 1.125],
+    "connectivity": [1.008, 3.022],
+    "searchSetup": [0.247, 1.050],
+    "bodyPlanning": [0.865, 1.692],
+    "bodyFormation": [0.235, 4.013],
+    "release": [0.069, 1.392],
+    "colliderBuild": [0.389, 1.773],
+    "retirement": [0.262, 1.007],
+    "impactFracture": [0.502, 1.530]
+  },
+  "changesFromPilot": {
+    "edit": "Selection and terrain fracture drafting from 1/2 to 1/3 of the original tariff, with unchanged raw visit envelopes. Commit from 4/3 to 3/2.",
+    "stability": "Awake 1/2 to 2/7 and quiet 5/4 to 1/2, with unchanged raw visit envelopes.",
+    "connectivity": "Traversal returned to factor 1, with separate deterministic topology and visit limits. Pilot costs include 12.04 ms in F4 step 51 and 24.87 ms in hall-roof step 5.",
+    "searchSetup": "Connectivity preparation remains 2/3. Stability preparation 2/3 to 1/5, with unchanged raw visit envelope.",
+    "bodyPlanning": "Unchanged. The pilot alone met both limits in this category.",
+    "bodyFormation": "Small synchronous formation 1/4 to 1/10. The prepared-voxel pass on bodies with at least 20,000 cells costs 3/8 per raw unit; smaller prepared bodies remain 1/8. The original maximum visits per slice remain in place.",
+    "release": "Normal enqueue metadata 1/4 with unchanged raw visit envelope. Large-body enqueue retains the full tariff. Small body base activation costs 16 units and particle activation costs 4 units.",
+    "colliderBuild": "The direct edit's atomic seam installation contributes its already-booked install share and actual installation time. The construction tariffs are unchanged.",
+    "retirement": "Staged remainder 1/2 to 1/4 with unchanged raw visit envelope. The confirmed V8 first-use penalty at F2 step 94 is separate from ongoing work rates.",
+    "impactFracture": "Small split 3/4 to 5/8. Large split and actual publication prices are unchanged."
+  },
+  "pilot2Result": {
+    "wasmSha256": "d209f60eb477c7f659f81037b0a4a68d713de0f513f16306f4fd820cb5c114a7",
+    "sourceRows": "pilot2-rx",
+    "columnOrder": ["completedWindows", "median", "p99", "grade"],
+    "edit": [344, 0.422, 1.712, "FAIL"],
+    "stability": [1035, 0.537, 2.079, "FAIL"],
+    "connectivity": [204, 0.990, 1.870, "PASS"],
+    "searchSetup": [161, 0.607, 1.191, "PASS"],
+    "bodyPlanning": [52, 0.813, 1.448, "PASS"],
+    "bodyFormation": [98, 0.249, 3.659, "FAIL"],
+    "release": [487, 0.207, 2.416, "FAIL"],
+    "colliderBuild": [751, 0.500, 2.130, "FAIL"],
+    "retirement": [1441, 0.285, 0.913, "FAIL"],
+    "impactFracture": [105, 0.707, 1.875, "PASS"],
+    "unclassifiedWorkUnits": 0,
+    "diagnosticModesMedianAndP99": {
+      "bodyFormationImpactOnly": [0.219, 0.703],
+      "bodyFormationReleaseOnly": [1.808, 3.659],
+      "bodyFormationMixed": [0.810, 1.413],
+      "stabilityAwake": [0.608, 2.093],
+      "stabilityQuiet": [0.431, 1.850],
+      "colliderBuildEdit": [1.087, 2.466],
+      "colliderBuildRelease": [0.251, 1.342],
+      "retirementAwake": [0.258, 0.841],
+      "retirementQuiet": [0.634, 1.119],
+      "releaseEnqueue": [0.097, 1.894],
+      "releaseInvalidation": [0.247, 3.440]
+    },
+    "qualification": "One visible SIMD6 run per mandatory fixture. The separate continuous-cut control is excluded. Each finished window includes at least 1000 paid units and the intervening measured time; incomplete fixture tails are excluded."
+  }
+}

@@ -1,0 +1,34 @@
+Native test filter: retirement::tests::
+
+running 2 tests
+test retirement::tests::a_single_anchor_proves_the_connected_raster_without_revisiting_all_seeds ... ok
+test retirement::tests::nearest_candidate_matches_exhaustive_search_with_ties_and_rotated_blockers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.00s
+
+exit=0
+Native test filter: sleeping_stack_returns_its_support_before_the_top
+
+running 1 test
+test physics::tests::sleeping_stack_returns_its_support_before_the_top ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 1.26s
+
+exit=0
+Native test filter: raised_rotated_support_under_sleeping_two_support_beam_survives_a_lost_contact_patch
+
+running 1 test
+partial support: loaded supports=2, sleeping steps=12, right witnesses=[Vec3(8.198438, 0.478563, 3.9998438), Vec3(8.198485, 0.47850472, 3.7498438)], rasterTop=0.375, comX=5.5000315, retained=true, decisionStep=14
+test physics::ownership_tests::raised_rotated_support_under_sleeping_two_support_beam_survives_a_lost_contact_patch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 0.07s
+
+exit=0
+Native test filter: repeat_sphere_replay_is_independent_of_measured_physics_time
+
+running 1 test
+test physics::tests::repeat_sphere_replay_is_independent_of_measured_physics_time ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 10.42s
+
+exit=0

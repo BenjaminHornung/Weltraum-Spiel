@@ -661,13 +661,53 @@ fn tile_center(seed: u64, tile: Cell, tile_size: [i32; 3]) -> Cell {
 }
 
 pub(crate) fn material_region(seed: u64, voxel: Voxel, scale: i32) -> Cell {
-    let tile_size = crate::material::material(voxel.material_id)
-        .fracture_cells
-        .map(|n| n * scale);
-    let tile = tile_at(voxel.cell, tile_size);
+    let (tile, tile_size) = material_tile(voxel, scale);
     cells(Cell(tile.0.map(|v| v - 1)), Cell([3; 3]))
         .min_by_key(|&tile| distance_squared(voxel.cell, tile_center(seed, tile, tile_size)))
         .unwrap()
+}
+
+pub(crate) fn material_tile(voxel: Voxel, scale: i32) -> (Cell, [i32; 3]) {
+    let size = crate::material::material(voxel.material_id).fracture_cells.map(|n| n * scale);
+    (tile_at(voxel.cell, size), size)
+}
+
+#[derive(serde::Serialize)]
+pub(crate) struct TileSeeds(Vec<(Cell, Cell)>);
+
+impl TileSeeds {
+    pub(crate) fn new(seed: u64, tile: Cell, size: [i32; 3]) -> Self {
+        let own = tile_center(seed, tile, size);
+        let minimum = std::array::from_fn::<_, 3, _>(|axis| tile.0[axis] * size[axis]);
+        let candidates = cells(Cell(tile.0.map(|axis| axis - 1)), Cell([3; 3]))
+            .filter_map(|candidate| {
+                let center = tile_center(seed, candidate, size);
+                // The difference between squared distances is linear in the
+                // point. Its smallest value over these cells is at a corner.
+                let corner = Cell(std::array::from_fn(|axis| {
+                    if own.0[axis] > center.0[axis] {
+                        minimum[axis]
+                    } else {
+                        minimum[axis] + size[axis] - 1
+                    }
+                }));
+                let distance = distance_squared(corner, center);
+                let own_distance = distance_squared(corner, own);
+                (distance < own_distance
+                    || (distance == own_distance && candidate.order_zyx() <= tile.order_zyx()))
+                    .then_some((candidate, center))
+            })
+            .collect();
+        Self(candidates)
+    }
+
+    pub(crate) fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    pub(crate) fn nearest(&self, cell: Cell) -> Cell {
+        self.0.iter().min_by_key(|(_, center)| distance_squared(cell, *center)).unwrap().0
+    }
 }
 
 fn distance_squared(a: Cell, b: Cell) -> i32 {
@@ -747,6 +787,23 @@ pub(crate) fn rubble(seed: u64) -> Vec<Vec<Voxel>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cached_tipping_tiles_preserve_nearest_region_and_ties() {
+        for material_id in 1..crate::material::COUNT as u8 {
+            for scale in [1, 4] {
+                for cell in cells(Cell([-19, -10, -11]), Cell([37, 19, 23])).step_by(7) {
+                    let voxel = Voxel { cell, material_id };
+                    let (tile, size) = material_tile(voxel, scale);
+                    assert_eq!(
+                        TileSeeds::new(DEFAULT_SEED, tile, size).nearest(cell),
+                        material_region(DEFAULT_SEED, voxel, scale),
+                        "{voxel:?}, scale {scale}",
+                    );
+                }
+            }
+        }
+    }
 
     #[test]
     fn grenade_on_sparse_overhang_repeats_its_fracture_pattern_for_the_same_seed() {

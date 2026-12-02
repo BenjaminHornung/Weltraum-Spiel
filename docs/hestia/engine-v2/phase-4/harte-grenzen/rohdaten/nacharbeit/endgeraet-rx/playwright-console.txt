@@ -1,0 +1,10 @@
+[WebServer] (node:9376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node.EXE --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:55200) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\engine-v2\harte-grenzen.spec.ts:520:27 › Gerätewahl im normalen S01-Produktlauf (5.1s)
+
+  1 passed (6.7s)

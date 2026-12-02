@@ -1,0 +1,103 @@
+Basis 8b33c042 mit lokal integriertem Stand vor RX-Pilot 3.
+Nativ, Rust 1.97.1, x86_64-pc-windows-msvc, Release-Profil. LTO aus und 16 Codegen-Units.
+RX-Pilot 2, Dachschnitte p402–405: Ablösealter 117/118/119/120. Einreihung bei jeweils 3.200 Einheiten 0,215 / 0,175 / 0,185 / 9,625 ms. In p405 fiel die Distanzsuche weg. Die Arbeit am tatsächlichen Zellbestand blieb bisher allein durch das Rechenbudget beschränkt.
+Aufrufe ab City33-RX:
+cargo test --manifest-path engine/hestia-core/Cargo.toml --release --locked --lib physics::progress_tests -- --ignored --nocapture --test-threads=1
+cargo test --manifest-path engine/hestia-core/Cargo.toml --release --locked --lib expired_queue_limits_real_geometry_and_resumes_with_exact_membership -- --nocapture --test-threads=1
+Beide Aufrufe Exit 0. Die Fortschrittsläufe prüfen Arbeitsbudget, Zellbilanz, Masse und Such-/Einreihungskontingente pro Schritt.
+
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 32.90s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-2c3c0bbfa19777ef.exe)
+
+running 3 tests
+test physics::progress_tests::city_f2_first_shot_standing_slices ... F2 step 30: standing 2.185ms, 1384 units, total 2.945ms, detached 0
+F2 step 31: standing 2.561ms, 1920 units, total 2.567ms, detached 0
+F2 step 32: standing 2.647ms, 1920 units, total 2.653ms, detached 0
+F2 step 33: standing 3.051ms, 1920 units, total 3.058ms, detached 0
+F2 step 34: standing 3.095ms, 1920 units, total 3.102ms, detached 0
+F2 step 35: standing 2.865ms, 1920 units, total 2.872ms, detached 0
+F2 step 36: standing 2.673ms, 1920 units, total 2.679ms, detached 0
+F2 step 37: standing 3.092ms, 1920 units, total 3.103ms, detached 0
+F2 step 38: standing 2.455ms, 1920 units, total 2.465ms, detached 0
+F2 step 39: standing 0.816ms, 1920 units, total 0.823ms, detached 0
+F2 step 40: standing 0.136ms, 1920 units, total 0.140ms, detached 0
+F2 step 41: standing 0.181ms, 1920 units, total 0.187ms, detached 0
+F2 step 42: standing 0.141ms, 1920 units, total 0.146ms, detached 0
+F2 step 43: standing 0.168ms, 1920 units, total 0.174ms, detached 0
+F2 step 44: standing 0.173ms, 1920 units, total 0.176ms, detached 0
+F2 step 45: standing 0.177ms, 1920 units, total 0.183ms, detached 0
+F2 step 46: standing 0.157ms, 1920 units, total 0.162ms, detached 0
+F2 step 47: standing 0.157ms, 1920 units, total 0.164ms, detached 0
+F2 step 48: standing 0.151ms, 1920 units, total 0.156ms, detached 0
+F2 step 49: standing 0.376ms, 1788 units, total 1.653ms, detached 0
+ok
+test physics::progress_tests::city_f4_and_hall_blast_first_movement ... step 30: removed=1069, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 31: removed=661, stability=753, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 50: removed=0, stability=1012, connectivity=3200, detached=83347, queued=0, bodies=0, moving=0
+  graph 0.429ms, 714 units, 2273 label / 0 order / 1753 seam operations
+step 51: removed=0, stability=0, connectivity=2591, detached=0, queued=0, bodies=0, moving=0
+  graph 1.888ms, 2591 units, 4000 label / 3677 order / 8312 seam operations
+step 52: removed=0, stability=0, connectivity=2540, detached=0, queued=0, bodies=0, moving=0
+  graph 1.876ms, 2540 units, 4000 label / 3833 order / 7148 seam operations
+step 53: removed=0, stability=0, connectivity=2650, detached=0, queued=0, bodies=0, moving=0
+  graph 1.958ms, 2650 units, 3917 label / 3824 order / 8506 seam operations
+step 54: removed=0, stability=0, connectivity=1649, detached=0, queued=0, bodies=0, moving=0
+  graph 1.211ms, 1649 units, 4000 label / 1036 order / 4304 seam operations
+step 55: removed=0, stability=0, connectivity=2650, detached=0, queued=0, bodies=0, moving=0
+  graph 2.708ms, 2650 units, 1324 label / 3562 order / 6017 seam operations
+step 56: removed=0, stability=0, connectivity=3200, detached=0, queued=0, bodies=0, moving=0
+  graph 0.002ms, 1 units, 0 label / 0 order / 0 seam operations
+step 60: removed=0, stability=0, connectivity=0, detached=0, queued=122, bodies=1, moving=1
+step 1: removed=168, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 2: removed=200, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 3: removed=72, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 4: removed=132, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 5: removed=88, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 6: removed=100, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 7: removed=120, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 8: removed=260, stability=0, connectivity=0, detached=0, queued=0, bodies=0, moving=0
+step 9: removed=12, stability=0, connectivity=863, detached=0, queued=0, bodies=0, moving=0
+  graph 0.385ms, 671 units, 2400 label / 0 order / 513 seam operations
+step 10: removed=0, stability=0, connectivity=1338, detached=0, queued=0, bodies=0, moving=0
+  graph 0.860ms, 1338 units, 4000 label / 0 order / 4261 seam operations
+step 11: removed=0, stability=0, connectivity=1471, detached=0, queued=0, bodies=0, moving=0
+  graph 1.376ms, 1471 units, 4000 label / 0 order / 5867 seam operations
+step 12: removed=0, stability=0, connectivity=1541, detached=0, queued=0, bodies=0, moving=0
+  graph 1.067ms, 1541 units, 4000 label / 0 order / 6805 seam operations
+step 13: removed=0, stability=0, connectivity=2452, detached=0, queued=0, bodies=0, moving=0
+  graph 1.901ms, 2452 units, 2888 label / 4500 order / 7642 seam operations
+step 14: removed=0, stability=0, connectivity=1125, detached=0, queued=0, bodies=0, moving=0
+  graph 1.140ms, 1125 units, 0 label / 4500 order / 0 seam operations
+step 15: removed=0, stability=0, connectivity=1125, detached=0, queued=0, bodies=0, moving=0
+  graph 1.050ms, 1125 units, 0 label / 4500 order / 0 seam operations
+step 16: removed=0, stability=0, connectivity=1125, detached=0, queued=0, bodies=0, moving=0
+  graph 0.537ms, 1125 units, 0 label / 4500 order / 0 seam operations
+step 17: removed=0, stability=0, connectivity=3200, detached=0, queued=0, bodies=0, moving=0
+  graph 0.266ms, 677 units, 1560 label / 816 order / 0 seam operations
+step 30: removed=0, stability=0, connectivity=0, detached=0, queued=0, bodies=1, moving=1
+D first movement: F4=60, hall blast=30
+ok
+test physics::progress_tests::roof_cuts_keep_releasing_under_continuous_input ... full prefix 600: CutTrace { first_release: Some(217), threshold_cut_committed: None, first_movement: Some(217), steps: 217, releases: 3584, completed_searches: 3, restarts: 48, edits_accepted: 217, edits_waiting: 0, terrain_cells: 130112, body_cells: 3584, particle_cells: 0, detached_waiting_cells: 3584, removed_cells: 13888, implicit_lost_cells: 0 }
+prefix 300: CutTrace { first_release: Some(217), threshold_cut_committed: None, first_movement: Some(217), steps: 217, releases: 3584, completed_searches: 3, restarts: 48, edits_accepted: 217, edits_waiting: 0, terrain_cells: 130112, body_cells: 3584, particle_cells: 0, detached_waiting_cells: 3584, removed_cells: 13888, implicit_lost_cells: 0 }
+prefix 150: CutTrace { first_release: Some(183), threshold_cut_committed: Some(172), first_movement: Some(183), steps: 183, releases: 3584, completed_searches: 3, restarts: 35, edits_accepted: 150, edits_waiting: 0, terrain_cells: 134400, body_cells: 3584, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 9600, implicit_lost_cells: 0 }
+prefix 75: CutTrace { first_release: None, threshold_cut_committed: Some(114), first_movement: None, steps: 156, releases: 0, completed_searches: 3, restarts: 28, edits_accepted: 75, edits_waiting: 0, terrain_cells: 142784, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 4800, implicit_lost_cells: 0 }
+prefix 112: CutTrace { first_release: Some(178), threshold_cut_committed: Some(120), first_movement: Some(178), steps: 178, releases: 3584, completed_searches: 3, restarts: 34, edits_accepted: 112, edits_waiting: 0, terrain_cells: 136832, body_cells: 3584, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 7168, implicit_lost_cells: 0 }
+prefix 93: CutTrace { first_release: None, threshold_cut_committed: Some(117), first_movement: None, steps: 199, releases: 0, completed_searches: 4, restarts: 31, edits_accepted: 93, edits_waiting: 0, terrain_cells: 141632, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 5952, implicit_lost_cells: 0 }
+prefix 102: CutTrace { first_release: None, threshold_cut_committed: Some(118), first_movement: None, steps: 200, releases: 0, completed_searches: 4, restarts: 32, edits_accepted: 102, edits_waiting: 0, terrain_cells: 141056, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 6528, implicit_lost_cells: 0 }
+prefix 107: CutTrace { first_release: None, threshold_cut_committed: Some(119), first_movement: None, steps: 201, releases: 0, completed_searches: 4, restarts: 33, edits_accepted: 107, edits_waiting: 0, terrain_cells: 140736, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 6848, implicit_lost_cells: 0 }
+prefix 109: CutTrace { first_release: None, threshold_cut_committed: Some(119), first_movement: None, steps: 201, releases: 0, completed_searches: 4, restarts: 33, edits_accepted: 109, edits_waiting: 0, terrain_cells: 140608, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 6976, implicit_lost_cells: 0 }
+prefix 110: CutTrace { first_release: None, threshold_cut_committed: Some(120), first_movement: None, steps: 202, releases: 0, completed_searches: 4, restarts: 34, edits_accepted: 110, edits_waiting: 0, terrain_cells: 140544, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 7040, implicit_lost_cells: 0 }
+prefix 111: CutTrace { first_release: None, threshold_cut_committed: Some(120), first_movement: None, steps: 202, releases: 0, completed_searches: 4, restarts: 34, edits_accepted: 111, edits_waiting: 0, terrain_cells: 140480, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 7104, implicit_lost_cells: 0 }
+boundary 111/112: Some(CutTrace { first_release: None, threshold_cut_committed: Some(120), first_movement: None, steps: 202, releases: 0, completed_searches: 4, restarts: 34, edits_accepted: 111, edits_waiting: 0, terrain_cells: 140480, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 7104, implicit_lost_cells: 0 }) / CutTrace { first_release: Some(178), threshold_cut_committed: Some(120), first_movement: Some(178), steps: 178, releases: 3584, completed_searches: 3, restarts: 34, edits_accepted: 112, edits_waiting: 0, terrain_cells: 136832, body_cells: 3584, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 7168, implicit_lost_cells: 0 }; sustained CutTrace { first_release: Some(217), threshold_cut_committed: Some(120), first_movement: Some(217), steps: 600, releases: 109408, completed_searches: 52, restarts: 53, edits_accepted: 658, edits_waiting: 0, terrain_cells: 45753, body_cells: 71908, particle_cells: 8835, detached_waiting_cells: 0, removed_cells: 20864, implicit_lost_cells: 224 }
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 90 filtered out; finished in 6.15s
+
+    Finished `release` profile [optimized] target(s) in 0.59s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-2c3c0bbfa19777ef.exe)
+
+running 1 test
+test physics::tests::expired_queue_limits_real_geometry_and_resumes_with_exact_membership ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 92 filtered out; finished in 0.00s

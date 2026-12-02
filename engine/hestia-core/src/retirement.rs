@@ -9,7 +9,7 @@ use serde::Serialize;
 use crate::material::Stock;
 use crate::physics::local_meters;
 use crate::sprengplatz::SIZE_CELLS;
-use crate::structure::{CELL_METERS, Cell, Face, Terrain, Voxel, cells, neighbors};
+use crate::structure::{CELL_METERS, Cell, Face, Terrain, Voxel, neighbors};
 use crate::work::WorkBudget;
 
 const CELL_SIZE: f32 = CELL_METERS as f32;
@@ -136,7 +136,9 @@ impl Rasterization {
                 self.stack.push(cell);
             }
         }
-        while let Some(&cell) = self.stack.last() {
+        // Once all proposals are supported, the unused frontier is immaterial.
+        while self.supported.len() < self.proposed.len() {
+            let Some(&cell) = self.stack.last() else { break };
             if !budget.try_charge(1) {
                 return None;
             }
@@ -147,6 +149,7 @@ impl Rasterization {
                 }
             }
         }
+        self.stack.clear();
         while let Some(&voxel) = self.proposed.get(self.checked) {
             if !budget.try_charge(3) {
                 return None;
@@ -205,42 +208,167 @@ fn nearest_free(
     {
         return None;
     }
-    let available = |cell: Cell| {
-        if cell
+    let has_room = |cell: Cell| {
+        cell
             .0
             .into_iter()
             .zip(SIZE_CELLS)
-            .any(|(value, size)| !(0..size).contains(&value))
-            || fixed(cell)
-            || occupied.contains_key(&cell)
-        {
-            return false;
-        }
-        !blockers.iter().any(|blocker| blocker.overlaps(cell))
+            .all(|(value, size)| (0..size).contains(&value))
+            && !fixed(cell)
+            && !occupied.contains_key(&cell)
     };
-    if available(preferred) {
+    let clear_of_bodies = |cell| !blockers.iter().any(|blocker| blocker.overlaps(cell));
+    if has_room(preferred) && clear_of_bodies(preferred) {
         return Some(preferred);
     }
-    cells(
-        Cell(preferred.0.map(|value| value - PLACEMENT_RADIUS)),
-        Cell([PLACEMENT_RADIUS * 2 + 1; 3]),
-    )
-    .filter(|cell| {
-        (0..3)
-            .map(|axis| (cell.0[axis] - preferred.0[axis]).abs())
-            .sum::<i32>()
-            <= PLACEMENT_RADIUS
-    })
-    .filter(|&cell| available(cell))
-    .min_by(|&a, &b| {
+    let [x, y, z] = preferred.0;
+    let mut best: Option<(Cell, f32)> = None;
+    for dz in -PLACEMENT_RADIUS..=PLACEMENT_RADIUS {
+        let radius_y = PLACEMENT_RADIUS - dz.abs();
+        for dy in -radius_y..=radius_y {
+            let radius_x = radius_y - dy.abs();
+            for dx in -radius_x..=radius_x {
+                let cell = Cell([x + dx, y + dy, z + dz]);
+                if cell == preferred || !has_room(cell) {
+                    continue;
+                }
+                let center = local_meters(cell, Cell([0; 3])) + Vector::splat(0.5 * CELL_SIZE);
+                let distance = (center - position).length_squared();
+                // Only a candidate that can win needs the exact voxel overlap test.
+                if best.is_none_or(|(old, old_distance)| {
+                    distance.total_cmp(&old_distance)
+                        .then_with(|| cell.order_zyx().cmp(&old.order_zyx()))
+                        .is_lt()
+                }) && clear_of_bodies(cell) {
+                    best = Some((cell, distance));
+                }
+            }
+        }
+    }
+    best.map(|(cell, _)| cell)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::structure::cells;
+    use rapier3d::math::{IVector, Rotation};
+
+    #[test]
+    fn a_single_anchor_proves_the_connected_raster_without_revisiting_all_seeds() {
+        let anchor = Cell([4, 0, 4]);
+        let mut terrain = Terrain::default();
+        terrain.insert(Voxel { cell: anchor, material_id: 1 });
+        let supported: Vec<_> = (4..68)
+            .map(|x| Voxel { cell: Cell([x, 1, 4]), material_id: 1 })
+            .collect();
+        let floating = Voxel { cell: Cell([120, 2, 4]), material_id: 1 };
+        let rasterize_sliced = |members: &[Voxel]| {
+            let mut raster = Rasterization::default();
+            let mut spent = 0;
+            for _ in 0..members.len() * 7 {
+                let mut work = WorkBudget::new(7);
+                let result = raster.advance(
+                    members, &BTreeSet::new(), Cell([0; 3]), Pose::IDENTITY, &terrain,
+                    &HashSet::new(), &[], &mut work,
+                );
+                spent += work.used();
+                if let Some(result) = result {
+                    return (result, spent);
+                }
+            }
+            panic!("raster failed to finish in bounded slices");
+        };
+        let (placement, spent) = rasterize_sliced(&supported);
+        assert_eq!(placement.terrain, supported);
+        assert!(placement.particles.is_empty());
+        assert_eq!(placement.released_faces, [Face { lower: anchor, axis: 1 }]);
+        assert!(spent < supported.len() * 7, "the exhaustive seed/flood passes cost seven units per cell");
+
+        let mut mixed = supported.clone();
+        mixed.push(floating);
+        let (placement, _) = rasterize_sliced(&mixed);
+        assert_eq!(placement.terrain, supported);
+        assert_eq!(placement.particles, [floating]);
+    }
+
+    fn exhaustive_nearest(
+        position: Vector,
+        fixed: impl Fn(Cell) -> bool,
+        occupied: &HashMap<Cell, Cell>,
+        blockers: &[Blocker<'_>],
+    ) -> Option<Cell> {
+        let preferred = Cell((position / CELL_SIZE).floor().to_array().map(|value| value as i32));
+        let available = |cell: Cell| {
+            cell.0.into_iter().zip(SIZE_CELLS).all(|(value, size)| (0..size).contains(&value))
+                && !fixed(cell)
+                && !occupied.contains_key(&cell)
+                && !blockers.iter().any(|blocker| blocker.overlaps(cell))
+        };
+        if available(preferred) {
+            return Some(preferred);
+        }
         let distance = |cell| {
             let center = local_meters(cell, Cell([0; 3])) + Vector::splat(0.5 * CELL_SIZE);
             (center - position).length_squared()
         };
-        distance(a)
-            .total_cmp(&distance(b))
-            .then_with(|| a.order_zyx().cmp(&b.order_zyx()))
-    })
+        cells(
+            Cell(preferred.0.map(|axis| axis - PLACEMENT_RADIUS)),
+            Cell([PLACEMENT_RADIUS * 2 + 1; 3]),
+        )
+        .filter(|cell| {
+            cell.0.into_iter().zip(preferred.0).map(|(a, b)| (a - b).abs()).sum::<i32>()
+                <= PLACEMENT_RADIUS
+        })
+        .filter(|&cell| available(cell))
+        .min_by(|&a, &b| distance(a).total_cmp(&distance(b)).then_with(|| a.order_zyx().cmp(&b.order_zyx())))
+    }
+
+    #[test]
+    fn nearest_candidate_matches_exhaustive_search_with_ties_and_rotated_blockers() {
+        let position = |cell, offset: Vector| local_meters(cell, Cell([0; 3])) + offset * CELL_SIZE;
+        let preferred = Cell([8, 1, 8]);
+        let center = position(preferred, Vector::splat(0.5));
+        let occupied = HashMap::from([(Cell([9, 1, 8]), preferred), (Cell([8, 1, 9]), preferred)]);
+        assert_eq!(
+            nearest_free(center, |cell| cell == preferred, &occupied, &[]),
+            Some(Cell([8, 1, 7])),
+            "equal distances use z/y/x ordering",
+        );
+        assert_eq!(nearest_free(center, |_| true, &occupied, &[]), None);
+
+        let shape = Voxels::new(
+            Vector::splat(CELL_SIZE),
+            &[IVector::ZERO, IVector::X, IVector::Z, IVector::Y + IVector::Z],
+        );
+        for radians in [0.0, 0.41, -0.89] {
+            let pose = Pose::from_parts(
+                position(preferred, Vector::new(0.08, 0.1, 0.13)),
+                Rotation::from_rotation_y(radians) * Rotation::from_rotation_x(0.22),
+            );
+            let blockers = [Blocker {
+                world_bounds: Aabb::new(Vector::ZERO, Vector::splat(2.0 * CELL_SIZE)).transform_by(&pose),
+                world_to_local: pose.inverse(),
+                voxels: &shape,
+                tolerance: 0.001,
+            }];
+            assert!(blockers[0].overlaps(preferred));
+            let fixed = |cell: Cell| cell.0[1] == 0 || cell == Cell([7, 1, 8]);
+            for cell in cells(Cell([6, 0, 6]), Cell([6, 4, 6])).chain([
+                Cell([-1, 1, 0]),
+                Cell([SIZE_CELLS[0] - 1, 1, SIZE_CELLS[2]]),
+            ]) {
+                for offset in [Vector::splat(0.5), Vector::new(0.1, 0.7, 0.3)] {
+                    let center = position(cell, offset);
+                    assert_eq!(
+                        nearest_free(center, fixed, &occupied, &blockers),
+                        exhaustive_nearest(center, fixed, &occupied, &blockers),
+                        "cell={cell:?} offset={offset:?} rotation={radians}",
+                    );
+                }
+            }
+        }
+    }
 }
 
 #[derive(Serialize)]

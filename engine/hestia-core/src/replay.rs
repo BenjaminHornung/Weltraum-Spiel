@@ -112,6 +112,11 @@ pub struct Digest {
     pub fragment_cells: usize,
     pub fragment_particle_cells: usize,
     pub pending_fragments: usize,
+    pub pending_detached_cells: usize,
+    pub pending_detached_parts: usize,
+    pub pending_detached_counts_exact: bool,
+    pub max_detached_age_steps: u64,
+    pub max_plan_age_steps: u64,
     pub pending_changes: usize,
     pub last_pose_change_step: u64,
     pub steps: u64,
@@ -154,6 +159,13 @@ impl Digest {
         self.fragment_cells = report.fragment_cells_total;
         self.fragment_particle_cells = report.fragment_particle_cells_total;
         self.pending_fragments = report.release_queue_length;
+        self.pending_detached_cells = report.detached_waiting_cells;
+        self.pending_detached_parts = report.detached_waiting_parts;
+        self.pending_detached_counts_exact = report.detached_waiting_counts_exact;
+        self.max_detached_age_steps = self.max_detached_age_steps
+            .max(report.oldest_detached_wait_steps).max(report.release_wait_max_steps);
+        self.max_plan_age_steps = self.max_plan_age_steps
+            .max(report.oldest_plan_wait_steps).max(report.completed_plan_age_steps);
         self.pending_changes =
             report.generation_pending + report.connectivity_pending + report.impact_pending;
         if final_second {
@@ -177,6 +189,12 @@ impl Digest {
             report.stability_released_cells,
             report.terrain_cells,
             report.work_units,
+            report.detached_waiting_cells,
+            report.detached_waiting_parts,
+            usize::from(report.detached_waiting_counts_exact),
+            report.oldest_detached_wait_steps as usize,
+            report.oldest_plan_wait_steps as usize,
+            report.completed_plan_age_steps as usize,
         ] {
             for byte in (value as u64).to_le_bytes() {
                 self.trace_hash = (self.trace_hash ^ u64::from(byte)).wrapping_mul(0x100000001b3);

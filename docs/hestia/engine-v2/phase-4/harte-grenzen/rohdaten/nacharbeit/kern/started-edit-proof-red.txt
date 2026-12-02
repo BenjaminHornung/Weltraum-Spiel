@@ -1,0 +1,21 @@
+cargo test --manifest-path engine/hestia-core/Cargo.toml --release --locked --lib physics::edits::tests::started_two_block_edit_waits_for_the_overlapping_proof -- --exact --nocapture
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 12.58s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-2c3c0bbfa19777ef.exe)
+
+running 1 test
+
+thread 'physics::edits::tests::started_two_block_edit_waits_for_the_overlapping_proof' (25384) panicked at src\physics\edits.rs:791:9:
+a started edit must wait at the proved block
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test physics::edits::tests::started_two_block_edit_waits_for_the_overlapping_proof ... FAILED
+
+failures:
+
+failures:
+    physics::edits::tests::started_two_block_edit_waits_for_the_overlapping_proof
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 95 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+exit=101

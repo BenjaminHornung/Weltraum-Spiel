@@ -1,0 +1,66 @@
+Finaler Produktionsquellstand mit Druckalter 30 nach serieller Variantenauswahl
+Quellblob physics.rs b2d994c2e53bfe04cccb5d0e2165d87224cd96b5, progress_tests.rs 267aafbd5f88c811a44a6bb5ef50d48ed4470f7a.
+Frische native Slot-, Bewegungs- und Schnittkontrollen, Exit 0.
+test physics::progress_tests::small_fragments_leave_body_slots_under_pressure ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 0.06s
+D first movement: F4=60, hall blast=30
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 0.97s
+boundary 111/112: Some(CutTrace { first_release: None, threshold_cut_committed: Some(120), first_movement: None, steps: 202, releases: 0, completed_searches: 4, restarts: 34, edits_accepted: 111, edits_waiting: 0, terrain_cells: 140480, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 7104, implicit_lost_cells: 0 }) / CutTrace { first_release: Some(178), threshold_cut_committed: Some(120), first_movement: Some(178), steps: 178, releases: 3584, completed_searches: 3, restarts: 34, edits_accepted: 112, edits_waiting: 0, terrain_cells: 136832, body_cells: 3584, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 7168, implicit_lost_cells: 0 }; sustained CutTrace { first_release: Some(218), threshold_cut_committed: Some(120), first_movement: Some(218), steps: 600, releases: 105682, completed_searches: 58, restarts: 54, edits_accepted: 661, edits_waiting: 0, terrain_cells: 45723, body_cells: 72180, particle_cells: 8625, detached_waiting_cells: 0, removed_cells: 21056, implicit_lost_cells: 0 }
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 4.14s
+
+120 Hallenkugeln, nativer Materialvergleich bis Schritt 1800
+Fixierte Eingabe hall-spheres probe: seed DEFAULT_SEED, Hallenterrain, offer 1+10*i, Radius 5, Impuls 2.0.
+Build: cargo test --manifest-path engine/hestia-core/Cargo.toml --release --locked --lib --no-run
+Hauptprobe: hestia_core-2c3c0bbfa19777ef.exe physics::progress_tests::hall_spheres_release_pressure --ignored --exact --nocapture --test-threads=1
+Defektprobe: hestia_core-2c3c0bbfa19777ef.exe physics::progress_tests::small_fragments_leave_body_slots_under_pressure --exact --nocapture
+Die gepaarte Freigabemessung nutzte denselben Test-Build mit temporärem cfg(test)-Schalter für die Altregel. Dieser Schalter wurde im Arbeitsquellstand entfernt.
+largeOverloadLowerBound zählt nur die Freigabe von Geländezellen, wenn vor dem Paket mehr als 64 Zellen im Quellteil verblieben. Letzte Teilpakete und Körperaufprall sind darin nicht enthalten.
+peakMean60Ms ist das höchste native 60-Schritte-Mittel der gesamten Zeit. Die native Probe ersetzt keine RX/WASM-Messung.
+
+Synthetische Altregel, Exit 101
+  left: 0
+ right: 64
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 97 filtered out; finished in 0.07s
+
+Paarmessung Altregel und Kandidat (Druckalter 30), Exit 0
+p1800 totalOverload=38789 largeOverloadLowerBound=960 largeBodyCells=5977 maxDetached=221 maxQueue=221 maxRelease=216 maxAwake=248 offered=120 acceptedIncludingImpacts=216 peakWork=6000 terrain=51313 body=6843 particle=44949 directRemoved=43966 implicitLost=513 returnedTerrain=4885 returnedParticle=127 returned=128 queued=0 detached=0 editPending=0 impactPending=0 hash=1cc4187b71d67420
+native peakTotalMs=23.006 peakPhysicsMs=21.324 peakMean60Ms=12.499 endOfPeakWindow=369
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 6.93s
+p1800 totalOverload=43613 largeOverloadLowerBound=0 largeBodyCells=66320 maxDetached=192 maxQueue=192 maxRelease=192 maxAwake=270 offered=120 acceptedIncludingImpacts=259 peakWork=6000 terrain=69525 body=8444 particle=47753 directRemoved=21317 implicitLost=545 returnedTerrain=24292 returnedParticle=112 returned=137 queued=0 detached=0 editPending=0 impactPending=0 hash=856f74e29566d9d0
+native peakTotalMs=22.793 peakPhysicsMs=21.787 peakMean60Ms=14.117 endOfPeakWindow=275
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 6.23s
+
+Druckalter 60, 90 und 120, Exit 0
+Age=60
+p1800 totalOverload=41973 largeOverloadLowerBound=0 largeBodyCells=66046 maxDetached=191 maxQueue=191 maxRelease=191 maxAwake=262 offered=120 acceptedIncludingImpacts=264 peakWork=6000 terrain=70832 body=8874 particle=46020 directRemoved=21326 implicitLost=532 returnedTerrain=25143 returnedParticle=80 returned=116 queued=0 detached=0 editPending=0 impactPending=0 hash=a4d315935206039c
+native peakTotalMs=17.900 peakPhysicsMs=15.899 peakMean60Ms=11.403 endOfPeakWindow=370
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 5.10s
+Age=90
+p1800 totalOverload=44727 largeOverloadLowerBound=0 largeBodyCells=68810 maxDetached=192 maxQueue=192 maxRelease=193 maxAwake=256 offered=120 acceptedIncludingImpacts=256 peakWork=6000 terrain=70264 body=6242 particle=48847 directRemoved=21589 implicitLost=642 returnedTerrain=28127 returnedParticle=103 returned=128 queued=0 detached=0 editPending=0 impactPending=0 hash=e10801799448a4c0
+native peakTotalMs=18.792 peakPhysicsMs=17.640 peakMean60Ms=11.890 endOfPeakWindow=354
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 5.67s
+Age=120
+p1800 totalOverload=37611 largeOverloadLowerBound=64 largeBodyCells=8648 maxDetached=196 maxQueue=203 maxRelease=197 maxAwake=369 offered=120 acceptedIncludingImpacts=274 peakWork=6000 terrain=51347 body=10182 particle=43417 directRemoved=42113 implicitLost=525 returnedTerrain=6213 returnedParticle=151 returned=144 queued=0 detached=0 editPending=0 impactPending=0 hash=cb4a9441ccf27e09
+native peakTotalMs=20.302 peakPhysicsMs=17.504 peakMean60Ms=14.753 endOfPeakWindow=432
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 8.63s
+
+Große Freigabe mit freiem Platz, ohne Reservierung für Kleinteile, Exit 0
+p1800 totalOverload=38620 largeOverloadLowerBound=832 largeBodyCells=6154 maxDetached=221 maxQueue=221 maxRelease=216 maxAwake=290 offered=120 acceptedIncludingImpacts=223 peakWork=6000 terrain=50997 body=7278 particle=44830 directRemoved=43966 implicitLost=513 returnedTerrain=4608 returnedParticle=130 returned=120 queued=0 detached=0 editPending=0 impactPending=0 hash=acf798cedf2d6ef6
+native peakTotalMs=46.389 peakPhysicsMs=37.935 peakMean60Ms=12.608 endOfPeakWindow=364
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 6.13s
+
+Frisch gebauter Produktionsquellstand mit Druckalter 60, ohne cfg-Schalter
+Quellblob physics.rs 708f201226363594cb1d078c7846d0e2a7d993f8, progress_tests.rs 5ca2898bde042efb5cdb36d4c3ab2ccba969aadf.
+Enger Filter release: Exit 0, 14 bestanden, 1 ignoriert. Synthetischer Drucktest: Exit 0, bestanden.
+Beide 120-Kugel-Läufe stimmen im Zustandshash überein. Das frühere Variantenbild a4d315… gilt nicht als Nachweis für dieses Binärbild.
+p1800 totalOverload=55094 largeOverloadLowerBound=31680 largeBodyCells=37666 maxDetached=230 maxQueue=230 maxRelease=205 maxAwake=309 offered=120 acceptedIncludingImpacts=239 peakWork=6000 terrain=59358 body=9349 particle=59069 directRemoved=19295 implicitLost=513 returnedTerrain=13744 returnedParticle=67 returned=91 queued=0 detached=0 editPending=0 impactPending=0 hash=c0810ac3ecbc730a
+native peakTotalMs=21.787 peakPhysicsMs=19.089 peakMean60Ms=11.257 endOfPeakWindow=413
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 6.11s
+p1800 totalOverload=55094 largeOverloadLowerBound=31680 largeBodyCells=37666 maxDetached=230 maxQueue=230 maxRelease=205 maxAwake=309 offered=120 acceptedIncludingImpacts=239 peakWork=6000 terrain=59358 body=9349 particle=59069 directRemoved=19295 implicitLost=513 returnedTerrain=13744 returnedParticle=67 returned=91 queued=0 detached=0 editPending=0 impactPending=0 hash=c0810ac3ecbc730a
+native peakTotalMs=23.661 peakPhysicsMs=20.963 peakMean60Ms=12.056 endOfPeakWindow=359
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 6.37s
+D first movement: F4=60, hall blast=30
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 0.96s
+boundary 111/112: Some(CutTrace { first_release: None, threshold_cut_committed: Some(120), first_movement: None, steps: 202, releases: 0, completed_searches: 4, restarts: 34, edits_accepted: 111, edits_waiting: 0, terrain_cells: 140480, body_cells: 0, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 7104, implicit_lost_cells: 0 }) / CutTrace { first_release: Some(178), threshold_cut_committed: Some(120), first_movement: Some(178), steps: 178, releases: 3584, completed_searches: 3, restarts: 34, edits_accepted: 112, edits_waiting: 0, terrain_cells: 136832, body_cells: 3584, particle_cells: 0, detached_waiting_cells: 0, removed_cells: 7168, implicit_lost_cells: 0 }; sustained CutTrace { first_release: Some(218), threshold_cut_committed: Some(120), first_movement: Some(218), steps: 600, releases: 105682, completed_searches: 58, restarts: 54, edits_accepted: 661, edits_waiting: 0, terrain_cells: 45723, body_cells: 72180, particle_cells: 8625, detached_waiting_cells: 0, removed_cells: 21056, implicit_lost_cells: 0 }
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 4.40s
+

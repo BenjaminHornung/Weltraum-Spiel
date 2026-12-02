@@ -153,6 +153,20 @@ const materialCases = (await readdir(browser)).filter(dir => dir.startsWith("har
 assert.equal(materialCases.length, 1, "Expected one city particle material capture");
 result.partikelmaterial = await json(path.join(browser, materialCases[0]), "partikelmaterial.json");
 result.partikelmaterial.bild = `browser/${materialCases[0]}/partikel-canvas.png`;
+if (process.argv[3] === "--followup") {
+  const previous = fileURLToPath(new URL("../../../../docs/hestia/engine-v2/phase-4/harte-grenzen/rohdaten/referenzen/g6-abnahme/", import.meta.url));
+  const images = [];
+  for (const stage of ["lagune", "browser"]) {
+    const dir = path.join(previous, stage);
+    const files = await readdir(dir, { recursive: true });
+    for (const file of files.filter(file => file.endsWith(".png")).sort()) {
+      const current = path.join(out, stage, file);
+      images.push({ file: path.posix.join(stage, file.replaceAll("\\", "/")),
+        pixels: await newArtifact(current, () => pixels(path.join(dir, file), current)) });
+    }
+  }
+  result.abnahmevergleich = { revision: "8b33c042", images };
+}
 console.log(JSON.stringify(result, null, 2));
 assert.deepEqual(result.fehlendeRohdaten, [], "G6 requires all comparison artifacts");
 assert.equal(result.kugelkontrolle[0].newHash, result.kugelkontrolle[1].newHash);

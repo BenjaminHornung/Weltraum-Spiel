@@ -4,7 +4,8 @@ use super::*;
 
 // Fifty fixed spatial slices fit even the 20-unit reserved lane at minimum budget.
 const COLLIDER_SLICES: usize = 50;
-pub(super) const COLLIDER_CHUNK_UNITS: usize = STAGED_COLLIDER_BLOCK_UNITS / COLLIDER_SLICES;
+pub(super) const COLLIDER_CHUNK_UNITS: usize = 13;
+pub(super) const COLLIDER_EMPTY_SEAM_UNITS: usize = 2;
 const BLOCK_SLOTS: usize = (WIDTH * WIDTH * WIDTH) as usize;
 const FACE_SLOTS: usize = (WIDTH * WIDTH) as usize;
 
@@ -90,6 +91,9 @@ impl ColliderSeamWork {
         shapes: &BTreeMap<Cell, Option<SharedShape>>,
         work: &mut WorkBudget,
     ) -> Option<Option<SharedShape>> {
+        if !self.started() && shapes[&key].is_none() {
+            return work.try_charge(COLLIDER_EMPTY_SEAM_UNITS).then_some(None);
+        }
         if self.next_slice == 0 && work.limit() >= STAGED_COLLIDER_BLOCK_UNITS {
             return work.try_charge(STAGED_COLLIDER_BLOCK_UNITS)
                 .then(|| world.prepare_terrain_seams(key, shapes));
@@ -199,10 +203,10 @@ mod tests {
             let selected: Vec<_> = slots.iter().copied().map(|cell| {
                 (case == 0 || (case == 1 && cell.0 != [7, 7, 7])).then_some(cell)
             }).collect();
-            let (fast, fast_cost) = build_shape(key, &selected, 650);
+            let (fast, fast_cost) = build_shape(key, &selected, STAGED_COLLIDER_BLOCK_UNITS);
             let (slow, slow_cost) = build_shape(key, &selected, 250);
-            assert_eq!(fast_cost, 650);
-            assert_eq!(slow_cost, 650);
+            assert_eq!(fast_cost, STAGED_COLLIDER_BLOCK_UNITS);
+            assert_eq!(slow_cost, COLLIDER_CHUNK_UNITS * COLLIDER_SLICES);
             if case == 2 {
                 assert!(fast.is_none() && slow.is_none());
             } else {
@@ -229,10 +233,10 @@ mod tests {
             neighbor, crate::structure::cells(neighbor.origin(), Cell([1, 8, 8])),
         ).unwrap();
         let shapes = BTreeMap::from([(key, Some(raw.clone())), (neighbor, Some(adjacent))]);
-        let mut fast_work = WorkBudget::new(650);
+        let mut fast_work = WorkBudget::new(STAGED_COLLIDER_BLOCK_UNITS);
         let fast = ColliderSeamWork::default()
             .advance(&world, key, &shapes, &mut fast_work).unwrap().unwrap();
-        assert_eq!(fast_work.used(), 650);
+        assert_eq!(fast_work.used(), STAGED_COLLIDER_BLOCK_UNITS);
         let mut slow_work = ColliderSeamWork::default();
         let mut total = 0;
         let slow = (0..4).find_map(|_| {
@@ -242,7 +246,7 @@ mod tests {
             total += work.used();
             result
         }).unwrap().unwrap();
-        assert_eq!(total, 650);
+        assert_eq!(total, COLLIDER_SLICES * COLLIDER_CHUNK_UNITS);
         for y in 0..WIDTH {
             for z in 0..WIDTH {
                 let local = IVector::new(WIDTH - 1, y, z);
@@ -256,7 +260,8 @@ mod tests {
             let mut seam = ColliderSeamWork::default();
             let shapes = BTreeMap::from([(key, shape.clone())]);
             assert_eq!(seam.advance(&world, key, &shapes, &mut work).unwrap().is_some(), shape.is_some());
-            assert_eq!(work.used(), COLLIDER_CHUNK_UNITS);
+            let expected = if shape.is_some() { COLLIDER_CHUNK_UNITS } else { COLLIDER_EMPTY_SEAM_UNITS };
+            assert_eq!(work.used(), expected);
         }
     }
 }

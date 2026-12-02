@@ -1,7 +1,7 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 use crate::material::{cell_mass, material};
-use crate::sprengplatz::material_region;
+use crate::sprengplatz::{TileSeeds, material_region, material_tile};
 use crate::structure::{
     AppliedChanges, BlockCellSet, CELL_METERS, Cell, Face, GroundRole, SearchSeeds, Terrain, Voxel,
     neighbors,
@@ -288,11 +288,8 @@ impl GroundSearch {
                 return None;
             }
             let cell = self.frontier.pop().unwrap();
-            for (next, face) in neighbors(cell) {
-                if terrain.face_released(face) {
-                    continue;
-                }
-                match terrain.material_and_ground(next) {
+            for (next, _, contents) in terrain.standing_neighbors(cell) {
+                match contents {
                     Some((_, GroundRole::BedrockColumn)) => {
                         self.record_column(next);
                         self.anchored[current] = true;
@@ -357,6 +354,9 @@ struct Component {
     measured: usize,
     #[serde(serialize_with = "crate::checksum::sorted_map")]
     tile_membership: HashMap<Cell, Region>,
+    #[serde(serialize_with = "crate::checksum::sorted_map")]
+    tipping_seeds: HashMap<Region, TileSeeds>,
+    tipping_tiled: usize,
     #[serde(serialize_with = "crate::checksum::sorted_set")]
     overhang: HashSet<Region>,
     #[serde(serialize_with = "crate::checksum::sorted_set")]
@@ -382,6 +382,8 @@ impl Component {
             contact_cursor: 0,
             measured: 0,
             tile_membership: HashMap::new(),
+            tipping_seeds: HashMap::new(),
+            tipping_tiled: 0,
             overhang: HashSet::new(),
             supported: HashSet::new(),
             separated: 0,
@@ -403,10 +405,8 @@ impl Component {
             if self.next_neighbor == 0 && ground.frontier.is_empty() && !work.try_charge(1) {
                 return None;
             }
-            for (cell, face) in neighbors(voxel.cell).skip(self.next_neighbor) {
-                if !terrain.face_released(face)
-                    && let Some((material_id, role)) = terrain.material_and_ground(cell)
-                {
+            for (cell, face, contents) in terrain.standing_neighbors(voxel.cell).skip(self.next_neighbor) {
+                if let Some((material_id, role)) = contents {
                     if ground.resolve(cell, role, terrain, work)? {
                         self.contacts.push((face, voxel));
                         self.hull.points.extend(projected_face(face));
@@ -442,7 +442,7 @@ impl Component {
         }
         if self.center_outside == Some(true) {
             self.result.center_outside_support = true;
-            return self.separate_tipping_component(terrain, work, seed, regions, ground);
+            return self.separate_tipping_component(terrain, work, seed, regions);
         }
 
         while let Some(&voxel) = self.members.get(self.measured) {
@@ -506,7 +506,6 @@ impl Component {
         work: &mut WorkBudget,
         seed: u64,
         regions: Option<&StructureRegions>,
-        ground: &GroundSearch,
     ) -> Option<Separation> {
         self.result.cells = self.members.len();
         while let Some(&(face, _)) = self.contacts.get(self.contact_cursor) {
@@ -517,40 +516,62 @@ impl Component {
             self.result.faces.push(face);
         }
         let scale = if self.members.len() >= 3_000 { 4 } else { 1 };
-        while let Some(&voxel) = self.members.get(self.separated) {
-            let cost = if regions.and_then(|regions| regions.get(voxel)).is_some() {
-                2
-            } else {
-                6
-            };
-            if !self.pay_separation(cost, work) {
+        while let Some(&voxel) = self.members.get(self.tipping_tiled) {
+            let (tile, size) = material_tile(voxel, scale);
+            let key = Region { material: voxel.material_id, tile };
+            if regions.and_then(|regions| regions.get(voxel)).is_none()
+                && !self.tipping_seeds.contains_key(&key)
+            {
+                if !self.pay_separation(8, work) {
+                    return None;
+                }
+                let candidates = TileSeeds::new(seed, tile, size);
+                let nearest = candidates.nearest(voxel.cell);
+                self.tipping_seeds.insert(key, candidates);
+                self.tile_membership.insert(voxel.cell, Region { tile: nearest, ..key });
+                self.tipping_tiled += 1;
+                continue;
+            }
+            if !work.try_charge(1) {
                 return None;
             }
-            self.separated += 1;
-            let region = *self
-                .tile_membership
-                .entry(voxel.cell)
-                .or_insert_with(|| Region::at(seed, voxel, scale, regions));
-            for axis in 0..3 {
-                let face = Face {
-                    lower: voxel.cell,
-                    axis,
+            // A batch compares at most one full unpruned set of 27 seeds.
+            let mut comparisons = 27;
+            for _ in 0..4 {
+                let Some(&voxel) = self.members.get(self.tipping_tiled) else { break };
+                let tile = if let Some(entry) = regions.and_then(|regions| regions.get(voxel)) {
+                    if scale == 4 { entry.coarse } else { entry.fine }
+                } else {
+                    let (tile, _) = material_tile(voxel, scale);
+                    let key = Region { material: voxel.material_id, tile };
+                    let Some(candidates) = self.tipping_seeds.get(&key) else { break };
+                    if candidates.len() > comparisons {
+                        break;
+                    }
+                    comparisons -= candidates.len();
+                    candidates.nearest(voxel.cell)
                 };
-                if terrain.face_released(face) {
-                    continue;
-                }
-                let cell = face.upper();
-                if let Some((material_id, role)) = terrain.material_and_ground(cell)
-                    && !ground.known(cell, role)
-                {
-                    let other = *self.tile_membership.entry(cell).or_insert_with(|| {
-                        Region::at(seed, Voxel { cell, material_id }, scale, regions)
-                    });
-                    if other != region {
+                self.tile_membership.insert(voxel.cell, Region { material: voxel.material_id, tile });
+                self.tipping_tiled += 1;
+            }
+        }
+        while self.separated < self.members.len() {
+            if !work.try_charge(1) {
+                return None;
+            }
+            let end = (self.separated + 4).min(self.members.len());
+            for voxel in &self.members[self.separated..end] {
+                let region = self.tile_membership[&voxel.cell];
+                for axis in 0..3 {
+                    let face = Face { lower: voxel.cell, axis };
+                    if self.tile_membership.get(&face.upper()).is_some_and(|&other| other != region)
+                        && !terrain.face_released(face)
+                    {
                         self.result.faces.push(face);
                     }
                 }
             }
+            self.separated = end;
         }
         Some(std::mem::take(&mut self.result))
     }

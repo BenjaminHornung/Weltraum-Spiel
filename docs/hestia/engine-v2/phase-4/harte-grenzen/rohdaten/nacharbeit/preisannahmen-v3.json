@@ -1,0 +1,67 @@
+{
+  "baseline": "arbeit-vorher-rx/matrix.json",
+  "previousPilot": "pilot2-rx/matrix.json",
+  "previousPilotSha256": "d209f60eb477c7f659f81037b0a4a68d713de0f513f16306f4fd820cb5c114a7",
+  "diagnosticCohorts": "preisannahmen-v2.json#/pilot2Result/diagnosticModesMedianAndP99",
+  "units": "Milliseconds per 1000 paid work units",
+  "acceptance": { "minimumMedian": 0.6, "maximumMedian": 1.2, "maximumP99": 2.0 },
+  "sourceChanges": {
+    "edit": "Selection 1/3 to 1/4 at the existing visit limit. Activation costs one unit per changed-cell candidate plus four for starting a batch; actual collider replacement has a separate quote and timer.",
+    "stability": "Quiet checks 1/2 to 2/5 at the existing visit limit. Awake standing keeps 2/7 and has a 2400-unit service limit after a 9.560 ms slice at 3428 units in the burst fixture.",
+    "bodyFormation": "Apply 9/25 of existing pass tariffs to impact children and 2 times to queued release bodies. Small synchronous release formation changes 1/10 to 1/5. Pilot2 impact-only and release-only medians were 0.219 and 1.808.",
+    "release": "Carry-forward age metadata costs half at the existing visit limit. Each intersection batch involving a plan, binary search, or readmission reaches up to eight members per unit; cheaper hash checks reach up to sixteen. The expensive batches have a shared per-step limit of 1800. Enqueue has a separately enforced visit budget.",
+    "colliderBuild": "Direct edits gather up to 28 slots per unit, assemble nonempty shapes for 30 units or empty shapes for two, and install each block or seam for four. Small regular release blocks cost 70 in place of 100. Staged and return full-block quotes remain 488 and 164.",
+    "retirement": "While bodies are awake, free projection costs 1/5, page staging 1/2 and the placement remainder 1/8, at bounded visit counts. Blocked projection retains 4/3. Quiet paths and atomic retirement pricing are unchanged.",
+    "impactFracture": "Keep all tariffs. Cap classification of parents with at least 20000 cells at 3000 instead of 4000 units after an 8.260 ms slice in the roof blast.",
+    "unchangedTariffs": ["connectivity", "searchSetup", "bodyPlanning", "impactFracture"]
+  },
+  "pilot3Result": {
+    "matrix": "pilot3-rx/matrix.json",
+    "wasmSha256": "3dd4628dd269a2ff3c00ee97e410525eeadb289eb1bba4865aa9b633581461f4",
+    "columnOrder": ["completedWindows", "median", "p99", "grade"],
+    "edit": [270, 0.453, 1.933, "FAIL"],
+    "stability": [1068, 0.569, 2.172, "FAIL"],
+    "connectivity": [172, 0.872, 2.070, "FAIL"],
+    "searchSetup": [107, 0.606, 1.068, "PASS"],
+    "bodyPlanning": [45, 0.836, 1.494, "PASS"],
+    "bodyFormation": [73, 0.586, 1.728, "FAIL"],
+    "release": [291, 0.112, 1.976, "FAIL"],
+    "colliderBuild": [738, 0.462, 1.642, "FAIL"],
+    "retirement": [1180, 0.323, 0.881, "FAIL"],
+    "impactFracture": [122, 0.582, 2.030, "FAIL"],
+    "playwrightTestsPassed": 11,
+    "G2": { "mandatorySteps": 8341, "overruns": 0, "maxNonPhysicsMs": 7.14 },
+    "maxForeignLoadPercent": 86.239
+  },
+  "postPilot3Decisions": {
+    "uniformFactorInterval": "For the same observed work and window classification, old p99 / 2 and old median / 1.2 set the lower bound. Old median / 0.6 sets the upper bound. These are diagnostics, since a new tariff can shift window boundaries and the work schedule.",
+    "reversedIntervals": {
+      "edit": [0.967, 0.755],
+      "stability": [1.086, 0.948],
+      "release": [0.988, 0.187],
+      "colliderBuild": [0.821, 0.770],
+      "impactFracture": [1.015, 0.970]
+    },
+    "bodyFormation": "Feasible uniform interval 0.864 to 0.977 on the old windows. Impact 9/25 to 1/3, staged release 2 to 15/8, small release 1/5 to 3/16. Each variant keeps its original operation limit.",
+    "connectivity": "Feasible uniform interval 1.035 to 1.453 on the old windows. The tariff is 17/16, with unchanged raw graph visit and label-operation ceilings.",
+    "releaseEnqueue": {
+      "distanceDominatedMedianAndP99": [143, 0.064, 0.743],
+      "mixedMedianAndP99": [96, 0.374, 2.420],
+      "withoutEnqueueMedianAndP99": [52, 0.273, 1.777],
+      "change": "One paid unit covers 192 distance-comparison ticks. An ordinary member costs six ticks, geometry metadata or queue ordering costs 12 ticks, and a distance comparison costs one. The existing independent raw visit ceilings remain in force."
+    },
+    "retirement": {
+      "awakePreparationWindowsMedianAndP99": [536, 0.219, 0.562],
+      "quietPreparationWindowsMedianAndP99": [401, 0.545, 1.005],
+      "colliderOverlapWindowsMedianAndP99": [181, 0.341, 0.880],
+      "actualCommitWindowsMedianAndP99": [49, 0.281, 0.648],
+      "change": "Free projection and page staging prices are multiplied by 2/5 while active bodies are present and 4/5 while quiet. Awake placement remainder is multiplied by 2/5. Existing scan envelopes are retained and blocked projection, contact work, quiet remainder, collider and atomic commit quotes are unchanged."
+    },
+    "staleEditInstallRegression": {
+      "nativeTest": "physics::edits::tests::stale_direct_edit_candidates_do_not_pay_for_uninstalled_colliders",
+      "redExpectedAndObservedNonColliderUnits": [6, 10],
+      "greenEditSuite": "Four tests passed. Reserve enough budget for atomic installation and debit it only on an actual collider replacement."
+    }
+  },
+  "qualification": "Pilot2 cohorts are measurements of fixture steps with the named operation active. The trial prices and work caps are fixed in the source. Pilot3 reports one visible SIMD6 run per mandatory fixture and one separate continuous-cut control. The control is excluded from the A windows."
+}

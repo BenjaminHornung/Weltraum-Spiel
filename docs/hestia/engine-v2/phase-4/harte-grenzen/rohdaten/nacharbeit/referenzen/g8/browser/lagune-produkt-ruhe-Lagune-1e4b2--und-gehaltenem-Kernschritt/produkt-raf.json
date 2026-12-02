@@ -1,0 +1,723 @@
+{
+  "browser": "158.0.8127.89",
+  "adapter": {
+    "vendor": "amd",
+    "device": "0x744c",
+    "architecture": "rdna-3",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false,
+    "timestampQuery": true
+  },
+  "product": {
+    "visibility": "visible",
+    "inputs": [
+      {
+        "kind": "sphere",
+        "cell": [
+          95,
+          38,
+          335
+        ],
+        "at": 1796225894652.165
+      }
+    ],
+    "step": 2,
+    "application": {
+      "firstStep": 2,
+      "lastStep": 5,
+      "completeStep": 5
+    },
+    "removed": 4935,
+    "blocks": 9,
+    "fixedWaterFrames": 51
+  },
+  "regions": {
+    "crop": [
+      753,
+      349,
+      615,
+      399
+    ],
+    "vegetation": [
+      770,
+      438,
+      360,
+      54
+    ],
+    "rock": [
+      888,
+      510,
+      330,
+      92
+    ],
+    "hole": [
+      906,
+      547,
+      145,
+      73
+    ],
+    "shore": [
+      1073,
+      616,
+      140,
+      38
+    ],
+    "water": [
+      1120,
+      700,
+      140,
+      28
+    ]
+  },
+  "fixedWaterSeconds": 12,
+  "before": {
+    "consecutive": [
+      {
+        "crop": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "vegetation": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "rock": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "hole": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "shore": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "water": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        }
+      },
+      {
+        "crop": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "vegetation": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "rock": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "hole": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "shore": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "water": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        }
+      },
+      {
+        "crop": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "vegetation": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "rock": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "hole": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "shore": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "water": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        }
+      },
+      {
+        "crop": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "vegetation": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "rock": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "hole": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "shore": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "water": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        }
+      }
+    ],
+    "fromIntact": null,
+    "full": {
+      "frameSamples": [
+        {
+          "frame": 22,
+          "step": 1,
+          "at": 1796225894242.89
+        },
+        {
+          "frame": 23,
+          "step": 1,
+          "at": 1796225894335.4348
+        },
+        {
+          "frame": 24,
+          "step": 1,
+          "at": 1796225894366.47
+        },
+        {
+          "frame": 25,
+          "step": 1,
+          "at": 1796225894397.72
+        },
+        {
+          "frame": 26,
+          "step": 1,
+          "at": 1796225894428.92
+        }
+      ],
+      "comparisons": [
+        {
+          "frame": 23,
+          "changed": 0,
+          "above10": 0,
+          "maxChannelDifference": 0,
+          "firstDifferences": []
+        },
+        {
+          "frame": 24,
+          "changed": 0,
+          "above10": 0,
+          "maxChannelDifference": 0,
+          "firstDifferences": []
+        },
+        {
+          "frame": 25,
+          "changed": 0,
+          "above10": 0,
+          "maxChannelDifference": 0,
+          "firstDifferences": []
+        },
+        {
+          "frame": 26,
+          "changed": 0,
+          "above10": 0,
+          "maxChannelDifference": 0,
+          "firstDifferences": []
+        }
+      ],
+      "changedPixels": 0,
+      "totalPixels": 2073600,
+      "changedShare": 0,
+      "distinctColors": 191132
+    }
+  },
+  "after": {
+    "consecutive": [
+      {
+        "crop": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "vegetation": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "rock": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "hole": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "shore": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "water": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        }
+      },
+      {
+        "crop": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "vegetation": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "rock": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "hole": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "shore": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "water": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        }
+      },
+      {
+        "crop": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "vegetation": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "rock": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "hole": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "shore": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "water": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        }
+      },
+      {
+        "crop": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "vegetation": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "rock": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "hole": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "shore": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "water": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        }
+      }
+    ],
+    "fromIntact": {
+      "crop": {
+        "changed": 10606,
+        "above8": 7729,
+        "max": 229
+      },
+      "vegetation": {
+        "changed": 0,
+        "above8": 0,
+        "max": 0
+      },
+      "rock": {
+        "changed": 5451,
+        "above8": 5126,
+        "max": 229
+      },
+      "hole": {
+        "changed": 6614,
+        "above8": 5754,
+        "max": 229
+      },
+      "shore": {
+        "changed": 32,
+        "above8": 0,
+        "max": 3
+      },
+      "water": {
+        "changed": 0,
+        "above8": 0,
+        "max": 0
+      }
+    },
+    "full": {
+      "frameSamples": [
+        {
+          "frame": 36,
+          "step": 5,
+          "at": 1796225894835.375
+        },
+        {
+          "frame": 37,
+          "step": 5,
+          "at": 1796225894866.5498
+        },
+        {
+          "frame": 38,
+          "step": 5,
+          "at": 1796225894898.3298
+        },
+        {
+          "frame": 39,
+          "step": 5,
+          "at": 1796225894929.03
+        },
+        {
+          "frame": 40,
+          "step": 5,
+          "at": 1796225894960.5898
+        }
+      ],
+      "comparisons": [
+        {
+          "frame": 37,
+          "changed": 0,
+          "above10": 0,
+          "maxChannelDifference": 0,
+          "firstDifferences": []
+        },
+        {
+          "frame": 38,
+          "changed": 0,
+          "above10": 0,
+          "maxChannelDifference": 0,
+          "firstDifferences": []
+        },
+        {
+          "frame": 39,
+          "changed": 0,
+          "above10": 0,
+          "maxChannelDifference": 0,
+          "firstDifferences": []
+        },
+        {
+          "frame": 40,
+          "changed": 0,
+          "above10": 0,
+          "maxChannelDifference": 0,
+          "firstDifferences": []
+        }
+      ],
+      "changedPixels": 0,
+      "totalPixels": 2073600,
+      "changedShare": 0,
+      "distinctColors": 191451
+    }
+  },
+  "late": {
+    "consecutive": [
+      {
+        "crop": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "vegetation": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "rock": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "hole": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "shore": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "water": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        }
+      },
+      {
+        "crop": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "vegetation": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "rock": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "hole": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "shore": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "water": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        }
+      },
+      {
+        "crop": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "vegetation": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "rock": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "hole": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "shore": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "water": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        }
+      },
+      {
+        "crop": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "vegetation": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "rock": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "hole": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "shore": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        },
+        "water": {
+          "changed": 0,
+          "above8": 0,
+          "max": 0
+        }
+      }
+    ],
+    "fromIntact": {
+      "crop": {
+        "changed": 10606,
+        "above8": 7729,
+        "max": 229
+      },
+      "vegetation": {
+        "changed": 0,
+        "above8": 0,
+        "max": 0
+      },
+      "rock": {
+        "changed": 5451,
+        "above8": 5126,
+        "max": 229
+      },
+      "hole": {
+        "changed": 6614,
+        "above8": 5754,
+        "max": 229
+      },
+      "shore": {
+        "changed": 32,
+        "above8": 0,
+        "max": 3
+      },
+      "water": {
+        "changed": 0,
+        "above8": 0,
+        "max": 0
+      }
+    },
+    "full": {
+      "frameSamples": [
+        {
+          "frame": 42,
+          "step": 5,
+          "at": 1796225895179.15
+        },
+        {
+          "frame": 43,
+          "step": 5,
+          "at": 1796225895210.545
+        },
+        {
+          "frame": 44,
+          "step": 5,
+          "at": 1796225895241.505
+        },
+        {
+          "frame": 45,
+          "step": 5,
+          "at": 1796225895272.9
+        },
+        {
+          "frame": 46,
+          "step": 5,
+          "at": 1796225895303.9749
+        }
+      ],
+      "comparisons": [
+        {
+          "frame": 43,
+          "changed": 0,
+          "above10": 0,
+          "maxChannelDifference": 0,
+          "firstDifferences": []
+        },
+        {
+          "frame": 44,
+          "changed": 0,
+          "above10": 0,
+          "maxChannelDifference": 0,
+          "firstDifferences": []
+        },
+        {
+          "frame": 45,
+          "changed": 0,
+          "above10": 0,
+          "maxChannelDifference": 0,
+          "firstDifferences": []
+        },
+        {
+          "frame": 46,
+          "changed": 0,
+          "above10": 0,
+          "maxChannelDifference": 0,
+          "firstDifferences": []
+        }
+      ],
+      "changedPixels": 0,
+      "totalPixels": 2073600,
+      "changedShare": 0,
+      "distinctColors": 191451
+    }
+  }
+}

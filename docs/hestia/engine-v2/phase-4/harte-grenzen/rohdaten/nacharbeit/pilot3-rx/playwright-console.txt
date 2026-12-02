@@ -1,0 +1,20 @@
+[WebServer] (node:36452) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node.EXE --trace-warnings ...` to show where the warning was created)
+
+Running 11 tests using 1 worker
+
+(node:46840) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\engine-v2\harte-grenzen.spec.ts:116:3 › F1 simd-6t (6.8s)
+  ok  2 tests\engine-v2\harte-grenzen.spec.ts:116:3 › F2 simd-6t (5.1s)
+  ok  3 tests\engine-v2\harte-grenzen.spec.ts:116:3 › F3 simd-6t (4.6s)
+  ok  4 tests\engine-v2\harte-grenzen.spec.ts:116:3 › F4 simd-6t (6.7s)
+  ok  5 tests\engine-v2\harte-grenzen.spec.ts:116:3 › F5 simd-6t (5.2s)
+  ok  6 tests\engine-v2\harte-grenzen.spec.ts:116:3 › F6 simd-6t (4.8s)
+  ok  7 tests\engine-v2\harte-grenzen.spec.ts:116:3 › hall-spheres simd-6t (8.6s)
+  ok  8 tests\engine-v2\harte-grenzen.spec.ts:116:3 › hall-roof-cuts simd-6t (3.7s)
+  ok  9 tests\engine-v2\harte-grenzen.spec.ts:116:3 › hall-roof simd-6t (2.2s)
+  ok 10 tests\engine-v2\harte-grenzen.spec.ts:116:3 › sphere-burst simd-6t (3.1s)
+  ok 11 tests\engine-v2\harte-grenzen.spec.ts:116:3 › hall-roof-cuts-control simd-6t (2.7s)
+
+  11 passed (55.8s)

@@ -1,0 +1,41 @@
+[WebServer] (node:39644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node.EXE --trace-warnings ...` to show where the warning was created)
+
+Running 102 tests using 1 worker
+
+(node:47464) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok   1 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F1 scalar-0t (13.5s)
+  ok   2 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F1 simd-0t (13.0s)
+  ok   3 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F1 simd-6t (4.5s)
+  ok   4 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F2 scalar-0t (18.1s)
+  ok   5 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F2 simd-0t (18.2s)
+  ok   6 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F2 simd-6t (5.1s)
+  ok   7 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F3 scalar-0t (18.0s)
+  ok   8 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F3 simd-0t (17.9s)
+  ok   9 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F3 simd-6t (4.4s)
+  ok  10 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F4 scalar-0t (27.4s)
+  ok  11 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F4 simd-0t (18.1s)
+  ok  12 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F4 simd-6t (6.6s)
+  ok  13 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F5 scalar-0t (17.9s)
+  ok  14 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F5 simd-0t (17.9s)
+  ok  15 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F5 simd-6t (5.2s)
+  ok  16 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F6 scalar-0t (18.3s)
+  ok  17 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F6 simd-0t (18.4s)
+  ok  18 tests\engine-v2\harte-grenzen.spec.ts:118:3 › F6 simd-6t (5.1s)
+  ok  19 tests\engine-v2\harte-grenzen.spec.ts:118:3 › hall-spheres scalar-0t (34.7s)
+  ok  20 tests\engine-v2\harte-grenzen.spec.ts:118:3 › hall-spheres simd-0t (33.9s)
+  x   21 tests\engine-v2\harte-grenzen.spec.ts:118:3 › hall-spheres simd-6t (8.8s)
+(node:53492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok  22 tests\engine-v2\harte-grenzen.spec.ts:118:3 › hall-roof-cuts scalar-0t (12.6s)
+  ok  23 tests\engine-v2\harte-grenzen.spec.ts:118:3 › hall-roof-cuts simd-0t (11.7s)
+  x   24 tests\engine-v2\harte-grenzen.spec.ts:118:3 › hall-roof-cuts simd-6t (3.7s)
+(node:50904) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok  25 tests\engine-v2\harte-grenzen.spec.ts:118:3 › hall-roof scalar-0t (6.2s)
+  ok  26 tests\engine-v2\harte-grenzen.spec.ts:118:3 › hall-roof simd-0t (5.5s)
+  ok  27 tests\engine-v2\harte-grenzen.spec.ts:118:3 › hall-roof simd-6t (2.2s)
+  ok  28 tests\engine-v2\harte-grenzen.spec.ts:118:3 › sphere-burst scalar-0t (11.8s)
+  ok  29 tests\engine-v2\harte-grenzen.spec.ts:118:3 › sphere-burst simd-0t (11.8s)
+  ok  30 tests\engine-v2\harte-grenzen.spec.ts:118:3 › sphere-burst simd-6t (3.2s)

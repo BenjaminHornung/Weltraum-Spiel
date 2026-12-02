@@ -106,7 +106,7 @@ for (const variant of ["scalar", "simd"]) {
   const standingRulePassed = validateCityStandingRule(block);
   assert.equal(standingRulePassed, true, "original S01 must pass the strict initial standing check");
   const idle = [idleRun(World, memory), idleRun(World, memory)];
-  for (const run of idle) assert.equal(run.stateHash, "7fd9c552ee0ef1b9");
+  for (const run of idle) assert.equal(run.stateHash, "4639df4734530c99");
   console.log(JSON.stringify({ variant, standingRulePassed, idle }));
   assert.throws(() => validateVoxelScene(block.subarray(0, 23)), /header/);
   assert.throws(() => new ToyContainer(block), /expected the delivered P03/);

@@ -107,10 +107,13 @@ interface WasmModule {
 
 const loadSliceUnits = 768;
 
-async function advanceWorldLoader(loader: WasmWorldLoader): Promise<WasmWorld> {
+async function advanceWorldLoader(
+  loader: WasmWorldLoader,
+  call: <T>(run: () => T) => T,
+): Promise<WasmWorld> {
   const channel = new MessageChannel();
   try {
-    while (!loader.advance(loadSliceUnits)) {
+    while (!call(() => loader.advance(loadSliceUnits))) {
       await new Promise<void>(resolve => {
         channel.port1.onmessage = () => resolve();
         channel.port2.postMessage(null);
@@ -123,7 +126,7 @@ async function advanceWorldLoader(loader: WasmWorldLoader): Promise<WasmWorld> {
     channel.port1.close();
     channel.port2.close();
   }
-  return loader.finish();
+  return call(() => loader.finish());
 }
 
 const worker = self as unknown as {
@@ -346,11 +349,22 @@ async function start(command: Start) {
     createLoader: (type: NonNullable<WasmModule["WorldLoader"]>) => WasmWorldLoader,
   ): Promise<WasmWorld> {
     const started = measure ? performance.now() : 0;
-    const result = Loader ? await advanceWorldLoader(createLoader(Loader)) : createLegacy();
+    let workerLoadCallsMs = 0;
+    let workerPeakLoadCallMs = 0;
+    const call = <T>(run: () => T): T => {
+      if (!measure) return run();
+      const entered = performance.now();
+      const value = run();
+      const elapsed = performance.now() - entered;
+      workerLoadCallsMs += elapsed;
+      workerPeakLoadCallMs = Math.max(workerPeakLoadCallMs, elapsed);
+      return value;
+    };
+    const result = Loader ? await advanceWorldLoader(call(() => createLoader(Loader)), call) : call(createLegacy);
     if (measure) {
       const coreTotalMs = performance.now() - started;
       const phases = result.construction_timings ? JSON.parse(result.construction_timings()) : {};
-      constructionTimings = { ...phases, coreTotalMs };
+      constructionTimings = { ...phases, coreTotalMs, workerLoadCallsMs, workerPeakLoadCallMs };
     }
     return result;
   }

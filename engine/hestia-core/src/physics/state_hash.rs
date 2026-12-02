@@ -91,6 +91,9 @@ impl World {
             &self.damage,
             &self.next_damage,
             &self.release_queue,
+            &self.queued_detached_ages,
+            self.queued_detached_cells,
+            self.queued_partition_exact,
             &self.queued_blocks,
         ));
         hash.value(&(
@@ -118,6 +121,7 @@ impl World {
                 &transfer.stock,
                 transfer.queued_step,
                 transfer.bodies_remaining,
+                transfer.count_child_fragments,
                 transfer.admission_limit,
                 transfer.ordered_by_size,
                 transfer.part_count,
@@ -135,6 +139,20 @@ impl World {
                 transfer.motion.angular.to_array(),
             ));
             hash_impact_preparation(&mut hash, &transfer.prepared);
+        }
+        if let Some(transfer) = &self.deadline_impact {
+            hash.bytes(b"deadline-impact/1\n");
+            hash.value(&(
+                &transfer.stock,
+                transfer.queued_step,
+                transfer.next_cell,
+                &transfer.members[transfer.next_cell..],
+                pose_values(transfer.motion.pose),
+                transfer.motion.origin,
+                transfer.motion.center.to_array(),
+                transfer.motion.linear.to_array(),
+                transfer.motion.angular.to_array(),
+            ));
         }
         hash.value(&self.large_release.is_some());
         if let Some(release) = &self.large_release {
@@ -334,6 +352,10 @@ fn hash_impact_preparation(hash: &mut Checksum, impact: &PreparedImpact) {
     for part in &impact.parts {
         hash.value(&part.particles);
         hash.value(&part.body.as_ref().map(|(body, _, _)| &body.released_faces));
+    }
+    if let Some(geometry) = &impact.geometry {
+        hash.bytes(b"impact-prepared-mass/1\n");
+        hash.value(geometry);
     }
 }
 

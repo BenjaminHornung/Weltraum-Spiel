@@ -1,0 +1,2270 @@
+{
+  "profile": "pilot",
+  "fixture": "hall-roof-cuts-control",
+  "lane": "simd-6t",
+  "repeat": 1,
+  "begin": "2026-12-02T13:39:57.769Z",
+  "finishedAt": "2026-12-02T13:40:00.028Z",
+  "chrome": "158.0.8127.89",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "route": "http://127.0.0.1:5188/?engineV2=einsturz&bauwerk=halle&measure=1&simd=1&kernThreads=6",
+  "adapter": {
+    "vendor": "amd",
+    "device": "0x744c",
+    "architecture": "rdna-3",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false,
+    "timestampQuery": true
+  },
+  "core": {
+    "simd": true,
+    "requested": "6",
+    "threads": 6,
+    "reason": "address",
+    "poolInitMs": 21.66999999806285,
+    "constructionTimings": {
+      "inputPreparationMs": 16.939999997615814,
+      "inputPreparationPeakSliceMs": 16.939999997615814,
+      "inputPreparationSliceCount": 0,
+      "structurePreparationMs": 18.390000011771917,
+      "standingValidationMs": 55.644999992102385,
+      "settlementPreparationMs": 0,
+      "colliderPreparationMs": 24.92500000819564,
+      "initialPhysicsMs": 5.169999998062849,
+      "physicsWarmupMs": 11.57999999821186,
+      "physicsWarmupFreeFlightMs": 7.6849999986588955,
+      "physicsWarmupContactsMs": 3.030000001192093,
+      "physicsWarmupContactPoints": 8,
+      "physicsWarmupBodyContactPoints": 4,
+      "sliceCount": 460,
+      "peakSliceWorkUnits": 768,
+      "peakSliceMs": 11.57999999821186,
+      "coreTotalMs": 139.69500000029802,
+      "workerLoadCallsMs": 135.07000004127622,
+      "workerPeakLoadCallMs": 17.46000000089407
+    }
+  },
+  "visible": true,
+  "crossOriginIsolated": true,
+  "mode": "manual steps batched up to 30 through the product worker, rendered with the product WebGPU path",
+  "pictureSteps": [
+    0,
+    120,
+    600
+  ],
+  "expectedInputs": 112,
+  "editAdmission": {
+    "offered": 115,
+    "accepted": 115,
+    "admissionErrors": [],
+    "external": 112,
+    "firstStepOffered": 1,
+    "peakWaiting": 41,
+    "endWaiting": 0,
+    "endInProgress": 0,
+    "oldestWaitSteps": 41
+  },
+  "expectedWasmSha256": "187ce13d4e794bdfd0a72d8be2af3cb026c437ac55d8d74efbebc094bcecd907",
+  "returnColliderFullUnits": 164,
+  "fixedReplay": {
+    "format": "hestia-replay/1",
+    "seed": "17845293",
+    "terrain": "halle",
+    "terrainId": 2,
+    "haufenCount": 200,
+    "sceneVersion": "2.3d.1",
+    "materialVersion": "b5e1e31ca5d9c56b",
+    "workLimits": {
+      "workBudgetMs": 6,
+      "particleThreshold": 8,
+      "activeLimit": 240
+    },
+    "wasmSha256": "187ce13d4e794bdfd0a72d8be2af3cb026c437ac55d8d74efbebc094bcecd907",
+    "simd": true,
+    "threads": 6,
+    "commands": [
+      {
+        "step": 1,
+        "kind": "cut",
+        "cell": [
+          24,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 2,
+        "kind": "cut",
+        "cell": [
+          28,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 3,
+        "kind": "cut",
+        "cell": [
+          32,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 4,
+        "kind": "cut",
+        "cell": [
+          36,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 5,
+        "kind": "cut",
+        "cell": [
+          40,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 6,
+        "kind": "cut",
+        "cell": [
+          44,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 7,
+        "kind": "cut",
+        "cell": [
+          48,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 8,
+        "kind": "cut",
+        "cell": [
+          52,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 9,
+        "kind": "cut",
+        "cell": [
+          56,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 10,
+        "kind": "cut",
+        "cell": [
+          60,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 11,
+        "kind": "cut",
+        "cell": [
+          64,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 12,
+        "kind": "cut",
+        "cell": [
+          68,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 13,
+        "kind": "cut",
+        "cell": [
+          72,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 14,
+        "kind": "cut",
+        "cell": [
+          76,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 15,
+        "kind": "cut",
+        "cell": [
+          80,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 16,
+        "kind": "cut",
+        "cell": [
+          84,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 17,
+        "kind": "cut",
+        "cell": [
+          88,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 18,
+        "kind": "cut",
+        "cell": [
+          92,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 19,
+        "kind": "cut",
+        "cell": [
+          96,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 20,
+        "kind": "cut",
+        "cell": [
+          100,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 21,
+        "kind": "cut",
+        "cell": [
+          104,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 22,
+        "kind": "cut",
+        "cell": [
+          108,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 23,
+        "kind": "cut",
+        "cell": [
+          112,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 24,
+        "kind": "cut",
+        "cell": [
+          116,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 25,
+        "kind": "cut",
+        "cell": [
+          120,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 26,
+        "kind": "cut",
+        "cell": [
+          124,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 27,
+        "kind": "cut",
+        "cell": [
+          128,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 28,
+        "kind": "cut",
+        "cell": [
+          132,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 29,
+        "kind": "cut",
+        "cell": [
+          24,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 30,
+        "kind": "cut",
+        "cell": [
+          28,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 31,
+        "kind": "cut",
+        "cell": [
+          32,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 32,
+        "kind": "cut",
+        "cell": [
+          36,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 33,
+        "kind": "cut",
+        "cell": [
+          40,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 34,
+        "kind": "cut",
+        "cell": [
+          44,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 35,
+        "kind": "cut",
+        "cell": [
+          48,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 36,
+        "kind": "cut",
+        "cell": [
+          52,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 37,
+        "kind": "cut",
+        "cell": [
+          56,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 38,
+        "kind": "cut",
+        "cell": [
+          60,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 39,
+        "kind": "cut",
+        "cell": [
+          64,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 40,
+        "kind": "cut",
+        "cell": [
+          68,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 41,
+        "kind": "cut",
+        "cell": [
+          72,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 42,
+        "kind": "cut",
+        "cell": [
+          76,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 43,
+        "kind": "cut",
+        "cell": [
+          80,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 44,
+        "kind": "cut",
+        "cell": [
+          84,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 45,
+        "kind": "cut",
+        "cell": [
+          88,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 46,
+        "kind": "cut",
+        "cell": [
+          92,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 47,
+        "kind": "cut",
+        "cell": [
+          96,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 48,
+        "kind": "cut",
+        "cell": [
+          100,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 49,
+        "kind": "cut",
+        "cell": [
+          104,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 50,
+        "kind": "cut",
+        "cell": [
+          108,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 51,
+        "kind": "cut",
+        "cell": [
+          112,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 52,
+        "kind": "cut",
+        "cell": [
+          116,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 53,
+        "kind": "cut",
+        "cell": [
+          120,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 54,
+        "kind": "cut",
+        "cell": [
+          124,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 55,
+        "kind": "cut",
+        "cell": [
+          128,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 56,
+        "kind": "cut",
+        "cell": [
+          132,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 57,
+        "kind": "cut",
+        "cell": [
+          24,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 58,
+        "kind": "cut",
+        "cell": [
+          28,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 59,
+        "kind": "cut",
+        "cell": [
+          32,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 60,
+        "kind": "cut",
+        "cell": [
+          36,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 61,
+        "kind": "cut",
+        "cell": [
+          40,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 62,
+        "kind": "cut",
+        "cell": [
+          44,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 63,
+        "kind": "cut",
+        "cell": [
+          48,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 64,
+        "kind": "cut",
+        "cell": [
+          52,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 65,
+        "kind": "cut",
+        "cell": [
+          56,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 66,
+        "kind": "cut",
+        "cell": [
+          60,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 67,
+        "kind": "cut",
+        "cell": [
+          64,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 68,
+        "kind": "cut",
+        "cell": [
+          68,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 69,
+        "kind": "cut",
+        "cell": [
+          72,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 70,
+        "kind": "cut",
+        "cell": [
+          76,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 71,
+        "kind": "cut",
+        "cell": [
+          80,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 72,
+        "kind": "cut",
+        "cell": [
+          84,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 73,
+        "kind": "cut",
+        "cell": [
+          88,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 74,
+        "kind": "cut",
+        "cell": [
+          92,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 75,
+        "kind": "cut",
+        "cell": [
+          96,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 76,
+        "kind": "cut",
+        "cell": [
+          100,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 77,
+        "kind": "cut",
+        "cell": [
+          104,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 78,
+        "kind": "cut",
+        "cell": [
+          108,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 79,
+        "kind": "cut",
+        "cell": [
+          112,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 80,
+        "kind": "cut",
+        "cell": [
+          116,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 81,
+        "kind": "cut",
+        "cell": [
+          120,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 82,
+        "kind": "cut",
+        "cell": [
+          124,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 83,
+        "kind": "cut",
+        "cell": [
+          128,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 84,
+        "kind": "cut",
+        "cell": [
+          132,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 85,
+        "kind": "cut",
+        "cell": [
+          24,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 86,
+        "kind": "cut",
+        "cell": [
+          28,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 87,
+        "kind": "cut",
+        "cell": [
+          32,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 88,
+        "kind": "cut",
+        "cell": [
+          36,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 89,
+        "kind": "cut",
+        "cell": [
+          40,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 90,
+        "kind": "cut",
+        "cell": [
+          44,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 91,
+        "kind": "cut",
+        "cell": [
+          48,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 92,
+        "kind": "cut",
+        "cell": [
+          52,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 93,
+        "kind": "cut",
+        "cell": [
+          56,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 94,
+        "kind": "cut",
+        "cell": [
+          60,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 95,
+        "kind": "cut",
+        "cell": [
+          64,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 96,
+        "kind": "cut",
+        "cell": [
+          68,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 97,
+        "kind": "cut",
+        "cell": [
+          72,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 98,
+        "kind": "cut",
+        "cell": [
+          76,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 99,
+        "kind": "cut",
+        "cell": [
+          80,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 100,
+        "kind": "cut",
+        "cell": [
+          84,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 101,
+        "kind": "cut",
+        "cell": [
+          88,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 102,
+        "kind": "cut",
+        "cell": [
+          92,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 103,
+        "kind": "cut",
+        "cell": [
+          96,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 104,
+        "kind": "cut",
+        "cell": [
+          100,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 105,
+        "kind": "cut",
+        "cell": [
+          104,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 106,
+        "kind": "cut",
+        "cell": [
+          108,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 107,
+        "kind": "cut",
+        "cell": [
+          112,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 108,
+        "kind": "cut",
+        "cell": [
+          116,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 109,
+        "kind": "cut",
+        "cell": [
+          120,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 110,
+        "kind": "cut",
+        "cell": [
+          124,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 111,
+        "kind": "cut",
+        "cell": [
+          128,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 112,
+        "kind": "cut",
+        "cell": [
+          132,
+          38,
+          16
+        ]
+      }
+    ],
+    "endStep": 600,
+    "stateHash": "6355ed1480f8032f"
+  },
+  "endReplay": {
+    "format": "hestia-replay/1",
+    "seed": "17845293",
+    "terrain": "halle",
+    "terrainId": 2,
+    "haufenCount": 200,
+    "sceneVersion": "2.3d.1",
+    "materialVersion": "b5e1e31ca5d9c56b",
+    "workLimits": {
+      "workBudgetMs": 6,
+      "particleThreshold": 8,
+      "activeLimit": 240
+    },
+    "wasmSha256": "187ce13d4e794bdfd0a72d8be2af3cb026c437ac55d8d74efbebc094bcecd907",
+    "simd": true,
+    "threads": 6,
+    "commands": [
+      {
+        "step": 1,
+        "kind": "cut",
+        "cell": [
+          24,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 2,
+        "kind": "cut",
+        "cell": [
+          28,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 3,
+        "kind": "cut",
+        "cell": [
+          32,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 4,
+        "kind": "cut",
+        "cell": [
+          36,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 5,
+        "kind": "cut",
+        "cell": [
+          40,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 6,
+        "kind": "cut",
+        "cell": [
+          44,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 7,
+        "kind": "cut",
+        "cell": [
+          48,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 8,
+        "kind": "cut",
+        "cell": [
+          52,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 9,
+        "kind": "cut",
+        "cell": [
+          56,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 10,
+        "kind": "cut",
+        "cell": [
+          60,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 11,
+        "kind": "cut",
+        "cell": [
+          64,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 12,
+        "kind": "cut",
+        "cell": [
+          68,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 13,
+        "kind": "cut",
+        "cell": [
+          72,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 14,
+        "kind": "cut",
+        "cell": [
+          76,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 15,
+        "kind": "cut",
+        "cell": [
+          80,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 16,
+        "kind": "cut",
+        "cell": [
+          84,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 17,
+        "kind": "cut",
+        "cell": [
+          88,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 18,
+        "kind": "cut",
+        "cell": [
+          92,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 19,
+        "kind": "cut",
+        "cell": [
+          96,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 20,
+        "kind": "cut",
+        "cell": [
+          100,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 21,
+        "kind": "cut",
+        "cell": [
+          104,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 22,
+        "kind": "cut",
+        "cell": [
+          108,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 23,
+        "kind": "cut",
+        "cell": [
+          112,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 24,
+        "kind": "cut",
+        "cell": [
+          116,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 25,
+        "kind": "cut",
+        "cell": [
+          120,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 26,
+        "kind": "cut",
+        "cell": [
+          124,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 27,
+        "kind": "cut",
+        "cell": [
+          128,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 28,
+        "kind": "cut",
+        "cell": [
+          132,
+          34,
+          8
+        ]
+      },
+      {
+        "step": 29,
+        "kind": "cut",
+        "cell": [
+          24,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 30,
+        "kind": "cut",
+        "cell": [
+          28,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 31,
+        "kind": "cut",
+        "cell": [
+          32,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 32,
+        "kind": "cut",
+        "cell": [
+          36,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 33,
+        "kind": "cut",
+        "cell": [
+          40,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 34,
+        "kind": "cut",
+        "cell": [
+          44,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 35,
+        "kind": "cut",
+        "cell": [
+          48,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 36,
+        "kind": "cut",
+        "cell": [
+          52,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 37,
+        "kind": "cut",
+        "cell": [
+          56,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 38,
+        "kind": "cut",
+        "cell": [
+          60,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 39,
+        "kind": "cut",
+        "cell": [
+          64,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 40,
+        "kind": "cut",
+        "cell": [
+          68,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 41,
+        "kind": "cut",
+        "cell": [
+          72,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 42,
+        "kind": "cut",
+        "cell": [
+          76,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 43,
+        "kind": "cut",
+        "cell": [
+          80,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 44,
+        "kind": "cut",
+        "cell": [
+          84,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 45,
+        "kind": "cut",
+        "cell": [
+          88,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 46,
+        "kind": "cut",
+        "cell": [
+          92,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 47,
+        "kind": "cut",
+        "cell": [
+          96,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 48,
+        "kind": "cut",
+        "cell": [
+          100,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 49,
+        "kind": "cut",
+        "cell": [
+          104,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 50,
+        "kind": "cut",
+        "cell": [
+          108,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 51,
+        "kind": "cut",
+        "cell": [
+          112,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 52,
+        "kind": "cut",
+        "cell": [
+          116,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 53,
+        "kind": "cut",
+        "cell": [
+          120,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 54,
+        "kind": "cut",
+        "cell": [
+          124,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 55,
+        "kind": "cut",
+        "cell": [
+          128,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 56,
+        "kind": "cut",
+        "cell": [
+          132,
+          38,
+          8
+        ]
+      },
+      {
+        "step": 57,
+        "kind": "cut",
+        "cell": [
+          24,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 58,
+        "kind": "cut",
+        "cell": [
+          28,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 59,
+        "kind": "cut",
+        "cell": [
+          32,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 60,
+        "kind": "cut",
+        "cell": [
+          36,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 61,
+        "kind": "cut",
+        "cell": [
+          40,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 62,
+        "kind": "cut",
+        "cell": [
+          44,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 63,
+        "kind": "cut",
+        "cell": [
+          48,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 64,
+        "kind": "cut",
+        "cell": [
+          52,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 65,
+        "kind": "cut",
+        "cell": [
+          56,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 66,
+        "kind": "cut",
+        "cell": [
+          60,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 67,
+        "kind": "cut",
+        "cell": [
+          64,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 68,
+        "kind": "cut",
+        "cell": [
+          68,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 69,
+        "kind": "cut",
+        "cell": [
+          72,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 70,
+        "kind": "cut",
+        "cell": [
+          76,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 71,
+        "kind": "cut",
+        "cell": [
+          80,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 72,
+        "kind": "cut",
+        "cell": [
+          84,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 73,
+        "kind": "cut",
+        "cell": [
+          88,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 74,
+        "kind": "cut",
+        "cell": [
+          92,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 75,
+        "kind": "cut",
+        "cell": [
+          96,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 76,
+        "kind": "cut",
+        "cell": [
+          100,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 77,
+        "kind": "cut",
+        "cell": [
+          104,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 78,
+        "kind": "cut",
+        "cell": [
+          108,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 79,
+        "kind": "cut",
+        "cell": [
+          112,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 80,
+        "kind": "cut",
+        "cell": [
+          116,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 81,
+        "kind": "cut",
+        "cell": [
+          120,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 82,
+        "kind": "cut",
+        "cell": [
+          124,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 83,
+        "kind": "cut",
+        "cell": [
+          128,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 84,
+        "kind": "cut",
+        "cell": [
+          132,
+          34,
+          16
+        ]
+      },
+      {
+        "step": 85,
+        "kind": "cut",
+        "cell": [
+          24,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 86,
+        "kind": "cut",
+        "cell": [
+          28,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 87,
+        "kind": "cut",
+        "cell": [
+          32,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 88,
+        "kind": "cut",
+        "cell": [
+          36,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 89,
+        "kind": "cut",
+        "cell": [
+          40,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 90,
+        "kind": "cut",
+        "cell": [
+          44,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 91,
+        "kind": "cut",
+        "cell": [
+          48,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 92,
+        "kind": "cut",
+        "cell": [
+          52,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 93,
+        "kind": "cut",
+        "cell": [
+          56,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 94,
+        "kind": "cut",
+        "cell": [
+          60,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 95,
+        "kind": "cut",
+        "cell": [
+          64,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 96,
+        "kind": "cut",
+        "cell": [
+          68,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 97,
+        "kind": "cut",
+        "cell": [
+          72,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 98,
+        "kind": "cut",
+        "cell": [
+          76,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 99,
+        "kind": "cut",
+        "cell": [
+          80,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 100,
+        "kind": "cut",
+        "cell": [
+          84,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 101,
+        "kind": "cut",
+        "cell": [
+          88,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 102,
+        "kind": "cut",
+        "cell": [
+          92,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 103,
+        "kind": "cut",
+        "cell": [
+          96,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 104,
+        "kind": "cut",
+        "cell": [
+          100,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 105,
+        "kind": "cut",
+        "cell": [
+          104,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 106,
+        "kind": "cut",
+        "cell": [
+          108,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 107,
+        "kind": "cut",
+        "cell": [
+          112,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 108,
+        "kind": "cut",
+        "cell": [
+          116,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 109,
+        "kind": "cut",
+        "cell": [
+          120,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 110,
+        "kind": "cut",
+        "cell": [
+          124,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 111,
+        "kind": "cut",
+        "cell": [
+          128,
+          38,
+          16
+        ]
+      },
+      {
+        "step": 112,
+        "kind": "cut",
+        "cell": [
+          132,
+          38,
+          16
+        ]
+      }
+    ],
+    "endStep": 600,
+    "stateHash": "6355ed1480f8032f"
+  },
+  "timing": {
+    "steps": 600,
+    "stateHash": "6355ed1480f8032f",
+    "coreMs": {
+      "p50": 0.07499999925494194,
+      "p95": 3.2899999991059303,
+      "p99": 4.714999999850988,
+      "max": 8.344999998807907
+    },
+    "physicsMs": {
+      "p50": 0.004999998956918716,
+      "p95": 0.48000000044703484,
+      "p99": 1.2450000010430813,
+      "max": 5.455000001937151
+    },
+    "stepsOver16_7Ms": 0,
+    "worstSimulatedSecond": {
+      "firstStep": 65,
+      "lastStep": 124,
+      "totalCoreMs": 104.80500000715256
+    },
+    "continuouslyAsleepFrom": 320,
+    "gpuFrames": 25,
+    "missingGpuFrames": 1,
+    "gpuMs": {
+      "p50": 1.15444,
+      "p95": 1.77372,
+      "p99": 1.83704,
+      "max": 1.83704
+    }
+  },
+  "phaseErrors": [],
+  "phaseMax": {
+    "applyMs": 0.2800000049173832,
+    "connectivityMs": 4.240000002086163,
+    "damageMs": 5.464999999850988,
+    "directEditsMs": 4.3549999967217445,
+    "formationMs": 0.9600000008940697,
+    "generateMs": 0.5700000002980232,
+    "impactBodyPlanningMs": 1.6150000020861626,
+    "impactBodyTransferMs": 0.4049999974668026,
+    "impactObservationMs": 0.12999999895691872,
+    "invalidateReleasesMs": 1.5299999974668026,
+    "penetrationCheckMs": 0.09999999776482582,
+    "physicsMs": 5.455000001937151,
+    "physicsReserveMs": 5.455000001937151,
+    "physicsStepMs": 5.619999997317791,
+    "physicsSweepMs": 0.10000000149011612,
+    "queueDisconnectedMs": 0.8799999989569187,
+    "rapierTransferMs": 3.929999992251396,
+    "releaseColliderMs": 0.12000000104308128,
+    "releaseMs": 1.5649999976158142,
+    "releasePrepareMs": 0.12999999895691872,
+    "returnColliderMs": 1.7000000029802322,
+    "returnMs": 4.235000003129244,
+    "searchSetupMs": 0.9249999970197678,
+    "stabilityMs": 4.509999997913837
+  },
+  "worstAverageMs": 1.7467500001192093,
+  "maxResidualMs": 8.319999996572733,
+  "theoreticalTimeFactor": 1,
+  "waitHistory": {
+    "errors": [],
+    "peakDetachedCells": 3584,
+    "endDetachedCells": 0,
+    "peakDetachedParts": 1,
+    "endDetachedParts": 0,
+    "countInexactSteps": 45,
+    "endCountsExact": true,
+    "maxDetachedAge": 50,
+    "maxPublishedAge": 51,
+    "maxPlanAge": 85,
+    "maxCompletedPlanAge": 85,
+    "maxBodyImpactAge": 3,
+    "endDetachedAge": 0,
+    "endPlanAge": 0,
+    "endBodyImpactAge": 0
+  },
+  "physicsAfterRelease": {
+    "releasedAt": 175,
+    "physicsAt": 175,
+    "physicsMs": 0.29500000178813934,
+    "physicsStepMs": 0.35500000044703484,
+    "totalMs": 0.7100000008940697
+  },
+  "separation": {
+    "cut": [
+      132,
+      38,
+      16
+    ],
+    "offeredAt": 112,
+    "initiallyOccupied": true,
+    "committedAt": 124,
+    "firstTerrainRelease": 175,
+    "firstReleasedCells": 3584
+  },
+  "workKindErrors": [],
+  "checks": {
+    "worstAverageLe8": null,
+    "cellAndMassBalance": true,
+    "workBudget": true
+  },
+  "longSteps": [],
+  "workUnitsMax": 6000,
+  "unitViolations": [],
+  "colliderUnitViolations": [],
+  "violations": [],
+  "lossProtocolErrors": [],
+  "eventCells": 45,
+  "eventMassKg": 158.203125,
+  "peakResidentBodies": 44,
+  "peakAwakeBodies": 44,
+  "peakPendingImpactCells": 0,
+  "spawnedHaufenBodies": 0,
+  "effectSteps": {
+    "input": 1,
+    "firstRemoval": 1,
+    "firstRelease": 175,
+    "firstBurstDrain": null
+  },
+  "firstMovement": 175,
+  "firstMovementDelaySteps": 174,
+  "particleFractionFixed": {
+    "fragmentCells": 7168,
+    "fragmentParticleCells": 98,
+    "fragmentShare": 0.013671875,
+    "particleCells": 147,
+    "initialCells": 147584,
+    "presentParticleShare": 0.0009960429314830876
+  },
+  "particleFractionEnd": {
+    "fragmentCells": 7168,
+    "fragmentParticleCells": 98,
+    "fragmentShare": 0.013671875,
+    "particleCells": 147,
+    "initialCells": 147584,
+    "presentParticleShare": 0.0009960429314830876
+  },
+  "errors": []
+}

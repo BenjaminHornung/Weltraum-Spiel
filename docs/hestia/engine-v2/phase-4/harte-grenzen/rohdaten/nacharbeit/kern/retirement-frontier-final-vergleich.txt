@@ -1,0 +1,38 @@
+Serieller WASM, gleicher Kugelfall und 600 Dachschnitte, Preis V4, Alter 30, bis Schritt 1800.
+Quelle: ../halle-nutzermeldung/kugelfall-preis-v4-alter30.json (Frontier-Stopp)
+        ../halle-nutzermeldung/kugelfall-preis-v4-alter30-raster.json (Wiederaufnahmepfad)
+
+Merkmal                          Frontier-Stopp   Wiederaufnahmepfad
+Dachpartikel                     38520            48288
+Davon bei Überlast               35210            44951
+Maximum im 8-Schritte-Fenster     7901            10484
+Fest zurückgeführte Zellen       31021            18438
+Erster Rückführungsschritt         631              762
+Schritt bei 1000 festen Zellen     800              867
+Schritt bei 10000 festen Zellen    857             1010
+Letzte Rückführung                1322             1227
+Implizit verlorene Zellen         937              919
+Endbestand feste Zellen          76363            63736
+Endbestand in Körpern             6760             9158
+
+WASM SHA-256 Frontier-Stopp: eb230f9867eeb386a033a4a100d21c4a608885d566cbcefd8db864b5421abec1
+WASM SHA-256 Wiederaufnahme:  c832c1f5d9adad7a2ee5bfed11f8d08758dad63531f7e8a603f75d433bd4dd73
+Eingabehash beider Läufe: 4f1437dbc0bc0407 (Feld originalHash)
+Endzustand Frontier-Stopp: a760d5838d5b0c2c
+Endzustand Wiederaufnahme: 54cf547f39a04af0
+
+Gewählt: ursprüngliche Ankerreihenfolge mit Frontier-Stopp exakt dann, wenn
+alle vorgeschlagenen Rasterzellen einen Stützpfad haben. Sie lieferte auf der
+seriellen Produktkonfiguration früher feste Zellen zurück, führte insgesamt
+12583 Zellen mehr fest zurück und erzeugte 9768 weniger Dachpartikel. Die letzte
+Rückführung lag 95 Schritte später und der implizite Verlust stieg um 18 Zellen.
+Die günstigere native Rückführungsarbeit der Wiederaufnahme reproduzierte
+den Produktvorteil für diese Eingabefolge nicht.
+
+Frischer nativer Testlauf: retirement-frontier-final-native.txt.
+Vergleich nativ zur früheren Variante ohne Frontier-Stopp: retirement-hall-baseline.txt.
+Einzelsprengung: Übergabe Schritt 392 statt 393, 437350 statt 444326 Rückführungseinheiten,
+unverändert 99663 feste Rückführungszellen, 687 implizit verloren, keine Restbewegung.
+600 Dachschnitte: 627 bis 1152, 146 Übergaben, 27465 feste Rückführungszellen,
+88 implizit verloren und keine Restbewegung, jeweils wie ohne Frontier-Stopp.
+Der erneute WASM-Build und Bytevergleich sind separate Integrationsprüfungen.

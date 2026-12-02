@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\threads-host.py", line 123, in <module>
+    sys.exit(main(Path(sys.argv[1]).resolve(), sys.argv[2:]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\threads-host.py", line 74, in main
+    raise ctypes.WinError(ctypes.get_last_error())
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process.
+Traceback (most recent call last):
+  File "E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\threads-host.py", line 123, in <module>
+    sys.exit(main(Path(sys.argv[1]).resolve(), sys.argv[2:]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\threads-host.py", line 74, in main
+    raise ctypes.WinError(ctypes.get_last_error())
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process.

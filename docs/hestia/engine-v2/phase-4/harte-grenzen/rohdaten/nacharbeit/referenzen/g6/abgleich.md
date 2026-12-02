@@ -1,0 +1,84 @@
+# G6 · Stand 8b33c042 und neue Bezugsprüfsummen
+
+Die Tabelle zeigt den seriellen Endhash. Der JSON-Abgleich enthält alle Threadzahlen, die festen Stadtprüfpunkte und etwaige Abweichungen.
+
+Die Wiedergabedateien enthalten 37 Versuche über den Produkt-Worker pro Spur. Der E8-Kugellastfall wurde zweimal mit seinem ursprünglichen Testwerkzeug ausgeführt.
+
+| Bauart | Fall | Endschritt | 8b33c042 | Nacharbeit |
+|---|---|---:|---|---|
+| scalar | 3.2-1-halle | 1320 | `378f7e0ab848c79f` | `52cb4cb703ce5315` |
+| scalar | 3.2-2-turm | 1320 | `285a4979d9283370` | `74db39060f0787a1` |
+| scalar | 3.2-3-haus | 3600 | `44635fda83287cc5` | `3fa463bb20673bbc` |
+| scalar | 3.2-4-sprengplatz | 3481 | `02e71ac554b441ef` | `db87c9f86679f00e` |
+| scalar | Archiv-1 | 907 | `774ae6835558b814` | `fc15d3bcadf387a4` |
+| scalar | Archiv-2 | 570 | `9efbff2785221c5e` | `42017814c1aec026` |
+| scalar | Archiv-3 | 919 | `4f7a70493b9a9516` | `60b9a14b6a763716` |
+| scalar | Archiv-4 | 580 | `0b27422f2a14b46c` | `596565aa1334cec4` |
+| scalar | Archiv-5 | 226 | `04f827b50ba4f22a` | `342b225b0a684b5b` |
+| scalar | Archiv-6 | 46 | `6fed2e5e9a5582f6` | `0c7196d92926e150` |
+| scalar | Archiv-7 | 155 | `ec84807c5fcd46bc` | `58e03096fe3b22cd` |
+| scalar | Archiv-8 | 511 | `c9834cb7476758b3` | `11ec5f6758a8a84a` |
+| scalar | Archiv-9 | 76 | `0a234bad7c9f1b74` | `fa34ca3b852e8b99` |
+| scalar | Archiv-10 | 119 | `5c5d3177c917231a` | `792c5ca86ad75419` |
+| scalar | Archiv-11 | 241 | `3c0bcd4d78da17b5` | `8768a35e16c52c1c` |
+| scalar | Archiv-12 | 315 | `0aeab90fcb2e6268` | `f155f8a602645541` |
+| scalar | Archiv-13 | 368 | `6c60c7345f23f1b3` | `a21f22e44195f101` |
+| scalar | Archiv-14 | 135 | `ebee4c24b96a830a` | `c2df118cf1244726` |
+| scalar | Archiv-15 | 279 | `cb592811b2fcca38` | `bcb367159172d915` |
+| scalar | Archiv-16 | 226 | `04f827b50ba4f22a` | `342b225b0a684b5b` |
+| scalar | Archiv-17 | 46 | `6fed2e5e9a5582f6` | `0c7196d92926e150` |
+| scalar | Archiv-18 | 155 | `ec84807c5fcd46bc` | `58e03096fe3b22cd` |
+| scalar | Archiv-19 | 511 | `c9834cb7476758b3` | `11ec5f6758a8a84a` |
+| scalar | Archiv-20 | 76 | `0a234bad7c9f1b74` | `fa34ca3b852e8b99` |
+| scalar | Archiv-21 | 119 | `5c5d3177c917231a` | `792c5ca86ad75419` |
+| scalar | Archiv-22 | 241 | `3c0bcd4d78da17b5` | `8768a35e16c52c1c` |
+| scalar | Archiv-23 | 315 | `0aeab90fcb2e6268` | `f155f8a602645541` |
+| scalar | Archiv-24 | 368 | `6c60c7345f23f1b3` | `a21f22e44195f101` |
+| scalar | Archiv-25 | 135 | `ebee4c24b96a830a` | `c2df118cf1244726` |
+| scalar | Archiv-26 | 279 | `cb592811b2fcca38` | `bcb367159172d915` |
+| scalar | hall-spheres | 1800 | `b4b3139c8997445a` | `78a4ec091b5fc709` |
+| scalar | Stadt-ruhe | 120 | `7fd9c552ee0ef1b9` | `4639df4734530c99` |
+| scalar | Stadt-F1 | 600 | `dee98c0c758ad486` | `96f99883a46386e9` |
+| scalar | Stadt-F2 | 900 | `45c1117034e8a3f8` | `c1b0156b3e0e7755` |
+| scalar | Stadt-F3 | 900 | `1217102a566038e3` | `5812e6bdc2fec980` |
+| scalar | Stadt-F4 | 931 | `0bec027e2fae6d72` | `4a0e44d8dae25786` |
+| scalar | Stadt-F5 | 900 | `3ee6af553f1e7db1` | `547187047a4676cc` |
+| scalar | Stadt-F6 | 900 | `a6899bfbd83f840d` | `5aec6b38837a0cee` |
+| simd | 3.2-1-halle | 1320 | `6bef6d819879c281` | `0e544bbf6b7aed10` |
+| simd | 3.2-2-turm | 1320 | `d3b3bc42aef636fc` | `e7a6e522d3f719d9` |
+| simd | 3.2-3-haus | 3600 | `a1214737dadde60e` | `55aa7e74dbc2275d` |
+| simd | 3.2-4-sprengplatz | 3481 | `dc2f0955d3826794` | `7155231464082804` |
+| simd | Archiv-1 | 907 | `774ae6835558b814` | `fc15d3bcadf387a4` |
+| simd | Archiv-2 | 570 | `0b11509ab0e2088b` | `689e4a001657156b` |
+| simd | Archiv-3 | 919 | `4f7a70493b9a9516` | `60b9a14b6a763716` |
+| simd | Archiv-4 | 580 | `358423c5fe63cc94` | `6ebe7c2a467d272c` |
+| simd | Archiv-5 | 226 | `7f779de358326fc6` | `11bb4242ad7fa92b` |
+| simd | Archiv-6 | 46 | `a97015ce0a35f0de` | `a019755551577335` |
+| simd | Archiv-7 | 155 | `5ebc4c3d151ba6ce` | `bd191cbee2ba7ffb` |
+| simd | Archiv-8 | 511 | `66d0d94dc7c87c2b` | `341d9c0de3e4c523` |
+| simd | Archiv-9 | 76 | `b1aec0102e9c4bc9` | `2d24d3fa36fb49ab` |
+| simd | Archiv-10 | 119 | `255a6f27de1e7716` | `cf7026516e816705` |
+| simd | Archiv-11 | 241 | `4de9ed89091218b1` | `509276ea7460909d` |
+| simd | Archiv-12 | 315 | `de4da0bc76f397eb` | `f7d6c617519c2b6e` |
+| simd | Archiv-13 | 368 | `976802d06533594a` | `99b75defd3d26968` |
+| simd | Archiv-14 | 135 | `3f2e171ca7f57d6d` | `b321ee5f19d156e5` |
+| simd | Archiv-15 | 279 | `2ebf78cf0f909100` | `ae5162df3938deab` |
+| simd | Archiv-16 | 226 | `7f779de358326fc6` | `11bb4242ad7fa92b` |
+| simd | Archiv-17 | 46 | `a97015ce0a35f0de` | `a019755551577335` |
+| simd | Archiv-18 | 155 | `5ebc4c3d151ba6ce` | `bd191cbee2ba7ffb` |
+| simd | Archiv-19 | 511 | `66d0d94dc7c87c2b` | `341d9c0de3e4c523` |
+| simd | Archiv-20 | 76 | `b1aec0102e9c4bc9` | `2d24d3fa36fb49ab` |
+| simd | Archiv-21 | 119 | `255a6f27de1e7716` | `cf7026516e816705` |
+| simd | Archiv-22 | 241 | `4de9ed89091218b1` | `509276ea7460909d` |
+| simd | Archiv-23 | 315 | `de4da0bc76f397eb` | `f7d6c617519c2b6e` |
+| simd | Archiv-24 | 368 | `976802d06533594a` | `99b75defd3d26968` |
+| simd | Archiv-25 | 135 | `3f2e171ca7f57d6d` | `b321ee5f19d156e5` |
+| simd | Archiv-26 | 279 | `2ebf78cf0f909100` | `ae5162df3938deab` |
+| simd | hall-spheres | 1800 | `e6e398bf4e4324e1` | `4b67e6bb34f6418f` |
+| simd | Stadt-ruhe | 120 | `7fd9c552ee0ef1b9` | `4639df4734530c99` |
+| simd | Stadt-F1 | 600 | `d7747e8babad596e` | `af3e2d86f15dba22` |
+| simd | Stadt-F2 | 900 | `89d2e6aae5d195d5` | `a9681854a0d1ff37` |
+| simd | Stadt-F3 | 900 | `a4fe8a109d554c59` | `b211a1d279c9b205` |
+| simd | Stadt-F4 | 1111 | `ea805e44c9d0790c` | `8b77511ecf750c63` |
+| simd | Stadt-F5 | 900 | `4a7310e4dba3f00a` | `b76d166b50f65e8a` |
+| simd | Stadt-F6 | 900 | `94ea94b2de45e86f` | `59cf1c20f81b2682` |

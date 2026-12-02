@@ -13,8 +13,9 @@ const target = path.resolve(app, "../../engine/hestia-core/target-e8-output");
 const git = (...args) => execFileSync("git", args, { cwd: app, encoding: "utf8", maxBuffer: 8 * 2 ** 20 });
 const out = path.resolve(process.argv[2]);
 const mode = process.argv[3] ?? "all";
-const hardLimits = mode === "hard-limits";
-assert.ok(["all", "smoke", "bench", "parity", "hard-limits", "uncapped", "stress", "stress-once", "stress-probe", "patch-perf"].includes(mode));
+const followup = mode === "hard-limits-followup";
+const hardLimits = mode === "hard-limits" || followup;
+assert.ok(["all", "smoke", "bench", "parity", "hard-limits", "hard-limits-followup", "uncapped", "stress", "stress-once", "stress-probe", "patch-perf"].includes(mode));
 await mkdir(out, { recursive: true });
 const shipped = path.join(app, "public/engine-v2");
 const reference = mode === "parity" ? process.env.HESTIA_E8_REFERENCE_CORES : shipped;
@@ -158,6 +159,9 @@ async function previewCheck() {
 const integrationEvidence = "docs/hestia/engine-v2/integration-2/rohdaten/";
 const integrationBase = "a78e2053ccf6b9c4acc5b7eacf1d9f04b0f24ccf";
 const integrationJson = file => JSON.parse(git("show", `${integrationBase}:${integrationEvidence}${file}`));
+const followupBase = "8b33c0425e5b897a149d0d1e728c2450e40a3265";
+const followupEvidence = "docs/hestia/engine-v2/phase-4/harte-grenzen/rohdaten/referenzen/g5-abnahme/";
+const followupJson = file => JSON.parse(git("show", `${followupBase}:${followupEvidence}${file}`));
 
 function existingReplays() {
   const canonical = Object.fromEntries(["scalar", "simd"].map(simd => [
@@ -178,30 +182,48 @@ function existingReplays() {
 async function hardLimitsMatrix(page, measure, canonical, older) {
   const comparisons = [];
   const divergences = [];
+  const comparisonBase = followup ? followupBase : integrationBase;
+  const unchangedInputFields = ["format", "seed", "terrain", "terrainId", "haufenCount", "workLimits", "commands", "endStep"];
   for (const [variant, simd] of [["scalar", false], ["simd", true]]) {
     let serial;
     for (const threads of [0, 1, 2, 4, 6]) {
       const lane = threads || "rebuilt";
+      const name = `referenzen-${variant}-${threads}t`;
       const build = threads ? "threaded-" + variant : "rebuilt-" + variant;
       const old = integrationJson(`e8-matrix/parity-${variant}-${lane}.json`);
+      const prior = followup ? followupJson(name + "-1.json") : undefined;
+      if (prior) assert.equal(prior.cases.length, 38, "8b33c042 baseline case count");
       const city = ["ruhe", "F1", "F2", "F3", "F4", "F5", "F6"].map(id =>
         integrationJson(`stadt/${id}/${variant}-${threads}t-1.json`));
       const jobs = [...canonical[variant], ...older, spheres, ...city.map(item => ({
         name: "Stadt-" + item.fall, replay: item.recording, fixedStep: item.pruefsumme.schritt,
-      }))].map(job => ({ ...job, audit: true }));
-      const name = `referenzen-${variant}-${threads}t`;
+      }))].map((job, index) => {
+        const recorded = prior?.cases[index];
+        if (recorded) {
+          assert.equal(recorded.name, job.name);
+          if (job.replay.format) {
+            assert.equal(recorded.recording.wasmSha256, prior.wasmSha256);
+            assert.equal(recorded.recording.stateHash, recorded.hash);
+            for (const field of unchangedInputFields) {
+              assert.deepEqual(recorded.recording[field], job.replay[field], `${job.name}: baseline ${field}`);
+            }
+          }
+        }
+        return { ...job, replay: recorded?.recording ?? job.replay, audit: true };
+      });
       assert.equal(jobs.length, 38);
       assert.deepEqual(old.cases.map(item => item.name), jobs.slice(0, 31).map(item => item.name));
       const first = await measure(name + "-1", build, threads, jobs);
       assert.equal(first.cases.length, jobs.length);
       assert.equal(first.threads, threads);
       assert.equal(first.simd, simd);
-      assert.notEqual(first.wasmSha256, old.wasmSha256, "The candidate must use the rebuilt WASM");
+      assert.notEqual(first.wasmSha256, prior?.wasmSha256 ?? old.wasmSha256, "The candidate must use the rebuilt WASM");
       serial ??= first.cases;
       const rebound = [];
       for (const [index, item] of first.cases.entries()) {
         const job = jobs[index];
         const previous = old.cases[index] ?? city[index - 31];
+        const previousRun = prior?.cases[index];
         assert.equal(item.name, job.name);
         assert.match(item.hash, /^[0-9a-f]{16}$/);
         if (job.fixedStep) assert.equal(item.balance.initialCells, previous.zellbilanz.anfang, `${item.name}: city cells`);
@@ -215,20 +237,22 @@ async function hardLimitsMatrix(page, measure, canonical, older) {
           assert.equal(recording.stateHash, item.hash);
           assert.equal(recording.simd, simd);
           assert.equal(recording.threads, threads);
-          for (const field of ["format", "seed", "terrain", "terrainId", "haufenCount", "workLimits", "commands", "endStep"]) {
+          for (const field of unchangedInputFields) {
             assert.deepEqual(recording[field], job.replay[field], `${item.name}: ${field}`);
           }
           rebound.push({ name: item.name, recording });
         }
-        const oldRecording = previous.recording ?? job.replay;
+        const oldRecording = previousRun?.recording ?? previous.recording ?? job.replay;
         comparisons.push({ variant, threads, name: item.name, terrain: job.replay.terrain ?? "halle", endStep: job.replay.endStep,
-          oldHash: previous.hash ?? previous.pruefsummeEnde.hash, newHash: item.hash,
-          oldFixed: previous.pruefsumme, newFixed: job.fixedStep && { schritt: job.fixedStep, hash: item.fixedHash },
-          oldWasmSha256: oldRecording.wasmSha256 ?? old.wasmSha256, newWasmSha256: first.wasmSha256,
+          oldHash: previousRun?.hash ?? previous.hash ?? previous.pruefsummeEnde.hash, newHash: item.hash,
+          oldFixed: prior ? job.fixedStep && { schritt: job.fixedStep, hash: previousRun.fixedHash } : previous.pruefsumme,
+          newFixed: job.fixedStep && { schritt: job.fixedStep, hash: item.fixedHash },
+          oldWasmSha256: prior?.wasmSha256 ?? oldRecording.wasmSha256 ?? old.wasmSha256, newWasmSha256: first.wasmSha256,
           oldSceneVersion: oldRecording.sceneVersion, newSceneVersion: item.recording?.sceneVersion,
           oldMaterialVersion: oldRecording.materialVersion, newMaterialVersion: item.recording?.materialVersion,
           input: job.path, archiveHash: job.replay.stateHash,
-          source: index < 31 ? `e8-matrix/parity-${variant}-${lane}.json` : `stadt/${previous.fall}/${variant}-${threads}t-1.json`,
+          source: prior ? followupEvidence + name + "-1.json" :
+            index < 31 ? `e8-matrix/parity-${variant}-${lane}.json` : `stadt/${previous.fall}/${variant}-${threads}t-1.json`,
         });
       }
       assert.equal(rebound.length, 37);
@@ -264,16 +288,16 @@ async function hardLimitsMatrix(page, measure, canonical, older) {
       console.log(name, "Product Worker verified", played.filter(item => !item.error).length, "/", played.length);
     }
   }
-  await write("abgleich", { integrationBase, casesPerLane: 38, runsPerCase: 2, comparisons, divergences });
+  await write("abgleich", { integrationBase, comparisonBase, casesPerLane: 38, runsPerCase: 2, comparisons, divergences });
   const rows = comparisons.filter(item => item.threads === 0).map(item =>
     `| ${item.variant} | ${item.name} | ${item.endStep} | \`${item.oldHash}\` | \`${item.newHash}\` |`);
-  const table = ["# G5 · Integrationsstand und neue Bezugsprüfsummen", "",
+  const table = [followup ? "# G6 · Stand 8b33c042 und neue Bezugsprüfsummen" : "# G5 · Integrationsstand und neue Bezugsprüfsummen", "",
     "Die Tabelle zeigt den seriellen Endhash. Der JSON-Abgleich enthält alle Threadzahlen, die festen Stadtprüfpunkte und etwaige Abweichungen.", "",
     "Die Wiedergabedateien enthalten 37 Versuche über den Produkt-Worker pro Spur. Der E8-Kugellastfall wurde zweimal mit seinem ursprünglichen Testwerkzeug ausgeführt.", "",
-    "| Bauart | Fall | Endschritt | Zusammenführung 2 | Harte Grenzen |",
+    followup ? "| Bauart | Fall | Endschritt | 8b33c042 | Nacharbeit |" : "| Bauart | Fall | Endschritt | Zusammenführung 2 | Harte Grenzen |",
     "|---|---|---:|---|---|", ...rows, ""].join("\n");
   await writeFile(path.join(out, "abgleich.md"), table, { flag: "wx" });
-  assert.deepEqual(divergences, [], "G5 repeatability and cross-thread agreement");
+  assert.deepEqual(divergences, [], "Repeatability and cross-thread agreement");
 }
 
 function pressure(name, endStep, commands) {

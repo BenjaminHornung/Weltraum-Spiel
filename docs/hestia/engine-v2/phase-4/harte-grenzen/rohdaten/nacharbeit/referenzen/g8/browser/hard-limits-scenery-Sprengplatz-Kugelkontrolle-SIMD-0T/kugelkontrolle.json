@@ -1,0 +1,86 @@
+{
+  "adapter": {
+    "vendor": "amd",
+    "device": "0x744c",
+    "architecture": "rdna-3",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false,
+    "timestampQuery": true
+  },
+  "core": {
+    "simd": true,
+    "requested": "0",
+    "threads": 0,
+    "reason": "address",
+    "constructionTimings": {
+      "inputPreparationMs": 942.9349999986589,
+      "inputPreparationPeakSliceMs": 942.9349999986589,
+      "inputPreparationSliceCount": 0,
+      "structurePreparationMs": 158.1899999976158,
+      "standingValidationMs": 110.26999996975064,
+      "settlementPreparationMs": 0,
+      "colliderPreparationMs": 704.06499992311,
+      "initialPhysicsMs": 8.594999998807907,
+      "physicsWarmupMs": 11.894999999552965,
+      "physicsWarmupFreeFlightMs": 7.785000000149012,
+      "physicsWarmupContactsMs": 3.2149999998509884,
+      "physicsWarmupContactPoints": 8,
+      "physicsWarmupBodyContactPoints": 4,
+      "retirementWarmupMs": 4.049999997019768,
+      "retirementWarmupContactPoints": 12,
+      "retirementWarmupBlockedCells": 4,
+      "retirementWarmupTerrainCells": 4,
+      "retirementWarmupBalanced": true,
+      "sliceCount": 1727,
+      "peakSliceWorkUnits": 768,
+      "peakSliceMs": 11.894999999552965,
+      "coreTotalMs": 1959.004999998957,
+      "workerLoadCallsMs": 1944.0649999082088,
+      "workerPeakLoadCallMs": 943.4149999991059
+    }
+  },
+  "visibility": "visible",
+  "browser": "158.0.8127.89",
+  "cell": [
+    112,
+    51,
+    80
+  ],
+  "radius": 14,
+  "impulse": 2,
+  "editStep": 75,
+  "endStep": 210,
+  "end": {
+    "hash": "3852cad17dcfb813",
+    "removed": 4992,
+    "offeredAt": 75,
+    "firstRemovedAt": 75,
+    "lastRemovedAt": 78
+  },
+  "frames": [
+    {
+      "frame": 22,
+      "step": 74,
+      "at": 1796225864556.1702,
+      "file": "kugel-74.png"
+    },
+    {
+      "frame": 36,
+      "step": 105,
+      "at": 1796225865063.205,
+      "file": "kugel-105.png"
+    },
+    {
+      "frame": 49,
+      "step": 165,
+      "at": 1796225865492.3,
+      "file": "kugel-165.png"
+    },
+    {
+      "frame": 62,
+      "step": 210,
+      "at": 1796225865929.8352,
+      "file": "kugel-210.png"
+    }
+  ]
+}

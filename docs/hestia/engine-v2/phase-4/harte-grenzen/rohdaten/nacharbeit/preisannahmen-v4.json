@@ -1,0 +1,46 @@
+{
+  "source": "abnahme-rx/matrix.json",
+  "sourceWasmSha256": "de1f358845eb45b91ec1a92f150bd3bcc9210d5e1f71ac6c8bb0685882cbdbf6",
+  "sourceScope": "SIMD6 first repeat across ten mandatory fixtures, 8,341 steps with no unclassified units. Calculated prices use complete windows with at least 1,000 booked units and exclude fixture tails.",
+  "unit": "ms per 1000 paid work units",
+  "columnOrder": ["completedWindows", "median", "p99"],
+  "measured": {
+    "edit": [268, 0.4710, 1.9407],
+    "stability": [1185, 0.4753, 2.1354],
+    "connectivity": [174, 0.8847, 2.5352],
+    "searchSetup": [130, 0.6107, 1.1935],
+    "bodyPlanning": [43, 0.7910, 1.7091],
+    "bodyFormation": [67, 0.7123, 1.8114],
+    "release": [165, 0.3033, 2.1787],
+    "colliderBuild": [736, 0.4659, 1.6940],
+    "retirement": [1138, 0.2699, 0.9701],
+    "impactFracture": [117, 0.6050, 1.8700]
+  },
+  "staticRewindowing": {
+    "method": "Scale scope-tagged measured units on identical steps, round up, rebuild the window boundaries and preserve the original elapsed times. Timers within mixed steps do not entirely disambiguate their charges. This is diagnostic evidence. Runtime work order, elapsed time and gates require new measurements.",
+    "connectivityAtApproximate7Over5": [197, 0.7037, 1.9206],
+    "validatedRelease31AndFullReturn128": [656, 0.6471, 1.9531],
+    "selection15Over100AndDraft2Over9": [258, 0.5387, 1.9407],
+    "diagnosticOnlyQuietStandingTimes1_30AndAwakeTimes0_70": [743, 0.5711, 2.3829],
+    "diagnosticOnlyReturnAwakeTimes0_32QuietTimes0_85AndColliderOverlapTimes0_65": [759, 0.5804, 1.3755]
+  },
+  "uniformFactorsWithEmptyIntervals": {
+    "columnOrder": ["requiredMinimum", "allowedMaximum"],
+    "edit": [0.9704, 0.7850],
+    "stability": [1.0677, 0.7922],
+    "release": [1.0894, 0.5055],
+    "colliderBuild": [0.8470, 0.7765],
+    "retirement": [0.4851, 0.4498],
+    "interpretation": "The p99 cap sets the lower factor. The median floor sets the upper factor. Subtypes are needed where these conflict. Edit activation, standing geometry, release invalidation and retirement contact scans have separate tails from their cheaper neighbors."
+  },
+  "applied": {
+    "connectivity": "7/5 in place of 17/16. Existing raw graph, labels, seams and ordering bounds remain enforced.",
+    "colliderBuild": "The regular batch reserves 70 per possible block. After revision and removal-mask validation it pays either 31 for installation of a valid preview or 70 for a fresh shape and installation. Full retirement collider build and seam operations use 128. The previous full-path ceiling threshold of 164 and the split prices stay in place.",
+    "edit": "Selection 3/20 in place of 1/4. Terrain fracture plan drafting 2/9 in place of 1/3. Existing raw limits, cell activation and face application prices stay in place.",
+    "retirement": "Pure retirement preparation has a separate 5,000-unit slice. A larger exact ready demand can use the full affordable amount. Existing competing-work reserves and atomic commit rules apply."
+  },
+  "observedG2Tails": {
+    "hall-spheres-1419": "8.165 ms non-Rapier, 7.855 ms retirement, 6,000 units and zero collider units. The preparation cap targets this class directly and can spread large sleeping-body return batches across additional steps.",
+    "hall-roof-cuts-258": "8.425 ms non-Rapier, 4.480 ms direct edits, of which 4.155 ms collider work at 2,230 units. Release and connectivity add 1.565 and 1.235 ms. The direct edit collider work remains at its measured tariff."
+  }
+}

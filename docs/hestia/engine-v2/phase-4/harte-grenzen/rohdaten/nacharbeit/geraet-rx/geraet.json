@@ -1,0 +1,72 @@
+{
+  "adapter": {
+    "vendor": "amd",
+    "device": "0x744c",
+    "architecture": "rdna-3",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false,
+    "timestampQuery": true
+  },
+  "core": {
+    "simd": true,
+    "requested": null,
+    "threads": 6,
+    "reason": "calibrated",
+    "calibrationMs": 711.6850000023842,
+    "poolInitMs": 23.375,
+    "constructionTimings": {
+      "inputPreparationMs": 364.09000002220273,
+      "inputPreparationPeakSliceMs": 2.7450000010430813,
+      "inputPreparationSliceCount": 248,
+      "structurePreparationMs": 164.98000000044703,
+      "standingValidationMs": 286.35500006750226,
+      "settlementPreparationMs": 0,
+      "colliderPreparationMs": 265.1650000475347,
+      "initialPhysicsMs": 2.119999997317791,
+      "physicsWarmupMs": 0.3049999997019768,
+      "physicsWarmupFreeFlightMs": 0.07000000029802322,
+      "physicsWarmupContactsMs": 0.14999999850988388,
+      "physicsWarmupContactPoints": 8,
+      "physicsWarmupBodyContactPoints": 4,
+      "retirementWarmupMs": 0.4050000011920929,
+      "retirementWarmupContactPoints": 12,
+      "retirementWarmupBlockedCells": 4,
+      "retirementWarmupTerrainCells": 4,
+      "retirementWarmupBalanced": true,
+      "sliceCount": 3512,
+      "peakSliceWorkUnits": 768,
+      "peakSliceMs": 2.7450000010430813,
+      "coreTotalMs": 1113.4749999977648,
+      "workerLoadCallsMs": 1088.330000180751,
+      "workerPeakLoadCallMs": 2.75
+    }
+  },
+  "replay": {
+    "format": "hestia-replay/1",
+    "seed": "17845293",
+    "terrain": "stadtblock",
+    "terrainId": 0,
+    "haufenCount": 200,
+    "sceneVersion": "2.3d.1",
+    "materialVersion": "b5e1e31ca5d9c56b",
+    "workLimits": {
+      "workBudgetMs": 6,
+      "particleThreshold": 8,
+      "activeLimit": 150
+    },
+    "wasmSha256": "de1f358845eb45b91ec1a92f150bd3bcc9210d5e1f71ac6c8bb0685882cbdbf6",
+    "simd": true,
+    "threads": 6,
+    "commands": [],
+    "endStep": 120,
+    "stateHash": "4639df4734530c99"
+  },
+  "visible": true,
+  "crossOriginIsolated": true,
+  "hardwareConcurrency": 32,
+  "gpuFrames": 46,
+  "wasmVariant": "threaded-simd",
+  "expectedWasmSha256": "de1f358845eb45b91ec1a92f150bd3bcc9210d5e1f71ac6c8bb0685882cbdbf6",
+  "chrome": "158.0.8127.89",
+  "route": "http://127.0.0.1:5188/?engineV2=stadtblock&measure=1&stadtfall=ruhe"
+}

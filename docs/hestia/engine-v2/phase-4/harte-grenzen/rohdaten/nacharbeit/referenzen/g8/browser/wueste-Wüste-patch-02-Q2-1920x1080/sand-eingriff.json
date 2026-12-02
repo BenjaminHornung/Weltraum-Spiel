@@ -1,0 +1,290 @@
+{
+  "position": {
+    "x": 960,
+    "y": 785
+  },
+  "material": 3,
+  "changedPixels": 1383,
+  "input": {
+    "kind": "sphere",
+    "cell": [
+      213,
+      41,
+      180
+    ],
+    "at": 1796226090427.115
+  },
+  "core": {
+    "report": {
+      "step": 397,
+      "totalMs": 5.285000000149012,
+      "generateMs": 0.4950000047683716,
+      "applyMs": 0.044999998062849045,
+      "connectivityMs": 0,
+      "stabilityMs": 0,
+      "stabilityWorkUnits": 0,
+      "connectivityWorkUnits": 0,
+      "connectivityLabelOperations": 0,
+      "connectivityOrderOperations": 0,
+      "connectivitySeamOperations": 0,
+      "enqueueMemberVisits": 0,
+      "enqueueGeometryVisits": 0,
+      "enqueueOrderVisits": 0,
+      "enqueueDistanceVisits": 0,
+      "formationMs": 0,
+      "rapierTransferMs": 4.634999994188547,
+      "physicsMs": 0.02500000223517418,
+      "physicsSubsteps": 1,
+      "activeBodiesBeforePhysics": 0,
+      "contactPairs": 5,
+      "awakeContactPairs": 0,
+      "awakeContactPoints": 0,
+      "maxTerrainPenetrationM": 0,
+      "physicsReserveMs": 0.010000001639127731,
+      "removedCells": 89,
+      "newBodies": 0,
+      "movingBodies": 0,
+      "releasedBodies": 0,
+      "releaseQueueLength": 0,
+      "releaseWaitMaxSteps": 37,
+      "releaseWaitMeanSteps": 13.2,
+      "oldestQueuedWaitSteps": 1,
+      "oldestPlanWaitSteps": 0,
+      "completedPlanAgeSteps": 0,
+      "oldestDetachedWaitSteps": 0,
+      "detachedWaitingCells": 0,
+      "detachedWaitingParts": 0,
+      "detachedWaitingCountsExact": true,
+      "oldestBodyImpactWaitSteps": 0,
+      "bodyPlanWorkUnits": 0,
+      "returnWorkUnits": 0,
+      "returnColliderWorkUnits": 0,
+      "returnColliderOperations": 0,
+      "returnColliderFullOperations": 0,
+      "returnCommitDemandUnits": 0,
+      "returnCommitSplits": 0,
+      "returnBudgetBlockedBodies": 0,
+      "overloadParticleFragments": 0,
+      "overloadParticleCells": 0,
+      "reusedAwakeParentSlots": 0,
+      "connectivityPending": 1,
+      "generationPending": 0,
+      "fracturePlansAccepted": 0,
+      "fracturePlansCompleted": 0,
+      "fracturePlansPending": 0,
+      "editSearchRestarts": 0,
+      "editsOffered": 1,
+      "editsAccepted": 1,
+      "editsWaiting": 0,
+      "editsInProgress": 1,
+      "oldestEditWaitSteps": 0,
+      "editWorkUnits": 2658,
+      "stabilityPassesCompleted": 0,
+      "directEditsMs": 5.254999998956919,
+      "damageMs": 0,
+      "searchSetupMs": 0,
+      "queueDisconnectedMs": 0,
+      "invalidateReleasesMs": 0,
+      "physicsStepMs": 0.02500000223517418,
+      "physicsSweepMs": 0,
+      "impactObservationMs": 0,
+      "penetrationCheckMs": 0,
+      "activeBodies": 0,
+      "bodyCount": 2,
+      "particles": 0,
+      "returnedBodies": 0,
+      "returnTransfer": null,
+      "returnTransfers": [],
+      "returnStats": {
+        "bodies": 29,
+        "terrainBodies": 29,
+        "beforeCells": 1098,
+        "terrainCells": 1090,
+        "particleCells": 8,
+        "removedCells": 0,
+        "lostCells": 0,
+        "gainedCells": 0,
+        "beforeMassKg": 3096.09375,
+        "terrainMassKg": 3065.625,
+        "particleMassKg": 30.46875,
+        "removedMassKg": 0,
+        "lostMassKg": 0,
+        "gainedMassKg": 0,
+        "maxCellDeviation": 5,
+        "meanCellDeviation": 0.27586206896551724,
+        "maxMassDeviationKg": 23.4375,
+        "meanMassDeviationKg": 1.050646551724138
+      },
+      "releaseMs": 0,
+      "releaseColliderMs": 0,
+      "releasePrepareMs": 0,
+      "releasePreparedBlocks": 0,
+      "releasePredictedPhysicsUnits": 0,
+      "releaseDeferredSteps": 0,
+      "returnMs": 0,
+      "returnColliderMs": 0,
+      "escapedDebrisBodies": 0,
+      "escapedDebrisCells": 0,
+      "spawnedHaufenBodies": 0,
+      "escapedOverWall": 0,
+      "escapedThroughWall": 0,
+      "escapedThroughFloor": 0,
+      "haufenHeightM": 0,
+      "initialCells": 18992975,
+      "terrainCells": 18992730,
+      "bodyCells": 41,
+      "pendingImpactCells": 0,
+      "particleCells": 115,
+      "directRemovedCellsTotal": 89,
+      "implicitLostCellsTotal": 0,
+      "implicitLosses": [],
+      "unspawnedCells": 0,
+      "initialMassKg": 86692961.71875,
+      "terrainMassKg": 86691928.125,
+      "bodyMassKg": 164.0625,
+      "pendingImpactMassKg": 0,
+      "particleMassKg": 452.34375,
+      "directRemovedMassKg": 417.1875,
+      "implicitLostMassKg": 0,
+      "unspawnedMassKg": 0,
+      "impactTerrainCells": 0,
+      "impactBodyCells": 0,
+      "impactBodyFragments": 0,
+      "impactBodyPlanningMs": 0,
+      "impactBodyTransferMs": 0,
+      "impactPending": 0,
+      "workUnits": 2659,
+      "workByKind": {
+        "edit": {
+          "units": 502,
+          "ms": 0.6950000040233135
+        },
+        "stability": {
+          "units": 0,
+          "ms": 0
+        },
+        "connectivity": {
+          "units": 0,
+          "ms": 0
+        },
+        "searchSetup": {
+          "units": 0,
+          "ms": 0
+        },
+        "bodyPlanning": {
+          "units": 0,
+          "ms": 0
+        },
+        "bodyFormation": {
+          "units": 0,
+          "ms": 0
+        },
+        "release": {
+          "units": 0,
+          "ms": 0
+        },
+        "colliderBuild": {
+          "units": 2156,
+          "ms": 4.559999994933605
+        },
+        "retirement": {
+          "units": 1,
+          "ms": 0
+        },
+        "impactFracture": {
+          "units": 0,
+          "ms": 0
+        }
+      },
+      "unclassifiedWorkUnits": 0,
+      "workBudgetUnits": 6000,
+      "workAvailableUnits": 6000,
+      "fragmentCellsTotal": 1240,
+      "fragmentParticleCellsTotal": 101,
+      "stabilityReleasedCells": 0,
+      "quietAwakeBodies": 0,
+      "maxQuietPoseDeltaMmPerSecond": 0,
+      "maxPoseDeltaMmPerSecond": 0,
+      "restQuietWindowEndStep": null,
+      "restSettledStep": null,
+      "restStableSteps": 0,
+      "retirementWakeWaves": 0,
+      "restRetainedLargeBodies": 0,
+      "restRetainedGeometryBodies": 0,
+      "changedTerrainBlocks": 2,
+      "unchangedDirtyBlocksSuppressed": 0
+    },
+    "startedAt": 1796226090443.495,
+    "endedAt": 1796226090448.81,
+    "edits": [
+      "sphere"
+    ],
+    "receivedAt": 1796226090454.5,
+    "changes": {
+      "blocks": 2,
+      "createdBodies": 0,
+      "removedBodies": 0,
+      "particles": 0
+    }
+  },
+  "frame": {
+    "frame": 152,
+    "step": 399,
+    "editSteps": [
+      397
+    ],
+    "submittedAt": 1796226090500.675,
+    "changedSteps": [
+      397,
+      398,
+      399
+    ],
+    "animationAt": 1796226090484.945,
+    "renderStartedAt": 1796226090485.1501,
+    "skipped": {
+      "throttle": 0,
+      "gpuBusy": 0,
+      "longestRafGapMs": 31.05999999999949
+    },
+    "cpuIntervalMs": 46.530029296875,
+    "cpuWorkMs": 15.52490234375,
+    "shown": [
+      {
+        "step": 397,
+        "toSubmitMs": 51.864990234375,
+        "framesToSubmit": 2,
+        "toDoneMs": 58.139892578125
+      },
+      {
+        "step": 398,
+        "toSubmitMs": 38.574951171875,
+        "framesToSubmit": 1,
+        "toDoneMs": 44.849853515625
+      },
+      {
+        "step": 399,
+        "toSubmitMs": 20.919921875,
+        "framesToSubmit": 1,
+        "toDoneMs": 27.19482421875
+      }
+    ],
+    "completedAt": 1796226090506.95,
+    "gpu": {
+      "frameMs": 4.02988,
+      "rasterMs": 0.24248,
+      "resolveMs": 0.78128,
+      "halfLightMs": 1.02752,
+      "shadowUpdateMs": 0.11028,
+      "composeMs": 0.7752,
+      "plantsMs": 0.7948,
+      "waterMs": 0
+    },
+    "gpuReadAt": 1796226090506.98
+  },
+  "application": {
+    "firstStep": 397,
+    "lastStep": 402,
+    "removed": 6213,
+    "blocks": 13
+  }
+}

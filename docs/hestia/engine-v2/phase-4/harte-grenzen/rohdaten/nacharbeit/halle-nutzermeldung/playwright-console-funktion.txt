@@ -1,0 +1,46 @@
+[WebServer] (node:51720) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:56144) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\engine-v2\harte-grenzen.spec.ts:557:3 › Halle · Explosion über den Produktbutton (1.2m)
+(node:42312) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 tests\engine-v2\harte-grenzen.spec.ts:557:3 › Halle · Kontrolle ohne Eingriff (16.8s)
+
+
+  1) tests\engine-v2\harte-grenzen.spec.ts:557:3 › Halle · Explosion über den Produktbutton ────────
+
+    TimeoutError: page.waitForFunction: Timeout 10000ms exceeded.
+
+      625 |       return step;
+      626 |     });
+    > 627 |     await page.waitForFunction(after => window.__engineV2?.steps.some(({ report }) => report.step > after && report.stateHash),
+          |                ^
+      628 |       after, { timeout: 10_000 });
+      629 |     await picture("ende");
+      630 |     const data = await page.evaluate(after => {
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:627:16
+
+    Error Context: ..\..\docs\hestia\engine-v2\phase-4\harte-grenzen\rohdaten\nacharbeit\halle-nutzermeldung\playwright\harte-grenzen-Halle-·-Explosion-über-den-Produktbutton\error-context.md
+
+  2) tests\engine-v2\harte-grenzen.spec.ts:557:3 › Halle · Kontrolle ohne Eingriff ─────────────────
+
+    TimeoutError: page.waitForFunction: Timeout 10000ms exceeded.
+
+      625 |       return step;
+      626 |     });
+    > 627 |     await page.waitForFunction(after => window.__engineV2?.steps.some(({ report }) => report.step > after && report.stateHash),
+          |                ^
+      628 |       after, { timeout: 10_000 });
+      629 |     await picture("ende");
+      630 |     const data = await page.evaluate(after => {
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:627:16
+
+    Error Context: ..\..\docs\hestia\engine-v2\phase-4\harte-grenzen\rohdaten\nacharbeit\halle-nutzermeldung\playwright\harte-grenzen-Halle-·-Kontrolle-ohne-Eingriff\error-context.md
+
+  2 failed
+    tests\engine-v2\harte-grenzen.spec.ts:557:3 › Halle · Explosion über den Produktbutton ─────────
+    tests\engine-v2\harte-grenzen.spec.ts:557:3 › Halle · Kontrolle ohne Eingriff ──────────────────

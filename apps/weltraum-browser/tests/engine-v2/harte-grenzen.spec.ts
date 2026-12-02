@@ -4,8 +4,9 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { cityCases, cityScheduledEdits, type CityCaseId } from "../../src/engine-v2/stadtblock/faelle";
-import type { ImplicitLoss, ScheduledEdit, StepReport } from "../../src/engine-v2/protocol";
+import { cityCases, cityRestSteps, cityScheduledEdits, type CityCaseId } from "../../src/engine-v2/stadtblock/faelle";
+import { blockBytes, blockSize, type Cell, type ImplicitLoss, type ScheduledEdit,
+  type StepReport, type WorkerUpdate } from "../../src/engine-v2/protocol";
 import type { EngineReplay } from "../../src/engine-v2/simulation.worker";
 import { expectRx7900Xtx } from "./rx-adapter";
 import { summarizeCityRun } from "./city/cityRunMetrics";
@@ -14,9 +15,16 @@ type Edit = ScheduledEdit & { radius?: number; impulse?: number };
 type CoreReport = Omit<StepReport, "implicitLostCellsTotal" | "implicitLostMassKg" | "implicitLosses"> & {
   replay?: EngineReplay; workAvailableUnits: number;
   activeBodiesBeforePhysics: number;
+  physicsSubsteps: number;
+  detachedWaitingCells?: number; detachedWaitingParts?: number;
+  detachedWaitingCountsExact?: boolean;
+  oldestDetachedWaitSteps?: number; oldestBodyImpactWaitSteps?: number;
+  completedPlanAgeSteps?: number;
   implicitLostCellsTotal?: number; implicitLostMassKg?: number;
   implicitLosses?: ImplicitLoss[];
   editsOffered?: number; editsAccepted?: number; editsWaiting?: number; editsInProgress?: number; oldestEditWaitSteps?: number;
+  workByKind?: Record<string, { units: number; ms: number }>;
+  unclassifiedWorkUnits?: number;
   [field: string]: unknown;
 };
 interface Fixture {
@@ -26,6 +34,10 @@ interface Fixture {
   edits: Edit[];
   city?: CityCaseId;
 }
+interface CutTrace {
+  initiallyOccupied: boolean;
+  firstRemovedAt: number | null;
+}
 
 const fixtures: Fixture[] = Object.keys(cityCases).map(key => {
   const city = key as CityCaseId;
@@ -33,11 +45,15 @@ const fixtures: Fixture[] = Object.keys(cityCases).map(key => {
     steps: cityCases[city].steps, edits: cityScheduledEdits(city) };
 });
 const hall = "engineV2=einsturz&bauwerk=halle";
+const roofCuts: { step: number; kind: "cut"; cell: Cell }[] = Array.from({ length: 600 }, (_, i) =>
+  ({ step: 1 + i, kind: "cut", cell: [24 + 4 * (i % 28), 34 + 4 * (Math.floor(i / 28) % 2), 8 + 8 * Math.floor(i / 56)] }));
+const separationOfferStep = 112;
+const separationCut = roofCuts[separationOfferStep - 1];
+const cutControlId = "hall-roof-cuts-control";
 fixtures.push(
   { id: "hall-spheres", route: hall, steps: 1800, edits: Array.from({ length: 120 }, (_, i) =>
     ({ step: 1 + 10 * i, kind: "sphere", cell: [28 + 9 * (i % 12), 37, 12 + 10 * Math.floor(i / 12)], radius: 5, impulse: 2 })) },
-  { id: "hall-roof-cuts", route: hall, steps: 600, edits: Array.from({ length: 600 }, (_, i) =>
-    ({ step: 1 + i, kind: "cut", cell: [24 + 4 * (i % 28), 34 + 4 * (Math.floor(i / 28) % 2), 8 + 8 * Math.floor(i / 56)] })) },
+  { id: "hall-roof-cuts", route: hall, steps: 600, edits: roofCuts },
   { id: "hall-roof", route: hall, steps: 240, edits: [{ step: 1, kind: "structure-blast" }] },
   { id: "sphere-burst", route: hall, steps: 600, edits: Array.from({ length: 20 }, (_, i) =>
     ({ step: 1, kind: "sphere", cell: [28 + 9 * (i % 12), 37, 12 + 10 * Math.floor(i / 12)], radius: 16, impulse: 2 })) },
@@ -47,7 +63,21 @@ fixtures.push(
 const out = process.env.HESTIA_LIMITS_OUT;
 const preview = process.env.HESTIA_LIMITS_PREVIEW_DIR ?? fileURLToPath(new URL("../../dist", import.meta.url));
 const profile = process.env.HESTIA_LIMITS_PROFILE ?? "candidate";
-if (profile !== "base" && profile !== "candidate") throw new Error("Bad HESTIA_LIMITS_PROFILE");
+const hallProfile = ["halle-ui", "halle-sequenzen", "halle-endstand"].includes(profile);
+if (!hallProfile && !["base", "candidate", "nacharbeit", "pilot", "arbeit", "geraet", "uhrprobe"].includes(profile)) {
+  throw new Error("Bad HESTIA_LIMITS_PROFILE");
+}
+const pilot = profile === "pilot";
+const followup = profile === "nacharbeit" || pilot;
+const workProbe = profile === "arbeit";
+const clockProbe = profile === "uhrprobe";
+const returnColliderFullUnits = followup ? Number(process.env.HESTIA_LIMITS_RETURN_COLLIDER_UNITS) : 650;
+if (!Number.isSafeInteger(returnColliderFullUnits) || returnColliderFullUnits <= 0) {
+  throw new Error("Set HESTIA_LIMITS_RETURN_COLLIDER_UNITS to this build's nominal full return-collider price");
+}
+if (followup) fixtures.push({ id: cutControlId, route: hall, steps: 600, edits: roofCuts.slice(0, separationOfferStep) });
+const workKinds = ["edit", "stability", "connectivity", "searchSetup", "bodyPlanning", "bodyFormation",
+  "release", "colliderBuild", "retirement", "impactFracture"];
 const baseHashes: Record<string, string> = {
   scalar: "2cb91789af37d53d579421a374f606aae24b4c9e045254d395324484e5cf8c3c",
   simd: "af3145fff8c61a88f9f247694200ed38ad5350edbd01028a098275bea06458fc",
@@ -75,8 +105,17 @@ async function advance(page: Page, count: number, target: number, capture = fals
 }
 
 for (const fixture of fixtures) for (const threads of [0, 6] as const) for (const simd of [false, true]) {
+  if (profile === "geraet" || hallProfile) continue;
+  if (clockProbe && !(simd && threads === 0 && ["F4", "hall-spheres"].includes(fixture.id))) continue;
   if (profile === "base" && !(threads === 6 && simd && ["F4", "hall-spheres", "hall-roof"].includes(fixture.id))) continue;
+  if (workProbe && !(threads === 6 && simd && fixture.id !== "haufen800")) continue;
+  if (pilot && !(threads === 6 && simd && fixture.id !== "haufen800")) continue;
+  if (followup && threads === 6 && !simd) continue;
+  if (fixture.id === cutControlId && !(threads === 6 && simd)) continue;
   const lane = `${simd ? "simd" : "scalar"}-${threads}t`;
+  const liveClock = clockProbe || (profile === "nacharbeit" && (threads === 0 || fixture.id === "haufen800"));
+  const followupGate = followup && !liveClock && fixture.id !== cutControlId && simd && threads === 6;
+  const traceCut = followup && simd && threads === 6 && [cutControlId, "hall-roof-cuts"].includes(fixture.id);
   test(`${fixture.id} ${lane}`, async ({ page, browser }, testInfo) => {
     if (!out) throw new Error("Set HESTIA_LIMITS_OUT to a new evidence directory");
     const folder = join(out, fixture.id);
@@ -88,19 +127,40 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
     const begin = new Date().toISOString();
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(String(error)));
-    await page.addInitScript(({ city, edits, steps }) => {
+    await page.addInitScript(({ city, edits, steps, liveClock, observed, size, bytes }) => {
       // Only the test controls delivery of the fixed input schedule and the simulation clock.
       const post = Worker.prototype.postMessage;
       Worker.prototype.postMessage = function (message, ...options: unknown[]) {
         if (message?.type === "start" && message.measure && "wasmUrl" in message) {
-          if (!city) message = { ...message, scheduledEdits: edits, stateHashStep: steps, manualSteps: true };
+          if (!city) message = { ...message, scheduledEdits: edits, stateHashStep: steps, manualSteps: !liveClock };
           Reflect.set(window, "__limitsStep", () => post.call(this, { type: "advance-step" }));
           Reflect.set(window, "__limitsCapture", () => post.call(this, { type: "capture-replay" }));
+          if (observed) {
+            const trace: CutTrace = { initiallyOccupied: false, firstRemovedAt: null };
+            const block = observed.map(value => Math.floor(value / size));
+            const [x, y, z] = observed.map((value, index) => value - size * block[index]);
+            const bit = x + size * (y + size * z);
+            Reflect.set(window, "__limitsCutTrace", trace);
+            this.addEventListener("message", ({ data }: MessageEvent<WorkerUpdate>) => {
+              if (data.type !== "ready" && data.type !== "step") return;
+              // Read the fixed cut's centre bit from the product worker's published terrain deltas.
+              const { blockKeys, blockBits } = data.changes;
+              for (let index = 0; index < blockKeys.length; index += 3) {
+                if (!block.every((value, axis) => value === blockKeys[index + axis])) continue;
+                const occupied = (blockBits[index / 3 * bytes + (bit >> 3)] & (1 << (bit & 7))) !== 0;
+                if (data.type === "ready") trace.initiallyOccupied = occupied;
+                else if (trace.initiallyOccupied && !occupied) trace.firstRemovedAt ??= data.report.step;
+                break;
+              }
+            });
+          }
         }
         return Reflect.apply(post, this, [message, ...options]);
       };
-    }, { city: fixture.city, edits: fixture.edits, steps: fixture.steps });
-    await page.goto(`/?${fixture.route}&measure=1&simd=${Number(simd)}&kernThreads=${threads}`);
+    }, { city: fixture.city, edits: fixture.edits, steps: fixture.steps, liveClock,
+      observed: traceCut ? separationCut.cell : undefined, size: blockSize, bytes: blockBytes });
+    const route = liveClock ? fixture.route.replace("&stadtschritt=hand", "") : fixture.route;
+    await page.goto(`/?${route}&measure=1&simd=${Number(simd)}&kernThreads=${threads}`);
     await page.bringToFront();
     await page.waitForFunction(() => document.querySelector(".sprengplatz[data-state=ready], .sprengplatz[data-state=error]"),
       undefined, { timeout: 120_000 });
@@ -113,6 +173,7 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
     expect(start.adapter?.timestampQuery).toBe(true);
     expect(start).toMatchObject({ visible: true, crossOriginIsolated: true, core: { simd, threads, reason: "address" } });
     let target = 0;
+    let liveCityStop: { quietCheckpoint: number; reachedQuiet: boolean; requestSentAfter: number } | undefined;
     const pictureSteps: number[] = [];
     async function picture(step: number) {
       if (testInfo.repeatEachIndex !== 0 || !simd || threads !== 6) return;
@@ -122,13 +183,6 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
       pictureSteps.push(step);
     }
 
-    const initialPictureStep = fixture.edits[0]?.step ? fixture.edits[0].step - 1 : 0;
-    if (initialPictureStep) {
-      await advance(page, initialPictureStep, initialPictureStep);
-      target = initialPictureStep;
-    }
-    await picture(target);
-    const damagePictureStep = (fixture.edits[0]?.step ?? 1) + 119;
     async function advanceTo(step: number) {
       while (target < step) {
         const count = Math.min(30, step - target);
@@ -136,10 +190,49 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
         await advance(page, count, target);
       }
     }
-    await advanceTo(damagePictureStep);
-    await picture(damagePictureStep);
-    await advanceTo(fixture.steps);
-    if (fixture.city === "F4") {
+    if (liveClock) {
+      target = fixture.steps;
+      await page.waitForFunction(step => {
+        const probe = window.__engineV2!;
+        return probe.fatal || (probe.steps.at(-1)?.report.step ?? 0) >= step;
+      }, target, { timeout: 180_000 });
+      if (fixture.city === "F4") {
+        const checkpoint = await page.waitForFunction(({ fixed, limit }) => {
+          const probe = window.__engineV2!;
+          if (probe.fatal) throw new Error(probe.fatal);
+          for (let step = fixed; step <= Math.min(limit, probe.steps.length); step += 30) {
+            const row = probe.steps[step - 1].report;
+            if (row.activeBodies === 0 && row.releaseQueueLength === 0) return { step, quiet: true };
+          }
+          return probe.steps.length >= limit ? { step: limit, quiet: false } : false;
+        }, { fixed: fixture.steps, limit: cityCases.F4.limitSteps }, { timeout: 180_000, polling: 50 });
+        const stopped = await checkpoint.jsonValue();
+        if (!stopped) throw new Error("Missing F4 quiet checkpoint");
+        const requestSentAfter = await page.evaluate(() => {
+          const step = window.__engineV2!.steps.at(-1)!.report.step;
+          (Reflect.get(window, "__limitsCapture") as () => void)();
+          return step;
+        });
+        const hashed = await page.waitForFunction(after => {
+          const probe = window.__engineV2!;
+          if (probe.fatal) throw new Error(probe.fatal);
+          return probe.steps.find(({ report }) => report.step > after && report.stateHash)?.report.step ?? false;
+        }, requestSentAfter, { timeout: 20_000 });
+        const hashedStep = await hashed.jsonValue();
+        if (typeof hashedStep !== "number") throw new Error("Missing F4 live end hash");
+        target = hashedStep;
+        liveCityStop = { quietCheckpoint: stopped.step, reachedQuiet: stopped.quiet, requestSentAfter };
+      }
+    } else {
+      const initialPictureStep = fixture.edits[0]?.step ? fixture.edits[0].step - 1 : 0;
+      await advanceTo(initialPictureStep);
+      await picture(initialPictureStep);
+      const damagePictureStep = (fixture.edits[0]?.step ?? 1) + 119;
+      await advanceTo(damagePictureStep);
+      await picture(damagePictureStep);
+      await advanceTo(fixture.steps);
+    }
+    if (fixture.city === "F4" && !liveClock) {
       while (target < cityCases.F4.limitSteps) {
         const quiet = await page.evaluate(() => {
           const row = window.__engineV2!.steps.at(-1)!.report;
@@ -150,18 +243,36 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
       }
       await advance(page, 1, ++target, true);
     }
-    await page.waitForFunction(step => window.__engineV2!.frames.some(frame => frame.step === step && frame.gpu),
-      target, { timeout: 20_000 });
+    await page.waitForFunction(({ target, liveClock }) => {
+      const probe = window.__engineV2!;
+      return probe.fatal || probe.frames.some(frame => frame.gpu && (liveClock ? frame.step > 0 && frame.step <= target :
+        frame.step === target));
+    }, { target, liveClock }, { timeout: 20_000 });
     const finishedAt = new Date().toISOString();
-    const data = await page.evaluate(() => {
-      const { steps, frames, fatal } = window.__engineV2!;
-      return { steps, fatal, frames: frames.map(({ frame, step, gpu, completedAt }) =>
-        ({ frame, step, frameMs: gpu?.frameMs ?? null, gpu, completedAt })) };
-    });
-    await picture(target);
+    const data = await page.evaluate(({ target, liveClock }) => {
+      const { steps, frames, fatal, timeScale } = window.__engineV2!;
+      const captured = steps.slice(0, target);
+      return { steps: captured, fatal, cutTrace: Reflect.get(window, "__limitsCutTrace") as CutTrace | undefined,
+        frames: frames.filter(frame => frame.step <= target).map(({ frame, step, gpu, completedAt }) =>
+        ({ frame, step, frameMs: gpu?.frameMs ?? null, gpu, completedAt })),
+      timeScale: liveClock ? timeScale.filter(sample => sample.startAt + 1000 <= (captured.at(-1)?.endedAt ?? 0)) : undefined };
+    }, { target, liveClock });
+    expect(data.fatal).toBeUndefined();
+    if (!liveClock) await picture(target);
     const rows = data.steps.map(({ report }) => report as CoreReport);
     const last = rows.at(-1)!;
     const fixed = rows[fixture.steps - 1];
+    const liveCheckpoints = liveClock ? [...new Set([fixture.edits[0]?.step ? fixture.edits[0].step - 1 : 0,
+      (fixture.edits[0]?.step ?? 1) + 119, fixture.steps, target])].map(step => {
+      const observed = data.frames.filter(frame => frame.gpu).find(frame => frame.step >= step);
+      return { requestedStep: step, gpuFrame: observed?.frame ?? null, observedStep: observed?.step ?? null,
+        exact: observed?.step === step };
+    }) : undefined;
+    const liveF4Extension = liveCityStop && {
+      ...liveCityStop, fixedStep: fixture.steps, capturedHashStep: target,
+      furtherSteps: target - fixture.steps,
+      additionalWallMs: data.steps.at(-1)!.endedAt - data.steps[fixture.steps - 1].endedAt,
+    };
     const phaseSamples = Object.fromEntries([...new Set(rows.flatMap(row =>
       Object.keys(row).filter(key => key !== "totalMs" && /Ms$/.test(key))))].sort().map(key => [key, rows.map(row => row[key])]));
     const phaseMax = Object.fromEntries(Object.entries(phaseSamples).map(([field, values]) =>
@@ -182,18 +293,18 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
     });
     const violations = balance.filter(row => row.cells !== 0 || row.eventCells !== 0 ||
       [row.massKg, row.eventMassKg].some(kg => !Number.isFinite(kg) || Math.abs(kg) > 0.000001));
-    const lossProtocolErrors = rows.filter(row => profile === "candidate" && (
+    const lossProtocolErrors = rows.filter(row => profile !== "base" && (
       !Number.isSafeInteger(row.implicitLostCellsTotal) || !Number.isFinite(row.implicitLostMassKg)
       || !Array.isArray(row.implicitLosses) || row.implicitLosses.some(event =>
         !["returnRemnant", "belowFloor"].includes(event.reason) || !Number.isSafeInteger(event.bodyId)
         || !Array.isArray(event.positionM) || event.positionM.length !== 3 || !event.positionM.every(Number.isFinite)
         || !Number.isSafeInteger(event.materialId) || !Number.isSafeInteger(event.cellCount)
         || event.cellCount <= 0 || !Number.isFinite(event.massKg) || event.massKg <= 0))).map(row => row.step);
-    const colliderUnitViolations = rows.filter(row => profile === "candidate" && (
+    const colliderUnitViolations = rows.filter(row => profile !== "base" && (
       ![row.returnColliderWorkUnits, row.returnColliderOperations, row.returnColliderFullOperations,
         row.returnWorkUnits].every(value => Number.isSafeInteger(value) && value >= 0)
       || row.returnColliderFullOperations > row.returnColliderOperations
-      || 650 * row.returnColliderFullOperations > row.returnColliderWorkUnits
+      || returnColliderFullUnits * row.returnColliderFullOperations > row.returnColliderWorkUnits
       || row.returnColliderWorkUnits > row.returnWorkUnits || row.returnWorkUnits > row.workUnits
     )).map(row => row.step);
     const unitViolations = rows.filter(row => !Number.isSafeInteger(row.workUnits) || !Number.isSafeInteger(row.workAvailableUnits) ||
@@ -210,6 +321,15 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
     }
     const worst = timing?.worstSimulatedSecond;
     const worstAverageMs = worst ? worst.totalCoreMs / 60 : null;
+    const theoreticalTimeFactor = worst ? Math.min(1, 1000 / worst.totalCoreMs) : null;
+    const liveTimeScale = data.timeScale?.length ? {
+      samples: data.timeScale.length,
+      minimum: Math.min(...data.timeScale.map(sample => sample.factor)),
+      average: data.timeScale.reduce((total, sample) => total + sample.factor, 0) / data.timeScale.length,
+      minimumStepsPerSecond: Math.min(...data.timeScale.map(sample => sample.steps)),
+      belowSixtySeconds: data.timeScale.filter(sample => sample.steps < 60).length,
+      elapsedFirstToLastMs: data.steps.at(-1)!.endedAt - data.steps[0].startedAt,
+    } : undefined;
     const inputStep = fixture.edits[0]?.step ?? 0;
     const firstMovement = rows.find(row => row.step >= inputStep && row.movingBodies > 0)?.step ?? null;
     const effectSteps = inputStep ? {
@@ -218,6 +338,75 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
       firstRelease: rows.find(row => row.step >= inputStep && row.releasedBodies > 0)?.step ?? null,
       firstBurstDrain: fixture.id === "sphere-burst" ? rows.find(row => row.step >= inputStep &&
         row.editsWaiting === 0 && row.editsInProgress === 0)?.step ?? null : null,
+    } : undefined;
+    const firstPostReleasePhysics = effectSteps?.firstRelease == null ? undefined : rows.find(row =>
+      row.step >= effectSteps.firstRelease! && row.physicsSubsteps > 0);
+    const physicsAfterRelease = firstPostReleasePhysics && {
+      releasedAt: effectSteps!.firstRelease, physicsAt: firstPostReleasePhysics.step,
+      physicsMs: firstPostReleasePhysics.physicsMs, physicsStepMs: firstPostReleasePhysics.physicsStepMs,
+      totalMs: firstPostReleasePhysics.totalMs,
+    };
+    const detachedTelemetryErrors = followup ? rows.filter(row =>
+      ![row.detachedWaitingCells, row.detachedWaitingParts, row.oldestDetachedWaitSteps, row.oldestBodyImpactWaitSteps, row.completedPlanAgeSteps,
+        row.oldestPlanWaitSteps, row.releaseWaitMaxSteps]
+        .every(value => value !== undefined && Number.isSafeInteger(value) && value >= 0)
+      || typeof row.detachedWaitingCountsExact !== "boolean"
+      || (row.detachedWaitingCountsExact === true && (row.detachedWaitingParts ?? 0) > (row.detachedWaitingCells ?? 0))
+      || (row.detachedWaitingCells ?? 0) > row.terrainCells).map(row => row.step) : [];
+    const waitHistory = followup ? {
+      errors: detachedTelemetryErrors,
+      peakDetachedCells: Math.max(...rows.map(row => row.detachedWaitingCells ?? 0)),
+      endDetachedCells: last.detachedWaitingCells,
+      peakDetachedParts: Math.max(...rows.map(row => row.detachedWaitingCountsExact ? row.detachedWaitingParts ?? 0 : 0)),
+      peakDetachedPartsUpperBound: Math.max(...rows.map(row => row.detachedWaitingCountsExact === false ? row.detachedWaitingParts ?? 0 : 0)),
+      endDetachedParts: last.detachedWaitingParts,
+      countInexactSteps: rows.filter(row => row.detachedWaitingCountsExact === false).length,
+      endCountsExact: last.detachedWaitingCountsExact,
+      maxDetachedAge: Math.max(...rows.map(row => row.oldestDetachedWaitSteps ?? 0)),
+      maxPublishedAge: last.releaseWaitMaxSteps,
+      maxPlanAge: Math.max(...rows.map(row => Math.max(row.oldestPlanWaitSteps, row.completedPlanAgeSteps ?? 0))),
+      maxCompletedPlanAge: Math.max(...rows.map(row => row.completedPlanAgeSteps ?? 0)),
+      maxBodyImpactAge: Math.max(...rows.map(row => row.oldestBodyImpactWaitSteps ?? 0)),
+      endDetachedAge: last.oldestDetachedWaitSteps,
+      endPlanAge: last.oldestPlanWaitSteps,
+      endBodyImpactAge: last.oldestBodyImpactWaitSteps,
+    } : undefined;
+    const workKindErrors = (workProbe || (followup && !liveClock)) ? rows.filter(row =>
+      workKinds.some(kind => {
+        const sample = row.workByKind?.[kind];
+        return !sample || !Number.isSafeInteger(sample.units) || sample.units < 0 ||
+          !Number.isFinite(sample.ms) || sample.ms < 0;
+      }) || row.unclassifiedWorkUnits === undefined || !Number.isSafeInteger(row.unclassifiedWorkUnits) ||
+      row.unclassifiedWorkUnits < 0 ||
+      workKinds.reduce((total, kind) => total + (row.workByKind?.[kind]?.units ?? 0), row.unclassifiedWorkUnits) !== row.workUnits
+    ).map(row => row.step) : [];
+    const maxResidualMs = Math.max(...rows.map(row => row.totalMs - row.physicsMs));
+    const longSteps = rows.filter(row => row.totalMs > 16.7).map(row => ({
+      step: row.step, totalMs: row.totalMs, phases: Object.fromEntries(Object.keys(phaseSamples).map(key => [key, row[key]])),
+    }));
+    const firstTerrainRelease = traceCut ? rows.find(row => row.fragmentCellsTotal > 0) : undefined;
+    const separation = traceCut && {
+      cut: separationCut.cell,
+      offeredAt: separationOfferStep,
+      initiallyOccupied: data.cutTrace?.initiallyOccupied ?? false,
+      committedAt: data.cutTrace?.firstRemovedAt ?? null,
+      firstTerrainRelease: firstTerrainRelease?.step ?? null,
+      firstReleasedCells: firstTerrainRelease?.fragmentCellsTotal ?? 0,
+    };
+    const separationObservable = Boolean(separation && separation.initiallyOccupied && separation.committedAt !== null &&
+      separation.committedAt >= separation.offeredAt && separation.firstTerrainRelease !== null &&
+      separation.firstTerrainRelease >= separation.committedAt);
+    const gateMeasures = followupGate && waitHistory ? {
+      g1: longSteps.length === 0,
+      g2: maxResidualMs <= 8,
+      g3: worstAverageMs !== null && worstAverageMs <= 8,
+      b: separation ? separationObservable && separation.firstTerrainRelease! - separation.offeredAt <= 120 : null,
+      c: detachedTelemetryErrors.length === 0 &&
+        Math.max(waitHistory.maxDetachedAge, waitHistory.maxPublishedAge, waitHistory.maxPlanAge, waitHistory.maxBodyImpactAge) <= 300 &&
+        (fixture.id !== "hall-spheres" || (last.detachedWaitingCountsExact === true && (last.detachedWaitingParts ?? Infinity) <= 200)),
+      d: ["F4", "hall-roof"].includes(fixture.id) ? firstMovement !== null &&
+        firstMovement <= (fixture.id === "F4" ? 64 : 30) : null,
+      e: effectSteps?.firstRelease != null ? Boolean(physicsAfterRelease && physicsAfterRelease.physicsMs <= 8) : null,
     } : undefined;
     const fraction = (row: CoreReport) => ({
       fragmentCells: row.fragmentCellsTotal, fragmentParticleCells: row.fragmentParticleCellsTotal,
@@ -238,7 +427,7 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
       // Accepted includes the single in-progress edit. Terrain impacts share the offer queue.
       return offered !== accepted + editsWaiting || editsInProgress > 1;
     }).map(row => row.step);
-    const editAdmission = profile === "candidate" ? {
+    const editAdmission = profile !== "base" ? {
       offered, accepted, admissionErrors,
       external: data.steps.reduce((total, sample) => total + sample.edits.length, 0),
       firstStepOffered: rows[0].editsOffered,
@@ -250,17 +439,19 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
     const summary = {
       profile, fixture: fixture.id, lane, repeat: testInfo.repeatEachIndex + 1, begin, finishedAt,
       chrome: browser.version(), viewport: page.viewportSize(), route: page.url(), ...start,
-      mode: "manual steps batched up to 30 through the product worker, rendered with the product WebGPU path",
-      pictureSteps, expectedInputs: fixture.edits.length, editAdmission, expectedWasmSha256,
+      mode: liveClock ? "normal product-clock execution, rendered with the product WebGPU path" :
+        "manual steps batched up to 30 through the product worker, rendered with the product WebGPU path",
+      pictureSteps, expectedInputs: fixture.edits.length, editAdmission, expectedWasmSha256, returnColliderFullUnits,
       fixedReplay: fixed.replay, endReplay: last.replay,
       timing, timingError, phaseErrors, phaseMax, worstAverageMs,
-      checks: { worstAverageLe8: simd && threads === 6 && ["F4", "hall-spheres", "hall-roof-cuts"].includes(fixture.id)
+      maxResidualMs, theoreticalTimeFactor, liveTimeScale, liveCheckpoints, liveF4Extension,
+      gateMeasures, waitHistory, physicsAfterRelease,
+      separation: separation || undefined, workKindErrors,
+      checks: { worstAverageLe8: profile === "candidate" && simd && threads === 6 && ["F4", "hall-spheres", "hall-roof-cuts"].includes(fixture.id)
         ? worstAverageMs !== null && worstAverageMs <= 8 : null,
         cellAndMassBalance: violations.length === 0 && lossProtocolErrors.length === 0,
         workBudget: unitViolations.length === 0 && colliderUnitViolations.length === 0 },
-      longSteps: rows.filter(row => row.totalMs > 16.7).map(row => ({
-        step: row.step, totalMs: row.totalMs, phases: Object.fromEntries(Object.keys(phaseSamples).map(key => [key, row[key]])),
-      })),
+      longSteps,
       workUnitsMax: Math.max(...rows.map(row => row.workUnits)), unitViolations, colliderUnitViolations, violations, lossProtocolErrors,
       eventCells, eventMassKg,
       peakResidentBodies: Math.max(...rows.map(row => row.bodyCount)),
@@ -281,17 +472,31 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
     expect(last.replay?.commands).toEqual(fixture.edits);
     expect(last.replay?.stateHash).toMatch(/^[a-f0-9]{16}$/);
     expect(last.replay?.wasmSha256).toBe(expectedWasmSha256);
+    expect(fixed.replay?.endStep).toBe(fixture.steps);
     if (fixture.id === "haufen800") {
       expect(last.replay?.haufenCount).toBe(800);
       expect(last.replay?.workLimits.activeLimit).toBe(800);
       expect(summary.spawnedHaufenBodies).toBe(800);
     }
+    if (liveClock) {
+      expect(liveTimeScale?.samples).toBeGreaterThan(0);
+      expect(data.timeScale?.every(sample => Number.isSafeInteger(sample.steps) && sample.steps >= 0 &&
+        sample.factor === sample.steps / 60)).toBe(true);
+    }
     if (profile === "base") expect(last.replay?.wasmSha256).toBe(baseHashes[variant]);
     else {
       expect(last.replay?.wasmSha256).not.toBe(baseHashes[variant]);
-      expect.soft(summary.checks.workBudget, "G3 Arbeitsgrenze je Schritt").toBe(true);
-      expect.soft(summary.checks.cellAndMassBalance, "G4 Zell-, Massen- und Ereignisbilanz je Schritt").toBe(true);
+      expect.soft(summary.checks.workBudget, "Arbeitsgrenze je Schritt").toBe(true);
+      expect.soft(summary.checks.cellAndMassBalance, "Zell-, Massen- und Ereignisbilanz je Schritt").toBe(true);
       expect.soft(admissionErrors, "A1 Warteschlange je Schritt vollständig gebucht").toEqual([]);
+      expect.soft(workKindErrors, "A Einheiten und Zeitfelder in jeder Arbeitsprobe").toEqual([]);
+      expect.soft(detachedTelemetryErrors.length, "C fehlerhaft übertragene Bestands- und Altersschritte").toBe(0);
+      if (fixture.id === cutControlId) {
+        expect.soft(separationObservable, "B Kontrollpräfix belegt den Trennschnitt").toBe(true);
+      }
+      if (gateMeasures) for (const [gate, pass] of Object.entries(gateMeasures)) {
+        if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+      }
       if (summary.checks.worstAverageLe8 !== null) {
         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
       }
@@ -302,8 +507,237 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
       }
       if (testInfo.repeatEachIndex > 0) {
         const previous: typeof summary = JSON.parse(await readFile(join(folder, `${lane}-1.json`), "utf8"));
-        expect(last.replay).toEqual(previous.endReplay);
+        expect(fixed.replay).toEqual(previous.fixedReplay);
+        // A live capture can arrive at a different later step even when the fixed state agrees.
+        if (!liveF4Extension || last.replay?.endStep === previous.endReplay?.endStep) {
+          expect(last.replay).toEqual(previous.endReplay);
+        }
       }
     }
+  });
+}
+
+if (profile === "geraet") test("Gerätewahl im normalen S01-Produktlauf", async ({ page, browser }) => {
+  if (!out) throw new Error("Set HESTIA_LIMITS_OUT to a new evidence directory");
+  await mkdir(out, { recursive: true });
+  await page.goto("/?engineV2=stadtblock&measure=1&stadtfall=ruhe");
+  await page.bringToFront();
+  await page.waitForFunction(step => {
+    const probe = window.__engineV2;
+    return probe?.fatal || (probe?.steps.some(sample => sample.report.step === step) &&
+      probe.frames.some(frame => frame.step > 0 && frame.gpu));
+  }, cityRestSteps, { timeout: 120_000 });
+  const result = await page.evaluate(step => {
+    const probe = window.__engineV2;
+    const report = probe?.steps.find(sample => sample.report.step === step)?.report as CoreReport | undefined;
+    return {
+      adapter: probe?.adapter, core: probe?.core, fatal: probe?.fatal, replay: report?.replay,
+      visible: document.visibilityState === "visible", crossOriginIsolated: self.crossOriginIsolated,
+      hardwareConcurrency: navigator.hardwareConcurrency,
+      gpuFrames: probe?.frames.filter(frame => frame.step > 0 && frame.gpu).length,
+    };
+  }, cityRestSteps);
+  expect(result.fatal).toBeUndefined();
+  expectRx7900Xtx(result.adapter);
+  expect(result).toMatchObject({ visible: true, crossOriginIsolated: true, core: { requested: null } });
+  expect(result.core?.reason).not.toBe("address");
+  expect(result.gpuFrames).toBeGreaterThan(0);
+  expect(result.hardwareConcurrency).toBeGreaterThan(0);
+  const wasmVariant = `${result.core?.threads ? "threaded-" : ""}${result.core?.simd ? "simd" : "scalar"}`;
+  const wasm = await readFile(join(preview, "engine-v2", wasmVariant, "hestia_core_bg.wasm"));
+  const expectedWasmSha256 = createHash("sha256").update(wasm).digest("hex");
+  await writeFile(join(out, "geraet.json"), JSON.stringify({
+    ...result, wasmVariant, expectedWasmSha256, chrome: browser.version(), route: page.url(),
+  }, null, 2) + "\n", { flag: "wx" });
+  await writeFile(join(out, "geraet.png"), await page.screenshot(), { flag: "wx" });
+  expect(result.replay).toMatchObject({ endStep: cityRestSteps, wasmSha256: expectedWasmSha256,
+    threads: result.core?.threads, simd: result.core?.simd });
+});
+
+const hallChecks = profile === "halle-ui" ? [
+  { id: "sprengung", name: "Explosion über den Produktbutton", target: 3600, blast: true, marks: [], edits: [] },
+  { id: "kontrolle", name: "Kontrolle ohne Eingriff", target: 300, blast: false, marks: [], edits: [] },
+] : profile === "halle-sequenzen" || profile === "halle-endstand" ? [
+  { id: "hall-spheres", name: "120 Kugeln", target: 1800, blast: false,
+    marks: profile === "halle-endstand" ? [] : [310, 315, 700, 758, 762, 765, 768, 808],
+    edits: fixtures.find(fixture => fixture.id === "hall-spheres")!.edits },
+  ...(profile === "halle-sequenzen" ? [
+    { id: "hall-roof-cuts", name: "600 Dachschnitte", target: 600, blast: false,
+      marks: [440, 460, 463, 503, 509, 512, 518, 552, 555, 558], edits: roofCuts },
+  ] : []),
+] : [];
+for (const scene of hallChecks) {
+  test(`Halle · ${scene.name}`, async ({ page, browser }) => {
+    if (!out) throw new Error("Set HESTIA_LIMITS_OUT to a new evidence directory");
+    const folder = join(out, scene.id);
+    const begin = new Date().toISOString();
+    const plan = profile === "halle-endstand" ? JSON.parse(await readFile(join(out, "aufnahmeplan.json"), "utf8")) as
+      { marks: number[]; stateHash: string; wasmSha256: string } : undefined;
+    const marks = plan?.marks ?? scene.marks;
+    if (plan) expect(plan.wasmSha256).toBe(process.env.HESTIA_LIMITS_EXPECTED_WASM_SHA256);
+    await mkdir(folder, { recursive: false });
+    await page.addInitScript(({ edits, marks, target }) => {
+      const membership: unknown[] = [];
+      Reflect.set(window, "__hallMembership", membership);
+      const captures: { requested: number; step: number; frame: number; particlePixels: number; png: string }[] = [];
+      Reflect.set(window, "__hallFrames", captures);
+      if (marks.length) {
+        let nextMark = 0;
+        const raf = window.requestAnimationFrame.bind(window);
+        window.requestAnimationFrame = callback => raf(time => {
+          const previous = window.__engineV2?.frames.at(-1)?.frame;
+          callback(time);
+          const latest = window.__engineV2?.frames.at(-1);
+          if (!latest || latest.frame === previous || nextMark === marks.length || latest.step < marks[nextMark]) return;
+          const layers = document.querySelectorAll<HTMLCanvasElement>(".sprengplatz canvas");
+          if (layers.length !== 2) throw new Error("Expected product WebGPU and particle canvases");
+          const gpu = layers[0], particles = layers[1];
+          const composed = new OffscreenCanvas(gpu.width, gpu.height);
+          const ctx = composed.getContext("2d")!;
+          ctx.drawImage(gpu, 0, 0);
+          let particlePixels = 0;
+          if (particles.width && particles.height) {
+            const overlay = new OffscreenCanvas(480, 270).getContext("2d", { willReadFrequently: true })!;
+            overlay.drawImage(particles, 0, 0, 480, 270);
+            const rgba = overlay.getImageData(0, 0, 480, 270).data;
+            for (let index = 3; index < rgba.length; index += 4) if (rgba[index]) particlePixels++;
+            ctx.drawImage(particles, 0, 0, gpu.width, gpu.height);
+          }
+          const requested = marks[nextMark++];
+          const capture = { requested, step: latest.step, frame: latest.frame, particlePixels, png: "" };
+          captures.push(capture);
+          void composed.convertToBlob().then(blob => {
+            const reader = new FileReader();
+            reader.onload = () => { capture.png = String(reader.result).split(",")[1]; };
+            reader.readAsDataURL(blob);
+          });
+        });
+      }
+      const Original = window.Worker;
+      window.Worker = class extends Original {
+        constructor(url: string | URL, options?: WorkerOptions) {
+          super(url, options);
+          if (!String(url).includes("simulation.worker")) return;
+          const send = this.postMessage.bind(this);
+          this.postMessage = (data: unknown, transfer?: StructuredSerializeOptions | Transferable[]) => {
+            const message = data as { type?: string };
+            const signal = message.type === "start" ? { ...message, recordReplay: true,
+              ...(edits.length ? { scheduledEdits: edits, stateHashStep: target } : {}) } : data;
+            if (Array.isArray(transfer)) send(signal, transfer);
+            else send(signal, transfer);
+          };
+          Reflect.set(window, "__hallCapture", () => this.postMessage({ type: "capture-replay" }));
+          this.addEventListener("message", ({ data }: MessageEvent<WorkerUpdate>) => {
+            if (data.type !== "step") return;
+            const { bodyIds, bodyOrigins, bodyOffsets, bodyCells, removedIds, blockKeys,
+              particleCellCounts, particleMaterialIds } = data.changes;
+            const { ids, poses, sleeping } = data.states;
+            membership.push({
+              step: data.report.step, terrainBlocks: Array.from(blockKeys), removed: Array.from(removedIds),
+              bodies: Array.from(bodyIds, (id, index) => ({
+                id, origin: Array.from(bodyOrigins.subarray(index * 3, index * 3 + 3)),
+                members: Array.from(bodyCells.subarray(bodyOffsets[index] * 3, bodyOffsets[index + 1] * 3)),
+              })),
+              particles: Array.from(particleCellCounts, (cells, index) => ({ cells, material: particleMaterialIds[index] })),
+              stateIds: Array.from(ids), poses: Array.from(poses), sleeping: Array.from(sleeping),
+            });
+          });
+        }
+      };
+    }, { edits: scene.edits, marks, target: scene.target });
+    await page.goto("/?engineV2=einsturz&bauwerk=halle&measure=1&simd=1&kernThreads=0");
+    await page.bringToFront();
+    const button = page.getByRole("button", { name: "Explosion auslösen" });
+    await expect(button).toBeEnabled({ timeout: 60_000 });
+    await page.waitForFunction(() => window.__engineV2?.frames.some(frame => frame.gpu && frame.step > 0),
+      undefined, { timeout: 30_000 });
+    const pictures: { name: string; before: number | undefined; after: number | undefined; marker?: number }[] = [];
+    async function picture(name: string, marker?: number) {
+      const shown = () => page.evaluate(() => {
+        const frames = window.__engineV2!.frames;
+        for (let index = frames.length - 1; index >= 0; index--) {
+          if (frames[index].completedAt !== undefined) return frames[index].step;
+        }
+      });
+      const before = await shown();
+      await writeFile(join(folder, `${name}.png`), await page.screenshot(), { flag: "wx" });
+      pictures.push({ name, before, after: await shown(), marker });
+    }
+    await picture("vorher");
+    if (scene.blast) {
+      await button.click();
+      for (const mark of ["release", "impact"] as const) {
+        const handle = await page.waitForFunction(mark => {
+          const probe = window.__engineV2!;
+          if (probe.fatal) throw new Error(probe.fatal);
+          const step = probe.steps.find(({ report }) => mark === "release" ? report.releasedBodies > 0
+            : report.impactBodyFragments > 0 || report.pendingImpactCells > 0)?.report.step;
+          return step && probe.frames.some(frame => frame.gpu && frame.step >= step) ? step
+            : (probe.steps.at(-1)?.report.step ?? 0) >= 240 ? -1 : false;
+        }, mark, { polling: 20, timeout: 25_000 });
+        const marker = Number(await handle.jsonValue());
+        await picture(mark === "release" ? "freigabe" : "aufprall", marker);
+      }
+    }
+    const { target } = scene;
+    await page.waitForFunction(target => {
+      const probe = window.__engineV2!;
+      if (probe.fatal) throw new Error(probe.fatal);
+      return (probe.steps.at(-1)?.report.step ?? 0) >= target;
+    }, target, { timeout: 160_000 });
+    const after = scene.edits.length ? target - 1 : await page.evaluate(() => {
+      const step = window.__engineV2!.steps.at(-1)!.report.step;
+      (Reflect.get(window, "__hallCapture") as () => void)();
+      return step;
+    });
+    await page.waitForFunction(after => window.__engineV2?.steps.some(({ report }) => report.step > after && report.stateHash),
+      after, { timeout: 10_000 });
+    await picture("ende");
+    if (marks.length) {
+      await page.waitForFunction(count => (Reflect.get(window, "__hallFrames") as { png: string }[])
+        .filter(capture => capture.png).length === count, marks.length, { timeout: 15_000 });
+      const captured = await page.evaluate(() => Reflect.get(window, "__hallFrames") as
+        { requested: number; step: number; frame: number; particlePixels: number; png: string }[]);
+      const presentation = await page.evaluate(() => window.__engineV2!.frames);
+      const frameImages = [];
+      for (const { png, ...marker } of captured) {
+        const name = `ziel-${marker.requested}-frame-${marker.step}.png`;
+        await writeFile(join(folder, name), Buffer.from(png, "base64"), { flag: "wx" });
+        frameImages.push({ ...marker, name, gpu: presentation.find(frame => frame.frame === marker.frame)?.gpu });
+      }
+      await writeFile(join(folder, "bilder.json"), JSON.stringify(frameImages, null, 2) + "\n", { flag: "wx" });
+    }
+    const data = await page.evaluate(after => {
+      const { steps, frames, inputs, fatal, core, adapter, timeScale } = window.__engineV2!;
+      const last = steps.find(({ report }) => report.step > after && report.stateHash)!.report as CoreReport;
+      const membership = Reflect.get(window, "__hallMembership") as { step: number }[];
+      return { inputs, fatal, core, adapter, endReplay: last.replay, steps: steps.slice(0, last.step),
+        membership: membership.slice(0, last.step), frames: frames.filter(frame => frame.gpu && frame.step <= last.step),
+        timeScale, visible: document.visibilityState === "visible" };
+    }, after);
+    const { steps, membership, frames, timeScale, ...start } = data;
+    await writeFile(join(folder, "lauf.json"), JSON.stringify({
+      ...start, begin, finishedAt: new Date().toISOString(), pictures, route: page.url(), chrome: browser.version(),
+    }, null, 2) + "\n", { flag: "wx" });
+    await writeFile(join(folder, "schritte.json.gz"), gzipSync(JSON.stringify({ steps, membership, frames, timeScale })), { flag: "wx" });
+    expectRx7900Xtx(start.adapter);
+    expect(start).toMatchObject({ visible: true, core: { simd: true, threads: 0, reason: "address" } });
+    expect(start.endReplay?.wasmSha256).toBe(process.env.HESTIA_LIMITS_EXPECTED_WASM_SHA256);
+    expect(start.inputs.map(input => input.kind)).toEqual(scene.blast ? ["structure-blast"] : []);
+    if (scene.edits.length) {
+      const archived = await readFile(join(out, "..", "..", "abnahme-rx", scene.id, "simd-0t-1.json"), "utf8");
+      if (plan) {
+        expect(start.endReplay?.commands).toEqual(JSON.parse(archived).endReplay.commands);
+        expect(start.endReplay?.endStep).toBe(scene.target);
+        expect(start.endReplay?.stateHash).toBe(plan.stateHash);
+      } else {
+        expect(start.endReplay).toEqual(JSON.parse(archived).endReplay);
+      }
+    } else {
+      expect(start.endReplay?.commands.map(({ kind }) => kind)).toEqual(scene.blast ? ["structure-blast"] : []);
+    }
+    expect(membership.length).toBe(steps.length);
+    expect(frames.length).toBeGreaterThan(0);
+    expect(steps.at(-1)?.report.step).toBeGreaterThanOrEqual(target);
   });
 }

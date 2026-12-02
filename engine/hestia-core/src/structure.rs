@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 
 mod lagoon;
 pub mod voxel_scene;
@@ -99,6 +99,25 @@ impl BlockCellSet {
         self.0.get(&cell.block()).is_some_and(|columns| {
             columns[(x + 16 * z) as usize] & (1 << y) != 0
         })
+    }
+
+    pub(crate) fn remove(&mut self, cell: &Cell) -> bool {
+        let Some(columns) = self.0.get_mut(&cell.block()) else { return false };
+        let [x, y, z] = cell.local().0;
+        let column = &mut columns[(x + 16 * z) as usize];
+        let occupied = *column & (1 << y) != 0;
+        *column &= !(1 << y);
+        occupied
+    }
+
+    pub(crate) fn extend(&mut self, cells: impl IntoIterator<Item = Cell>) {
+        for cell in cells {
+            self.insert(cell);
+        }
+    }
+
+    pub(crate) fn clear(&mut self) {
+        self.0.clear();
     }
 
     pub(crate) fn intersects(&self, other: &Self) -> bool {
@@ -603,6 +622,9 @@ pub enum Status {
 pub struct Connectivity {
     pub status: Status,
     pub fragments: Vec<Vec<Voxel>>,
+    pub detached_cells: usize,
+    pub detached_blocks: BTreeSet<Cell>,
+    pub(crate) proof_steps: VecDeque<Option<u64>>,
 }
 
 #[derive(Default)]
@@ -855,7 +877,10 @@ impl Terrain {
     }
 
     pub(crate) fn material_and_ground(&self, cell: Cell) -> Option<(u8, GroundRole)> {
-        let id = self.blocks.get(&cell.block())?.slots[cell.index()];
+        Self::decode_slot(self.blocks.get(&cell.block())?.slots[cell.index()])
+    }
+
+    fn decode_slot(id: u8) -> Option<(u8, GroundRole)> {
         let role = if id & BEDROCK_COLUMN != 0 {
             GroundRole::BedrockColumn
         } else if id & ROCK != 0 {
@@ -864,6 +889,25 @@ impl Terrain {
             GroundRole::Structure
         };
         (id != 0).then_some((id & MATERIAL, role))
+    }
+
+    pub(crate) fn standing_neighbors(
+        &self,
+        cell: Cell,
+    ) -> impl Iterator<Item = (Cell, Face, Option<(u8, GroundRole)>)> + '_ {
+        let home = self.blocks.get(&cell.block());
+        let local = cell.local().0;
+        neighbors(cell).enumerate().map(move |(index, (next, face))| {
+            let positive = index % 2 == 1;
+            let seam = local[face.axis] == if positive { WIDTH - 1 } else { 0 };
+            let block = if seam { self.blocks.get(&next.block()) } else { home };
+            let lower = if positive { home } else { block };
+            let released = lower.and_then(|block| block.released_faces.as_ref())
+                .is_some_and(|flags| flags[face.lower.index()] & (1 << face.axis) != 0);
+            let neighbor = (!released).then(|| block.and_then(|block| Self::decode_slot(block.slots[next.index()])))
+                .flatten();
+            (next, face, neighbor)
+        })
     }
 
     pub fn stock(&self) -> crate::material::Stock {
@@ -1058,6 +1102,14 @@ impl Terrain {
         (label != 0).then_some(Vertex { block, label })
     }
 
+    fn cached_seam_vertex(&self, cell: Cell, block: Cell) -> Option<Option<Vertex>> {
+        if let Some(labels) = self.labels.get(&block) {
+            let label = labels.slots[cell.index()];
+            return Some((label != 0).then_some(Vertex { block, label }));
+        }
+        (!self.contains(cell)).then_some(None)
+    }
+
     fn component(&self, vertex: Vertex) -> &Component {
         &self.labels[&vertex.block].components[vertex.label as usize - 1]
     }
@@ -1087,6 +1139,9 @@ pub struct ConnectivitySearch {
     #[serde(serialize_with = "crate::checksum::sorted_set")]
     detached: HashSet<Vertex>,
     fragments: Vec<Vec<Voxel>>,
+    proof_steps: VecDeque<Option<u64>>,
+    detached_cells: usize,
+    detached_blocks: BTreeSet<Cell>,
 }
 
 #[derive(serde::Serialize)]
@@ -1099,25 +1154,130 @@ struct Walk {
     support_probe: usize,
     unknown: bool,
     grounded: Option<bool>,
-    ordered_members: BTreeSet<([i32; 3], u8)>,
+    proved_at: Option<u64>,
+    ordered_members: MemberRows,
     members: Vec<Voxel>,
 }
 
+#[derive(serde::Serialize, Default)]
+struct MemberRows {
+    #[serde(serialize_with = "serialize_member_rows")]
+    rows: BTreeMap<[i32; 3], MemberRow>,
+}
+
+#[derive(serde::Serialize, Default)]
+struct MemberRow {
+    occupied: u32,
+    materials: [u8; 32],
+}
+
+fn serialize_member_rows<S: serde::Serializer>(
+    rows: &BTreeMap<[i32; 3], MemberRow>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    serializer.collect_seq(rows)
+}
+
+impl MemberRows {
+    fn add(&mut self, voxels: &[Voxel]) {
+        for &Voxel { cell: Cell([x, y, z]), material_id } in voxels {
+            let row = self.rows.entry([z, y, x.div_euclid(32)]).or_default();
+            let bit = x.rem_euclid(32) as usize;
+            debug_assert!(row.occupied & (1 << bit) == 0 || row.materials[bit] == material_id);
+            row.occupied |= 1 << bit;
+            row.materials[bit] = material_id;
+        }
+    }
+
+    fn emit(&mut self, output: &mut Vec<Voxel>) {
+        let mut left = 16;
+        while left > 0 {
+            let Some(mut entry) = self.rows.first_entry() else { break };
+            let [z, y, word] = *entry.key();
+            let row = entry.get_mut();
+            while row.occupied != 0 && left > 0 {
+                let bit = row.occupied.trailing_zeros();
+                row.occupied &= row.occupied - 1;
+                output.push(Voxel {
+                    cell: Cell([word * 32 + bit as i32, y, z]),
+                    material_id: row.materials[bit as usize],
+                });
+                left -= 1;
+            }
+            if row.occupied == 0 {
+                entry.remove();
+            }
+        }
+    }
+}
+
+pub(crate) struct ConnectivitySlices {
+    pub(crate) labels: crate::work::WorkBudget,
+    pub(crate) members: crate::work::WorkBudget,
+    pub(crate) seams: crate::work::WorkBudget,
+}
+
+impl ConnectivitySlices {
+    fn advance_labels(
+        &mut self,
+        terrain: &mut Terrain,
+        key: Cell,
+        build: &mut Option<LabelBuild>,
+        budget: &mut crate::work::WorkBudget,
+    ) -> bool {
+        let before = budget.used();
+        let complete = budget.with_allowance(self.labels.remaining(), |slice| {
+            terrain.advance_labels(key, build, slice)
+        });
+        self.labels.charge(budget.used() - before);
+        complete
+    }
+}
+
 impl ConnectivitySearch {
+    pub(crate) fn detached_inventory(&self) -> (usize, usize, Option<u64>) {
+        let oldest = self.proof_steps.front().copied().flatten().into_iter()
+            .chain(self.walk.as_ref().and_then(|walk| walk.proved_at))
+            .min();
+        (self.detached_cells, self.fragments.len(), oldest)
+    }
+
+    pub(crate) fn materializing_detached_walk(&self) -> bool {
+        self.walk.as_ref().is_some_and(|walk| walk.grounded == Some(false))
+    }
+
+    pub(crate) fn protects_detached_block(&self, touches: impl Fn(&Cell) -> bool) -> bool {
+        self.detached_blocks.iter().any(&touches)
+            || (self.materializing_detached_walk() && self.touched_blocks.iter().any(touches))
+    }
+
+    pub(crate) fn take_completed_proof(&mut self) -> Connectivity {
+        Connectivity {
+            status: Status::Ready,
+            fragments: std::mem::take(&mut self.fragments),
+            detached_cells: std::mem::take(&mut self.detached_cells),
+            detached_blocks: std::mem::take(&mut self.detached_blocks),
+            proof_steps: std::mem::take(&mut self.proof_steps),
+        }
+    }
+
     pub(crate) fn touches_blocks(&self, blocks: &HashSet<Cell>) -> bool {
-        blocks.iter().any(|block| self.touched_blocks.contains(block))
+        blocks.iter().any(|&block| self.touches_block(block))
     }
 
-    pub(crate) fn is_detached(&self, terrain: &Terrain, cell: Cell) -> bool {
+    pub(crate) fn touches_block(&self, block: Cell) -> bool {
+        self.touched_blocks.contains(&block)
+    }
+
+    fn seed_is_resolved(&self, terrain: &Terrain, cell: Cell) -> bool {
         let block = cell.block();
-        terrain.labels.get(&block).is_some_and(|labels| {
-            self.detached.contains(&Vertex {
-                block,
-                label: labels.slots[cell.index()],
-            })
-        })
+        let Some(labels) = terrain.labels.get(&block) else { return !terrain.contains(cell) };
+        let label = labels.slots[cell.index()];
+        let vertex = Vertex { block, label };
+        label == 0 || self.anchored.contains(&vertex) || self.detached.contains(&vertex)
     }
 
+    #[cfg(test)]
     pub fn new(changes: &AppliedChanges, seeds: Vec<Cell>) -> Self {
         let mut search = Self::default();
         search.prepare(changes, &seeds, &mut crate::work::WorkBudget::new(usize::MAX));
@@ -1133,36 +1293,67 @@ impl ConnectivitySearch {
         self.seeds.prepare(changes, seeds, budget, |_| true)
     }
 
+    #[cfg(test)]
     pub fn advance(
         &mut self,
         terrain: &mut Terrain,
         budget: &mut crate::work::WorkBudget,
+    ) -> Option<Connectivity> {
+        self.advance_at(terrain, budget, None, &mut ConnectivitySlices {
+            labels: crate::work::WorkBudget::new(usize::MAX),
+            members: crate::work::WorkBudget::new(usize::MAX),
+            seams: crate::work::WorkBudget::new(usize::MAX),
+        })
+    }
+
+    pub(crate) fn advance_at(
+        &mut self,
+        terrain: &mut Terrain,
+        budget: &mut crate::work::WorkBudget,
+        proof_step: Option<u64>,
+        slices: &mut ConnectivitySlices,
     ) -> Option<Connectivity> {
         debug_assert!(self.seeds.ready);
         let Some((min, max)) = self.seeds.bounds else {
             return Some(Connectivity {
                 status: Status::NoChange,
                 fragments: Vec::new(),
+                detached_cells: 0,
+                detached_blocks: BTreeSet::new(),
+                proof_steps: VecDeque::new(),
             });
         };
         if terrain.grid_size.is_some_and(|size| !min.in_grid(size) || !max.in_grid(size)) {
             return Some(Connectivity {
                 status: Status::UnknownBoundary,
                 fragments: Vec::new(),
+                detached_cells: 0,
+                detached_blocks: BTreeSet::new(),
+                proof_steps: VecDeque::new(),
             });
         }
         while budget.remaining() != 0 {
             let Some(walk) = &mut self.walk else {
                 let Some(seed) = self.seeds.first() else {
-                    return Some(Connectivity {
-                        status: Status::Ready,
-                        fragments: std::mem::take(&mut self.fragments),
-                    });
+                    return Some(self.take_completed_proof());
                 };
+                if self.seed_is_resolved(terrain, seed) {
+                    budget.charge(1);
+                    self.seeds.pop_first();
+                    // Proven seeds only require lookups; a new walk pays its
+                    // own label and graph work in seed order.
+                    for _ in 1..8 {
+                        if !self.seeds.first().is_some_and(|cell| self.seed_is_resolved(terrain, cell)) {
+                            break;
+                        }
+                        self.seeds.pop_first();
+                    }
+                    continue;
+                }
                 let key = seed.block();
                 if terrain.contains(seed) {
                     self.touched_blocks.insert(key);
-                    if !terrain.advance_labels(key, &mut self.labels, budget) {
+                    if !slices.advance_labels(terrain, key, &mut self.labels, budget) {
                         return None;
                     }
                 }
@@ -1182,40 +1373,47 @@ impl ConnectivitySearch {
                         support_probe: 0,
                         unknown: false,
                         grounded: None,
-                        ordered_members: BTreeSet::new(),
+                        proved_at: None,
+                        ordered_members: MemberRows::default(),
                         members: Vec::new(),
                     });
                 }
                 continue;
             };
             if let Some(grounded) = walk.grounded {
-                budget.charge(1);
                 if let Some(&vertex) = walk.queue.get(walk.cursor) {
                     if grounded {
+                        budget.charge(1);
                         self.anchored.insert(vertex);
                     } else {
+                        if !slices.members.try_charge(1) {
+                            return None;
+                        }
+                        budget.charge(1);
                         let members = &terrain.component(vertex).members;
                         let end = (walk.boundary + 8).min(members.len());
-                        walk.ordered_members.extend(members[walk.boundary..end].iter()
-                            .map(|voxel| (voxel.cell.order_zyx(), voxel.material_id)));
+                        walk.ordered_members.add(&members[walk.boundary..end]);
                         walk.boundary = end;
                         if end < members.len() {
                             continue;
                         }
                         self.detached.insert(vertex);
+                        self.detached_blocks.insert(vertex.block);
                     }
                     walk.cursor += 1;
                     walk.boundary = 0;
-                } else if !walk.ordered_members.is_empty() {
-                    for _ in 0..8 {
-                        let Some(([z, y, x], material_id)) = walk.ordered_members.pop_first() else {
-                            break;
-                        };
-                        walk.members.push(Voxel { cell: Cell([x, y, z]), material_id });
+                } else if !walk.ordered_members.rows.is_empty() {
+                    if !slices.members.try_charge(1) {
+                        return None;
                     }
+                    budget.charge(1);
+                    walk.ordered_members.emit(&mut walk.members);
                 } else {
+                    budget.charge(1);
                     if !grounded {
+                        self.detached_cells += walk.members.len();
                         self.fragments.push(std::mem::take(&mut walk.members));
+                        self.proof_steps.push_back(walk.proved_at);
                     }
                     self.walk = None;
                 }
@@ -1227,9 +1425,13 @@ impl ConnectivitySearch {
                     return Some(Connectivity {
                         status: Status::UnknownBoundary,
                         fragments: Vec::new(),
+                        detached_cells: 0,
+                        detached_blocks: BTreeSet::new(),
+                        proof_steps: VecDeque::new(),
                     });
                 }
                 walk.grounded = Some(false);
+                walk.proved_at = proof_step;
                 walk.cursor = 0;
                 walk.boundary = 0;
                 continue;
@@ -1268,32 +1470,44 @@ impl ConnectivitySearch {
                 walk.support_probe = end;
                 continue;
             }
-            let Some(&(neighbor, face)) = component.boundary.get(walk.boundary) else {
+            if walk.boundary == component.boundary.len() {
                 budget.charge(1);
                 walk.cursor += 1;
                 walk.boundary = 0;
                 walk.support_probe = 0;
                 continue;
-            };
-            if terrain.face_released(face) {
-                budget.charge(1);
+            }
+            let start = walk.boundary;
+            let end = (start + slices.seams.remaining().min(4)).min(component.boundary.len());
+            for &(neighbor, face) in &component.boundary[start..end] {
+                if terrain.face_released(face) {
+                    // Closed faces require no vertex lookup.
+                } else if terrain.grid_size.is_some_and(|size| !neighbor.in_grid(size)) {
+                    walk.unknown = true;
+                } else {
+                    let key = neighbor.block();
+                    self.touched_blocks.insert(key);
+                    let Some(next) = terrain.cached_seam_vertex(neighbor, key) else { break };
+                    if let Some(next) = next && walk.seen.insert(next) {
+                        walk.queue.push(next);
+                    }
+                }
                 walk.boundary += 1;
+            }
+            if walk.boundary != start {
+                budget.charge(1);
+                slices.seams.charge(walk.boundary - start);
                 continue;
             }
-            if terrain
-                .grid_size
-                .is_some_and(|size| !neighbor.in_grid(size))
-            {
-                budget.charge(1);
-                walk.boundary += 1;
-                walk.unknown = true;
-                continue;
-            }
+            let &(neighbor, _) = component.boundary.get(start).unwrap();
             let key = neighbor.block();
-            self.touched_blocks.insert(key);
-            if !terrain.advance_labels(key, &mut self.labels, budget) || !budget.try_charge(1) {
+            if slices.seams.remaining() == 0
+                || !slices.advance_labels(terrain, key, &mut self.labels, budget)
+                || !budget.try_charge(1)
+            {
                 return None;
             }
+            slices.seams.charge(1);
             walk.boundary += 1;
             if let Some(next) = terrain.vertex(neighbor)
                 && walk.seen.insert(next)
@@ -1308,6 +1522,72 @@ impl ConnectivitySearch {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn label_and_member_slices_resume_to_the_same_sorted_piece() {
+        let mut terrain = Terrain::default();
+        let expected: Vec<_> = cells(Cell([-34, WIDTH, -1]), Cell([70, 2, 2]))
+            .map(|cell| Voxel { cell, material_id: if cell.0[0] % 2 == 0 { 1 } else { 4 } })
+            .collect();
+        for &voxel in expected.iter().rev() {
+            terrain.insert(voxel);
+        }
+        let mut search = ConnectivitySearch::new(&AppliedChanges::default(), vec![expected[0].cell]);
+        let mut touched_labels = false;
+        let mut touched_members = false;
+        let result = (0..5_000).find_map(|_| {
+            let mut work = crate::work::WorkBudget::new(32);
+            let mut slices = ConnectivitySlices {
+                labels: crate::work::WorkBudget::new(3),
+                members: crate::work::WorkBudget::new(2),
+                seams: crate::work::WorkBudget::new(17),
+            };
+            let result = search.advance_at(&mut terrain, &mut work, None, &mut slices);
+            touched_labels |= slices.labels.used() == 3;
+            touched_members |= slices.members.used() == 2;
+            result
+        }).expect("both limited phases resume");
+        assert!(touched_labels && touched_members);
+        assert_eq!(result.fragments, [expected]);
+    }
+
+    #[test]
+    fn standing_neighbor_slots_keep_the_lower_cell_face_at_block_seams() {
+        let mut terrain = Terrain::default();
+        let left = Cell([15, 17, -1]);
+        let right = left.offset(0, 1);
+        for cell in [left.offset(0, -1), left, right, right.offset(0, 1)] {
+            terrain.insert(Voxel { cell, material_id: 1 });
+        }
+        let face = Face { lower: left, axis: 0 };
+        assert!(terrain.release_face(face));
+        for cell in [left, right] {
+            let actual: Vec<_> = terrain.standing_neighbors(cell).collect();
+            let expected: Vec<_> = neighbors(cell).map(|(next, face)| {
+                let contents = if terrain.face_released(face) { None }
+                    else { terrain.material_and_ground(next) };
+                (next, face, contents)
+            }).collect();
+            assert!(actual == expected);
+        }
+    }
+
+    #[test]
+    fn an_empty_seam_does_not_build_the_adjacent_occupied_block() {
+        let mut terrain = Terrain::default();
+        let voxel = |x| Voxel { cell: Cell([x, WIDTH, 3]), material_id: 1 };
+        terrain.insert(voxel(15));
+        terrain.insert(voxel(17));
+        let search = |terrain: &mut Terrain| {
+            ConnectivitySearch::new(&AppliedChanges::default(), vec![voxel(15).cell])
+                .advance(terrain, &mut crate::work::WorkBudget::new(usize::MAX))
+                .unwrap()
+        };
+        assert_eq!(search(&mut terrain).fragments, vec![vec![voxel(15)]]);
+        assert!(!terrain.labels.contains_key(&voxel(17).cell.block()));
+        terrain.insert(voxel(16));
+        assert_eq!(search(&mut terrain).fragments, vec![vec![voxel(15), voxel(16), voxel(17)]]);
+    }
 
     #[test]
     fn a_cold_block_search_does_not_build_all_labels_on_its_first_unit() {

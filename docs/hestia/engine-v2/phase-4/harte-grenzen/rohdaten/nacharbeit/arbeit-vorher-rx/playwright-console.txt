@@ -1,0 +1,19 @@
+[WebServer] (node:15032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node.EXE --trace-warnings ...` to show where the warning was created)
+
+Running 10 tests using 1 worker
+
+(node:7060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\engine-v2\harte-grenzen.spec.ts:105:3 › F1 simd-6t (5.8s)
+  ok  2 tests\engine-v2\harte-grenzen.spec.ts:105:3 › F2 simd-6t (5.8s)
+  ok  3 tests\engine-v2\harte-grenzen.spec.ts:105:3 › F3 simd-6t (5.5s)
+  ok  4 tests\engine-v2\harte-grenzen.spec.ts:105:3 › F4 simd-6t (7.9s)
+  ok  5 tests\engine-v2\harte-grenzen.spec.ts:105:3 › F5 simd-6t (5.6s)
+  ok  6 tests\engine-v2\harte-grenzen.spec.ts:105:3 › F6 simd-6t (5.2s)
+  ok  7 tests\engine-v2\harte-grenzen.spec.ts:105:3 › hall-spheres simd-6t (8.6s)
+  ok  8 tests\engine-v2\harte-grenzen.spec.ts:105:3 › hall-roof-cuts simd-6t (4.3s)
+  ok  9 tests\engine-v2\harte-grenzen.spec.ts:105:3 › hall-roof simd-6t (2.1s)
+  ok 10 tests\engine-v2\harte-grenzen.spec.ts:105:3 › sphere-burst simd-6t (3.5s)
+
+  10 passed (56.1s)

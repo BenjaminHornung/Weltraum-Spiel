@@ -1,0 +1,25 @@
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: struct `Changes` is never constructed
+   --> src\structure.rs:508:12
+    |
+508 | pub struct Changes {
+    |            ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `apply` is never used
+    --> src\structure.rs:1012:12
+     |
+ 647 | impl Terrain {
+     | ------------ method in this implementation
+...
+1012 |     pub fn apply(&mut self, changes: &Changes) -> AppliedChanges {
+     |            ^^^^^
+
+warning: `hestia-core` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 35.74s
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          EB230F9867EEB386A033A4A100D21C4A608885D566CBCEFD8DB864B5421ABEC1       E:\DEV\Weltraum-Spiel\Integratio…
+

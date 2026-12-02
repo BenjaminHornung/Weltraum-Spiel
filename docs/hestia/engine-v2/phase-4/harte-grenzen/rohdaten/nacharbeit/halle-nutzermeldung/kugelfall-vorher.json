@@ -1,0 +1,35 @@
+{
+  "wasmSha256": "a0d62a8417f90b62ed41e88ea278eaf22d13ace1b2b609e20e9eb62f9c37ec61",
+  "stateHash": "4f1437dbc0bc0407",
+  "originalHash": "4f1437dbc0bc0407",
+  "roofParticles": 60871,
+  "overloadCells": 57226,
+  "peakEight": {
+    "start": 761,
+    "end": 768,
+    "cells": 41885,
+    "overload": 42451,
+    "direct": 0
+  },
+  "returnedCells": 4170,
+  "returnedAt": {
+    "100": 725,
+    "1000": 1127,
+    "4000": 1435
+  },
+  "returnCount": 116,
+  "firstReturn": 314,
+  "lastReturn": 1549,
+  "maxAge": 255,
+  "maxPlanAge": 163,
+  "end": {
+    "step": 1800,
+    "terrain": 50180,
+    "body": 6638,
+    "particle": 62012,
+    "direct": 28035,
+    "loss": 719,
+    "queuedParts": 0,
+    "queuedCells": 0
+  }
+}

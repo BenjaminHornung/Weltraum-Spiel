@@ -1,0 +1,579 @@
+diff --git a/engine/hestia-core/src/physics.rs b/engine/hestia-core/src/physics.rs
+index e23840a9af1891db65603cb585553faedb2886a4..5951149e6ba1596f96b2479c3b94dc125bf9d55d 100644
+--- a/engine/hestia-core/src/physics.rs
++++ b/engine/hestia-core/src/physics.rs
+@@ -22,7 +22,7 @@ use crate::structure::{
+     AppliedChanges, BlockCellSet, CELL_METERS, Cell, Connectivity, ConnectivitySearch,
+     Face, ReleasedBlock, ReturnedTerrain, Status, Terrain, Voxel, WIDTH, neighbors,
+ };
+-use crate::work::WorkBudget;
++use crate::work::{WorkBudget, WorkByKind, WorkMeasure};
+ 
+ mod collider_work;
+ mod edits;
+@@ -230,6 +230,8 @@ pub struct StepReport {
+     pub impact_body_transfer_ms: f64,
+     pub impact_pending: usize,
+     pub work_units: usize,
++    pub work_by_kind: WorkByKind,
++    pub unclassified_work_units: usize,
+     pub work_budget_units: usize,
+     pub work_available_units: usize,
+     pub fragment_cells_total: usize,
+@@ -975,6 +977,7 @@ impl PreparedImpact {
+         particle_threshold: usize,
+         track_materials: bool,
+         work: &mut WorkBudget,
++        formation_measure: &mut WorkMeasure,
+     ) -> bool {
+         while let Some(members) = self.split.fragments.get(self.parts.len()) {
+             while self.next_particle < members.len() {
+@@ -994,17 +997,21 @@ impl PreparedImpact {
+             }
+             let makes_body = members.len() >= particle_threshold;
+             if makes_body {
++                let started = now_ms();
++                let before = work.used();
+                 let formation = self.formation.get_or_insert_with(|| {
+                     BodyFormation::new(members[0].cell, members.len(), track_materials)
+                 });
+-                if !formation.advance(members, work, |voxel, released_faces| {
++                let formed = formation.advance(members, work, |voxel, released_faces| {
+                     let lower = voxel.cell;
+                     for &face in parent.released_faces.range(Face { lower, axis: 0 }..=Face { lower, axis: 2 }) {
+                         if contains_member(members, face.upper()) {
+                             released_faces.insert(face);
+                         }
+                     }
+-                }) {
++                });
++                formation_measure.record(work.used() - before, now_ms() - started);
++                if !formed {
+                     return false;
+                 }
+             }
+@@ -1747,26 +1754,40 @@ impl World {
+             work_available_units
+         };
+         let started = now_ms();
++        let before = work.used();
++        let prior = report.work_by_kind.total();
+         let had_direct_changes = work.with_allowance(edit_allowance, |slice| {
+             self.apply_direct_edits(slice, &mut report)
+         });
+         report.direct_edits_ms = now_ms() - started;
++        let nested = report.work_by_kind.total().since(prior);
++        report.work_by_kind.edit.record_exclusive(work.used() - before, report.direct_edits_ms, nested);
+         if self.haufen.is_none() {
++            let before = work.used();
++            let started = now_ms();
+             let allowance = work.remaining().saturating_sub(return_reserve + impact_reserve + release_reserve);
+             work.with_allowance(allowance.min(guaranteed), |slice| self.retire_escaped_debris(slice, &mut report));
++            report.work_by_kind.retirement.record(work.used() - before, now_ms() - started);
+         }
+         if wants_impact {
+             let allowance = if competing_damage { impact_reserve }
+                 else { work.remaining().saturating_sub(return_reserve) };
+             let before = work.used();
++            let started = now_ms();
++            let prior = report.work_by_kind.total();
+             work.with_allowance(allowance, |slice| self.apply_body_impact(slice, maximum_impact_units, &mut report));
+             report.body_plan_work_units = work.used() - before;
++            let nested = report.work_by_kind.total().since(prior);
++            report.work_by_kind.impact_fracture.record_exclusive(report.body_plan_work_units, now_ms() - started, nested);
+         }
+         if wants_return {
+             let allowance = if competing_damage { return_reserve } else { work.remaining().min(return_ceiling) };
+             let before = work.used();
++            let prior = report.work_by_kind.collider_build;
+             work.with_allowance(allowance, |slice| self.return_debris(slice, return_ceiling, &mut report));
+             report.return_work_units = work.used() - before;
++            let nested = report.work_by_kind.collider_build.since(prior);
++            report.work_by_kind.retirement.record_exclusive(report.return_work_units, report.return_ms, nested);
+         }
+         let release_already_waiting = !self.release_queue.is_empty();
+         let started = now_ms();
+@@ -1792,10 +1813,12 @@ impl World {
+                         if !work.try_charge(400) {
+                             break;
+                         }
++                        let started = now_ms();
+                         self.spawn_haufen_body(&mut report);
+                         if report.released_bodies == before {
+                             break;
+                         }
++                        report.work_by_kind.body_formation.record(400, now_ms() - started);
+                     }
+                 }
+             }
+@@ -1885,6 +1908,7 @@ impl World {
+         );
+         report.impact_pending = self.impacts.len() + usize::from(self.body_impact_transfer.is_some());
+         report.work_units = work.used();
++        report.unclassified_work_units = report.work_units - report.work_by_kind.total().units;
+         self.report_balance(&mut report);
+         let dirty_before = self.dirty_blocks.len();
+         self.dirty_blocks.retain(|&key| {
+@@ -2131,7 +2155,9 @@ impl World {
+             let started = now_ms();
+             let before = work.used();
+             let ready = carry.advance(&self.terrain, &mut self.damage, work);
+-            report.queue_disconnected_ms += now_ms() - started;
++            let elapsed = now_ms() - started;
++            report.work_by_kind.release.record(work.used() - before, elapsed);
++            report.queue_disconnected_ms += elapsed;
+             report.connectivity_work_units += work.used() - before;
+             if !ready {
+                 self.damage.enqueue_age = Some(carry);
+@@ -2146,8 +2172,11 @@ impl World {
+         }
+         while let Some(plan) = self.damage.plans.front_mut() {
+             let start = now_ms();
++            let before = work.used();
+             let faces = plan.advance(&self.terrain, work);
+-            report.generate_ms += now_ms() - start;
++            let elapsed = now_ms() - start;
++            report.work_by_kind.edit.record(work.used() - before, elapsed);
++            report.generate_ms += elapsed;
+             let Some(released_faces) = faces else { return };
+             self.damage.plans.pop_front();
+             report.fracture_plans_completed += 1;
+@@ -2192,7 +2221,9 @@ impl World {
+                     self.damage.search.as_ref().is_none_or(|search| !search.is_detached(&self.terrain, cell))
+                 })
+             });
+-            report.search_setup_ms += now_ms() - started;
++            let elapsed = now_ms() - started;
++            report.work_by_kind.search_setup.record(work.used() - before, elapsed);
++            report.search_setup_ms += elapsed;
+             report.stability_work_units += work.used() - before;
+             if !prepared {
+                 return;
+@@ -2212,7 +2243,9 @@ impl World {
+                 search.advance(&self.terrain, budget, self.structure_regions.as_ref())
+             });
+             report.stability_work_units += work.used() - before;
+-            report.stability_ms += now_ms() - start;
++            let elapsed = now_ms() - start;
++            report.work_by_kind.stability.record(work.used() - before, elapsed);
++            report.stability_ms += elapsed;
+             let Some(separation) = separation else {
+                 return;
+             };
+@@ -2246,7 +2279,9 @@ impl World {
+             search.prepare(&self.damage.applied, &self.damage.seeds, budget)
+         });
+         report.connectivity_work_units += work.used() - before;
+-        report.search_setup_ms += now_ms() - started;
++        let elapsed = now_ms() - started;
++        report.work_by_kind.search_setup.record(work.used() - before, elapsed);
++        report.search_setup_ms += elapsed;
+         if !prepared {
+             return None;
+         }
+@@ -2254,7 +2289,9 @@ impl World {
+         let before = work.used();
+         let result = work.advance_at_rate(rate, |budget| search.advance(&mut self.terrain, budget));
+         report.connectivity_work_units += work.used() - before;
+-        report.connectivity_ms += now_ms() - started;
++        let elapsed = now_ms() - started;
++        report.work_by_kind.connectivity.record(work.used() - before, elapsed);
++        report.connectivity_ms += elapsed;
+         result
+     }
+ 
+@@ -2272,9 +2309,13 @@ impl World {
+                 batch.applied = true;
+             }
+         }
+-        report.apply_ms += now_ms() - started;
++        let elapsed = now_ms() - started;
++        report.apply_ms += elapsed;
+         if batch.stability.is_some() {
+             report.stability_work_units += work.used() - before;
++            report.work_by_kind.stability.record(work.used() - before, elapsed);
++        } else {
++            report.work_by_kind.edit.record(work.used() - before, elapsed);
+         }
+         if batch.cursor < batch.faces.len() {
+             return false;
+@@ -2309,7 +2350,9 @@ impl World {
+             &self.next_damage.affected_blocks,
+             work,
+         );
+-        report.queue_disconnected_ms += now_ms() - started;
++        let elapsed = now_ms() - started;
++        report.work_by_kind.release.record(work.used() - before, elapsed);
++        report.queue_disconnected_ms += elapsed;
+         report.connectivity_work_units += work.used() - before;
+         if !ready {
+             return false;
+@@ -2337,12 +2380,22 @@ impl World {
+     }
+ 
+     fn release_fragments(&mut self, work: &mut WorkBudget, report: &mut StepReport) {
++        let started = now_ms();
++        let before = work.used();
++        let prior = report.work_by_kind.total();
++        self.advance_release_fragments(work, report);
++        let nested = report.work_by_kind.total().since(prior);
++        report.work_by_kind.release.record_exclusive(work.used() - before, now_ms() - started, nested);
++    }
++
++    fn advance_release_fragments(&mut self, work: &mut WorkBudget, report: &mut StepReport) {
+         let start = now_ms();
+         let mut batch = Vec::new();
+         let awake_at_start = self.awake_for_admission();
+         let mut admitted_bodies = 0;
+         let mut rebuild = BTreeSet::new();
+         let mut load = self.release_physics_load(awake_at_start);
++        let mut collider_units = 0;
+         while let Some(first) = self.release_queue.front() {
+             let at_limit = awake_at_start + admitted_bodies >= self.limits.active_limit;
+             let wait_limit = if first.members.len() >= LARGE_FALLBACK_CELLS {
+@@ -2373,6 +2426,8 @@ impl World {
+                 break;
+             }
+             let packet = ReleasePacket { member_start, makes_body, overload_particle };
++            let planning_start = now_ms();
++            let planning_before = work.used();
+             if self.large_release.as_ref().is_some_and(|plan| plan.packet == packet)
+                 || (makes_body && fragment.members.len() >= STAGED_RELEASE_CELLS)
+                 || work.limit() < STAGED_COLLIDER_BLOCK_UNITS
+@@ -2400,6 +2455,7 @@ impl World {
+             } else {
+                 0
+             };
++            report.work_by_kind.body_planning.record(work.used() - planning_before, now_ms() - planning_start);
+             if makes_body {
+                 let forecast = load.with_new_body(faces);
+                 report.release_predicted_physics_units = forecast;
+@@ -2420,6 +2476,7 @@ impl World {
+                 }
+                 break;
+             }
++            collider_units += additional_blocks * COLLIDER_BLOCK_UNITS;
+             rebuild.append(&mut fragment_blocks);
+             admitted_bodies += usize::from(makes_body);
+             if makes_body {
+@@ -2427,6 +2484,7 @@ impl World {
+             }
+             let members = self.take_release_packet(packet);
+             self.large_release = None;
++            let formation_start = now_ms();
+             let velocity = fragment_velocity(&members, &self.impulses);
+             let body = makes_body.then(|| {
+                 let mut body = PreparedFragment::new(&members);
+@@ -2440,6 +2498,9 @@ impl World {
+                 }
+                 body
+             });
++            if makes_body {
++                report.work_by_kind.body_formation.record(members.len(), now_ms() - formation_start);
++            }
+             batch.push(Release {
+                 members,
+                 body,
+@@ -2483,7 +2544,9 @@ impl World {
+                 .collect();
+             self.install_terrain_colliders(shapes);
+         }
+-        report.release_collider_ms += now_ms() - collider_started;
++        let elapsed = now_ms() - collider_started;
++        report.work_by_kind.collider_build.record(collider_units, elapsed);
++        report.release_collider_ms += elapsed;
+         for release in batch {
+             self.release_wait.record(release.waited_steps);
+             self.fragment_cells_total += release.members.len();
+@@ -2577,6 +2640,7 @@ impl World {
+             return;
+         }
+         let started = now_ms();
++        let before = work.used();
+         let queued = self.release_queue.front().unwrap();
+         let members = &queued.members[packet.member_start..];
+         let waited_steps = self.step - queued.detached_step;
+@@ -2611,18 +2675,27 @@ impl World {
+             }
+             plan.next_particle_cell == members.len()
+         };
+-        report.formation_ms += now_ms() - started;
++        let elapsed = now_ms() - started;
++        if plan.formation.is_some() {
++            report.work_by_kind.body_formation.record(work.used() - before, elapsed);
++        } else {
++            report.work_by_kind.body_planning.record(work.used() - before, elapsed);
++        }
++        report.formation_ms += elapsed;
+         if !formed {
+             self.large_release = Some(plan);
+             return;
+         }
+         let prepare_started = now_ms();
++        let prepare_before = work.used();
+         while let Some(key) = plan.shape_work.as_ref().map(|(key, _)| *key)
+             .or_else(|| plan.blocks.first().copied())
+         {
+             let Some((shape, change)) = self.prepare_release_shape(&mut plan, key, work) else {
+                 self.large_release = Some(plan);
+-                report.release_prepare_ms += now_ms() - prepare_started;
++                let elapsed = now_ms() - prepare_started;
++                report.work_by_kind.collider_build.record(work.used() - prepare_before, elapsed);
++                report.release_prepare_ms += elapsed;
+                 return;
+             };
+             plan.blocks.remove(&key);
+@@ -2641,13 +2714,17 @@ impl World {
+                     plan.seam_work = Some((key, seam));
+                 }
+                 self.large_release = Some(plan);
+-                report.release_prepare_ms += now_ms() - prepare_started;
++                let elapsed = now_ms() - prepare_started;
++                report.work_by_kind.collider_build.record(work.used() - prepare_before, elapsed);
++                report.release_prepare_ms += elapsed;
+                 return;
+             };
+             plan.pending_seams.remove(&key);
+             plan.joined_shapes.insert(key, shape);
+         }
+-        report.release_prepare_ms += now_ms() - prepare_started;
++        let elapsed = now_ms() - prepare_started;
++        report.work_by_kind.collider_build.record(work.used() - prepare_before, elapsed);
++        report.release_prepare_ms += elapsed;
+         let commit_units = plan.commit_units(members.len());
+         let configured_units = (self.limits.work_budget_ms * 1_000.0).round() as usize;
+         if packet.makes_body
+@@ -2813,6 +2890,7 @@ impl World {
+             return;
+         }
+         let start = now_ms();
++        let before = work.used();
+         let already_awake = self.awake_for_admission();
+         let mut admitted = 0;
+         let mut next_step = WorkBudget::new(work.limit());
+@@ -2869,6 +2947,9 @@ impl World {
+         );
+         self.release_collider_previews
+             .retain(|key, _| blocks.contains(key));
++        let collider_started = now_ms();
++        let collider_before = work.used();
++        report.work_by_kind.body_planning.record(collider_before - before, collider_started - start);
+         for key in blocks {
+             let mut removed = removed.remove(&key).unwrap_or_default();
+             removed.sort_unstable();
+@@ -2898,7 +2979,9 @@ impl World {
+                 },
+             );
+         }
+-        report.release_prepare_ms += now_ms() - start;
++        let finished = now_ms();
++        report.work_by_kind.collider_build.record(work.used() - collider_before, finished - collider_started);
++        report.release_prepare_ms += finished - start;
+     }
+ 
+     fn awake_bodies(&self) -> usize {
+@@ -3227,11 +3310,19 @@ impl World {
+             return;
+         }
+         let start = now_ms();
++        let before = work.used();
++        let prior = report.work_by_kind.body_formation;
+         let prepared = self.prepared_body_impact.as_mut().unwrap();
+         let ready = work.with_allowance(planning_units, |slice| {
+-            prepared.advance(body, self.limits.particle_threshold, self.terrain.tracks_material_changes(), slice)
++            prepared.advance(
++                body, self.limits.particle_threshold, self.terrain.tracks_material_changes(), slice,
++                &mut report.work_by_kind.body_formation,
++            )
+         });
+-        report.impact_body_planning_ms += now_ms() - start;
++        let elapsed = now_ms() - start;
++        let nested = report.work_by_kind.body_formation.since(prior);
++        report.work_by_kind.body_planning.record_exclusive(work.used() - before, elapsed, nested);
++        report.impact_body_planning_ms += elapsed;
+         if !ready {
+             return;
+         }
+@@ -3733,6 +3824,7 @@ impl World {
+             return;
+         }
+         let collider_start = now_ms();
++        let collider_before = work.used();
+         while let Some((&key, additions)) = batch.changed_blocks.first_key_value() {
+             batch.collider_sources.entry(key).or_insert_with(|| self.terrain_block_revision(key));
+             let before = work.used();
+@@ -3754,7 +3846,9 @@ impl World {
+             report.return_collider_work_units += work.used() - before;
+             let Some(shape) = shape else {
+                 self.retirement_batch = Some(batch);
+-                report.return_collider_ms += now_ms() - collider_start;
++                let elapsed = now_ms() - collider_start;
++                report.work_by_kind.collider_build.record(work.used() - collider_before, elapsed);
++                report.return_collider_ms += elapsed;
+                 return;
+             };
+             report.return_collider_operations += 1;
+@@ -3788,7 +3882,9 @@ impl World {
+             report.return_collider_work_units += work.used() - before;
+             let Some(shape) = shape else {
+                 self.retirement_batch = Some(batch);
+-                report.return_collider_ms += now_ms() - collider_start;
++                let elapsed = now_ms() - collider_start;
++                report.work_by_kind.collider_build.record(work.used() - collider_before, elapsed);
++                report.return_collider_ms += elapsed;
+                 return;
+             };
+             report.return_collider_operations += 1;
+@@ -3797,7 +3893,9 @@ impl World {
+             batch.pending_seams.pop_first();
+             batch.prepared_shapes.push((key, shape));
+         }
+-        report.return_collider_ms += now_ms() - collider_start;
++        let elapsed = now_ms() - collider_start;
++        report.work_by_kind.collider_build.record(work.used() - collider_before, elapsed);
++        report.return_collider_ms += elapsed;
+         if !work.try_charge(commit_units) {
+             self.retirement_batch = Some(batch);
+             return;
+@@ -5117,7 +5215,7 @@ mod tests {
+                 energy_j_kg: 50.0,
+             });
+             let mut prepared = PreparedImpact::new(BodySplit { body_id: body.id, chip: None, fragments });
+-            assert!(prepared.advance(body, DEFAULT_PARTICLE_THRESHOLD, false, &mut WorkBudget::new(usize::MAX)));
++            assert!(prepared.advance(body, DEFAULT_PARTICLE_THRESHOLD, false, &mut WorkBudget::new(usize::MAX), &mut WorkMeasure::default()));
+             assert_eq!(prepared.commit_units(prepared.body_count), if cells_per_piece == 8 { 255 } else { 259 });
+             world.prepared_body_impact = Some(prepared);
+ 
+diff --git a/engine/hestia-core/src/physics/edits.rs b/engine/hestia-core/src/physics/edits.rs
+index 06069b2929736877794f6250307b8dd02db9c8cd..00a853d1cb25358e39cadbefc14f9804dab5e3ba 100644
+--- a/engine/hestia-core/src/physics/edits.rs
++++ b/engine/hestia-core/src/physics/edits.rs
+@@ -186,7 +186,12 @@ impl DirectEdit {
+         true
+     }
+ 
+-    fn advance_batch(&mut self, world: &World, work: &mut WorkBudget) -> bool {
++    fn advance_batch(
++        &mut self,
++        world: &World,
++        work: &mut WorkBudget,
++        collider: &mut crate::work::WorkMeasure,
++    ) -> bool {
+         // A commit can replace the changed block and up to six seam neighbors.
+         let cap = MAX_EDIT_BATCH_CELLS.min(work.limit().saturating_sub(7));
+         if self.batch.as_ref().is_some_and(|batch| {
+@@ -232,10 +237,13 @@ impl DirectEdit {
+         }
+         let batch = self.batch.as_mut().unwrap();
+         let home = batch.cells[0].block();
++        let started = now_ms();
++        let before = work.used();
+         while let Some(&key) = batch.rebuild.get(batch.prepared) {
+             const BLOCK_SLOTS: usize = (WIDTH * WIDTH * WIDTH) as usize;
+             while batch.shape_cursor < BLOCK_SLOTS {
+                 if !work.try_charge(1) {
++                    collider.record(work.used() - before, now_ms() - started);
+                     return false;
+                 }
+                 let end = (batch.shape_cursor + EDIT_VISITS_PER_UNIT).min(BLOCK_SLOTS);
+@@ -248,6 +256,7 @@ impl DirectEdit {
+                 batch.shape_cursor = end;
+             }
+             if !work.try_charge(EDIT_COLLIDER_ASSEMBLY_UNITS) {
++                collider.record(work.used() - before, now_ms() - started);
+                 return false;
+             }
+             // Parry builds one fixed-size block's BVH and its face flags together.
+@@ -256,6 +265,7 @@ impl DirectEdit {
+             batch.prepared += 1;
+             batch.shape_cursor = 0;
+         }
++        collider.record(work.used() - before, now_ms() - started);
+         work.try_charge(batch.cells.len() + batch.shapes.len())
+     }
+ }
+@@ -308,7 +318,7 @@ impl World {
+                 break;
+             }
+             let started = now_ms();
+-            let prepared = edit.advance_batch(self, work);
++            let prepared = edit.advance_batch(self, work, &mut report.work_by_kind.collider_build);
+             report.rapier_transfer_ms += now_ms() - started;
+             if !prepared {
+                 self.active_edit = Some(edit);
+@@ -517,6 +527,7 @@ impl World {
+             return true;
+         };
+         let started = now_ms();
++        let before = work.used();
+         let damage = match pending.source {
+             InvalidationSource::Current => &mut self.damage,
+             InvalidationSource::Next => &mut self.next_damage,
+@@ -532,7 +543,9 @@ impl World {
+         } else {
+             self.release_invalidation = Some(pending);
+         }
+-        report.invalidate_releases_ms += now_ms() - started;
++        let elapsed = now_ms() - started;
++        report.work_by_kind.release.record(work.used() - before, elapsed);
++        report.invalidate_releases_ms += elapsed;
+         done
+     }
+ }
+diff --git a/engine/hestia-core/src/work.rs b/engine/hestia-core/src/work.rs
+index fb9b0423f52fa26c9ebf71167d7933d1148d55e5..663040e0fcde855dd197dc775acc419c897f4194 100644
+--- a/engine/hestia-core/src/work.rs
++++ b/engine/hestia-core/src/work.rs
+@@ -1,3 +1,52 @@
++#[derive(Clone, Copy, Debug, Default, serde::Serialize)]
++pub struct WorkMeasure {
++    pub units: usize,
++    pub ms: f64,
++}
++
++impl WorkMeasure {
++    pub(crate) fn record(&mut self, units: usize, ms: f64) {
++        self.units += units;
++        self.ms += ms;
++    }
++
++    pub(crate) fn since(self, before: Self) -> Self {
++        Self { units: self.units - before.units, ms: (self.ms - before.ms).max(0.0) }
++    }
++
++    pub(crate) fn record_exclusive(&mut self, units: usize, ms: f64, nested: Self) {
++        self.record(units - nested.units, (ms - nested.ms).max(0.0));
++    }
++}
++
++#[derive(Debug, Default, serde::Serialize)]
++#[serde(rename_all = "camelCase")]
++pub struct WorkByKind {
++    pub edit: WorkMeasure,
++    pub stability: WorkMeasure,
++    pub connectivity: WorkMeasure,
++    pub search_setup: WorkMeasure,
++    pub body_planning: WorkMeasure,
++    pub body_formation: WorkMeasure,
++    pub release: WorkMeasure,
++    pub collider_build: WorkMeasure,
++    pub retirement: WorkMeasure,
++    pub impact_fracture: WorkMeasure,
++}
++
++impl WorkByKind {
++    pub(crate) fn total(&self) -> WorkMeasure {
++        let mut total = WorkMeasure::default();
++        for sample in [
++            self.edit, self.stability, self.connectivity, self.search_setup, self.body_planning,
++            self.body_formation, self.release, self.collider_build, self.retirement, self.impact_fracture,
++        ] {
++            total.record(sample.units, sample.ms);
++        }
++        total
++    }
++}
++
+ pub(crate) struct WorkBudget {
+     limit: usize,
+     used: usize,

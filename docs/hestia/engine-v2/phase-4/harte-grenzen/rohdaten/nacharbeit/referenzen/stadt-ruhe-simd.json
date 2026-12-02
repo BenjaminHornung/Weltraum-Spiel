@@ -1,0 +1,26 @@
+{
+  "variant": "simd",
+  "wasm": "d49ef16dc51ea406e0a1476bc0683b6b2ff1081b05c147f8f144f61b8f188c64",
+  "repetitions": [
+    {
+      "run": 1,
+      "step": 120,
+      "stateHash": "4639df4734530c99",
+      "workLimits": {
+        "workBudgetMs": 6,
+        "particleThreshold": 8,
+        "activeLimit": 150
+      }
+    },
+    {
+      "run": 2,
+      "step": 120,
+      "stateHash": "4639df4734530c99",
+      "workLimits": {
+        "workBudgetMs": 6,
+        "particleThreshold": 8,
+        "activeLimit": 150
+      }
+    }
+  ]
+}

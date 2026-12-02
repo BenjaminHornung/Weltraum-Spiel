@@ -1,0 +1,102 @@
+{
+  "inputs": [
+    {
+      "kind": "structure-blast",
+      "at": 1796222388950.595
+    }
+  ],
+  "core": {
+    "simd": true,
+    "requested": "0",
+    "threads": 0,
+    "reason": "address",
+    "constructionTimings": {
+      "inputPreparationMs": 11.504999998956919,
+      "inputPreparationPeakSliceMs": 11.504999998956919,
+      "inputPreparationSliceCount": 0,
+      "structurePreparationMs": 15.305000010877848,
+      "standingValidationMs": 42.10000003874302,
+      "settlementPreparationMs": 0,
+      "colliderPreparationMs": 19.094999998807907,
+      "initialPhysicsMs": 3.3299999982118607,
+      "physicsWarmupMs": 9.475000001490116,
+      "physicsWarmupFreeFlightMs": 6.260000001639128,
+      "physicsWarmupContactsMs": 2.3900000005960464,
+      "physicsWarmupContactPoints": 8,
+      "physicsWarmupBodyContactPoints": 4,
+      "retirementWarmupMs": 4.095000002533197,
+      "retirementWarmupContactPoints": 12,
+      "retirementWarmupBlockedCells": 4,
+      "retirementWarmupTerrainCells": 4,
+      "retirementWarmupBalanced": true,
+      "sliceCount": 461,
+      "peakSliceWorkUnits": 768,
+      "peakSliceMs": 9.475000001490116,
+      "coreTotalMs": 108.84999999776483,
+      "workerLoadCallsMs": 106.42500003427267,
+      "workerPeakLoadCallMs": 11.945000000298023
+    }
+  },
+  "adapter": {
+    "vendor": "amd",
+    "device": "0x744c",
+    "architecture": "rdna-3",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false,
+    "timestampQuery": true
+  },
+  "endReplay": {
+    "format": "hestia-replay/1",
+    "seed": "17845293",
+    "terrain": "halle",
+    "terrainId": 2,
+    "haufenCount": 200,
+    "sceneVersion": "2.3d.1",
+    "materialVersion": "b5e1e31ca5d9c56b",
+    "workLimits": {
+      "workBudgetMs": 6,
+      "particleThreshold": 8,
+      "activeLimit": 240
+    },
+    "wasmSha256": "a0d62a8417f90b62ed41e88ea278eaf22d13ace1b2b609e20e9eb62f9c37ec61",
+    "simd": true,
+    "threads": 0,
+    "commands": [
+      {
+        "step": 16,
+        "kind": "structure-blast"
+      }
+    ],
+    "endStep": 3602,
+    "stateHash": "dba48c75b71bd8de"
+  },
+  "visible": true,
+  "begin": "2026-12-02T14:39:47.152Z",
+  "finishedAt": "2026-12-02T14:40:54.353Z",
+  "pictures": [
+    {
+      "name": "vorher",
+      "before": 2,
+      "after": 11
+    },
+    {
+      "name": "freigabe",
+      "before": 47,
+      "after": 54,
+      "marker": 45
+    },
+    {
+      "name": "aufprall",
+      "before": 232,
+      "after": 238,
+      "marker": 230
+    },
+    {
+      "name": "ende",
+      "before": 3601,
+      "after": 3609
+    }
+  ],
+  "route": "http://127.0.0.1:5188/?engineV2=einsturz&bauwerk=halle&measure=1&simd=1&kernThreads=0",
+  "chrome": "158.0.8127.89"
+}

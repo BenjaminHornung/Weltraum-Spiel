@@ -15,7 +15,11 @@ export interface CoreChoice {
 
 export interface WorldConstructionTimings {
   coreTotalMs: number;
+  workerLoadCallsMs?: number;
+  workerPeakLoadCallMs?: number;
   inputPreparationMs?: number;
+  inputPreparationPeakSliceMs?: number;
+  inputPreparationSliceCount?: number;
   structurePreparationMs?: number;
   standingValidationMs?: number;
   settlementPreparationMs?: number;

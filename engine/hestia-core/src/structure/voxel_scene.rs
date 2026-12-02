@@ -1,9 +1,16 @@
 //! HCIT v1 stores occupied X runs in (Z,Y,X) order on the game's 0.125 m grid.
 
-use crate::structure::Terrain;
+use std::collections::BTreeSet;
+
+use crate::checksum::Checksum;
+use crate::material::{STONE, material_id};
+use crate::structure::{Cell, Terrain, Voxel, WIDTH};
+use crate::work::WorkBudget;
 
 const HEADER: usize = 24;
 const RECORD: usize = 11;
+const S01_BYTES: usize = 858_629;
+const UNKNOWN_CITY: &str = "unrecognized S01 geometry for the city material catalog";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct VoxelRun {
@@ -39,56 +46,204 @@ pub fn validate_city_standing_rule(bytes: &[u8]) -> Result<bool, String> {
 }
 
 pub(crate) fn city_terrain(bytes: &[u8]) -> Result<Terrain, String> {
-    use crate::checksum::Checksum;
-    use crate::material::{material_id, STONE};
-    use crate::structure::{Cell, Voxel};
+    let mut load = CityTerrainLoad::new(bytes)?;
+    while !load.advance(&mut WorkBudget::new(usize::MAX))? {}
+    Ok(load.finish().0)
+}
 
-    // The material and ground roles in this catalog belong to the delivered S01 scene.
-    let mut checksum = Checksum::default();
-    checksum.bytes(bytes);
-    if checksum.finish() != "ec90b442c10cf1a5" {
-        return Err("unrecognized S01 geometry for the city material catalog".into());
-    }
-    #[derive(serde::Deserialize)]
-    #[serde(rename_all = "camelCase")]
-    struct Catalog {
-        materials: Vec<CatalogMaterial>,
-        terrain_group_ids: Vec<u16>,
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Catalog {
+    materials: Vec<CatalogMaterial>,
+    terrain_group_ids: Vec<u16>,
+}
 
-    }
-    #[derive(serde::Deserialize)]
-    struct CatalogMaterial { id: usize, name: String }
-    let catalog: Catalog = serde_json::from_str(include_str!(
-        "../../../../apps/weltraum-browser/src/engine-v2/city/city-block.json"
-    )).map_err(|error| error.to_string())?;
-    let mut palette = [0; 8];
-    for row in catalog.materials {
-        let slot = palette.get_mut(row.id).ok_or("city material outside palette")?;
-        // The source's earth is the fixed terrain layer. Use the existing solid terrain preset.
-        *slot = if row.name == "Erde" { STONE } else {
-            material_id(&row.name).ok_or("unknown city material")?
-        };
-    }
-    let scene = VoxelScene::read(bytes)?;
-    let mut terrain = Terrain::default();
-    terrain.track_material_changes();
-    for run in scene.runs() {
-        let ground = catalog.terrain_group_ids.contains(&run.group);
-        let material = palette[usize::from(run.material)];
-        if material == 0 { return Err("unmapped city material".into()); }
-        for x in run.x..run.x + run.length {
-            let voxel = Voxel {
-                cell: Cell([i32::from(x), i32::from(run.y), i32::from(run.z)]),
-                material_id: material,
-            };
-            if ground { terrain.insert_ground(voxel); } else { terrain.insert(voxel); }
+#[derive(serde::Deserialize)]
+struct CatalogMaterial {
+    id: usize,
+    name: String,
+}
+
+struct CityRun {
+    next_x: u16,
+    end_x: u16,
+    y: i32,
+    z: i32,
+    material: u8,
+    ground: bool,
+}
+
+pub(crate) struct CityTerrainLoad<Bytes> {
+    bytes: Bytes,
+    checksum: Checksum,
+    checksum_cursor: usize,
+    size: Option<[u16; 3]>,
+    palette: [u8; 8],
+    terrain_groups: Vec<u16>,
+    record_offset: usize,
+    previous_end: Option<(u16, u16, u16)>,
+    run: Option<CityRun>,
+    terrain: Terrain,
+    ordered_keys: BTreeSet<[i32; 3]>,
+    keys: Vec<Cell>,
+}
+
+impl<Bytes: AsRef<[u8]>> CityTerrainLoad<Bytes> {
+    pub(crate) fn new(bytes: Bytes) -> Result<Self, String> {
+        if bytes.as_ref().len() != S01_BYTES {
+            return Err(UNKNOWN_CITY.into());
         }
+        let mut terrain = Terrain::default();
+        terrain.track_material_changes();
+        Ok(Self {
+            bytes,
+            checksum: Checksum::default(),
+            checksum_cursor: 0,
+            size: None,
+            palette: [0; 8],
+            terrain_groups: Vec::new(),
+            record_offset: HEADER,
+            previous_end: None,
+            run: None,
+            terrain,
+            ordered_keys: BTreeSet::new(),
+            keys: Vec::new(),
+        })
     }
-    Ok(terrain)
+
+    pub(crate) fn advance(&mut self, work: &mut WorkBudget) -> Result<bool, String> {
+        const CHECKSUM_BYTES_PER_UNIT: usize = 1024;
+        const CELLS_OR_RUNS_PER_UNIT: usize = 16;
+        const KEYS_PER_UNIT: usize = 32;
+        let bytes = self.bytes.as_ref();
+        // The catalog's material and ground roles only apply to the delivered S01 bytes.
+        while self.checksum_cursor < bytes.len() {
+            if !work.try_charge(1) {
+                return Ok(false);
+            }
+            let end = (self.checksum_cursor + CHECKSUM_BYTES_PER_UNIT).min(bytes.len());
+            self.checksum.bytes(&bytes[self.checksum_cursor..end]);
+            self.checksum_cursor = end;
+        }
+        if self.size.is_none() {
+            if !work.try_charge(1) {
+                return Ok(false);
+            }
+            if self.checksum.finish() != "ec90b442c10cf1a5" {
+                return Err(UNKNOWN_CITY.into());
+            }
+            self.size = Some(VoxelScene::header(bytes)?.size);
+            let catalog: Catalog = serde_json::from_str(include_str!(
+                "../../../../apps/weltraum-browser/src/engine-v2/city/city-block.json"
+            ))
+            .map_err(|error| error.to_string())?;
+            for row in catalog.materials {
+                let slot = self.palette.get_mut(row.id).ok_or("city material outside palette")?;
+                *slot = if row.name == "Erde" {
+                    STONE
+                } else {
+                    material_id(&row.name).ok_or("unknown city material")?
+                };
+            }
+            self.terrain_groups = catalog.terrain_group_ids;
+        }
+        let size = self.size.unwrap();
+        while self.record_offset < bytes.len() || self.run.is_some() {
+            if !work.try_charge(1) {
+                return Ok(false);
+            }
+            for _ in 0..CELLS_OR_RUNS_PER_UNIT {
+                if let Some(run) = &mut self.run {
+                    let cell = Cell([i32::from(run.next_x), run.y, run.z]);
+                    let voxel = Voxel { cell, material_id: run.material };
+                    if run.ground {
+                        self.terrain.insert_ground(voxel);
+                    } else {
+                        self.terrain.insert(voxel);
+                    }
+                    run.next_x += 1;
+                    if run.next_x == run.end_x {
+                        self.run = None;
+                    } else if i32::from(run.next_x) % WIDTH == 0 {
+                        self.ordered_keys.insert(cell.offset(0, 1).block().order_zyx());
+                    }
+                } else if self.record_offset < bytes.len() {
+                    let run = decode_run(&bytes[self.record_offset..self.record_offset + RECORD]);
+                    self.previous_end = Some(validate_run(run, size, self.previous_end)?);
+                    let material = self.palette[usize::from(run.material)];
+                    if material == 0 {
+                        return Err("unmapped city material".into());
+                    }
+                    let (y, z) = (i32::from(run.y), i32::from(run.z));
+                    self.ordered_keys.insert(Cell([i32::from(run.x), y, z]).block().order_zyx());
+                    self.run = Some(CityRun {
+                        next_x: run.x,
+                        end_x: run.x + run.length,
+                        y,
+                        z,
+                        material,
+                        ground: self.terrain_groups.contains(&run.group),
+                    });
+                    self.record_offset += RECORD;
+                } else {
+                    break;
+                }
+            }
+        }
+        // Match Terrain::block_keys ordering without collecting and sorting all keys at handoff.
+        while !self.ordered_keys.is_empty() {
+            if !work.try_charge(1) {
+                return Ok(false);
+            }
+            for _ in 0..KEYS_PER_UNIT {
+                let Some([z, y, x]) = self.ordered_keys.pop_first() else { break };
+                self.keys.push(Cell([x, y, z]));
+            }
+        }
+        Ok(true)
+    }
+
+    pub(crate) fn finish(self) -> (Terrain, Vec<Cell>) {
+        (self.terrain, self.keys)
+    }
+}
+
+fn decode_run(bytes: &[u8]) -> VoxelRun {
+    VoxelRun {
+        y: word(bytes, 0), z: word(bytes, 2), x: word(bytes, 4), length: word(bytes, 6),
+        group: word(bytes, 8), material: bytes[10],
+    }
+}
+
+fn validate_run(
+    run: VoxelRun,
+    size: [u16; 3],
+    previous_end: Option<(u16, u16, u16)>,
+) -> Result<(u16, u16, u16), &'static str> {
+    if run.y >= size[1] || run.z >= size[2] || run.length == 0
+        || u32::from(run.x) + u32::from(run.length) > u32::from(size[0]) {
+        return Err("HCIT run outside grid");
+    }
+    if previous_end.is_some_and(|end| (run.z, run.y, run.x) < end) {
+        return Err("overlapping or unordered HCIT runs");
+    }
+    if run.group == 0 || !(1..=7).contains(&run.material) {
+        return Err("invalid HCIT group or material");
+    }
+    Ok((run.z, run.y, run.x + run.length))
 }
 
 impl<'a> VoxelScene<'a> {
     pub fn read(bytes: &'a [u8]) -> Result<Self, &'static str> {
+        let scene = Self::header(bytes)?;
+        let mut previous_end = None;
+        for run in scene.runs() {
+            previous_end = Some(validate_run(run, scene.size, previous_end)?);
+        }
+        Ok(scene)
+    }
+
+    fn header(bytes: &'a [u8]) -> Result<Self, &'static str> {
         if bytes.len() < HEADER || &bytes[..4] != b"HCIT" || word(bytes, 4) != 1 {
             return Err("unsupported HCIT header");
         }
@@ -102,22 +257,7 @@ impl<'a> VoxelScene<'a> {
         if count == 0 || count.checked_mul(RECORD) != Some(records.len()) {
             return Err("invalid HCIT record count");
         }
-        let scene = Self { size, records };
-        let mut previous_end = None;
-        for r in scene.runs() {
-            if r.y >= size[1] || r.z >= size[2] || r.length == 0
-                || u32::from(r.x) + u32::from(r.length) > u32::from(size[0]) {
-                return Err("HCIT run outside grid");
-            }
-            if previous_end.is_some_and(|end| (r.z, r.y, r.x) < end) {
-                return Err("overlapping or unordered HCIT runs");
-            }
-            if r.group == 0 || !(1..=7).contains(&r.material) {
-                return Err("invalid HCIT group or material");
-            }
-            previous_end = Some((r.z, r.y, r.x + r.length));
-        }
-        Ok(scene)
+        Ok(Self { size, records })
     }
 
     pub fn size(&self) -> [u16; 3] {
@@ -125,10 +265,7 @@ impl<'a> VoxelScene<'a> {
     }
 
     pub fn runs(&self) -> impl ExactSizeIterator<Item = VoxelRun> + '_ {
-        self.records.chunks_exact(RECORD).map(|r| VoxelRun {
-            y: word(r, 0), z: word(r, 2), x: word(r, 4), length: word(r, 6),
-            group: word(r, 8), material: r[10],
-        })
+        self.records.chunks_exact(RECORD).map(decode_run)
     }
 
     /// True when each occupied component touches the playfield's Y=0 layer.
@@ -248,7 +385,7 @@ mod tests {
             }
             let hash = world.state_hash();
             if publish_after == 0 {
-                assert_eq!(hash, "7fd9c552ee0ef1b9");
+                assert_eq!(hash, "4639df4734530c99");
             } else {
                 assert_eq!(delayed_hash.get_or_insert_with(|| hash.clone()), &hash);
             }

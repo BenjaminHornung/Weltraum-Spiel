@@ -1,0 +1,57 @@
+
+> weltraum-browser@0.1.0 prebuild
+> node scripts/r05Build.mjs prepare
+
+
+> weltraum-browser@0.1.0 build
+> tsc -p tsconfig.json && vite build --config vite.build.config.mjs --configLoader native
+
+vite v8.1.5 building client environment for production...
+[2K
+transforming...✓ 431 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/container-stack-DOnO1CHc.bin         36.10 kB
+dist/assets/simulation.worker-v9JiI6KX.js        37.48 kB
+dist/index.html                                  40.68 kB │ gzip:     7.33 kB
+dist/assets/wueste-plants-CwHFOHgQ.bin          236.28 kB
+dist/assets/streamingWorker-DYHRTkdr.js         314.58 kB
+dist/assets/city-block-1UhKpj2U.bin             858.62 kB
+dist/assets/rapier_wasm3d_bg-B0dwcyb_.wasm    3,245.64 kB │ gzip: 1,184.44 kB
+dist/assets/lagoon-plant-models-yqhSdhEk.bin  3,264.13 kB
+dist/assets/physicsWorker-Cb4c_FB-.js         5,178.83 kB
+dist/assets/wueste-blocks-hL6Rug0K.bin        5,943.84 kB
+dist/assets/sprengplatz-C9WWxlxp.css              0.73 kB │ gzip:     0.39 kB
+dist/assets/index-GeJ96uLU.css                  170.33 kB │ gzip:    27.08 kB
+dist/assets/protocol-C9ObyGGF.js                  0.13 kB │ gzip:     0.14 kB │ map:     7.51 kB
+dist/assets/route-OVmr8ImM.js                     8.51 kB │ gzip:     3.98 kB │ map:    29.62 kB
+dist/assets/sprengplatz-BRBdjGRP.js              10.48 kB │ gzip:     4.68 kB │ map:    36.62 kB
+dist/assets/lagoonPlants-xwNOPOtH.js             12.47 kB │ gzip:     5.12 kB │ map:    47.85 kB
+dist/assets/lagoon-plant-models-r4YDhZZM.js      52.19 kB │ gzip:    15.35 kB │ map:   133.55 kB
+dist/assets/surface-lab-olWrjPcl.js              53.76 kB │ gzip:    17.46 kB │ map:   208.06 kB
+dist/assets/browserBridge-Bl0kBsaZ.js            61.65 kB │ gzip:    14.03 kB │ map:   179.80 kB
+dist/assets/compactTerrainApply-DMPyu4gR.js     113.69 kB │ gzip:    35.97 kB │ map:   401.67 kB
+dist/assets/backend-5fg3-DoK.js                 130.28 kB │ gzip:    34.08 kB │ map:   469.98 kB
+dist/assets/engine-v2-CB-jy23e.js               151.11 kB │ gzip:    54.68 kB │ map:   265.46 kB
+dist/assets/hvpBootstrap-B9C1970t.js            363.16 kB │ gzip:   111.24 kB │ map: 1,178.09 kB
+dist/assets/index-Dm94Jon_.js                 1,408.00 kB │ gzip:   373.79 kB │ map: 5,890.43 kB
+dist/assets/mainThreadPhysics-CnGnYxxT.js     4,683.05 kB │ gzip: 1,742.44 kB │ map: 5,785.29 kB
+
+[PLUGIN_TIMINGS] Your build spent significant time in plugin `cifi-owned-physical-file-identity`. See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.23s
+> weltraum-browser@0.1.0 postbuild
+> node scripts/r05Build.mjs verify
+
+{
+  "labArtifactId": "rapier-0.21.0-phy01.migration2:positive-margin-r05:f26e8ca898782fc1d903971bfa5c71a4b92bd7ed4c32df05e677faee9e18d0bb",
+  "worker": "physicsWorker-Cb4c_FB-.js",
+  "workerSha256": "47075785b457cac4af009e44235ac150389d7a8f347ee9fde889e26d15fcf66d",
+  "binary": "rapier_wasm3d_bg-B0dwcyb_.wasm",
+  "wasmSha256": "f26e8ca898782fc1d903971bfa5c71a4b92bd7ed4c32df05e677faee9e18d0bb"
+}

@@ -1,0 +1,106 @@
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: struct `Changes` is never constructed
+   --> src\structure.rs:508:12
+    |
+508 | pub struct Changes {
+    |            ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `apply` is never used
+    --> src\structure.rs:1012:12
+     |
+ 647 | impl Terrain {
+     | ------------ method in this implementation
+...
+1012 |     pub fn apply(&mut self, changes: &Changes) -> AppliedChanges {
+     |            ^^^^^
+
+warning: `hestia-core` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 35.76s
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          0551C139C95CDF8E952F5142D909548E6902C9A874EF0BC522ECF6D958EC3DC3       E:\DEV\Weltraum-Spiel\City33-RX\…
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: struct `Changes` is never constructed
+   --> src\structure.rs:508:12
+    |
+508 | pub struct Changes {
+    |            ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `apply` is never used
+    --> src\structure.rs:1012:12
+     |
+ 647 | impl Terrain {
+     | ------------ method in this implementation
+...
+1012 |     pub fn apply(&mut self, changes: &Changes) -> AppliedChanges {
+     |            ^^^^^
+
+warning: `hestia-core` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 36.67s
+SHA256          5726B5A9B967833FEE3228084BF313A041EFD5B8452CE302B3DEB8B965640076       E:\DEV\Weltraum-Spiel\City33-RX\…
+warning: unused import: `crate::geometry::ColliderHandle`
+  --> vendor\rapier-r03\crates\rapier3d\..\..\src\pipeline\physics_pipeline\substep.rs:11:5
+   |
+11 | use crate::geometry::ColliderHandle;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rapier3d` (lib) generated 1 warning (run `cargo fix --lib -p rapier3d` to apply 1 suggestion)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: struct `Changes` is never constructed
+   --> src\structure.rs:508:12
+    |
+508 | pub struct Changes {
+    |            ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `apply` is never used
+    --> src\structure.rs:1012:12
+     |
+ 647 | impl Terrain {
+     | ------------ method in this implementation
+...
+1012 |     pub fn apply(&mut self, changes: &Changes) -> AppliedChanges {
+     |            ^^^^^
+
+warning: `hestia-core` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 35.77s
+SHA256          EDDBF4E94D4824216EC42A249E730D5576381058CBBC8F8526BC33EF848B8E40       E:\DEV\Weltraum-Spiel\City33-RX\…
+warning: unused import: `crate::geometry::ColliderHandle`
+  --> vendor\rapier-r03\crates\rapier3d\..\..\src\pipeline\physics_pipeline\substep.rs:11:5
+   |
+11 | use crate::geometry::ColliderHandle;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rapier3d` (lib) generated 1 warning (run `cargo fix --lib -p rapier3d` to apply 1 suggestion)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: struct `Changes` is never constructed
+   --> src\structure.rs:508:12
+    |
+508 | pub struct Changes {
+    |            ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `apply` is never used
+    --> src\structure.rs:1012:12
+     |
+ 647 | impl Terrain {
+     | ------------ method in this implementation
+...
+1012 |     pub fn apply(&mut self, changes: &Changes) -> AppliedChanges {
+     |            ^^^^^
+
+warning: `hestia-core` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 31.93s
+SHA256          515E1A93BC43FB85EB5C081DDC4A290BA558AAD40A01E1C14790D1194F74A1D7       E:\DEV\Weltraum-Spiel\City33-RX\…
+

@@ -1,8 +1,24 @@
 use super::*;
 use crate::stability::Separation;
 use crate::structure::{BLOCK_CELLS, SearchSeeds};
+use crate::voxel_scene::CityTerrainLoad;
 
-pub(crate) type LoadFailure = (TerrainKind, usize, usize);
+#[derive(Clone, Debug)]
+pub(crate) enum LoadFailure {
+    Input(String),
+    Unstable(TerrainKind, usize, usize),
+}
+
+impl LoadFailure {
+    pub(crate) fn describe(self, source: &str) -> String {
+        match self {
+            Self::Input(error) => error,
+            Self::Unstable(_scene, faces, unsupported) => format!(
+                "{source} has unstable initial geometry: {faces} released faces, {unsupported} unsupported cells"
+            ),
+        }
+    }
+}
 
 #[derive(Clone, Copy)]
 enum LoadPhase {
@@ -13,6 +29,10 @@ enum LoadPhase {
     Colliders,
     Seams,
     Physics,
+    #[cfg(target_arch = "wasm32")]
+    PhysicsWarmup,
+    #[cfg(target_arch = "wasm32")]
+    RetirementWarmup,
     Ready,
 }
 
@@ -27,6 +47,7 @@ pub(crate) struct WorldLoader {
     pub(super) dirty_blocks: BTreeSet<Cell>,
     pub(super) timings: ConstructionTimings,
     pub(super) unspawned_stock: Stock,
+    city_input: Option<CityTerrainLoad<Vec<u8>>>,
     keys: Vec<Cell>,
     validation: Option<StabilitySearch>,
     settle: bool,
@@ -58,8 +79,10 @@ impl WorldLoader {
                 unspawned_stock.add(Stock::from_voxels(cells));
             }
         }
+        let preparation_ms = now_ms() - started;
         let timings = ConstructionTimings {
-            input_preparation_ms: now_ms() - started,
+            input_preparation_ms: preparation_ms,
+            input_preparation_peak_slice_ms: preparation_ms,
             ..ConstructionTimings::default()
         };
         Self {
@@ -73,6 +96,7 @@ impl WorldLoader {
             dirty_blocks: BTreeSet::new(),
             timings,
             unspawned_stock,
+            city_input: None,
             keys,
             validation,
             settle,
@@ -85,20 +109,49 @@ impl WorldLoader {
         }
     }
 
+    pub(super) fn city(config: WorldConfig, bytes: Vec<u8>) -> Result<Self, String> {
+        let started = now_ms();
+        let city_input = CityTerrainLoad::new(bytes)?;
+        let mut loader = Self::new(config, Terrain::default(), None, false, started);
+        loader.city_input = Some(city_input);
+        Ok(loader)
+    }
+
     pub(crate) fn advance(&mut self, units: usize) -> Result<bool, LoadFailure> {
-        if let Some(rejected) = self.rejected {
-            return Err(rejected);
+        if let Some(rejected) = &self.rejected {
+            return Err(rejected.clone());
         }
         let started = now_ms();
         let mut work = WorkBudget::new(units);
-        let result = self.advance_phases(&mut work);
+        let input_slice = self.city_input.is_some();
+        let result = if input_slice {
+            self.advance_city_input(&mut work)
+        } else {
+            self.advance_phases(&mut work)
+        };
+        let elapsed_ms = now_ms() - started;
+        if input_slice {
+            self.timings.input_preparation_ms += elapsed_ms;
+            self.timings.input_preparation_peak_slice_ms =
+                self.timings.input_preparation_peak_slice_ms.max(elapsed_ms);
+            self.timings.input_preparation_slice_count += 1;
+        }
         self.timings.slice_count += 1;
         self.timings.peak_slice_work_units = self.timings.peak_slice_work_units.max(work.used());
-        self.timings.peak_slice_ms = self.timings.peak_slice_ms.max(now_ms() - started);
-        if let Err(failure) = result {
-            self.rejected = Some(failure);
+        self.timings.peak_slice_ms = self.timings.peak_slice_ms.max(elapsed_ms);
+        if let Err(failure) = &result {
+            self.rejected = Some(failure.clone());
         }
         result
+    }
+
+    fn advance_city_input(&mut self, work: &mut WorkBudget) -> Result<bool, LoadFailure> {
+        let input = self.city_input.as_mut().unwrap();
+        if input.advance(work).map_err(LoadFailure::Input)? {
+            (self.terrain, self.keys) = self.city_input.take().unwrap().finish();
+        }
+        // Keep the entire call attributable to input, including its final handoff.
+        Ok(false)
     }
 
     fn advance_phases(&mut self, work: &mut WorkBudget) -> Result<bool, LoadFailure> {
@@ -120,7 +173,9 @@ impl WorldLoader {
                     self.timings.standing_validation_ms += now_ms() - started;
                     let Some(separation) = separation else { return Ok(false); };
                     if !self.settle && (!separation.faces.is_empty() || separation.unsupported_cells != 0) {
-                        return Err((self.config.terrain, separation.faces.len(), separation.unsupported_cells));
+                        return Err(LoadFailure::Unstable(
+                            self.config.terrain, separation.faces.len(), separation.unsupported_cells,
+                        ));
                     }
                     let next = if separation.unsupported_cells != 0 {
                         LoadPhase::SettlementSeeds
@@ -172,6 +227,49 @@ impl WorldLoader {
                     }
                     self.physics.step();
                     self.timings.initial_physics_ms = now_ms() - started;
+                    #[cfg(target_arch = "wasm32")]
+                    {
+                        self.transition(LoadPhase::PhysicsWarmup);
+                        return Ok(false);
+                    }
+                    #[cfg(not(target_arch = "wasm32"))]
+                    self.transition(LoadPhase::Ready);
+                }
+                #[cfg(target_arch = "wasm32")]
+                LoadPhase::PhysicsWarmup => {
+                    if !work.try_charge(1) {
+                        return Ok(false);
+                    }
+                    // This probe warms the module's code and Rayon entry points.
+                    // Its bodies, colliders and solver state never enter the loaded world.
+                    static WARMED: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+                    WARMED.get_or_init(|| {
+                        let probe = warm_rapier();
+                        self.timings.physics_warmup_ms = now_ms() - started;
+                        self.timings.physics_warmup_free_flight_ms = probe.free_flight_ms;
+                        self.timings.physics_warmup_contacts_ms = probe.contacts_ms;
+                        self.timings.physics_warmup_contact_points = probe.contact_points;
+                        self.timings.physics_warmup_body_contact_points = probe.body_contact_points;
+                    });
+                    self.transition(LoadPhase::RetirementWarmup);
+                    return Ok(false);
+                }
+                #[cfg(target_arch = "wasm32")]
+                LoadPhase::RetirementWarmup => {
+                    if !work.try_charge(1) {
+                        return Ok(false);
+                    }
+                    // Compile the actual raster and atomic return path with a
+                    // small disposable world. No scene body or clock is touched.
+                    static WARMED: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+                    WARMED.get_or_init(|| {
+                        let probe = warm_retirement();
+                        self.timings.retirement_warmup_ms = now_ms() - started;
+                        self.timings.retirement_warmup_contact_points = probe.contact_points;
+                        self.timings.retirement_warmup_blocked_cells = probe.blocked_cells;
+                        self.timings.retirement_warmup_terrain_cells = probe.terrain_cells;
+                        self.timings.retirement_warmup_balanced = probe.balanced;
+                    });
                     self.transition(LoadPhase::Ready);
                 }
                 LoadPhase::Ready => return Ok(true),
@@ -297,6 +395,28 @@ impl WorldLoader {
 mod tests {
     use super::*;
 
+    #[test]
+    fn retirement_warmup_reaches_blocked_voxel_raster_and_balanced_terrain_commit() {
+        let warmup = warm_retirement();
+        assert!(warmup.contact_points > 0);
+        assert!(warmup.blocked_cells > 0);
+        assert_eq!(warmup.terrain_cells, 4);
+        assert!(warmup.balanced);
+    }
+
+    #[test]
+    fn warmup_reaches_active_voxel_contacts_without_changing_the_loaded_world() {
+        let mut terrain = Terrain::default();
+        terrain.insert_ground(Voxel { cell: WORLD_ORIGIN, material_id: 1 });
+        let world = WorldLoader::new(config(), terrain, None, false, now_ms()).complete().unwrap();
+        let before = world.state_hash();
+        let warmup = warm_rapier();
+        assert!(warmup.body_contact_points > 0);
+        assert!(warmup.contact_points > warmup.body_contact_points);
+        assert!(warmup.free_flight_ms.is_finite() && warmup.contacts_ms.is_finite());
+        assert_eq!(world.state_hash(), before);
+    }
+
     fn fixture() -> Terrain {
         let mut terrain = Terrain::default();
         for x in 14..19 {
@@ -311,17 +431,48 @@ mod tests {
     }
 
     #[test]
+    fn city_input_is_bounded_and_bad_bytes_never_reach_a_world() {
+        let bytes = include_bytes!("../../../../apps/weltraum-browser/src/engine-v2/city/city-block.bin");
+        let mut loader = World::city_loader(crate::DEFAULT_SEED, bytes.to_vec()).unwrap();
+        let mut slices = 0;
+        while loader.city_input.is_some() {
+            assert!(!loader.advance(768).unwrap());
+            slices += 1;
+        }
+        assert!(slices * 768 * 16 >= 2_946_022);
+        assert_eq!(loader.timings.input_preparation_slice_count, slices);
+        assert_eq!(loader.timings.peak_slice_work_units, 768);
+        assert!(loader.timings.input_preparation_peak_slice_ms <= loader.timings.input_preparation_ms);
+        let stock = loader.terrain.stock();
+        assert_eq!((stock.cells, stock.mass_kg), (2_946_022, 14_988_678.320_312_5));
+        assert_eq!(loader.keys.len(), 1_534);
+        assert_eq!(loader.keys, loader.terrain.block_keys());
+        assert!(loader.finish().is_none());
+
+        let mut bad = bytes.to_vec();
+        *bad.last_mut().unwrap() ^= 1;
+        let mut rejected = World::city_loader(crate::DEFAULT_SEED, bad).unwrap();
+        assert!(!rejected.advance(768).unwrap());
+        for _ in 0..2 {
+            let error = rejected.advance(768).unwrap_err();
+            assert_eq!(error.describe("city"), "unrecognized S01 geometry for the city material catalog");
+        }
+        assert_eq!(rejected.terrain.stock().cells, 0);
+        assert!(rejected.finish().is_none());
+    }
+
+    #[test]
     fn loading_rejects_strict_imports_before_handoff() {
         let create = || WorldLoader::new(config(), fixture(), None, false, now_ms());
         assert!(create().finish().is_none());
-        assert!(matches!(World::from_terrain(config(), fixture(), None), Err((_, 0, 1))));
+        assert!(matches!(World::from_terrain(config(), fixture(), None), Err(LoadFailure::Unstable(_, 0, 1))));
         let mut loader = create();
         let verdict = (0..1000).find_map(|_| match loader.advance(17) {
             Ok(false) => None,
             result => Some(result),
         });
-        assert!(matches!(verdict, Some(Err((_, 0, 1)))));
-        assert!(matches!(loader.advance(17), Err((_, 0, 1))));
+        assert!(matches!(verdict, Some(Err(LoadFailure::Unstable(_, 0, 1)))));
+        assert!(matches!(loader.advance(17), Err(LoadFailure::Unstable(_, 0, 1))));
         assert!(loader.finish().is_none());
     }
 

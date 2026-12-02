@@ -1,0 +1,13 @@
+cargo test --manifest-path engine/hestia-core/Cargo.toml --release --locked --lib physics::tests::hall_retirement_comparison -- --exact --ignored --nocapture
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 12.35s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-2c3c0bbfa19777ef.exe)
+
+running 1 test
+hall cuts=false end=720 firstReturn=Some(385) lastReturn=Some(385) first146Returns=None lastMove=291 peakPenetration=0.0051892847 tailMotion=0 returnSteps=82 returnUnits=403992 returned=25 terrainReturned=99663 lost=687 lostKg=2415.234375 bodies=0 awake=0 pending=0/0/0 hash=eaed16b5d597133a
+hall cuts=true end=1200 firstReturn=Some(627) lastReturn=Some(1197) first146Returns=Some(1147) lastMove=982 peakPenetration=0.12509939 tailMotion=0 returnSteps=708 returnUnits=2389053 returned=167 terrainReturned=36685 lost=99 lostKg=348.046875 bodies=139 awake=0 pending=0/0/0 hash=d0b6c20eb0bdb5fa
+test physics::tests::hall_retirement_comparison ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 99 filtered out; finished in 2.73s
+
+exit=0

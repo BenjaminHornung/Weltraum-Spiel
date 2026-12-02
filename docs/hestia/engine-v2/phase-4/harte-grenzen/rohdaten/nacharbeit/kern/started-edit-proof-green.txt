@@ -1,0 +1,25 @@
+cargo test --manifest-path engine/hestia-core/Cargo.toml --release --locked --lib physics::edits::tests::started_two_block_edit_waits_for_the_overlapping_proof -- --exact --nocapture
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 12.28s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-2c3c0bbfa19777ef.exe)
+
+running 1 test
+test physics::edits::tests::started_two_block_edit_waits_for_the_overlapping_proof ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 95 filtered out; finished in 0.00s
+
+exit=0
+cargo test --manifest-path engine/hestia-core/Cargo.toml --release --locked --lib physics::edits::tests -- --nocapture
+    Finished `release` profile [optimized] target(s) in 0.54s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-2c3c0bbfa19777ef.exe)
+
+running 5 tests
+test physics::edits::tests::stale_direct_edit_candidates_do_not_pay_for_uninstalled_colliders ... ok
+test physics::edits::tests::release_invalidation_keeps_fifo_and_seeds_surviving_cells_at_original_age ... ok
+test physics::edits::tests::started_two_block_edit_waits_for_the_overlapping_proof ... ok
+test physics::edits::tests::low_budget_collider_preparation_leaves_terrain_and_shape_in_sync ... ok
+test physics::edits::tests::radius_sixteen_and_backlog_drain_in_fifo_slices ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 91 filtered out; finished in 0.03s
+
+exit=0

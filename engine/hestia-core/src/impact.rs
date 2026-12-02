@@ -104,17 +104,21 @@ pub fn sample(
         return loads;
     }
     for pair in world.contact_pairs() {
+        let manifolds = pair.solver_manifolds();
+        if manifolds.is_empty() {
+            continue;
+        }
         let handles = [pair.collider1, pair.collider2];
         let previous = handles.map(|handle| {
             world.colliders[handle]
                 .parent()
                 .and_then(|parent| motions.get(&parent))
         });
-        if previous.iter().all(|motion| motion.is_none()) || !pair.has_any_active_contact() {
+        if previous.iter().all(|motion| motion.is_none()) {
             continue;
         }
         let mut strongest: Option<ForceWitness> = None;
-        for manifold in pair.solver_manifolds() {
+        for manifold in manifolds {
             let normal = manifold.data.normal;
             let mut force = 0.0_f32;
             let mut witness = None;

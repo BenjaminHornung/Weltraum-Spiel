@@ -1,0 +1,80 @@
+{
+  "inputs": [],
+  "core": {
+    "simd": true,
+    "requested": "0",
+    "threads": 0,
+    "reason": "address",
+    "constructionTimings": {
+      "inputPreparationMs": 12.04000000283122,
+      "inputPreparationPeakSliceMs": 12.04000000283122,
+      "inputPreparationSliceCount": 0,
+      "structurePreparationMs": 15.679999988526106,
+      "standingValidationMs": 41.70500000566244,
+      "settlementPreparationMs": 0,
+      "colliderPreparationMs": 19.390000008046627,
+      "initialPhysicsMs": 3.469999998807907,
+      "physicsWarmupMs": 9.780000001192093,
+      "physicsWarmupFreeFlightMs": 6.28999999910593,
+      "physicsWarmupContactsMs": 2.824999999254942,
+      "physicsWarmupContactPoints": 8,
+      "physicsWarmupBodyContactPoints": 4,
+      "retirementWarmupMs": 3.7850000001490116,
+      "retirementWarmupContactPoints": 12,
+      "retirementWarmupBlockedCells": 4,
+      "retirementWarmupTerrainCells": 4,
+      "retirementWarmupBalanced": true,
+      "sliceCount": 461,
+      "peakSliceWorkUnits": 768,
+      "peakSliceMs": 9.780000001192093,
+      "coreTotalMs": 110.16499999910593,
+      "workerLoadCallsMs": 107.60499997437,
+      "workerPeakLoadCallMs": 12.5
+    }
+  },
+  "adapter": {
+    "vendor": "amd",
+    "device": "0x744c",
+    "architecture": "rdna-3",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false,
+    "timestampQuery": true
+  },
+  "endReplay": {
+    "format": "hestia-replay/1",
+    "seed": "17845293",
+    "terrain": "halle",
+    "terrainId": 2,
+    "haufenCount": 200,
+    "sceneVersion": "2.3d.1",
+    "materialVersion": "b5e1e31ca5d9c56b",
+    "workLimits": {
+      "workBudgetMs": 6,
+      "particleThreshold": 8,
+      "activeLimit": 240
+    },
+    "wasmSha256": "a0d62a8417f90b62ed41e88ea278eaf22d13ace1b2b609e20e9eb62f9c37ec61",
+    "simd": true,
+    "threads": 0,
+    "commands": [],
+    "endStep": 302,
+    "stateHash": "9e3570e875c314df"
+  },
+  "visible": true,
+  "begin": "2026-12-02T14:40:54.679Z",
+  "finishedAt": "2026-12-02T14:41:01.144Z",
+  "pictures": [
+    {
+      "name": "vorher",
+      "before": 3,
+      "after": 12
+    },
+    {
+      "name": "ende",
+      "before": 301,
+      "after": 308
+    }
+  ],
+  "route": "http://127.0.0.1:5188/?engineV2=einsturz&bauwerk=halle&measure=1&simd=1&kernThreads=0",
+  "chrome": "158.0.8127.89"
+}

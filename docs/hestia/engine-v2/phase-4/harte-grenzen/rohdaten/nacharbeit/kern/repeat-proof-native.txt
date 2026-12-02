@@ -1,0 +1,24 @@
+Native test: physics::tests::proved_walk_keeps_its_age_through_materialization_and_overlapping_edit
+
+running 1 test
+test physics::tests::proved_walk_keeps_its_age_through_materialization_and_overlapping_edit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 91 filtered out; finished in 0.00s
+
+exit=0
+Native test: physics::tests::active_connectivity_protects_completed_detached_parts_and_carries_original_age
+
+running 1 test
+test physics::tests::active_connectivity_protects_completed_detached_parts_and_carries_original_age ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 91 filtered out; finished in 0.00s
+
+exit=0
+Native test: physics::tests::repeat_sphere_replay_is_independent_of_measured_physics_time
+
+running 1 test
+test physics::tests::repeat_sphere_replay_is_independent_of_measured_physics_time ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 91 filtered out; finished in 10.38s
+
+exit=0

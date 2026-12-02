@@ -1,0 +1,20 @@
+{
+  "format": "hestia-replay/1",
+  "seed": "17845293",
+  "terrain": "sprengplatz",
+  "terrainId": 0,
+  "haufenCount": 200,
+  "sceneVersion": "2.3d.1",
+  "materialVersion": "b5e1e31ca5d9c56b",
+  "workLimits": {
+    "workBudgetMs": 6,
+    "particleThreshold": 8,
+    "activeLimit": 150
+  },
+  "wasmSha256": "2cbad26544dce52a215e42c8ca19c2a02bdd48d10d2f94ed96f441c3c8c68ef6",
+  "simd": true,
+  "threads": 6,
+  "commands": [],
+  "endStep": 793,
+  "stateHash": "bd828bd889a84ffa"
+}
