@@ -1,0 +1,335 @@
+use rapier3d::prelude::*;
+use std::time::Instant;
+
+const CELL: f32 = 0.125;
+
+fn world() -> (PhysicsWorld, Vec<RigidBodyHandle>) {
+    let mut w = PhysicsWorld::new();
+    w.integration_parameters.dt = 1.0 / 60.0;
+    let mut floor = vec![];
+    for x in 0..32 { for y in 0..2 { for z in 0..32 { floor.push(IVector::new(x, y, z)); } } }
+    // Randwand (Teil derselben Voxel-Form), damit nichts herunterfaellt
+    for x in 0..32 { for z in 0..32 { if x == 0 || x == 31 || z == 0 || z == 31 { for y in 2..20 { floor.push(IVector::new(x, y, z)); } } } }
+    w.insert(
+        RigidBodyBuilder::fixed().translation(Vector::new(-2.0, -0.25, -2.0)),
+        ColliderBuilder::voxels(Vector::splat(CELL), &floor).friction(0.8),
+    );
+    let mut cube = vec![];
+    for x in 0..4 { for y in 0..4 { for z in 0..4 { cube.push(IVector::new(x, y, z)); } } }
+    let mut seed: u32 = 12345;
+    let mut rnd = move || { seed = seed.wrapping_mul(1664525).wrapping_add(1013904223); (seed >> 8) as f32 / 16777216.0 };
+    let mut hs = vec![];
+    for i in 0..10 {
+        let cx = -1.4 + (i % 5) as f32 * 0.7;
+        let cz = -0.4 + (i / 5) as f32 * 0.8;
+        for k in 0..2 {
+            let p = Vector::new(cx + rnd() * 0.15, 0.3 + k as f32 * (0.9 + rnd()) + rnd() * 1.5, cz + rnd() * 0.15);
+            let rot = Vector::new(rnd() * 0.4, rnd() * 0.4, rnd() * 0.4);
+            let (h, _) = w.insert(
+                RigidBodyBuilder::dynamic().translation(p).rotation(rot)
+                    .gyroscopic_forces_enabled(false).linear_damping(0.35).angular_damping(2.0),
+                ColliderBuilder::voxels(Vector::splat(CELL), &cube).friction(0.8).density(1000.0),
+            );
+            hs.push(h);
+        }
+    }
+    (w, hs)
+}
+
+fn state(w: &PhysicsWorld, hs: &[RigidBodyHandle]) -> Vec<u32> {
+    let mut v = vec![];
+    for h in hs {
+        let b = &w.bodies[*h];
+        v.extend(b.translation().to_array().map(f32::to_bits));
+        v.extend(b.rotation().to_array().map(f32::to_bits));
+        v.extend(b.linvel().to_array().map(f32::to_bits));
+        v.extend(b.angvel().to_array().map(f32::to_bits));
+    }
+    v
+}
+fn awake(w: &PhysicsWorld, hs: &[RigidBodyHandle]) -> usize { hs.iter().filter(|h| !w.bodies[**h].is_sleeping()).count() }
+
+fn run(label: &str, sleep_first: bool, json: bool) {
+    println!("=== {label} ===");
+    let (mut a, hs) = world();
+    let mut n = 0;
+    if sleep_first {
+        while awake(&a, &hs) > 0 && n < 5000 { a.step(); n += 1; }
+        println!("alle schlafen nach Schritt {n} (wach: {})", awake(&a, &hs));
+    } else {
+        for _ in 0..120 { a.step(); n += 1; }
+        println!("nach {n} Schritten wach: {}", awake(&a, &hs));
+    }
+    let t = Instant::now();
+    let bytes: Vec<u8> = if json { serde_json::to_vec(&a).unwrap() } else { bincode::serialize(&a).unwrap() };
+    let t_save = t.elapsed();
+    let t = Instant::now();
+    let mut b: PhysicsWorld = if json { serde_json::from_slice(&bytes).unwrap() } else { bincode::deserialize(&bytes).unwrap() };
+    let t_load = t.elapsed();
+    println!("Format {} Bytes {} speichern {:?} laden {:?}", if json {"json"} else {"bincode"}, bytes.len(), t_save, t_load);
+    println!("Zustand direkt nach Laden gleich: {}", state(&a, &hs) == state(&b, &hs));
+    if sleep_first {
+        let imp = Vector::new(0.3, 2.0, 0.1);
+        a.bodies[hs[7]].apply_impulse(imp, true);
+        b.bodies[hs[7]].apply_impulse(imp, true);
+    }
+    let mut first_bad = None;
+    let mut first_ser = None;
+    let mut maxd = 0u32;
+    let mut hs = hs;
+    for s in 1..=300 {
+        if s == 50 {
+            let mut cube = vec![];
+            for x in 0..4 { for y in 0..4 { for z in 0..4 { cube.push(IVector::new(x, y, z)); } } }
+            let mk = || (RigidBodyBuilder::dynamic().translation(Vector::new(0.05, 2.0, 0.02)).gyroscopic_forces_enabled(false).linear_damping(0.35).angular_damping(2.0), ColliderBuilder::voxels(Vector::splat(CELL), &cube).friction(0.8).density(1000.0));
+            let (b1, c1) = mk(); let (b2, c2) = mk();
+            let (ha, _) = a.insert(b1, c1); let (hb, _) = b.insert(b2, c2);
+            assert_eq!(ha, hb);
+            hs.push(ha);
+        }
+        a.step(); b.step();
+        let (sa, sb) = (state(&a, &hs), state(&b, &hs));
+        if sa != sb && first_bad.is_none() {
+            first_bad = Some(s);
+            let idx = sa.iter().zip(&sb).position(|(x, y)| x != y).unwrap();
+            println!("erste Abweichung Schritt {s}: Körper {} Feld {} (0-2 Lage,3-6 Drehung,7-9 v,10-12 w) a={:e} b={:e}",
+                idx / 13, idx % 13, f32::from_bits(sa[idx]), f32::from_bits(sb[idx]));
+        }
+        if sa != sb {
+            for (x, y) in sa.iter().zip(&sb) { let d = (f32::from_bits(*x) - f32::from_bits(*y)).abs().to_bits(); if f32::from_bits(d) > f32::from_bits(maxd) { maxd = d; } }
+        }
+        if first_ser.is_none() {
+            let (x, y) = (bincode::serialize(&a).unwrap(), bincode::serialize(&b).unwrap());
+            if x != y { first_ser = Some(s); println!("erster Schritt mit unterschiedlichem Gesamt-Snapshot: {s}"); }
+        }
+    }
+    println!("bitgleich ueber 300 Schritte: {} (erste Abweichung {:?}, groesste Differenz {:e})", first_bad.is_none(), first_bad, f32::from_bits(maxd));
+    println!("Snapshot-Bytes gleich in allen Schritten: {}", first_ser.is_none());
+    println!("wach a/b am Ende: {}/{}", awake(&a, &hs), awake(&b, &hs));
+}
+
+fn parts(w: &PhysicsWorld) -> Vec<(&'static str, Vec<u8>)> {
+    vec![
+        ("gravity", bincode::serialize(&w.gravity).unwrap()),
+        ("integration_parameters", bincode::serialize(&w.integration_parameters).unwrap()),
+        ("islands", bincode::serialize(&w.islands).unwrap()),
+        ("broad_phase", bincode::serialize(&w.broad_phase).unwrap()),
+        ("narrow_phase", bincode::serialize(&w.narrow_phase).unwrap()),
+        ("bodies", bincode::serialize(&w.bodies).unwrap()),
+        ("colliders", bincode::serialize(&w.colliders).unwrap()),
+        ("impulse_joints", bincode::serialize(&w.impulse_joints).unwrap()),
+        ("multibody_joints", bincode::serialize(&w.multibody_joints).unwrap()),
+        ("soft_bodies", bincode::serialize(&w.soft_bodies).unwrap()),
+    ]
+}
+fn diag() {
+    println!("=== Diagnose: welche Teile des Snapshots unterscheiden sich ===");
+    let (mut a, hs) = world();
+    for _ in 0..120 { a.step(); }
+    let bytes = bincode::serialize(&a).unwrap();
+    let mut b: PhysicsWorld = bincode::deserialize(&bytes).unwrap();
+    let b0: PhysicsWorld = bincode::deserialize(&bytes).unwrap();
+    let again = bincode::serialize(&b).unwrap();
+    println!("sofort nach Laden: Re-Serialisierung gleich Original: {}", again == bytes);
+    for (n, (x, y)) in parts(&a).iter().zip(parts(&b).iter()).map(|(x, y)| (x.0, (&x.1, &y.1))) { if x != y { println!("  Teil {n} anders (Laenge {} vs {})", x.len(), y.len()); } }
+    for s in 1..=3 {
+        a.step(); b.step();
+        println!("nach Schritt {s}: Zustand gleich {}", state(&a, &hs) == state(&b, &hs));
+        for (n, (x, y)) in parts(&a).iter().zip(parts(&b).iter()).map(|(x, y)| (x.0, (&x.1, &y.1))) { if x != y {
+            let off = x.iter().zip(y.iter()).position(|(p, q)| p != q);
+            println!("  Teil {n} anders (Laenge {} vs {}, erstes Byte {:?})", x.len(), y.len(), off); } }
+    }
+    {
+        let a0: PhysicsWorld = bincode::deserialize(&bytes).unwrap(); // == Original (frisch aus Bytes)
+        println!("-- Vergleich Original(a, nach 3 Schritten ignoriert) : hier 'orig' = Welt vor Speichern wird unten neu gebaut");
+        let _ = a0;
+    }
+    let c: PhysicsWorld = bincode::deserialize(&bytes).unwrap();
+    let (pb, pc) = (parts(&b0), parts(&c));
+    println!("zwei Ladungen derselben Bytes: Teile gleich: {}", pb.iter().zip(&pc).all(|(x, y)| x.1 == y.1));
+    println!("Serialisierung zweimal desselben Objekts gleich: {}", bincode::serialize(&a).unwrap() == bincode::serialize(&a).unwrap());
+    {
+        let (x, y) = (&parts(&a)[4].1, &parts(&b0)[4].1);
+        let (mut xs, mut ys) = (x.clone(), y.clone()); xs.sort(); ys.sort();
+        let nd = x.iter().zip(y.iter()).filter(|(p, q)| p != q).count();
+        println!("narrow_phase: {} von {} Bytes verschieden; als Bytemenge gleich (nur Reihenfolge): {}", nd, x.len(), xs == ys);
+    }
+    // welcher Koerper bleibt wach
+    let (mut c, hs) = world();
+    for _ in 0..1500 { c.step(); }
+    for (i, h) in hs.iter().enumerate() { let r = &c.bodies[*h]; if !r.is_sleeping() { println!("wach nach 1500: Koerper {i} pos {:?} v {:?} w {:?}", r.translation(), r.linvel(), r.angvel()); } }
+}
+
+fn diag2() {
+    println!("=== Diagnose2: Narrow-Phase direkt vor Speichern vs direkt nach Laden ===");
+    let (mut a, _hs) = world();
+    for _ in 0..120 { a.step(); }
+    let bytes = bincode::serialize(&a).unwrap();
+    let b: PhysicsWorld = bincode::deserialize(&bytes).unwrap();
+    for ((n, x), (_, y)) in a.narrow_phase.dbg_parts().iter().zip(b.narrow_phase.dbg_parts().iter()) {
+        println!("  {n}: Laenge {} / {} gleich={}", x.len(), y.len(), x == y);
+    }
+    let (pa, pb): (Vec<_>, Vec<_>) = (a.narrow_phase.contact_pairs().collect(), b.narrow_phase.contact_pairs().collect());
+    println!("  Paare {} / {}", pa.len(), pb.len());
+    let mut cnt = std::collections::BTreeMap::new();
+    for (x, y) in pa.iter().zip(pb.iter()) {
+        for ((n, p), (_, q)) in x.dbg_parts().iter().zip(y.dbg_parts().iter()) { if p != q { *cnt.entry(*n).or_insert(0) += 1; } }
+    }
+    println!("  Paar-Teile, die abweichen (Anzahl Paare): {:?}", cnt);
+    let mut shown = 0;
+    for (x, y) in pa.iter().zip(pb.iter()) {
+        for ((n, p), (_, q)) in x.dbg_parts().iter().zip(y.dbg_parts().iter()) { if p != q && shown < 4 {
+            shown += 1;
+            println!("  Beispiel {n}: Laenge {} / {}, erstes abweichendes Byte {:?}", p.len(), q.len(), p.iter().zip(q.iter()).position(|(i, j)| i != j));
+        } }
+    }
+}
+
+fn scene_c() -> (PhysicsWorld, Vec<RigidBodyHandle>, Vec<ColliderHandle>) {
+    let mut w = PhysicsWorld::new();
+    w.integration_parameters.dt = 1.0 / 60.0;
+    let mut chs = vec![];
+    for (cx, cz) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
+        let mut v = vec![];
+        for x in 0..16 { for y in 0..4 { for z in 0..16 { v.push(IVector::new(x, y, z)); } } }
+        let h = w.colliders.insert(ColliderBuilder::voxels(Vector::splat(CELL), &v).friction(0.8)
+            .translation(Vector::new(-2.0 + cx as f32 * 2.0, -0.5, -2.0 + cz as f32 * 2.0)));
+        chs.push(h);
+    }
+    // Nahtstellen verbinden wie der Kern (propagate_voxel_change), +x und +z Nachbarn
+    for (i, j, shift) in [(0usize, 1usize, IVector::new(16, 0, 0)), (2, 3, IVector::new(16, 0, 0)), (0, 2, IVector::new(0, 0, 16)), (1, 3, IVector::new(0, 0, 16))] {
+        let (a, b) = w.colliders.get_pair_mut(chs[i], chs[j]);
+        let (a, b) = (a.unwrap().shape_mut().as_voxels_mut().unwrap(), b.unwrap().shape_mut().as_voxels_mut().unwrap());
+        for u in 0..16 { for y in 0..16 {
+            let local = if shift.x != 0 { IVector::new(15, y, u) } else { IVector::new(u, y, 15) };
+            a.propagate_voxel_change(b, local, shift);
+        } }
+    }
+    let mut cube = vec![];
+    for x in 0..4 { for y in 0..4 { for z in 0..4 { cube.push(IVector::new(x, y, z)); } } }
+    let mut seed: u32 = 777;
+    let mut rnd = move || { seed = seed.wrapping_mul(1664525).wrapping_add(1013904223); (seed >> 8) as f32 / 16777216.0 };
+    let mut hs = vec![];
+    for i in 0..20 {
+        let p = Vector::new(-0.8 + (i % 5) as f32 * 0.4 + rnd() * 0.1, 0.4 + (i / 5) as f32 * 0.7 + rnd() * 1.2, -0.6 + (i / 5) as f32 * 0.3 + rnd() * 0.2);
+        let rot = Vector::new(rnd() * 0.5, rnd() * 0.5, rnd() * 0.5);
+        let (h, _) = w.insert(RigidBodyBuilder::dynamic().translation(p).rotation(rot).gyroscopic_forces_enabled(false)
+            .linear_damping(0.35).angular_damping(2.0),
+            ColliderBuilder::voxels(Vector::splat(CELL), &cube).friction(0.8).density(1000.0));
+        hs.push(h);
+    }
+    (w, hs, chs)
+}
+
+fn run_c(reload_every: usize, label: &str) {
+    println!("=== C {label}: Gelaende 2x2 verbundene Bloecke, b wird alle {reload_every} Schritte neu geladen ===");
+    let (mut a, mut hs, chs) = scene_c();
+    let mut b: PhysicsWorld = bincode::deserialize(&bincode::serialize(&a).unwrap()).unwrap();
+    let (mut tsave, mut tload, mut nbytes, mut nreload) = (0f64, 0f64, 0usize, 0usize);
+    let mut bad = None;
+    for s in 1..=600usize {
+        for w in [&mut a, &mut b] {
+            if s == 100 { // Loch ins Gelaende (Block 0, weit weg von Naht)
+                let c = w.colliders.get_mut(chs[0]).unwrap();
+                let v = c.shape_mut().as_voxels_mut().unwrap();
+                for x in 3..9 { for z in 3..9 { for y in 0..4 { v.set_voxel(IVector::new(x, y, z), false); } } }
+            }
+            if s == 250 { w.bodies[hs[3]].apply_impulse(Vector::new(0.5, 3.0, 0.2), true); }
+        }
+        if s == 150 {
+            let mut cube = vec![];
+            for x in 0..4 { for y in 0..4 { for z in 0..4 { cube.push(IVector::new(x, y, z)); } } }
+            let mk = || (RigidBodyBuilder::dynamic().translation(Vector::new(0.3, 2.0, 0.1)).gyroscopic_forces_enabled(false).linear_damping(0.35).angular_damping(2.0),
+                ColliderBuilder::voxels(Vector::splat(CELL), &cube).friction(0.8).density(1000.0));
+            let (x1, y1) = mk(); let (x2, y2) = mk();
+            let (ha, _) = a.insert(x1, y1); let (hb, _) = b.insert(x2, y2); assert_eq!(ha, hb); hs.push(ha);
+        }
+        if s == 400 { // Koerper entfernen
+            let h = hs[5];
+            a.remove_body_with_colliders(h, true); b.remove_body_with_colliders(h, true);
+            hs.retain(|x| *x != h);
+        }
+        a.step(); b.step();
+        if reload_every > 0 && s % reload_every == 0 {
+            let t = Instant::now(); let by = bincode::serialize(&b).unwrap(); tsave += t.elapsed().as_secs_f64();
+            let t = Instant::now(); b = bincode::deserialize(&by).unwrap(); tload += t.elapsed().as_secs_f64();
+            nbytes = by.len(); nreload += 1;
+        }
+        let (sa, sb) = (state(&a, &hs), state(&b, &hs));
+        if sa != sb && bad.is_none() {
+            let idx = sa.iter().zip(&sb).position(|(x, y)| x != y).unwrap();
+            bad = Some(s);
+            println!("ERSTE ABWEICHUNG Schritt {s}: Koerper-Index {} Feld {} a={:e} b={:e}", idx / 13, idx % 13, f32::from_bits(sa[idx]), f32::from_bits(sb[idx]));
+        }
+        if s == 120 || s == 300 || s == 600 { println!("Schritt {s}: wach a={} b={} bitgleich bisher={}", awake(&a, &hs), awake(&b, &hs), bad.is_none()); }
+    }
+    println!("ERGEBNIS: bitgleich ueber 600 Schritte mit {nreload} Neuladungen: {}", bad.is_none());
+    if nreload > 0 { println!("Mittel speichern {:.1} us, laden {:.1} us, Bytes {}", tsave / nreload as f64 * 1e6, tload / nreload as f64 * 1e6, nbytes); }
+}
+
+fn control() {
+    println!("=== Negativ-Kontrolle: Narrow-Phase beim Neuladen verwerfen / Inseln verwerfen ===");
+    for mode in 0..3 {
+        let (mut a, hs, _chs) = scene_c();
+        let mut b: PhysicsWorld = bincode::deserialize(&bincode::serialize(&a).unwrap()).unwrap();
+        let mut bad = None;
+        for s in 1..=300usize {
+            a.step(); b.step();
+            if s == 90 {
+                let by = bincode::serialize(&b).unwrap();
+                b = bincode::deserialize(&by).unwrap();
+                match mode { 0 => b.narrow_phase = NarrowPhase::new(), 1 => b.islands = IslandManager::new(), _ => {} }
+            }
+            if bad.is_none() && state(&a, &hs) != state(&b, &hs) { bad = Some(s); }
+        }
+        println!("Modus {} ({}): erste Abweichung {:?}", mode, ["NarrowPhase neu","Inseln neu","nur normal laden"][mode], bad);
+    }
+}
+
+fn big() {
+    println!("=== Grossversuch: 729 Gelaendebloecke 16^3 (je 4096 Zellen = 2,99 Mio) + 150 Koerper (je 539 Zellen = 80850) ===");
+    let t0 = Instant::now();
+    let mut w = PhysicsWorld::new();
+    w.integration_parameters.dt = 1.0 / 60.0;
+    let mut blk = vec![];
+    for x in 0..16 { for y in 0..16 { for z in 0..16 { blk.push(IVector::new(x, y, z)); } } }
+    for bx in 0..27 { for bz in 0..27 {
+        w.colliders.insert(ColliderBuilder::voxels(Vector::splat(CELL), &blk).friction(0.8)
+            .translation(Vector::new(bx as f32 * 2.0, -2.0, bz as f32 * 2.0)));
+    } }
+    let mut body = vec![];
+    for x in 0..7 { for y in 0..7 { for z in 0..11 { body.push(IVector::new(x, y, z)); } } }
+    let mut hs = vec![];
+    for i in 0..150 {
+        let p = Vector::new(20.0 + (i % 15) as f32 * 1.2, 0.2 + (i / 15) as f32 * 1.1, 20.0 + (i / 15 % 3) as f32 * 0.4);
+        let (h, _) = w.insert(RigidBodyBuilder::dynamic().translation(p).gyroscopic_forces_enabled(false).linear_damping(0.35).angular_damping(2.0),
+            ColliderBuilder::voxels(Vector::splat(CELL), &body).friction(0.8).density(1000.0));
+        hs.push(h);
+    }
+    println!("Aufbau {:?}", t0.elapsed());
+    let t = Instant::now();
+    for _ in 0..240 { w.step(); }
+    println!("240 Schritte {:?} ({:.1} ms/Schritt), wach {}", t.elapsed(), t.elapsed().as_secs_f64() * 1000.0 / 240.0, awake(&w, &hs));
+    let t = Instant::now(); let by = bincode::serialize(&w).unwrap(); let ts = t.elapsed();
+    let t = Instant::now(); let mut b: PhysicsWorld = bincode::deserialize(&by).unwrap(); let tl = t.elapsed();
+    println!("Snapshot {} Bytes ({:.1} MB), speichern {:?}, laden {:?}", by.len(), by.len() as f64 / 1e6, ts, tl);
+    for (n, x) in parts(&w) { println!("   Teil {n}: {} Bytes", x.len()); }
+    let mut bad = None;
+    for s in 1..=120 { w.step(); b.step(); if bad.is_none() && state(&w, &hs) != state(&b, &hs) { bad = Some(s); } }
+    println!("bitgleich ueber 120 Schritte: {} ({:?}); wach {}", bad.is_none(), bad, awake(&w, &hs));
+}
+
+fn main() {
+    if std::env::args().nth(1).as_deref() == Some("big") { big(); return; }
+    control();
+    run_c(7, "alle 7");
+    run_c(1, "jeden Schritt");
+    run_c(0, "nie (Kontrolle: nur Laden am Start)");
+    diag2();
+    diag();
+    run("A bincode", false, false);
+    run("B bincode (erst schlafen)", true, false);
+    println!("json: nicht moeglich (siehe unten)");
+    let (a, _) = world();
+    println!("json Ergebnis: {:?}", serde_json::to_vec(&a).map(|v| v.len()).map_err(|e| e.to_string()));
+}

@@ -1,0 +1,15 @@
+=== Grossversuch: 729 Gelaendebloecke 16^3 (je 4096 Zellen = 2,99 Mio) + 150 Koerper (je 539 Zellen = 80850) ===
+Aufbau 121.149315ms
+240 Schritte 247.325213ms (1.0 ms/Schritt), wach 141
+Snapshot 4818609 Bytes (4.8 MB), speichern 4.857428ms, laden 4.276834ms
+   Teil gravity: 12 Bytes
+   Teil integration_parameters: 156 Bytes
+   Teil islands: 12204 Bytes
+   Teil broad_phase: 99073 Bytes
+   Teil narrow_phase: 612038 Bytes
+   Teil bodies: 65333 Bytes
+   Teil colliders: 4029538 Bytes
+   Teil impulse_joints: 97 Bytes
+   Teil multibody_joints: 101 Bytes
+   Teil soft_bodies: 57 Bytes
+bitgleich ueber 120 Schritte: true (None); wach 127

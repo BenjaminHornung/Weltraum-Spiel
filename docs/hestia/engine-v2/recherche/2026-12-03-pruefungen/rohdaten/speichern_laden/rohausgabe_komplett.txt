@@ -1,0 +1,69 @@
+=== Negativ-Kontrolle: Narrow-Phase beim Neuladen verwerfen / Inseln verwerfen ===
+Modus 0 (NarrowPhase neu): erste Abweichung Some(91)
+Modus 1 (Inseln neu): erste Abweichung Some(91)
+Modus 2 (nur normal laden): erste Abweichung None
+=== C alle 7: Gelaende 2x2 verbundene Bloecke, b wird alle 7 Schritte neu geladen ===
+Schritt 120: wach a=14 b=14 bitgleich bisher=true
+Schritt 300: wach a=5 b=5 bitgleich bisher=true
+Schritt 600: wach a=5 b=5 bitgleich bisher=true
+ERGEBNIS: bitgleich ueber 600 Schritte mit 85 Neuladungen: true
+Mittel speichern 58.5 us, laden 122.9 us, Bytes 142785
+=== C jeden Schritt: Gelaende 2x2 verbundene Bloecke, b wird alle 1 Schritte neu geladen ===
+Schritt 120: wach a=14 b=14 bitgleich bisher=true
+Schritt 300: wach a=5 b=5 bitgleich bisher=true
+Schritt 600: wach a=5 b=5 bitgleich bisher=true
+ERGEBNIS: bitgleich ueber 600 Schritte mit 600 Neuladungen: true
+Mittel speichern 49.3 us, laden 105.9 us, Bytes 142785
+=== C nie (Kontrolle: nur Laden am Start): Gelaende 2x2 verbundene Bloecke, b wird alle 0 Schritte neu geladen ===
+Schritt 120: wach a=14 b=14 bitgleich bisher=true
+Schritt 300: wach a=5 b=5 bitgleich bisher=true
+Schritt 600: wach a=5 b=5 bitgleich bisher=true
+ERGEBNIS: bitgleich ueber 600 Schritte mit 0 Neuladungen: true
+=== Diagnose2: Narrow-Phase direkt vor Speichern vs direkt nach Laden ===
+  contact_graph: Laenge 123980 / 123980 gleich=false
+  intersection_graph: Laenge 16 / 16 gleich=true
+  graph_indices: Laenge 260 / 260 gleich=true
+  body_solver_color_masks: Laenge 344 / 344 gleich=true
+  pair_solver_hints: Laenge 288 / 288 gleich=true
+  solver_contact_graph: Laenge 1288 / 1288 gleich=true
+  solver_graph_valid: Laenge 1 / 1 gleich=true
+  solver_graph_epoch: Laenge 4 / 4 gleich=true
+  force_event_pairs: Laenge 8 / 8 gleich=true
+  force_event_pos: Laenge 568 / 568 gleich=true
+  Paare 140 / 140
+  Paar-Teile, die abweichen (Anzahl Paare): {"workspace": 12}
+  Beispiel workspace: Laenge 391 / 391, erstes abweichendes Byte Some(72)
+  Beispiel workspace: Laenge 739 / 739, erstes abweichendes Byte Some(14)
+  Beispiel workspace: Laenge 420 / 420, erstes abweichendes Byte Some(14)
+  Beispiel workspace: Laenge 217 / 217, erstes abweichendes Byte Some(14)
+=== Diagnose: welche Teile des Snapshots unterscheiden sich ===
+sofort nach Laden: Re-Serialisierung gleich Original: false
+  Teil narrow_phase anders (Laenge 126770 vs 126770)
+nach Schritt 1: Zustand gleich true
+  Teil narrow_phase anders (Laenge 126770 vs 126770, erstes Byte Some(13069))
+nach Schritt 2: Zustand gleich true
+  Teil narrow_phase anders (Laenge 126794 vs 126794, erstes Byte Some(13069))
+nach Schritt 3: Zustand gleich true
+  Teil narrow_phase anders (Laenge 126794 vs 126794, erstes Byte Some(13069))
+-- Vergleich Original(a, nach 3 Schritten ignoriert) : hier 'orig' = Welt vor Speichern wird unten neu gebaut
+zwei Ladungen derselben Bytes: Teile gleich: true
+Serialisierung zweimal desselben Objekts gleich: true
+narrow_phase: 58899 von 126794 Bytes verschieden; als Bytemenge gleich (nur Reihenfolge): false
+=== A bincode ===
+nach 120 Schritten wach: 19
+Format bincode Bytes 189427 speichern 186.311µs laden 250.376µs
+Zustand direkt nach Laden gleich: true
+erster Schritt mit unterschiedlichem Gesamt-Snapshot: 1
+bitgleich ueber 300 Schritte: true (erste Abweichung None, groesste Differenz 0e0)
+Snapshot-Bytes gleich in allen Schritten: false
+wach a/b am Ende: 0/0
+=== B bincode (erst schlafen) ===
+alle schlafen nach Schritt 145 (wach: 0)
+Format bincode Bytes 189254 speichern 101.683µs laden 157.438µs
+Zustand direkt nach Laden gleich: true
+erster Schritt mit unterschiedlichem Gesamt-Snapshot: 1
+bitgleich ueber 300 Schritte: true (erste Abweichung None, groesste Differenz 0e0)
+Snapshot-Bytes gleich in allen Schritten: false
+wach a/b am Ende: 0/0
+json: nicht moeglich (siehe unten)
+json Ergebnis: Err("key must be a string")

@@ -1,0 +1,61 @@
+diff -ru /tmp/claude-0/-home-user-weltraum-spiel/532d35fb-4b28-5c56-97e3-db5ac54fb2ae/scratchpad/sch1k2/engine/hestia-core/vendor/rapier-r03/crates/rapier3d/Cargo.toml vendor/rapier-r03/crates/rapier3d/Cargo.toml
+--- /tmp/claude-0/-home-user-weltraum-spiel/532d35fb-4b28-5c56-97e3-db5ac54fb2ae/scratchpad/sch1k2/engine/hestia-core/vendor/rapier-r03/crates/rapier3d/Cargo.toml	2026-12-03 12:45:40.000000000 +0000
++++ vendor/rapier-r03/crates/rapier3d/Cargo.toml	2026-12-03 16:35:48.621171146 +0000
+@@ -117,6 +117,7 @@
+ web-time = { workspace = true, optional = true }
+ rayon = { workspace = true, optional = true }
+ serde = { workspace = true, optional = true }
++bincode = { workspace = true }
+ bytemuck = { workspace = true, optional = true }
+ 
+ # Nalgebra is only included on non-spirv targets. On spirv, rapier exposes only the
+diff -ru /tmp/claude-0/-home-user-weltraum-spiel/532d35fb-4b28-5c56-97e3-db5ac54fb2ae/scratchpad/sch1k2/engine/hestia-core/vendor/rapier-r03/src/geometry/contact_pair.rs vendor/rapier-r03/src/geometry/contact_pair.rs
+--- /tmp/claude-0/-home-user-weltraum-spiel/532d35fb-4b28-5c56-97e3-db5ac54fb2ae/scratchpad/sch1k2/engine/hestia-core/vendor/rapier-r03/src/geometry/contact_pair.rs	2026-12-03 12:45:40.000000000 +0000
++++ vendor/rapier-r03/src/geometry/contact_pair.rs	2026-12-03 16:35:48.621582175 +0000
+@@ -1061,3 +1061,20 @@
+         );
+     }
+ }
++
++#[cfg(feature = "serde-serialize")]
++impl ContactPair {
++    /// DEBUG (nur Kopie): Teile der Paar-Daten einzeln serialisiert.
++    pub fn dbg_parts(&self) -> Vec<(&'static str, Vec<u8>)> {
++        let mut v = vec![];
++        if let PairContacts::Rigid(r) = &self.contacts {
++            v.push(("manifolds", bincode::serialize(&r.manifolds).unwrap()));
++            v.push(("solver_clusters", bincode::serialize(&r.solver_clusters).unwrap()));
++            v.push(("solver_color", bincode::serialize(&r.solver_color).unwrap()));
++            v.push(("solver_color_bodies", bincode::serialize(&r.solver_color_bodies).unwrap()));
++            v.push(("workspace", bincode::serialize(&r.workspace).unwrap()));
++            v.push(("recycle_state", bincode::serialize(&r.recycle_state).unwrap()));
++        }
++        v
++    }
++}
+diff -ru /tmp/claude-0/-home-user-weltraum-spiel/532d35fb-4b28-5c56-97e3-db5ac54fb2ae/scratchpad/sch1k2/engine/hestia-core/vendor/rapier-r03/src/geometry/narrow_phase/mod.rs vendor/rapier-r03/src/geometry/narrow_phase/mod.rs
+--- /tmp/claude-0/-home-user-weltraum-spiel/532d35fb-4b28-5c56-97e3-db5ac54fb2ae/scratchpad/sch1k2/engine/hestia-core/vendor/rapier-r03/src/geometry/narrow_phase/mod.rs	2026-12-03 12:45:40.000000000 +0000
++++ vendor/rapier-r03/src/geometry/narrow_phase/mod.rs	2026-12-03 16:35:48.621895624 +0000
+@@ -421,6 +421,22 @@
+ }
+ 
+ impl NarrowPhase {
++    /// DEBUG (nur Kopie): Teile einzeln serialisiert.
++    #[cfg(feature = "serde-serialize")]
++    pub fn dbg_parts(&self) -> Vec<(&'static str, Vec<u8>)> {
++        vec![
++            ("contact_graph", bincode::serialize(&self.contact_graph).unwrap()),
++            ("intersection_graph", bincode::serialize(&self.intersection_graph).unwrap()),
++            ("graph_indices", bincode::serialize(&self.graph_indices).unwrap()),
++            ("body_solver_color_masks", bincode::serialize(&self.body_solver_color_masks).unwrap()),
++            ("pair_solver_hints", bincode::serialize(&self.pair_solver_hints).unwrap()),
++            ("solver_contact_graph", bincode::serialize(&self.solver_contact_graph).unwrap()),
++            ("solver_graph_valid", bincode::serialize(&self.solver_graph_valid).unwrap()),
++            ("solver_graph_epoch", bincode::serialize(&self.solver_graph_epoch).unwrap()),
++            ("force_event_pairs", bincode::serialize(&self.force_event_pairs).unwrap()),
++            ("force_event_pos", bincode::serialize(&self.force_event_pos).unwrap()),
++        ]
++    }
+     /// During a staged collider replacement the caller takes responsibility
+     /// for waking bodies affected by this collider. Contact and island
+     /// bookkeeping still runs. Clear the scope after the next physics step.

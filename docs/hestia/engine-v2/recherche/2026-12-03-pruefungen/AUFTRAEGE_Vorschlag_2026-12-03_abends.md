@@ -136,7 +136,7 @@ Hestia · Tragfähigkeit · Regel R an der Basis in ganzen Zahlen
 
 Projekt: Hestia Engine V2, Voxel-Engine im Browser (Rust-Kern als WASM, WebGPU). Zelle 0,125 m, feste 60 Schritte je Sekunde, Arbeitsbudget 6.000 Einheiten je Schritt. Enginetest ohne Spiel.
 Repository: github.com/BenjaminHornung/Weltraum-Spiel. Lies zuerst docs/hestia/engine-v2/STAND.md im Branch docs/hestia-engine-v2-stand (Entscheidungen E9 und E10; Einträge „Regel R, Lastrechnung über begrenzte Auflagerkräfte" und „Regeln D und S"; Abschnitt 7, Punkt „Tragfähigkeit, Stufe 1"). Lies danach im selben Branch docs/hestia/engine-v2/recherche/2026-12-03-pruefungen/BEFUND_Tragfaehigkeit_Vorarbeit.md (so entscheidet der Kern heute, mit Stofftabelle).
-Daten: Branch research/hestia-reports-2026-12-01, Hestia_Regel_R_Bericht_2026-12-01.md und die zugehörigen Archive (Testbauwerke, Abbaustufen, Referenz).
+Daten: Branch research/hestia-reports-2026-12-01, im Wurzelordner: Hestia_Regel_R_Bericht_2026-12-01.md, Hestia_R_README_2026-12-01.md, Hestia_R_Code_und_Eingaben_2026-12-01.zip (Code, Eingaben, Kataloge der Abbaustufen), Hestia_R_Messungen_und_Bilder_2026-12-01.zip (Rohrechnungen und Zeugen), dazu Hestia_Regeln_D_S_Bericht_2026-12-01.md.
 
 Umfang: klein. Eine Frage, ein Rechenversuch, ein Bericht. Etwa eine Stunde.
 
