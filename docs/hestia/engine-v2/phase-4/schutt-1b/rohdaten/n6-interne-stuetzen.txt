@@ -1,0 +1,41 @@
+# N6 interner Stützverbund – nativer A/B/C-Versuch
+
+Datum: 2026-12-03
+
+## Bindung und Methode
+
+- Ausgangsquelle A: Schutt-1b HEAD `775f596bd4d50d1f33c02f6d590ca88674e3b098`; `engine/hestia-core/src/physics.rs` SHA-256 `48870691585D900BA3566596C9194C34AC421DFBBA4C51F827D4C53CBD4E2427`; `src/physics/progress_tests.rs` SHA-256 `A30EC2738FB25E496A1B1338234EB7BA401220391E96145F216BA6E0D801E66D`.
+- A ist die frisch kopierte finale Produktquelle. B und C sind isolierte Änderungen ausschließlich in `Integration-1-Werkzeuge/tmp/schutt-1b-n6-final-support-ab-20261203/source/engine/hestia-core/src/physics.rs`; während der Messungen blieb der Produktcode unverändert. Die temporäre Cargo-Manifestkopie verweist für Rapier/Parry auf dieselben lokalen Vendorquellen, ohne Versions- oder Quellcodeänderung.
+- Derselbe Test und Eingabefilter in allen Armen: `cargo test --manifest-path <temp>/source/engine/hestia-core/Cargo.toml --release --locked --features threads --lib physics::progress_tests::rubble_city_and_hall_until_rest -- --ignored --nocapture`. Testkörperzeit laut Cargo-Ausgabe: A 74,09 s, B 45,54 s, C 73,91 s. Release-Profil ohne LTO, `codegen-units=16`, offline, Cargo/Rustc 1.97.1, vorhandenes Ziel `Integration-1-Werkzeuge/targets/native`. Die C-Testbinary hatte SHA-256 `F2500E8B5CEA7EB1C770D6C215C77BCFF1573D6FA1EB635EC2F860F40C8E3526`; A/B-Binaryhashes wurden vor dem Überschreiben des gemeinsamen Cargo-Ziels nicht gesichert.
+- Pro Schritt prüft der Test `material_balance::assert_conserved(report)`. N8 ist die Summe aus Deposit- und Retirement-Verwerfungs-Units geteilt durch sämtliche `work_units` des Laufs. Unterkante zählt ausschließlich `ImplicitLossReason::BelowFloor`; alle drei Läufe meldeten null Unterkantenverluste.
+
+## Varianten
+
+- A: finale Produktquelle, normale Support-Warteprüfung.
+- B: alle Mitglieder des ausgewählten Retirement-Teilverbunds wurden schon in der Support-Warteprüfung als interne Stützen betrachtet. Rasterblocker und Kontaktprüfung beim Commit blieben unverändert.
+- C: bei normalem Support-Warteergebnis wird nur dann wie B fortgesetzt, wenn keine Rubble-Pakete und keine aktiven losen Zellen vorliegen und jeder tatsächliche gerichtete Stützkontakt von einem schlafenden Mitglied desselben ausgewählten Teilverbunds stammt. Ein statischer, externer oder nicht schlafender Kontakt verhindert den Fallback. `retirement_blockers(index, staged)`, Zellvalidierung und Kontaktprüfung vor Commit bleiben unverändert.
+
+## Ergebnisse
+
+| Szene / Variante | Ruhe bzw. Endzustand | max N6 Schlafalter | max Paketalter | Verwerfungs-Units / Units (N8) | Rückführung verworfen / gestartet; verworfene Units | Unterkante / sonstiger Materialverlust | Testzeit |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| F4 A | Ruhe Schritt 4.230; quietSince 4.111; nach Frist 1.800 | 371 | 3.497 | 3.535.436 / 16.543.653 (21,37 %) | 56 / 123; 3.200.343 | 0 / 0 | 74,09 s |
+| F4 B | Ruhe Schritt 5.493; quietSince 5.374; nach Frist 1.800 | 397 | 4.143 | 9.414.099 / 22.768.682 (41,35 %) | 310 / 378; 9.143.662 | 0 / 0 | 45,54 s |
+| F4 C | wie A, Ruhe Schritt 4.230; gleicher Zustandshash `d68084765135c10e` | 371 | 3.497 | 3.535.436 / 16.543.653 (21,37 %) | 56 / 123; 3.200.343 | 0 / 0 | 73,91 s* |
+| Halle A | keine Ruhe bis Schritt 24.000; 6 Bodies mit insgesamt 395 Zellen, alle `retainedRasterGeometry`, je 6 Rückführungsversuche | 17.488 | 1.716 | 1.180.219 / 24.196.227 (4,88 %) | 47 / 131; 755.324 | 0 / 284 Seitenaustritt | 74,09 s* |
+| Halle B | Ruhe Schritt 2.314; quietSince 2.195; 0 Bodies | 296 | 1.600 | 801.859 / 7.265.364 (11,04 %) | 31 / 103; 432.119 | 0 / 284 Seitenaustritt | 45,54 s* |
+| Halle C | Ruhe Schritt 7.210; quietSince 7.091; 0 Bodies, also nach Frist 2.400 | 264 | 1.716 | 1.180.303 / 23.974.200 (4,92 %) | 45 / 128; 753.005 | 0 / 284 Seitenaustritt | 73,91 s* |
+
+`*` Zeit ist die Gesamtdauer beider Szenen im Testprozess, nicht eine getrennte Szenenzeit. Die Tabelle zeigt dieselbe Gesamtdauer daher bei beiden Zeilen des jeweiligen Arms.
+
+Für die Halle stimmen die Materialbilanzen weiterhin: Material 5 endet in C mit 33.590 festen + 44.504 losen + 21.974 direkt entfernten + 284 implizit verlorenen Zellen = 100.352 Anfangszellen. Die 284 Verluste waren nicht unter dem Boden; es ist der erlaubte Seitenaustritt. F4 hatte keinen impliziten Verlust.
+
+World-State-Hashes: F4 A/C `d68084765135c10e`, B `c9ae246a65cc5e5f`; Halle A `6b5da3df1f5b9a8a`, B `0bce9861b854732e`, C `b2e3577070027cf5`.
+
+## Akzeptanz und Regressionen
+
+- Der integrierte Weltfilter endet in A, B und C mit Exit 101, weil die Schutt-Abnahmebedingungen nicht erfüllt sind. A lässt sechs Hallenkörper zurück. B leert F4 später und verschlechtert dort N6, N5 und N8 deutlich. C verhindert diese F4-Verschlechterung und leert die Halle, aber erst bei Schritt 7.210; Paketalter 1.716 überschreitet 300 und die Hallenruhefrist 2.400 wird verfehlt.
+- C erfüllt damit die Material- und Unterkantenkontrolle, aber nicht die native Abnahme. Es belegt einen gezielten Fortschritt gegenüber A für die sechs Hallenkörper ohne die gemessene B-Verschlechterung in F4; der Zeitgewinn für die Halle reicht nicht für die Frist.
+- Auf C: `physics::ownership_tests` PASS 6/6; `physics::rubble_return_tests` PASS 7/7. Der integrierte Weltfilter selbst bleibt FAIL wie oben.
+- C-Kompilierung: `hestia-core` Release erfolgreich; nur bestehende Warnung `unused import: crate::geometry::ColliderHandle` in Vendor-Rapier.
+- Nach Abschluss des C-Laufs wurde derselbe C-Gate-Helfer mit einem gezielten Positiv-/Negativtest in `engine/hestia-core/src/physics.rs` auf die gemeinsame Produktquelle übertragen. Ein erneuter Weltlauf auf der übertragenen Datei ist nicht enthalten; der übertragene Test wartet auf den Produktbuild.

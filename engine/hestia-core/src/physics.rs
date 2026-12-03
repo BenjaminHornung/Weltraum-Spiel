@@ -1936,6 +1936,7 @@ impl ReturnPages {
 struct RetirementBatch {
     seed: SleepingMember,
     members: Vec<SleepingMember>,
+    member_handles: HashSet<RigidBodyHandle>,
     prefixes: Option<RetirementPrefixes>,
     nearby: Vec<SleepingMember>,
     bounds: Aabb,
@@ -2000,6 +2001,7 @@ impl RetirementBatch {
     }
 
     fn restart(&mut self) {
+        self.member_handles = self.members.iter().map(|member| member.handle).collect();
         self.current = 0;
         self.raster = retirement::Rasterization::default();
         self.staging = None;
@@ -5286,7 +5288,9 @@ impl World {
                     .position(|body| body.handle == member.handle)
                     .unwrap();
                 let staged = |handle| batch.staged_handles.contains_key(&handle);
-                if self.rests_on_body_without(index, staged) {
+                if self.rests_on_body_without(index, staged)
+                    && !self.settled_internal_support_only(index, &batch.member_handles)
+                {
                     batch.rejected.push(member);
                     batch.current += 1;
                     continue;
@@ -5905,6 +5909,7 @@ impl World {
         Some(RetirementBatch {
             seed: first,
             members,
+            member_handles: connected,
             prefixes: None,
             nearby,
             bounds,
@@ -6189,6 +6194,29 @@ impl World {
                 continue;
             };
             if other.parent().is_none_or(&staged) {
+                return false;
+            }
+            body_support = true;
+        }
+        body_support
+    }
+
+    fn settled_internal_support_only(
+        &self,
+        index: usize,
+        members: &HashSet<RigidBodyHandle>,
+    ) -> bool {
+        if self.rubble.packet_count() != 0 || self.rubble.ground.active_len() != 0 {
+            return false;
+        }
+        let rigid = &self.physics.bodies[self.bodies[index].handle];
+        let collider = rigid.colliders()[0];
+        let mut body_support = false;
+        for other in support_contacts(&self.physics, collider) {
+            let Some(handle) = self.physics.colliders.get(other).and_then(|collider| collider.parent()) else {
+                return false;
+            };
+            if !members.contains(&handle) || !self.physics.bodies[handle].is_sleeping() {
                 return false;
             }
             body_support = true;
@@ -8812,12 +8840,22 @@ mod tests {
             }
         }
 
-        let batch = world.begin_retirement(usize::MAX).expect("live stack can still return");
+        let mut batch = world.begin_retirement(usize::MAX).expect("live stack can still return");
         assert_eq!(batch.members.iter().map(|member| member.handle).collect::<Vec<_>>(), [middle, top]);
         let index = |handle| world.bodies.iter().position(|body| body.handle == handle).unwrap();
         assert!(!world.rests_on_body_without(index(middle), |_| false));
         assert!(world.rests_on_body_without(index(top), |_| false));
         assert!(!world.rests_on_body_without(index(floor_supported), |_| false));
+        assert!(world.settled_internal_support_only(index(top), &batch.member_handles));
+        assert!(
+            !world.settled_internal_support_only(index(floor_supported), &batch.member_handles),
+            "a static terrain support must not qualify as an internal body support");
+        world.physics.bodies[middle].wake_up(true);
+        assert!(
+            !world.settled_internal_support_only(index(top), &batch.member_handles),
+            "an active internal support must block the fallback");
+        world.physics.bodies[middle].sleep();
+        world.physics.bodies[top].sleep();
         let mut contacts = RetirementContacts {
             next_nearby: batch.nearby.len(),
             support_chain: vec![middle_collider, bottom_collider],
@@ -8825,6 +8863,10 @@ mod tests {
         };
         assert!(world.advance_retirement_contacts(&batch, &mut contacts, &mut WorkBudget::new(8)));
         assert_eq!(contacts.supports_to_keep, HashSet::from([middle]));
+        batch.members.retain(|member| !contacts.supports_to_keep.contains(&member.handle));
+        batch.restart();
+        assert!(!world.settled_internal_support_only(index(top), &batch.member_handles),
+            "the retained support is external to the restarted batch");
     }
 
     #[test]
