@@ -1,0 +1,76 @@
+sha256 ground.rs 6175731FADA6DBB683623F161F92222DAE1CE2EBC2A90907D2AFE8F9CA4C28B5
+sha256 rubble.rs C4C94A11C0798B853B59302109C443494382563C45E783F1331B5111E7DC77B7
+sha256 flight.rs AB565C735B0990E4E652AC8066A9D688F80AD99457E4FF192C5455A9EE07BF0D
+sha256 flight_tests.rs BD7BC117ABC1F1A50C06282A00E597FA7B89E12F434FF1C7BA646FDB779D4293
+    Blocking waiting for file lock on build directory
+warning: fields `velocity_mps` and `material_id` are never read
+  --> src\rubble.rs:24:16
+   |
+22 | pub(crate) struct FlightView {
+   |                   ---------- fields in this struct
+23 |     pub(crate) position_m: [f32; 3],
+24 |     pub(crate) velocity_mps: [f32; 3],
+   |                ^^^^^^^^^^^^
+25 |     pub(crate) material_id: u8,
+   |                ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:32:35
+   |
+32 |     Moved { from: Cell, to: Cell, material_id: u8 },
+   |     ----- field in this variant   ^^^^^^^^^^^
+
+warning: method `deposited_cells_total` is never used
+   --> src\rubble.rs:123:19
+    |
+ 58 | impl Rubble {
+    | ----------- method in this implementation
+...
+123 |     pub(crate) fn deposited_cells_total(&self) -> usize {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: `hestia-core` (lib test) generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 1m 18s
+     Running unittests src\lib.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 9 tests
+test rubble::flight_tests::flight_cannot_tunnel_through_a_single_cell_wall ... ok
+test rubble::flight_tests::flight_finishes_a_long_sweep_in_one_step_with_budget_to_spare ... ok
+test rubble::flight_tests::flight_hash_covers_pending_motion_and_ages ... ok
+test rubble::flight_tests::floor_escape_only_loses_material_already_below_the_floor ... ok
+test rubble::flight_tests::measure_point_source_10000 ... D native cells=10000 last_source_landing=73 final=373 after_landing=300 end=deadline loose=8903 packets=912 waiting=372 particle_cells=1097 active=3456 work=1873056 peak_work=6000 measured_ms=275.817
+
+thread 'rubble::flight_tests::measure_point_source_10000' (55092) panicked at src\rubble\flight_tests.rs:203:5:
+assertion `left == right` failed: cells=10000
+  left: 8903
+ right: 10000
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+test rubble::flight_tests::measure_point_source_80000 ... D native cells=80000 last_source_landing=78 final=1278 after_landing=1200 end=deadline loose=20452 packets=21306 waiting=20729 particle_cells=59548 active=6781 work=7340430 peak_work=6000 measured_ms=1205.524
+thread 'rubble::flight_tests::measure_point_source_80000' (57048) panicked at src\rubble\flight_tests.rs:203:5:
+assertion `left == right` failed: cells=80000
+  left: 20452
+ right: 80000
+FAILED
+test rubble::flight_tests::measure_point_source_convergence ... C native cells=10000 last_source_landing=73 final=563 after_landing=490 end=quiet loose=10000 packets=0 waiting=0 particle_cells=0 active=0 work=2978876 peak_work=6000 measured_ms=446.102
+ok
+test rubble::flight_tests::moving_packets_hit_loose_ground_and_track_material_counts ... ok
+test rubble::flight_tests::undercut_pile_falls_and_settles_without_losing_material ... G native rest=14 loose=2 falling=2 active=0 packets=0
+ok
+
+failures:
+
+failures:
+    rubble::flight_tests::measure_point_source_10000
+    rubble::flight_tests::measure_point_source_80000
+
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 116 filtered out; finished in 1.94s
+
+error: test failed, to rerun pass `--lib`
+sha256 ground.rs 6175731FADA6DBB683623F161F92222DAE1CE2EBC2A90907D2AFE8F9CA4C28B5
+sha256 rubble.rs C4C94A11C0798B853B59302109C443494382563C45E783F1331B5111E7DC77B7
+sha256 flight.rs AB565C735B0990E4E652AC8066A9D688F80AD99457E4FF192C5455A9EE07BF0D
+sha256 flight_tests.rs BD7BC117ABC1F1A50C06282A00E597FA7B89E12F434FF1C7BA646FDB779D4293

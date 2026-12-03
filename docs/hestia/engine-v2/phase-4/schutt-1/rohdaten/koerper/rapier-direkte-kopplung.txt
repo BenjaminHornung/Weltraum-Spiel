@@ -1,0 +1,21 @@
+Native Schuttprobe H, direkter Übergang von Ablage zu Rapier-Stoßgelände
+Branch feature/hestia-engine-v2-schutt-1, Arbeitsstand auf c7a08a1c
+Windows x86_64-pc-windows-msvc, Cargo 1.97.1, vendored rapier3d 0.36.0
+cargo +1.97.1 test --manifest-path engine/hestia-core/Cargo.toml --release --locked --lib rubble::body_tests -- --nocapture
+Exit 101
+
+running 2 tests
+H undercut: removed=1600, first_awake=Some(1), drop_m=0.500001, peak_mps=2.932453
+test rubble::body_tests::body_wakes_and_falls_when_its_loose_support_is_removed ... ok
+H deposition: rest=Some(234), loose=5000, above=0, alongside=5000, overlaps=1576, first_overlap=Some(60), peak_at=234, peak_mps=17.813637
+thread 'rubble::body_tests::five_thousand_loose_cells_do_not_launch_a_sleeping_body' (22332) panicked at src\rubble\body_tests.rs:201:5:
+body exceeded 1 m/s while material settled
+test rubble::body_tests::five_thousand_loose_cells_do_not_launch_a_sleeping_body ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 113 filtered out; finished in 0.19s
+
+Der 2.000-Zellen-Körper schlief vor beiden Eingriffen mit aktiven Kontakten.
+Die Ablageprobe zählt jede Einsetzung mit Zellzentrum im aktuellen Körpervolumen,
+einschließlich Zellen, die beim Rutschen ihren Platz wechseln. Die Konten schließen
+in jedem Schritt. Die Finite-Prüfungen für Pose, Linear- und Winkelgeschwindigkeit
+liefen vollständig. Die 1-m/s-Grenze bezieht sich auf Ablage, nicht auf den Fall
+nach Entfernen des Stützhaufens. Kein manuelles Wecken in der Untergrabungsprobe.

@@ -1,0 +1,66 @@
+    Blocking waiting for file lock on build directory
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: fields `velocity_mps` and `material_id` are never read
+  --> src\rubble.rs:24:16
+   |
+22 | pub(crate) struct FlightView {
+   |                   ---------- fields in this struct
+23 |     pub(crate) position_m: [f32; 3],
+24 |     pub(crate) velocity_mps: [f32; 3],
+   |                ^^^^^^^^^^^^
+25 |     pub(crate) material_id: u8,
+   |                ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:32:35
+   |
+32 |     Moved { from: Cell, to: Cell, material_id: u8 },
+   |     ----- field in this variant   ^^^^^^^^^^^
+
+warning: method `deposited_cells_total` is never used
+   --> src\rubble.rs:121:19
+    |
+ 56 | impl Rubble {
+    | ----------- method in this implementation
+...
+121 |     pub(crate) fn deposited_cells_total(&self) -> usize {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: `hestia-core` (lib test) generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 2m 46s
+     Running unittests src\lib.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 21 tests
+test rubble::body_tests::body_wakes_and_falls_when_its_loose_support_is_removed ... H undercut: removed=1600, first_awake=Some(1), drop_m=0.500001, peak_mps=2.932453
+ok
+test rubble::body_tests::five_thousand_loose_cells_do_not_launch_a_sleeping_body ... H deposition: rest=Some(496), loose=5000, above=1729, alongside=3271, overlaps=0, first_overlap=None, peak_at=61, peak_mps=0.000006
+ok
+test rubble::flight_tests::flight_cannot_tunnel_through_a_single_cell_wall ... ok
+test rubble::flight_tests::flight_hash_covers_pending_motion_and_ages ... ok
+test rubble::flight_tests::floor_escape_only_loses_material_already_below_the_floor ... ok
+test rubble::flight_tests::measure_point_source_10000 ... ignored, native point-source measurement
+test rubble::flight_tests::measure_point_source_80000 ... ignored, native point-source measurement
+test rubble::flight_tests::measure_point_source_convergence ... ignored, native point-source measurement
+test rubble::flight_tests::moving_packets_hit_loose_ground_and_track_material_counts ... ok
+test rubble::flight_tests::undercut_pile_falls_and_settles_without_losing_material ... G native rest=14 loose=2 falling=2 active=0 packets=0
+ok
+test rubble::ground::tests::deposit_cannot_go_through_solid_and_resumes_after_opening ... ok
+test rubble::ground::tests::deposit_resumes_with_one_unit_and_takes_nearest_then_lowest_then_coordinates ... ok
+test rubble::ground::tests::forty_five_degree_staircase_needs_a_checked_two_column_path ... E staircase: cells=1331 neighbors_per_surface_cell=8 adjacent_downward_destinations=0 target_angle=35 initial_angle=45 first_jump=Cell([-5, 16, -4])->Cell([-3, 15, -4]) work=6000
+ok
+test rubble::ground::tests::longer_slide_cannot_cross_a_wall_or_body ... ok
+test rubble::ground::tests::loose_cell_can_rest_on_body_and_falls_when_body_leaves ... ok
+test rubble::ground::tests::measure_eight_flanks ... ignored, 40,000-cell-per-material calibration measurement
+test rubble::ground::tests::newly_empty_nearest_cell_is_reconsidered_during_and_after_search ... ok
+test rubble::ground::tests::point_source_drains_ten_thousand_cells ... C: cells=10000 post_input_steps=1192 work=3927242 elapsed_ms=393.2
+ok
+test rubble::ground::tests::randomized_terrain_and_mixed_rubble_comes_to_rest ... B: scenes=2000 max_steps=8 work_budget=64 loose_cells_per_scene=32
+ok
+test rubble::ground::tests::undermining_releases_falling_cells_and_quiescence_costs_zero ... ok
+test rubble::overload_tests::overload_keeps_all_100000_cells_while_serving_a_shared_budget ... 100000 overload cells: quiet at 2560, peak 3000/3000 rubble units
+ok
+
+test result: ok. 17 passed; 0 failed; 4 ignored; 0 measured; 103 filtered out; finished in 1.94s
+

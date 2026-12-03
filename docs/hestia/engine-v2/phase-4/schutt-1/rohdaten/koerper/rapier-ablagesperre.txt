@@ -1,0 +1,21 @@
+Native Schuttprobe H, Körperbelegung bei Ablage und Sprungziel
+Branch feature/hestia-engine-v2-schutt-1, Arbeitsstand auf c7a08a1c
+Windows x86_64-pc-windows-msvc, Cargo 1.97.1, vendored rapier3d 0.36.0
+cargo +1.97.1 test --manifest-path engine/hestia-core/Cargo.toml --release --locked --lib rubble::body_tests -- --nocapture
+Exit 101
+
+running 2 tests
+H undercut: removed=1600, first_awake=Some(1), drop_m=0.500001, peak_mps=2.932453
+test rubble::body_tests::body_wakes_and_falls_when_its_loose_support_is_removed ... ok
+H deposition: rest=None, loose=1796, above=14, alongside=1782, overlaps=0, first_overlap=None, peak_at=62, peak_mps=0.000004
+thread 'rubble::body_tests::five_thousand_loose_cells_do_not_launch_a_sleeping_body' (39180) panicked at src\rubble\body_tests.rs:204:5:
+loose material did not settle
+test rubble::body_tests::five_thousand_loose_cells_do_not_launch_a_sleeping_body ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 114 filtered out; finished in 0.51s
+
+Am Prüfhorizont Schritt 600 verblieben 3.204 Zellen in Paketen. Zellbilanz,
+Finite-Prüfungen und 1-m/s-Grenze wurden eingehalten. Körper wurden für die
+Platzsuche und Sprungziele berücksichtigt. Für Flugtreffer und die Prüfung auf
+Unterlage zählte weiterhin ausschließlich festes/loses Gelände. Die 14 losen
+Zellen oberhalb des Körpers im letzten Schritt sind eine Momentaufnahme im
+noch laufenden Ablauf. Der Versuch belegt keinen ruhenden Schutt auf dem Körper.

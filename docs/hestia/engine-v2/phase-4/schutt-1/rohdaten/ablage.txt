@@ -1,0 +1,10 @@
+packets=625 cells=40000 layers=1 height_m=0.125
+dx,dz,occupied_ray_cells_with_center,flat_surface_deg,angle_to_first_bare_floor_deg
+1,0,113,0,0.5070
+1,1,80,0,0.5064
+0,1,113,0,0.5070
+-1,1,80,0,0.5064
+-1,0,113,0,0.5070
+-1,-1,80,0,0.5064
+0,-1,113,0,0.5070
+1,-1,80,0,0.5064

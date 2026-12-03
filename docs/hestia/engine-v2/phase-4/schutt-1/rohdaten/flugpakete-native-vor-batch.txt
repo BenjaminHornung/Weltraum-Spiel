@@ -1,0 +1,10 @@
+Command: cargo test --offline --locked --release --manifest-path engine/hestia-core/Cargo.toml --lib rubble::flight_tests -- --include-ignored --nocapture --test-threads=1
+Native Windows, Rust 1.97.1, Cargo release. Gemeinsame Suchfront je Auftreffzelle, vor Bündelung der Geländeproben.
+Bilanz in allen gemessenen Schritten mit 10.000 und 80.000 Steinzellen erfüllt.
+native flight_cannot_tunnel_through_a_single_cell_wall: PASS
+native flight_hash_covers_pending_motion_and_ages: PASS
+native floor_escape_only_loses_material_already_below_the_floor: PASS
+native moving_packets_hit_loose_ground_and_track_material_counts: PASS
+D native cells=10000 last_land=73 final=373 after_land=300 loose=6325 packets=3629 waiting=3469 particle_cells=3675 active=1328 work=1874221 peak_work=6000 elapsed_ms=126.512
+D native cells=80000 last_land=77 final=1277 after_land=1200 loose=20447 packets=22405 waiting=22217 particle_cells=59553 active=3528 work=7334430 peak_work=6000 elapsed_ms=590.890
+Beide D-Läufe an der jeweiligen Schrittgrenze noch in Bewegung, Exit 1.

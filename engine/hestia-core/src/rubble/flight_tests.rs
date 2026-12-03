@@ -1,0 +1,238 @@
+use std::time::{Duration, Instant};
+
+use super::*;
+use crate::material::{SAND, STONE, cell_mass};
+
+const DT: f32 = 1.0 / 60.0;
+fn advance(
+    rubble: &mut Rubble,
+    step: u64,
+    budget: usize,
+    solid: impl Fn(Cell) -> bool,
+    emit: impl FnMut(RubbleChange),
+) -> usize {
+    rubble.advance(step, 0, fixed_acceleration([0., -9.81, 0.], DT), solid,
+        |id| crate::material::material(id).repose_slope_squared_ppm().unwrap(), budget, emit)
+}
+
+#[test]
+fn flight_cannot_tunnel_through_a_single_cell_wall() {
+    let mut rubble = Rubble::default();
+    rubble.launch(STONE, 2, [0.0625, 0.5625, 0.0625], [900., 0., 0.], DT, 0);
+    for step in 1..=4 {
+        advance(&mut rubble, step, 1, |cell| cell.0[0] == 25, |_| {});
+    }
+    let views: Vec<_> = rubble.packets(DT).collect();
+    assert_eq!(views.len(), 1);
+    assert!(views[0].waiting);
+    assert_eq!(views[0].cell_count, 2);
+    assert_eq!(views[0].position_m[0], 24.5 / 8.0);
+    assert_eq!(rubble.oldest_packet_wait_steps(9), 5);
+}
+
+#[test]
+fn flight_finishes_a_long_sweep_in_one_step_with_budget_to_spare() {
+    let mut rubble = Rubble::default();
+    rubble.launch(STONE, 1, [0.0625, 0.5625, 0.0625], [120., 0., 0.], DT, 0);
+    advance(&mut rubble, 1, 16, |_| false, |_| {});
+    let [x, y, z] = rubble.packets(DT).next().unwrap().position_m;
+    assert!((x - 2.0625).abs() < 1e-6);
+    assert!((y - (0.5625 - 9.81 * DT * DT)).abs() < 1e-6);
+    assert_eq!(z, 0.0625);
+}
+
+#[test]
+fn flight_rechecks_a_suspended_cursor_against_new_terrain() {
+    let cursor = Cell([8, 4, 0]);
+    for loose in [false, true] {
+        let mut rubble = Rubble::default();
+        rubble.launch(STONE, 1, [0.0625, 0.5625, 0.0625], [120., 0., 0.], DT, 0);
+        advance(&mut rubble, 1, 1, |_| false, |_| {});
+        let paused = rubble.packets(DT).next().unwrap();
+        assert!(!paused.waiting);
+        assert_eq!(paused.position_m[0], 1.0625);
+        if loose {
+            rubble.ground.insert(cursor, SAND);
+        }
+        advance(&mut rubble, 2, 1, |cell| !loose && cell == cursor, |_| {});
+        let landed = rubble.packets(DT).next().unwrap();
+        assert!(landed.waiting, "loose={loose}");
+        assert_eq!(landed.position_m[0], 0.9375);
+        assert_eq!(rubble.flight_stock()[STONE as usize], 1);
+    }
+}
+
+#[test]
+fn flight_starting_inside_fixed_terrain_waits_at_its_start() {
+    let mut rubble = Rubble::default();
+    let start = [0.0625, 0.5625, 0.0625];
+    rubble.launch(STONE, 1, start, [120., 0., 0.], DT, 0);
+    advance(&mut rubble, 1, 1, |cell| cell == Cell([0, 4, 0]), |_| {});
+    let landed = rubble.packets(DT).next().unwrap();
+    assert!(landed.waiting);
+    assert_eq!(landed.position_m, start);
+}
+
+#[test]
+fn moving_packets_hit_loose_ground_and_track_material_counts() {
+    let mut rubble = Rubble::default();
+    let ground_cell = Cell([0, 0, 0]);
+    rubble.ground.insert(ground_cell, SAND);
+    rubble.launch(STONE, 1, [0.0625, 0.5625, 0.0625], [0., -40., 0.], DT, 0);
+    let mut deposited = Vec::new();
+    for step in 1..=12 {
+        advance(&mut rubble, step, 1, |_| false, |change| {
+            if let RubbleChange::Deposited { cell, material_id } = change {
+                deposited.push((cell, material_id));
+            }
+        });
+    }
+    assert_eq!(deposited, [(Cell([0, 1, 0]), STONE)]);
+    assert_eq!(rubble.ground.material(ground_cell), Some(SAND));
+    assert_eq!(rubble.flight_stock()[STONE as usize], 0);
+    assert_eq!(rubble.packet_count(), 0);
+}
+
+#[test]
+fn floor_escape_only_loses_material_already_below_the_floor() {
+    let mut rubble = Rubble::default();
+    rubble.launch(STONE, 1, [0.0625, -0.5, 0.0625], [0.; 3], DT, 0);
+    rubble.launch(STONE, 1, [0.0625, 0.5625, 0.0625], [0., -40., 0.], DT, 0);
+    let mut losses = Vec::new();
+    advance(&mut rubble, 1, 64, |_| false, |change| {
+        if let RubbleChange::BelowFloor { material_id, cell_count, position_m } = change {
+            losses.push((material_id, cell_count, position_m));
+        }
+    });
+    assert_eq!(losses, [(STONE, 1, [0.0625, -0.5, 0.0625])]);
+    assert_eq!(rubble.ground.material(Cell([0, 0, 0])), Some(STONE));
+}
+
+#[test]
+fn flight_hash_covers_pending_motion_and_ages() {
+    fn hash(rubble: &Rubble) -> u64 {
+        let mut hash = Checksum::default();
+        rubble.hash_into(&mut hash);
+        hash.raw()
+    }
+    let mut first = Rubble::default();
+    let mut second = Rubble::default();
+    for rubble in [&mut first, &mut second] {
+        rubble.launch(STONE, 2, [0.0625, 0.5625, 0.0625], [-900., 0., 0.], DT, 0);
+    }
+    assert_eq!(hash(&first), hash(&second));
+    advance(&mut first, 1, 1, |_| false, |_| {});
+    assert_ne!(hash(&first), hash(&second));
+    advance(&mut second, 1, 1, |_| false, |_| {});
+    assert_eq!(hash(&first), hash(&second));
+}
+
+#[test]
+fn undercut_pile_falls_and_settles_without_losing_material() {
+    let mut rubble = Rubble::default();
+    rubble.ground.insert(Cell([0, 1, 0]), STONE);
+    rubble.ground.insert(Cell([0, 2, 0]), SAND);
+    advance(&mut rubble, 1, 256, |cell| cell.0[1] == 0, |_| {});
+    assert_eq!(rubble.packet_count(), 0);
+    assert_eq!(rubble.ground.active_len(), 0);
+
+    for x in -1..=1 {
+        for z in -1..=1 {
+            rubble.ground.terrain_changed(Cell([x, 0, z]));
+        }
+    }
+    let solid = |Cell([x, y, z])| y == 0 && (x.abs() > 1 || z.abs() > 1);
+    let mut laid = [0; COUNT];
+    laid[STONE as usize] = 1;
+    laid[SAND as usize] = 1;
+    let mut falling = [0; COUNT];
+    for step in 2..=180 {
+        advance(&mut rubble, step, 256, solid, |change| match change {
+            RubbleChange::Falling { material_id, .. } => {
+                laid[material_id as usize] -= 1;
+                falling[material_id as usize] += 1;
+            }
+            RubbleChange::Deposited { material_id, .. } => laid[material_id as usize] += 1,
+            RubbleChange::Moved { .. } => {}
+            RubbleChange::BelowFloor { .. } => panic!("undercutting crossed the world floor"),
+        });
+        for material_id in [STONE, SAND] {
+            let id = material_id as usize;
+            assert_eq!(laid[id] + rubble.flight_stock()[id], 1, "step={step} material={id}");
+        }
+        if rubble.packet_count() == 0 && rubble.ground.active_len() == 0 {
+            assert_eq!(rubble.ground.material(Cell([0, 0, 0])), Some(STONE));
+            assert_eq!(rubble.ground.len(), 2);
+            assert_eq!(falling[STONE as usize], 1);
+            assert_eq!(falling[SAND as usize], 1);
+            println!("G native rest={step} loose=2 falling=2 active=0 packets=0");
+            return;
+        }
+    }
+    panic!("undercut pile still active after 180 steps");
+}
+
+#[test]
+#[ignore = "native point-source measurement"]
+fn measure_point_source_10000() {
+    measure_point_source("D", 10_000, 300);
+}
+
+#[test]
+#[ignore = "native point-source measurement"]
+fn measure_point_source_80000() {
+    measure_point_source("D", 80_000, 1_200);
+}
+
+#[test]
+#[ignore = "native point-source measurement"]
+fn measure_point_source_convergence() {
+    measure_point_source("C", 10_000, 12_000);
+}
+
+fn measure_point_source(check: &str, count: usize, settle_limit: u64) {
+    let mut rubble = Rubble::default();
+    let mut elapsed = Duration::ZERO;
+    let mut last_land = 0_u64;
+    let mut total_work = 0;
+    let mut peak_work = 0;
+    let mut step = 0_u64;
+    for current in 1..=60 + settle_limit + 180 {
+        step = current;
+        let before = Instant::now();
+        if step <= 60 {
+            let i = step as usize;
+            let arrivals = count * i / 60 - count * (i - 1) / 60;
+            for chunk in (0..arrivals).step_by(64) {
+                rubble.launch(STONE, (arrivals - chunk).min(64) as u32, [0.0625, 5., 0.0625], [0.; 3], DT, step);
+            }
+        }
+        let units = advance(&mut rubble, step, 6_000, |_| false, |_| {});
+        elapsed += before.elapsed();
+        total_work += units;
+        peak_work = peak_work.max(units);
+        let source_flying = rubble.packets(DT).any(|packet| !packet.waiting && packet.cell_count > 1);
+        if source_flying {
+            last_land = step + 1;
+        }
+        let injected = count * (step as usize).min(60) / 60;
+        let flight = rubble.flight_stock()[STONE as usize];
+        assert_eq!(rubble.ground.len() + flight, injected);
+        assert_eq!((rubble.ground.len() + flight) as f64 * cell_mass(STONE), injected as f64 * cell_mass(STONE));
+        assert!(units <= 6_000);
+        if step >= 60 && !source_flying
+            && (step.saturating_sub(last_land) >= settle_limit
+                || (rubble.packet_count() == 0 && rubble.ground.active_len() == 0))
+        {
+            break;
+        }
+    }
+    let waiting = rubble.packets(DT).filter(|packet| packet.waiting).count();
+    let end = if rubble.packet_count() == 0 && rubble.ground.active_len() == 0 { "quiet" } else { "deadline" };
+    println!("{check} native cells={count} last_source_landing={last_land} final={step} after_landing={} end={end} loose={} packets={} waiting={waiting} particle_cells={} active={} work={total_work} peak_work={peak_work} measured_ms={:.3}",
+        step.saturating_sub(last_land), rubble.ground.len(), rubble.packet_count(), rubble.particle_cells(),
+        rubble.ground.active_len(), elapsed.as_secs_f64() * 1_000.0);
+    assert_eq!(rubble.ground.len(), count, "cells={count}");
+    assert_eq!(rubble.packet_count(), 0, "cells={count}");
+    assert_eq!(rubble.ground.active_len(), 0, "cells={count}");
+}

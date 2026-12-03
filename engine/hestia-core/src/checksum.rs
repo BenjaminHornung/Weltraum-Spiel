@@ -13,6 +13,10 @@ impl Default for Checksum {
 }
 
 impl Checksum {
+    pub(crate) fn raw(self) -> u64 {
+        self.0
+    }
+
     pub fn bytes(&mut self, bytes: &[u8]) {
         for &byte in bytes {
             self.0 = (self.0 ^ u64::from(byte)).wrapping_mul(0x100000001b3);

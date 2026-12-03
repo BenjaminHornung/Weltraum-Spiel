@@ -1,0 +1,240 @@
+--- a/engine/hestia-core/src/replay.rs
++++ b/engine/hestia-core/src/replay.rs
+@@ -96,6 +96,7 @@
+             world.take_changes();
+         }
+         digest.state_hash = world.state_hash();
++        rapier3d::parry::query::details::voxel_contact_probe::dump(digest.trace_hash);
+         Ok(digest)
+     }
+ }
+--- a/engine/hestia-core/vendor/parry3d/src/query/contact_manifolds/mod.rs
++++ b/engine/hestia-core/vendor/parry3d/src/query/contact_manifolds/mod.rs
+@@ -208,5 +208,7 @@
+ mod contact_manifolds_voxels_composite_shape;
+ mod contact_manifolds_voxels_shape;
+ mod contact_manifolds_voxels_voxels;
++/// Counters for the temporary, serial Hestia contact replay probe.
++pub mod voxel_contact_probe;
+ mod contact_manifolds_workspace;
+ mod normals_constraint;
+--- a/engine/hestia-core/vendor/parry3d/src/query/contact_manifolds/contact_manifolds_voxels_voxels.rs
++++ b/engine/hestia-core/vendor/parry3d/src/query/contact_manifolds/contact_manifolds_voxels_voxels.rs
+@@ -14,6 +14,7 @@
+ use crate::utils::hashmap::Entry;
+ use crate::utils::PoseOps;
+ use alloc::{boxed::Box, vec::Vec};
++use super::voxel_contact_probe as probe;
+ 
+ impl WorkspaceData for VoxelsShapeContactManifoldsWorkspace<4> {
+     fn as_typed_workspace_data(&self) -> TypedWorkspaceData<'_> {
+@@ -74,10 +75,13 @@
+     let aabb2 = voxels2.local_aabb().loosened(prediction / 2.0);
+ 
+     let pos21 = pos12.inverse();
++    let mut observation = probe::observe(pos12);
++    let mut ran_cuboid_query = false;
+ 
+     if let Some((intersection_aabb1, intersection_aabb2)) =
+         aabb1.aligned_intersections(pos12, &aabb2)
+     {
++        observation.enter_ranges(voxels1, voxels2, &intersection_aabb2);
+         let domain_margin = (radius1 + radius2) * 10.0;
+         let full_domain2_1 = voxels2.compute_aabb(pos12).add_half_extents(domain_margin);
+         let domain2_1 = full_domain2_1
+@@ -177,6 +181,7 @@
+ 
+                 manifold.set_subshape_pos1(Some(Pose::from_translation(canonical_center1)));
+                 manifold.set_subshape_pos2(Some(Pose::from_translation(canonical_center2)));
++                ran_cuboid_query = true;
+                 contact_manifold_cuboid_cuboid(
+                     &canonical_pos12,
+                     &canonical_pseudo_cube1,
+@@ -382,4 +387,5 @@
+     workspace
+         .sub_detectors
+         .retain(|_, detector| detector.timestamp == new_timestamp);
++    observation.finish(ran_cuboid_query, manifolds);
+ }
+--- /dev/null
++++ b/engine/hestia-core/vendor/parry3d/src/query/contact_manifolds/voxel_contact_probe.rs
+@@ -0,0 +1,158 @@
++use crate::bounding_volume::Aabb;
++use crate::math::{IVector, Pose, Real, Vector};
++use crate::query::ContactManifold;
++use crate::shape::Voxels;
++use core::cell::{Cell, RefCell};
++use std::collections::HashSet;
++
++type Pair = [(u32, u32); 2];
++const ALIGNMENT: Real = 1.0e-4;
++const LABELS: [&str; 16] = [
++    "voxel_dispatch",
++    "voxel_range_search",
++    "cuboid_query",
++    "axis_aligned_in_range_search",
++    "lattice_aligned_in_range_search",
++    "lattice_shared_occupied_cell",
++    "lattice_no_shared_occupied_cell",
++    "lattice_disjoint_cuboid_query",
++    "lattice_disjoint_no_manifold_point",
++    "lattice_disjoint_predictive_only",
++    "lattice_disjoint_touch_or_penetration",
++    "exact_lattice_aligned_in_range_search",
++    "exact_lattice_no_shared_occupied_cell",
++    "exact_lattice_disjoint_touch_or_penetration",
++    "lattice_disjoint_adjacent_occupied_cells",
++    "exact_lattice_disjoint_adjacent_occupied_cells",
++];
++
++#[derive(Default)]
++struct Tally {
++    calls: u64,
++    pairs: HashSet<Pair>,
++}
++
++std::thread_local! {
++    static PAIR: Cell<Option<(usize, Pair)>> = const { Cell::new(None) };
++    static COUNTS: RefCell<[[Tally; LABELS.len()]; 2]> = RefCell::default();
++}
++
++/// Enters the scope of one Rapier manifold dispatch.
++pub fn set_pair(dynamic_dynamic: bool, mut pair: Pair) {
++    pair.sort_unstable();
++    PAIR.set(Some((usize::from(!dynamic_dynamic), pair)));
++}
++
++/// Leaves the scope of a Rapier manifold dispatch.
++pub fn clear_pair() {
++    PAIR.set(None);
++}
++
++/// Emits counters and resets the probe for the next replay.
++pub fn dump(trace_hash: u64) {
++    COUNTS.with_borrow_mut(|counts| {
++        std::eprintln!("trace_hash={trace_hash:016x}");
++        for (group, tallies) in counts.iter_mut().enumerate() {
++            let group = ["dynamic_dynamic", "other"][group];
++            for (name, tally) in LABELS.iter().zip(tallies) {
++                std::eprintln!("{group},{name},{},{}", tally.calls, tally.pairs.len());
++                *tally = Tally::default();
++            }
++        }
++    });
++}
++
++pub(super) struct Observation {
++    pair: Option<(usize, Pair)>,
++    pos12: Pose,
++    visited: [bool; LABELS.len()],
++}
++
++pub(super) fn observe(pos12: &Pose) -> Observation {
++    let mut observation = Observation {
++        pair: PAIR.get(),
++        pos12: *pos12,
++        visited: [false; LABELS.len()],
++    };
++    observation.visited[0] = true;
++    observation
++}
++
++impl Observation {
++    pub(super) fn enter_ranges(&mut self, voxels1: &Voxels, voxels2: &Voxels, range2: &Aabb) {
++        self.visited[1] = true;
++        if self.pair.is_none()
++            || voxels1.voxel_size() != voxels2.voxel_size()
++            || voxels1.voxel_size() != Vector::splat(voxels1.voxel_size().x)
++        {
++            return;
++        }
++        let basis = [Vector::X, Vector::Y, Vector::Z].map(|axis| self.pos12.rotation * axis);
++        let snapped_basis = basis.map(Vector::round);
++        let basis_error = (0..3)
++            .map(|axis| (basis[axis] - snapped_basis[axis]).abs().max_element())
++            .fold(0.0, Real::max);
++        if basis_error > ALIGNMENT {
++            return;
++        }
++        self.visited[3] = true;
++        let offset = self.pos12.translation / voxels1.voxel_size();
++        let snapped_offset = offset.round();
++        let offset_error = (offset - snapped_offset).abs().max_element();
++        if offset_error > ALIGNMENT {
++            return;
++        }
++        self.visited[4] = true;
++        let exact = basis_error == 0.0 && offset_error == 0.0;
++        self.visited[11] = exact;
++
++        let [x, y, z] = snapped_basis.map(Vector::as_ivec3);
++        let lower_corner = x.min(IVector::ZERO) + y.min(IVector::ZERO) + z.min(IVector::ZERO);
++        let origin = snapped_offset.as_ivec3() + lower_corner;
++        let mapped_cells = || {
++            voxels2.voxels_intersecting_local_aabb(range2).map(|voxel| {
++                let cell = voxel.grid_coords;
++                origin + x * cell.x + y * cell.y + z * cell.z
++            })
++        };
++        let occupied = |cell| voxels1.voxel_state(cell).is_some_and(|state| !state.is_empty());
++        let shared = mapped_cells().any(occupied);
++        self.visited[5] = shared;
++        self.visited[6] = !shared;
++        self.visited[12] = exact && !shared;
++        if !shared {
++            let adjacent = mapped_cells().any(|cell| {
++                (-1..=1).any(|x| {
++                    (-1..=1).any(|y| (-1..=1).any(|z| occupied(cell + IVector::new(x, y, z))))
++                })
++            });
++            self.visited[14] = adjacent;
++            self.visited[15] = exact && adjacent;
++        }
++    }
++
++    pub(super) fn finish<M, C>(mut self, cuboid_query: bool, manifolds: &[ContactManifold<M, C>]) {
++        let Some((group, pair)) = self.pair else { return };
++        self.visited[2] = cuboid_query;
++        if self.visited[6] {
++            let any_point = manifolds.iter().any(|manifold| !manifold.points.is_empty());
++            let touching = manifolds
++                .iter()
++                .flat_map(|manifold| &manifold.points)
++                .any(|point| point.dist <= 0.0);
++            self.visited[7] = cuboid_query;
++            self.visited[8] = !any_point;
++            self.visited[9] = any_point && !touching;
++            self.visited[10] = touching;
++            self.visited[13] = self.visited[12] && touching;
++        }
++        COUNTS.with_borrow_mut(|counts| {
++            for (tally, seen) in counts[group].iter_mut().zip(self.visited) {
++                if seen {
++                    tally.calls += 1;
++                    let _ = tally.pairs.insert(pair);
++                }
++            }
++        });
++    }
++}
+--- a/engine/hestia-core/vendor/rapier-r03/src/geometry/narrow_phase/pair_update.rs
++++ b/engine/hestia-core/vendor/rapier-r03/src/geometry/narrow_phase/pair_update.rs
+@@ -436,6 +436,10 @@
+         }
+ 
+         // Rigid-vs-rigid and soft-vs-rigid collisions.
++        parry::query::details::voxel_contact_probe::set_pair(
++            rb_type1.is_dynamic() && rb_type2.is_dynamic(),
++            [collider1.into_raw_parts(), collider2.into_raw_parts()],
++        );
+         let _ = query_dispatcher.contact_manifolds(
+             &pos12,
+             &*co1.shape,
+@@ -444,6 +448,7 @@
+             &mut rigid.manifolds,
+             &mut rigid.workspace,
+         );
++        parry::query::details::voxel_contact_probe::clear_pair();
+ 
+         if let Some(soft) =
+             soft.filter(|_| co1.deformable_mesh_ref.is_some() || co2.deformable_mesh_ref.is_some())

@@ -1,0 +1,70 @@
+17128E32137F357F8DAF01FE2C5652B73CD5DE574EDFD27D07B7BC4FC5B19B29
+    Blocking waiting for file lock on build directory
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: fields `velocity_mps` and `material_id` are never read
+  --> src\rubble.rs:24:16
+   |
+22 | pub(crate) struct FlightView {
+   |                   ---------- fields in this struct
+23 |     pub(crate) position_m: [f32; 3],
+24 |     pub(crate) velocity_mps: [f32; 3],
+   |                ^^^^^^^^^^^^
+25 |     pub(crate) material_id: u8,
+   |                ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:32:35
+   |
+32 |     Moved { from: Cell, to: Cell, material_id: u8 },
+   |     ----- field in this variant   ^^^^^^^^^^^
+
+warning: method `deposited_cells_total` is never used
+   --> src\rubble.rs:121:19
+    |
+ 56 | impl Rubble {
+    | ----------- method in this implementation
+...
+121 |     pub(crate) fn deposited_cells_total(&self) -> usize {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: `hestia-core` (lib test) generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 2m 15s
+     Running unittests src\lib.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 8 tests
+test rubble::flight_tests::flight_cannot_tunnel_through_a_single_cell_wall ... ok
+test rubble::flight_tests::flight_hash_covers_pending_motion_and_ages ... ok
+test rubble::flight_tests::floor_escape_only_loses_material_already_below_the_floor ... ok
+test rubble::flight_tests::measure_point_source_10000 ... D native cells=10000 last_source_landing=73 final=373 after_landing=300 end=deadline loose=8589 packets=1224 waiting=678 particle_cells=1411 active=3302 work=1873375 peak_work=6000 measured_ms=270.119
+
+thread 'rubble::flight_tests::measure_point_source_10000' (38036) panicked at src\rubble\flight_tests.rs:192:5:
+assertion `left == right` failed: cells=10000
+  left: 8589
+ right: 10000
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+test rubble::flight_tests::measure_point_source_80000 ... D native cells=80000 last_source_landing=78 final=1278 after_landing=1200 end=deadline loose=20008 packets=22222 waiting=21582 particle_cells=59992 active=6441 work=7340430 peak_work=6000 measured_ms=1163.587
+thread 'rubble::flight_tests::measure_point_source_80000' (35044) panicked at src\rubble\flight_tests.rs:192:5:
+assertion `left == right` failed: cells=80000
+  left: 20008
+ right: 80000
+FAILED
+test rubble::flight_tests::measure_point_source_convergence ... C native cells=10000 last_source_landing=73 final=618 after_landing=545 end=quiet loose=10000 packets=0 waiting=0 particle_cells=0 active=0 work=3309773 peak_work=6000 measured_ms=481.416
+ok
+test rubble::flight_tests::moving_packets_hit_loose_ground_and_track_material_counts ... ok
+test rubble::flight_tests::undercut_pile_falls_and_settles_without_losing_material ... G native rest=14 loose=2 falling=2 active=0 packets=0
+ok
+
+failures:
+
+failures:
+    rubble::flight_tests::measure_point_source_10000
+    rubble::flight_tests::measure_point_source_80000
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 116 filtered out; finished in 1.93s
+
+error: test failed, to rerun pass `--lib`
+9912B179F61E76BE6DC2A0C8492EDA5723712074C2D373255ED95D20AD901A34

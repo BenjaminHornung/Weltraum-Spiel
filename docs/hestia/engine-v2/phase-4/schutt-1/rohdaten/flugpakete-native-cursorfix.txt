@@ -1,0 +1,78 @@
+sha256 ground.rs 6175731FADA6DBB683623F161F92222DAE1CE2EBC2A90907D2AFE8F9CA4C28B5
+sha256 rubble.rs C4C94A11C0798B853B59302109C443494382563C45E783F1331B5111E7DC77B7
+sha256 flight.rs 00DEC010C8F262ABD15AFEF36FCBBF4B16DC93A34A62D84C9B9256B36AE02555
+sha256 flight_tests.rs 56026CC5D29E47E27A3BC3667AFE5A968580E776E9026F2DF6132BF837B5C79A
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: fields `velocity_mps` and `material_id` are never read
+  --> src\rubble.rs:24:16
+   |
+22 | pub(crate) struct FlightView {
+   |                   ---------- fields in this struct
+23 |     pub(crate) position_m: [f32; 3],
+24 |     pub(crate) velocity_mps: [f32; 3],
+   |                ^^^^^^^^^^^^
+25 |     pub(crate) material_id: u8,
+   |                ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:32:35
+   |
+32 |     Moved { from: Cell, to: Cell, material_id: u8 },
+   |     ----- field in this variant   ^^^^^^^^^^^
+
+warning: method `deposited_cells_total` is never used
+   --> src\rubble.rs:123:19
+    |
+ 58 | impl Rubble {
+    | ----------- method in this implementation
+...
+123 |     pub(crate) fn deposited_cells_total(&self) -> usize {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: `hestia-core` (lib test) generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 1m 30s
+     Running unittests src\lib.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 11 tests
+test rubble::flight_tests::flight_cannot_tunnel_through_a_single_cell_wall ... ok
+test rubble::flight_tests::flight_finishes_a_long_sweep_in_one_step_with_budget_to_spare ... ok
+test rubble::flight_tests::flight_hash_covers_pending_motion_and_ages ... ok
+test rubble::flight_tests::flight_rechecks_a_suspended_cursor_against_new_terrain ... ok
+test rubble::flight_tests::flight_starting_inside_fixed_terrain_waits_at_its_start ... ok
+test rubble::flight_tests::floor_escape_only_loses_material_already_below_the_floor ... ok
+
+test rubble::flight_tests::measure_point_source_10000 ... D native cells=10000 last_source_landing=69 final=369 after_landing=300 end=deadline loose=7863 packets=2028 waiting=4 particle_cells=2137 active=2452 work=1849056 peak_work=6000 measured_ms=382.983
+thread 'rubble::flight_tests::measure_point_source_10000' (61060) panicked at src\rubble\flight_tests.rs:235:5:
+assertion `left == right` failed: cells=10000
+  left: 7863
+ right: 10000
+FAILED
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+test rubble::flight_tests::measure_point_source_80000 ... D native cells=80000 last_source_landing=76 final=1276 after_landing=1200 end=deadline loose=23410 packets=19891 waiting=19373 particle_cells=56590 active=7938 work=7328430 peak_work=6000 measured_ms=1363.945
+thread 'rubble::flight_tests::measure_point_source_80000' (5180) panicked at src\rubble\flight_tests.rs:235:5:
+assertion `left == right` failed: cells=80000
+  left: 23410
+ right: 80000
+FAILED
+test rubble::flight_tests::measure_point_source_convergence ... C native cells=10000 last_source_landing=69 final=568 after_landing=499 end=quiet loose=10000 packets=0 waiting=0 particle_cells=0 active=0 work=2990109 peak_work=6000 measured_ms=511.742
+ok
+test rubble::flight_tests::moving_packets_hit_loose_ground_and_track_material_counts ... ok
+test rubble::flight_tests::undercut_pile_falls_and_settles_without_losing_material ... G native rest=14 loose=2 falling=2 active=0 packets=0
+ok
+
+failures:
+
+failures:
+    rubble::flight_tests::measure_point_source_10000
+    rubble::flight_tests::measure_point_source_80000
+
+test result: FAILED. 9 passed; 2 failed; 0 ignored; 0 measured; 116 filtered out; finished in 2.27s
+
+error: test failed, to rerun pass `--lib`
+sha256 ground.rs 6175731FADA6DBB683623F161F92222DAE1CE2EBC2A90907D2AFE8F9CA4C28B5
+sha256 rubble.rs 0F5CB5F489F1F45CFCF6CA5F0AA837F1B21A9A60C9F09F121817D6A9F4FC7DDE
+sha256 flight.rs 00DEC010C8F262ABD15AFEF36FCBBF4B16DC93A34A62D84C9B9256B36AE02555
+sha256 flight_tests.rs 56026CC5D29E47E27A3BC3667AFE5A968580E776E9026F2DF6132BF837B5C79A

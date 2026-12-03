@@ -1,0 +1,456 @@
+{
+  "ausgangscommit": "c7a08a1c7ef44656f607e7792a62855f8289b341",
+  "quelle": "docs/hestia/engine-v2/phase-4/harte-grenzen/rohdaten/nacharbeit/endmessung-rx",
+  "laufmuster": "{szene}/simd-6t-{lauf}.json und {szene}/simd-6t-{lauf}.steps.json.gz",
+  "laeufeJeSzene": [
+    1,
+    2,
+    3
+  ],
+  "simdWasmSha256": "2cbad26544dce52a215e42c8ca19c2a02bdd48d10d2f94ed96f441c3c8c68ef6",
+  "beleg": {
+    "ausgewerteteLaeufe": 30,
+    "ausgewerteteSchritte": 25023,
+    "endkontenUndHashesInnerhalbJederSzeneIdentisch": true,
+    "bilanzenJeSchritt": "PASS",
+    "massentoleranzKg": 0.000001,
+    "wartendeGelaendezellenAmJeweiligenEnde": 0,
+    "wartendeAufprallzellenAmJeweiligenEnde": 0
+  },
+  "kontenImSchrittbericht": {
+    "anfang": [
+      "initialCells",
+      "initialMassKg"
+    ],
+    "fest": [
+      "terrainCells",
+      "terrainMassKg"
+    ],
+    "lose": null,
+    "koerper": [
+      "bodyCells",
+      "bodyMassKg"
+    ],
+    "partikel": [
+      "particleCells",
+      "particleMassKg"
+    ],
+    "direktEntfernt": [
+      "directRemovedCellsTotal",
+      "directRemovedMassKg"
+    ],
+    "nichtErzeugt": [
+      "unspawnedCells",
+      "unspawnedMassKg"
+    ],
+    "implizitVerloren": [
+      "implicitLostCellsTotal",
+      "implicitLostMassKg"
+    ]
+  },
+  "lesart": {
+    "kontenImSchrittbericht": "Je Konto zuerst Feld für Zellen, dann Feld für Masse.",
+    "fest": "terrainCells ist der vollständige Geländebestand des Ausgangsstands. An den ausgewiesenen Bilanzpunkten sind keine abgetrennten Geländezellen in der Warteschlange.",
+    "lose": "Null steht für fehlendes separates Bestandskonto im Ausgangsstand. Bereits zurückgeführte Zellen lassen sich im Gelände nicht als loses Material identifizieren.",
+    "koerper": "bodyCells enthält ausstehende Aufprallübernahmen. An den ausgewiesenen Bilanzpunkten gibt es keine.",
+    "partikel": "particleCells ist der gebuchte Bestand einschließlich ausgeblendeter Partikel.",
+    "nichtErzeugt": "unspawnedCells ist der noch nicht erzeugte Haufenvorrat.",
+    "implizitVerloren": "Kumuliert. Die Summe von belowFloor und returnRemnant belegt den Verlust durch die in jedem Schritt gemeldeten Ereignisse."
+  },
+  "szenen": [
+    {
+      "szene": "F1",
+      "ende": {
+        "schritt": 600,
+        "hash": "af3e2d86f15dba22",
+        "zellen": {
+          "anfang": 2946022,
+          "fest": 2944742,
+          "lose": 0,
+          "koerper": 596,
+          "partikel": 72,
+          "direktEntfernt": 612,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 0
+        },
+        "masseKg": {
+          "anfang": 14988678.3203125,
+          "fest": 14982614.453125,
+          "lose": 0,
+          "koerper": 2814.453125,
+          "partikel": 345.5078125,
+          "direktEntfernt": 2903.90625,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 0
+        }
+      },
+      "verlustereignisseBisEnde": {
+        "belowFloor": {
+          "zellen": 0,
+          "masseKg": 0
+        },
+        "returnRemnant": {
+          "zellen": 0,
+          "masseKg": 0
+        }
+      }
+    },
+    {
+      "szene": "F2",
+      "ende": {
+        "schritt": 900,
+        "hash": "a9681854a0d1ff37",
+        "zellen": {
+          "anfang": 2946022,
+          "fest": 2944816,
+          "lose": 0,
+          "koerper": 147,
+          "partikel": 169,
+          "direktEntfernt": 890,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 0
+        },
+        "masseKg": {
+          "anfang": 14988678.3203125,
+          "fest": 14983025.1953125,
+          "lose": 0,
+          "koerper": 689.0625,
+          "partikel": 792.1875,
+          "direktEntfernt": 4171.875,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 0
+        }
+      },
+      "verlustereignisseBisEnde": {
+        "belowFloor": {
+          "zellen": 0,
+          "masseKg": 0
+        },
+        "returnRemnant": {
+          "zellen": 0,
+          "masseKg": 0
+        }
+      }
+    },
+    {
+      "szene": "F3",
+      "ende": {
+        "schritt": 900,
+        "hash": "b211a1d279c9b205",
+        "zellen": {
+          "anfang": 2946022,
+          "fest": 2945183,
+          "lose": 0,
+          "koerper": 0,
+          "partikel": 63,
+          "direktEntfernt": 776,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 0
+        },
+        "masseKg": {
+          "anfang": 14988678.3203125,
+          "fest": 14975836.03515625,
+          "lose": 0,
+          "koerper": 0,
+          "partikel": 944.62890625,
+          "direktEntfernt": 11897.65625,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 0
+        }
+      },
+      "verlustereignisseBisEnde": {
+        "belowFloor": {
+          "zellen": 0,
+          "masseKg": 0
+        },
+        "returnRemnant": {
+          "zellen": 0,
+          "masseKg": 0
+        }
+      }
+    },
+    {
+      "szene": "F4",
+      "ende": {
+        "schritt": 901,
+        "hash": "7074aeaf80277879",
+        "zellen": {
+          "anfang": 2946022,
+          "fest": 2874022,
+          "lose": 0,
+          "koerper": 30651,
+          "partikel": 39576,
+          "direktEntfernt": 1730,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 43
+        },
+        "masseKg": {
+          "anfang": 14988678.3203125,
+          "fest": 14649577.44140625,
+          "lose": 0,
+          "koerper": 145311.62109375,
+          "partikel": 185478.3203125,
+          "direktEntfernt": 8109.375,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 201.5625
+        }
+      },
+      "verlustereignisseBisEnde": {
+        "belowFloor": {
+          "zellen": 0,
+          "masseKg": 0
+        },
+        "returnRemnant": {
+          "zellen": 43,
+          "masseKg": 201.5625
+        }
+      },
+      "festerVergleich": {
+        "schritt": 900,
+        "hash": "2cd23eec6c7540a2",
+        "zellen": {
+          "anfang": 2946022,
+          "fest": 2874022,
+          "lose": 0,
+          "koerper": 30651,
+          "partikel": 39576,
+          "direktEntfernt": 1730,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 43
+        },
+        "masseKg": {
+          "anfang": 14988678.3203125,
+          "fest": 14649577.44140625,
+          "lose": 0,
+          "koerper": 145311.62109375,
+          "partikel": 185478.3203125,
+          "direktEntfernt": 8109.375,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 201.5625
+        }
+      }
+    },
+    {
+      "szene": "F5",
+      "ende": {
+        "schritt": 900,
+        "hash": "b76d166b50f65e8a",
+        "zellen": {
+          "anfang": 2946022,
+          "fest": 2935590,
+          "lose": 0,
+          "koerper": 4992,
+          "partikel": 199,
+          "direktEntfernt": 5241,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 0
+        },
+        "masseKg": {
+          "anfang": 14988678.3203125,
+          "fest": 14871706.54296875,
+          "lose": 0,
+          "koerper": 42187.59765625,
+          "partikel": 2284.66796875,
+          "direktEntfernt": 72499.51171875,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 0
+        }
+      },
+      "verlustereignisseBisEnde": {
+        "belowFloor": {
+          "zellen": 0,
+          "masseKg": 0
+        },
+        "returnRemnant": {
+          "zellen": 0,
+          "masseKg": 0
+        }
+      }
+    },
+    {
+      "szene": "F6",
+      "ende": {
+        "schritt": 900,
+        "hash": "59cf1c20f81b2682",
+        "zellen": {
+          "anfang": 2946022,
+          "fest": 2943622,
+          "lose": 0,
+          "koerper": 966,
+          "partikel": 215,
+          "direktEntfernt": 1219,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 0
+        },
+        "masseKg": {
+          "anfang": 14988678.3203125,
+          "fest": 14970919.43359375,
+          "lose": 0,
+          "koerper": 5599.90234375,
+          "partikel": 1362.5,
+          "direktEntfernt": 10796.484375,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 0
+        }
+      },
+      "verlustereignisseBisEnde": {
+        "belowFloor": {
+          "zellen": 0,
+          "masseKg": 0
+        },
+        "returnRemnant": {
+          "zellen": 0,
+          "masseKg": 0
+        }
+      }
+    },
+    {
+      "szene": "hall-spheres",
+      "ende": {
+        "schritt": 1800,
+        "hash": "a760d5838d5b0c2c",
+        "zellen": {
+          "anfang": 147584,
+          "fest": 76363,
+          "lose": 0,
+          "koerper": 6760,
+          "partikel": 39669,
+          "direktEntfernt": 23855,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 937
+        },
+        "masseKg": {
+          "anfang": 556650,
+          "fest": 305044.921875,
+          "lose": 0,
+          "koerper": 23765.625,
+          "partikel": 140680.078125,
+          "direktEntfernt": 83865.234375,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 3294.140625
+        }
+      },
+      "verlustereignisseBisEnde": {
+        "belowFloor": {
+          "zellen": 909,
+          "masseKg": 3195.703125
+        },
+        "returnRemnant": {
+          "zellen": 28,
+          "masseKg": 98.4375
+        }
+      }
+    },
+    {
+      "szene": "sphere-burst",
+      "ende": {
+        "schritt": 600,
+        "hash": "e2ff08929e281932",
+        "zellen": {
+          "anfang": 147584,
+          "fest": 121592,
+          "lose": 0,
+          "koerper": 959,
+          "partikel": 866,
+          "direktEntfernt": 24151,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 16
+        },
+        "masseKg": {
+          "anfang": 556650,
+          "fest": 465087.5,
+          "lose": 0,
+          "koerper": 3371.484375,
+          "partikel": 3228.90625,
+          "direktEntfernt": 84905.859375,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 56.25
+        }
+      },
+      "verlustereignisseBisEnde": {
+        "belowFloor": {
+          "zellen": 16,
+          "masseKg": 56.25
+        },
+        "returnRemnant": {
+          "zellen": 0,
+          "masseKg": 0
+        }
+      }
+    },
+    {
+      "szene": "hall-roof-cuts",
+      "ende": {
+        "schritt": 600,
+        "hash": "5c2307bf87d488ef",
+        "zellen": {
+          "anfang": 147584,
+          "fest": 45777,
+          "lose": 0,
+          "koerper": 72190,
+          "partikel": 8561,
+          "direktEntfernt": 21056,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 0
+        },
+        "masseKg": {
+          "anfang": 556650,
+          "fest": 196698.046875,
+          "lose": 0,
+          "koerper": 255508.59375,
+          "partikel": 30418.359375,
+          "direktEntfernt": 74025,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 0
+        }
+      },
+      "verlustereignisseBisEnde": {
+        "belowFloor": {
+          "zellen": 0,
+          "masseKg": 0
+        },
+        "returnRemnant": {
+          "zellen": 0,
+          "masseKg": 0
+        }
+      }
+    },
+    {
+      "szene": "hall-roof",
+      "ende": {
+        "schritt": 240,
+        "hash": "a46f870386720626",
+        "zellen": {
+          "anfang": 147584,
+          "fest": 46056,
+          "lose": 0,
+          "koerper": 100351,
+          "partikel": 25,
+          "direktEntfernt": 1152,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 0
+        },
+        "masseKg": {
+          "anfang": 556650,
+          "fest": 197896.875,
+          "lose": 0,
+          "koerper": 352796.484375,
+          "partikel": 106.640625,
+          "direktEntfernt": 5850,
+          "nichtErzeugt": 0,
+          "implizitVerloren": 0
+        }
+      },
+      "verlustereignisseBisEnde": {
+        "belowFloor": {
+          "zellen": 0,
+          "masseKg": 0
+        },
+        "returnRemnant": {
+          "zellen": 0,
+          "masseKg": 0
+        }
+      }
+    }
+  ]
+}

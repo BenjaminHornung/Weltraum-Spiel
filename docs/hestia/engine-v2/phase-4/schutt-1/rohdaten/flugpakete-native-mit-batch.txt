@@ -1,0 +1,73 @@
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: unused variable: `z`
+   --> src\rubble\ground_tests.rs:124:21
+    |
+124 |     for Cell([x, y, z]) in ground.cells.keys().copied() {
+    |                     ^ help: if this is intentional, prefix it with an underscore: `_z`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `dz`
+   --> src\rubble\ground_tests.rs:125:18
+    |
+125 |         for [dx, dz] in DIRECTIONS {
+    |                  ^^ help: if this is intentional, prefix it with an underscore: `_dz`
+
+warning: fields `velocity_mps` and `material_id` are never read
+  --> src\rubble.rs:24:16
+   |
+22 | pub(crate) struct FlightView {
+   |                   ---------- fields in this struct
+23 |     pub(crate) position_m: [f32; 3],
+24 |     pub(crate) velocity_mps: [f32; 3],
+   |                ^^^^^^^^^^^^
+25 |     pub(crate) material_id: u8,
+   |                ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:32:35
+   |
+32 |     Moved { from: Cell, to: Cell, material_id: u8 },
+   |     ----- field in this variant   ^^^^^^^^^^^
+
+warning: method `deposited_cells_total` is never used
+   --> src\rubble.rs:121:19
+    |
+ 56 | impl Rubble {
+    | ----------- method in this implementation
+...
+121 |     pub(crate) fn deposited_cells_total(&self) -> usize {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: `hestia-core` (lib test) generated 5 warnings (run `cargo fix --lib -p hestia-core --tests` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 1m 30s
+     Running unittests src\lib.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 7 tests
+test rubble::flight_tests::flight_cannot_tunnel_through_a_single_cell_wall ... ok
+test rubble::flight_tests::flight_hash_covers_pending_motion_and_ages ... ok
+test rubble::flight_tests::floor_escape_only_loses_material_already_below_the_floor ... ok
+test rubble::flight_tests::measure_point_source_10000 ... D native cells=10000 last_land=73 final=360 after_land=287 loose=10000 packets=0 waiting=0 particle_cells=0 active=0 work=1702806 peak_work=6000 elapsed_ms=215.612
+ok
+test rubble::flight_tests::measure_point_source_80000 ... D native cells=80000 last_land=82 final=1282 after_land=1200 loose=24088 packets=26798 waiting=26379 particle_cells=55912 active=2198 work=7364430 peak_work=6000 elapsed_ms=1004.320
+
+thread 'rubble::flight_tests::measure_point_source_80000' (54604) panicked at src\rubble\flight_tests.rs:146:5:
+assertion `left == right` failed: cells=80000
+  left: 24088
+ right: 80000
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test rubble::flight_tests::measure_point_source_convergence ... C native cells=10000 last_land=73 final=360 after_land=287 loose=10000 packets=0 waiting=0 particle_cells=0 active=0 work=1702806 peak_work=6000 elapsed_ms=224.902
+ok
+test rubble::flight_tests::moving_packets_hit_loose_ground_and_track_material_counts ... ok
+
+failures:
+
+failures:
+    rubble::flight_tests::measure_point_source_80000
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 114 filtered out; finished in 1.45s
+
+error: test failed, to rerun pass `--lib`

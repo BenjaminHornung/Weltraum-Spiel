@@ -8,9 +8,13 @@ use serde::Serialize;
 
 use crate::material::Stock;
 use crate::physics::local_meters;
+use crate::rubble::ground::Ground;
 use crate::sprengplatz::SIZE_CELLS;
 use crate::structure::{CELL_METERS, Cell, Face, Terrain, Voxel, neighbors};
 use crate::work::WorkBudget;
+
+#[cfg(test)]
+mod rubble_tests;
 
 const CELL_SIZE: f32 = CELL_METERS as f32;
 const PLACEMENT_RADIUS: i32 = 2;
@@ -55,6 +59,16 @@ pub(crate) struct Placement {
     pub released_faces: Vec<Face>,
     pub particles: Vec<Voxel>,
     pub no_room_cells: usize,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub rubble: Vec<RubbleReturn>,
+}
+
+#[derive(Clone, Copy, Serialize)]
+pub(crate) enum RubbleReturn {
+    // The free cell retains its transformed center before its first flight step.
+    Fall { material_id: u8, position_m: [f32; 3] },
+    // The occupied target is the origin of the normal resumable deposit search.
+    Deposit(Voxel),
 }
 
 pub(crate) fn rasterize(
@@ -86,6 +100,8 @@ pub(crate) struct Rasterization {
     released_faces: Vec<Face>,
     proposed: Vec<Voxel>,
     rejected: Vec<Voxel>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    rubble: Vec<RubbleReturn>,
     placed: Vec<Voxel>,
     #[serde(serialize_with = "crate::checksum::sorted_set")]
     supported: HashSet<Cell>,
@@ -108,17 +124,70 @@ impl Rasterization {
         blockers: &[Blocker<'_>],
         budget: &mut WorkBudget,
     ) -> Option<Placement> {
+        self.advance_inner(source, source_faces, origin, pose, terrain, staged, None, blockers, budget)
+    }
+
+    pub(crate) fn advance_with_rubble(
+        &mut self,
+        source: &[Voxel],
+        source_faces: &BTreeSet<Face>,
+        origin: Cell,
+        pose: Pose,
+        terrain: &Terrain,
+        staged: &HashSet<Cell>,
+        loose: &Ground,
+        blockers: &[Blocker<'_>],
+        budget: &mut WorkBudget,
+    ) -> Option<Placement> {
+        self.advance_inner(source, source_faces, origin, pose, terrain, staged, Some(loose), blockers, budget)
+    }
+
+    fn advance_inner(
+        &mut self,
+        source: &[Voxel],
+        source_faces: &BTreeSet<Face>,
+        origin: Cell,
+        pose: Pose,
+        terrain: &Terrain,
+        staged: &HashSet<Cell>,
+        loose: Option<&Ground>,
+        blockers: &[Blocker<'_>],
+        budget: &mut WorkBudget,
+    ) -> Option<Placement> {
+        // Only this predicate contributes to the existing standing test.
         let fixed = |cell| terrain.contains(cell) || staged.contains(&cell);
+        let world_center = |cell| pose * (local_meters(cell, origin) + Vector::splat(0.5 * CELL_SIZE));
         while let Some(&voxel) = source.get(self.processed) {
             if !budget.try_charge(2 + blockers.len().min(6).div_ceil(3)) {
                 return None;
             }
             self.processed += 1;
-            let center = pose * (local_meters(voxel.cell, origin) + Vector::splat(0.5 * CELL_SIZE));
-            let Some(cell) = nearest_free(center, fixed, &self.source_at, blockers) else {
-                self.rejected.push(voxel);
-                self.no_room += 1;
-                continue;
+            let center = world_center(voxel.cell);
+            let cell = if let Some(loose) = loose {
+                let Some(cell) = preferred_cell(center) else {
+                    self.rejected.push(voxel);
+                    self.no_room += 1;
+                    continue;
+                };
+                if fixed(cell) || loose.material(cell).is_some() || self.source_at.contains_key(&cell)
+                    || blockers.iter().any(|blocker| blocker.overlaps(cell))
+                {
+                    self.rubble.push(RubbleReturn::Deposit(Voxel { cell, ..voxel }));
+                    self.no_room += 1;
+                    continue;
+                }
+                if !inside_terrain(cell) {
+                    self.rubble.push(RubbleReturn::Fall { material_id: voxel.material_id, position_m: center.to_array() });
+                    continue;
+                }
+                cell
+            } else {
+                let Some(cell) = nearest_free(center, fixed, &self.source_at, blockers) else {
+                    self.rejected.push(voxel);
+                    self.no_room += 1;
+                    continue;
+                };
+                cell
             };
             self.source_at.insert(cell, voxel.cell);
             self.proposed.push(Voxel { cell, ..voxel });
@@ -169,6 +238,11 @@ impl Rasterization {
                         }
                     }
                 }
+            } else if loose.is_some() {
+                self.rubble.push(RubbleReturn::Fall {
+                    material_id: voxel.material_id,
+                    position_m: world_center(self.source_at[&voxel.cell]).to_array(),
+                });
             } else {
                 self.rejected.push(Voxel {
                     cell: self.source_at[&voxel.cell],
@@ -181,8 +255,19 @@ impl Rasterization {
             released_faces: std::mem::take(&mut self.released_faces),
             particles: std::mem::take(&mut self.rejected),
             no_room_cells: self.no_room,
+            rubble: std::mem::take(&mut self.rubble),
         })
     }
+}
+
+fn preferred_cell(position: Vector) -> Option<Cell> {
+    position.is_finite().then(|| Cell(
+        (position / CELL_SIZE).floor().to_array().map(|value| value as i32),
+    ))
+}
+
+fn inside_terrain(cell: Cell) -> bool {
+    cell.0.into_iter().zip(SIZE_CELLS).all(|(value, size)| (0..size).contains(&value))
 }
 
 fn nearest_free(
@@ -191,15 +276,7 @@ fn nearest_free(
     occupied: &HashMap<Cell, Cell>,
     blockers: &[Blocker<'_>],
 ) -> Option<Cell> {
-    if !position.is_finite() {
-        return None;
-    }
-    let preferred = Cell(
-        (position / CELL_SIZE)
-            .floor()
-            .to_array()
-            .map(|value| value as i32),
-    );
+    let preferred = preferred_cell(position)?;
     if preferred
         .0
         .into_iter()
@@ -209,12 +286,7 @@ fn nearest_free(
         return None;
     }
     let has_room = |cell: Cell| {
-        cell
-            .0
-            .into_iter()
-            .zip(SIZE_CELLS)
-            .all(|(value, size)| (0..size).contains(&value))
-            && !fixed(cell)
+        inside_terrain(cell) && !fixed(cell)
             && !occupied.contains_key(&cell)
     };
     let clear_of_bodies = |cell| !blockers.iter().any(|blocker| blocker.overlaps(cell));

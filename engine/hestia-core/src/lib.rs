@@ -9,6 +9,7 @@ mod physics;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod replay;
 mod retirement;
+mod rubble;
 mod sprengplatz;
 mod stability;
 mod structure;

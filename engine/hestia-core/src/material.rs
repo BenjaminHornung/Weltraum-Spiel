@@ -31,6 +31,23 @@ pub struct Material {
     pub fracture_energy_j_kg: f32,
     pub cantilever_m: f64,
     pub compression_strength_ratio: Option<f32>,
+    pub repose_angle_deg: Option<u8>,
+}
+
+impl Material {
+    /// Floor of tan(repose angle) squared, scaled by 1,000,000.
+    pub fn repose_slope_squared_ppm(&self) -> Option<u32> {
+        Some(match self.repose_angle_deg? {
+            32 => 390_461,
+            35 => 490_290,
+            36 => 527_864,
+            37 => 567_843,
+            38 => 610_407,
+            39 => 655_750,
+            40 => 704_088,
+            angle => panic!("missing integer repose slope for {angle} degrees"),
+        })
+    }
 }
 
 fn table() -> &'static [Material; COUNT] {
@@ -41,6 +58,7 @@ fn table() -> &'static [Material; COUNT] {
         for (id, row) in rows.iter().enumerate() {
             assert!(id <= usize::from(SAND) || (1..REGION_SLOTS).contains(&row.region_slot));
             assert!(!rows[..id].iter().any(|other| other.name == row.name), "duplicate material name");
+            assert_eq!(row.repose_slope_squared_ppm().is_some(), id != 0, "repose angle for {}", row.name);
         }
         rows
     })
@@ -92,6 +110,18 @@ impl Stock {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn depositable_materials_have_matching_integer_repose_limits() {
+        assert_eq!(material(0).repose_slope_squared_ppm(), None);
+        assert_eq!(material(SAND).repose_angle_deg, Some(35));
+        for id in 1..COUNT as u8 {
+            let row = material(id);
+            let angle = f64::from(row.repose_angle_deg.expect("missing repose angle"));
+            let expected = (1_000_000.0 * angle.to_radians().tan().powi(2)).floor() as u32;
+            assert_eq!(row.repose_slope_squared_ppm(), Some(expected), "{}", row.name);
+        }
+    }
 
     #[test]
     fn city_material_ids_and_pattern_slots_are_stable() {
