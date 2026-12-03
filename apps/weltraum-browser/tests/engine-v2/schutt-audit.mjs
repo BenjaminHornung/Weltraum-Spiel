@@ -71,7 +71,8 @@ export function auditSchuttStep(row) {
 
 export const quietFields = ["particleCells", "flightPackets", "looseActiveCells", "activeBodies", "releaseQueueLength",
   "pendingImpactCells", "impactPending", "detachedWaitingCells", "generationPending", "connectivityPending",
-  "fracturePlansPending", "editsWaiting", "editsInProgress"];
+  "fracturePlansPending", "editsWaiting", "editsInProgress", "returnWorkUnits", "returnCommitDemandUnits",
+  "returnBudgetBlockedBodies"];
 
 export function isSchuttQuiet(report) {
   return quietFields.every(field => report[field] === 0);

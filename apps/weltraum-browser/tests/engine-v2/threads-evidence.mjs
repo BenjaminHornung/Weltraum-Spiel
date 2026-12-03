@@ -1,20 +1,26 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync, gunzipSync } from "node:zlib";
 import { chromium } from "playwright";
 import { createServer, preview } from "vite";
+import { fallProbeJobs as rubbleProbeJobs, probeTrace, schuttProbeJobs } from "./schutt-probe-jobs.mjs";
 
 const app = fileURLToPath(new URL("../../", import.meta.url));
 const target = path.resolve(app, "../../engine/hestia-core/target-e8-output");
 const git = (...args) => execFileSync("git", args, { cwd: app, encoding: "utf8", maxBuffer: 8 * 2 ** 20 });
-const out = path.resolve(process.argv[2]);
+const launchOut = path.resolve(process.argv[2]);
 const mode = process.argv[3] ?? "all";
 const prepareSchutt = mode === "prepare-schutt";
 const schutt = mode === "hard-limits-schutt" || prepareSchutt;
+const resume = mode === "hard-limits-schutt" && process.env.HESTIA_SCHUTT_RESUME_DIR;
+const out = resume ? path.resolve(resume) : launchOut;
+const reusedFiles = [];
 const schuttD = mode === "schutt-d";
 const followup = mode === "hard-limits-followup";
 const hardLimits = mode === "hard-limits" || followup || schutt;
@@ -34,7 +40,24 @@ const candidate = {
   "stress-simd": path.join(target, "../target-e8-stress/threaded-simd"),
 };
 let chrome;
-const write = (name, data) => writeFile(path.join(out, name + ".json"), JSON.stringify(data) + "\n", { flag: "wx" });
+const compressed = name => schutt && (name.includes("-schutt-probe-") || name.endsWith("-wiedergabe-2"));
+const evidenceFile = name => name + (compressed(name) ? ".json.gz" : ".json");
+const write = (name, data) => {
+  const json = JSON.stringify(data) + "\n";
+  return writeFile(path.join(out, evidenceFile(name)), compressed(name) ? gzipSync(json) : json, { flag: "wx" });
+};
+
+async function reuseSchutt(name) {
+  if (!resume) return;
+  const file = evidenceFile(name);
+  const bytes = await readFile(path.join(out, file)).catch(error => {
+    if (error.code !== "ENOENT") throw error;
+  });
+  if (!bytes) return;
+  const result = JSON.parse(compressed(name) ? gunzipSync(bytes) : bytes);
+  reusedFiles.push(file);
+  return result;
+}
 
 async function productChecks() {
   const dev = await createServer({ root: app, configFile: path.join(app, "vite.config.ts"),
@@ -160,12 +183,6 @@ const sourceBase = schutt ? "c7a08a1c7ef44656f607e7792a62855f8289b341" : "8b33c0
 const evidence = "docs/hestia/engine-v2/phase-4/harte-grenzen/rohdaten/";
 const sourceEvidence = evidence + (schutt ? "nacharbeit/referenzen/g6/" : "referenzen/g5-abnahme/");
 const sourceJson = file => JSON.parse(git("show", `${sourceBase}:${file}`));
-const rubbleProbeJobs = [10_000, 80_000].map(cells => ({ name: `Schutt-Fall-${cells}`, rubbleProbeCells: cells }));
-const schuttProbeJobs = [
-  ...rubbleProbeJobs,
-  ...["B", "E"].map(kind => ({ name: `Schutt-${kind}`, rubbleCase: kind })),
-  ...["F", "G", "H1", "H2", "I"].map(kind => ({ name: `Schutt-${kind}`, rubbleWorldCase: kind })),
-];
 
 function existingReplays() {
   const canonical = Object.fromEntries(["scalar", "simd"].map(simd => [
@@ -193,10 +210,11 @@ function hallReplayJobs(simd) {
   });
 }
 
-async function hardLimitsMatrix(page, measure, canonical, older) {
+async function hardLimitsMatrix(newLanePage, measure, canonical, older) {
   const comparisons = [];
   const probeComparisons = [];
   const divergences = [];
+  const replayAudits = [];
   const comparisonBase = followup || schutt ? sourceBase : integrationBase;
   const unchangedInputFields = ["format", "seed", "terrain", "terrainId", "haufenCount", "workLimits", "commands", "endStep"];
   for (const [variant, simd] of [["scalar", false], ["simd", true]]) {
@@ -205,6 +223,7 @@ async function hardLimitsMatrix(page, measure, canonical, older) {
     for (const threads of [0, 1, 2, 4, 6]) {
       const lane = threads || "rebuilt";
       const name = `referenzen-${variant}-${threads}t`;
+      const page = await newLanePage();
       const build = threads ? "threaded-" + variant : "rebuilt-" + variant;
       const old = integrationJson(`e8-matrix/parity-${variant}-${lane}.json`);
       const prior = followup || schutt ? sourceJson(sourceEvidence + name + "-1.json") : undefined;
@@ -276,50 +295,70 @@ async function hardLimitsMatrix(page, measure, canonical, older) {
         });
       }
       assert.equal(rebound.length, 37 + hallReplays.length);
-      await write(name + "-aufzeichnungen", rebound);
+      const previousBindings = await reuseSchutt(name + "-aufzeichnungen");
+      if (previousBindings) assert.deepEqual(previousBindings, rebound, `${name}: resumed bindings`);
+      else await write(name + "-aufzeichnungen", rebound);
+      const previousPlayback = await reuseSchutt(name + "-wiedergabe-2");
+      if (previousPlayback) assert.equal(previousPlayback.length, rebound.length, `${name}: resumed replay count`);
       const played = [];
-      for (const entry of rebound) {
-        const second = await page.evaluate(({ build, recording }) => new Promise(resolve => {
-          const worker = new Worker("/src/engine-v2/simulation.worker.ts", { type: "module" });
+      for (const [index, entry] of rebound.entries()) {
+        const second = previousPlayback ? undefined : await page.evaluate(({ build, recording, schutt }) => new Promise(resolve => {
+          const worker = new Worker(schutt ? "/schutt-replay-audit.worker.mjs" : "/src/engine-v2/simulation.worker.ts",
+            { type: "module" });
           const done = value => { clearTimeout(timeout); worker.terminate(); resolve(value); };
           const timeout = setTimeout(() => done({ error: "Product replay timeout" }), 240_000);
+          let audit, result;
           worker.onerror = event => done({ error: event.message || "Product Worker failed" });
           worker.onmessage = ({ data }) => {
-            if (data.type === "error") done({ error: data.message });
-            else if (data.report?.replay) done({ recording: data.report.replay });
+            if (data.type === "error") done({ error: data.message, audit });
+            else if (data.type === "schutt-replay-audit") audit = data;
+            else if (data.report?.replay) result = data.report.replay;
+            if (result && (!schutt || audit)) done({ recording: result, audit });
           };
           worker.postMessage({ type: "start", wasmUrl: new URL(`/wasm/${build}/hestia_core.js`, location.href).href,
             terrain: recording.terrain, haufenCount: recording.haufenCount, measure: false, replay: recording,
             core: { simd: recording.simd, requested: String(recording.threads), threads: recording.threads, reason: "address" } });
-        }), { build, recording: entry.recording });
-        if (second.error) {
-          divergences.push({ name, case: entry.name, replayError: second.error });
-        } else {
-          assert.deepEqual(second.recording, entry.recording, `${name}, ${entry.name}: Product Worker playback`);
+        }), { build, recording: entry.recording, schutt });
+        let result = previousPlayback?.[index];
+        if (second) {
+          let replayError = second.error;
+          try {
+            if (!replayError) assert.deepEqual(second.recording, entry.recording, `${name}, ${entry.name}: Product Worker playback`);
+          } catch (error) {
+            if (!schutt) throw error;
+            replayError = String(error);
+          }
+          result = { name: entry.name, playedHash: second.recording?.stateHash, error: replayError, audit: second.audit };
         }
-        played.push({ name: entry.name, playedHash: second.recording?.stateHash, error: second.error });
+        assert.equal(result.name, entry.name, `${name}: resumed replay order`);
+        if (result.error || result.playedHash !== entry.recording.stateHash) {
+          divergences.push({ name, case: entry.name, replayError: result.error ?? "Product replay hash mismatch" });
+        }
+        if (schutt && !result.error && (!result.audit?.pass || result.audit.checked.length !== entry.recording.endStep)) {
+          divergences.push({ name, case: entry.name, replayError: "Product replay material audit failed" });
+        }
+        played.push(result);
+        if (schutt) replayAudits.push({ lane: name, source: name + "-wiedergabe-2.json.gz",
+          name: entry.name, expectedSteps: entry.recording.endStep,
+          checkedSteps: result.audit?.checked.length ?? 0, pass: result.audit?.pass ?? false });
       }
       // The E8 pressure case intentionally retains changes and follows its original probe path.
       const pressureResult = await measure(name + "-druckprobe-2", build, threads, [jobs[30]]);
       if (pressureResult.cases[0].hash !== first.cases[30].hash) {
         divergences.push({ name, case: jobs[30].name, first: first.cases[30].hash, second: pressureResult.cases[0].hash });
       }
-      await write(name + "-wiedergabe-2", played);
+      if (!previousPlayback) await write(name + "-wiedergabe-2", played);
       if (schutt) {
         const probeFirst = await measure(name + "-schutt-probe-1", build, threads, schuttProbeJobs);
         const probeSecond = await measure(name + "-schutt-probe-2", build, threads, schuttProbeJobs);
         assert.equal(probeFirst.wasmSha256, first.wasmSha256);
         assert.equal(probeSecond.wasmSha256, first.wasmSha256);
-        const trace = run => JSON.stringify(run.cases.map(item => ({
-          name: item.name,
-          hash: item.hash,
-          state: item.probe.steps ?? item.probe,
-        })), (key, value) => (key === "ms" || key.endsWith("Ms")) ? undefined : value);
-        serialProbe ??= trace(probeFirst);
-        if (trace(probeFirst) !== serialProbe || trace(probeSecond) !== serialProbe) {
+        serialProbe ??= probeTrace(probeFirst);
+        if (probeTrace(probeFirst) !== serialProbe || probeTrace(probeSecond) !== serialProbe) {
           divergences.push({ name, case: "Schutt-Probe", error: "Schutt probe trace differs" });
         }
         probeComparisons.push({ name, variant, threads, wasmSha256: probeFirst.wasmSha256,
+          sources: [name + "-schutt-probe-1.json.gz", name + "-schutt-probe-2.json.gz"],
           cases: probeFirst.cases.map(({ name, hash, probe }, index) => ({
             name, hash, secondHash: probeSecond.cases[index].hash,
             audit: probe.errors === undefined ? null
@@ -331,7 +370,8 @@ async function hardLimitsMatrix(page, measure, canonical, older) {
     }
   }
   await write("abgleich", { integrationBase, comparisonBase, casesPerLane: schutt ? 42 : 38,
-    probeCasesPerLane: schutt ? schuttProbeJobs.length : 0, runsPerCase: 2, comparisons, probeComparisons, divergences });
+    probeCasesPerLane: schutt ? schuttProbeJobs.length : 0, runsPerCase: 2, comparisons, probeComparisons, replayAudits,
+    reusedFiles, divergences });
   const rows = comparisons.filter(item => item.threads === 0).map(item =>
     `| ${item.variant} | ${item.name} | ${item.endStep} | \`${item.oldHash}\` | \`${item.newHash}\` |`);
   const table = [schutt ? "# J · Stand c7a08a1c und Schutt-Prüfsummen"
@@ -356,12 +396,17 @@ const roof = pressure("hall-roof-cuts", 600, Array.from({ length: 600 }, (_, i) 
 async function bench() {
   const worker = await readFile(new URL("threads-evidence.worker.mjs", import.meta.url));
   const audit = await readFile(new URL("schutt-audit.mjs", import.meta.url));
+  const replayAudit = schutt ? await readFile(new URL("schutt-replay-audit.worker.mjs", import.meta.url)) : undefined;
   const route = async (req, res, next) => {
     const h = { "Document-Isolation-Policy": "isolate-and-credentialless", "Cache-Control": "no-store" };
     try {
       if (req.url === "/") { res.writeHead(200, { ...h, "Content-Type": "text/html" }).end("<title>Hestia E8 · Kernmessung</title><p>E8 Kernmessung</p>"); return; }
       if (req.url === "/worker.mjs") { res.writeHead(200, { ...h, "Content-Type": "text/javascript" }).end(worker); return; }
       if (req.url === "/schutt-audit.mjs") { res.writeHead(200, { ...h, "Content-Type": "text/javascript" }).end(audit); return; }
+      if (replayAudit && req.url === "/schutt-replay-audit.worker.mjs") {
+        res.writeHead(200, { ...h, "Content-Type": "text/javascript" }).end(replayAudit);
+        return;
+      }
       if (hardLimits && req.url === "/city-block.bin") {
         res.writeHead(200, { ...h, "Content-Type": "application/octet-stream" })
           .end(await readFile(path.join(app, "src/engine-v2/city/city-block.bin")));
@@ -381,17 +426,39 @@ async function bench() {
   const server = vite?.httpServer ?? http.createServer(route);
   if (vite) await vite.listen();
   else await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-  const ctx = await chrome.newContext();
+  let ctx = await chrome.newContext();
   try {
-    const page = await ctx.newPage();
-    await page.goto(`http://127.0.0.1:${server.address().port}/`);
-    await page.bringToFront();
-    assert.equal(await page.evaluate(() => document.visibilityState === "visible" && self.crossOriginIsolated), true);
+    let page;
+    async function openPage() {
+      page = await ctx.newPage();
+      await page.goto(`http://127.0.0.1:${server.address().port}/`);
+      await page.bringToFront();
+      assert.equal(await page.evaluate(() => document.visibilityState === "visible" && self.crossOriginIsolated), true);
+      return page;
+    }
+    await openPage();
     const { canonical, older } = schuttD ? { older: [] } : existingReplays();
     const meta = { chrome: chrome.version(), base: git("rev-parse", "HEAD").trim(), corpusRevision: integrationBase,
       corpus: older.map(({ name, path }) => ({ name, path })) };
-    await write("meta", meta);
+    if (resume) {
+      const previousMeta = await reuseSchutt("meta");
+      assert.deepEqual({ ...previousMeta, chrome: meta.chrome, base: meta.base }, meta, "Resumed replay corpus");
+      await writeFile(path.join(launchOut, "meta.json"), JSON.stringify({ ...meta, originalBase: previousMeta.base,
+        originalBrowser: previousMeta.chrome, originalResults: path.relative(launchOut, out).split(path.sep).join("/") }) + "\n", { flag: "wx" });
+    } else await write("meta", meta);
     async function measure(name, build, threads, jobs) {
+      const saved = await reuseSchutt(name);
+      if (saved) {
+        const digest = createHash("sha256").update(await readFile(path.join(candidate[build], "hestia_core_bg.wasm"))).digest("hex");
+        assert.equal(saved.wasmSha256, digest, `${name}: unchanged WASM`);
+        assert.equal(saved.build, build);
+        assert.equal(saved.threads, threads);
+        assert.equal(saved.crossOriginIsolated, true);
+        assert.equal(saved.error, undefined);
+        assert.deepEqual(saved.cases.map(item => item.name), jobs.map(job => job.name));
+        console.log(name, "using saved evidence");
+        return saved;
+      }
       if (mode === "stress") {
         const previous = await readFile(path.join(out, name + ".json"), "utf8")
           .then(JSON.parse, error => { if (error.code !== "ENOENT") throw error; });
@@ -430,7 +497,12 @@ async function bench() {
       return;
     }
     if (hardLimits) {
-      await hardLimitsMatrix(page, measure, canonical, older);
+      await hardLimitsMatrix(async () => {
+        if (!schutt) return page;
+        await ctx.close();
+        ctx = await chrome.newContext();
+        return openPage();
+      }, measure, canonical, older);
       return;
     }
     if (mode === "patch-perf") {

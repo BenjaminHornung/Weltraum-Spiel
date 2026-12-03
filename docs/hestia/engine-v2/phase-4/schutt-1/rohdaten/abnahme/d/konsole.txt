@@ -1,0 +1,17 @@
+schutt-d-simd-6t 2 b9fc3c6f95147d6c 22.820000007748604
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: D: see schutt-d.json and per-step data
+    at bench (file:///E:/DEV/Weltraum-Spiel/City33-RX/apps/weltraum-browser/tests/engine-v2/threads-evidence.mjs:429:14)
+    at async file:///E:/DEV/Weltraum-Spiel/City33-RX/apps/weltraum-browser/tests/engine-v2/threads-evidence.mjs:511:25 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.13.0

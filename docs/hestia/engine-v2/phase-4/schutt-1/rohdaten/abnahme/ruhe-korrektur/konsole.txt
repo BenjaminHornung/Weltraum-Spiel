@@ -1,0 +1,112 @@
+[WebServer] (node:43564) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node.EXE --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:3516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  1 tests\engine-v2\harte-grenzen.spec.ts:176:3 › hall-roof simd-6t (10.5s)
+(node:44984) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  2 tests\engine-v2\harte-grenzen.spec.ts:176:3 › hall-roof simd-6t (10.8s)
+(node:22228) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  3 tests\engine-v2\harte-grenzen.spec.ts:176:3 › hall-roof simd-6t (10.8s)
+
+
+  1) tests\engine-v2\harte-grenzen.spec.ts:176:3 › hall-roof simd-6t ───────────────────────────────
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      723 |       }
+      724 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 725 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      726 |       }
+      727 |       if (summary.checks.worstAverageLe8 !== null) {
+      728 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:725:64
+
+    Error: Schutt frames
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      723 |       }
+      724 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 725 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      726 |       }
+      727 |       if (summary.checks.worstAverageLe8 !== null) {
+      728 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:725:64
+
+    Error Context: ..\..\docs\hestia\engine-v2\phase-4\schutt-1\rohdaten\abnahme\ruhe-korrektur\playwright\harte-grenzen-hall-roof-simd-6t\error-context.md
+
+  2) tests\engine-v2\harte-grenzen.spec.ts:176:3 › hall-roof simd-6t ───────────────────────────────
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      723 |       }
+      724 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 725 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      726 |       }
+      727 |       if (summary.checks.worstAverageLe8 !== null) {
+      728 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:725:64
+
+    Error: Schutt frames
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      723 |       }
+      724 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 725 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      726 |       }
+      727 |       if (summary.checks.worstAverageLe8 !== null) {
+      728 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:725:64
+
+    Error Context: ..\..\docs\hestia\engine-v2\phase-4\schutt-1\rohdaten\abnahme\ruhe-korrektur\playwright\harte-grenzen-hall-roof-simd-6t-repeat1\error-context.md
+
+  3) tests\engine-v2\harte-grenzen.spec.ts:176:3 › hall-roof simd-6t ───────────────────────────────
+
+    Error: Schutt frames
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      723 |       }
+      724 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 725 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      726 |       }
+      727 |       if (summary.checks.worstAverageLe8 !== null) {
+      728 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:725:64
+
+    Error Context: ..\..\docs\hestia\engine-v2\phase-4\schutt-1\rohdaten\abnahme\ruhe-korrektur\playwright\harte-grenzen-hall-roof-simd-6t-repeat2\error-context.md
+
+  3 failed
+    tests\engine-v2\harte-grenzen.spec.ts:176:3 › hall-roof simd-6t ────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:176:3 › hall-roof simd-6t ────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:176:3 › hall-roof simd-6t ────────────────────────────────

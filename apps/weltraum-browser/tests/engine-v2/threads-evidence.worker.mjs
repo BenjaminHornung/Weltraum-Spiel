@@ -127,9 +127,9 @@ function rubbleWorldProbe(pkg, kind) {
   }
 }
 
-self.onmessage = async ({ data: { build, threads, jobs, bind } }) => {
+self.onmessage = async ({ data: { build, threads, jobs, bind, moduleDirectory, cityUrl } }) => {
   try {
-    const url = `/wasm/${build}/`;
+    const url = moduleDirectory ?? `/wasm/${build}/`;
     const pkg = await import(url + "hestia_core.js");
     const response = await fetch(url + "hestia_core_bg.wasm");
     if (!response.ok) throw new Error(`WASM fetch failed: ${response.status}`);
@@ -167,7 +167,7 @@ self.onmessage = async ({ data: { build, threads, jobs, bind } }) => {
         continue;
       }
       if (replay.terrain === "stadtblock" && !city) {
-        const response = await fetch("/city-block.bin");
+        const response = await fetch(cityUrl ?? "/city-block.bin");
         if (!response.ok) throw new Error(`City binary fetch failed: ${response.status}`);
         city = new Uint8Array(await response.arrayBuffer());
       }

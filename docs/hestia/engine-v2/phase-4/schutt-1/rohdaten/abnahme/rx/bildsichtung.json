@@ -1,0 +1,24 @@
+{
+  "pass": false,
+  "wasmSha256": "b7e20265d1a1c6af00914b077019e56ca8751be891e7e386cfd264406ef2e56f",
+  "cases": [
+    {
+      "fixture": "F4",
+      "before": "../nachmessung/F4/simd-6t-1-vorher-step-1.png",
+      "moving": "../nachmessung/F4/simd-6t-1-mitten-step-61.png",
+      "observed": "Das Viadukt ist zu Beginn intakt. Im zweiten Bild ist der rechte Pfeiler direkt über seinem Fuß unterbrochen. Der Überbau steht noch über beiden Pfeilern.",
+      "rest": null,
+      "endStep": 7207,
+      "reason": "Am Ende der ersten Beobachtung sind noch Körper, Schuttzellen und Pakete aktiv."
+    },
+    {
+      "fixture": "hall-spheres",
+      "before": "../nachmessung/hall-spheres/simd-6t-1-vorher-step-0.png",
+      "moving": "../nachmessung/hall-spheres/simd-6t-1-mitten-step-32.png",
+      "observed": "Die Halle hat zu Beginn ein durchgehendes Dach. Im zweiten Bild sind nahe der Mitte und am rechten Dachrand Öffnungen und darunter fallende farbige Stücke sichtbar.",
+      "rest": null,
+      "endStep": 7202,
+      "reason": "Es verbleiben 107 Pakete mit 1007 Zellen. Die Szene erfüllt die Ruhebedingung nicht."
+    }
+  ]
+}

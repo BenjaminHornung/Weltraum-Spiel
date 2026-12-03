@@ -30,11 +30,12 @@ test("A requires each material's conservation even when aggregate mass and cells
   assert.ok(auditMaterials({ ...row, materialBalance: undefined }).length > 0);
 });
 
-test("K quiet requires reports of no active loose work or packets, plus a drained world", () => {
+test("K quiet requires a drained world, including pending work from sleeping bodies", () => {
   const drained = {
     particleCells: 0, flightPackets: 0, looseActiveCells: 0, activeBodies: 0,
     releaseQueueLength: 0, pendingImpactCells: 0, impactPending: 0, detachedWaitingCells: 0,
     generationPending: 0, connectivityPending: 0, fracturePlansPending: 0, editsWaiting: 0, editsInProgress: 0,
+    returnWorkUnits: 0, returnCommitDemandUnits: 0, returnBudgetBlockedBodies: 0,
   };
   assert.equal(isSchuttQuiet(drained), true);
   for (const field of Object.keys(drained)) {

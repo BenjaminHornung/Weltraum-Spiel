@@ -1,0 +1,51 @@
+referenzen-scalar-0t-1 42 8171546bca204d54 0
+referenzen-scalar-0t-druckprobe-2 1 075a338cedb72f17 0
+referenzen-scalar-0t-schutt-probe-1 9 b9fc3c6f95147d6c 0
+referenzen-scalar-0t-schutt-probe-2 9 b9fc3c6f95147d6c 0
+referenzen-scalar-0t Product Worker verified 41 / 41
+referenzen-scalar-1t-1 42 8171546bca204d54 10.840000003576279
+referenzen-scalar-1t-druckprobe-2 1 075a338cedb72f17 9.540000006556511
+referenzen-scalar-1t-schutt-probe-1 9 b9fc3c6f95147d6c 9.45499999821186
+referenzen-scalar-1t-schutt-probe-2 9 b9fc3c6f95147d6c 9.804999992251396
+referenzen-scalar-1t Product Worker verified 41 / 41
+referenzen-scalar-2t-1 42 8171546bca204d54 11.555000007152557
+referenzen-scalar-2t-druckprobe-2 1 075a338cedb72f17 13.609999999403954
+referenzen-scalar-2t-schutt-probe-1 9 b9fc3c6f95147d6c 13.885000005364418
+referenzen-scalar-2t-schutt-probe-2 9 b9fc3c6f95147d6c 11.740000009536743
+referenzen-scalar-2t Product Worker verified 41 / 41
+referenzen-scalar-4t-1 42 8171546bca204d54 16.435000002384186
+referenzen-scalar-4t-druckprobe-2 1 075a338cedb72f17 17.015000000596046
+referenzen-scalar-4t-schutt-probe-1 9 b9fc3c6f95147d6c 25.634999990463257
+referenzen-scalar-4t-schutt-probe-2 9 b9fc3c6f95147d6c 16.03999999165535
+referenzen-scalar-4t Product Worker verified 41 / 41
+referenzen-scalar-6t-1 42 8171546bca204d54 18.125
+referenzen-scalar-6t-druckprobe-2 1 075a338cedb72f17 16.87000000476837
+referenzen-scalar-6t-schutt-probe-1 9 b9fc3c6f95147d6c 17.399999991059303
+referenzen-scalar-6t-schutt-probe-2 9 b9fc3c6f95147d6c 21.855000004172325
+referenzen-scalar-6t Product Worker verified 41 / 41
+referenzen-simd-0t-1 42 f08b84629ac2f1ea 0
+referenzen-simd-0t-druckprobe-2 1 669cf1ebe0869330 0
+referenzen-simd-0t-schutt-probe-1 9 b9fc3c6f95147d6c 0
+referenzen-simd-0t-schutt-probe-2 9 b9fc3c6f95147d6c 0
+referenzen-simd-0t Product Worker verified 41 / 41
+referenzen-simd-1t-1 42 f08b84629ac2f1ea 9.959999993443489
+referenzen-simd-1t-druckprobe-2 1 669cf1ebe0869330 9.649999991059303
+referenzen-simd-1t-schutt-probe-1 9 b9fc3c6f95147d6c 9.799999997019768
+referenzen-simd-1t-schutt-probe-2 9 b9fc3c6f95147d6c 10.020000010728836
+referenzen-simd-1t Product Worker verified 41 / 41
+referenzen-simd-2t-1 42 f08b84629ac2f1ea 12.08500000834465
+referenzen-simd-2t-druckprobe-2 1 669cf1ebe0869330 11.990000009536743
+referenzen-simd-2t-schutt-probe-1 9 b9fc3c6f95147d6c 10.70499999821186
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at measure (E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\threads-evidence.mjs:427:33)
+    at hardLimitsMatrix (E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\threads-evidence.mjs:327:35)
+    at async bench (E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\threads-evidence.mjs:451:7)
+    at async file:///E:/DEV/Weltraum-Spiel/City33-RX/apps/weltraum-browser/tests/engine-v2/threads-evidence.mjs:529:25 {
+  log: []
+}
+
+Node.js v26.13.0

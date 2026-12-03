@@ -1,0 +1,216 @@
+[WebServer] (node:47692) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node.EXE --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:59980) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  1 tests\engine-v2\harte-grenzen.spec.ts:176:3 › F4 simd-6t (4.9m)
+(node:45428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  2 tests\engine-v2\harte-grenzen.spec.ts:176:3 › hall-roof-cuts simd-6t (4.7m)
+
+
+  1) tests\engine-v2\harte-grenzen.spec.ts:176:3 › F4 simd-6t ──────────────────────────────────────
+
+    Error: Schutt quiet
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      722 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+      723 |       }
+    > 724 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+          |                                                                ^
+      725 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+      726 |       }
+      727 |       if (summary.checks.worstAverageLe8 !== null) {
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:724:64
+
+    Error: Schutt ownMax
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      722 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+      723 |       }
+    > 724 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+          |                                                                ^
+      725 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+      726 |       }
+      727 |       if (summary.checks.worstAverageLe8 !== null) {
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:724:64
+
+    Error: Schutt frames
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      722 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+      723 |       }
+    > 724 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+          |                                                                ^
+      725 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+      726 |       }
+      727 |       if (summary.checks.worstAverageLe8 !== null) {
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:724:64
+
+    Error: Schutt wait
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      722 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+      723 |       }
+    > 724 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+          |                                                                ^
+      725 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+      726 |       }
+      727 |       if (summary.checks.worstAverageLe8 !== null) {
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:724:64
+
+    Error: Schutt pictures
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      722 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+      723 |       }
+    > 724 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+          |                                                                ^
+      725 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+      726 |       }
+      727 |       if (summary.checks.worstAverageLe8 !== null) {
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:724:64
+
+    Error Context: ..\..\docs\hestia\engine-v2\phase-4\schutt-1\rohdaten\abnahme\verlaengert\playwright\harte-grenzen-F4-simd-6t\error-context.md
+
+  2) tests\engine-v2\harte-grenzen.spec.ts:176:3 › hall-roof-cuts simd-6t ──────────────────────────
+
+    Error: Schutt quiet
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      722 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+      723 |       }
+    > 724 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+          |                                                                ^
+      725 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+      726 |       }
+      727 |       if (summary.checks.worstAverageLe8 !== null) {
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:724:64
+
+    Error: Schutt overall
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      722 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+      723 |       }
+    > 724 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+          |                                                                ^
+      725 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+      726 |       }
+      727 |       if (summary.checks.worstAverageLe8 !== null) {
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:724:64
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      722 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+      723 |       }
+    > 724 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+          |                                                                ^
+      725 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+      726 |       }
+      727 |       if (summary.checks.worstAverageLe8 !== null) {
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:724:64
+
+    Error: Schutt ownMax
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      722 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+      723 |       }
+    > 724 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+          |                                                                ^
+      725 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+      726 |       }
+      727 |       if (summary.checks.worstAverageLe8 !== null) {
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:724:64
+
+    Error: Schutt frames
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      722 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+      723 |       }
+    > 724 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+          |                                                                ^
+      725 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+      726 |       }
+      727 |       if (summary.checks.worstAverageLe8 !== null) {
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:724:64
+
+    Error: Schutt release
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      722 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+      723 |       }
+    > 724 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+          |                                                                ^
+      725 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+      726 |       }
+      727 |       if (summary.checks.worstAverageLe8 !== null) {
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:724:64
+
+    Error: Schutt wait
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      722 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+      723 |       }
+    > 724 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+          |                                                                ^
+      725 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+      726 |       }
+      727 |       if (summary.checks.worstAverageLe8 !== null) {
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:724:64
+
+    Error Context: ..\..\docs\hestia\engine-v2\phase-4\schutt-1\rohdaten\abnahme\verlaengert\playwright\harte-grenzen-hall-roof-cuts-simd-6t\error-context.md
+
+  2 failed
+    tests\engine-v2\harte-grenzen.spec.ts:176:3 › F4 simd-6t ───────────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:176:3 › hall-roof-cuts simd-6t ───────────────────────────

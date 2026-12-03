@@ -1,0 +1,80 @@
+[WebServer] (node:19320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node.EXE --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:28628) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  1 tests\engine-v2\harte-grenzen.spec.ts:176:3 › hall-roof-cuts-control simd-6t (14.2s)
+
+
+  1) tests\engine-v2\harte-grenzen.spec.ts:176:3 › hall-roof-cuts-control simd-6t ──────────────────
+
+    Error: B Kontrollpräfix belegt den Trennschnitt
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      716 |       expect.soft(detachedTelemetryErrors.length, "C fehlerhaft übertragene Bestands- und Altersschritte").toBe(0);
+      717 |       if (fixture.id === cutControlId) {
+    > 718 |         expect.soft(separationObservable, "B Kontrollpräfix belegt den Trennschnitt").toBe(true);
+          |                                                                                       ^
+      719 |       }
+      720 |       if (gateMeasures) for (const [gate, pass] of Object.entries(gateMeasures)) {
+      721 |         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:718:87
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      722 |       }
+      723 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 724 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      725 |       }
+      726 |       if (summary.checks.worstAverageLe8 !== null) {
+      727 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:724:64
+
+    Error: Schutt frames
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      722 |       }
+      723 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 724 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      725 |       }
+      726 |       if (summary.checks.worstAverageLe8 !== null) {
+      727 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:724:64
+
+    Error: Schutt release
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      722 |       }
+      723 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 724 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      725 |       }
+      726 |       if (summary.checks.worstAverageLe8 !== null) {
+      727 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\City33-RX\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:724:64
+
+    Error Context: ..\..\docs\hestia\engine-v2\phase-4\schutt-1\rohdaten\abnahme\schnittkontrolle\playwright\harte-grenzen-hall-roof-cuts-control-simd-6t\error-context.md
+
+  1 failed
+    tests\engine-v2\harte-grenzen.spec.ts:176:3 › hall-roof-cuts-control simd-6t ───────────────────
