@@ -1,0 +1,25 @@
+Bauweg der vier Kernbauten (Planer, Cloud, 03.12.2026)
+
+Quelle: git archive 87f242df, Pfade engine/hestia-core, apps/weltraum-browser/src/engine-v2/city, spikes/engine-v2-v2-kern/reference-expected.json
+Werkzeuge: rustc 1.97.0, wasm-bindgen 0.2.130 (cargo install wasm-bindgen-cli --version 0.2.130 --locked)
+
+Eine Zeile mehr in src/physics.rs, direkt nach .ccd_enabled(self.haufen.is_some()):
+    .soft_ccd_prediction(option_env!("HESTIA_SOFTCCD").and_then(|v| v.parse::<f32>().ok()).unwrap_or(0.0))
+Ohne die Umgebungsvariable beim Bauen ist der Wert 0. Das ist die Vorgabe der Bibliothek; das Verhalten bleibt unveraendert (Kontrollbau).
+
+Bau je Bauart (wie build.ps1):
+  RUSTFLAGS="-C target-feature=+simd128"  oder  "-C target-feature=-simd128"
+  [HESTIA_SOFTCCD=0.5]  cargo build --locked --release --lib --target wasm32-unknown-unknown
+  wasm-bindgen hestia_core.wasm --target web --no-typescript --out-dir <Ausgabe>
+
+Namen in den Rohdaten: simd-ctrl / scalar-ctrl = ohne Vorgriff (Kontrolle), simd-soft / scalar-soft = mit Vorgriff 0,5 m.
+ausgeliefert_* = der ausgelieferte Kern von 87f242df. bau_* = 600 Schritte, bau1800_* = 1.800 Schritte (vier Laeufe gleichzeitig).
+zeit* = 600 Schritte nacheinander fuer die Schrittzeit. kugelfall_* = Halle mit 120 Kugeln, 1.800 Schritte. kugelfall2_* = zellgenaue Pruefung, 900 Schritte.
+
+SHA-256 von hestia_core_bg.wasm:
+f7003cfd0b135cf505f60cb0a9758f2b197e7c4079f854a631c2181f983776fd    eigener Bau scalar-ctrl
+4c4ff5153a7e2a7851d841e595371e8452ae0dcbb7db056d2e19c4fa8a6586de    eigener Bau scalar-soft
+3562b7c3164c73a98b39cb84d507e80a93015a39458852a5c9805767b3fb0427    eigener Bau simd-ctrl
+545bf26afacf23c2afc717104f6f57eb9b7255722c8581f0d342814c95cb01ce    eigener Bau simd-soft
+57c3afccfb0cf362acb98344e84be099c0930c18550f5eea7203a15f3039468f    ausgeliefert scalar
+41806fff62e702dab48c55dbc8a4536ae4545146629c9b3b481e748ae360b275    ausgeliefert simd

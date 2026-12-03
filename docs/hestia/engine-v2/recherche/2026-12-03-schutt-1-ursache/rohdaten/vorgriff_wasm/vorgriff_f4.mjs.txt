@@ -1,0 +1,66 @@
+// Viadukt F4: ein Kernbau, 600 Schritte. Zellen unter 0 m, Zellen in festem Gelaende, Verluste, Pruefsumme, wache Koerper, Schrittzeit.
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+const [wasmDir, cityBin, stepsArg] = process.argv.slice(2);
+const dir = pathToFileURL(wasmDir.endsWith("/") ? wasmDir : wasmDir + "/");
+const { default: init, World } = await import(new URL("hestia_core.js", dir));
+await init({ module_or_path: await readFile(new URL("hestia_core_bg.wasm", dir)) });
+const world = World.voxel_scene(17845293n, await readFile(cityBin));
+const STEPS = Number(stepsArg ?? 600), CELL = 0.125;
+const shapes = new Map();
+const absorb = (ch) => {
+  const ids = ch.body_ids(), offsets = ch.body_offsets(), cells = ch.body_cells(), removed = ch.removed_ids();
+  for (let i = 0; i < ids.length; i++) shapes.set(ids[i], cells.slice(3 * offsets[i], 3 * offsets[i + 1]));
+  for (const id of removed) shapes.delete(id);
+  ch.free?.();
+};
+absorb(world.take_changes());
+const scan = (withTerrain) => {
+  const snap = world.bodies(); const ids = snap.ids(), poses = snap.poses(), sl = snap.sleeping(); snap.free?.();
+  let below0 = 0, inside = 0, total = 0, awake = 0, minY = 1e9, worst = [0, 0, 0];
+  for (let i = 0; i < ids.length; i++) {
+    if (!sl[i]) awake++;
+    const c = shapes.get(ids[i]); if (!c) continue;
+    const px = poses[7 * i], py = poses[7 * i + 1], pz = poses[7 * i + 2], qx = poses[7 * i + 3], qy = poses[7 * i + 4], qz = poses[7 * i + 5], qw = poses[7 * i + 6];
+    let nb = 0;
+    for (let k = 0; k < c.length; k += 3) {
+      const lx = (c[k] + 0.5) * CELL, ly = (c[k + 1] + 0.5) * CELL, lz = (c[k + 2] + 0.5) * CELL;
+      const cx = qy * lz - qz * ly, cy = qz * lx - qx * lz, cz = qx * ly - qy * lx;
+      const y = ly + 2 * (qw * cy + qz * cx - qx * cz) + py;
+      total++;
+      if (y < minY) minY = y;
+      if (y < 0) { below0++; nb++; continue; }
+      if (withTerrain) {
+        const x = lx + 2 * (qw * cx + qy * cz - qz * cy) + px, z = lz + 2 * (qw * cz + qx * cy - qy * cx) + pz;
+        if (world.terrain_material_at(Math.floor(x / CELL), Math.floor(y / CELL), Math.floor(z / CELL))) inside++;
+      }
+    }
+    if (nb > worst[2]) worst = [ids[i], c.length / 3, nb];
+  }
+  return { bodies: ids.length, awake, total, below0, inside, minY, worst };
+};
+const times = []; let lost = 0, maxBelow = 0, maxBelowStep = 0, maxBelowBody = null, stepsBelow = 0, maxSub = 0, minYall = 1e9; const series = [], events = [];
+for (let step = 1; step <= STEPS; step++) {
+  if (step === 30) world.submit_sphere(238, 40, 266, 10, 2.0);
+  const t = performance.now(); const raw = world.step(); times.push(performance.now() - t);
+  const rep = JSON.parse(raw);
+  absorb(world.take_changes());
+  if (rep.physicsSubsteps > maxSub) maxSub = rep.physicsSubsteps;
+  if (rep.implicitLostCellsTotal !== lost) {
+    for (const e of rep.implicitLosses ?? []) events.push(`  Schritt ${step}: ${e.cellCount} Zellen, Koerper ${e.bodyId}, Grund ${e.reason}, Ort ${(e.positionM ?? []).map(v => v.toFixed(2)).join(" / ")}`);
+    console.log(`Schritt ${step}: verloren jetzt ${rep.implicitLostCellsTotal} (+${rep.implicitLostCellsTotal - lost})`); lost = rep.implicitLostCellsTotal;
+  }
+  if (step >= 31) {
+    const full = step % 300 === 0 || step === STEPS;
+    const r = scan(full);
+    if (r.minY < minYall) minYall = r.minY;
+    if (r.below0 > 0) { stepsBelow++; if (series.length < 14 || r.below0 > maxBelow) series.push(`${step}:${r.below0}`); }
+    if (r.below0 > maxBelow) { maxBelow = r.below0; maxBelowStep = step; maxBelowBody = r.worst; }
+    if (full) console.log(`Schritt ${step}: Pruefsumme ${world.state_hash()} | fest ${rep.terrainCells} lose ${rep.looseCells} Koerper ${rep.bodyCount}/${rep.bodyCells} (wach ${r.awake}) Pakete ${rep.flightPackets} verloren ${rep.implicitLostCellsTotal} | Koerperzellen unter 0 m: ${r.below0}, in festem Gelaende: ${r.inside}`);
+  }
+}
+const s = [...times].sort((a, b) => a - b), mean = times.reduce((a, b) => a + b, 0) / times.length;
+console.log(`Koerperzellen unter 0 m: groesster Wert ${maxBelow} in Schritt ${maxBelowStep}` + (maxBelowBody ? ` (groesster Anteil: Koerper ${maxBelowBody[0]} mit ${maxBelowBody[1]} Zellen, ${maxBelowBody[2]} davon unter 0 m)` : "") + `; Schritte mit Zellen unter 0 m: ${stepsBelow}; tiefste Zellmitte ${minYall.toFixed(3)} m`);
+console.log(`Verlauf (Schritt:Zellen unter 0 m): ${series.slice(0, 30).join(" ")}`);
+console.log(`Verlustereignisse: ${events.length}`); for (const e of events.slice(0, 30)) console.log(e);
+console.log(`Schrittzeit in Node: Mittel ${mean.toFixed(2)} ms, Median ${s[s.length >> 1].toFixed(2)}, 95 % ${s[Math.floor(s.length * 0.95)].toFixed(2)}, Maximum ${s[s.length - 1].toFixed(2)}; Stossprüfungen je Schritt hoechstens ${maxSub}`);

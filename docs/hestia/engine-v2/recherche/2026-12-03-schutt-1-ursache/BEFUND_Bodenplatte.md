@@ -103,4 +103,46 @@ Derselbe Versuch, Abschnitt 8 in `BEFUND_Duenne_Platten.md`; Rohdaten `rohdaten/
 - Preis am Viadukt (nativ, 600 Schritte, zwei Läufe, gleiche Prüfsumme): Schrittzeit im Mittel 11,1 und 12,0 ms statt 10,1 ms; 95-%-Wert 17,4 und 21,6 statt 14,6 ms; größter Schritt 20,6 und 31,3 statt 20,6 ms. Die Zeiten schwanken, weil der Rechner nebenher belegt war.
 - Grenzen: Der Vorgriff rechnet nur mit der Fahrt, nicht mit der Drehung. Am Viadukt kam das Durchdringen aus beidem. Der native Viaduktlauf zeigt den Fehler nicht, also auch nicht die Wirkung. Ob Stücke damit weiter ruhig liegen und einschlafen, ist nicht geprüft; am Ende des Viaduktlaufs lagen 349 Körperzellen in festem Gelände (ohne Vorgriff 52, mit Zeitscheiben 110).
 
-Folge: Der Vorgriff ist der Kandidat für alle Welten. Er gehört als Messpunkt in die Nacharbeit: am WASM-Fall des Viadukts in allen vier Bauarten, dazu Kugelfall und Hallendach, mit Verlusten, Zellen unter 0 m und in festem Gelände, Schrittzeiten und Ruhe. Die tragende Weltunterkante bleibt in jedem Fall nötig.
+Folge: Der Vorgriff wurde danach am WASM-Fall nachgemessen, siehe nächster Abschnitt. Er hält dort dicht, ändert aber, was bricht. Die tragende Weltunterkante bleibt in jedem Fall nötig.
+
+## Der Vorgriff am WASM-Fall des Viadukts (eigener Bau des Planers)
+
+Stand 03.12.2026, 18 Uhr. Rohdaten, Skript und Bauweg: `rohdaten/vorgriff_wasm/`.
+
+**Aufbau.** Der Kern des Stands `87f242df` wurde in der Cloud viermal als WASM gebaut, auf dem Bauweg aus `build.ps1`: mit und ohne SIMD, je einmal unverändert und einmal mit einer Zeile mehr (`soft_ccd_prediction` 0,5 m an der Stelle in `physics.rs`, an der die Voxelkörper angelegt werden). Die Bauten ohne Vorgriff sind die Kontrolle. Sie treffen am Viadukt die Prüfsummen des ausgelieferten Kerns in Schritt 300 und 600, mit und ohne SIMD, und alle geprüften Zahlen dazwischen. Der eigene Bau rechnet also wie der ausgelieferte.
+
+**Ergebnis am Viadukt (F4, 1.800 Schritte, Abholen nach jedem Schritt).**
+
+| | SIMD, ohne Vorgriff | SIMD, mit Vorgriff | ohne SIMD, ohne Vorgriff | ohne SIMD, mit Vorgriff |
+|---|---|---|---|---|
+| Prüfsumme Schritt 300 | `3240b570af05365e` | `2d8dce1608310fd8` | `01a3a7c01f9182f1` | `f7446f6474127f87` |
+| Körperzellen unter 0 m, größter Wert | 1.468 (Schritt 181) | 0 | 1.010 (Schritt 238) | 0 |
+| Schritte mit Zellen unter 0 m (von 1.770 geprüften) | 1.626 | 0 | 66 | 0 |
+| tiefste Zellmitte | −3,52 m | +0,29 m | −5,98 m | +0,25 m |
+| verlorene Zellen | 1.936 | 0 | 1.010 | 0 |
+| Körperzellen in festem Gelände, Schritt 600 / 1.800 | 361 / 413 | 145 / 157 | 8 / 8 | 166 / 86 |
+| Zellen in Körpern, Schritt 600 / 1.800 | 42.785 / 43.079 | 70.969 / 71.003 | 39.311 / 38.552 | 49.254 / 49.397 |
+| lose Zellen, Schritt 1.800 | 23.764 | 10.231 | 30.206 | 16.510 |
+| Körper, davon wach, Schritt 1.800 | 148, 145 | 156, 121 | 125, 124 | 155, 137 |
+| Schrittzeit über 600 Schritte, Mittel (Node, Läufe nacheinander) | 9,5 und 7,6 ms | 11,6 und 11,0 ms | 9,3 ms | 9,9 ms |
+| dasselbe, 95-%-Wert | 17,6 und 13,3 ms | 20,7 und 19,9 ms | 15,5 ms | 16,5 ms |
+
+- Mit Vorgriff kommt in keinem Schritt eine Körperzelle unter 0 m, und es geht nichts verloren. Keine Zellmitte lag je im 2 Zellen dicken Grabenboden (er reicht bis 0,25 m).
+- Die Stoßprüfung läuft weiter einmal je Schritt.
+- Die Schrittzeit steigt in den ersten 600 Schritten um rund 5 bis 45 %. Die Zahlen schwanken (Cloud-Rechner, Node), und mit Vorgriff sind mehr Zellen in Körpern unterwegs. Über 1.800 Schritte war das Mittel mit Vorgriff nicht höher (vier Läufe gleichzeitig: 8,7 statt 9,3 ms mit SIMD, 8,4 statt 10,3 ms ohne).
+- Mit Vorgriff schlafen mehr Körper ein als ohne. Der Fehler „wach ohne Bewegung" (N7) bleibt in allen vier Läufen sichtbar.
+
+**Nebenwirkung: Es bricht anders.**
+
+- Am Viadukt bleiben mit Vorgriff deutlich mehr Zellen in Körpern (SIMD: 70.969 statt 42.785 nach 600 Schritten), und es entsteht weniger loser Schutt.
+- Kugelfall (Halle, 120 Kugeln, SIMD, 1.800 Schritte): Der Kontrollbau trifft wieder die Zahlen des ausgelieferten Kerns (369 verlorene Zellen in 12 Ereignissen). Mit Vorgriff hat die Halle in Schritt 600 noch 107.934 feste Zellen statt 47.202; in Schritt 900 sind es 48.098 statt 47.741. Sie stürzt also rund 300 Schritte später ein. Verloren gehen 479 Zellen in 14 Ereignissen statt 369 in 12, weiterhin über die Kante der Platte. Zellgenau über 900 Schritte geprüft: Keine Zellmitte lag je in der Platte.
+- Vermutete Ursache, am Quelltext gelesen, nicht im Lauf bewiesen: `impact.rs` (Zeile 121 bis 156) bildet die Aufprallkraft aus den Stößen eines einzigen Schritts (Summe der Kontaktimpulse geteilt durch die Schrittzeit) und vergleicht sie mit der Festigkeit des Stoffs. Mit Vorgriff entsteht der Kontakt schon vor der Berührung, und das Abbremsen verteilt sich auf mehrere Schritte. Die Kraft je Schritt wird kleiner, und es bricht weniger.
+
+**Urteil.**
+
+- Der Vorgriff verhindert das Durchdringen auch im WASM-Bau, in beiden Zahlenwelten, bei einer Stoßprüfung je Schritt.
+- Er darf trotzdem nicht einfach eingeschaltet werden, weil er verändert, was bricht und wann ein Bauwerk einstürzt.
+- Reihenfolge für ein späteres Kernpaket: erst die Aufprallkraft so messen, dass sie vom Vorgriff nicht abhängt (zum Beispiel über die Schritte eines Aufpralls zusammengezählt), dann Bruchbild und Einsturzzeiten mit und ohne Vorgriff vergleichen, dann entscheiden.
+- Für die laufende Nacharbeit bleibt es bei der tragenden Weltunterkante.
+
+Nicht geprüft: die beiden Bauarten mit Threads, der Browser, andere Vorgriffswerte, das Hallendach.
