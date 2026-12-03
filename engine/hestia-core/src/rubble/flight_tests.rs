@@ -43,6 +43,30 @@ fn flight_and_return_place_on_supported_cells_during_other_searches() {
 }
 
 #[test]
+fn enclosed_packet_reaches_the_nearest_free_cells_after_120_steps() {
+    let mut rubble = Rubble::default();
+    let origin = Cell([0, 0, 0]);
+    let solid = |Cell([x, y, z])| x.abs() + y.abs() + z.abs() <= 1;
+    rubble.queue_deposit(SAND, 3, origin, 0);
+    let mut events = Vec::new();
+    for step in 1..=300 {
+        let used = advance(&mut rubble, step, 64, solid, |change| {
+            if let RubbleChange::EmergencyDeposit { cell, material_id } = change {
+                assert!(step >= 120 && !solid(cell));
+                assert_eq!(material_id, SAND);
+                events.push(cell);
+            }
+        });
+        assert!(used <= 64);
+        assert_eq!(rubble.flight_stock()[SAND as usize] + rubble.ground.material_counts()[SAND as usize], 3);
+        if step < 120 { assert_eq!(rubble.particle_cells(), 3); }
+        if rubble.particle_cells() == 0 { break; }
+    }
+    assert_eq!(events, [Cell([-2, 0, 0]), Cell([-1, 0, -1]), Cell([-1, 0, 1])]);
+    assert_eq!(rubble.particle_cells(), 0);
+}
+
+#[test]
 fn same_step_landing_defers_excess_without_losing_cells() {
     let mut rubble = Rubble::default();
     let initial = 3_001;
@@ -128,14 +152,22 @@ fn moving_packets_hit_loose_ground_and_track_material_counts() {
     rubble.ground.insert(ground_cell, SAND);
     rubble.launch(STONE, 1, [0.0625, 0.5625, 0.0625], [0., -40., 0.], DT, 0);
     let mut deposited = Vec::new();
-    for step in 1..=12 {
+    for step in 1..=300 {
         advance(&mut rubble, step, 1, |_| false, |change| {
             if let RubbleChange::Deposited { cell, material_id } = change {
                 deposited.push((cell, material_id));
             }
         });
+        if !deposited.is_empty() {
+            break;
+        }
     }
-    assert_eq!(deposited, [(Cell([0, 1, 0]), STONE)]);
+    // The stone hits the loose sand, runs off the one-cell stack and is
+    // published only on the free floor cell reached at the end of its path.
+    assert_eq!(deposited.len(), 1);
+    let (Cell([x, y, z]), id) = deposited[0];
+    assert_eq!((y, id), (0, STONE));
+    assert_eq!(x.abs() + z.abs(), 1);
     assert_eq!(rubble.ground.material(ground_cell), Some(SAND));
     assert_eq!(rubble.flight_stock()[STONE as usize], 0);
     assert_eq!(rubble.packet_count(), 0);
@@ -176,11 +208,24 @@ fn flight_hash_covers_pending_motion_and_ages() {
 }
 
 #[test]
-fn undercut_pile_falls_and_settles_without_losing_material() {
+fn undercut_pile_sags_in_place_without_flight_or_material_loss() {
     let mut rubble = Rubble::default();
     rubble.ground.insert(Cell([0, 1, 0]), STONE);
     rubble.ground.insert(Cell([0, 2, 0]), SAND);
-    advance(&mut rubble, 1, 256, |cell| cell.0[1] == 0, |_| {});
+    let mut initial_moves = Vec::new();
+    advance(&mut rubble, 1, 256, |cell| cell.0[1] == 0, |change| {
+        if let RubbleChange::Moved { from, to, material_id } = change {
+            initial_moves.push((from, to, material_id));
+        }
+    });
+    let initial_cells: Vec<_> = [-1, 0].into_iter()
+        .flat_map(|x| [-1, 0].into_iter().map(move |z| Cell([x, 0, z])))
+        .flat_map(|block| rubble.ground.block_materials(block))
+        .collect();
+    assert_eq!(initial_cells.len(), 2);
+    assert!(initial_cells.contains(&(Cell([0, 1, 0]), STONE)));
+    assert!(initial_cells.contains(&(Cell([0, 1, 1]), SAND)));
+    assert!(initial_moves.contains(&(Cell([0, 2, 0]), Cell([0, 1, 1]), SAND)));
     assert_eq!(rubble.packet_count(), 0);
     assert_eq!(rubble.ground.active_len(), 0);
 
@@ -194,6 +239,7 @@ fn undercut_pile_falls_and_settles_without_losing_material() {
     laid[STONE as usize] = 1;
     laid[SAND as usize] = 1;
     let mut falling = [0; COUNT];
+    let mut moves = Vec::new();
     for step in 2..=180 {
         advance(&mut rubble, step, 256, solid, |change| match change {
             RubbleChange::Falling { material_id, .. } => {
@@ -201,19 +247,23 @@ fn undercut_pile_falls_and_settles_without_losing_material() {
                 falling[material_id as usize] += 1;
             }
             RubbleChange::Deposited { material_id, .. } => laid[material_id as usize] += 1,
-            RubbleChange::Moved { .. } => {}
+            RubbleChange::Moved { from, to, material_id } => moves.push((from, to, material_id)),
             RubbleChange::BelowFloor { .. } => panic!("undercutting crossed the world floor"),
+            RubbleChange::EmergencyDeposit { .. } => {}
         });
         for material_id in [STONE, SAND] {
             let id = material_id as usize;
             assert_eq!(laid[id] + rubble.flight_stock()[id], 1, "step={step} material={id}");
         }
         if rubble.packet_count() == 0 && rubble.ground.active_len() == 0 {
-            assert_eq!(rubble.ground.material(Cell([0, 0, 0])), Some(STONE));
             assert_eq!(rubble.ground.len(), 2);
-            assert_eq!(falling[STONE as usize], 1);
-            assert_eq!(falling[SAND as usize], 1);
-            println!("G native rest={step} loose=2 falling=2 active=0 packets=0");
+            assert_eq!(rubble.ground.material_counts()[STONE as usize], 1);
+            assert_eq!(rubble.ground.material_counts()[SAND as usize], 1);
+            assert!(moves.contains(&(Cell([0, 1, 0]), Cell([0, 0, 0]), STONE)));
+            assert!(moves.contains(&(Cell([0, 1, 1]), Cell([0, 0, 1]), SAND)));
+            assert_eq!(falling[STONE as usize], 0);
+            assert_eq!(falling[SAND as usize], 0);
+            println!("G native rest={step} loose=2 sags=2 active=0 packets=0");
             return;
         }
     }

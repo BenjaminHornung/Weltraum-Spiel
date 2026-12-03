@@ -1,0 +1,30 @@
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\tmp\schutt-1b-stufe1\engine\hestia-core)
+warning: field `material_id` is never read
+  --> src\rubble.rs:47:35
+   |
+47 |     Moved { from: Cell, to: Cell, material_id: u8 },
+   |     ----- field in this variant   ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `hestia-core` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 46s
+     Running unittests src\lib.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 1 test
+D {"active":0,"cells":10000,"deposits":114276,"lastSourceLanding":72,"looseMs":940.3308000000001,"maxWait":754,"moves":69554,"pass":false,"quiet":true,"reflights":104276,"step":892,"waitingCells":0,"workUnits":4623697}
+D {"active":10143,"cells":80000,"deposits":562918,"lastSourceLanding":72,"looseMs":5011.0316,"maxWait":3937,"moves":340724,"pass":false,"quiet":false,"reflights":523054,"step":4000,"waitingCells":40136,"workUnits":23672430}
+
+thread 'rubble::point_source::measure_both_point_sources' (43068) panicked at src\rubble\point_source.rs:86:5:
+native point-source limits
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test rubble::point_source::measure_both_point_sources ... FAILED
+
+failures:
+
+failures:
+    rubble::point_source::measure_both_point_sources
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 155 filtered out; finished in 5.95s
+
+error: test failed, to rerun pass `--lib`

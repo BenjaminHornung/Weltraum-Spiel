@@ -170,6 +170,7 @@ fn five_thousand_loose_cells_do_not_launch_a_sleeping_body() {
                     None
                 }
                 RubbleChange::BelowFloor { .. } => panic!("a launch above the floor lost cells"),
+                RubbleChange::EmergencyDeposit { .. } => None,
             };
             if let Some(cell) = added {
                 if fixture.body_occupies(cell) {

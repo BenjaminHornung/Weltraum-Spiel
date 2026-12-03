@@ -5,6 +5,8 @@ use crate::material::COUNT;
 use crate::structure::{BlockCellSet, Cell};
 
 mod flight;
+#[cfg(any(test, target_arch = "wasm32"))]
+pub(crate) mod point_source;
 pub(crate) mod ground;
 mod return_queue;
 pub(crate) use return_queue::ReturnBatch;
@@ -22,8 +24,10 @@ use flight::{Advance, Motion, center, fixed_position, fixed_units, metres};
 use ground::{DepositSearch, Ground, GroundChange};
 
 pub(crate) const MAX_PACKET_CELLS: u32 = 64;
+pub(crate) const COLLIDER_TILE_SIZE: i32 = 4;
+pub(crate) const COLLIDER_TILES_PER_GROUND_UNIT: usize = 2;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(any(test, target_arch = "wasm32"))]
 #[derive(Default)]
 pub(crate) struct FlightLandings {
     pub(crate) latest: u64,
@@ -44,6 +48,7 @@ pub(crate) enum RubbleChange {
     Deposited { cell: Cell, material_id: u8 },
     Moved { from: Cell, to: Cell, material_id: u8 },
     Falling { cell: Cell, material_id: u8 },
+    EmergencyDeposit { cell: Cell, material_id: u8 },
     BelowFloor { material_id: u8, cell_count: u32, position_m: [f32; 3] },
 }
 
@@ -52,6 +57,50 @@ pub(crate) fn fixed_acceleration(gravity_mps2: [f32; 3], dt: f32) -> [i64; 3] {
 }
 
 type Stock = [usize; COUNT];
+
+// A waiting packet keeps its revision until its next slice. Tracking counts
+// lets the ground retire edit history without walking the whole packet queue.
+#[derive(Default)]
+struct WaitingRevisions(BTreeMap<u64, usize>);
+
+impl WaitingRevisions {
+    fn update(&mut self, before: Option<u64>, after: Option<u64>) {
+        if before == after {
+            return;
+        }
+        if let Some(revision) = before {
+            let count = self.0.get_mut(&revision).expect("queued search owns its revision");
+            *count -= 1;
+            if *count == 0 {
+                self.0.remove(&revision);
+            }
+        }
+        if let Some(revision) = after {
+            *self.0.entry(revision).or_default() += 1;
+        }
+    }
+
+    fn oldest_or(&self, current: u64) -> u64 {
+        self.0.first_key_value().map_or(current, |(&revision, _)| revision)
+    }
+}
+
+#[derive(Default)]
+pub(crate) struct SearchWork {
+    pub(crate) started: usize,
+    pub(crate) discarded: usize,
+    pub(crate) discarded_units: usize,
+    pub(crate) completed_packet_age_max: u64,
+}
+
+impl SearchWork {
+    fn collect(&mut self, search: &mut DepositSearch) {
+        let (started, discarded, units) = search.take_search_work();
+        self.started += started as usize;
+        self.discarded += discarded as usize;
+        self.discarded_units += units as usize;
+    }
+}
 
 #[derive(Default)]
 pub(crate) struct Rubble {
@@ -64,12 +113,15 @@ pub(crate) struct Rubble {
     returning: PacketQueue<return_queue::Returning>,
     returning_cells: usize,
     wait_counts: BTreeMap<u64, usize>,
-    searches: BTreeMap<Cell, SearchSlot>,
-    search_digest: u64,
+    waiting_fixed_revisions: WaitingRevisions,
+    waiting_search_revisions: WaitingRevisions,
+    landing_counts: BTreeMap<Cell, usize>,
     stock: Stock,
     particle_cells: usize,
     deposited_cells_total: usize,
-    #[cfg(target_arch = "wasm32")]
+    pub(crate) deposit_hops_total: usize,
+    pub(crate) search_work: SearchWork,
+    #[cfg(any(test, target_arch = "wasm32"))]
     pub(crate) flight_landings: Option<FlightLandings>,
 }
 
@@ -121,15 +173,19 @@ impl Rubble {
     }
 
     fn land(&mut self, cargo: Cargo, origin: Cell, step: u64) {
+        self.wait_at(cargo, origin, step, DepositSearch::new(origin));
+    }
+
+    fn wait_at(&mut self, cargo: Cargo, origin: Cell, step: u64, search: DepositSearch) {
         *self.wait_counts.entry(step).or_default() += 1;
-        let search = self.searches.entry(origin).or_insert_with(|| {
-            let search = SearchSlot::new(origin);
-            self.search_digest ^= search.digest;
+        let count = self.landing_counts.entry(origin).or_default();
+        if *count == 0 {
             self.ground.reserve_landing_column(origin);
-            search
-        });
-        search.users += 1;
-        self.waiting.push(Waiting { cargo, origin, landed: step });
+        }
+        *count += 1;
+        self.waiting_fixed_revisions.update(None, self.ground.fixed_search_revision(&search));
+        self.waiting_search_revisions.update(None, search.observed_changes_revision());
+        self.waiting.push(Waiting { cargo, origin, landed: step, last_placement: step, search });
     }
 
     fn land_or_place(
@@ -140,18 +196,46 @@ impl Rubble {
         floor_y: i32,
         solid: &impl Fn(Cell) -> bool,
         body_occupied: &impl Fn(Cell) -> bool,
+        slope: &impl Fn(u8) -> u32,
         left: &mut usize,
         emit: &mut impl FnMut(RubbleChange),
     ) {
         let material_id = cargo.material_id;
-        if self.ground.try_place_supported(origin, material_id, floor_y, solid, body_occupied, left) {
-            cargo.cells -= 1;
-            self.remove_stock(material_id, 1);
-            self.deposited_cells_total += 1;
-            emit(RubbleChange::Deposited { cell: origin, material_id });
+        // On the world floor no downhill step exists. Pay for the occupancy
+        // check and publish immediately when the landing cell is free.
+        if origin.0[1] == floor_y && *left > 0 {
+            *left -= 1;
+            if self.ground.material(origin).is_none() && !solid(origin) && !body_occupied(origin)
+                && !self.ground.write_reserved(origin)
+            {
+                self.ground.insert_settled(origin, material_id);
+                self.remove_stock(material_id, 1);
+                self.deposited_cells_total += 1;
+                emit(RubbleChange::Deposited { cell: origin, material_id });
+                cargo.cells -= 1;
+            }
+            if cargo.cells != 0 {
+                self.land(cargo, origin, landed);
+            }
+            return;
+        }
+        let mut search = DepositSearch::new(origin);
+        if *left > 0 {
+            let mut first_unit = 1;
+            let placed = self.ground.deposit(&mut search, material_id, floor_y, solid, body_occupied,
+                0, slope(material_id), &mut first_unit);
+            self.search_work.collect(&mut search);
+            *left -= 1 - first_unit;
+            if let Some(placed) = placed {
+                self.deposit_hops_total += placed.hops as usize;
+                cargo.cells -= 1;
+                self.remove_stock(material_id, 1);
+                self.deposited_cells_total += 1;
+                emit(RubbleChange::Deposited { cell: placed.cell, material_id });
+            }
         }
         if cargo.cells != 0 {
-            self.land(cargo, origin, landed);
+            self.wait_at(cargo, origin, landed, search);
         }
     }
 
@@ -173,6 +257,11 @@ impl Rubble {
 
     pub(crate) fn deposited_cells_total(&self) -> usize {
         self.deposited_cells_total
+    }
+
+    pub(crate) fn has_pending_history(&self) -> bool {
+        let oldest = self.waiting_search_revisions.oldest_or(self.ground.current_search_revision());
+        self.ground.has_prunable_search_changes(oldest) || self.ground.has_pending_fixed_changes()
     }
 
     pub(crate) fn packets(&self, dt: f32) -> impl Iterator<Item = FlightView> + '_ {
@@ -206,7 +295,6 @@ impl Rubble {
             self.waiting.digest,
             self.returning_cells,
             self.returning.digest,
-            self.search_digest,
             self.stock,
             self.deposited_cells_total,
         ));
@@ -237,6 +325,14 @@ impl Rubble {
         mut emit: impl FnMut(RubbleChange),
     ) -> usize {
         let mut left = budget;
+        self.ground.begin_runout_cache_slice();
+        let oldest = self.waiting_search_revisions.oldest_or(self.ground.current_search_revision());
+        if self.ground.has_prunable_search_changes(oldest) && left > 0 {
+            let offered = left / 16;
+            let mut share = offered;
+            self.ground.prune_search_changes_before(oldest, &mut share);
+            left -= offered - share;
+        }
         if self.ground.has_pending_removals() && left > 0 {
             let offered = (left / 4).max(1);
             let mut share = offered;
@@ -246,7 +342,7 @@ impl Rubble {
         if self.returning_cells > 0 && left > 0 {
             let offered = (left / 3).max(1);
             let mut share = offered;
-            self.advance_returns(step, floor_y, &solid, &body_occupied, &mut share, &mut emit);
+            self.advance_returns(step, floor_y, &solid, &body_occupied, &slope_squared_ppm, &mut share, &mut emit);
             left -= offered - share;
         }
         let has_packets = self.packet_count() != 0;
@@ -257,12 +353,19 @@ impl Rubble {
 
         let mut flight_share = if self.waiting.items.is_empty() { left } else { left.div_ceil(2) };
         let offered = flight_share;
-        self.advance_flight(step, floor_y, acceleration, &solid, &body_occupied, &mut flight_share, &mut emit);
+        self.advance_flight(step, floor_y, acceleration, &solid, &body_occupied, &slope_squared_ppm, &mut flight_share, &mut emit);
         left -= offered - flight_share;
 
-        self.advance_deposits(floor_y, &solid, &body_occupied, &mut left, &mut emit);
-        self.advance_flight(step, floor_y, acceleration, &solid, &body_occupied, &mut left, &mut emit);
+        self.advance_deposits(step, floor_y, &solid, &body_occupied, &slope_squared_ppm, &mut left, &mut emit);
+        self.advance_flight(step, floor_y, acceleration, &solid, &body_occupied, &slope_squared_ppm, &mut left, &mut emit);
         self.advance_ground(step, floor_y, &solid, &body_occupied, &slope_squared_ppm, &mut left, &mut emit);
+        let oldest = self.waiting_search_revisions.oldest_or(self.ground.current_search_revision());
+        self.ground.prune_search_changes_before(oldest, &mut left);
+        if self.ground.has_pending_fixed_changes() {
+            let oldest = self.waiting_fixed_revisions.oldest_or(self.ground.fixed_added_revision());
+            self.ground.prune_fixed_added_before(oldest);
+        }
+        self.ground.end_runout_cache_slice();
         budget - left
     }
 
@@ -280,16 +383,18 @@ impl Rubble {
             (&mut self.flying, &mut self.flight_cells, &mut self.stock, &mut self.particle_cells);
         self.ground.advance(floor_y, solid, body_occupied, slope_squared_ppm, left, |change| match change {
             GroundChange::Moved { from, to, material_id } => emit(RubbleChange::Moved { from, to, material_id }),
-            GroundChange::Falling { cell, material_id } => {
-                stock[material_id as usize] += 1;
-                *particle_cells += 1;
+            GroundChange::Falling { cell, material_id, cell_count } => {
+                stock[material_id as usize] += cell_count as usize;
+                *particle_cells += cell_count as usize;
                 flight_cells.insert(cell);
                 flying.push(InFlight {
-                    cargo: Cargo::new(material_id, 1),
+                    cargo: Cargo::new(material_id, cell_count),
                     motion: Motion::new(center(cell), [0; 3]),
                     next_step: step + 1,
                 });
-                emit(RubbleChange::Falling { cell, material_id });
+                for dy in 0..cell_count {
+                    emit(RubbleChange::Falling { cell: cell.offset(1, dy as i32), material_id });
+                }
             }
         });
     }
@@ -301,6 +406,7 @@ impl Rubble {
         acceleration: [i64; 3],
         solid: &impl Fn(Cell) -> bool,
         body_occupied: &impl Fn(Cell) -> bool,
+        slope: &impl Fn(u8) -> u32,
         left: &mut usize,
         emit: &mut impl FnMut(RubbleChange),
     ) {
@@ -337,7 +443,7 @@ impl Rubble {
                 }
                 Advance::Pending => self.sweeps.push(packet),
                 Advance::Hit(origin) => {
-                    #[cfg(target_arch = "wasm32")]
+                    #[cfg(any(test, target_arch = "wasm32"))]
                     if let Some(landings) = &mut self.flight_landings {
                         landings.latest = step;
                         if packet.cargo.cells > 1 {
@@ -345,7 +451,7 @@ impl Rubble {
                             landings.multi_cell_count += 1;
                         }
                     }
-                    self.land_or_place(packet.cargo, origin, step, floor_y, solid, body_occupied, left, emit);
+                    self.land_or_place(packet.cargo, origin, step, floor_y, solid, body_occupied, slope, left, emit);
                 }
                 Advance::BelowFloor => {
                     let Cargo { cells, material_id, .. } = packet.cargo;
@@ -362,54 +468,78 @@ impl Rubble {
 
     fn advance_deposits(
         &mut self,
+        step: u64,
         floor_y: i32,
         solid: &impl Fn(Cell) -> bool,
         body_occupied: &impl Fn(Cell) -> bool,
+        slope: &impl Fn(u8) -> u32,
         left: &mut usize,
         emit: &mut impl FnMut(RubbleChange),
     ) {
         let waiting = self.waiting.items.len();
-        for slots in (1..=waiting).rev() {
+        for _ in 0..waiting {
             if *left == 0 {
                 break;
             }
             let mut packet = self.waiting.pop().unwrap();
-            let mut share = (*left).min((*left / slots).max(MAX_PACKET_CELLS as usize));
+            let previous_revision = self.ground.fixed_search_revision(&packet.search);
+            let previous_search_revision = packet.search.observed_changes_revision();
+            let incoming_cells = packet.cargo.cells;
+            // Finish cells in arrival order. A stalled search still yields to
+            // later packets; a large queue must not subdivide a single path
+            // into hundreds of independently invalidated advances.
+            let mut share = (*left).min(2_048);
             let offered = share;
             let origin = packet.origin;
             let material_id = packet.cargo.material_id;
-            let slot = self.searches.get_mut(&origin).unwrap();
-            self.search_digest ^= slot.digest;
             while packet.cargo.cells != 0 && share != 0 {
                 let before = share;
-                let result = self.ground.deposit(&mut slot.walk, material_id, floor_y, solid, body_occupied, &mut share);
+                let result = self.ground.deposit(&mut packet.search, material_id, floor_y, solid, body_occupied,
+                    step.saturating_sub(packet.last_placement), slope(material_id), &mut share);
+                self.search_work.collect(&mut packet.search);
                 if share == before {
                     share -= 1;
                 }
-                let Some(cell) = result else { break };
+                let Some(placement) = result else { break };
+                let cell = placement.cell;
+                packet.last_placement = step;
+                self.deposit_hops_total += placement.hops as usize;
                 packet.cargo.cells -= 1;
                 self.stock[material_id as usize] -= 1;
                 self.particle_cells -= 1;
                 self.deposited_cells_total += 1;
                 emit(RubbleChange::Deposited { cell, material_id });
+                if placement.fallback {
+                    emit(RubbleChange::EmergencyDeposit { cell, material_id });
+                }
             }
             *left -= offered - share;
+            let next_revision = if packet.cargo.cells == 0 { None } else {
+                self.ground.fixed_search_revision(&packet.search)
+            };
+            self.waiting_fixed_revisions.update(previous_revision, next_revision);
+            self.waiting_search_revisions.update(previous_search_revision,
+                if packet.cargo.cells == 0 { None } else { packet.search.observed_changes_revision() });
             if packet.cargo.cells != 0 {
-                self.waiting.push(packet);
+                if share == 0 && packet.cargo.cells < incoming_cells {
+                    self.waiting.push_front(packet);
+                } else {
+                    self.waiting.push(packet);
+                }
             } else {
-                slot.users -= 1;
+                self.search_work.completed_packet_age_max =
+                    self.search_work.completed_packet_age_max.max(step.saturating_sub(packet.landed));
+                let users = self.landing_counts.get_mut(&origin).unwrap();
+                *users -= 1;
+                if *users == 0 {
+                    self.landing_counts.remove(&origin);
+                    self.ground.release_landing_column(origin);
+                }
                 let count = self.wait_counts.get_mut(&packet.landed).unwrap();
                 *count -= 1;
                 if *count == 0 {
                     self.wait_counts.remove(&packet.landed);
                 }
-            }
-            if slot.users == 0 {
-                self.searches.remove(&origin);
-                self.ground.release_landing_column(origin);
-            } else {
-                slot.digest = search_digest(&slot.walk);
-                self.search_digest ^= slot.digest;
             }
         }
     }
@@ -481,25 +611,8 @@ struct Waiting {
     cargo: Cargo,
     origin: Cell,
     landed: u64,
-}
-
-struct SearchSlot {
-    walk: DepositSearch,
-    users: usize,
-    digest: u64,
-}
-
-impl SearchSlot {
-    fn new(origin: Cell) -> Self {
-        let walk = DepositSearch::new(origin);
-        Self { digest: search_digest(&walk), walk, users: 0 }
-    }
-}
-
-fn search_digest(search: &DepositSearch) -> u64 {
-    let mut hash = Checksum::default();
-    search.hash_into(&mut hash);
-    hash.raw()
+    last_placement: u64,
+    search: DepositSearch,
 }
 
 trait PacketHash {
@@ -524,6 +637,8 @@ impl PacketHash for Waiting {
             hash.bytes(&axis.to_le_bytes());
         }
         hash.bytes(&self.landed.to_le_bytes());
+        hash.bytes(&self.last_placement.to_le_bytes());
+        self.search.hash_into(&mut hash);
         hash.raw()
     }
 }
@@ -543,6 +658,13 @@ impl<T> Default for PacketQueue<T> {
 impl<T: PacketHash> PacketQueue<T> {
     const BASE: u64 = 0x100000001b3;
     const BASE_INVERSE: u64 = 0xce965057aff6957b;
+
+    fn push_front(&mut self, packet: T) {
+        let token = packet.digest();
+        self.items.push_front((packet, token));
+        self.digest = self.digest.wrapping_add(token.wrapping_mul(self.power));
+        self.power = self.power.wrapping_mul(Self::BASE);
+    }
 
     fn push(&mut self, packet: T) {
         let token = packet.digest();

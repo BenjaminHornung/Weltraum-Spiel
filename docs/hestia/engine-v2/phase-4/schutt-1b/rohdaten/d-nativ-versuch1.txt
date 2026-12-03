@@ -1,0 +1,76 @@
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\tmp\schutt-1b-stufe1\engine\hestia-core)
+warning: type `runout::Runout` is more private than the item `ground::Ground::try_place_supported`
+   --> src\rubble\ground.rs:627:5
+    |
+627 | /     pub(super) fn try_place_supported(
+628 | |         &mut self,
+629 | |         runout: &mut Runout,
+630 | |         floor_y: i32,
+...   |
+634 | |         budget: &mut usize,
+635 | |     ) -> RunoutResult {
+    | |_____________________^ method `ground::Ground::try_place_supported` is reachable at visibility `pub(in crate::rubble)`
+    |
+note: but type `runout::Runout` is only usable at visibility `pub(in crate::rubble::ground)`
+   --> src\rubble\ground\runout.rs:17:1
+    |
+ 17 | pub(super) struct Runout {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: `#[warn(private_interfaces)]` on by default
+
+warning: type `runout::RunoutResult` is more private than the item `ground::Ground::try_place_supported`
+   --> src\rubble\ground.rs:627:5
+    |
+627 | /     pub(super) fn try_place_supported(
+628 | |         &mut self,
+629 | |         runout: &mut Runout,
+630 | |         floor_y: i32,
+...   |
+634 | |         budget: &mut usize,
+635 | |     ) -> RunoutResult {
+    | |_____________________^ method `ground::Ground::try_place_supported` is reachable at visibility `pub(in crate::rubble)`
+    |
+note: but type `runout::RunoutResult` is only usable at visibility `pub(in crate::rubble::ground)`
+   --> src\rubble\ground\runout.rs:10:1
+    |
+ 10 | pub(super) enum RunoutResult {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:47:35
+   |
+47 |     Moved { from: Cell, to: Cell, material_id: u8 },
+   |     ----- field in this variant   ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `fixed_added_cells` is never used
+   --> src\rubble\ground.rs:532:19
+    |
+320 | impl Ground {
+    | ----------- method in this implementation
+...
+532 |     pub(crate) fn fixed_added_cells(&mut self, cells: impl IntoIterator<Item = Cell>) {
+    |                   ^^^^^^^^^^^^^^^^^
+
+warning: `hestia-core` (lib test) generated 4 warnings
+    Finished `release` profile [optimized] target(s) in 2m 15s
+     Running unittests src\lib.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 1 test
+D {"active":0,"cells":10000,"deposits":10000,"hops":90671,"lastSourceLanding":108,"looseMs":194.2334,"maxWait":71,"moves":0,"pass":true,"quiet":true,"reflights":0,"step":160,"waitingCells":0,"workUnits":593167}
+D {"active":2,"cells":80000,"deposits":17342,"hops":40778,"lastSourceLanding":111,"looseMs":12318.7248,"maxWait":3938,"moves":11805,"pass":false,"quiet":false,"reflights":0,"step":4000,"waitingCells":62658,"workUnits":23672430}
+
+thread 'rubble::point_source::measure_both_point_sources' (37468) panicked at src\rubble\point_source.rs:86:5:
+native point-source limits
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test rubble::point_source::measure_both_point_sources ... FAILED
+
+failures:
+
+failures:
+    rubble::point_source::measure_both_point_sources
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 163 filtered out; finished in 12.53s
+
+error: test failed, to rerun pass `--lib`

@@ -1,0 +1,101 @@
+
+running 34 tests
+test physics::edits::rubble_edit_tests::sphere_undercut_reactivates_loose_cells_outside_the_sphere ... G: undercut cell sagged and settled by step 2, no packets or direct removal
+ok
+test rubble::flight_tests::enclosed_packet_reaches_the_nearest_free_cells_after_120_steps ... ok
+test rubble::flight_tests::flight_and_return_place_on_supported_cells_during_other_searches ... FAILED
+
+thread 'rubble::flight_tests::flight_and_return_place_on_supported_cells_during_other_searches' (19292) panicked at src\rubble\flight_tests.rs:38:5:
+assertion `left == right` failed
+  left: [(Cell([3, 0, 0]), 1)]
+ right: [(Cell([3, 0, 0]), 1), (Cell([0, 0, 0]), 1)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test rubble::flight_tests::flight_cannot_tunnel_through_a_single_cell_wall ... ok
+test rubble::flight_tests::flight_finishes_a_long_sweep_in_one_step_with_budget_to_spare ... ok
+test rubble::flight_tests::flight_hash_covers_pending_motion_and_ages ... ok
+test rubble::flight_tests::flight_rechecks_a_suspended_cursor_against_new_terrain ... ok
+test rubble::flight_tests::flight_starting_inside_fixed_terrain_waits_at_its_start ... ok
+test rubble::flight_tests::floor_escape_only_loses_material_already_below_the_floor ... ok
+test rubble::flight_tests::measure_point_source_10000 ... ignored, native point-source measurement
+test rubble::flight_tests::measure_point_source_80000 ... ignored, native point-source measurement
+test rubble::flight_tests::measure_point_source_convergence ... ignored, native point-source measurement
+
+thread 'rubble::flight_tests::moving_packets_hit_loose_ground_and_track_material_counts' (62644) panicked at src\rubble\flight_tests.rs:162:5:
+assertion `left == right` failed
+  left: [(Cell([-1, 0, 0]), 1)]
+ right: [(Cell([0, 1, 0]), 1)]
+test rubble::flight_tests::moving_packets_hit_loose_ground_and_track_material_counts ... FAILED
+
+thread 'rubble::flight_tests::same_step_landing_defers_excess_without_losing_cells' (16096) panicked at src\rubble\flight_tests.rs:80:5:
+assertion `left == right` failed
+  left: 0
+ right: 3000
+test rubble::flight_tests::same_step_landing_defers_excess_without_losing_cells ... FAILED
+
+thread 'rubble::flight_tests::undercut_pile_sags_in_place_without_flight_or_material_loss' (63352) panicked at src\rubble\flight_tests.rs:238:13:
+assertion `left == right` failed
+  left: None
+ right: Some(8)
+test rubble::flight_tests::undercut_pile_sags_in_place_without_flight_or_material_loss ... FAILED
+test rubble::ground::tests::active_rubble_runout_emits_one_move_from_source_to_end_place ... ok
+test rubble::ground::tests::covered_loose_cell_does_not_slide_before_the_stack_top ... ok
+
+thread 'rubble::ground::tests::deposit_cannot_go_through_solid_and_resumes_after_opening' (56440) panicked at src\rubble\ground_tests.rs:52:5:
+assertion `left == right` failed
+  left: None
+ right: Some(Cell([0, 0, 1]))
+test rubble::ground::tests::deposit_cannot_go_through_solid_and_resumes_after_opening ... FAILED
+test rubble::ground::tests::deposit_inserts_one_cell_at_the_runout_end_place ... ok
+
+thread 'rubble::ground::tests::deposit_resumes_with_one_unit_and_takes_nearest_then_lowest_then_coordinates' (40880) panicked at src\rubble\ground_tests.rs:31:5:
+assertion `left == right` failed
+  left: None
+ right: Some(Cell([-1, 3, 0]))
+test rubble::ground::tests::deposit_resumes_with_one_unit_and_takes_nearest_then_lowest_then_coordinates ... FAILED
+
+thread 'rubble::ground::tests::eight_cell_sag_prepays_in_slices_then_moves_the_whole_column' (48428) panicked at src\rubble\ground_tests.rs:191:5:
+assertion `left == right` failed
+  left: 1
+ right: 0
+test rubble::ground::tests::eight_cell_sag_prepays_in_slices_then_moves_the_whole_column ... FAILED
+
+thread 'rubble::ground::tests::forty_five_degree_staircase_needs_a_checked_two_column_path' (14760) panicked at src\rubble\ground_tests.rs:258:5:
+assertion `left == right` failed
+  left: 16
+ right: 2
+test rubble::ground::tests::forty_five_degree_staircase_needs_a_checked_two_column_path ... FAILED
+test rubble::ground::tests::landing_runout_resumes_one_unit_at_a_time_and_keeps_only_the_end_cell ... ok
+test rubble::ground::tests::longer_slide_cannot_cross_a_wall_or_body ... ok
+test rubble::ground::tests::loose_cell_can_rest_on_body_and_falls_when_body_leaves ... ok
+test rubble::ground::tests::measure_eight_flanks ... ignored, 40,000-cell-per-material calibration measurement
+
+thread 'rubble::ground::tests::newly_empty_nearest_cell_is_reconsidered_during_and_after_search' (17036) panicked at src\rubble\ground_tests.rs:70:5:
+assertion `left == right` failed: distant edit preserves search progress
+  left: 0
+ right: 8
+test rubble::ground::tests::newly_empty_nearest_cell_is_reconsidered_during_and_after_search ... FAILED
+test rubble::ground::tests::point_source_drains_ten_thousand_cells ... C: cells=10000 post_input_steps=1190 work=331444 elapsed_ms=103.0
+ok
+test rubble::ground::tests::randomized_terrain_and_mixed_rubble_comes_to_rest ... B: scenes=2000 max_steps=8 work_budget=64 loose_cells_per_scene=32
+ok
+test rubble::ground::tests::staged_terrain_removal_hashes_and_wakes_supported_loose_under_the_slice_limit ... ok
+test rubble::ground::tests::support_change_queues_only_the_affected_stack_top ... ok
+test rubble::ground::tests::undermining_releases_falling_cells_and_quiescence_costs_zero ... ok
+test rubble::ground::tests::unsupported_tall_column_falls_in_mixed_material_packages_of_at_most_64 ... ok
+test rubble::scene_tests::mixed_packets_settle_in_2000_uneven_scenes ... B: scenes=2000, maximum_steps=31, scenario_index=598, units_per_step=128, state_hash=ee06667b85495fad
+ok
+
+failures:
+
+failures:
+    rubble::flight_tests::flight_and_return_place_on_supported_cells_during_other_searches
+    rubble::flight_tests::moving_packets_hit_loose_ground_and_track_material_counts
+    rubble::flight_tests::same_step_landing_defers_excess_without_losing_cells
+    rubble::flight_tests::undercut_pile_sags_in_place_without_flight_or_material_loss
+    rubble::ground::tests::deposit_cannot_go_through_solid_and_resumes_after_opening
+    rubble::ground::tests::deposit_resumes_with_one_unit_and_takes_nearest_then_lowest_then_coordinates
+    rubble::ground::tests::eight_cell_sag_prepays_in_slices_then_moves_the_whole_column
+    rubble::ground::tests::forty_five_degree_staircase_needs_a_checked_two_column_path
+    rubble::ground::tests::newly_empty_nearest_cell_is_reconsidered_during_and_after_search
+
+test result: FAILED. 21 passed; 9 failed; 4 ignored; 0 measured; 130 filtered out; finished in 0.94s

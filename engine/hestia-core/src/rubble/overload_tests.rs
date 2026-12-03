@@ -29,6 +29,7 @@ fn overload_keeps_all_100000_cells_while_serving_a_shared_budget() {
                 RubbleChange::Falling { material_id, .. } => loose[material_id as usize] -= 1,
                 RubbleChange::Moved { .. } => {}
                 RubbleChange::BelowFloor { .. } => panic!("a packet crossed a flat world floor"),
+                RubbleChange::EmergencyDeposit { .. } => {}
             });
         assert!(units <= 3_000);
         peak = peak.max(units);
@@ -36,7 +37,7 @@ fn overload_keeps_all_100000_cells_while_serving_a_shared_budget() {
             assert_eq!(rubble.flight_stock()[id] + loose[id], initial[id], "step {step}");
         }
         assert_eq!(rubble.ground.len(), loose.iter().sum::<usize>());
-        if rubble.packet_count() == 0 && rubble.ground.active_len() == 0 {
+        if rubble.packet_count() == 0 && rubble.ground.active_len() == 0 && !rubble.has_pending_history() {
             assert_eq!(rubble.ground.len(), 100_000);
             assert_eq!(rubble.advance(step + 1, 0, gravity, |_| false,
                 slope, 3_000, |_| unreachable!()), 0);

@@ -25,6 +25,10 @@ impl World {
         self.submit(Edit::Sphere { center: [24, 1, 24], radius: 1, impulse: 0.0 });
     }
 
+    pub(crate) fn undercut_source_cleared(&self) -> bool {
+        self.rubble.ground.material(UNDERCUT_SUPPORTED).is_none()
+    }
+
     pub(crate) fn rubble_overload_fixture() -> Self {
         let source: Vec<_> = crate::structure::cells(Cell([240, 25, 48]), Cell([80, 25, 50]))
             .map(|cell| Voxel { cell, material_id: if cell.0[1] % 2 == 0 { 1 } else { 7 } })
@@ -101,21 +105,31 @@ fn sphere_removes_loose_material_and_its_collider() {
 #[test]
 fn sphere_undercut_reactivates_loose_cells_outside_the_sphere() {
     let mut world = World::rubble_undercut_fixture();
+    let support = UNDERCUT_SUPPORTED.offset(1, -1);
+    assert_eq!(world.rubble.ground.material(UNDERCUT_SUPPORTED), Some(7));
+    assert!(world.terrain.contains(support), "the initial G probe must have fixed support below the loose cell");
+    assert!(world.terrain.contains(support.offset(1, -1)), "the landing cell must start on terrain");
 
     let report = world.step();
     crate::physics::material_balance::assert_conserved(&report);
     assert_eq!(report.loose_active_cells, 0);
     assert_eq!(world.rubble.ground.material(UNDERCUT_SUPPORTED), Some(7));
+    assert!(world.terrain.contains(support), "initial settling must preserve the supporting terrain");
     world.submit_rubble_undercut_fixture_cut();
 
     for step in 2..=121 {
         let report = world.step();
         crate::physics::material_balance::assert_conserved(&report);
         assert_eq!(report.material_balance[7].direct_removed.cells, 0);
-        if report.deposited_cells_total != 0 && report.particle_cells == 0 && report.loose_active_cells == 0 {
-            assert_ne!(world.rubble.ground.material(UNDERCUT_SUPPORTED), Some(7));
+        assert_eq!(report.flight_packets, 0, "one-cell sag must remain in the column");
+        if world.undercut_source_cleared() && report.loose_active_cells == 0 {
             assert_eq!(report.material_balance[7].loose.cells, 1);
-            println!("undercut loose cell quiet at step {step}, one cell redeposited and none directly removed");
+            assert!(!world.terrain.contains(support));
+            let resting_cells: Vec<_> = world.rubble.ground.block_materials(UNDERCUT_SUPPORTED.block()).collect();
+            assert_eq!(resting_cells.len(), 1);
+            assert_eq!(resting_cells[0].1, 7);
+            println!("G undercut rest={step} initial_source={UNDERCUT_SUPPORTED:?} resting={resting_cells:?}");
+            println!("G: undercut cell sagged and settled by step {step}, no packets or direct removal");
             return;
         }
     }

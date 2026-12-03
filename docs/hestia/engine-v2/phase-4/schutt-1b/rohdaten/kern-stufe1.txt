@@ -1,0 +1,97 @@
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\tmp\schutt-1b-stufe1\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 22.01s
+     Running unittests src\lib.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/schutt-1b-iter\release\deps\hestia_core-f382eea18abb9f0f.exe)
+
+running 64 tests
+test physics::edits::rubble_edit_tests::sphere_removes_loose_material_and_its_collider ... ok
+test physics::edits::rubble_edit_tests::sphere_undercut_reactivates_loose_cells_outside_the_sphere ... G: undercut cell sagged and settled by step 2, no packets or direct removal
+ok
+test physics::edits::rubble_edit_tests::twenty_radius_sixteen_edits_share_the_world_budget_with_100000_overload_cells ... 20 radius-16 spheres and 100000 overload cells: drained at step 70, peak work 6000/6000
+ok
+test physics::rubble_collision::tests::block_projection_follows_negative_cell_coordinates_and_tile_crossings ... ok
+test physics::rubble_collision::tests::body_appearing_in_an_already_scanned_slide_restarts_only_that_slide ... ok
+test physics::rubble_collision::tests::body_probe_ignores_holes_even_with_many_overlapping_body_bounds ... H geometry: overlapping_aabbs=12 first_cell=hole second_cell=occupied
+ok
+test physics::rubble_collision::tests::world_lands_five_thousand_cells_on_and_beside_sleeping_fragment ... H load: cells=5000 rigid_cells=2000 steps=8 speed_mps=0.961279 work_peak=5977 loose_ms=81.889 loose_peak_ms=14.466 projected_tiles=2025 project_ms=12.560 peak_project_batch_ms=0.130 body_shape_queries=37085 geometry_notifications=3062
+ok
+test physics::rubble_collision::tests::world_rechecks_loose_support_after_body_moves ... ok
+test physics::rubble_collision::tests::world_sphere_wakes_fragment_by_removing_its_loose_support ... H removal: initial_y=0.1233 lowest_y=0.0728 wake_step=Some(2) project_setup_units=144 project_setup_ms=0.213 project_total_ms=0.287 peak_world_units=1727
+ok
+test physics::rubble_display::tests::publishes_material_replacement_in_builtin_terrain ... ok
+test physics::rubble_display::tests::publishes_material_when_fixed_cell_becomes_loose_without_an_occupancy_change ... ok
+test physics::rubble_display::tests::return_packets_stay_out_of_render_projection_until_voxel_placement ... ok
+test physics::rubble_return_tests::fixed_return_with_32768_cells_completes_under_the_work_budget ... 32768 fixed return: step=29 commit_units=434 peak_work=5001
+ok
+test physics::rubble_return_tests::prepared_fixed_return_waits_for_a_flying_packet_to_clear_its_cell ... ok
+test physics::rubble_return_tests::return_footprint_invalidates_pending_raster_when_loose_occupancy_changes ... ok
+test physics::rubble_return_tests::return_footprint_reopens_for_a_new_local_landing_after_raster_starts ... ok
+test physics::rubble_return_tests::return_reserves_distinct_targets_before_its_last_exit_becomes_fixed ... ok
+test physics::rubble_return_tests::settled_body_returns_once_on_loose_ground_and_preserves_every_material ... I loose_support=false releases=1 returns=1 return_step=46 end=166 fixed_return_cells=75 loose_cells=0 hash=d2f3d9aabff84e7e
+I loose_support=true releases=1 returns=1 return_step=46 end=166 fixed_return_cells=0 loose_cells=271 hash=1cc737703b0ed363
+ok
+test physics::rubble_step::tests::high_mixed_column_sag_projects_only_the_two_changed_end_faces ... ok
+test retirement::rubble_tests::a_shared_raster_cell_returns_once_and_passes_the_other_material_to_rule_three ... ok
+test retirement::rubble_tests::fixed_return_cannot_seal_a_pending_deposit_column ... ok
+test retirement::rubble_tests::pending_deposit_leaves_returns_above_an_existing_ceiling_unaffected ... ok
+test retirement::rubble_tests::pending_deposit_preserves_the_only_side_exit_at_the_foot_of_a_shaft ... ok
+test retirement::rubble_tests::return_on_loose_ground_falls_from_the_pose_and_fixed_ground_can_carry_it ... ok
+test rubble::body_tests::body_wakes_and_falls_when_its_loose_support_is_removed ... H undercut: removed=1600, first_awake=Some(1), drop_m=0.500001, peak_mps=2.932453
+ok
+test rubble::body_tests::five_thousand_loose_cells_do_not_launch_a_sleeping_body ... H deposition: rest=Some(243), loose=5000, above=1721, alongside=3279, overlaps=0, first_overlap=None, peak_at=60, peak_mps=0.000003
+ok
+test rubble::flight_tests::enclosed_packet_reaches_the_nearest_free_cells_after_120_steps ... ok
+test rubble::flight_tests::flight_and_return_place_on_supported_cells_during_other_searches ... ok
+test rubble::flight_tests::flight_cannot_tunnel_through_a_single_cell_wall ... ok
+test rubble::flight_tests::flight_finishes_a_long_sweep_in_one_step_with_budget_to_spare ... ok
+test rubble::flight_tests::flight_hash_covers_pending_motion_and_ages ... ok
+test rubble::flight_tests::flight_rechecks_a_suspended_cursor_against_new_terrain ... ok
+test rubble::flight_tests::flight_starting_inside_fixed_terrain_waits_at_its_start ... ok
+test rubble::flight_tests::floor_escape_only_loses_material_already_below_the_floor ... ok
+test rubble::flight_tests::measure_point_source_10000 ... ignored, native point-source measurement
+test rubble::flight_tests::measure_point_source_80000 ... ignored, native point-source measurement
+test rubble::flight_tests::measure_point_source_convergence ... ignored, native point-source measurement
+test rubble::flight_tests::moving_packets_hit_loose_ground_and_track_material_counts ... ok
+test rubble::flight_tests::same_step_landing_defers_excess_without_losing_cells ... ok
+test rubble::flight_tests::undercut_pile_sags_in_place_without_flight_or_material_loss ... G native rest=2 loose=2 sags=2 active=0 packets=0
+ok
+test rubble::ground::tests::active_rubble_runout_emits_one_move_from_source_to_end_place ... ok
+test rubble::ground::tests::covered_loose_cell_does_not_slide_before_the_stack_top ... ok
+test rubble::ground::tests::deposit_cannot_go_through_solid_and_resumes_after_opening ... ok
+test rubble::ground::tests::deposit_inserts_one_cell_at_the_runout_end_place ... ok
+test rubble::ground::tests::deposit_resumes_with_one_unit_and_takes_nearest_then_lowest_then_coordinates ... ok
+test rubble::ground::tests::eight_cell_sag_prepays_in_slices_then_moves_the_whole_column ... ok
+test rubble::ground::tests::falling_64_cell_package_waits_for_all_sixteen_projection_tiles ... ok
+
+thread 'rubble::ground::tests::forty_five_degree_staircase_uses_a_verified_multihop_end_place' (61096) panicked at src\rubble\ground_tests.rs:358:9:
+budgeted runout did not finish
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test rubble::ground::tests::forty_five_degree_staircase_uses_a_verified_multihop_end_place ... FAILED
+test rubble::ground::tests::high_sag_at_tile_boundaries_reserves_its_two_changed_projection_tiles ... ok
+test rubble::ground::tests::landing_runout_resumes_one_unit_at_a_time_and_keeps_only_the_end_cell ... ok
+test rubble::ground::tests::longer_slide_cannot_cross_a_wall_or_body ... ok
+test rubble::ground::tests::loose_cell_can_rest_on_body_and_falls_when_body_leaves ... ok
+test rubble::ground::tests::measure_eight_flanks ... ignored, 40,000-cell-per-material calibration measurement
+test rubble::ground::tests::newly_empty_nearest_cell_is_reconsidered_during_and_after_search ... ok
+test rubble::ground::tests::point_source_drains_ten_thousand_cells ... C: cells=10000 post_input_steps=1190 work=101559 elapsed_ms=193.0
+ok
+test rubble::ground::tests::randomized_terrain_and_mixed_rubble_comes_to_rest ... B: scenes=2000 max_steps=3 work_budget=64 loose_cells_per_scene=32
+ok
+test rubble::ground::tests::runout_cache_reuses_exact_hops_and_invalidates_nearby_column_edits ... ok
+test rubble::ground::tests::staged_terrain_removal_hashes_and_wakes_supported_loose_under_the_slice_limit ... ok
+test rubble::ground::tests::support_change_queues_only_the_affected_stack_top ... ok
+test rubble::ground::tests::undermining_releases_falling_cells_and_quiescence_costs_zero ... ok
+test rubble::ground::tests::unsupported_tall_column_falls_in_mixed_material_packages_of_at_most_64 ... ok
+test rubble::overload_tests::overload_keeps_all_100000_cells_while_serving_a_shared_budget ... 100000 overload cells: quiet at 307, peak 3000/3000 rubble units
+ok
+test rubble::point_source::measure_both_point_sources ... ignored, native point-source acceptance measurement
+test rubble::scene_tests::mixed_packets_settle_in_2000_uneven_scenes ... B: scenes=2000, maximum_steps=29, scenario_index=438, units_per_step=128, state_hash=17404c88947f0650
+ok
+
+failures:
+
+failures:
+    rubble::ground::tests::forty_five_degree_staircase_uses_a_verified_multihop_end_place
+
+test result: FAILED. 58 passed; 1 failed; 5 ignored; 0 measured; 104 filtered out; finished in 3.07s
+
+error: test failed, to rerun pass `--lib`

@@ -37,6 +37,7 @@ pub(crate) fn mixed_packet_scenes() -> (String, usize, u64) {
                 RubbleChange::Falling { material_id, .. } => loose[material_id as usize] -= 1,
                 RubbleChange::Moved { .. } => {}
                 RubbleChange::BelowFloor { .. } => panic!("belowFloor in scene {seed}"),
+                RubbleChange::EmergencyDeposit { .. } => {}
             });
             assert!(used <= 128);
             assert_eq!(rubble.ground.len(), loose.iter().sum::<usize>());
@@ -45,7 +46,7 @@ pub(crate) fn mixed_packet_scenes() -> (String, usize, u64) {
                 assert_eq!(arrived[id], left, "scene {seed}, step {step}, material {id}");
                 assert_eq!(arrived[id] as f64 * cell_mass(id as u8), left as f64 * cell_mass(id as u8));
             }
-            if rubble.packet_count() == 0 && rubble.ground.active_len() == 0 {
+            if rubble.packet_count() == 0 && rubble.ground.active_len() == 0 && !rubble.has_pending_history() {
                 if step > slowest.1 { slowest = (seed, step); }
                 assert_eq!(rubble.advance(step + 1, 0, gravity, solid, slope, 128, |_| unreachable!()), 0);
                 hash.value(&(seed, step));

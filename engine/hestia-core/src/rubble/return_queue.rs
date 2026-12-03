@@ -107,6 +107,7 @@ impl Rubble {
         floor_y: i32,
         solid: &impl Fn(Cell) -> bool,
         body_occupied: &impl Fn(Cell) -> bool,
+        slope: &impl Fn(u8) -> u32,
         budget: &mut usize,
         emit: &mut impl FnMut(RubbleChange),
     ) {
@@ -126,7 +127,7 @@ impl Rubble {
                     self.push_flight(cargo, Motion::new(position, [0; 3]), step);
                 }
                 ReturnPacket::Deposit(voxel) => {
-                    self.land_or_place(cargo, voxel.cell, pending.step, floor_y, solid, body_occupied, budget, emit);
+                    self.land_or_place(cargo, voxel.cell, pending.step, floor_y, solid, body_occupied, slope, budget, emit);
                 }
             }
             if !pending.entries.items.is_empty() {

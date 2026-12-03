@@ -184,6 +184,14 @@ pub enum Edit {
     },
 }
 
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EmergencyDeposit {
+    pub cell: [i32; 3],
+    pub material_id: u8,
+    pub cell_count: u32,
+}
+
 #[derive(Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StepReport {
@@ -299,6 +307,7 @@ pub struct StepReport {
     pub loose_active_cells: usize,
     pub flight_packets: usize,
     pub deposited_cells_total: usize,
+    pub emergency_deposits: Vec<EmergencyDeposit>,
     pub loose_work_units: usize,
     pub oldest_packet_wait_steps: u64,
     pub return_rubble_cells: usize,
@@ -5078,7 +5087,7 @@ impl World {
         }
         batch.pages.terrain.commit(&mut self.terrain, &batch.pages.dirty);
         if !batch.pages.dirty.is_empty() {
-            self.rubble.ground.fixed_added_batch();
+            self.rubble.ground.queue_fixed_added(std::mem::take(&mut batch.pages.returned));
         }
         self.dirty_blocks.extend(batch.pages.dirty);
         let body_indices: HashMap<_, _> = self

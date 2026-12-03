@@ -17,13 +17,16 @@ fn deposit_resumes_with_one_unit_and_takes_nearest_then_lowest_then_coordinates(
     let origin = Cell([0, 3, 0]);
     let mut ground = Ground::default();
     ground.insert(origin, STONE);
-    let solid = |cell| cell == Cell([0, 2, 0]);
+    let solid = |Cell([x, y, z]): Cell| {
+        y == 2 && (-3..=3).contains(&x) && (-3..=3).contains(&z)
+            || (x == 0 && y == 4 && z == 0)
+    };
     let mut search = DepositSearch::new(origin);
     let mut deposited = None;
-    for _ in 0..5 {
+    for _ in 0..128 {
         let mut budget = 1;
-        deposited = ground.deposit(&mut search, SAND, 0, solid, |_| false, &mut budget);
-        assert_eq!(budget, 0);
+        deposited = ground.deposit(&mut search, SAND, 0, solid, |_| false, 0, slope(SAND), &mut budget).map(|p| p.cell);
+        assert!(budget == 0 || deposited.is_some(), "pending work must spend its unit");
         if deposited.is_some() {
             break;
         }
@@ -31,11 +34,11 @@ fn deposit_resumes_with_one_unit_and_takes_nearest_then_lowest_then_coordinates(
     assert_eq!(deposited, Some(Cell([-1, 3, 0])));
     assert_eq!(ground.material(Cell([-1, 3, 0])), Some(SAND));
     assert_eq!(
-        ground.deposit(&mut search, SAND, 0, solid, |_| false, &mut 32),
+        ground.deposit(&mut search, SAND, 0, solid, |_| false, 0, slope(SAND), &mut 32).map(|p| p.cell),
         Some(Cell([0, 3, -1]))
     );
     ground.remove(origin);
-    assert_eq!(ground.deposit(&mut search, SAND, 0, solid, |_| false, &mut 32), Some(origin));
+    assert_eq!(ground.deposit(&mut search, SAND, 0, solid, |_| false, 0, slope(SAND), &mut 32).map(|p| p.cell), Some(origin));
 }
 
 #[test]
@@ -43,14 +46,15 @@ fn deposit_cannot_go_through_solid_and_resumes_after_opening() {
     let origin = Cell([0, 0, 0]);
     let mut ground = Ground::default();
     ground.insert(origin, STONE);
-    let opening = Cell([0, 0, 1]);
+    let opening = Cell([-1, 0, 0]);
     let mut search = DepositSearch::new(origin);
     let mut budget = 9;
-    assert_eq!(ground.deposit(&mut search, SAND, 0, |c| c != origin, |_| false, &mut budget), None);
+    assert_eq!(ground.deposit(&mut search, SAND, 0, |c| c != origin, |_| false, 0, slope(SAND), &mut budget).map(|p| p.cell), None);
     assert_eq!(ground.len(), 1);
+    assert!(search.path.contains(&opening), "the sealed boundary is the selected search target");
     ground.terrain_changed(opening);
     assert_eq!(
-        ground.deposit(&mut search, SAND, 0, |c| c != origin && c != opening, |_| false, &mut 9),
+        ground.deposit(&mut search, SAND, 0, |c| c != origin && c != opening, |_| false, 0, slope(SAND), &mut 9).map(|p| p.cell),
         Some(opening)
     );
 }
@@ -64,16 +68,16 @@ fn newly_empty_nearest_cell_is_reconsidered_during_and_after_search() {
     let first = Cell([-1, 0, 0]);
     ground.insert(first, STONE);
     let solid = |c| c != origin && c != first;
-    assert_eq!(ground.deposit(&mut search, SAND, 0, solid, |_| false, &mut 1), None);
+    assert_eq!(ground.deposit(&mut search, SAND, 0, solid, |_| false, 0, slope(SAND), &mut 1).map(|p| p.cell), None);
     ground.terrain_changed(Cell([100, 100, 100]));
-    assert_eq!(ground.deposit(&mut search, SAND, 0, solid, |_| false, &mut 2), None);
-    assert_eq!(search.frontier.len(), 8, "distant edit preserves search progress");
+    assert_eq!(ground.deposit(&mut search, SAND, 0, solid, |_| false, 0, slope(SAND), &mut 4).map(|p| p.cell), None);
+    assert!(!search.frontier.is_empty(), "distant edit preserves search progress");
     ground.remove(first);
-    assert_eq!(ground.deposit(&mut search, SAND, 0, solid, |_| false, &mut 16), Some(first));
-    assert_eq!(ground.deposit(&mut search, SAND, 0, solid, |_| false, &mut 16), None);
+    assert_eq!(ground.deposit(&mut search, SAND, 0, solid, |_| false, 0, slope(SAND), &mut 16).map(|p| p.cell), Some(first));
+    assert_eq!(ground.deposit(&mut search, SAND, 0, solid, |_| false, 0, slope(SAND), &mut 16).map(|p| p.cell), None);
     assert!(search.frontier.is_empty());
     ground.remove(first);
-    assert_eq!(ground.deposit(&mut search, STONE, 0, solid, |_| false, &mut 16), Some(first));
+    assert_eq!(ground.deposit(&mut search, STONE, 0, solid, |_| false, 0, slope(STONE), &mut 16).map(|p| p.cell), Some(first));
 }
 
 #[test]
@@ -99,10 +103,12 @@ fn undermining_releases_falling_cells_and_quiescence_costs_zero() {
         ground.advance(0, |c| c != support && solid(c), |_| false, slope, &mut 1, |change| changes.push(change));
     }
     assert_eq!(changes, [
-        GroundChange::Falling { cell: low, material_id: SAND },
-        GroundChange::Falling { cell: high, material_id: STONE },
+        GroundChange::Moved { from: low, to: Cell([3, 0, 0]), material_id: SAND },
+        GroundChange::Moved { from: high, to: Cell([3, 1, 0]), material_id: STONE },
     ]);
-    assert_eq!(ground.len(), 0);
+    assert_eq!(ground.len(), 2);
+    assert_eq!(ground.material(Cell([3, 0, 0])), Some(SAND));
+    assert_eq!(ground.material(Cell([3, 1, 0])), Some(STONE));
     assert_eq!(ground.active_len(), 0);
 }
 
@@ -133,11 +139,178 @@ fn staged_terrain_removal_hashes_and_wakes_supported_loose_under_the_slice_limit
     let mut changes = Vec::new();
     let mut budget = BUDGET;
     ground.advance(0, walls, |_| false, slope, &mut budget, |change| changes.push(change));
-    assert_eq!(changes, [GroundChange::Falling { cell: loose, material_id: STONE }]);
+    assert_eq!(changes, [GroundChange::Falling { cell: loose, material_id: STONE, cell_count: 1 }]);
 }
 
 #[test]
-fn forty_five_degree_staircase_needs_a_checked_two_column_path() {
+fn support_change_queues_only_the_affected_stack_top() {
+    let support = Cell([0, 5, 0]);
+    let far = Cell([10, 5, 0]);
+    let mut ground = Ground::default();
+    for y in 6..=9 {
+        ground.insert(Cell([0, y, 0]), SAND);
+    }
+    ground.insert(far, STONE);
+    let supported = |cell: Cell| cell == support || cell.0[0] != 0 || cell.0[2] != 0;
+    let mut budget = BUDGET;
+    ground.advance(0, supported, |_| false, slope, &mut budget, |_| {});
+    assert_eq!(ground.active_len(), 0);
+
+    ground.terrain_changed(support);
+
+    assert_eq!(ground.active.len(), 1);
+    assert_eq!(ground.active.front().unwrap().1, Cell([0, 9, 0]));
+}
+
+#[test]
+fn eight_cell_sag_prepays_in_slices_then_moves_the_whole_column() {
+    let support = Cell([0, 7, 0]);
+    let bottom = Cell([0, 8, 0]);
+    let top = Cell([0, 9, 0]);
+    let mut ground = Ground::default();
+    ground.insert(bottom, SAND);
+    ground.insert(top, STONE);
+    let supported = |cell: Cell| cell == support || cell.0[0] != 0 || cell.0[2] != 0;
+    let mut budget = BUDGET;
+    ground.advance(0, supported, |_| false, slope, &mut budget, |_| {});
+    assert_eq!(ground.active_len(), 0);
+
+    ground.terrain_changed(support);
+    let mut changes = Vec::new();
+    for index in 0..3 {
+        let mut budget = 1;
+        ground.advance(0, |cell| cell.0[0] != 0 || cell.0[2] != 0, |_| false, slope, &mut budget, |event| changes.push(event));
+        assert_eq!(budget, 0);
+        if index < 2 {
+            assert_eq!(ground.material(bottom), Some(SAND));
+            assert_eq!(ground.material(top), Some(STONE));
+            assert!(changes.is_empty());
+        }
+    }
+    assert_eq!(changes, [
+        GroundChange::Moved { from: bottom, to: Cell([0, 0, 0]), material_id: SAND },
+        GroundChange::Moved { from: top, to: Cell([0, 1, 0]), material_id: STONE },
+    ]);
+    assert_eq!(ground.len(), 2);
+    let committed_moves = changes.len();
+    let mut settle_budget = BUDGET;
+    ground.advance(0, |cell| cell.0[0] != 0 || cell.0[2] != 0, |_| false, slope, &mut settle_budget, |event| changes.push(event));
+    assert_eq!(changes.len(), committed_moves, "the exposed top is stable after sagging");
+    assert_eq!(ground.active_len(), 0);
+}
+
+#[test]
+fn high_sag_at_tile_boundaries_reserves_its_two_changed_projection_tiles() {
+    let bottom_y = 1;
+    let top_y = 1_000;
+    let support = Cell([0, 0, 0]);
+    let solid = |Cell([x, _, z]): Cell| x != 0 || z != 0;
+    let mut ground = Ground::default();
+    for y in bottom_y..=top_y {
+        ground.insert_raw(Cell([0, y, 0]), if (y - bottom_y) % 2 == 0 { SAND } else { STONE });
+    }
+    ground.terrain_changed(support);
+    ground.project_colliders = true;
+
+    let mut changes = Vec::new();
+    let mut first_budget = 1;
+    ground.advance(0, solid, |_| false, slope, &mut first_budget, |event| changes.push(event));
+    assert_eq!(first_budget, 0);
+    assert!(changes.is_empty());
+
+    let count = usize::try_from(top_y - bottom_y + 1).unwrap();
+    for _ in 0..count {
+        let mut budget = 1;
+        ground.advance(0, solid, |_| false, slope, &mut budget, |event| changes.push(event));
+        assert_eq!(budget, 0);
+    }
+    assert!(changes.is_empty(), "the tall column remains unchanged until its output is funded");
+    assert_eq!(ground.len(), count);
+    assert_eq!(ground.material(Cell([0, bottom_y, 0])), Some(SAND));
+    assert_eq!(ground.material(Cell([0, top_y, 0])), Some(STONE));
+
+    // The final one-unit slice pays for two 4³ tiles, matching World allowance.
+    let mut commit_budget = 1;
+    ground.advance(0, solid, |_| false, slope, &mut commit_budget, |event| changes.push(event));
+    assert_eq!(commit_budget, 0);
+    assert_eq!(changes.len(), count);
+    assert_eq!(changes.first(), Some(&GroundChange::Moved {
+        from: Cell([0, bottom_y, 0]), to: Cell([0, bottom_y - 1, 0]), material_id: SAND,
+    }));
+    assert_eq!(changes.last(), Some(&GroundChange::Moved {
+        from: Cell([0, top_y, 0]), to: Cell([0, top_y - 1, 0]), material_id: STONE,
+    }));
+    assert_eq!(ground.material_counts()[SAND as usize], count / 2);
+    assert_eq!(ground.material_counts()[STONE as usize], count / 2);
+}
+
+#[test]
+fn falling_64_cell_package_waits_for_all_sixteen_projection_tiles() {
+    let mut ground = Ground::default();
+    for y in 64..=127 {
+        ground.insert_raw(Cell([0, y, 0]), SAND);
+    }
+    ground.terrain_changed(Cell([0, 63, 0]));
+    ground.project_colliders = true;
+    let solid = |Cell([x, _, z]): Cell| x != 0 || z != 0;
+    let mut changes = Vec::new();
+
+    let mut start_budget = 1;
+    ground.advance(0, solid, |_| false, slope, &mut start_budget, |event| changes.push(event));
+    assert_eq!(start_budget, 0);
+    for _ in 0..64 {
+        let mut budget = 1;
+        ground.advance(0, solid, |_| false, slope, &mut budget, |event| changes.push(event));
+        assert_eq!(budget, 0);
+    }
+    assert_eq!(ground.len(), 64);
+    assert!(changes.is_empty());
+
+    let mut insufficient = 7;
+    ground.advance(0, solid, |_| false, slope, &mut insufficient, |event| changes.push(event));
+    assert_eq!(insufficient, 7);
+    assert_eq!(ground.len(), 64);
+    assert!(changes.is_empty());
+
+    let mut commit_budget = 8;
+    ground.advance(0, solid, |_| false, slope, &mut commit_budget, |event| changes.push(event));
+    assert_eq!(commit_budget, 0);
+    assert_eq!(ground.len(), 0);
+    assert_eq!(changes, [GroundChange::Falling {
+        cell: Cell([0, 64, 0]), material_id: SAND, cell_count: 64,
+    }]);
+}
+
+#[test]
+fn unsupported_tall_column_falls_in_mixed_material_packages_of_at_most_64() {
+    let mut ground = Ground::default();
+    for y in 20..84 {
+        ground.insert(Cell([0, y, 0]), SAND);
+    }
+    for y in 84..154 {
+        ground.insert(Cell([0, y, 0]), STONE);
+    }
+    let solid = |Cell([x, _, z])| x != 0 || z != 0;
+    let mut changes = Vec::new();
+    for _ in 0..400 {
+        let mut budget = 1;
+        ground.advance(0, solid, |_| false, slope, &mut budget, |event| changes.push(event));
+        assert_eq!(budget, 0);
+        if ground.len() == 0 && ground.active_len() == 0 {
+            break;
+        }
+    }
+    assert_eq!(ground.len(), 0);
+    assert_eq!(ground.active_len(), 0);
+    assert_eq!(changes, [
+        GroundChange::Falling { cell: Cell([0, 20, 0]), material_id: SAND, cell_count: 64 },
+        GroundChange::Falling { cell: Cell([0, 84, 0]), material_id: STONE, cell_count: 64 },
+        GroundChange::Falling { cell: Cell([0, 148, 0]), material_id: STONE, cell_count: 6 },
+    ]);
+}
+
+#[test]
+fn forty_five_degree_staircase_uses_a_verified_multihop_end_place() {
     let mut ground = Ground::default();
     let loose_range = -5..=5;
     let solid = |Cell([x, y, z])| {
@@ -164,21 +337,56 @@ fn forty_five_degree_staircase_needs_a_checked_two_column_path() {
         }
     }
     assert_eq!(allowed_targets, 0);
-    let mut budget = BUDGET;
-    let mut first_move = None;
-    ground.advance(1, solid, |_| false, slope, &mut budget, |event| {
-        if first_move.is_none() {
-            first_move = Some(event);
+
+    let before_len = ground.len();
+    let mut selected = None;
+    for x in loose_range.clone() {
+        for z in loose_range.clone() {
+            let source = Cell([x, 11 - x, z]);
+            let mut runout = Runout::existing(
+                source, SAND, ground.current_search_revision(), ground.fixed_added_revision(),
+            );
+            let mut plan_work = 0;
+            let placement = loop {
+                let mut plan_budget = BUDGET;
+                let placement = ground.advance_runout(
+                    &mut runout, 1, &solid, &|_| false, &slope, &mut plan_budget,
+                );
+                plan_work += BUDGET - plan_budget;
+                if placement != RunoutResult::Pending {
+                    break placement;
+                }
+                assert!(plan_work < BUDGET * 32, "budgeted runout did not finish from {source:?}");
+            };
+            let RunoutResult::Placed { cell: endpoint, hops } = placement else {
+                unreachable!("pending was handled above")
+            };
+            if hops > 1 && (endpoint.0[0] - source.0[0]).abs() == 16 {
+                selected = Some((source, endpoint, hops, runout));
+                break;
+            }
         }
-    });
-    let Some(GroundChange::Moved { from, to, .. }) = first_move else { panic!("no jump") };
-    assert_eq!((to.0[0] - from.0[0]).abs(), 2);
-    assert!(from.0[1] > to.0[1]);
-    assert_eq!(ground.len(), 1331);
+        if selected.is_some() {
+            break;
+        }
+    }
+    let Some((source, endpoint, hops, runout)) = selected else {
+        panic!("no stack top took a verified multi-hop end place 16 columns away");
+    };
+    assert_eq!((endpoint.0[0] - source.0[0]).abs(), 16);
+    assert!(hops > 1);
+    assert!(runout.steps.windows(2).all(|pair| pair[1].0[1] <= pair[0].0[1]));
+    assert!(runout.steps.windows(2).any(|pair| {
+        (pair[1].0[0] - pair[0].0[0]).abs() == 2
+            || (pair[1].0[2] - pair[0].0[2]).abs() == 2
+    }), "the chosen route must contain a checked two-column hop");
+    assert_eq!(ground.len(), before_len, "route planning must not materialize intermediate hops");
+    assert!(runout.steps.iter().skip(1).all(|&cell| ground.material(cell).is_none()));
+    assert!(runout.steps.windows(2).all(|pair| pair[1].0[1] < pair[0].0[1]));
     let measured_angle = (10.0_f64 / 10.0).atan().to_degrees();
     let target_angle = crate::material::material(SAND).repose_angle_deg.unwrap();
     assert!(measured_angle - f64::from(target_angle) > 5.0);
-    println!("E staircase: cells=1331 neighbors_per_surface_cell=8 adjacent_downward_destinations={allowed_targets} target_angle={target_angle} initial_angle={measured_angle:.0} first_jump={from:?}->{to:?} work={}", BUDGET - budget);
+    println!("E staircase: cells=1331 neighbors_per_surface_cell=8 adjacent_downward_destinations={allowed_targets} target_angle={target_angle} initial_angle={measured_angle:.0} hops={hops} route={source:?}->{endpoint:?}");
 }
 
 #[test]
@@ -200,6 +408,165 @@ fn longer_slide_cannot_cross_a_wall_or_body() {
 }
 
 #[test]
+fn landing_runout_resumes_one_unit_at_a_time_and_keeps_only_the_end_cell() {
+    let origin = Cell([0, 4, 0]);
+    let solid = |Cell([x, y, z]): Cell| {
+        if z != 0 || !(0..=3).contains(&x) {
+            return true;
+        }
+        y <= [3, 2, 1, 0][x as usize]
+    };
+    let mut ground = Ground::default();
+    let mut runout = Runout::new(origin, SAND);
+    let mut calls = 0;
+    let result = loop {
+        let mut budget = 1;
+        let result = ground.try_place_supported(
+            &mut runout, 0, &solid, &|_| false, &|_| 0, &mut budget,
+        );
+        calls += 1;
+        if result != RunoutResult::Pending {
+            break result;
+        }
+        assert!(calls < 100, "one-unit runout did not finish");
+    };
+
+    let end = Cell([3, 1, 0]);
+    assert_eq!(result, RunoutResult::Placed { cell: end, hops: 3 });
+    assert!(calls > 1);
+    assert_eq!(ground.len(), 0, "planning must not write virtual intermediate cells");
+    ground.insert(end, SAND);
+    assert_eq!(ground.len(), 1);
+    assert_eq!(ground.material(end), Some(SAND));
+    assert_eq!(ground.material(Cell([1, 3, 0])), None);
+    assert_eq!(ground.material(Cell([2, 2, 0])), None);
+}
+
+#[test]
+fn runout_cache_reuses_exact_hops_and_invalidates_nearby_column_edits() {
+    let origin = Cell([0, 4, 0]);
+    let solid = |Cell([x, y, z]): Cell| {
+        z != 0 || !(0..=3).contains(&x) || y <= [3, 2, 1, 0][x as usize]
+    };
+    let mut ground = Ground::default();
+    ground.begin_runout_cache_slice();
+
+    let mut first = Runout::new(origin, SAND);
+    let mut first_budget = BUDGET;
+    let first_result = ground.try_place_supported(
+        &mut first, 0, &solid, &|_| false, &slope, &mut first_budget,
+    );
+    assert!(matches!(first_result, RunoutResult::Placed { .. }));
+    let first_units = BUDGET - first_budget;
+    let first_hop = first.steps.get(1).copied().expect("route has a first hop");
+
+    let mut repeated = Runout::new(origin, SAND);
+    let mut repeated_budget = BUDGET;
+    let repeated_result = ground.try_place_supported(
+        &mut repeated, 0, &solid, &|_| false, &slope, &mut repeated_budget,
+    );
+    assert_eq!(repeated_result, first_result);
+    assert!(BUDGET - repeated_budget < first_units, "cached route should spend fewer units");
+    assert_eq!(repeated.steps, first.steps);
+
+    ground.end_runout_cache_slice();
+    let blocked_solid = |cell| solid(cell) || cell == first_hop;
+    let mut outside_slice = Runout::new(origin, SAND);
+    let mut outside_budget = BUDGET;
+    let _ = ground.try_place_supported(
+        &mut outside_slice, 0, &blocked_solid, &|_| false, &slope, &mut outside_budget,
+    );
+    assert_ne!(outside_slice.steps.get(1), Some(&first_hop), "cache must not cross slice boundaries");
+
+    ground.begin_runout_cache_slice();
+    let mut seed = Runout::new(origin, SAND);
+    let mut seed_budget = BUDGET;
+    let _ = ground.try_place_supported(
+        &mut seed, 0, &solid, &|_| false, &slope, &mut seed_budget,
+    );
+    assert_eq!(seed.steps.get(1), Some(&first_hop));
+    ground.insert(first_hop, STONE);
+    let mut changed = Runout::new(origin, SAND);
+    let mut changed_budget = BUDGET;
+    let changed_result = ground.try_place_supported(
+        &mut changed, 0, &solid, &|_| false, &slope, &mut changed_budget,
+    );
+    assert_ne!(changed.steps.get(1), Some(&first_hop), "nearby edits must invalidate the cached hop");
+    assert!(!matches!(changed_result, RunoutResult::Pending));
+    ground.end_runout_cache_slice();
+}
+
+#[test]
+fn deposit_inserts_one_cell_at_the_runout_end_place() {
+    let origin = Cell([0, 4, 0]);
+    let end = Cell([3, 1, 0]);
+    let solid = |Cell([x, y, z]): Cell| {
+        if z != 0 || !(0..=3).contains(&x) {
+            return true;
+        }
+        y <= [3, 2, 1, 0][x as usize]
+    };
+    let mut ground = Ground::default();
+    let mut search = DepositSearch::new(origin);
+    let mut budget = BUDGET;
+    let placement = ground.deposit(
+        &mut search, SAND, 0, solid, |_| false, 0, 0, &mut budget,
+    ).expect("supported local landing completes within the offered budget");
+
+    assert_eq!(placement.cell, end);
+    assert_eq!(placement.hops, 3);
+    assert!(!placement.fallback);
+    assert_eq!(ground.len(), 1);
+    assert_eq!(ground.material(end), Some(SAND));
+    assert_eq!(ground.material(origin), None);
+    assert_eq!(ground.material(Cell([1, 3, 0])), None);
+    assert_eq!(ground.material(Cell([2, 2, 0])), None);
+}
+
+#[test]
+fn active_rubble_runout_emits_one_move_from_source_to_end_place() {
+    let source = Cell([0, 4, 0]);
+    let end = Cell([3, 1, 0]);
+    let solid = |Cell([x, y, z]): Cell| {
+        if z != 0 || !(0..=3).contains(&x) {
+            return true;
+        }
+        y <= [3, 2, 1, 0][x as usize]
+    };
+    let mut ground = Ground::default();
+    ground.insert(source, SAND);
+    let mut budget = BUDGET;
+    let mut changes = Vec::new();
+    ground.advance(0, solid, |_| false, |_| 0, &mut budget, |event| changes.push(event));
+
+    assert_eq!(changes, [GroundChange::Moved { from: source, to: end, material_id: SAND }]);
+    assert_eq!(ground.len(), 1);
+    assert_eq!(ground.material(source), None);
+    assert_eq!(ground.material(end), Some(SAND));
+}
+
+#[test]
+fn covered_loose_cell_does_not_slide_before_the_stack_top() {
+    let lower = Cell([0, 2, 0]);
+    let upper = Cell([0, 3, 0]);
+    let mut ground = Ground::default();
+    ground.insert(lower, SAND);
+    ground.insert(upper, SAND);
+    let solid = |Cell([x, y, z]): Cell| {
+        y == 0 || (Cell([x, y, z]) == Cell([0, 1, 0]))
+            || (y == 3 && (x != 0 || z != 0))
+    };
+    let mut budget = BUDGET;
+    ground.advance(0, solid, |_| false, |_| 0, &mut budget, |event| {
+        panic!("a covered stack cell moved: {event:?}");
+    });
+
+    assert_eq!(ground.material(lower), Some(SAND));
+    assert_eq!(ground.material(upper), Some(SAND));
+    assert_eq!(ground.active_len(), 0);
+}
+
+#[test]
 fn loose_cell_can_rest_on_body_and_falls_when_body_leaves() {
     let cell = Cell([0, 3, 0]);
     let body_cell = cell.offset(1, -1);
@@ -213,9 +580,9 @@ fn loose_cell_can_rest_on_body_and_falls_when_body_leaves() {
     ground.terrain_changed(body_cell);
     let mut changes = Vec::new();
     ground.advance(0, walls, |_| false, slope, &mut budget, |event| changes.push(event));
-    assert_eq!(changes, [GroundChange::Falling { cell, material_id: SAND }]);
+    assert_eq!(changes, [GroundChange::Moved { from: cell, to: Cell([0, 0, 0]), material_id: SAND }]);
     assert_eq!(ground.active_len(), 0);
-    assert_eq!(ground.len(), 0);
+    assert_eq!(ground.len(), 1);
 }
 
 fn settle_step(
@@ -227,7 +594,11 @@ fn settle_step(
     let mut falling = Vec::new();
     ground.advance(0, solid, |_| false, slope, budget, |change| match change {
         GroundChange::Moved { from, to, .. } => assert!(to.0[1] < from.0[1]),
-        GroundChange::Falling { cell, material_id } => falling.push((cell, material_id)),
+        GroundChange::Falling { cell, material_id, cell_count } => {
+            for offset in 0..cell_count {
+                falling.push((Cell([cell.0[0], cell.0[1] + offset as i32, cell.0[2]]), material_id));
+            }
+        }
     });
     falling
 }
@@ -270,7 +641,7 @@ fn randomized_terrain_and_mixed_rubble_comes_to_rest() {
                 {
                     cell = cell.offset(1, -1);
                 }
-                assert!(ground.deposit(&mut DepositSearch::new(cell), id, 0, solid, |_| false, &mut 512).is_some());
+                assert!(ground.deposit(&mut DepositSearch::new(cell), id, 0, solid, |_| false, 0, slope(id), &mut 512).map(|p| p.cell).is_some());
             }
             let mut actual = [0; 9];
             for material_id in ground.cells.values() {
@@ -308,7 +679,7 @@ fn pile(
         }
         let mut deposit_budget = budget / 3;
         while let Some((search, id)) = wait.front_mut() {
-            if ground.deposit(search, *id, 0, solid, |_| false, &mut deposit_budget).is_none() {
+            if ground.deposit(search, *id, 0, solid, |_| false, 0, crate::material::material(*id).repose_slope_squared_ppm().unwrap(), &mut deposit_budget).map(|p| p.cell).is_none() {
                 break;
             }
             wait.pop_front();
@@ -319,7 +690,7 @@ fn pile(
             while ground.material(site).is_some() {
                 site = site.offset(1, 1);
             }
-            if ground.deposit(&mut DepositSearch::new(site), material_id, 0, solid, |_| false, &mut deposit_budget).is_none() {
+            if ground.deposit(&mut DepositSearch::new(site), material_id, 0, solid, |_| false, 0, slope_ppm, &mut deposit_budget).map(|p| p.cell).is_none() {
                 break;
             }
             landed += 1;

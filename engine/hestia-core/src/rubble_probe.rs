@@ -2,16 +2,11 @@ use serde_json::json;
 use wasm_bindgen::prelude::*;
 
 use crate::checksum::Checksum;
-use crate::material::{STONE, material};
 use crate::rubble::ground::tests::flank_fixture;
 use crate::rubble::scene_tests::mixed_packet_scenes;
-use crate::rubble::{FlightLandings, MAX_PACKET_CELLS, Rubble, fixed_acceleration};
+use crate::rubble::point_source::PointSource;
 use crate::wasm::now_ms;
 use crate::World;
-
-const INPUT_STEPS: u64 = 60;
-const DT: f32 = 1.0 / 60.0;
-const BUDGET: usize = 6_000;
 
 #[wasm_bindgen]
 pub fn rubble_cases(scenario: &str) -> Result<String, JsError> {
@@ -42,10 +37,7 @@ pub fn rubble_cases(scenario: &str) -> Result<String, JsError> {
 
 #[wasm_bindgen]
 pub struct RubbleProbe {
-    rubble: Rubble,
-    count: u64,
-    step: u64,
-    launched_packets: usize,
+    source: PointSource,
 }
 
 #[derive(Clone, Copy)]
@@ -106,6 +98,9 @@ impl RubbleWorldProbe {
         let mut row = serde_json::to_value(report).expect("serialize world fixture report");
         row["stateHash"] = json!(self.world.state_hash());
         row["newBodyIds"] = json!(body_ids);
+        if matches!(self.scenario, WorldCase::Undercut) {
+            row["undercutSourceCleared"] = json!(self.world.undercut_source_cleared());
+        }
         row["bodyY"] = json!(body.map(|(y, _, _)| y));
         row["bodySpeed"] = json!(body.map(|(_, speed, _)| speed));
         row["bodySleeping"] = json!(body.map(|(_, _, sleeping)| sleeping));
@@ -122,60 +117,36 @@ impl RubbleProbe {
         if !matches!(cells, 10_000 | 80_000) {
             return Err(JsError::new("point-source probe requires 10000 or 80000 cells"));
         }
-        let mut rubble = Rubble::default();
-        rubble.flight_landings = Some(FlightLandings::default());
-        Ok(Self {
-            rubble,
-            count: u64::from(cells),
-            step: 0,
-            launched_packets: 0,
-        })
+        Ok(Self { source: PointSource::new(cells) })
     }
 
     pub fn step(&mut self) -> String {
-        self.step += 1;
-        let step = self.step;
         let start = now_ms();
-        let injected = self.count * step.min(INPUT_STEPS) / INPUT_STEPS;
-        if step <= INPUT_STEPS {
-            let mut cells = (injected - self.count * (step - 1) / INPUT_STEPS) as u32;
-            while cells > 0 {
-                let packet = cells.min(MAX_PACKET_CELLS);
-                // Only source packets carry multiple cells in this fixture.
-                assert!(packet > 1);
-                self.rubble
-                    .launch(STONE, packet, [0.0625, 5., 0.0625], [0.; 3], DT, step);
-                self.launched_packets += 1;
-                cells -= packet;
-            }
-        }
-        let units = self.rubble.advance(
-            step,
-            0,
-            fixed_acceleration([0., -9.81, 0.], DT),
-            |_| false,
-            |id| material(id).repose_slope_squared_ppm().unwrap(),
-            BUDGET,
-            |_| {},
-        );
+        let units = self.source.advance();
         let loose_ms = now_ms() - start;
-
-        let loose = self.rubble.ground.len();
-        let packet_cells = self.rubble.particle_cells();
-        assert_eq!(loose + packet_cells, injected as usize);
-        assert_eq!(self.rubble.flight_stock()[STONE as usize], packet_cells);
-        assert!(units <= BUDGET);
-        let landings = self.rubble.flight_landings.as_ref().unwrap();
+        self.source.audit(units);
+        let rubble = &self.source.rubble;
+        let loose = rubble.ground.len();
+        let packet_cells = rubble.particle_cells();
+        let landings = rubble.flight_landings.as_ref().unwrap();
         let mut hash = Checksum::default();
-        self.rubble.hash_into(&mut hash);
+        rubble.hash_into(&mut hash);
         json!({
-            "step": step,
-            "sourceFlying": self.launched_packets > landings.multi_cell_count,
+            "step": self.source.step,
+            "sourceFlying": self.source.launched_packets > landings.multi_cell_count,
             "packetCells": packet_cells,
-            "flightPackets": self.rubble.packet_count(),
+            "flightPackets": rubble.packet_count(),
             "looseCells": loose,
-            "looseActiveCells": self.rubble.ground.active_len(),
+            "looseActiveCells": rubble.ground.active_len(),
+            "historyPending": rubble.has_pending_history(),
+            "packetAgeSteps": rubble.oldest_packet_wait_steps(self.source.step)
+                .max(rubble.search_work.completed_packet_age_max),
             "workUnits": units,
+            "deposits": rubble.deposited_cells_total(),
+            "moves": self.source.moves,
+            "hops": rubble.deposit_hops_total,
+            "reflights": self.source.reflights,
+            "emergencyDeposits": self.source.emergency_deposits,
             "looseMs": loose_ms,
             "stateHash": hash.finish(),
             "lastSourceLandingStep": landings.latest_multi_cell,

@@ -1,0 +1,10 @@
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\tmp\schutt-1b-stufe1\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 2m 20s
+     Running unittests src\lib.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 1 test
+D {"active":0,"cells":10000,"deposits":10000,"discardedSearchUnits":24,"emergencyDeposits":0,"hops":90671,"lastSourceLanding":105,"looseMs":62.53509999999999,"maxWait":1,"moves":0,"pass":true,"quiet":true,"reflights":0,"step":105,"waitingCells":0,"workUnits":87164}
+D {"active":0,"cells":80000,"deposits":80000,"discardedSearchUnits":1185,"emergencyDeposits":256,"hops":1405587,"lastSourceLanding":103,"looseMs":768.8111,"maxWait":283,"moves":255,"pass":true,"quiet":true,"reflights":0,"step":358,"waitingCells":0,"workUnits":1787470}
+test rubble::point_source::measure_both_point_sources ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 167 filtered out; finished in 0.83s

@@ -4,12 +4,11 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use super::{CELL_SIZE, ColliderBuilder, ColliderHandle, PhysicsWorld, Pose, QueryFilter, RigidBodyHandle,
     SharedShape, Vector, WORLD_ORIGIN, box_envelope, grid_cell_at, grid_offset, local_meters};
 use crate::checksum::Checksum;
-use crate::rubble::ground::Ground;
+use crate::rubble::{ground::Ground, COLLIDER_TILE_SIZE as TILE, COLLIDER_TILES_PER_GROUND_UNIT};
 use crate::structure::{Cell, WIDTH, cells};
 use crate::work::WorkBudget;
 use rapier3d::parry::shape::Cuboid;
 
-const TILE: i32 = 4;
 const BODY_CHECKS_PER_UNIT: usize = 8;
 
 #[derive(Default)]
@@ -58,6 +57,11 @@ impl LooseCollision {
     // insertion, replacement or removal in Rapier's normal broadphase.
     pub(crate) const PROJECT_TILE_UNITS: usize = 4;
     pub(crate) const MAX_PROJECT_TILES_PER_TERRAIN_BLOCK: usize = ((WIDTH / TILE) as usize).pow(3);
+
+    #[cfg(test)]
+    pub(crate) fn projected_tiles(&self) -> usize {
+        self.measurements.projected_tiles
+    }
 
     pub(crate) fn project(
         &mut self,
@@ -131,8 +135,8 @@ impl LooseCollision {
         // One paid ground unit runs at most four direction probes. Each can
         // test up to five intermediate cells plus the start and end of a
         // vertical sample. The fixed margin also pays for final validation.
-        let body_units = if physics.bodies.is_empty() { 0 } else { 6 };
-        work.remaining() / (1 + body_units + 2 * Self::PROJECT_TILE_UNITS)
+        let body_units = if physics.bodies.is_empty() { 0 } else { (7 * crate::rubble::ground::SLIDE_PROBES_PER_UNIT).div_ceil(BODY_CHECKS_PER_UNIT) + 2 };
+        work.remaining() / (1 + body_units + COLLIDER_TILES_PER_GROUND_UNIT * Self::PROJECT_TILE_UNITS)
     }
 
     pub(crate) fn body_changed(&mut self, handle: RigidBodyHandle) {
@@ -448,18 +452,19 @@ mod tests {
 
         let body = &mut world.physics.bodies[handle];
         body.set_translation(body.translation() + Vector::X * 4.0, true);
-        let mut became_packet = false;
+        let mut saw_packet = false;
         for _ in 0..5 {
             world.step();
-            if world.rubble.particle_cells() == 1 {
-                became_packet = true;
+            saw_packet |= world.rubble.particle_cells() != 0;
+            if world.rubble.ground.material(cell).is_none() {
                 break;
             }
         }
         assert_eq!(world.rubble.ground.material(cell), None);
-        assert!(became_packet, "world pose changes did not invalidate loose support");
-        println!("H body movement: notifications={} released_as_packet={became_packet}",
-            world.loose_collision.measurements.geometry_notifications);
+        assert!(!saw_packet, "the short drop after support removal must sag without flight");
+        assert_eq!(world.rubble.ground.material_counts()[SAND as usize], 1);
+        assert!((0..cell.0[1]).any(|y| world.rubble.ground.material(Cell([14, y, 14])) == Some(SAND)),
+            "the unsupported column must drop onto the floor");
     }
 
     #[test]
