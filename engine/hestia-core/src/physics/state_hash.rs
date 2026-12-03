@@ -204,6 +204,8 @@ impl World {
                 batch.current,
                 batch.terrain_revision,
                 batch.rubble_revision,
+                batch.landing_revision,
+                batch.shaft_terrain_revision,
                 batch.bounds.mins.to_array(),
                 batch.bounds.maxs.to_array(),
                 &batch.raster,

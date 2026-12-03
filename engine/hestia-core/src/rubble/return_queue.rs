@@ -1,7 +1,7 @@
 use crate::retirement::RubbleReturn;
-use crate::structure::Voxel;
+use crate::structure::{Cell, Voxel};
 
-use super::{Cargo, Checksum, InFlight, Motion, PacketHash, PacketQueue, Rubble, Stock, center, fixed_position, metres};
+use super::{Cargo, Checksum, Motion, PacketHash, PacketQueue, Rubble, RubbleChange, Stock, center, fixed_position, metres};
 
 #[derive(Default)]
 pub(crate) struct ReturnBatch {
@@ -73,6 +73,7 @@ impl Returning {
             material_id: remnant.material_id(),
             cell_count: 1,
             waiting: true,
+            from_return: true,
         })
     }
 }
@@ -100,12 +101,20 @@ impl Rubble {
         self.returning.push(Returning { entries: batch.entries, step });
     }
 
-    pub(super) fn advance_returns(&mut self, step: u64, budget: &mut usize) {
+    pub(super) fn advance_returns(
+        &mut self,
+        step: u64,
+        floor_y: i32,
+        solid: &impl Fn(Cell) -> bool,
+        body_occupied: &impl Fn(Cell) -> bool,
+        budget: &mut usize,
+        emit: &mut impl FnMut(RubbleChange),
+    ) {
         while *budget > 0 {
             let Some(mut pending) = self.returning.pop() else { break };
             *budget -= 1;
             let remnant = pending.entries.pop().unwrap();
-            let cargo = Cargo::new(remnant.material_id(), 1);
+            let cargo = Cargo { from_return: true, ..Cargo::new(remnant.material_id(), 1) };
             self.returning_cells -= 1;
             let waiting = self.wait_counts.get_mut(&pending.step).unwrap();
             *waiting -= 1;
@@ -114,13 +123,11 @@ impl Rubble {
             }
             match remnant {
                 ReturnPacket::Fall { position, .. } => {
-                    self.flying.push(InFlight {
-                        cargo,
-                        motion: Motion::new(position, [0; 3]),
-                        next_step: step + 1,
-                    });
+                    self.push_flight(cargo, Motion::new(position, [0; 3]), step);
                 }
-                ReturnPacket::Deposit(voxel) => self.land(cargo, voxel.cell, pending.step),
+                ReturnPacket::Deposit(voxel) => {
+                    self.land_or_place(cargo, voxel.cell, pending.step, floor_y, solid, body_occupied, budget, emit);
+                }
             }
             if !pending.entries.items.is_empty() {
                 self.returning.push(pending);

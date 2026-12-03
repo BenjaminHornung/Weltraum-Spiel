@@ -110,9 +110,73 @@ pub(crate) struct Rasterization {
     support_seed: usize,
     checked: usize,
     no_room: usize,
+    shaft_exit: ShaftExit,
+    checked_shaft: bool,
+}
+
+#[derive(Default, serde::Serialize)]
+struct ShaftExit {
+    charged_voxel: bool,
+    side: usize,
+    next_y: Option<i32>,
+}
+
+impl ShaftExit {
+    fn advance(
+        &mut self,
+        Cell([x, y, z]): Cell,
+        ground: &Ground,
+        fixed: impl Fn(Cell) -> bool,
+        budget: &mut WorkBudget,
+        checked: &mut bool,
+    ) -> Option<bool> {
+        const SIDES: [(i32, i32); 4] = [(-1, 0), (1, 0), (0, -1), (0, 1)];
+        while let Some(&(dx, dz)) = SIDES.get(self.side) {
+            let (ax, az) = (x + dx, z + dz);
+            let anchor = Cell([ax, y, az]);
+            if self.next_y.is_none() {
+                if !ground.has_landing_anchor(anchor) {
+                    self.side += 1;
+                    continue;
+                }
+                if !budget.try_charge(1) {
+                    return None;
+                }
+                let wall = |(sx, sz)| (sx, sz) == (-dx, -dz) || fixed(Cell([ax + sx, y, az + sz]));
+                if fixed(anchor) || (y > 0 && !fixed(anchor.offset(1, -1))) || !SIDES.into_iter().all(wall) {
+                    self.side += 1;
+                    continue;
+                }
+                *checked = true;
+                self.next_y = Some(y + 1);
+            }
+            while let Some(level) = self.next_y {
+                if level >= SIZE_CELLS[1] {
+                    break;
+                }
+                if !budget.try_charge(1) {
+                    return None;
+                }
+                if fixed(Cell([ax, level, az])) {
+                    return Some(true);
+                }
+                if SIDES.into_iter().any(|(sx, sz)| !fixed(Cell([ax + sx, level, az + sz]))) {
+                    break;
+                }
+                self.next_y = Some(level + 1);
+            }
+            self.next_y = None;
+            self.side += 1;
+        }
+        Some(false)
+    }
 }
 
 impl Rasterization {
+    pub(crate) fn checked_shaft(&self) -> bool {
+        self.checked_shaft
+    }
+
     pub(crate) fn advance(
         &mut self,
         source: &[Voxel],
@@ -158,18 +222,33 @@ impl Rasterization {
         let fixed = |cell| terrain.contains(cell) || staged.contains(&cell);
         let world_center = |cell| pose * (local_meters(cell, origin) + Vector::splat(0.5 * CELL_SIZE));
         while let Some(&voxel) = source.get(self.processed) {
-            if !budget.try_charge(2 + blockers.len().min(6).div_ceil(3)) {
+            let passage_check = usize::from(
+                self.processed.is_multiple_of(4) && loose.is_some_and(Ground::has_landing_columns),
+            );
+            if !self.shaft_exit.charged_voxel && !budget.try_charge(2 + blockers.len().min(6).div_ceil(3) + passage_check) {
                 return None;
             }
-            self.processed += 1;
+            self.shaft_exit.charged_voxel = true;
             let center = world_center(voxel.cell);
+            let keep_shaft_exit = match (loose, preferred_cell(center)) {
+                (Some(ground), Some(cell)) if ground.has_landing_columns() && inside_terrain(cell) && !fixed(cell)
+                    && !self.source_at.contains_key(&cell) && ground.material(cell).is_none() => {
+                    let proposed = &self.source_at;
+                    self.shaft_exit.advance(cell, ground, |cell| fixed(cell) || proposed.contains_key(&cell),
+                        budget, &mut self.checked_shaft)?
+                }
+                _ => false,
+            };
+            self.shaft_exit = ShaftExit::default();
+            self.processed += 1;
             let cell = if let Some(loose) = loose {
                 let Some(cell) = preferred_cell(center) else {
                     self.rejected.push(voxel);
                     self.no_room += 1;
                     continue;
                 };
-                if fixed(cell) || loose.material(cell).is_some() || self.source_at.contains_key(&cell)
+                if fixed(cell) || loose.material(cell).is_some() || keep_shaft_exit || loose.protects_landing_passage(cell, terrain)
+                    || self.source_at.contains_key(&cell)
                     || blockers.iter().any(|blocker| blocker.overlaps(cell))
                 {
                     self.rubble.push(RubbleReturn::Deposit(Voxel { cell, ..voxel }));

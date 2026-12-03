@@ -16,6 +16,54 @@ fn advance(
 }
 
 #[test]
+fn flight_and_return_place_on_supported_cells_during_other_searches() {
+    let mut rubble = Rubble::default();
+    rubble.queue_deposit(SAND, 1, Cell([-32, 0, 0]), 0);
+    let floor_cell = Cell([0, 0, 0]);
+    let return_cell = Cell([3, 0, 0]);
+    let mut batch = ReturnBatch::default();
+    batch.push(crate::retirement::RubbleReturn::Deposit(crate::structure::Voxel {
+        cell: return_cell, material_id: STONE,
+    }));
+    rubble.accept_return_batch(batch, 0);
+    rubble.launch(STONE, 1, [0.0625, 0.0625, 0.0625], [0., -40., 0.], DT, 0);
+
+    let mut placements = Vec::new();
+    let spent = advance(&mut rubble, 1, 6, |cell| cell.0[0] < -1, |change| {
+        if let RubbleChange::Deposited { cell, material_id } = change {
+            placements.push((cell, material_id));
+        }
+    });
+    assert!(spent <= 6);
+    assert_eq!(placements, [(return_cell, STONE), (floor_cell, STONE)]);
+    assert_eq!(rubble.ground.len(), 2);
+    assert_eq!(rubble.particle_cells(), 1);
+    assert_eq!(rubble.flight_stock()[SAND as usize], 1);
+    assert_eq!(rubble.flight_stock()[STONE as usize], 0);
+}
+
+#[test]
+fn same_step_landing_defers_excess_without_losing_cells() {
+    let mut rubble = Rubble::default();
+    let initial = 3_001;
+    for x in 0..initial {
+        let position = metres(center(Cell([i32::try_from(x).unwrap(), 0, 0])));
+        rubble.launch(STONE, 1, position, [0., -40., 0.], DT, 0);
+    }
+
+    let spent = advance(&mut rubble, 1, 6_000, |_| false, |_| {});
+    assert_eq!(spent, 6_000);
+    assert_eq!(rubble.ground.len(), 3_000);
+    assert_eq!(rubble.flight_stock()[STONE as usize], 1);
+    assert_eq!(rubble.particle_cells(), 1);
+
+    let spent = advance(&mut rubble, 2, 6_000, |_| false, |_| {});
+    assert!(spent <= 6_000);
+    assert_eq!(rubble.ground.len(), initial);
+    assert_eq!(rubble.particle_cells(), 0);
+}
+
+#[test]
 fn flight_cannot_tunnel_through_a_single_cell_wall() {
     let mut rubble = Rubble::default();
     rubble.launch(STONE, 2, [0.0625, 0.5625, 0.0625], [900., 0., 0.], DT, 0);

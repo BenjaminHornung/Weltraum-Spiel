@@ -108,8 +108,11 @@ fn resolvePositions(@builtin(global_invocation_id) id: vec3u) {
 }
 `;
 
-export function createMeshShader(paletteShader = "") {
-  const defaultAlbedo = "mix(slate, vec3f(0.67, 0.46, 0.29), surface.w)";
+// The tag stays nonzero so resting rigid faces retain their measured planes.
+export const restingBodySurface = 0.5;
+
+export function createMeshShader(paletteShader = "", flightVoxels = false) {
+  const defaultAlbedo = `mix(slate, vec3f(0.67, 0.46, 0.29), select(surface.w, 0.0, surface.w == ${restingBodySurface}))`;
   const albedo = paletteShader ? `sceneColor(surface.w, ${defaultAlbedo})` : defaultAlbedo;
   return surfaceProjection + paletteShader + /* wgsl */ `
 struct Object {
@@ -178,21 +181,37 @@ fn faceVertex(index: u32, origin: vec4f, size: vec2f) -> Vertex {
   point[(axis + 2u) % 3u] += uv.y;
   var normal = vec3f(0);
   normal[axis] = select(-1.0, 1.0, positive);
-  ${paletteShader ? `// Faces of a city world carry their palette ID above the side bits; other faces use the object tag.
+  ${paletteShader ? `// Colored faces carry their palette ID above the side bits; other faces use the object tag.
   let faceMaterial = u32(origin.w) >> 3u;
   let owner = select(object.origin.w, -f32(faceMaterial), faceMaterial != 0u);` : "let owner = object.origin.w;"}
   return Vertex(vec4f(0), rotate(point, object.rotation) + object.origin.xyz,
     rotate(normal, object.rotation), owner);
 }
 
-@vertex fn meshVertex(@builtin(vertex_index) index: u32, @location(0) origin: vec4f, @location(1) size: vec2f) -> Vertex {
-  var vertex = faceVertex(index, origin, size);
+fn projectVertex(face: Vertex) -> Vertex {
+  var vertex = face;
   let relative = vertex.point - frame.eye.xyz;
   let z = dot(relative, frame.forward.xyz);
   vertex.clip = vec4f(dot(relative, frame.right.xyz) / (frame.screen.z * frame.screen.w),
     dot(relative, frame.up.xyz) / frame.screen.z, z * clipScale(lagoonMode) - clipNear, z);
   return vertex;
 }
+
+@vertex fn meshVertex(@builtin(vertex_index) index: u32, @location(0) origin: vec4f, @location(1) size: vec2f) -> Vertex {
+  return projectVertex(faceVertex(index, origin, size));
+}
+
+${flightVoxels ? /* wgsl */ `
+@vertex fn flightVoxelVertex(@builtin(vertex_index) index: u32,
+  @location(0) packet: vec4f, @location(1) material: f32) -> Vertex {
+  let side = index / 6u;
+  let axis = side / 2u;
+  var origin = packet.xyz - vec3f(packet.w * 0.5);
+  origin[axis] += f32(side % 2u) * packet.w;
+  let face = vec4f(origin, f32(side + 8u * u32(material)));
+  return projectVertex(faceVertex(index % 6u, face, vec2f(packet.w)));
+}
+` : ""}
 
 struct Surface {
   @location(0) position: vec4f,

@@ -30,12 +30,18 @@ pub(super) fn material_digest(terrain: &Terrain, ground: &Ground, key: Cell) -> 
 
 impl World {
     pub fn flight_particles(&self) -> impl Iterator<Item = Particle> + '_ {
-        self.rubble.packets(self.physics.integration_parameters.dt).map(|view| Particle {
-            position: view.position_m,
-            velocity: view.velocity_mps,
-            cell_count: view.cell_count,
-            material_id: view.material_id,
-        })
+        self.projected_flight_particles(false)
+    }
+
+    pub(crate) fn projected_flight_particles(&self, hide_returns: bool) -> impl Iterator<Item = Particle> + '_ {
+        self.rubble.packets(self.physics.integration_parameters.dt)
+            .filter(move |view| !hide_returns || !view.from_return)
+            .map(|view| Particle {
+                position: view.position_m,
+                velocity: view.velocity_mps,
+                cell_count: view.cell_count,
+                material_id: view.material_id,
+            })
     }
 }
 
@@ -44,7 +50,48 @@ mod tests {
     use super::*;
     use crate::material::{SAND, STONE};
     use crate::physics::{TerrainKind, WorldConfig};
+    use crate::retirement::RubbleReturn;
+    use crate::rubble::ReturnBatch;
     use crate::structure::Voxel;
+
+    #[test]
+    fn return_packets_stay_out_of_render_projection_until_voxel_placement() {
+        let config = WorldConfig { terrain: TerrainKind::Sprengplatz, seed: 1, haufen_count: 0 };
+        let mut world = World::from_terrain(config, Terrain::default(), None).unwrap();
+        let dt = world.physics.integration_parameters.dt;
+        let deposit = Cell([1, 0, 0]);
+        let fall = Cell([3, 0, 0]);
+        let mut batch = ReturnBatch::default();
+        batch.push(RubbleReturn::Deposit(Voxel { cell: deposit, material_id: SAND }));
+        batch.push(RubbleReturn::Fall { material_id: SAND, position_m: [0.4375, 0.6, 0.0625] });
+        world.rubble.accept_return_batch(batch, 0);
+        world.rubble.launch(STONE, 2, [1.0625, 5., 0.0625], [0.; 3], dt, 0);
+        world.initial_stock.add(crate::material::Stock::from_material(SAND, 2));
+        world.initial_stock.add(crate::material::Stock::from_material(STONE, 2));
+
+        assert_eq!(world.flight_particles().count(), 3);
+        let mut placed = false;
+        for _ in 0..60 {
+            let hash = world.state_hash();
+            let visible = world.projected_flight_particles(true);
+            let full = world.flight_particles().filter(|particle| particle.material_id == STONE);
+            assert!(visible.map(|p| (p.material_id, p.position, p.velocity, p.cell_count))
+                .eq(full.map(|p| (p.material_id, p.position, p.velocity, p.cell_count))));
+            assert_eq!(world.state_hash(), hash);
+            assert!(world.projected_flight_particles(true).any(|p| p.material_id == STONE));
+
+            world.step();
+            let changes = world.take_changes();
+            if world.terrain_material_at(fall.0[0], fall.0[1], fall.0[2]) == SAND {
+                assert_eq!(world.terrain_material_at(deposit.0[0], deposit.0[1], deposit.0[2]), SAND);
+                assert!(changes.material_blocks.values.contains(&SAND));
+                assert_eq!(world.flight_particles().count(), 1);
+                placed = true;
+                break;
+            }
+        }
+        assert!(placed, "the return flight never reached its voxel projection");
+    }
 
     #[test]
     fn publishes_material_when_fixed_cell_becomes_loose_without_an_occupancy_change() {

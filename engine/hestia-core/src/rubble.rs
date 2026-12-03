@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, VecDeque};
 
 use crate::checksum::Checksum;
 use crate::material::COUNT;
-use crate::structure::Cell;
+use crate::structure::{BlockCellSet, Cell};
 
 mod flight;
 pub(crate) mod ground;
@@ -37,6 +37,7 @@ pub(crate) struct FlightView {
     pub(crate) material_id: u8,
     pub(crate) cell_count: u32,
     pub(crate) waiting: bool,
+    pub(crate) from_return: bool,
 }
 
 pub(crate) enum RubbleChange {
@@ -57,6 +58,7 @@ pub(crate) struct Rubble {
     pub(crate) ground: Ground,
     flying: PacketQueue<InFlight>,
     sweeps: PacketQueue<InFlight>,
+    flight_cells: FlightCells,
     prefer_sweep: bool,
     waiting: PacketQueue<Waiting>,
     returning: PacketQueue<return_queue::Returning>,
@@ -90,7 +92,16 @@ impl Rubble {
 
     fn add_flight(&mut self, cargo: Cargo, motion: Motion, step: u64) {
         self.add_stock(cargo);
+        self.push_flight(cargo, motion, step);
+    }
+
+    fn push_flight(&mut self, cargo: Cargo, motion: Motion, step: u64) {
+        self.flight_cells.insert(motion.current_cell());
         self.flying.push(InFlight { cargo, motion, next_step: step + 1 });
+    }
+
+    pub(crate) fn flight_footprint(&self) -> &BlockCellSet {
+        &self.flight_cells.footprint
     }
 
     pub(crate) fn queue_deposit(&mut self, material_id: u8, cells: u32, origin: Cell, step: u64) {
@@ -114,10 +125,34 @@ impl Rubble {
         let search = self.searches.entry(origin).or_insert_with(|| {
             let search = SearchSlot::new(origin);
             self.search_digest ^= search.digest;
+            self.ground.reserve_landing_column(origin);
             search
         });
         search.users += 1;
         self.waiting.push(Waiting { cargo, origin, landed: step });
+    }
+
+    fn land_or_place(
+        &mut self,
+        mut cargo: Cargo,
+        origin: Cell,
+        landed: u64,
+        floor_y: i32,
+        solid: &impl Fn(Cell) -> bool,
+        body_occupied: &impl Fn(Cell) -> bool,
+        left: &mut usize,
+        emit: &mut impl FnMut(RubbleChange),
+    ) {
+        let material_id = cargo.material_id;
+        if self.ground.try_place_supported(origin, material_id, floor_y, solid, body_occupied, left) {
+            cargo.cells -= 1;
+            self.remove_stock(material_id, 1);
+            self.deposited_cells_total += 1;
+            emit(RubbleChange::Deposited { cell: origin, material_id });
+        }
+        if cargo.cells != 0 {
+            self.land(cargo, origin, landed);
+        }
     }
 
     pub(crate) fn particle_cells(&self) -> usize {
@@ -147,12 +182,14 @@ impl Rubble {
             material_id: packet.cargo.material_id,
             cell_count: packet.cargo.cells,
             waiting: false,
+            from_return: packet.cargo.from_return,
         }).chain(self.waiting.items.iter().map(|(packet, _)| FlightView {
             position_m: metres(center(packet.origin)),
             velocity_mps: [0.; 3],
             material_id: packet.cargo.material_id,
             cell_count: packet.cargo.cells,
             waiting: true,
+            from_return: packet.cargo.from_return,
         })).chain(self.returning.items.iter().flat_map(|(batch, _)| batch.views()))
     }
 
@@ -209,7 +246,7 @@ impl Rubble {
         if self.returning_cells > 0 && left > 0 {
             let offered = (left / 3).max(1);
             let mut share = offered;
-            self.advance_returns(step, &mut share);
+            self.advance_returns(step, floor_y, &solid, &body_occupied, &mut share, &mut emit);
             left -= offered - share;
         }
         let has_packets = self.packet_count() != 0;
@@ -220,11 +257,11 @@ impl Rubble {
 
         let mut flight_share = if self.waiting.items.is_empty() { left } else { left.div_ceil(2) };
         let offered = flight_share;
-        self.advance_flight(step, floor_y, acceleration, &solid, &mut flight_share, &mut emit);
+        self.advance_flight(step, floor_y, acceleration, &solid, &body_occupied, &mut flight_share, &mut emit);
         left -= offered - flight_share;
 
         self.advance_deposits(floor_y, &solid, &body_occupied, &mut left, &mut emit);
-        self.advance_flight(step, floor_y, acceleration, &solid, &mut left, &mut emit);
+        self.advance_flight(step, floor_y, acceleration, &solid, &body_occupied, &mut left, &mut emit);
         self.advance_ground(step, floor_y, &solid, &body_occupied, &slope_squared_ppm, &mut left, &mut emit);
         budget - left
     }
@@ -239,12 +276,14 @@ impl Rubble {
         left: &mut usize,
         emit: &mut impl FnMut(RubbleChange),
     ) {
-        let (flying, stock, particle_cells) = (&mut self.flying, &mut self.stock, &mut self.particle_cells);
+        let (flying, flight_cells, stock, particle_cells) =
+            (&mut self.flying, &mut self.flight_cells, &mut self.stock, &mut self.particle_cells);
         self.ground.advance(floor_y, solid, body_occupied, slope_squared_ppm, left, |change| match change {
             GroundChange::Moved { from, to, material_id } => emit(RubbleChange::Moved { from, to, material_id }),
             GroundChange::Falling { cell, material_id } => {
                 stock[material_id as usize] += 1;
                 *particle_cells += 1;
+                flight_cells.insert(cell);
                 flying.push(InFlight {
                     cargo: Cargo::new(material_id, 1),
                     motion: Motion::new(center(cell), [0; 3]),
@@ -261,6 +300,7 @@ impl Rubble {
         floor_y: i32,
         acceleration: [i64; 3],
         solid: &impl Fn(Cell) -> bool,
+        body_occupied: &impl Fn(Cell) -> bool,
         left: &mut usize,
         emit: &mut impl FnMut(RubbleChange),
     ) {
@@ -278,9 +318,18 @@ impl Rubble {
             let Some(mut packet) = queued else { break };
             *left -= 1;
             self.prefer_sweep = !resume;
+            let current = packet.motion.current_cell();
             let result = packet.motion.advance(floor_y, acceleration, |cell| {
                 solid(cell) || self.ground.material(cell).is_some()
             });
+            let still_flying = matches!(result, Advance::Flying | Advance::Pending);
+            let next = packet.motion.current_cell();
+            if !still_flying || current != next {
+                self.flight_cells.remove(current);
+                if still_flying {
+                    self.flight_cells.insert(next);
+                }
+            }
             match result {
                 Advance::Flying => {
                     packet.next_step = step + 1;
@@ -296,10 +345,10 @@ impl Rubble {
                             landings.multi_cell_count += 1;
                         }
                     }
-                    self.land(packet.cargo, origin, step);
+                    self.land_or_place(packet.cargo, origin, step, floor_y, solid, body_occupied, left, emit);
                 }
                 Advance::BelowFloor => {
-                    let Cargo { cells, material_id } = packet.cargo;
+                    let Cargo { cells, material_id, .. } = packet.cargo;
                     self.remove_stock(material_id, cells);
                     emit(RubbleChange::BelowFloor {
                         material_id,
@@ -357,6 +406,7 @@ impl Rubble {
             }
             if slot.users == 0 {
                 self.searches.remove(&origin);
+                self.ground.release_landing_column(origin);
             } else {
                 slot.digest = search_digest(&slot.walk);
                 self.search_digest ^= slot.digest;
@@ -365,19 +415,58 @@ impl Rubble {
     }
 }
 
+// Derived from the positions in the flight and sweep queues.
+#[derive(Default)]
+struct FlightCells {
+    count: BTreeMap<Cell, usize>,
+    occupied_cells_by_block: BTreeMap<Cell, usize>,
+    footprint: BlockCellSet,
+}
+
+impl FlightCells {
+    fn insert(&mut self, cell: Cell) {
+        let count = self.count.entry(cell).or_default();
+        if *count == 0 {
+            *self.occupied_cells_by_block.entry(cell.block()).or_default() += 1;
+            self.footprint.insert(cell);
+        }
+        *count += 1;
+    }
+
+    fn remove(&mut self, cell: Cell) {
+        let count = self.count.get_mut(&cell).unwrap();
+        *count -= 1;
+        if *count != 0 {
+            return;
+        }
+        self.count.remove(&cell);
+        let block = cell.block();
+        let cells = self.occupied_cells_by_block.get_mut(&block).unwrap();
+        *cells -= 1;
+        if *cells == 0 {
+            self.occupied_cells_by_block.remove(&block);
+            self.footprint.remove_block(block);
+        } else {
+            self.footprint.remove(&cell);
+        }
+    }
+}
+
 #[derive(Clone, Copy)]
 struct Cargo {
     material_id: u8,
+    from_return: bool,
     cells: u32,
 }
 
 impl Cargo {
     fn new(material_id: u8, cells: u32) -> Self {
         assert!((1..=MAX_PACKET_CELLS).contains(&cells));
-        Self { material_id, cells }
+        Self { material_id, from_return: false, cells }
     }
 
     fn hash_into(self, hash: &mut Checksum) {
+        // Packet provenance affects the particle projection only.
         hash.bytes(&[self.material_id, self.cells as u8]);
     }
 }

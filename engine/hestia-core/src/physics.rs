@@ -1721,6 +1721,8 @@ struct RetirementBatch {
     rubble_revision: u64,
     current: usize,
     raster: retirement::Rasterization,
+    landing_revision: u64,
+    shaft_terrain_revision: Option<u64>,
     staging: Option<PreparingReturn>,
     staged_cells: HashSet<Cell>,
     staged_handles: HashSet<RigidBodyHandle>,
@@ -1763,6 +1765,7 @@ impl RetirementBatch {
     fn restart(&mut self) {
         self.current = 0;
         self.raster = retirement::Rasterization::default();
+        self.shaft_terrain_revision = None;
         self.staging = None;
         self.staged_cells.clear();
         self.staged_handles.clear();
@@ -4860,6 +4863,9 @@ impl World {
                 if free {
                     free_raster_visits -= visits;
                 }
+                if batch.raster.checked_shaft() {
+                    batch.shaft_terrain_revision.get_or_insert(self.terrain_revision);
+                }
                 let Some(placement) = placement else {
                     self.retirement_batch = Some(batch);
                     return;
@@ -5046,7 +5052,16 @@ impl World {
         if !batch.pages.terrain.is_current(&self.terrain) {
             return;
         }
-        work.charge(commit_units);
+        let incoming = self.rubble.flight_footprint();
+        let flight_check_units = incoming.block_count().min(batch.pages.dirty.len());
+        // The atomic commit already reserves four visits per changed block.
+        // Spend a visit on the packet mask even if publication has to wait.
+        work.charge(flight_check_units);
+        if incoming.intersects(&batch.pages.returned) {
+            self.retirement_batch = Some(batch);
+            return;
+        }
+        work.charge(commit_units - flight_check_units);
         let probe = self.loose_collision.body_probe(&self.physics);
         if batch.deposit_plan.reserved.iter().any(|&cell| {
             self.rubble.ground.material(cell).is_some()
@@ -5352,6 +5367,8 @@ impl World {
             rubble_revision: self.rubble_revision(),
             current: 0,
             raster: retirement::Rasterization::default(),
+            landing_revision: self.rubble.ground.landing_revision(),
+            shaft_terrain_revision: None,
             staging: None,
             staged_cells: HashSet::new(),
             staged_handles: HashSet::new(),
@@ -5383,8 +5400,10 @@ impl World {
         if blocks
             .into_iter()
             .any(|key| self.terrain_block_revision(key) > batch.terrain_revision
-                || self.rubble_block_revision(key) > batch.rubble_revision)
+                || self.rubble_block_revision(key) > batch.rubble_revision
+                || self.rubble.ground.landing_block_revision(key) > batch.landing_revision)
             || batch.deposit_plan.terrain_revision.is_some_and(|revision| self.terrain_revision != revision)
+            || batch.shaft_terrain_revision.is_some_and(|revision| self.terrain_revision != revision)
             || batch.collider_sources.iter().any(|(&key, &revision)| {
                 self.terrain_block_revision(key) != revision
             })

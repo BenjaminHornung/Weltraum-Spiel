@@ -1,5 +1,7 @@
 import { Box3, Ray, Vector3 } from "three";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import { projectBodyPose } from "../../src/engine-v2/renderer";
+import { restingBodySurface, sprengplatzShader, surfacePositionResolveShader } from "../../src/engine-v2/shaders";
 import { packLightBounds } from "../../src/engine-v2/lightBounds";
 import { updateCasterPose } from "../../src/engine-v2/voxelLighting";
 
@@ -52,4 +54,30 @@ test("the last 0.25 mm of caster motion invalidates both shadow edges before res
   dirty.length = 0;
   expect(updateCasterPose(body, stoppedPose, dirty)).toBe(false);
   expect(dirty).toHaveLength(0);
+});
+
+test("a Hall body's sleep and wake snapshots update its surface without moving its rotated caster", () => {
+  const pose = Float32Array.of(0.125, 0.23, -1.25, 0, 0.38268343, 0, 0.92387953);
+  const bounds = new Box3(new Vector3(0, 0, 0), new Vector3(1, 1, 1));
+  const object = {} as GPUBuffer;
+  const body = { object, bounds, localBounds: bounds, pose: Float32Array.of(...pose.subarray(0, 3), 1, ...pose.subarray(3)) };
+  const dirty: Box3[] = [];
+  const writes: number[][] = [];
+  const queue = { writeBuffer: vi.fn((_object: GPUBuffer, _offset: number, data: Float32Array) => {
+    writes.push([...data]);
+  }) };
+
+  expect(projectBodyPose(body, pose, true, dirty, queue)).toBe("appearance");
+  expect(projectBodyPose(body, pose, true, dirty, queue)).toBeUndefined();
+  expect(projectBodyPose(body, pose, undefined, dirty, queue)).toBeUndefined();
+  expect(projectBodyPose(body, pose, false, dirty, queue)).toBe("appearance");
+  expect(writes).toEqual([
+    [...pose.subarray(0, 3), restingBodySurface, ...pose.subarray(3)],
+    [...pose.subarray(0, 3), 1, ...pose.subarray(3)],
+  ]);
+  expect(body.bounds).toBe(bounds);
+  expect(dirty).toEqual([]);
+  expect(restingBodySurface).not.toBe(0);
+  expect(sprengplatzShader).toContain(`select(surface.w, 0.0, surface.w == ${restingBodySurface})`);
+  expect(surfacePositionResolveShader).toContain("surface.w != 0.0 || !axisAligned");
 });

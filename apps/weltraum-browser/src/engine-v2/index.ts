@@ -74,6 +74,7 @@ export async function startEngineV2(params: URLSearchParams) {
     ? (isReferenceScene(building) || building === "haus" || building === "turm" || building === "platte" ? building : "halle") :
     route === "haufen" || route === "stadtblock" || isTerrainSite(route) ? route : "sprengplatz";
   const city = terrain === "stadtblock";
+  const drawFlightVoxels = terrain === "halle" || city;
   // `stadtfall` only exists in measurements: F1..F6 are the fixed destruction cases, "ruhe" is the untouched check.
   const caseParam = params.get("measure") === "1" && city ? params.get("stadtfall") : null;
   const cityCase: CityCaseId | undefined = isCityCase(caseParam) ? caseParam : undefined;
@@ -93,10 +94,12 @@ export async function startEngineV2(params: URLSearchParams) {
   const canvas = document.createElement("canvas");
   canvas.tabIndex = 0;
   canvas.setAttribute("aria-label", name);
-  const particleCanvas = document.createElement("canvas");
-  particleCanvas.className = "sprengplatz-particles";
-  particleCanvas.setAttribute("aria-hidden", "true");
-  const particles = createParticles(particleCanvas, city, site || undefined);
+  const particleCanvas = drawFlightVoxels ? undefined : document.createElement("canvas");
+  if (particleCanvas) {
+    particleCanvas.className = "sprengplatz-particles";
+    particleCanvas.setAttribute("aria-hidden", "true");
+  }
+  const particles = particleCanvas && createParticles(particleCanvas, city, site || undefined);
   const panel = document.createElement("section");
   panel.className = "sprengplatz-controls";
   const title = document.createElement("h1");
@@ -128,7 +131,9 @@ export async function startEngineV2(params: URLSearchParams) {
   if (terrain !== "haufen") panel.append(mode);
   if (wallHole) panel.append(wallHole);
   panel.append(help, status);
-  root.append(canvas, particleCanvas, panel);
+  root.append(canvas);
+  if (particleCanvas) root.append(particleCanvas);
+  root.append(panel);
   document.body.replaceChildren(root);
   canvas.focus();
 
@@ -218,7 +223,8 @@ export async function startEngineV2(params: URLSearchParams) {
     let quality = forcedQuality ?? 2;
     const makeRenderer = (level: LagoonQuality, probeQuality = false) => createRenderer(canvas, measure, fail,
       params.get("gpu") === "arc" ? undefined : "high-performance", cacheScene,
-      { ...diagnostic, queueLimit, quality: level, probeQuality }, siteId ? siteSeed : undefined, siteId, undefined, city);
+      { ...diagnostic, queueLimit, quality: level, probeQuality, drawFlightVoxels, terrainAppearanceOnSleep: terrain === "halle" },
+      siteId ? siteSeed : undefined, siteId, undefined, city);
     let renderer = await makeRenderer(quality, autoQuality);
     if (measurement) {
       measurement.adapter = renderer.adapterInfo;
@@ -255,6 +261,7 @@ export async function startEngineV2(params: URLSearchParams) {
       Reflect.set(window, "__stadtblockStep", () => worker!.postMessage({ type: "advance-step" }));
     }
     const bodyChanges: Changes[] = [];
+    let flightSnapshot: Changes | undefined;
     const editsForNextFrame: StepSample[] = [];
     const changesForNextFrame: StepSample[] = [];
     let latest: Extract<WorkerUpdate, { type: "step" }> | undefined;
@@ -318,7 +325,10 @@ export async function startEngineV2(params: URLSearchParams) {
       if (data.changes.materialBlockKeys?.length || (!diagnostic?.omitDynamicProjection && (data.changes.bodyIds.length || data.changes.removedIds.length))) {
         bodyChanges.push(data.changes);
       }
-      if (!diagnostic?.omitDynamicProjection) particles.replace(data.changes);
+      if (!diagnostic?.omitDynamicProjection) {
+        if (drawFlightVoxels) flightSnapshot = data.changes;
+        else particles?.replace(data.changes);
+      }
       if (data.type === "ready") {
         coreReady = true;
         if (measurement) measurement.core = data.core;
@@ -387,7 +397,11 @@ export async function startEngineV2(params: URLSearchParams) {
       }
       if (!diagnostic?.omitDynamicProjection) {
         if (latest && latest.report.step !== lastPresentedStep) renderer.updatePoses(latest.states);
-        particles.render(camera.view);
+        if (flightSnapshot) {
+          renderer.updateFlightVoxels(flightSnapshot);
+          flightSnapshot = undefined;
+        }
+        particles?.render(camera.view);
       }
       const frame = renderer.render(camera.view);
 

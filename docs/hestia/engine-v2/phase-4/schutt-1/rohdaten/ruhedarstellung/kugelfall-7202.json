@@ -1,0 +1,1891 @@
+{
+  "stepsAudited": 7202,
+  "peakWork": 6000,
+  "lastBusy": 6198,
+  "lastPackets": 6198,
+  "lastLoose": 6198,
+  "lastBody": 4737,
+  "quietFrom": 6199,
+  "boundReplayHash": "66ea2cd305f0dc5d",
+  "hashes": {
+    "420": "133c9520c04d1720",
+    "1800": "9c5b73e373c12eb2",
+    "3600": "33ef858fb1c64a2c",
+    "6000": "ff9a19306e3d5786",
+    "6124": "236ee60ffb4108d4",
+    "7202": "32e4e81d764c434c"
+  },
+  "end": {
+    "step": 7202,
+    "particleCells": 0,
+    "flightPackets": 0,
+    "looseActiveCells": 0,
+    "activeBodies": 0,
+    "releaseQueueLength": 0,
+    "pendingImpactCells": 0,
+    "impactPending": 0,
+    "detachedWaitingCells": 0,
+    "generationPending": 0,
+    "connectivityPending": 0,
+    "fracturePlansPending": 0,
+    "editsWaiting": 0,
+    "editsInProgress": 0,
+    "looseCells": 59822,
+    "workUnits": 0,
+    "looseWorkUnits": 0,
+    "depositedCellsTotal": 69649,
+    "implicitLostCellsTotal": 540
+  },
+  "endMaterialBalance": [
+    {
+      "materialId": 0,
+      "initial": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "fixed": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "loose": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "bodies": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "flight": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "directRemoved": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "unspawned": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "implicitLost": {
+        "cells": 0,
+        "massKg": 0
+      }
+    },
+    {
+      "materialId": 1,
+      "initial": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "fixed": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "loose": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "bodies": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "flight": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "directRemoved": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "unspawned": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "implicitLost": {
+        "cells": 0,
+        "massKg": 0
+      }
+    },
+    {
+      "materialId": 2,
+      "initial": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "fixed": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "loose": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "bodies": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "flight": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "directRemoved": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "unspawned": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "implicitLost": {
+        "cells": 0,
+        "massKg": 0
+      }
+    },
+    {
+      "materialId": 3,
+      "initial": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "fixed": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "loose": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "bodies": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "flight": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "directRemoved": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "unspawned": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "implicitLost": {
+        "cells": 0,
+        "massKg": 0
+      }
+    },
+    {
+      "materialId": 4,
+      "initial": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "fixed": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "loose": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "bodies": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "flight": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "directRemoved": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "unspawned": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "implicitLost": {
+        "cells": 0,
+        "massKg": 0
+      }
+    },
+    {
+      "materialId": 5,
+      "initial": {
+        "cells": 100352,
+        "massKg": 352800
+      },
+      "fixed": {
+        "cells": 22471,
+        "massKg": 78999.609375
+      },
+      "loose": {
+        "cells": 58393,
+        "massKg": 205287.890625
+      },
+      "bodies": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "flight": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "directRemoved": {
+        "cells": 18948,
+        "massKg": 66614.0625
+      },
+      "unspawned": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "implicitLost": {
+        "cells": 540,
+        "massKg": 1898.4375
+      }
+    },
+    {
+      "materialId": 6,
+      "initial": {
+        "cells": 1152,
+        "massKg": 5850
+      },
+      "fixed": {
+        "cells": 351,
+        "massKg": 1782.421875
+      },
+      "loose": {
+        "cells": 801,
+        "massKg": 4067.578125
+      },
+      "bodies": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "flight": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "directRemoved": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "unspawned": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "implicitLost": {
+        "cells": 0,
+        "massKg": 0
+      }
+    },
+    {
+      "materialId": 7,
+      "initial": {
+        "cells": 46080,
+        "massKg": 198000
+      },
+      "fixed": {
+        "cells": 45452,
+        "massKg": 195301.5625
+      },
+      "loose": {
+        "cells": 628,
+        "massKg": 2698.4375
+      },
+      "bodies": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "flight": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "directRemoved": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "unspawned": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "implicitLost": {
+        "cells": 0,
+        "massKg": 0
+      }
+    },
+    {
+      "materialId": 8,
+      "initial": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "fixed": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "loose": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "bodies": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "flight": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "directRemoved": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "unspawned": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "implicitLost": {
+        "cells": 0,
+        "massKg": 0
+      }
+    },
+    {
+      "materialId": 9,
+      "initial": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "fixed": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "loose": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "bodies": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "flight": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "directRemoved": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "unspawned": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "implicitLost": {
+        "cells": 0,
+        "massKg": 0
+      }
+    },
+    {
+      "materialId": 10,
+      "initial": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "fixed": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "loose": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "bodies": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "flight": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "directRemoved": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "unspawned": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "implicitLost": {
+        "cells": 0,
+        "massKg": 0
+      }
+    },
+    {
+      "materialId": 11,
+      "initial": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "fixed": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "loose": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "bodies": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "flight": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "directRemoved": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "unspawned": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "implicitLost": {
+        "cells": 0,
+        "massKg": 0
+      }
+    },
+    {
+      "materialId": 12,
+      "initial": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "fixed": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "loose": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "bodies": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "flight": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "directRemoved": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "unspawned": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "implicitLost": {
+        "cells": 0,
+        "massKg": 0
+      }
+    },
+    {
+      "materialId": 13,
+      "initial": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "fixed": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "loose": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "bodies": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "flight": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "directRemoved": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "unspawned": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "implicitLost": {
+        "cells": 0,
+        "massKg": 0
+      }
+    },
+    {
+      "materialId": 14,
+      "initial": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "fixed": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "loose": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "bodies": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "flight": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "directRemoved": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "unspawned": {
+        "cells": 0,
+        "massKg": 0
+      },
+      "implicitLost": {
+        "cells": 0,
+        "massKg": 0
+      }
+    }
+  ],
+  "rows": [
+    {
+      "step": 120,
+      "particleCells": 116,
+      "flightPackets": 87,
+      "looseActiveCells": 0,
+      "activeBodies": 31,
+      "releaseQueueLength": 222,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 2548,
+      "generationPending": 0,
+      "connectivityPending": 1,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 52,
+      "workUnits": 5581,
+      "looseWorkUnits": 112,
+      "depositedCellsTotal": 61,
+      "implicitLostCellsTotal": 94
+    },
+    {
+      "step": 240,
+      "particleCells": 465,
+      "flightPackets": 321,
+      "looseActiveCells": 203,
+      "activeBodies": 177,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 6,
+      "detachedWaitingCells": 540,
+      "generationPending": 1,
+      "connectivityPending": 1,
+      "fracturePlansPending": 4,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 605,
+      "workUnits": 2258,
+      "looseWorkUnits": 486,
+      "depositedCellsTotal": 695,
+      "implicitLostCellsTotal": 222
+    },
+    {
+      "step": 360,
+      "particleCells": 2038,
+      "flightPackets": 389,
+      "looseActiveCells": 463,
+      "activeBodies": 194,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 52,
+      "detachedWaitingCells": 1377,
+      "generationPending": 0,
+      "connectivityPending": 1,
+      "fracturePlansPending": 0,
+      "editsWaiting": 13,
+      "editsInProgress": 1,
+      "looseCells": 1238,
+      "workUnits": 2119,
+      "looseWorkUnits": 486,
+      "depositedCellsTotal": 1456,
+      "implicitLostCellsTotal": 510
+    },
+    {
+      "step": 420,
+      "particleCells": 2078,
+      "flightPackets": 289,
+      "looseActiveCells": 1177,
+      "activeBodies": 204,
+      "releaseQueueLength": 250,
+      "pendingImpactCells": 0,
+      "impactPending": 34,
+      "detachedWaitingCells": 3325,
+      "generationPending": 1,
+      "connectivityPending": 1,
+      "fracturePlansPending": 1,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 1947,
+      "workUnits": 1075,
+      "looseWorkUnits": 486,
+      "depositedCellsTotal": 2240,
+      "implicitLostCellsTotal": 510
+    },
+    {
+      "step": 480,
+      "particleCells": 3212,
+      "flightPackets": 507,
+      "looseActiveCells": 1207,
+      "activeBodies": 208,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 24,
+      "detachedWaitingCells": 22920,
+      "generationPending": 1,
+      "connectivityPending": 1,
+      "fracturePlansPending": 4,
+      "editsWaiting": 0,
+      "editsInProgress": 1,
+      "looseCells": 2117,
+      "workUnits": 3000,
+      "looseWorkUnits": 486,
+      "depositedCellsTotal": 2480,
+      "implicitLostCellsTotal": 510
+    },
+    {
+      "step": 600,
+      "particleCells": 4599,
+      "flightPackets": 600,
+      "looseActiveCells": 2325,
+      "activeBodies": 239,
+      "releaseQueueLength": 19,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 2763,
+      "generationPending": 0,
+      "connectivityPending": 1,
+      "fracturePlansPending": 0,
+      "editsWaiting": 13,
+      "editsInProgress": 0,
+      "looseCells": 3392,
+      "workUnits": 2998,
+      "looseWorkUnits": 486,
+      "depositedCellsTotal": 3843,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 720,
+      "particleCells": 29471,
+      "flightPackets": 4001,
+      "looseActiveCells": 2738,
+      "activeBodies": 242,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 25,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 4152,
+      "workUnits": 2991,
+      "looseWorkUnits": 486,
+      "depositedCellsTotal": 4724,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 840,
+      "particleCells": 36255,
+      "flightPackets": 5394,
+      "looseActiveCells": 6285,
+      "activeBodies": 239,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 9183,
+      "workUnits": 2986,
+      "looseWorkUnits": 588,
+      "depositedCellsTotal": 10408,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 960,
+      "particleCells": 28836,
+      "flightPackets": 4427,
+      "looseActiveCells": 11212,
+      "activeBodies": 245,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 16611,
+      "workUnits": 2986,
+      "looseWorkUnits": 2970,
+      "depositedCellsTotal": 18850,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 1080,
+      "particleCells": 23969,
+      "flightPackets": 3516,
+      "looseActiveCells": 11056,
+      "activeBodies": 245,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 21478,
+      "workUnits": 2986,
+      "looseWorkUnits": 2970,
+      "depositedCellsTotal": 24260,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 1200,
+      "particleCells": 22410,
+      "flightPackets": 3224,
+      "looseActiveCells": 10363,
+      "activeBodies": 244,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 23037,
+      "workUnits": 2986,
+      "looseWorkUnits": 2970,
+      "depositedCellsTotal": 26074,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 1320,
+      "particleCells": 21860,
+      "flightPackets": 3133,
+      "looseActiveCells": 9954,
+      "activeBodies": 15,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 23780,
+      "workUnits": 5999,
+      "looseWorkUnits": 986,
+      "depositedCellsTotal": 26905,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 1440,
+      "particleCells": 21940,
+      "flightPackets": 3315,
+      "looseActiveCells": 10130,
+      "activeBodies": 227,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 24202,
+      "workUnits": 2998,
+      "looseWorkUnits": 486,
+      "depositedCellsTotal": 27340,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 1560,
+      "particleCells": 21712,
+      "flightPackets": 3237,
+      "looseActiveCells": 10215,
+      "activeBodies": 220,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 24853,
+      "workUnits": 2998,
+      "looseWorkUnits": 486,
+      "depositedCellsTotal": 28070,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 1680,
+      "particleCells": 21897,
+      "flightPackets": 3490,
+      "looseActiveCells": 9987,
+      "activeBodies": 211,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 25301,
+      "workUnits": 2998,
+      "looseWorkUnits": 486,
+      "depositedCellsTotal": 28577,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 1800,
+      "particleCells": 21326,
+      "flightPackets": 3275,
+      "looseActiveCells": 8389,
+      "activeBodies": 224,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 26981,
+      "workUnits": 2990,
+      "looseWorkUnits": 2976,
+      "depositedCellsTotal": 30738,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 1920,
+      "particleCells": 20871,
+      "flightPackets": 3136,
+      "looseActiveCells": 7431,
+      "activeBodies": 220,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 27438,
+      "workUnits": 2986,
+      "looseWorkUnits": 2972,
+      "depositedCellsTotal": 31653,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 2040,
+      "particleCells": 20529,
+      "flightPackets": 3053,
+      "looseActiveCells": 6650,
+      "activeBodies": 213,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 27784,
+      "workUnits": 3000,
+      "looseWorkUnits": 486,
+      "depositedCellsTotal": 32181,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 2160,
+      "particleCells": 20178,
+      "flightPackets": 3101,
+      "looseActiveCells": 6007,
+      "activeBodies": 212,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 29006,
+      "workUnits": 2986,
+      "looseWorkUnits": 2972,
+      "depositedCellsTotal": 33637,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 2280,
+      "particleCells": 19802,
+      "flightPackets": 3014,
+      "looseActiveCells": 5300,
+      "activeBodies": 212,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 29382,
+      "workUnits": 2986,
+      "looseWorkUnits": 2972,
+      "depositedCellsTotal": 34090,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 2400,
+      "particleCells": 19748,
+      "flightPackets": 3150,
+      "looseActiveCells": 5556,
+      "activeBodies": 208,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 30968,
+      "workUnits": 2986,
+      "looseWorkUnits": 2972,
+      "depositedCellsTotal": 35916,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 2520,
+      "particleCells": 19445,
+      "flightPackets": 3043,
+      "looseActiveCells": 5264,
+      "activeBodies": 212,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 31271,
+      "workUnits": 2986,
+      "looseWorkUnits": 2972,
+      "depositedCellsTotal": 36572,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 2640,
+      "particleCells": 19187,
+      "flightPackets": 2986,
+      "looseActiveCells": 5263,
+      "activeBodies": 210,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 31685,
+      "workUnits": 2986,
+      "looseWorkUnits": 2972,
+      "depositedCellsTotal": 37079,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 2760,
+      "particleCells": 19002,
+      "flightPackets": 2941,
+      "looseActiveCells": 3979,
+      "activeBodies": 210,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 31870,
+      "workUnits": 5986,
+      "looseWorkUnits": 5972,
+      "depositedCellsTotal": 37358,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 2880,
+      "particleCells": 19316,
+      "flightPackets": 3377,
+      "looseActiveCells": 4179,
+      "activeBodies": 206,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 32254,
+      "workUnits": 2986,
+      "looseWorkUnits": 2973,
+      "depositedCellsTotal": 37753,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 3000,
+      "particleCells": 18819,
+      "flightPackets": 2964,
+      "looseActiveCells": 3917,
+      "activeBodies": 206,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 32751,
+      "workUnits": 2986,
+      "looseWorkUnits": 2973,
+      "depositedCellsTotal": 38657,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 3120,
+      "particleCells": 18657,
+      "flightPackets": 2909,
+      "looseActiveCells": 3613,
+      "activeBodies": 204,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 32913,
+      "workUnits": 2986,
+      "looseWorkUnits": 2973,
+      "depositedCellsTotal": 38880,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 3240,
+      "particleCells": 18599,
+      "flightPackets": 2895,
+      "looseActiveCells": 3581,
+      "activeBodies": 206,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 32971,
+      "workUnits": 2986,
+      "looseWorkUnits": 2973,
+      "depositedCellsTotal": 38939,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 3360,
+      "particleCells": 18528,
+      "flightPackets": 2887,
+      "looseActiveCells": 3485,
+      "activeBodies": 199,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 33042,
+      "workUnits": 2986,
+      "looseWorkUnits": 2973,
+      "depositedCellsTotal": 39010,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 3480,
+      "particleCells": 18646,
+      "flightPackets": 3167,
+      "looseActiveCells": 3468,
+      "activeBodies": 197,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 35437,
+      "workUnits": 2986,
+      "looseWorkUnits": 2973,
+      "depositedCellsTotal": 42388,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 3600,
+      "particleCells": 18385,
+      "flightPackets": 3000,
+      "looseActiveCells": 2926,
+      "activeBodies": 196,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 35726,
+      "workUnits": 2986,
+      "looseWorkUnits": 2973,
+      "depositedCellsTotal": 43027,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 3720,
+      "particleCells": 18277,
+      "flightPackets": 2954,
+      "looseActiveCells": 2623,
+      "activeBodies": 196,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 35834,
+      "workUnits": 2986,
+      "looseWorkUnits": 2973,
+      "depositedCellsTotal": 43245,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 3840,
+      "particleCells": 18184,
+      "flightPackets": 2923,
+      "looseActiveCells": 643,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 35927,
+      "workUnits": 5986,
+      "looseWorkUnits": 5973,
+      "depositedCellsTotal": 43345,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 3960,
+      "particleCells": 18104,
+      "flightPackets": 2900,
+      "looseActiveCells": 2499,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 36007,
+      "workUnits": 2986,
+      "looseWorkUnits": 2973,
+      "depositedCellsTotal": 43425,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 4080,
+      "particleCells": 18042,
+      "flightPackets": 2887,
+      "looseActiveCells": 2656,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 36069,
+      "workUnits": 2986,
+      "looseWorkUnits": 2973,
+      "depositedCellsTotal": 43487,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 4200,
+      "particleCells": 18006,
+      "flightPackets": 2879,
+      "looseActiveCells": 2465,
+      "activeBodies": 196,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 36105,
+      "workUnits": 2986,
+      "looseWorkUnits": 2973,
+      "depositedCellsTotal": 43523,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 4320,
+      "particleCells": 17962,
+      "flightPackets": 2870,
+      "looseActiveCells": 2449,
+      "activeBodies": 196,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 36149,
+      "workUnits": 2986,
+      "looseWorkUnits": 2973,
+      "depositedCellsTotal": 43567,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 4440,
+      "particleCells": 17933,
+      "flightPackets": 2864,
+      "looseActiveCells": 2520,
+      "activeBodies": 196,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 36178,
+      "workUnits": 2986,
+      "looseWorkUnits": 2973,
+      "depositedCellsTotal": 43596,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 4560,
+      "particleCells": 17879,
+      "flightPackets": 2857,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 36232,
+      "workUnits": 5986,
+      "looseWorkUnits": 5973,
+      "depositedCellsTotal": 43650,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 4680,
+      "particleCells": 17852,
+      "flightPackets": 3086,
+      "looseActiveCells": 0,
+      "activeBodies": 8,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 41780,
+      "workUnits": 5986,
+      "looseWorkUnits": 5985,
+      "depositedCellsTotal": 51499,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 4800,
+      "particleCells": 16959,
+      "flightPackets": 2729,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 42863,
+      "workUnits": 5992,
+      "looseWorkUnits": 5992,
+      "depositedCellsTotal": 52690,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 4920,
+      "particleCells": 14856,
+      "flightPackets": 2342,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 44966,
+      "workUnits": 5992,
+      "looseWorkUnits": 5992,
+      "depositedCellsTotal": 54793,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 5040,
+      "particleCells": 12879,
+      "flightPackets": 2029,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 46943,
+      "workUnits": 5992,
+      "looseWorkUnits": 5992,
+      "depositedCellsTotal": 56770,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 5160,
+      "particleCells": 11101,
+      "flightPackets": 1755,
+      "looseActiveCells": 45,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 48721,
+      "workUnits": 5992,
+      "looseWorkUnits": 5992,
+      "depositedCellsTotal": 58548,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 5280,
+      "particleCells": 9373,
+      "flightPackets": 1507,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 50449,
+      "workUnits": 5992,
+      "looseWorkUnits": 5992,
+      "depositedCellsTotal": 60276,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 5400,
+      "particleCells": 7773,
+      "flightPackets": 1289,
+      "looseActiveCells": 8,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 52049,
+      "workUnits": 5992,
+      "looseWorkUnits": 5992,
+      "depositedCellsTotal": 61876,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 5520,
+      "particleCells": 6284,
+      "flightPackets": 1068,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 53538,
+      "workUnits": 5992,
+      "looseWorkUnits": 5992,
+      "depositedCellsTotal": 63365,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 5640,
+      "particleCells": 4939,
+      "flightPackets": 845,
+      "looseActiveCells": 3,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 54883,
+      "workUnits": 5992,
+      "looseWorkUnits": 5992,
+      "depositedCellsTotal": 64710,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 5760,
+      "particleCells": 3738,
+      "flightPackets": 629,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 56084,
+      "workUnits": 5992,
+      "looseWorkUnits": 5992,
+      "depositedCellsTotal": 65911,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 5880,
+      "particleCells": 2538,
+      "flightPackets": 443,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 57284,
+      "workUnits": 5992,
+      "looseWorkUnits": 5992,
+      "depositedCellsTotal": 67111,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 6000,
+      "particleCells": 1450,
+      "flightPackets": 266,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 58372,
+      "workUnits": 5992,
+      "looseWorkUnits": 5992,
+      "depositedCellsTotal": 68199,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 6120,
+      "particleCells": 545,
+      "flightPackets": 104,
+      "looseActiveCells": 40,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 59277,
+      "workUnits": 5992,
+      "looseWorkUnits": 5992,
+      "depositedCellsTotal": 69104,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 6124,
+      "particleCells": 512,
+      "flightPackets": 100,
+      "looseActiveCells": 3,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 59310,
+      "workUnits": 5992,
+      "looseWorkUnits": 5992,
+      "depositedCellsTotal": 69137,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 6240,
+      "particleCells": 0,
+      "flightPackets": 0,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 59822,
+      "workUnits": 0,
+      "looseWorkUnits": 0,
+      "depositedCellsTotal": 69649,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 6360,
+      "particleCells": 0,
+      "flightPackets": 0,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 59822,
+      "workUnits": 0,
+      "looseWorkUnits": 0,
+      "depositedCellsTotal": 69649,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 6480,
+      "particleCells": 0,
+      "flightPackets": 0,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 59822,
+      "workUnits": 0,
+      "looseWorkUnits": 0,
+      "depositedCellsTotal": 69649,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 6600,
+      "particleCells": 0,
+      "flightPackets": 0,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 59822,
+      "workUnits": 0,
+      "looseWorkUnits": 0,
+      "depositedCellsTotal": 69649,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 6720,
+      "particleCells": 0,
+      "flightPackets": 0,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 59822,
+      "workUnits": 0,
+      "looseWorkUnits": 0,
+      "depositedCellsTotal": 69649,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 6840,
+      "particleCells": 0,
+      "flightPackets": 0,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 59822,
+      "workUnits": 0,
+      "looseWorkUnits": 0,
+      "depositedCellsTotal": 69649,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 6960,
+      "particleCells": 0,
+      "flightPackets": 0,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 59822,
+      "workUnits": 0,
+      "looseWorkUnits": 0,
+      "depositedCellsTotal": 69649,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 7080,
+      "particleCells": 0,
+      "flightPackets": 0,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 59822,
+      "workUnits": 0,
+      "looseWorkUnits": 0,
+      "depositedCellsTotal": 69649,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 7200,
+      "particleCells": 0,
+      "flightPackets": 0,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 59822,
+      "workUnits": 0,
+      "looseWorkUnits": 0,
+      "depositedCellsTotal": 69649,
+      "implicitLostCellsTotal": 540
+    },
+    {
+      "step": 7202,
+      "particleCells": 0,
+      "flightPackets": 0,
+      "looseActiveCells": 0,
+      "activeBodies": 0,
+      "releaseQueueLength": 0,
+      "pendingImpactCells": 0,
+      "impactPending": 0,
+      "detachedWaitingCells": 0,
+      "generationPending": 0,
+      "connectivityPending": 0,
+      "fracturePlansPending": 0,
+      "editsWaiting": 0,
+      "editsInProgress": 0,
+      "looseCells": 59822,
+      "workUnits": 0,
+      "looseWorkUnits": 0,
+      "depositedCellsTotal": 69649,
+      "implicitLostCellsTotal": 540
+    }
+  ]
+}

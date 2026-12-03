@@ -251,10 +251,20 @@ impl WasmWorld {
     }
 
     pub fn take_display_changes(&mut self, include_material_blocks: bool) -> ChangeSnapshot {
+        self.project_changes(include_material_blocks, false)
+    }
+
+    pub fn take_render_changes(&mut self, include_material_blocks: bool) -> ChangeSnapshot {
+        self.project_changes(include_material_blocks, true)
+    }
+}
+
+impl WasmWorld {
+    fn project_changes(&mut self, include_material_blocks: bool, hide_returns: bool) -> ChangeSnapshot {
         let mut changes = self.0.take_projection_changes(include_material_blocks);
         changes.particles.clear();
         let mut snapshot = ChangeSnapshot::from(changes);
-        let packets = self.0.flight_particles();
+        let packets = self.0.projected_flight_particles(hide_returns);
         let count = packets.size_hint().0;
         snapshot.particle_positions.reserve(count * 3);
         snapshot.particle_velocities.reserve(count * 3);

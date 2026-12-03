@@ -5,7 +5,7 @@ import type { TerrainSite } from "./terrains/sites";
 import cityCatalog from "./city/city-block.json" with { type: "json" };
 
 // Canonical core IDs for worlds without a scene palette, in materials.json order.
-const coreColors = [
+export const coreColors = [
   "", "#80776a", "#65605c", "#aea294", "#a38a6a", "#a66e54", "#717a7d", "#8c8580", "#d9bd7a",
 ];
 const rgb = (components: number[]) => `rgb(${components.join(",")})`;

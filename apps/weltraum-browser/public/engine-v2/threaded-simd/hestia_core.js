@@ -688,6 +688,14 @@ export class World {
         return ChangeSnapshot.__wrap(ret);
     }
     /**
+     * @param {boolean} include_material_blocks
+     * @returns {ChangeSnapshot}
+     */
+    take_render_changes(include_material_blocks) {
+        const ret = wasm.world_take_render_changes(this.__wbg_ptr, include_material_blocks);
+        return ChangeSnapshot.__wrap(ret);
+    }
+    /**
      * @param {number} x
      * @param {number} y
      * @param {number} z

@@ -1,9 +1,9 @@
 use std::cmp::Reverse;
-use std::collections::{BTreeMap, BinaryHeap, HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, BinaryHeap, HashMap, HashSet, VecDeque};
 
 use serde::Serialize;
 
-use crate::{checksum::Checksum, structure::Cell};
+use crate::{checksum::Checksum, structure::{Cell, Terrain, WIDTH}};
 
 const DIRECTIONS: [[i32; 2]; 8] = [
     [-1, -1], [0, -1], [1, -1], [1, 0],
@@ -44,6 +44,9 @@ pub(crate) struct Ground {
     active_digest: u64,
     removed_terrain: VecDeque<BTreeMap<Cell, Vec<Cell>>>,
     opened_block: Option<Cell>,
+    landing_columns: BTreeSet<(i32, i32, i32)>,
+    landing_revision: u64,
+    landing_block_revisions: BTreeMap<Cell, u64>,
 }
 
 struct LooseBlock {
@@ -143,6 +146,64 @@ impl DepositSearch {
 }
 
 impl Ground {
+    pub(super) fn reserve_landing_column(&mut self, Cell([x, y, z]): Cell) {
+        if self.landing_columns.insert((x, z, y)) {
+            self.landing_revision += 1;
+            let Cell([min_x, min_y, min_z]) = Cell([x.saturating_sub(1), y, z.saturating_sub(1)]).block();
+            let Cell([max_x, max_y, max_z]) = Cell([
+                x.saturating_add(1), y.saturating_add(WIDTH), z.saturating_add(1),
+            ]).block();
+            // A new local passage can change a pending raster in at most eight blocks.
+            for bx in min_x..=max_x {
+                for by in min_y..=max_y {
+                    for bz in min_z..=max_z {
+                        self.landing_block_revisions.insert(Cell([bx, by, bz]), self.landing_revision);
+                    }
+                }
+            }
+        }
+    }
+
+    pub(super) fn release_landing_column(&mut self, Cell([x, y, z]): Cell) {
+        self.landing_columns.remove(&(x, z, y));
+    }
+
+    pub(crate) fn has_landing_columns(&self) -> bool {
+        !self.landing_columns.is_empty()
+    }
+
+    pub(crate) fn has_landing_anchor(&self, Cell([x, y, z]): Cell) -> bool {
+        self.landing_columns.contains(&(x, z, y))
+    }
+
+    pub(crate) fn landing_revision(&self) -> u64 {
+        self.landing_revision
+    }
+
+    pub(crate) fn landing_block_revision(&self, block: Cell) -> u64 {
+        self.landing_block_revisions.get(&block).copied().unwrap_or(0)
+    }
+
+    pub(crate) fn protects_landing_passage(&self, Cell([x, y, z]): Cell, terrain: &Terrain) -> bool {
+        if !self.has_landing_columns() {
+            return false;
+        }
+        // Preserve the local upward passage. Only a fixed layer above it
+        // requires a sideways exit at the top of that passage.
+        [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)].into_iter().any(|(dx, dz)| {
+            let (Some(ax), Some(az)) = (x.checked_add(dx), z.checked_add(dz)) else { return false; };
+            if (dx != 0 || dz != 0)
+                && !y.checked_add(1).is_some_and(|top| terrain.contains(Cell([ax, top, az])))
+            {
+                return false;
+            }
+            let from = y.saturating_sub(WIDTH);
+            self.landing_columns.range((ax, az, from)..=(ax, az, y)).next_back().is_some_and(|&(_, _, anchor)| {
+                (anchor..y).all(|level| !terrain.contains(Cell([ax, level + 1, az])))
+            })
+        })
+    }
+
     pub(crate) fn len(&self) -> usize {
         self.cells.len()
     }
@@ -228,6 +289,11 @@ impl Ground {
             for block in batch {
                 hash.value(&block);
             }
+        }
+        hash.value(&self.landing_revision);
+        hash.value(&self.landing_block_revisions.len());
+        for (block, revision) in &self.landing_block_revisions {
+            hash.value(&(block, revision));
         }
     }
 
@@ -395,6 +461,32 @@ impl Ground {
                 }
             }
         }
+    }
+
+    pub(super) fn try_place_supported(
+        &mut self,
+        cell: Cell,
+        material_id: u8,
+        floor_y: i32,
+        solid: &impl Fn(Cell) -> bool,
+        body_occupied: &impl Fn(Cell) -> bool,
+        budget: &mut usize,
+    ) -> bool {
+        if *budget == 0 {
+            return false;
+        }
+        *budget -= 1;
+        if cell.0[1] < floor_y || self.occupied(cell, solid) || body_occupied(cell) {
+            return false;
+        }
+        if cell.0[1] > floor_y {
+            let below = cell.offset(1, -1);
+            if !self.occupied(below, solid) && !body_occupied(below) {
+                return false;
+            }
+        }
+        self.insert(cell, material_id);
+        true
     }
 
     pub(crate) fn deposit(

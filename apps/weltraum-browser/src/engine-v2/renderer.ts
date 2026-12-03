@@ -4,7 +4,7 @@ import { cityColorWGSL } from "./stadtblock/cityMaterialShader";
 import type { CityScene } from "./stadtblock/cityDraw";
 import { blockSize, cellMeters, clockMs, type Cell, type Changes, type Poses } from "./protocol";
 import { bodyMesh, type TerrainProjection } from "./terrain";
-import { createMeshShader, sprengplatzShader, surfacePositionResolveShader } from "./shaders";
+import { createMeshShader, restingBodySurface, sprengplatzShader, surfacePositionResolveShader } from "./shaders";
 import { createVoxelLighting, updateCasterPose, type VoxelBody } from "./voxelLighting";
 import { createGpuLoad } from "./gpuLoad";
 import { createLandscapeScene, plantBuffers } from "./lagoonScene";
@@ -16,6 +16,7 @@ import { createPlantVisibilityProbe, plantVisibilityShader, type PlantVisibility
 import { blockMaterialProbeShader, createGroundMaterialProbe, groundMaterialProbeShader, type GroundMaterialSample } from "./groundMaterialProbe";
 import { createTerrainMaterialGpu, terrainMaterialShader } from "./terrainMaterialGpu";
 import { lagoonQualityProfiles, type LagoonQuality } from "./lagoonQuality";
+import { createFlightVoxels, flightVoxelBuffers, coreFlightPaletteWGSL } from "./flightVoxels";
 
 interface Mesh {
   buffer: GPUBuffer;
@@ -27,6 +28,17 @@ interface Body extends VoxelBody {
   mesh: Mesh;
   object: GPUBuffer;
   group: GPUBindGroup;
+}
+
+export function projectBodyPose(body: Pick<Body, "localBounds" | "bounds" | "pose" | "object">,
+  values: Float32Array, terrainAppearance: boolean | undefined, dirty: Box3[],
+  queue: { writeBuffer(buffer: GPUBuffer, offset: number, data: Float32Array<ArrayBuffer>): void }) {
+  const moved = updateCasterPose(body, values, dirty);
+  const surface = terrainAppearance === undefined ? body.pose[3] : terrainAppearance ? restingBodySurface : 1;
+  if (!moved && body.pose[3] === surface) return;
+  body.pose[3] = surface;
+  queue.writeBuffer(body.object, 0, body.pose);
+  return moved ? "pose" : "appearance";
 }
 
 export interface View {
@@ -89,7 +101,8 @@ export type LightProfile = "no-bodies" | "no-terrain" | "no-dirty-history" | "no
 
 export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean, fail: (message: string) => void,
   powerPreference?: GPUPowerPreference, cacheScene = false,
-  diagnostic?: { lightProfile?: LightProfile; gpuLoad?: number; queueLimit?: 1 | 2; quality?: LagoonQuality; probeQuality?: boolean },
+  diagnostic?: { lightProfile?: LightProfile; gpuLoad?: number; queueLimit?: 1 | 2; quality?: LagoonQuality; probeQuality?: boolean;
+    drawFlightVoxels?: boolean; terrainAppearanceOnSleep?: boolean },
   landscapeSeed?: number, siteId: TerrainSiteId = "lagune", city?: CityScene, cityColors = Boolean(city)) {
   const { lightProfile, gpuLoad, queueLimit = 2 } = diagnostic ?? {};
   const adapter = await navigator.gpu?.requestAdapter(powerPreference ? { powerPreference } : undefined);
@@ -133,6 +146,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   const cityGeometry = city && createCityDraw(device, bindUniform, city);
   if (city) for (const block of city.city.lightBlocks) voxelLighting.updateBlock(block);
   const frameGroup = bindUniform(frame);
+  const flightVoxels = diagnostic?.drawFlightVoxels ? createFlightVoxels(device) : undefined;
   const stationaryObject = uniform(32);
   device.queue.writeBuffer(stationaryObject, 0, new Float32Array([0, 0, 0, 0, 0, 0, 0, 1]));
   const stationaryGroup = bindUniform(stationaryObject);
@@ -176,23 +190,25 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   const module = device.createShaderModule({ label: cityColors ? "Stadtblock" : lagoon ? site.title : "Sprengplatz",
     code: lagoon ? sprengplatzShader + (atlas ? terrainMaterialShader(atlas) : "") + landscapeShader(lagoon.appearance, reduced)
       + (measure ? plantVisibilityShader + (atlas ? blockMaterialProbeShader : groundMaterialProbeShader) : "")
-      : cityColors ? createMeshShader(cityColorWGSL) : sprengplatzShader });
+      : cityColors ? createMeshShader(cityColorWGSL, Boolean(flightVoxels))
+      : flightVoxels ? createMeshShader(coreFlightPaletteWGSL, true) : sprengplatzShader });
   const messages = (await module.getCompilationInfo()).messages.filter(message => message.type === "error");
   if (messages.length) throw new Error(messages.map(message => `${message.lineNum}: ${message.message}`).join("\n"));
   const traceOptions = {
     traceBodies: Number(lightProfile !== "no-bodies" && lightProfile !== "no-rays-or-dirty-history"),
     traceTerrain: Number(lightProfile !== "no-terrain" && lightProfile !== "no-rays-or-dirty-history"),
   };
-  const meshPipeline = (layout: GPUPipelineLayout, fragment: string) => device.createRenderPipelineAsync({
+  const meshPipeline = (layout: GPUPipelineLayout, fragment: string, entryPoint = "meshVertex", buffers = vertexBuffers) => device.createRenderPipelineAsync({
       layout,
-      vertex: { module, entryPoint: "meshVertex", buffers: vertexBuffers, constants: { lagoonMode: Number(Boolean(lagoon)) } },
+      vertex: { module, entryPoint, buffers, constants: { lagoonMode: Number(Boolean(lagoon)) } },
       fragment: { module, entryPoint: fragment, targets: [{ format: posFormat }, { format: normalFormat }, { format: planeFormat }] },
       primitive: { cullMode: "back" },
       depthStencil: { format: depthFormat, depthWriteEnabled: true, depthCompare: "less" },
     });
-  const [geometry, bodyGeometry, halfLight, compose, drawLoad] = await Promise.all([
+  const [geometry, bodyGeometry, flightGeometry, halfLight, compose, drawLoad] = await Promise.all([
     meshPipeline(meshLayout, "meshFragment"),
     materialGpu && meshPipeline(materialGpu.bodyPipelineLayout, "materialBodyFragment"),
+    flightVoxels && meshPipeline(meshLayout, "meshFragment", "flightVoxelVertex", flightVoxelBuffers),
     device.createRenderPipelineAsync({
       layout: lightLayout,
       vertex: { module, entryPoint: "fullScreen" },
@@ -245,6 +261,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   let geometryBundle: GPURenderBundle;
   let bodyMembershipChanged = Boolean(cityGeometry);
   let bodyPosesChanged = false;
+  let bodyAppearanceChanged = false;
+  let flightGeometryChanged = false;
   let bindingRevision = -1;
   let buffers: ReturnType<typeof createBuffers> | undefined;
   let resolveGroups: GPUBindGroup[];
@@ -315,6 +333,12 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     if (bodyGeometry && bodies.size) {
       pass.setPipeline(geometry);
       pass.setBindGroup(0, frameGroup);
+    }
+    if (flightGeometry && flightVoxels?.visible) {
+      pass.setPipeline(flightGeometry);
+      pass.setBindGroup(0, frameGroup);
+      pass.setBindGroup(1, stationaryGroup);
+      flightVoxels.draw(pass);
     }
   }
 
@@ -400,14 +424,16 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     }
   }
 
-  function updatePoses({ ids, poses }: Poses) {
+  function updatePoses({ ids, poses, sleeping }: Poses) {
     for (const [index, id] of ids.entries()) {
       const body = bodies.get(id);
       if (!body) continue;
       const values = poses.subarray(index * 7, index * 7 + 7);
-      if (!updateCasterPose(body, values, invalidation)) continue;
-      device.queue.writeBuffer(body.object, 0, body.pose);
-      bodyPosesChanged = true;
+      const sleepState = diagnostic?.terrainAppearanceOnSleep ? sleeping?.[index] : 0;
+      const terrainAppearance = sleepState === undefined ? undefined : sleepState === 1;
+      const changed = projectBodyPose(body, values, terrainAppearance, invalidation, device.queue);
+      if (changed === "pose") bodyPosesChanged = true;
+      if (changed === "appearance") bodyAppearanceChanged = true;
     }
   }
 
@@ -491,7 +517,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     stationaryFrames = useHistory ? stationaryFrames + 1 : 0;
     const dirty = useHistory ? invalidation : [];
     // The first stationary frame can switch from direct geometry to a cached G-buffer.
-    const historyMode = !useHistory ? 0 : stationaryFrames === 1 || bodyPosesChanged || bodyMembershipChanged || dirty.length ? 2 : 1;
+    const historyMode = !useHistory ? 0
+      : stationaryFrames === 1 || bodyPosesChanged || bodyAppearanceChanged || bodyMembershipChanged || flightGeometryChanged || dirty.length ? 2 : 1;
     const lightBodies = cityGeometry?.casters ?? [...bodies.values()];
     const lightingRevision = voxelLighting.upload(lightBodies, bodyMembershipChanged, bodyPosesChanged, dirty);
     frameData.set([...view.eye, lagoon ? waterTime ?? (performance.now() / 1000) % 4096 : 0, ...view.right, 0, ...view.up, 0, ...view.forward, 0,
@@ -499,6 +526,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       stationaryFrames % 4, historyMode, lightBodies.length, dirty.length]);
     bodyMembershipChanged = false;
     bodyPosesChanged = false;
+    bodyAppearanceChanged = false;
+    flightGeometryChanged = false;
     invalidation.length = 0;
     if (bindingRevision !== lightingRevision) {
       bindLighting();
@@ -646,11 +675,15 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
 
   return {
     adapterInfo, render, repeatPresent, updateTerrain, updateBodies, updatePoses,
+    updateFlightVoxels(changes: Changes) {
+      if (flightVoxels?.update(changes)) flightGeometryChanged = true;
+    },
     updateMaterialBlocks(changes: Changes) { materialGpu?.update(changes); },
     updateToyPose(index: number, pose: Float32Array) {
       if (cityGeometry?.updateToyPose(index,pose,invalidation)) bodyPosesChanged = true;
     },
     dispose() {
+      flightVoxels?.dispose();
       cityGeometry?.dispose();
       context.unconfigure();
       device.destroy();

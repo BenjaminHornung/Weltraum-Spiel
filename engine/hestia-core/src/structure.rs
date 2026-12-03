@@ -131,11 +131,20 @@ impl BlockCellSet {
     }
 
     pub(crate) fn intersects(&self, other: &Self) -> bool {
-        other.0.iter().any(|(key, changed)| {
-            self.0.get(key).is_some_and(|present| {
+        let (small, large) = if self.0.len() <= other.0.len() { (&self.0, &other.0) } else { (&other.0, &self.0) };
+        small.iter().any(|(key, changed)| {
+            large.get(key).is_some_and(|present| {
                 present.iter().zip(changed).any(|(a, b)| a & b != 0)
             })
         })
+    }
+
+    pub(crate) fn block_count(&self) -> usize {
+        self.0.len()
+    }
+
+    pub(crate) fn remove_block(&mut self, key: Cell) {
+        self.0.remove(&key);
     }
 
     pub(crate) fn blocks(&self) -> impl Iterator<Item = (Cell, &[u16])> {

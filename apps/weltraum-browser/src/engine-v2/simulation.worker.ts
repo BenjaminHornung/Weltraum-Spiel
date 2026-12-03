@@ -79,6 +79,7 @@ interface WasmWorld {
   bodies(): WasmStates;
   take_changes(): WasmChanges;
   take_display_changes(includeMaterialBlocks: boolean): WasmChanges;
+  take_render_changes(includeMaterialBlocks: boolean): WasmChanges;
 }
 
 interface WasmWorldLoader {
@@ -134,8 +135,10 @@ const worker = self as unknown as {
   postMessage: (update: WorkerUpdate | CoreProbeResult, transfer?: ArrayBuffer[]) => void;
 };
 
-function takeChanges(world: WasmWorld, sourceIds?: Uint8Array): Changes {
-  const changes = world.take_display_changes(sourceIds !== undefined);
+function takeChanges(world: WasmWorld, terrain: TerrainKind, sourceIds?: Uint8Array): Changes {
+  const changes = terrain === "halle" || terrain === "stadtblock"
+    ? world.take_render_changes(sourceIds !== undefined)
+    : world.take_display_changes(sourceIds !== undefined);
   try {
     const materialChanges: Partial<Changes> = {};
     const particleMaterialIds = changes.particle_material_ids();
@@ -440,7 +443,7 @@ async function start(command: Start) {
     throw new Error("Invalid replay end step");
   }
   const commands: RecordedEdit[] = [];
-  publish({ type: "ready", changes: takeChanges(world, sourceIds), coreMemoryBytes: measureMemory ? memory.buffer.byteLength : undefined,
+  publish({ type: "ready", changes: takeChanges(world, terrain, sourceIds), coreMemoryBytes: measureMemory ? memory.buffer.byteLength : undefined,
     core: command.core && { ...command.core, poolInitMs, constructionTimings } });
 
   let deadline = performance.now() + stepIntervalMs;
@@ -503,7 +506,7 @@ async function start(command: Start) {
       }
       const projectionStart = measure ? clockMs() : 0;
       const states = readPoses(world);
-      const changes = takeChanges(world, sourceIds);
+      const changes = takeChanges(world, terrain, sourceIds);
       if (measure) report.displayProjectionMs = clockMs() - projectionStart;
       if (measure && terrain === "platte" && states.ids.length === 1) report.plateHeightM = states.poses[1];
       if (measure && observeRestPoses) {

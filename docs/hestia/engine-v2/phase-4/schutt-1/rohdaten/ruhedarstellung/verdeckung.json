@@ -1,0 +1,40 @@
+{
+  "adapter": {
+    "vendor": "amd",
+    "device": "",
+    "architecture": "rdna-3",
+    "description": "",
+    "isFallbackAdapter": false,
+    "timestampQuery": false
+  },
+  "cases": {
+    "fixed": {
+      "hidden": {
+        "max": 0,
+        "changed": 0
+      },
+      "visible": {
+        "max": 56,
+        "changed": 64
+      },
+      "cleared": {
+        "max": 0,
+        "changed": 0
+      }
+    },
+    "body": {
+      "hidden": {
+        "max": 0,
+        "changed": 0
+      },
+      "visible": {
+        "max": 48,
+        "changed": 64
+      },
+      "cleared": {
+        "max": 0,
+        "changed": 0
+      }
+    }
+  }
+}

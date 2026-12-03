@@ -1,0 +1,77 @@
+{
+  "sha": "d1bcd0a9287f6589a970bbbc8b2a8770c577f05324913d18557826e70311368d",
+  "url": "http://127.0.0.1:5197/?engineV2=stadtblock&stadtfall=F4&stadtschritt=hand&measure=1&simd=1&kernThreads=6",
+  "startedAt": "2026-12-03T12:35:21.829Z",
+  "errors": [],
+  "state": "ready",
+  "adapter": {
+    "vendor": "amd",
+    "device": "0x744c",
+    "architecture": "rdna-3",
+    "description": "AMD Radeon RX 7900 XTX",
+    "isFallbackAdapter": false,
+    "timestampQuery": true
+  },
+  "threads": 6,
+  "canvasCount": 1,
+  "overlay": false,
+  "visible": "visible",
+  "row": {
+    "step": 402,
+    "returned": [],
+    "bodyCount": 176,
+    "loose": 2689,
+    "flight": 17170,
+    "renderVisiblePackets": 2179
+  },
+  "frame": {
+    "frame": 77,
+    "step": 402,
+    "editSteps": [],
+    "submittedAt": 1796301326954.68,
+    "changedSteps": [
+      400,
+      401,
+      402
+    ],
+    "animationAt": 1796301326940.22,
+    "renderStartedAt": 1796301326940.335,
+    "skipped": {
+      "throttle": 0,
+      "gpuBusy": 0,
+      "longestRafGapMs": 31.079999999999927
+    },
+    "cpuIntervalMs": 27.8349609375,
+    "cpuWorkMs": 14.344970703125,
+    "shown": [
+      {
+        "step": 400,
+        "toSubmitMs": 42.0849609375,
+        "framesToSubmit": 2,
+        "toDoneMs": 47.824951171875
+      },
+      {
+        "step": 401,
+        "toSubmitMs": 23.614990234375,
+        "framesToSubmit": 1,
+        "toDoneMs": 29.35498046875
+      },
+      {
+        "step": 402,
+        "toSubmitMs": 19.885009765625,
+        "framesToSubmit": 1,
+        "toDoneMs": 25.625
+      }
+    ],
+    "completedAt": 1796301326960.42,
+    "gpu": {
+      "frameMs": 1.74436,
+      "rasterMs": 0.07684,
+      "resolveMs": 0.056,
+      "halfLightMs": 1.46232,
+      "composeMs": 0.0378
+    },
+    "gpuReadAt": 1796301326960.45
+  },
+  "endedAt": "2026-12-03T12:35:27.157Z"
+}

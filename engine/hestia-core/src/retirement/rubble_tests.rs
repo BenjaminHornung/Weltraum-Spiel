@@ -116,3 +116,118 @@ fn a_shared_raster_cell_returns_once_and_passes_the_other_material_to_rule_three
     assert_eq!(rubble.particle_cells(), 0);
     assert_eq!(result.terrain.len() + rubble.ground.len(), source.len());
 }
+
+#[test]
+fn fixed_return_cannot_seal_a_pending_deposit_column() {
+    let origin = Cell([0, 0, 0]);
+    let anchor = Cell([8, 1, 8]);
+    let source = [origin, origin.offset(1, 1)].map(|cell| Voxel { cell, material_id: SAND });
+    let pose = Pose::from_translation(local_meters(anchor, origin));
+    let mut terrain = Terrain::default();
+    for cell in [anchor.offset(1, -1), anchor.offset(0, -1), anchor.offset(0, 1),
+        anchor.offset(2, -1), anchor.offset(2, 1)]
+    {
+        terrain.insert_ground(Voxel { cell, material_id: STONE });
+    }
+    let raster = |ground: &Ground| Rasterization::default().advance_with_rubble(
+        &source, &BTreeSet::new(), origin, pose, &terrain, &HashSet::new(),
+        ground, &[], &mut WorkBudget::new(32),
+    ).unwrap();
+    let mut rubble = Rubble::default();
+    assert_eq!(raster(&rubble.ground).terrain.len(), 2);
+
+    rubble.queue_deposit(STONE, 2, anchor, 0);
+    let pending = raster(&rubble.ground);
+    assert!(pending.terrain.is_empty());
+    assert_eq!(pending.rubble.len(), 2);
+    let mut returned = crate::rubble::ReturnBatch::default();
+    for remnant in pending.rubble {
+        assert!(matches!(remnant, RubbleReturn::Deposit(_)));
+        returned.push(remnant);
+    }
+    rubble.accept_return_batch(returned, 0);
+    let gravity = crate::rubble::fixed_acceleration([0., -9.81, 0.], 1. / 60.);
+    for step in 1..=120 {
+        let used = rubble.advance(step, 0, gravity, |cell| terrain.contains(cell), |_| 1_000_000, 32, |_| {});
+        assert!(used <= 32);
+    }
+    assert_eq!(rubble.particle_cells(), 0);
+    assert_eq!(rubble.ground.material_counts()[STONE as usize], 2);
+    assert_eq!(rubble.ground.material_counts()[SAND as usize], 2);
+    assert!(!rubble.ground.protects_landing_passage(anchor, &terrain));
+}
+
+#[test]
+fn pending_deposit_leaves_returns_above_an_existing_ceiling_unaffected() {
+    let anchor = Cell([8, 1, 8]);
+    let mut terrain = Terrain::default();
+    terrain.insert_ground(Voxel { cell: anchor.offset(1, 1), material_id: STONE });
+    let mut rubble = Rubble::default();
+    rubble.queue_deposit(SAND, 1, anchor, 0);
+    let receiver = anchor.offset(1, 2);
+    assert!(!rubble.ground.protects_landing_passage(receiver, &terrain));
+
+    let origin = Cell([0; 3]);
+    let result = Rasterization::default().advance_with_rubble(
+        &[Voxel { cell: origin, material_id: STONE }], &BTreeSet::new(),
+        origin, Pose::from_translation(local_meters(receiver, origin)),
+        &terrain, &HashSet::new(), &rubble.ground, &[], &mut WorkBudget::new(32),
+    ).unwrap();
+    assert_eq!(result.terrain, [Voxel { cell: receiver, material_id: STONE }]);
+    assert!(result.rubble.is_empty());
+}
+
+#[test]
+fn pending_deposit_preserves_the_only_side_exit_at_the_foot_of_a_shaft() {
+    let anchor = Cell([8, 1, 8]);
+    let exit = anchor.offset(0, 1);
+    let source_origin = Cell([0; 3]);
+    let source = [Voxel { cell: source_origin, material_id: SAND }];
+    let pose = Pose::from_translation(local_meters(exit, source_origin));
+    for (height, count) in [(3, 8), (18, 32)] {
+        let mut terrain = Terrain::default();
+        for cell in [anchor.offset(1, -1), anchor.offset(1, height)] {
+            terrain.insert_ground(Voxel { cell, material_id: STONE });
+        }
+        for dy in 0..height {
+            let level = anchor.offset(1, dy);
+            for wall in [level.offset(0, -1), level.offset(0, 1), level.offset(2, -1), level.offset(2, 1)] {
+                if wall != exit {
+                    terrain.insert_ground(Voxel { cell: wall, material_id: STONE });
+                }
+            }
+        }
+        let raster = |ground: &Ground, terrain: &Terrain| {
+            let mut work = Rasterization::default();
+            (0..256).find_map(|_| work.advance_with_rubble(
+                &source, &BTreeSet::new(), source_origin, pose, terrain, &HashSet::new(),
+                ground, &[], &mut WorkBudget::new(3),
+            )).expect("shaft proof and raster must finish even with three units per slice")
+        };
+        let mut rubble = Rubble::default();
+        assert_eq!(raster(&rubble.ground, &terrain).terrain.len(), 1);
+        rubble.queue_deposit(STONE, count, anchor, 0);
+        let protected = raster(&rubble.ground, &terrain);
+        assert!(protected.terrain.is_empty());
+        assert!(matches!(protected.rubble.as_slice(), [RubbleReturn::Deposit(v)] if v.cell == exit));
+        let mut returned = crate::rubble::ReturnBatch::default();
+        returned.push(protected.rubble[0]);
+        rubble.accept_return_batch(returned, 0);
+        let gravity = crate::rubble::fixed_acceleration([0., -9.81, 0.], 1. / 60.);
+        for step in 1..=120 {
+            let used = rubble.advance(step, 0, gravity, |cell| terrain.contains(cell), |_| 1_000_000, 6_000, |_| {});
+            assert!(used <= 6_000);
+        }
+        assert_eq!(rubble.particle_cells(), 0);
+        assert_eq!(rubble.ground.material_counts()[STONE as usize], count as usize);
+        assert_eq!(rubble.ground.material_counts()[SAND as usize], 1);
+        let mut rubble = Rubble::default();
+        rubble.queue_deposit(STONE, count, anchor, 0);
+        let roof = anchor.offset(1, height);
+        assert!(terrain.remove(roof));
+        assert_eq!(raster(&rubble.ground, &terrain).terrain.len(), 1);
+        terrain.insert_ground(Voxel { cell: roof, material_id: STONE });
+        assert!(terrain.remove(anchor.offset(1, 1).offset(2, 1)));
+        assert_eq!(raster(&rubble.ground, &terrain).terrain.len(), 1);
+    }
+}

@@ -52,13 +52,17 @@ impl Motion {
         self.sweep.as_ref().map_or(self.position, |sweep| center(sweep.cell))
     }
 
+    pub(super) fn current_cell(&self) -> Cell {
+        self.sweep.as_ref().map_or_else(|| containing_cell(self.position), |sweep| sweep.cell)
+    }
+
     pub(super) fn advance(
         &mut self,
         floor_y: i32,
         acceleration: [i64; 3],
         occupied: impl Fn(Cell) -> bool,
     ) -> Advance {
-        let current = self.sweep.as_ref().map_or_else(|| containing_cell(self.position), |sweep| sweep.cell);
+        let current = self.current_cell();
         if occupied(current) {
             return Advance::Hit(self.previous_free.unwrap_or(current));
         }
