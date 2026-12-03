@@ -1,0 +1,16 @@
+--- <Arbeitsordner>/work/duenne_platten/loading.rs.orig	2026-12-03 16:32:18.664874569 +0000
++++ src/physics/loading.rs	2026-12-03 16:34:28.707228742 +0000
+@@ -73,6 +73,13 @@
+         let validation = Some(StabilitySearch::pending(config.seed));
+         let mut physics = PhysicsWorld::new();
+         physics.integration_parameters.dt = 1.0 / 60.0;
++        // Stuetzebene bei y = 0: fester, unzerstoerbarer Quader (Oberseite y = 0). Ein Halbraum geht NICHT:
++        // parry-Voxel gegen Halbraum -> Panic "Unsupported collision pair" (Halbraum ist keine Support-Map).
++        if std::env::var_os("HESTIA_DIAG_PLANE").is_some() {
++            physics.colliders.insert(
++                ColliderBuilder::cuboid(500.0, 50.0, 500.0).translation(Vector::new(32.0, -50.0, 32.0)).friction(0.8),
++            );
++        }
+         let mut unspawned_stock = Stock::default();
+         if let Some(haufen) = &haufen {
+             for cells in &haufen.stock {

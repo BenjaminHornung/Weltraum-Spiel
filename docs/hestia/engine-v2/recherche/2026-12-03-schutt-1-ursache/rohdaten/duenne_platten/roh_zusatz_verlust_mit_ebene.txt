@@ -1,0 +1,17 @@
+VERLUST Schritt 132 Koerper 0 Grund BelowFloor Zellen 1 Stoff 9 Pos [30.661694, -0.0045170784, 29.146477]
+VERLUST Schritt 132 Koerper 0 Grund BelowFloor Zellen 1 Stoff 9 Pos [30.1611, -0.008323073, 29.269028]
+VERLUST Schritt 132 Koerper 0 Grund BelowFloor Zellen 1 Stoff 9 Pos [30.285849, -0.00037884712, 29.268845]
+ZEILE scheiben_max=1 tilt=30 t=2 v0=20 Platte mat=9 | Kontakt: Schritt 10 v=7.3 m/s | max_unter0=13 max_im_Festen=484 max_tiefe_zellen=2.9 | verloren=3 entfernt_bei=Some(11) | terrain 524288->531879 (d=7591) | Ende (30.05,-0.02,29.13) unter0=0 imFesten_Ende=0 bodies=0
+VERLUST Schritt 166 Koerper 0 Grund BelowFloor Zellen 1 Stoff 9 Pos [30.096106, -0.034905076, 29.06817]
+VERLUST Schritt 166 Koerper 0 Grund BelowFloor Zellen 1 Stoff 9 Pos [30.22065, -0.024991274, 29.07211]
+VERLUST Schritt 166 Koerper 0 Grund BelowFloor Zellen 1 Stoff 9 Pos [30.345194, -0.015077472, 29.076048]
+VERLUST Schritt 166 Koerper 0 Grund BelowFloor Zellen 1 Stoff 9 Pos [30.469738, -0.0051636696, 29.079987]
+VERLUST Schritt 166 Koerper 0 Grund BelowFloor Zellen 1 Stoff 9 Pos [30.091013, -0.020197868, 29.192198]
+VERLUST Schritt 166 Koerper 0 Grund BelowFloor Zellen 1 Stoff 9 Pos [30.215557, -0.010284066, 29.196136]
+VERLUST Schritt 166 Koerper 0 Grund BelowFloor Zellen 1 Stoff 9 Pos [30.340101, -0.00037026405, 29.200075]
+VERLUST Schritt 166 Koerper 0 Grund BelowFloor Zellen 1 Stoff 9 Pos [30.08592, -0.00549078, 29.316225]
+ZEILE scheiben_max=1 tilt=30 t=3 v0=20 Platte mat=9 | Kontakt: Schritt 10 v=7.3 m/s | max_unter0=17 max_im_Festen=661 max_tiefe_zellen=4.2 | verloren=8 entfernt_bei=Some(19) | terrain 786432->793844 (d=7412) | Ende (30.04,-0.03,28.98) unter0=8 imFesten_Ende=562 bodies=0
+test physics::diag_platte::diag_platte_reihe ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 157 filtered out; finished in 0.81s
+

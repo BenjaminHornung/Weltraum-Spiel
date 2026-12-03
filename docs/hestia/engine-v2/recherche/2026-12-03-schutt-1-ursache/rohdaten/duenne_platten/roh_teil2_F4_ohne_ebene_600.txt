@@ -1,0 +1,17 @@
+
+    Finished `release` profile [optimized] target(s) in 0.06s
+     Running unittests src/lib.rs (<Arbeitsordner>/int2/t_s/release/deps/hestia_core-6697ac48b6252566)
+
+running 1 test
+
+=== F4 Viadukt
+    Einheiten Schritt 600: verfuegbar 3000 benutzt 2986 | Eingriff 0 Stand 0 Zusammenhang 0 Koerperplan 0 Rueckfuehrung 0 Rueckf.-Kollider 0 Schutt 2975 unklassifiziert 0 | blockierte Rueckfuehrungen 0 aktive Koerper 158 bewegte 48 zurueckgefuehrt 0
+    Rueckfuehrung bis Schritt 600: Vorbereitungen begonnen 176 verworfen 170 | Koerper zurueckgefuehrt gesamt 2
+  Schritt   600: fest 2856467 lose 8377 (aktiv 4335) Koerper 163 (51460 Z.) Pakete 4786 (27988 Z.) aeltestes Paket 245 | Einheiten 2986 davon Schutt 2975 | 9.21 ms
+  Ende Schritt 600: fest 2856467 lose 8377 Koerper 163 (51460) Paketzellen 27988 direkt 1730 verloren 0 | Bilanzfehler 0 | ueber Budget 0 | Einheiten max 6000 | Schutt-Einheiten gesamt 521415
+  erste Bewegung 60 | Ruhe ab 0 | Pakete max 5161 | aktive lose Zellen max 4335 | aeltestes Paket max 245 Schritte
+  Zeit: p50 10.05 p95 14.56 max 20.6 ms | eigene Zeit p95 4.34 p99.9 8.16 max 9.04 | Pruefsumme cc281fd725a97515
+test diag_city::diag_city_cases ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 156 filtered out; finished in 6.46s
+

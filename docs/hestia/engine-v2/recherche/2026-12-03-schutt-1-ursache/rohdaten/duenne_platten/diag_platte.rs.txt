@@ -1,0 +1,141 @@
+use super::*;
+use super::Edit;
+
+// Messreihe: fallende Koerper auf duenne Weltboeden. Methode: Zellmitten = Pose * ((Offset+0.5)*CELL_SIZE).
+fn run_case(t: u32, v0: f32, plate: bool, mat: u8, steps: u32, tilt_deg: f32) -> String {
+    let trace = std::env::var("TRACE").is_ok();
+    let mut heights = vec![0u8; 512 * 512];
+    heights.iter_mut().for_each(|h| *h = t as u8);
+    let mut world = World::heightfield(7, &heights, 1).expect("welt");
+    let surface = t as f32 * CELL_SIZE;
+    let (sx, sy, sz) = if plate { (32, 8, 32) } else { (8, 8, 8) };
+    let x0 = 256 - sx / 2;
+    let z0 = 256 - sz / 2;
+    let tilt = tilt_deg.to_radians();
+    let y_start = surface + 1.0 + if tilt_deg != 0.0 { sz as f32 * CELL_SIZE * tilt.sin() } else { 0.0 };
+    let y0c = (y_start / CELL_SIZE).round() as i32;
+    let members: Vec<Voxel> = crate::structure::cells(Cell([x0, y0c, z0]), Cell([sx, sy, sz]))
+        .map(|cell| Voxel { cell, material_id: mat }).collect();
+    world.initial_stock.add(Stock::from_voxels(&members));
+    let offs: Vec<Vector> = members.iter().map(|m| Vector::new(
+        (m.cell.0[0] - x0) as f32 + 0.5, (m.cell.0[1] - y0c) as f32 + 0.5, (m.cell.0[2] - z0) as f32 + 0.5) * CELL_SIZE).collect();
+    let handle = world.insert_fragment(PreparedFragment::new(&members), members,
+        Pose::from_parts(Vector::new(x0 as f32 * CELL_SIZE, y_start, z0 as f32 * CELL_SIZE), Rotation::from_rotation_x(tilt)), Vector::new(0.0, -v0, 0.0));
+    let mut prev_t = 0usize;
+    let mut first_contact: Option<(u32, f32)> = None;
+    let (mut max_below0, mut max_pen) = (0usize, 0.0f32);
+    let (mut terr_first, mut terr_last) = (None, 0usize);
+    let (mut lost, mut removed_at) = (0usize, None);
+    let mut last_pose: Option<Pose> = None;
+    let mut last_vy = -v0;
+    let mut max_inside = 0usize;
+    let mut max_slices = 0usize;
+    let mut below_end = 0usize;
+    let mut solid_end = 0usize;
+    for step in 1..=steps {
+        let report = world.step();
+        world.take_changes();
+        terr_first.get_or_insert(report.terrain_cells);
+        terr_last = report.terrain_cells;
+        lost = report.implicit_lost_cells_total;
+        max_slices = max_slices.max(report.physics_substeps);
+        for e in &report.implicit_losses { println!("VERLUST Schritt {} Koerper {} Grund {:?} Zellen {} Stoff {} Pos {:?}", step, e.body_id, e.reason, e.cell_count, e.material_id, e.position_m); }
+        if trace && (step <= 12 || step % 20 == 0) { println!("TRACE s={} terrain={} bodies={} body_cells={} particles={} lost={} dT={}", step, report.terrain_cells, world.bodies.len(), report.body_cells, report.particle_cells, lost, report.terrain_cells as i64 - prev_t as i64); }
+        prev_t = report.terrain_cells;
+        // alle Koerper (auch Bruchstuecke) auswerten: Zellmitten = Pose * ((Offset+0.5)*CELL_SIZE)
+        let mut below = 0usize;
+        let mut lowest = f32::MAX;
+        let mut inside_solid = 0usize;
+        for b in &world.bodies {
+            let pose = *world.physics.bodies[b.handle].position();
+            for m in &b.members {
+                let o = local_meters(m.cell, b.origin) + Vector::splat(0.5 * CELL_SIZE);
+                let y = (pose * o).y;
+                if y < 0.0 { below += 1; }
+                let w = pose * o;
+                if world.terrain_material_at((w.x / CELL_SIZE).floor() as i32, (w.y / CELL_SIZE).floor() as i32, (w.z / CELL_SIZE).floor() as i32) != 0 { inside_solid += 1; }
+                let _ = surface;
+                if y < lowest { lowest = y; }
+            }
+        }
+        if world.bodies.iter().any(|b| b.handle == handle) {
+            let rb = &world.physics.bodies[handle];
+            let pose = *rb.position();
+            let vy = rb.linvel().y;
+            let _ = &offs;
+            let bottom = lowest - 0.5 * CELL_SIZE;
+            if first_contact.is_none() && lowest < f32::MAX && bottom <= surface + 0.002 { first_contact = Some((step, last_vy)); }
+            last_pose = Some(pose);
+            last_vy = vy;
+        }
+        if lowest < f32::MAX {
+            let bottom = lowest - 0.5 * CELL_SIZE;
+            let pen = (surface - bottom) / CELL_SIZE;
+            if pen > max_pen { max_pen = pen; }
+            if below > max_below0 { max_below0 = below; }
+            if inside_solid > max_inside { max_inside = inside_solid; }
+            below_end = below;
+            solid_end = inside_solid;
+        }
+        if !world.bodies.iter().any(|b| b.handle == handle) && removed_at.is_none() { removed_at = Some(step); }
+        if trace && (step <= 12 || step % 20 == 0) { println!("TRACE   bodies={} lowest={:.3} unter0={} imFesten={}", world.bodies.len(), lowest, below, inside_solid); }
+    }
+    let end = match last_pose {
+        Some(p) => format!("({:.2},{:.2},{:.2}) unter0={} imFesten_Ende={}", p.translation.x, p.translation.y, p.translation.z, below_end, solid_end),
+        None => "kein Koerper".into(),
+    };
+    format!("scheiben_max={} tilt={} t={} v0={} {} mat={} | Kontakt: {} | max_unter0={} max_im_Festen={} max_tiefe_zellen={:.1} | verloren={} entfernt_bei={:?} | terrain {}->{} (d={}) | Ende {} bodies={}",
+        max_slices, tilt_deg, t, v0, if plate { "Platte" } else { "Wuerfel" }, mat,
+        first_contact.map(|(s, v)| format!("Schritt {} v={:.1} m/s", s, -v)).unwrap_or("keiner".into()),
+        max_below0, max_inside, max_pen, lost, removed_at, terr_first.unwrap_or(0), terr_last,
+        terr_last as i64 - terr_first.unwrap_or(0) as i64, end, world.bodies.len())
+}
+
+#[test]
+fn diag_platte_reihe() {
+    let env = |k: &str, d: &str| std::env::var(k).unwrap_or(d.to_string());
+    let ts: Vec<u32> = env("DICKEN", "1,2,3,4,6,10").split(',').map(|s| s.parse().unwrap()).collect();
+    let vs: Vec<f32> = env("VEL", "5,10,15,20").split(',').map(|s| s.parse().unwrap()).collect();
+    let mats: Vec<u8> = env("MAT", "9,13").split(',').map(|s| s.parse().unwrap()).collect();
+    let bodies = env("KOERPER", "w,p");
+    let tilt: f32 = env("TILT", "0").parse().unwrap();
+    let steps: u32 = env("SCHRITTE", "300").parse().unwrap();
+    for &mat in &mats { for b in bodies.split(',') { for &t in &ts { for &v in &vs {
+        println!("ZEILE {}", run_case(t, v, b == "p", mat, steps, tilt));
+    }}}}
+}
+
+// F4 Viadukt (wie diag_city_cases): Zellen unter y=0 und im festen Gelaende ueber alle Koerper zaehlen.
+#[test]
+fn diag_platte_f4_unter0() {
+    let bytes = include_bytes!("../../../../apps/weltraum-browser/src/engine-v2/city/city-block.bin");
+    let steps: u64 = std::env::var("SCHRITTE").ok().and_then(|s| s.parse().ok()).unwrap_or(600);
+    let mut world = World::city_view(17845293, bytes).expect("city");
+    let mut smax = 0usize;
+    let mut u0max = 0usize;
+    let _ = world.take_changes();
+    for step in 1..=steps {
+        if step == 30 { world.submit(Edit::Sphere { center: [238, 40, 266], radius: 10, impulse: 2.0 }); }
+        let rep = world.step();
+        smax = smax.max(rep.physics_substeps);
+        let _ = world.take_changes();
+        { let mut n = 0usize; for b in &world.bodies { let pose = *world.physics.bodies[b.handle].position(); for m in &b.members { if (pose * (local_meters(m.cell, b.origin) + Vector::splat(0.5 * CELL_SIZE))).y < 0.0 { n += 1; } } } if n > u0max { u0max = n; println!("F4Z neues Maximum unter0 {} bei Schritt {}", n, step); } }
+        if step == 150 || step == 174 || step == 180 || step == 186 || step == 210 || step == 300 || step == 450 || step == steps {
+            let (mut u0, mut u25, mut solid, mut big_u0) = (0usize, 0usize, 0usize, (0u32, 0usize));
+            for b in &world.bodies {
+                let pose = *world.physics.bodies[b.handle].position();
+                let mut n0 = 0usize;
+                for m in &b.members {
+                    let w = pose * (local_meters(m.cell, b.origin) + Vector::splat(0.5 * CELL_SIZE));
+                    if w.y < 0.0 { u0 += 1; n0 += 1; }
+                    if w.y < 0.25 { u25 += 1; }
+                    if world.terrain_material_at((w.x / CELL_SIZE).floor() as i32, (w.y / CELL_SIZE).floor() as i32, (w.z / CELL_SIZE).floor() as i32) != 0 { solid += 1; }
+                }
+                if n0 > big_u0.1 { big_u0 = (b.id, n0); }
+            }
+            let big = world.bodies.iter().max_by_key(|b| b.members.len()).map(|b| { let pose = *world.physics.bodies[b.handle].position(); let low = b.members.iter().map(|m| (pose * (local_meters(m.cell, b.origin) + Vector::splat(0.5 * CELL_SIZE))).y).fold(f32::MAX, f32::min); (b.id, b.members.len(), low, pose.translation.x, pose.translation.y, pose.translation.z) });
+            println!("F4Z   groesster Koerper (id, Z., tiefste Mitte, Ursprung) {:?}", big);
+            println!("F4Z scheiben_max_bisher={} Schritt {} Koerper {} ({} Z.) unter0 {} unter0.25 {} imFesten {} groesster_unter0 Koerper {} mit {} Z. | verloren {} fest {}", smax, step, world.bodies.len(), rep.body_cells, u0, u25, solid, big_u0.0, big_u0.1, rep.implicit_lost_cells_total, rep.terrain_cells);
+        }
+    }
+}

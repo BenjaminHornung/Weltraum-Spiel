@@ -40,7 +40,7 @@ Der Lauf trifft die Lieferung: Im Bericht gingen im Lauf `nachmessung/F4/simd-6t
 ## Was am Quelltext dazu steht (Stand `3fed6c06`)
 
 - Stoßkörper von Gelände und Körpern sind Voxel-Formen (`SharedShape::voxels`, physics.rs:6194 und :6891).
-- Die durchgehende Stoßprüfung ist nur im Haufen-Versuch an: `.ccd_enabled(self.haufen.is_some())` (physics.rs:5854). In der Stadt ist sie aus.
+- Die durchgehende Stoßprüfung ist nur im Haufen-Versuch eingeschaltet: `.ccd_enabled(self.haufen.is_some())` (physics.rs:5854). Sie würde hier aber ohnehin nicht helfen: Die Physikbibliothek nimmt Voxelformen davon aus (`shape_never_ccd_swept` in `vendor/rapier-r03/src/dynamics/ccd/sweeps.rs`, Zeile 98 bis 106).
 - Körper werden gelöscht, wenn ihr Ursprung und ihre ganze Hülle tiefer als 1 m unter der Welt liegen und sie nach unten fallen (`next_escaped_body`, physics.rs ab 4066). Flugpakete werden gelöscht, sobald sie unter 0 m liegen (`rubble/flight.rs`, `Advance::BelowFloor`).
 
 ## Ursache des Durchdringens (gemessen am selben WASM; Skripte `scheiben.mjs.txt` und `scheiben2.mjs.txt`, Ausgaben `scheiben_*.txt`)
@@ -69,3 +69,25 @@ Geprüft am selben WASM, Halle mit 120 Kugeln wie im Abnahmetest (`new World(178
 Urteil: Im Kugelfall fallen Wandstücke der Außenwand seitlich über die Kante der Platte. Das ist nach Regel g der Schuttschicht ein erlaubter Verlust („aus der Welt gefallen"). Der Kern meldet ihn unter demselben Grund `belowFloor` wie den Verlust am Viadukt; im Bericht hieß beides „unter der Bodenplatte". Die dünne Platte der Halle hält, weil dort nur kleine Stücke fallen.
 
 Für die Nacharbeit heißt das: Das Ziel „0 Zellen" gilt für den Viadukt. Im Kugelfall bleibt der Verlust, sollte aber einen eigenen Grund bekommen („seitlich aus der Welt"), damit „unter der Bodenplatte" in allen Läufen 0 sein kann. Die anderen Bauarten (369 bis 540 im Bericht) hat der Planer nicht nachgerechnet.
+
+## Gegenprobe im Fallversuch: Die Unterteilung behebt das Durchdringen, ist aber teuer
+
+Versuch eines Unteragenten, nativ auf `3fed6c06` in einer Kopie; Rohausgaben vom Planer gelesen. Befund mit allen Tabellen: `BEFUND_Duenne_Platten.md`, Rohdaten unter `rohdaten/duenne_platten/`.
+
+Schräge Betonplatte (30° gekippt, rund 8.000 Zellen) fällt auf einen Boden, unter dem die Welt endet:
+
+| Bodendicke | Tempo | ohne Unterteilung: Zellen unter 0 m / verloren / Tiefe | mit Unterteilung: Zellen unter 0 m / verloren / Tiefe | Scheiben |
+|---:|---:|---|---|---:|
+| 2 Zellen | 10 m/s | 0 / 0 / 0,6 Zellen | 0 / 0 / 0,2 Zellen | 5 |
+| 2 Zellen | 20 m/s | 1.090 / 1.090 / 32 Zellen | 0 / 0 / 0,1 Zellen | 8 |
+| 3 Zellen | 10 m/s | 617 / 1.072 / 31 Zellen | 0 / 0 / 0,9 Zellen | 5 |
+| 3 Zellen | 20 m/s | 3.925 / 4.228 / 35 Zellen | 0 / 0 / 0,0 Zellen | 8 |
+| 10 Zellen | 10 m/s | 196 / 196 / 39 Zellen | 0 / 0 / 5,8 Zellen | 4 |
+| 10 Zellen | 20 m/s | 6.502 / 7.362 / 43 Zellen | 0 / 0 / 6,6 Zellen | 8 |
+
+- Flach fallende Platten und Würfel (Beton und Holz, 5 bis 20 m/s, Böden von 1 bis 10 Zellen) dringen auch ohne Unterteilung nicht durch. Es braucht ein großes Stück, das schräg aufkommt und sich dann dreht, wie am Viadukt.
+- Auch ein Boden von 10 Zellen (1,25 m) wird ohne Unterteilung durchdrungen. „Dünne Platte" trifft die Sache also nicht; es geht um schnelle Stücke.
+- Eine feste Stützfläche unter der Welt (nur in der Physik) senkt die Verluste in denselben Fällen auf 0 bis 9 Zellen. Der Rest sind einzelne lose Zellen (Pakete), die 0,04 bis 3,5 cm unter 0 m gelöscht werden; Pakete kennen die Stützfläche nicht.
+- Preis der Unterteilung am Viadukt (nativ ohne SIMD und ohne Threads, 600 Schritte): Schrittzeit im Mittel 21,9 statt 10,1 ms, 95-%-Wert 51,0 statt 14,6 ms, größter Schritt 81 statt 21 ms; bis 8 Scheiben je Schritt. Im nativen Lauf fiel das Fahrbahnstück anders als im WASM-Lauf und drang auch ohne Unterteilung nicht unter die Welt; der Verlust hängt also von der Bauart ab.
+
+Folge: Die Regel der Halle kann für die Stadt nicht einfach eingeschaltet werden. Für die Nacharbeit genügt die tragende Weltunterkante, für Körper und für Pakete. Offen bleibt ein Weg, der nur die schnellen Stücke betrifft, statt die ganze Welt mehrfach zu rechnen.
