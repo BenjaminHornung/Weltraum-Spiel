@@ -5,7 +5,7 @@ Vorbemerkung des Planers (03.12.2026 abends): Versuch eines Unteragenten, gebaut
 Drei Einordnungen des Planers:
 - Der Unterschied zwischen dem nativen Lauf und dem WASM-Lauf am Viadukt (Abschnitt 0, Satz 1 und Abschnitt 7) kommt aus der Bauart. Der Befund des Planers stammt vom ausgelieferten WASM des Stands `87f242df` (mit und ohne SIMD), dieser Versuch lief nativ auf `3fed6c06`. Alle rechnen mit einer Zeitscheibe, aber mit anderen Zahlen; der Viadukt zerbricht deshalb anders.
 - Der Schalter für die Zeitscheiben stellt die ganze Szene auf „Bauwerk" um. Darin stecken neben den Zeitscheiben weitere Sonderregeln, zum Beispiel die Messung der Eindringtiefe in jeder Scheibe. Die Mehrzeit am Viadukt (Abschnitt 3) ist deshalb eine Obergrenze für die Zeitscheiben allein.
-- Der Vorgriff (Abschnitt 8) rechnet nur mit der Fahrt eines Körpers, nicht mit seiner Drehung (`pair_update.rs`, Zeile 336 bis 351). Am Viadukt kam das Durchdringen aus Fahrt und Drehung zusammen. Am WASM-Fall hat der Planer danach nachgemessen: Der Vorgriff reicht dort, ändert aber, was bricht (`BEFUND_Bodenplatte.md`, letzter Abschnitt).
+- Der Vorgriff (Abschnitt 8) rechnet nur mit der Fahrt eines Körpers, nicht mit seiner Drehung (`pair_update.rs`, Zeile 336 bis 351). Am Viadukt kam das Durchdringen aus Fahrt und Drehung zusammen. Am WASM-Fall hat der Planer danach nachgemessen: Der Vorgriff reicht dort, ändert aber den Ablauf des Einsturzes (`BEFUND_Bodenplatte.md`, letzter Abschnitt).
 
 Kennzeichen: GEMESSEN = selbst gelaufen, BELEGT = am Quelltext gesehen, VERMUTET = Schluss ohne Messung.
 Alle Messungen: nativ, Release, Kern Stand 3fed6c06 mit deinen Zählern, ohne Merkmal `threads`.

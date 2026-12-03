@@ -1,0 +1,28 @@
+// Kugelfall (Halle, 120 Kugeln): Zaehler fuer Aufprall und Bruch, feste Zellen im Verlauf, groesste Abnahmen fester Zellen je Schritt.
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+const [wasmDir, stepsArg] = process.argv.slice(2);
+const dir = pathToFileURL(wasmDir.endsWith("/") ? wasmDir : wasmDir + "/");
+const { default: init, World } = await import(new URL("hestia_core.js", dir));
+await init({ module_or_path: await readFile(new URL("hestia_core_bg.wasm", dir)) });
+const world = new World(17845293n, 2, undefined);
+world.take_changes().free?.();
+const STEPS = Number(stepsArg ?? 900);
+const edits = Array.from({ length: 120 }, (_, i) => ({ step: 1 + 10 * i, cell: [28 + 9 * (i % 12), 37, 12 + 10 * Math.floor(i / 12)] }));
+let next = 0, prev = null; const sums = new Map(), drops = [], track = [];
+const part = new Map(); // Summen je 300 Schritte
+for (let step = 1; step <= STEPS; step++) {
+  while (next < edits.length && edits[next].step === step) { const c = edits[next++].cell; world.submit_sphere(c[0], c[1], c[2], 5, 2.0); }
+  const rep = JSON.parse(world.step()); world.take_changes().free?.();
+  for (const k of ["impactBodyFragments", "impactTerrainCells", "impactBodyCells", "fracturePlansAccepted", "overloadParticleCells"]) {
+    const v = rep[k] ?? 0; sums.set(k, (sums.get(k) ?? 0) + v);
+    const key = `${k}@${Math.ceil(step / 300) * 300}`; part.set(key, (part.get(key) ?? 0) + v);
+  }
+  if (prev !== null && prev - rep.terrainCells > 3000) drops.push(`${step}: -${prev - rep.terrainCells}`);
+  prev = rep.terrainCells;
+  if (step % 100 === 0) track.push(`${step}:${rep.terrainCells}`);
+}
+console.log("feste Zellen im Verlauf:", track.join(" "));
+console.log("Schritte mit mehr als 3.000 Zellen Abnahme:", drops.join("; ") || "keine");
+console.log("Summen:", [...sums.entries()].map(([k, v]) => `${k}=${v}`).join("  "));
+console.log("je 300 Schritte:", [...part.entries()].map(([k, v]) => `${k}=${v}`).join("  "));

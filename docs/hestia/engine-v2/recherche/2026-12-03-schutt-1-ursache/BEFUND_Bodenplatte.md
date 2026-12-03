@@ -135,14 +135,14 @@ Stand 03.12.2026, 18 Uhr. Rohdaten, Skript und Bauweg: `rohdaten/vorgriff_wasm/`
 **Nebenwirkung: Es bricht anders.**
 
 - Am Viadukt bleiben mit Vorgriff deutlich mehr Zellen in Körpern (SIMD: 70.969 statt 42.785 nach 600 Schritten), und es entsteht weniger loser Schutt.
-- Kugelfall (Halle, 120 Kugeln, SIMD, 1.800 Schritte): Der Kontrollbau trifft wieder die Zahlen des ausgelieferten Kerns (369 verlorene Zellen in 12 Ereignissen). Mit Vorgriff hat die Halle in Schritt 600 noch 107.934 feste Zellen statt 47.202; in Schritt 900 sind es 48.098 statt 47.741. Sie stürzt also rund 300 Schritte später ein. Verloren gehen 479 Zellen in 14 Ereignissen statt 369 in 12, weiterhin über die Kante der Platte. Zellgenau über 900 Schritte geprüft: Keine Zellmitte lag je in der Platte.
-- Vermutete Ursache, am Quelltext gelesen, nicht im Lauf bewiesen: `impact.rs` (Zeile 121 bis 156) bildet die Aufprallkraft aus den Stößen eines einzigen Schritts (Summe der Kontaktimpulse geteilt durch die Schrittzeit) und vergleicht sie mit der Festigkeit des Stoffs. Mit Vorgriff entsteht der Kontakt schon vor der Berührung, und das Abbremsen verteilt sich auf mehrere Schritte. Die Kraft je Schritt wird kleiner, und es bricht weniger.
+- Kugelfall (Halle, 120 Kugeln, SIMD, 1.800 Schritte): Der Kontrollbau trifft wieder die Zahlen des ausgelieferten Kerns (369 verlorene Zellen in 12 Ereignissen). Mit Vorgriff hat die Halle in Schritt 600 noch 107.934 feste Zellen statt 47.202; in Schritt 900 sind es 48.098 statt 47.741. Sie stürzt also später ein (genauer im zweiten Nachtrag unten). Verloren gehen 479 Zellen in 14 Ereignissen statt 369 in 12, weiterhin über die Kante der Platte. Zellgenau über 900 Schritte geprüft: Keine Zellmitte lag je in der Platte.
+- Erste Vermutung des Planers (im zweiten Nachtrag unten nicht bestätigt), am Quelltext gelesen: `impact.rs` (Zeile 121 bis 156) bildet die Aufprallkraft aus den Stößen eines einzigen Schritts (Summe der Kontaktimpulse geteilt durch die Schrittzeit) und vergleicht sie mit der Festigkeit des Stoffs. Mit Vorgriff entsteht der Kontakt schon vor der Berührung, und das Abbremsen verteilt sich auf mehrere Schritte. Die Kraft je Schritt wird kleiner, und es bricht weniger.
 
 **Urteil.**
 
 - Der Vorgriff verhindert das Durchdringen auch im WASM-Bau, in beiden Zahlenwelten, bei einer Stoßprüfung je Schritt.
 - Er darf trotzdem nicht einfach eingeschaltet werden, weil er verändert, was bricht und wann ein Bauwerk einstürzt.
-- Reihenfolge für ein späteres Kernpaket: erst die Aufprallkraft so messen, dass sie vom Vorgriff nicht abhängt (zum Beispiel über die Schritte eines Aufpralls zusammengezählt), dann Bruchbild und Einsturzzeiten mit und ohne Vorgriff vergleichen, dann entscheiden.
+- Nächster Schritt in einem späteren Kernpaket: Bruchbild, Einsturzzeiten und Abnahmen aller Einsturzfälle mit und ohne Vorgriff vergleichen, dann entscheiden (siehe zweiter Nachtrag).
 - Für die laufende Nacharbeit bleibt es bei der tragenden Weltunterkante.
 
 Nicht geprüft: die beiden Bauarten mit Threads, der Browser, andere Vorgriffswerte, das Hallendach.
@@ -158,3 +158,19 @@ Nicht geprüft: die beiden Bauarten mit Threads, der Browser, andere Vorgriffswe
 | Zeit für die Aufprallbeobachtung (`impactObservationMs`) | 61 ms | 108 ms |
 
 Die Zähler stützen die Vermutung nur schwach: Es bricht etwas weniger durch Aufprall. Der größte Unterschied liegt bei den Zellen, die bei Überlast zu Partikeln werden. Das kann auch daher kommen, dass das Fahrbahnstück ohne Durchdringen nicht mehr in Schritt 257 zerbricht. Am Viadukt ist also offen, wie viel vom Unterschied eine Nebenwirkung ist und wie viel der behobene Fehler. Der spätere Einsturz im Kugelfall ist eine echte Änderung; seine Ursache ist nicht gemessen. Die Aufprallbeobachtung kostet mit Vorgriff mehr Zeit, vermutlich weil mehr Kontakte bestehen.
+
+**Zweiter Nachtrag: Zähler im Kugelfall (SIMD, 900 Schritte). Die Vermutung zur Aufprallkraft bestätigt sich nicht.** Rohdaten `rohdaten/vorgriff_wasm/zaehler_halle_*.txt`.
+
+| | ohne Vorgriff | mit Vorgriff |
+|---|---|---|
+| Geländezellen aus Aufprall | 591 | 602 |
+| Körperzellen aus Aufprall | 238 | 254 |
+| angenommene Bruchpläne | 154 | 161 |
+| Bruchstücke aus Aufprall an Körpern | 43 | 16 |
+| feste Zellen in Schritt 500 / 600 / 700 / 800 | 114.584 / 47.202 / 45.819 / 46.419 | 111.540 / 107.934 / 74.307 / 46.079 |
+| erster Abbruch mit mehr als 3.000 Zellen | Schritt 517 | Schritt 637 |
+| Zahl solcher Abbrüche | 8 (Schritt 517 bis 567) | 3 (Schritt 637, 652, 703) |
+
+- Durch Aufprall brechen im Kugelfall mit Vorgriff nicht weniger Zellen als ohne. Die Vermutung, der Vorgriff schwäche die Aufprallkraft ab, ist damit nicht belegt; am Viadukt sprechen die Zähler nur schwach dafür.
+- Fest steht: Der Ablauf wird ein anderer. Die Halle bricht später ab und in anderen Portionen (drei große Abbrüche statt acht, der Rest in kleineren); bei Schritt 800 ist der Stand wieder gleich.
+- Ob das gleichwertig ist oder eine Verschlechterung, lässt sich aus diesen Läufen nicht sagen. Das entscheidet ein Vergleich der Einsturzfälle (Hallendach, Turm, Haus, Stadtfälle) mit und ohne Vorgriff an ihren Abnahmen.
