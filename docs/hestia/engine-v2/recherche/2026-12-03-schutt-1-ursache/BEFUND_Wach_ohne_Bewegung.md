@@ -83,3 +83,22 @@ Zähler für den Schrittbericht (neue Felder, Namen frei gewählt):
 - Kein Lauf; alle Zahlen zu den 140 Körpern stammen vom Planer, nicht von mir.
 - Ob der Kontaktgraph auch Paare ohne Berührpunkte der Kachel enthält, habe ich nur aus dem Aufrufcode gefolgert, nicht die Pair-Erzeugung der Broadphase gelesen.
 - `retirement_batch_valid` und `physics.rs` Zeilenangaben mit "~" sind ungefähr.
+
+## Nachtrag des Planers (03.12.2026 abends): Die Halbierung im Lauf geprüft
+
+Eigener WASM-Bau des Stands `87f242df` (SIMD), eine Zeile geändert: Die Halbierung des Budgets ab 80 wachen Körpern (`physics.rs`, Anfang von `step()`) ist abgeschaltet. Viadukt F4, 1.800 Schritte, beide Läufe gleichzeitig. Der Kontrollbau trifft die Prüfsummen des ausgelieferten Kerns. Rohdaten und Bauweg: `rohdaten/n7_halbierung/`.
+
+| Schritt | mit Halbierung: Körper, davon wach | ohne Halbierung: Körper, davon wach | lose Zellen mit / ohne |
+|---|---|---|---|
+| 300 | 157, 149 | 159, 154 | 762 / 4.278 |
+| 600 | 163, 155 | 157, 157 | 6.140 / 23.723 |
+| 900 | 159, 144 | 145, 135 | 17.177 / 28.460 |
+| 1.200 | 151, 139 | 141, 85 | 18.662 / 28.918 |
+| 1.500 | 150, 135 | 141, 91 | 20.615 / 29.008 |
+| 1.800 | 148, 145 | 113, 100 | 23.764 / 30.865 |
+
+- Ohne Halbierung entsteht der lose Schutt früher (23.723 lose Zellen schon in Schritt 600 statt 6.140), und in Schritt 1.200 und 1.500 schlafen viel mehr Körper (56 und 50 statt 12 und 15).
+- Das Problem verschwindet nicht: In Schritt 1.800 sind wieder 100 von 113 Körpern wach.
+- Schrittzeit in Node: Mittel 8,1 statt 8,8 ms, 95-%-Wert 18,3 statt 13,5 ms, größter Schritt 39,5 statt 29,7 ms.
+
+Urteil: Die Halbierung ist ein Glied des Kreises, aber nicht das einzige. Die anderen Glieder (Wecken durch Kachelwechsel, Schlaf nur in ganzen Gruppen) sind damit nicht geprüft.

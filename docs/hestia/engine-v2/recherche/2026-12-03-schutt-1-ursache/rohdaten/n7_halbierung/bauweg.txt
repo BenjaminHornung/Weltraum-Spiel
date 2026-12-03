@@ -1,0 +1,8 @@
+Bauweg (Planer, Cloud, 03.12.2026): Kern von 87f242df als WASM mit SIMD, wie in ../vorgriff_wasm/bauweg.txt beschrieben, ohne Vorgriff.
+Eine Zeile in src/physics.rs am Anfang von step() geaendert:
+  vorher:  let work_available_units = if self.haufen.is_none() && self.rest.previous_awake >= 80 {
+  nachher: let work_available_units = if option_env!("HESTIA_HALBIERUNG_AUS").is_none() && self.haufen.is_none() && self.rest.previous_awake >= 80 {
+Gebaut mit HESTIA_HALBIERUNG_AUS=1: die Halbierung des Budgets ab 80 wachen Koerpern ist abgeschaltet (simd-ohnehalb).
+simd-ctrl ist der unveraenderte Kontrollbau; er trifft die Pruefsummen des ausgelieferten Kerns.
+Messskript: ../vorgriff_wasm/vorgriff_f4.mjs.txt, 1.800 Schritte, beide Laeufe gleichzeitig.
+SHA-256 simd-ohnehalb: 9b387c7208882393796e0f159e473fe63bc6c4a5f6181dbd051ac6716c05f906
