@@ -1,0 +1,60 @@
+Gegenprobe spaltenweise N=10000 Regel=A: (Hoehe inkl. Zelle - Nachbar) > 1, Endneigung <=45 Grad Tie-Break=rotierend: Gesamtzeit(beste von 5)=1.20 ms ; je Zelle=0.120 us ; mittlere Weglaenge=10.06 Spruenge ; max Weg=19 ; Nachbarlesungen=884832 (88.5/Zelle)
+  Flanken spaltenweise: Gipfelhoehe=19 Zellen
+       +x: Randabstand= 19 Spalten (19.0 Zellen) h@25%= 14 h@75%=  6 tan=0.889 Winkel=41.6 Grad
+       -x: Randabstand= 19 Spalten (19.0 Zellen) h@25%= 14 h@75%=  6 tan=0.889 Winkel=41.6 Grad
+       +z: Randabstand= 19 Spalten (19.0 Zellen) h@25%= 14 h@75%=  6 tan=0.889 Winkel=41.6 Grad
+       -z: Randabstand= 19 Spalten (19.0 Zellen) h@25%= 14 h@75%=  6 tan=0.889 Winkel=41.6 Grad
+     +x+z: Randabstand= 19 Spalten (26.9 Zellen) h@25%= 14 h@75%=  6 tan=0.629 Winkel=32.2 Grad
+     +x-z: Randabstand= 19 Spalten (26.9 Zellen) h@25%= 14 h@75%=  6 tan=0.629 Winkel=32.2 Grad
+     -x+z: Randabstand= 19 Spalten (26.9 Zellen) h@25%= 14 h@75%=  6 tan=0.629 Winkel=32.2 Grad
+     -x-z: Randabstand= 19 Spalten (26.9 Zellen) h@25%= 14 h@75%=  6 tan=0.629 Winkel=32.2 Grad
+Gegenprobe spaltenweise N=10000 Regel=A: (Hoehe inkl. Zelle - Nachbar) > 1, Endneigung <=45 Grad Tie-Break=fest: Gesamtzeit(beste von 5)=1.09 ms ; je Zelle=0.109 us ; mittlere Weglaenge=9.83 Spruenge ; max Weg=19 ; Nachbarlesungen=866560 (86.7/Zelle)
+  Flanken spaltenweise: Gipfelhoehe=19 Zellen
+       +x: Randabstand= 19 Spalten (19.0 Zellen) h@25%= 14 h@75%=  5 tan=1.000 Winkel=45.0 Grad
+       -x: Randabstand= 19 Spalten (19.0 Zellen) h@25%= 15 h@75%=  6 tan=1.000 Winkel=45.0 Grad
+       +z: Randabstand= 18 Spalten (18.0 Zellen) h@25%= 14 h@75%=  5 tan=1.000 Winkel=45.0 Grad
+       -z: Randabstand= 19 Spalten (19.0 Zellen) h@25%= 15 h@75%=  6 tan=1.000 Winkel=45.0 Grad
+     +x+z: Randabstand= 18 Spalten (25.5 Zellen) h@25%= 14 h@75%=  5 tan=0.707 Winkel=35.3 Grad
+     +x-z: Randabstand= 19 Spalten (26.9 Zellen) h@25%= 14 h@75%=  6 tan=0.629 Winkel=32.2 Grad
+     -x+z: Randabstand= 18 Spalten (25.5 Zellen) h@25%= 14 h@75%=  5 tan=0.707 Winkel=35.3 Grad
+     -x-z: Randabstand= 19 Spalten (26.9 Zellen) h@25%= 15 h@75%=  6 tan=0.707 Winkel=35.3 Grad
+Gegenprobe spaltenweise N=10000 Regel=B: (Hoehe ohne Zelle - Nachbar) > 1, Endneigung bis 63 Grad Tie-Break=rotierend: Gesamtzeit(beste von 5)=0.96 ms ; je Zelle=0.096 us ; mittlere Weglaenge=7.78 Spruenge ; max Weg=15 ; Nachbarlesungen=702744 (70.3/Zelle)
+  Flanken spaltenweise: Gipfelhoehe=31 Zellen
+       +x: Randabstand= 15 Spalten (15.0 Zellen) h@25%= 23 h@75%=  9 tan=2.000 Winkel=63.4 Grad
+       -x: Randabstand= 15 Spalten (15.0 Zellen) h@25%= 23 h@75%=  9 tan=2.000 Winkel=63.4 Grad
+       +z: Randabstand= 15 Spalten (15.0 Zellen) h@25%= 23 h@75%=  9 tan=2.000 Winkel=63.4 Grad
+       -z: Randabstand= 15 Spalten (15.0 Zellen) h@25%= 23 h@75%=  9 tan=2.000 Winkel=63.4 Grad
+     +x+z: Randabstand= 15 Spalten (21.2 Zellen) h@25%= 23 h@75%=  9 tan=1.414 Winkel=54.7 Grad
+     +x-z: Randabstand= 15 Spalten (21.2 Zellen) h@25%= 23 h@75%=  9 tan=1.414 Winkel=54.7 Grad
+     -x+z: Randabstand= 15 Spalten (21.2 Zellen) h@25%= 23 h@75%=  9 tan=1.414 Winkel=54.7 Grad
+     -x-z: Randabstand= 15 Spalten (21.2 Zellen) h@25%= 23 h@75%=  9 tan=1.414 Winkel=54.7 Grad
+Gegenprobe spaltenweise N=80000 Regel=A: (Hoehe inkl. Zelle - Nachbar) > 1, Endneigung <=45 Grad Tie-Break=rotierend: Gesamtzeit(beste von 5)=17.67 ms ; je Zelle=0.221 us ; mittlere Weglaenge=19.69 Spruenge ; max Weg=39 ; Nachbarlesungen=13239536 (165.5/Zelle)
+  Flanken spaltenweise: Gipfelhoehe=39 Zellen
+       +x: Randabstand= 39 Spalten (39.0 Zellen) h@25%= 29 h@75%= 10 tan=1.000 Winkel=45.0 Grad
+       -x: Randabstand= 39 Spalten (39.0 Zellen) h@25%= 29 h@75%= 10 tan=1.000 Winkel=45.0 Grad
+       +z: Randabstand= 39 Spalten (39.0 Zellen) h@25%= 29 h@75%= 10 tan=1.000 Winkel=45.0 Grad
+       -z: Randabstand= 39 Spalten (39.0 Zellen) h@25%= 29 h@75%= 10 tan=1.000 Winkel=45.0 Grad
+     +x+z: Randabstand= 39 Spalten (55.2 Zellen) h@25%= 29 h@75%= 10 tan=0.707 Winkel=35.3 Grad
+     +x-z: Randabstand= 39 Spalten (55.2 Zellen) h@25%= 29 h@75%= 10 tan=0.707 Winkel=35.3 Grad
+     -x+z: Randabstand= 39 Spalten (55.2 Zellen) h@25%= 29 h@75%= 10 tan=0.707 Winkel=35.3 Grad
+     -x-z: Randabstand= 39 Spalten (55.2 Zellen) h@25%= 29 h@75%= 10 tan=0.707 Winkel=35.3 Grad
+Gegenprobe spaltenweise N=80000 Regel=A: (Hoehe inkl. Zelle - Nachbar) > 1, Endneigung <=45 Grad Tie-Break=fest: Gesamtzeit(beste von 5)=17.09 ms ; je Zelle=0.214 us ; mittlere Weglaenge=19.64 Spruenge ; max Weg=39 ; Nachbarlesungen=13209416 (165.1/Zelle)
+  Flanken spaltenweise: Gipfelhoehe=39 Zellen
+       +x: Randabstand= 38 Spalten (38.0 Zellen) h@25%= 29 h@75%= 10 tan=1.000 Winkel=45.0 Grad
+       -x: Randabstand= 39 Spalten (39.0 Zellen) h@25%= 29 h@75%= 10 tan=1.000 Winkel=45.0 Grad
+       +z: Randabstand= 38 Spalten (38.0 Zellen) h@25%= 29 h@75%= 10 tan=1.000 Winkel=45.0 Grad
+       -z: Randabstand= 39 Spalten (39.0 Zellen) h@25%= 29 h@75%= 10 tan=1.000 Winkel=45.0 Grad
+     +x+z: Randabstand= 38 Spalten (53.7 Zellen) h@25%= 29 h@75%= 10 tan=0.707 Winkel=35.3 Grad
+     +x-z: Randabstand= 38 Spalten (53.7 Zellen) h@25%= 29 h@75%= 10 tan=0.707 Winkel=35.3 Grad
+     -x+z: Randabstand= 38 Spalten (53.7 Zellen) h@25%= 29 h@75%= 10 tan=0.707 Winkel=35.3 Grad
+     -x-z: Randabstand= 39 Spalten (55.2 Zellen) h@25%= 29 h@75%= 11 tan=0.670 Winkel=33.8 Grad
+Gegenprobe spaltenweise N=80000 Regel=B: (Hoehe ohne Zelle - Nachbar) > 1, Endneigung bis 63 Grad Tie-Break=rotierend: Gesamtzeit(beste von 5)=14.46 ms ; je Zelle=0.181 us ; mittlere Weglaenge=15.59 Spruenge ; max Weg=31 ; Nachbarlesungen=10615088 (132.7/Zelle)
+  Flanken spaltenweise: Gipfelhoehe=62 Zellen
+       +x: Randabstand= 31 Spalten (31.0 Zellen) h@25%= 46 h@75%= 16 tan=2.000 Winkel=63.4 Grad
+       -x: Randabstand= 31 Spalten (31.0 Zellen) h@25%= 46 h@75%= 16 tan=2.000 Winkel=63.4 Grad
+       +z: Randabstand= 31 Spalten (31.0 Zellen) h@25%= 46 h@75%= 16 tan=2.000 Winkel=63.4 Grad
+       -z: Randabstand= 31 Spalten (31.0 Zellen) h@25%= 46 h@75%= 16 tan=2.000 Winkel=63.4 Grad
+     +x+z: Randabstand= 31 Spalten (43.8 Zellen) h@25%= 46 h@75%= 16 tan=1.414 Winkel=54.7 Grad
+     +x-z: Randabstand= 31 Spalten (43.8 Zellen) h@25%= 46 h@75%= 16 tan=1.414 Winkel=54.7 Grad
+     -x+z: Randabstand= 31 Spalten (43.8 Zellen) h@25%= 46 h@75%= 16 tan=1.414 Winkel=54.7 Grad
+     -x-z: Randabstand= 31 Spalten (43.8 Zellen) h@25%= 46 h@75%= 16 tan=1.414 Winkel=54.7 Grad

@@ -1,0 +1,27 @@
+=== unlimited: Zellen=2500 Schritte_gelaufen=153 letzte_Quell-Landung(Mehrzellpaket)=112 letzte_Landung_irgendeines_Pakets=153 Ruhe_Schritt=153 nach_letzter_Quell-Landung=41
+Einheiten gesamt (Rueckgabe advance) = 380627 ; Summe der Zaehler = 380627 ; Rest(Sonstiges, z.B. share-=1 in deposits) = 0
+  Flug (Pop je Paket-Schritt)                             17040     6.82/Zelle    4.5%
+  Direktablage try_place_supported                         1939     0.78/Zelle    0.5%
+  Ablagesuche: Startplatz frei                                0     0.00/Zelle    0.0%
+  Ablagesuche: Edit-Pruefungen                                0     0.00/Zelle    0.0%
+  Ablagesuche: Zellbesuche (BFS)                           7802     3.12/Zelle    2.0%
+  Ground: Pop aus active (Wecken)                         70361    28.14/Zelle   18.5%
+  Ground: Rutsch-Probeneinheiten                         283485   113.39/Zelle   74.5%
+  Sonstiges (Rest)                                            0     0.00/Zelle    0.0%
+  Ground-Pops: gone=0 fall=1879 floor=603 slide-Start=67879
+  Slides: Sprung=10507 (Einh 44800; 4.26/Slide) stabil=57372 (Einh 306564; 5.34/Slide) blockiert=0 (Einh 0) unterbrochen=0 (Einh 0)
+  enqueue-Erfolge gesamt=70361 (davon je Sprung ~ 6.7)
+Zeit ns: Schritt gesamt=71.6 ms; Flug=0.0 (incl. Direktablage 0.0); Ablagesuche=0.0; Ground(Rutschen+Fallen)=0.0
+  Ground-Zeit aufgeteilt (ms): Pop+Stuetzpruefung=0.0 Rutsch-Proben=0.0 Sprung(remove+insert+enqueue)=0.0 Fall(remove+neues Paket)=0.0
+Wand-Zeit Lauf (incl. Messoverhead, Snapshot) = 173.8 ms
+Ablagen gesamt=4379 (1.752/Zelle)  Spruenge=10507 (4.203/Zelle)  Faelle(wieder Flugpaket)=1879 (0.752/Zelle)
+  Faelle: nach unterstuetzungsloser Ablage=827 nach Wegrutschen der Unterlage=1052
+  Ablagen an freiem, nicht unterstuetztem Platz = 1615 (Suchablagen: start=0 found=3521); Direktablage ok=858 fehl(->Warteschlange)=1081
+Flugpakete: Start=60 + Faelle=1879 = 1939 ; Treffer=1939 davon Ein-Zellen=1879 (96.9%) ; Zellen/Treffer=2.26
+  Treffer-Groessen [1,2,3-4,5-8,9-16,17-32,33-63,64]: [1879, 0, 0, 0, 0, 0, 60, 0]
+Zell-Identitaeten (Lineages)=2500 ; Ablagen/Zelle mean=1.752 max=10 ; Spruenge mean=4.203 max=11 ; Faelle mean=0.752 max=9
+  Verteilung Spruenge je Zelle (0..10, >=11): [196, 248, 291, 293, 340, 294, 311, 257, 159, 82, 26, 3]
+  Verteilung Faelle je Zelle (0..6, >=7): [1426, 612, 242, 135, 58, 20, 5, 2]
+  Zellen mit >=1 Sprung: 2304 (92.2%) ; Spruenge dort mean=4.56 median=4 p90=8 p99=10
+Ablagesuche: Besuche je erfolgreicher Ablage mean=2.22 max=76 (n=3521) ; log2-Histogramm(0,1,2-3,4-7,..): [0, 2433, 602, 363, 86, 26, 9, 2, 0, 0, 0, 0, 0, 0, 0, 0]
+  Suchstarts/-neustarts gesamt=461 davon erster Start (neuer Slot)=461 durch Aenderung in gesehener Menge=0 (dabei verworfene gesehene Zellen=0) durch Edit-Verlauf-Ueberlauf=0 ; Enclosed-Ereignisse=0

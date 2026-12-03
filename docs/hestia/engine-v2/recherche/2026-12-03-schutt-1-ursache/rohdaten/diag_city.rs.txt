@@ -1,0 +1,51 @@
+use crate::physics::{Edit, World};
+
+struct Case { name: &'static str, edits: &'static [(u64, [i32; 3], u32, f32)], steps: u64 }
+
+fn run(case: &Case, bytes: &[u8]) {
+    let mut world = World::city_view(17845293, bytes).expect("city loads");
+    let _ = world.take_changes();
+    let mut times = Vec::new(); let mut own = Vec::new();
+    let (mut first_move, mut rest_from) = (0u64, 0u64);
+    let mut max_units = 0usize; let mut max_wait = 0u64; let mut max_packets = 0usize; let mut max_active = 0usize;
+    let mut returned_total = 0usize; let mut loose_units = 0usize; let mut bal_err = 0usize; let mut last = None; let mut over = 0usize;
+    eprintln!("\n=== {}", case.name);
+    for step in 1..=case.steps {
+        for (at, c, r, imp) in case.edits { if *at == step { world.submit(Edit::Sphere { center: *c, radius: *r, impulse: *imp }); } }
+        let rep = world.step();
+        returned_total += rep.returned_bodies;
+        let _ = world.take_changes();
+        times.push(rep.total_ms); own.push(rep.total_ms - rep.physics_ms);
+        if rep.moving_bodies > 0 && first_move == 0 { first_move = rep.step; }
+        let quiet = rep.active_bodies == 0 && rep.release_queue_length == 0 && rep.flight_packets == 0 && rep.loose_active_cells == 0 && rep.body_count == 0;
+        if quiet { if rest_from == 0 { rest_from = rep.step; } } else { rest_from = 0; }
+        max_units = max_units.max(rep.work_units); if rep.work_units > rep.work_budget_units { over += 1; }
+        max_wait = max_wait.max(rep.oldest_packet_wait_steps); max_packets = max_packets.max(rep.flight_packets); max_active = max_active.max(rep.loose_active_cells);
+        loose_units += rep.loose_work_units;
+        let sum = rep.terrain_cells + rep.loose_cells + rep.body_cells + rep.particle_cells + rep.direct_removed_cells_total + rep.unspawned_cells + rep.implicit_lost_cells_total;
+        if sum != rep.initial_cells { bal_err += 1; if bal_err < 3 { eprintln!("  !! Bilanz Schritt {}: {} != {}", rep.step, sum, rep.initial_cells); } }
+        if step % 600 == 0 || (step >= 1500 && step < 1504) { eprintln!("    Einheiten Schritt {}: verfuegbar {} benutzt {} | Eingriff {} Stand {} Zusammenhang {} Koerperplan {} Rueckfuehrung {} Rueckf.-Kollider {} Schutt {} unklassifiziert {} | blockierte Rueckfuehrungen {} aktive Koerper {} bewegte {} zurueckgefuehrt {}", rep.step, rep.work_available_units, rep.work_units, rep.edit_work_units, rep.stability_work_units, rep.connectivity_work_units, rep.body_plan_work_units, rep.return_work_units, rep.return_collider_work_units, rep.loose_work_units, rep.unclassified_work_units, rep.return_budget_blocked_bodies, rep.active_bodies, rep.moving_bodies, rep.returned_bodies); }
+        if step % 600 == 0 { eprintln!("    Rueckfuehrung bis Schritt {}: Vorbereitungen begonnen {} verworfen {} | Koerper zurueckgefuehrt gesamt {}", rep.step, crate::physics::DIAG_BATCH_BEGUN.load(std::sync::atomic::Ordering::Relaxed), crate::physics::DIAG_BATCH_DISCARDED.load(std::sync::atomic::Ordering::Relaxed), returned_total); }
+        if step % 600 == 0 { eprintln!("  Schritt {:5}: fest {} lose {} (aktiv {}) Koerper {} ({} Z.) Pakete {} ({} Z.) aeltestes Paket {} | Einheiten {} davon Schutt {} | {:.2} ms", rep.step, rep.terrain_cells, rep.loose_cells, rep.loose_active_cells, rep.body_count, rep.body_cells, rep.flight_packets, rep.particle_cells, rep.oldest_packet_wait_steps, rep.work_units, rep.loose_work_units, rep.total_ms); }
+        last = Some(rep);
+    }
+    let rep = last.unwrap();
+    times.sort_by(|a, b| a.partial_cmp(b).unwrap()); own.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let p = |v: &Vec<f64>, q: f64| v[((v.len() as f64 - 1.0) * q) as usize];
+    eprintln!("  Ende Schritt {}: fest {} lose {} Koerper {} ({}) Paketzellen {} direkt {} verloren {} | Bilanzfehler {} | ueber Budget {} | Einheiten max {} | Schutt-Einheiten gesamt {}",
+        rep.step, rep.terrain_cells, rep.loose_cells, rep.body_count, rep.body_cells, rep.particle_cells, rep.direct_removed_cells_total, rep.implicit_lost_cells_total, bal_err, over, max_units, loose_units);
+    eprintln!("  erste Bewegung {} | Ruhe ab {} | Pakete max {} | aktive lose Zellen max {} | aeltestes Paket max {} Schritte", first_move, rest_from, max_packets, max_active, max_wait);
+    eprintln!("  Zeit: p50 {:.2} p95 {:.2} max {:.1} ms | eigene Zeit p95 {:.2} p99.9 {:.2} max {:.2} | Pruefsumme {}", p(&times, 0.5), p(&times, 0.95), times[times.len()-1], p(&own, 0.95), p(&own, 0.999), own[own.len() - 1], world.state_hash());
+}
+
+#[test]
+fn diag_city_cases() {
+    let bytes = include_bytes!("../../../apps/weltraum-browser/src/engine-v2/city/city-block.bin");
+    let want = std::env::var("FALL").unwrap_or_default();
+    let steps: u64 = std::env::var("SCHRITTE").ok().and_then(|s| s.parse().ok()).unwrap_or(3000);
+    let cases = [
+        Case { name: "F4 Viadukt", edits: &[(30, [238, 40, 266], 10, 2.0)], steps },
+        Case { name: "F5 Containerstapel", edits: &[(30, [388, 22, 412], 14, 2.0), (90, [388, 22, 443], 14, 2.0)], steps },
+    ];
+    for case in &cases { if want.is_empty() || case.name.starts_with(&want) { run(case, bytes); } }
+}

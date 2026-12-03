@@ -1,0 +1,577 @@
+//! Reine Messzaehler fuer die Schuttschicht-Analyse (nur Test-Build, aendert kein Verhalten).
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::time::Instant;
+
+use crate::material::{STONE, material};
+use crate::rubble::{MAX_PACKET_CELLS, Rubble, RubbleChange, fixed_acceleration};
+use crate::structure::Cell;
+
+pub(crate) const N: usize = 60;
+pub(crate) const E_RESET_FIRST: usize = 53;
+pub(crate) const E_RESET_EDIT: usize = 54;
+pub(crate) const E_RESET_LAG: usize = 55;
+pub(crate) const W_RESET_SEEN: usize = 56;
+pub(crate) const T_G_POP: usize = 48;
+pub(crate) const T_G_SLIDE: usize = 49;
+pub(crate) const T_G_MOVE: usize = 50;
+pub(crate) const T_G_FALL: usize = 51;
+pub(crate) const E_LAST_MULTI_HIT: usize = 52;
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+pub(crate) static COUNT: AtomicBool = AtomicBool::new(true);
+pub(crate) static TIME: AtomicBool = AtomicBool::new(true);
+pub(crate) fn counting() -> bool { COUNT.load(Relaxed) }
+pub(crate) fn timing() -> bool { TIME.load(Relaxed) }
+pub(crate) fn addt(k: usize, n: u64) { S.with(|s| s.borrow_mut().c[k] += n); }
+pub(crate) struct Mark(Option<Instant>);
+impl Mark {
+    pub(crate) fn new() -> Self { Mark(timing().then(Instant::now)) }
+    pub(crate) fn lap(&mut self, k: usize) {
+        if let Some(prev) = self.0 {
+            let now = Instant::now();
+            addt(k, (now - prev).as_nanos() as u64);
+            self.0 = Some(now);
+        }
+    }
+}
+pub(crate) fn slide_start() {
+    if !counting() { return; }
+    S.with(|s| { let mut s = s.borrow_mut(); s.c[U_POP] += 1; s.cur_slide = 1; });
+}
+pub(crate) fn slide_unit() {
+    if !counting() { return; }
+    S.with(|s| { let mut s = s.borrow_mut(); s.c[U_PROBE] += 1; s.cur_slide += 1; });
+}
+pub(crate) fn slide_end(ev: usize, un: usize) {
+    if !counting() { return; }
+    S.with(|s| { let mut s = s.borrow_mut(); s.c[ev] += 1; let u = s.cur_slide; s.c[un] += u; s.cur_slide = 0; });
+}
+// Einheiten
+pub(crate) const U_FLIGHT: usize = 0; // je Paket-Pop in advance_flight (1 Einheit)
+pub(crate) const U_PLACE: usize = 1; // try_place_supported
+pub(crate) const U_DEP_START: usize = 2; // deposit: freier Startplatz
+pub(crate) const U_DEP_EDIT: usize = 3; // deposit: Edit-Pruefungen
+pub(crate) const U_DEP_FIND: usize = 4; // deposit: Suchbesuche
+pub(crate) const U_POP: usize = 5; // Ground: Pop aus active
+pub(crate) const U_PROBE: usize = 6; // Ground: Rutsch-Probe-Einheiten (4 Proben je Einheit)
+// Ereignisse
+pub(crate) const E_SWEEP_POP: usize = 7;
+pub(crate) const E_HIT: usize = 8;
+pub(crate) const E_PLACE_OK: usize = 9;
+pub(crate) const E_PLACE_FAIL: usize = 10; // Treffer, Direktplatz scheitert -> Warteschlange
+pub(crate) const E_DEP_FOUND: usize = 11;
+pub(crate) const E_DEP_START: usize = 12;
+pub(crate) const E_DEP_RESET: usize = 13;
+pub(crate) const E_DEP_UNSUPP: usize = 14; // abgelegt an freiem, nicht unterstuetztem Platz
+pub(crate) const E_POP_GONE: usize = 15;
+pub(crate) const E_POP_FALL: usize = 16;
+pub(crate) const E_POP_FLOOR: usize = 17;
+pub(crate) const E_POP_SLIDE: usize = 18;
+pub(crate) const E_SLIDE_MOVE: usize = 19;
+pub(crate) const E_SLIDE_STABLE: usize = 20;
+pub(crate) const E_SLIDE_BLOCKED: usize = 21;
+pub(crate) const E_SLIDE_INTR: usize = 22;
+pub(crate) const E_ENQ_OPENED: usize = 23; // erfolgreiche enqueue() aus opened()
+pub(crate) const E_ENQ_INSERT: usize = 24;
+pub(crate) const E_FALL_UNSUPP_INSERT: usize = 25; // Fall einer unterstuetzungslos abgelegten Zelle
+pub(crate) const E_FALL_REMOVAL: usize = 26; // Fall nach Wegrutschen der Unterlage
+pub(crate) const E_FALL_MOVED_UNSUPP: usize = 27;
+pub(crate) const E_LAST_HIT_STEP: usize = 28;
+pub(crate) const E_DEPOSIT: usize = 29; // alle Ablagen (place+deposit)
+pub(crate) const E_MOVE: usize = 30;
+pub(crate) const E_FALL: usize = 31;
+pub(crate) const E_LAUNCH_PACKETS: usize = 32;
+pub(crate) const U_SLIDE_MOVE: usize = 33; // Einheiten (pop+probe) der Slides, die mit Sprung endeten
+pub(crate) const U_SLIDE_STABLE: usize = 34;
+pub(crate) const U_SLIDE_BLOCKED: usize = 35;
+pub(crate) const U_SLIDE_INTR: usize = 36;
+pub(crate) const V_SUM: usize = 37; // Besuche je erfolgreicher Ablage (Summe)
+pub(crate) const V_CNT: usize = 38;
+pub(crate) const V_MAX: usize = 39;
+pub(crate) const T_FLIGHT: usize = 40; // ns
+pub(crate) const T_DEPOSITS: usize = 41;
+pub(crate) const T_GROUND: usize = 42;
+pub(crate) const T_PLACE: usize = 43;
+pub(crate) const T_STEP: usize = 44;
+pub(crate) const E_HIT_CELLS: usize = 45;
+pub(crate) const E_HIT_SINGLE: usize = 46;
+pub(crate) const E_ENCLOSED: usize = 47;
+
+#[derive(Default, Clone)]
+pub(crate) struct Stat {
+    pub deposits: u32,
+    pub moves: u32,
+    pub falls: u32,
+    pub last_unsupported: bool,
+    pub from_move_unsupported: bool,
+}
+
+pub(crate) struct State {
+    pub c: [u64; N],
+    pub ids: HashMap<Cell, u32>,
+    pub stats: Vec<Stat>,
+    pub pending: u32,
+    pub pending_is_move: bool,
+    pub pending_unsupp: bool,
+    pub last_removed: u32,
+    pub cur_slide: u64,
+    pub hit_hist: [u64; 8],
+    pub vis_hist: [u64; 24],
+}
+
+impl State {
+    fn new() -> Self {
+        State { c: [0; N], ids: HashMap::new(), stats: vec![Stat::default()], pending: 0, pending_is_move: false,
+            pending_unsupp: false, last_removed: 0, cur_slide: 0, hit_hist: [0; 8], vis_hist: [0; 24] }
+    }
+}
+
+thread_local! {
+    pub(crate) static S: RefCell<State> = RefCell::new(State::new());
+}
+
+pub(crate) fn add(k: usize, n: u64) { if !counting() { return; } S.with(|s| s.borrow_mut().c[k] += n); }
+pub(crate) fn set(k: usize, n: u64) { if !counting() { return; } S.with(|s| s.borrow_mut().c[k] = n); }
+pub(crate) fn max(k: usize, n: u64) { S.with(|s| { let c = &mut s.borrow_mut().c[k]; *c = (*c).max(n) }); }
+pub(crate) fn reset() { S.with(|s| *s.borrow_mut() = State::new()); }
+
+pub(crate) fn set_pending(id: u32, is_move: bool) {
+    if !counting() { return; }
+    S.with(|s| { let mut s = s.borrow_mut(); s.pending = id; s.pending_is_move = is_move; s.pending_unsupp = false; });
+}
+pub(crate) fn set_pending_unsupp(u: bool) { if !counting() { return; } S.with(|s| s.borrow_mut().pending_unsupp = u); }
+pub(crate) fn last_removed() -> u32 { S.with(|s| s.borrow().last_removed) }
+
+pub(crate) fn on_insert(cell: Cell) {
+    if !counting() { return; }
+    S.with(|s| {
+        let mut s = s.borrow_mut();
+        let mut id = s.pending;
+        if id == 0 {
+            s.stats.push(Stat::default());
+            id = (s.stats.len() - 1) as u32;
+        }
+        let (mv, un) = (s.pending_is_move, s.pending_unsupp);
+        let st = &mut s.stats[id as usize];
+        if mv { st.moves += 1; st.from_move_unsupported = false; } else { st.deposits += 1; }
+        st.last_unsupported = un;
+        s.pending = 0;
+        s.pending_is_move = false;
+        s.pending_unsupp = false;
+        s.ids.insert(cell, id);
+        if mv { s.c[E_MOVE] += 1 } else { s.c[E_DEPOSIT] += 1 }
+    });
+}
+pub(crate) fn on_remove(cell: Cell) {
+    if !counting() { return; }
+    S.with(|s| { let mut s = s.borrow_mut(); s.last_removed = s.ids.remove(&cell).unwrap_or(0); });
+}
+pub(crate) fn on_fall() {
+    if !counting() { return; }
+    S.with(|s| {
+        let mut s = s.borrow_mut();
+        let id = s.last_removed as usize;
+        s.c[E_FALL] += 1;
+        let un = s.stats[id].last_unsupported;
+        s.stats[id].falls += 1;
+        if un { s.c[E_FALL_UNSUPP_INSERT] += 1 } else { s.c[E_FALL_REMOVAL] += 1 }
+    });
+}
+pub(crate) fn hit_size(cells: u32) {
+    if !counting() { return; }
+    S.with(|s| {
+        let mut s = s.borrow_mut();
+        s.c[E_HIT] += 1;
+        s.c[E_HIT_CELLS] += u64::from(cells);
+        if cells == 1 { s.c[E_HIT_SINGLE] += 1 }
+        let b = match cells { 1 => 0, 2 => 1, 3..=4 => 2, 5..=8 => 3, 9..=16 => 4, 17..=32 => 5, 33..=63 => 6, _ => 7 };
+        s.hit_hist[b] += 1;
+    });
+}
+pub(crate) fn visit_sample(v: u64) {
+    if !counting() { return; }
+    S.with(|s| {
+        let mut s = s.borrow_mut();
+        s.c[V_SUM] += v;
+        s.c[V_CNT] += 1;
+        if v > s.c[V_MAX] { s.c[V_MAX] = v }
+        let b = (64 - v.leading_zeros() as usize).min(23);
+        s.vis_hist[b] += 1;
+    });
+}
+
+pub(crate) struct Timer(Option<Instant>, usize);
+impl Timer {
+    pub(crate) fn start(k: usize) -> Self { Timer(timing().then(Instant::now), k) }
+}
+impl Drop for Timer {
+    fn drop(&mut self) { if let Some(t) = self.0 { addt(self.1, t.elapsed().as_nanos() as u64); } }
+}
+
+// ------------------------------------------------------------------------------------------
+
+const DT: f32 = 1.0 / 60.0;
+const INPUT_STEPS: u64 = 60;
+
+pub(crate) struct RunResult {
+    pub hash: String,
+    pub heights: Vec<i32>,
+    pub final_packets: usize,
+    pub final_loose: usize,
+    pub last_multi: u64,
+    pub steps_total: u64,
+    pub last_hit: u64,
+    pub rest_step: u64,
+    pub units: u64,
+    pub series: Vec<([u64; N], u64, usize, usize, usize)>, // counters, units this step, loose, packets(count), active
+    pub wall_ms: f64,
+}
+
+/// Punktquelle wie RubbleProbe (nativ, ohne Weltschritt).
+pub(crate) fn run_point_source(cells: u32, budget: usize, max_steps: u64, stop_at_rest: bool) -> RunResult {
+    reset();
+    let mut rubble = Rubble::default();
+    let mut series = Vec::new();
+    let mut units_total = 0u64;
+    let count = u64::from(cells);
+    let mut rest_step = 0;
+    let wall = Instant::now();
+    let mut step = 0u64;
+    while step < max_steps {
+        step += 1;
+        let t0 = Instant::now();
+        if step <= INPUT_STEPS {
+            let injected = count * step.min(INPUT_STEPS) / INPUT_STEPS;
+            let mut n = (injected - count * (step - 1) / INPUT_STEPS) as u32;
+            while n > 0 {
+                let packet = n.min(MAX_PACKET_CELLS);
+                rubble.launch(STONE, packet, [0.0625, 5., 0.0625], [0.; 3], DT, step);
+                add(E_LAUNCH_PACKETS, 1);
+                n -= packet;
+            }
+        }
+        let units = rubble.advance(
+            step, 0, fixed_acceleration([0., -9.81, 0.], DT), |_| false,
+            |id| material(id).repose_slope_squared_ppm().unwrap(), budget,
+            |_: RubbleChange| {},
+        );
+        addt(T_STEP, t0.elapsed().as_nanos() as u64);
+        units_total += units as u64;
+        let snap = S.with(|s| s.borrow().c);
+        series.push((snap, units as u64, rubble.ground.len(), rubble.packet_count(), rubble.ground.active_len()));
+        if step >= INPUT_STEPS && rubble.packet_count() == 0 && rubble.ground.active_len() == 0 {
+            rest_step = step;
+            if stop_at_rest { break; }
+        }
+    }
+    let last_hit = S.with(|s| s.borrow().c[E_LAST_HIT_STEP]);
+    // Rest-Zaehlung nachpruefen
+    assert_eq!(rubble.ground.len() + rubble.particle_cells(), cells as usize);
+    let wall_ms_end = wall.elapsed().as_secs_f64() * 1e3;
+    let mut heights = vec![0i32; GW * GW];
+    for x in 0..GW as i32 { for z in 0..GW as i32 {
+        for y in (0..200).rev() {
+            if rubble.ground.material(Cell([x - GO, y, z - GO])).is_some() { heights[(x as usize) * GW + z as usize] = y + 1; break; }
+        }
+    } }
+    let mut hh = crate::checksum::Checksum::default();
+    rubble.hash_into(&mut hh);
+    RunResult { hash: format!("{:?}", hh.finish()), heights, final_packets: rubble.packet_count(), final_loose: rubble.ground.len(), last_multi: S.with(|s| s.borrow().c[E_LAST_MULTI_HIT]), steps_total: step, last_hit, rest_step, units: units_total, series, wall_ms: wall_ms_end }
+}
+
+const OUT: &str = "/tmp/claude-0/-home-user-weltraum-spiel/532d35fb-4b28-5c56-97e3-db5ac54fb2ae/scratchpad/work/schutt1_diag";
+
+fn report(label: &str, cells: u32, r: &RunResult) {
+    use std::fmt::Write;
+    let n = f64::from(cells);
+    let c = S.with(|s| s.borrow().c);
+    let (hit_hist, vis_hist, stats) = S.with(|s| { let s = s.borrow(); (s.hit_hist, s.vis_hist, s.stats.clone()) });
+    let mut o = String::new();
+    writeln!(o, "=== {label}: Zellen={cells} Schritte_gelaufen={} letzte_Quell-Landung(Mehrzellpaket)={} letzte_Landung_irgendeines_Pakets={} Ruhe_Schritt={} nach_letzter_Quell-Landung={}",
+        r.steps_total, r.last_multi, r.last_hit, r.rest_step, r.rest_step.saturating_sub(r.last_multi)).unwrap();
+    let ground_u = c[U_POP] + c[U_PROBE];
+    let dep_u = c[U_DEP_START] + c[U_DEP_EDIT] + c[U_DEP_FIND];
+    let sum_known = c[U_FLIGHT] + c[U_PLACE] + dep_u + ground_u;
+    writeln!(o, "Einheiten gesamt (Rueckgabe advance) = {} ; Summe der Zaehler = {} ; Rest(Sonstiges, z.B. share-=1 in deposits) = {}",
+        r.units, sum_known, r.units as i64 - sum_known as i64).unwrap();
+    let row = |o: &mut String, name: &str, u: u64| {
+        writeln!(o, "  {name:<48} {u:>12}  {:>7.2}/Zelle  {:>5.1}%", u as f64 / n, 100.0 * u as f64 / r.units as f64).unwrap();
+    };
+    row(&mut o, "Flug (Pop je Paket-Schritt)", c[U_FLIGHT]);
+    row(&mut o, "Direktablage try_place_supported", c[U_PLACE]);
+    row(&mut o, "Ablagesuche: Startplatz frei", c[U_DEP_START]);
+    row(&mut o, "Ablagesuche: Edit-Pruefungen", c[U_DEP_EDIT]);
+    row(&mut o, "Ablagesuche: Zellbesuche (BFS)", c[U_DEP_FIND]);
+    row(&mut o, "Ground: Pop aus active (Wecken)", c[U_POP]);
+    row(&mut o, "Ground: Rutsch-Probeneinheiten", c[U_PROBE]);
+    row(&mut o, "Sonstiges (Rest)", (r.units as i64 - sum_known as i64).max(0) as u64);
+    writeln!(o, "  Ground-Pops: gone={} fall={} floor={} slide-Start={}", c[E_POP_GONE], c[E_POP_FALL], c[E_POP_FLOOR], c[E_POP_SLIDE]).unwrap();
+    writeln!(o, "  Slides: Sprung={} (Einh {}; {:.2}/Slide) stabil={} (Einh {}; {:.2}/Slide) blockiert={} (Einh {}) unterbrochen={} (Einh {})",
+        c[E_SLIDE_MOVE], c[U_SLIDE_MOVE], c[U_SLIDE_MOVE] as f64 / c[E_SLIDE_MOVE].max(1) as f64,
+        c[E_SLIDE_STABLE], c[U_SLIDE_STABLE], c[U_SLIDE_STABLE] as f64 / c[E_SLIDE_STABLE].max(1) as f64,
+        c[E_SLIDE_BLOCKED], c[U_SLIDE_BLOCKED], c[E_SLIDE_INTR], c[U_SLIDE_INTR]).unwrap();
+    writeln!(o, "  enqueue-Erfolge gesamt={} (davon je Sprung ~ {:.1})", c[E_ENQ_OPENED], c[E_ENQ_OPENED] as f64 / c[E_MOVE].max(1) as f64).unwrap();
+    writeln!(o, "Zeit ns: Schritt gesamt={:.1} ms; Flug={:.1} (incl. Direktablage {:.1}); Ablagesuche={:.1}; Ground(Rutschen+Fallen)={:.1}",
+        c[T_STEP] as f64 / 1e6, c[T_FLIGHT] as f64 / 1e6, c[T_PLACE] as f64 / 1e6, c[T_DEPOSITS] as f64 / 1e6, c[T_GROUND] as f64 / 1e6).unwrap();
+    writeln!(o, "  Ground-Zeit aufgeteilt (ms): Pop+Stuetzpruefung={:.1} Rutsch-Proben={:.1} Sprung(remove+insert+enqueue)={:.1} Fall(remove+neues Paket)={:.1}",
+        c[T_G_POP] as f64 / 1e6, c[T_G_SLIDE] as f64 / 1e6, c[T_G_MOVE] as f64 / 1e6, c[T_G_FALL] as f64 / 1e6).unwrap();
+    writeln!(o, "Wand-Zeit Lauf (incl. Messoverhead, Snapshot) = {:.1} ms", r.wall_ms).unwrap();
+    writeln!(o, "Ablagen gesamt={} ({:.3}/Zelle)  Spruenge={} ({:.3}/Zelle)  Faelle(wieder Flugpaket)={} ({:.3}/Zelle)",
+        c[E_DEPOSIT], c[E_DEPOSIT] as f64 / n, c[E_MOVE], c[E_MOVE] as f64 / n, c[E_FALL], c[E_FALL] as f64 / n).unwrap();
+    writeln!(o, "  Faelle: nach unterstuetzungsloser Ablage={} nach Wegrutschen der Unterlage={}", c[E_FALL_UNSUPP_INSERT], c[E_FALL_REMOVAL]).unwrap();
+    writeln!(o, "  Ablagen an freiem, nicht unterstuetztem Platz = {} (Suchablagen: start={} found={}); Direktablage ok={} fehl(->Warteschlange)={}",
+        c[E_DEP_UNSUPP], c[E_DEP_START], c[E_DEP_FOUND], c[E_PLACE_OK], c[E_PLACE_FAIL]).unwrap();
+    writeln!(o, "Flugpakete: Start={} + Faelle={} = {} ; Treffer={} davon Ein-Zellen={} ({:.1}%) ; Zellen/Treffer={:.2}",
+        c[E_LAUNCH_PACKETS], c[E_FALL], c[E_LAUNCH_PACKETS] + c[E_FALL], c[E_HIT], c[E_HIT_SINGLE],
+        100.0 * c[E_HIT_SINGLE] as f64 / c[E_HIT].max(1) as f64, c[E_HIT_CELLS] as f64 / c[E_HIT].max(1) as f64).unwrap();
+    writeln!(o, "  Treffer-Groessen [1,2,3-4,5-8,9-16,17-32,33-63,64]: {:?}", hit_hist).unwrap();
+    // pro Zelle (Lineage)
+    let live: Vec<&Stat> = stats.iter().skip(1).collect();
+    let ln = live.len().max(1) as f64;
+    let maxd = live.iter().map(|s| s.deposits).max().unwrap_or(0);
+    let maxm = live.iter().map(|s| s.moves).max().unwrap_or(0);
+    let maxf = live.iter().map(|s| s.falls).max().unwrap_or(0);
+    let sd: u64 = live.iter().map(|s| u64::from(s.deposits)).sum();
+    let sm: u64 = live.iter().map(|s| u64::from(s.moves)).sum();
+    let sf: u64 = live.iter().map(|s| u64::from(s.falls)).sum();
+    writeln!(o, "Zell-Identitaeten (Lineages)={} ; Ablagen/Zelle mean={:.3} max={} ; Spruenge mean={:.3} max={} ; Faelle mean={:.3} max={}",
+        live.len(), sd as f64 / ln, maxd, sm as f64 / ln, maxm, sf as f64 / ln, maxf).unwrap();
+    let mut mh = [0u64; 12];
+    let mut fh = [0u64; 8];
+    for s in &live { mh[(s.moves as usize).min(11)] += 1; fh[(s.falls as usize).min(7)] += 1; }
+    writeln!(o, "  Verteilung Spruenge je Zelle (0..10, >=11): {:?}", mh).unwrap();
+    writeln!(o, "  Verteilung Faelle je Zelle (0..6, >=7): {:?}", fh).unwrap();
+    // Sprungverteilung ueber Zellen die mindestens 1 mal bewegt
+    let moved: Vec<u32> = live.iter().filter(|s| s.moves > 0).map(|s| s.moves).collect();
+    if !moved.is_empty() {
+        let mut v = moved.clone(); v.sort();
+        writeln!(o, "  Zellen mit >=1 Sprung: {} ({:.1}%) ; Spruenge dort mean={:.2} median={} p90={} p99={}",
+            v.len(), 100.0 * v.len() as f64 / ln, v.iter().map(|&x| f64::from(x)).sum::<f64>() / v.len() as f64,
+            v[v.len() / 2], v[v.len() * 9 / 10], v[v.len() * 99 / 100]).unwrap();
+    }
+    writeln!(o, "Ablagesuche: Besuche je erfolgreicher Ablage mean={:.2} max={} (n={}) ; log2-Histogramm(0,1,2-3,4-7,..): {:?}",
+        c[V_SUM] as f64 / c[V_CNT].max(1) as f64, c[V_MAX], c[V_CNT], &vis_hist[..16]).unwrap();
+    writeln!(o, "  Suchstarts/-neustarts gesamt={} davon erster Start (neuer Slot)={} durch Aenderung in gesehener Menge={} (dabei verworfene gesehene Zellen={}) durch Edit-Verlauf-Ueberlauf={} ; Enclosed-Ereignisse={}",
+        c[E_DEP_RESET], c[E_RESET_FIRST], c[E_RESET_EDIT], c[W_RESET_SEEN], c[E_RESET_LAG], c[E_ENCLOSED]).unwrap();
+    print!("{o}");
+    // Zeitreihe
+    let mut csv = String::from("step,units,loose,packets,active,u_flight,u_place,u_dep_start,u_dep_edit,u_dep_find,u_pop,u_probe,v_sum,v_cnt,falls,moves,deposits,hits\n");
+    let mut prev = [0u64; N];
+    for (i, (snap, u, loose, pk, act)) in r.series.iter().enumerate() {
+        let d = |k: usize| snap[k] - prev[k];
+        writeln!(csv, "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}", i + 1, u, loose, pk, act,
+            d(U_FLIGHT), d(U_PLACE), d(U_DEP_START), d(U_DEP_EDIT), d(U_DEP_FIND), d(U_POP), d(U_PROBE),
+            d(V_SUM), d(V_CNT), d(E_FALL), d(E_MOVE), d(E_DEPOSIT), d(E_HIT)).unwrap();
+        prev = *snap;
+    }
+    std::fs::write(format!("{OUT}/series_{label}_{cells}.csv"), csv).unwrap();
+    std::fs::write(format!("{OUT}/report_{label}_{cells}.txt"), &o).unwrap();
+}
+
+#[test]
+fn diag_point_source() {
+    COUNT.store(true, Relaxed); TIME.store(true, Relaxed);
+    let cells: u32 = std::env::var("DIAG_CELLS").ok().and_then(|v| v.parse().ok()).unwrap_or(10_000);
+    let max_steps: u64 = std::env::var("DIAG_MAX").ok().and_then(|v| v.parse().ok()).unwrap_or(6_000);
+    let r = run_point_source(cells, 6_000, max_steps, true);
+    report("budget6000", cells, &r);
+}
+
+#[test]
+fn diag_point_source_unlimited() {
+    COUNT.store(true, Relaxed); TIME.store(true, Relaxed);
+    let cells: u32 = std::env::var("DIAG_CELLS").ok().and_then(|v| v.parse().ok()).unwrap_or(10_000);
+    let r = run_point_source(cells, 1usize << 40, 20_000, true);
+    report("unlimited", cells, &r);
+}
+
+#[test]
+fn diag_time_only() {
+    // Zeitmessung ohne Zaehler (COUNT aus), erst ganz ohne Timer, dann mit Bucket-Timern.
+    for &cells in &[2_500u32, 10_000, 40_000] {
+        for (tm, label) in [(false, "ohne Timer"), (true, "mit Bucket-Timern")] {
+            COUNT.store(false, Relaxed); TIME.store(tm, Relaxed);
+            let mut best = f64::MAX;
+            let mut last = None;
+            for _ in 0..3 {
+                let r = run_point_source(cells, 6_000, 20_000, true);
+                if r.wall_ms < best { best = r.wall_ms; last = Some(r); }
+            }
+            let r = last.unwrap();
+            let c = S.with(|s| s.borrow().c);
+            println!("TIME cells={cells} {label}: Schritte={} Ruhe_Schritt={} Einheiten={} beste_Wandzeit={:.1} ms | T_STEP={:.1} Flug={:.1} Ablage={:.1} Ground={:.1} (Pop={:.1} Slide={:.1} Move={:.1} Fall={:.1}) Direktablage={:.1}",
+                r.steps_total, r.rest_step, r.units, best, c[T_STEP] as f64 / 1e6, c[T_FLIGHT] as f64 / 1e6, c[T_DEPOSITS] as f64 / 1e6,
+                c[T_GROUND] as f64 / 1e6, c[T_G_POP] as f64 / 1e6, c[T_G_SLIDE] as f64 / 1e6, c[T_G_MOVE] as f64 / 1e6, c[T_G_FALL] as f64 / 1e6, c[T_PLACE] as f64 / 1e6);
+        }
+    }
+}
+
+#[test]
+fn diag_sizes() {
+    for &cells in &[2_500u32, 40_000] {
+        COUNT.store(true, Relaxed); TIME.store(false, Relaxed);
+        let r = run_point_source(cells, 6_000, 30_000, true);
+        report("budget6000", cells, &r);
+        let r = run_point_source(cells, 1usize << 40, 30_000, true);
+        report("unlimited", cells, &r);
+    }
+}
+
+const GW: usize = 241;
+const GO: i32 = 120;
+
+/// Flankenneigung in den acht Richtungen aus einer Spaltenhoehenkarte (GWxGW, Mittelpunkt GO).
+pub(crate) fn flank_report(label: &str, h: &dyn Fn(i32, i32) -> i32) -> String {
+    use std::fmt::Write;
+    let dirs: [(&str, i32, i32); 8] = [("+x", 1, 0), ("-x", -1, 0), ("+z", 0, 1), ("-z", 0, -1),
+        ("+x+z", 1, 1), ("+x-z", 1, -1), ("-x+z", -1, 1), ("-x-z", -1, -1)];
+    let apex = h(0, 0);
+    let mut o = String::new();
+    writeln!(o, "  Flanken {label}: Gipfelhoehe={apex} Zellen").unwrap();
+    for (name, dx, dz) in dirs {
+        let mut edge = 0;
+        while h(dx * (edge + 1), dz * (edge + 1)) > 0 { edge += 1; }
+        // Rand = letzte Spalte mit Hoehe>0 (edge); Steigung zwischen 25% und 75% des Randabstands
+        let len = if dx != 0 && dz != 0 { 2f64.sqrt() } else { 1.0 };
+        let (ka, kb) = (((edge as f64) * 0.25).round().max(1.0) as i32, ((edge as f64) * 0.75).round().max(2.0) as i32);
+        let (ha, hb) = (h(dx * ka, dz * ka), h(dx * kb, dz * kb));
+        let tan = f64::from(ha - hb) / (f64::from(kb - ka) * len);
+        writeln!(o, "    {name:>5}: Randabstand={edge:>3} Spalten ({:.1} Zellen) h@25%={ha:>3} h@75%={hb:>3} tan={tan:.3} Winkel={:.1} Grad",
+            f64::from(edge) * len, tan.atan().to_degrees()).unwrap();
+    }
+    o
+}
+
+fn gh(heights: &[i32]) -> impl Fn(i32, i32) -> i32 + '_ {
+    move |x, z| {
+        let (x, z) = (x + GO, z + GO);
+        if x < 0 || z < 0 || x >= GW as i32 || z >= GW as i32 { 0 } else { heights[(x as usize) * GW + z as usize] }
+    }
+}
+
+fn columnar(cells: u32, rotate: bool, t: i32) -> (f64, f64, f64, f64, u64, Vec<i32>) {
+    const W: usize = 512;
+    const OFF: i32 = 256;
+    let dirs: [(i32, i32); 8] = [(-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0)];
+    let mut hgt = vec![0i32; W * W];
+    let at = |x: i32, z: i32| ((x + OFF) as usize) * W + (z + OFF) as usize;
+    let (mut hops, mut maxhops, mut reads) = (0u64, 0u64, 0u64);
+    let start = Instant::now();
+    for i in 0..u64::from(cells) {
+        let (mut x, mut z) = (0i32, 0i32);
+        let mut n = 0u64;
+        loop {
+            let hc = hgt[at(x, z)];
+            let (mut best, mut bh) = (None, hc - 1); // nur Nachbarn mit hc - hn > 1 -> hn < hc - 1
+            bh = bh - 0;
+            let off = if rotate { (i % 8) as usize } else { 0 };
+            for k in 0..8 {
+                let (dx, dz) = dirs[(off + k) % 8];
+                let hn = hgt[at(x + dx, z + dz)];
+                reads += 1;
+                if hc - hn > t && best.is_none_or(|(_, b)| hn < b) { best = Some(((dx, dz), hn)); }
+            }
+            let _ = bh;
+            match best { Some(((dx, dz), _)) => { x += dx; z += dz; n += 1; } None => break }
+        }
+        hgt[at(x, z)] += 1;
+        hops += n;
+        maxhops = maxhops.max(n);
+    }
+    let ms = start.elapsed().as_secs_f64() * 1e3;
+    let mut grid = vec![0i32; GW * GW];
+    for x in -GO..GO { for z in -GO..GO { grid[((x + GO) as usize) * GW + (z + GO) as usize] = hgt[at(x, z)]; } }
+    (ms, ms * 1e3 / f64::from(cells), hops as f64 / f64::from(cells), maxhops as f64, reads, grid)
+}
+
+#[test]
+fn diag_gegenprobe() {
+    use std::fmt::Write;
+    let mut o = String::new();
+    for &cells in &[10_000u32, 80_000] {
+        for (rotate, t) in [(true, 0), (false, 0), (true, 1)] {
+            // Wiederholt, beste Zeit
+            let mut best = f64::MAX;
+            let mut keep = None;
+            for _ in 0..5 {
+                let r = columnar(cells, rotate, t);
+                if r.0 < best { best = r.0; }
+                keep = Some(r);
+            }
+            let (_, _, mean_hops, max_hops, reads, grid) = keep.unwrap();
+            writeln!(o, "Gegenprobe spaltenweise N={cells} Regel={} Tie-Break={}: Gesamtzeit(beste von 5)={best:.2} ms ; je Zelle={:.3} us ; mittlere Weglaenge={mean_hops:.2} Spruenge ; max Weg={max_hops} ; Nachbarlesungen={reads} ({:.1}/Zelle)",
+                if t == 0 { "A: (Hoehe inkl. Zelle - Nachbar) > 1, Endneigung <=45 Grad" } else { "B: (Hoehe ohne Zelle - Nachbar) > 1, Endneigung bis 63 Grad" },
+                if rotate { "rotierend" } else { "fest" }, best * 1e3 / f64::from(cells), reads as f64 / f64::from(cells)).unwrap();
+            o.push_str(&flank_report("spaltenweise", &gh(&grid)));
+        }
+    }
+    print!("{o}");
+    std::fs::write(format!("{OUT}/gegenprobe.txt"), &o).unwrap();
+}
+
+#[test]
+fn diag_core_flanks() {
+    use std::fmt::Write;
+    COUNT.store(false, Relaxed); TIME.store(false, Relaxed);
+    let mut o = String::new();
+    for &cells in &[10_000u32, 40_000] {
+        let r = run_point_source(cells, 6_000, 30_000, true);
+        writeln!(o, "Kern-Haufen N={cells} (Budget 6000, Ruhe nach {} Schritten, Loose={}, Pakete={})", r.rest_step, r.final_loose, r.final_packets).unwrap();
+        o.push_str(&flank_report("Kern", &gh(&r.heights)));
+    }
+    print!("{o}");
+    std::fs::write(format!("{OUT}/kern_flanken.txt"), &o).unwrap();
+}
+
+#[test]
+fn diag_enclosed() {
+    // Paket im festen Block: wie behandelt der Kern dauerhaft wartende Pakete?
+    COUNT.store(true, Relaxed); TIME.store(false, Relaxed);
+    reset();
+    let mut rubble = Rubble::default();
+    let solid = |c: Cell| c.0.iter().all(|&a| (-6..=6).contains(&a)) && c.0[1] >= 0;
+    rubble.queue_deposit(STONE, 3, Cell([0, 3, 0]), 1);
+    let mut per_step = Vec::new();
+    for step in 1..=300u64 {
+        let units = rubble.advance(step, 0, fixed_acceleration([0., -9.81, 0.], DT), solid,
+            |id| material(id).repose_slope_squared_ppm().unwrap(), 6_000, |_: RubbleChange| {});
+        per_step.push(units);
+    }
+    let c = S.with(|s| s.borrow().c);
+    println!("ENCLOSED: Pakete={} Zellen im Flug/Warten={} loose={} Einheiten Schritt1..5={:?} Schritt 100..103={:?} Schritt 298..300={:?} gesamt={} enclosed_ereignisse={} oldest_wait={}",
+        rubble.packet_count(), rubble.particle_cells(), rubble.ground.len(), &per_step[..5], &per_step[99..103], &per_step[297..300],
+        per_step.iter().sum::<usize>(), c[E_ENCLOSED], rubble.oldest_packet_wait_steps(300));
+}
+
+#[test]
+fn diag_time_unlimited() {
+    COUNT.store(false, Relaxed); TIME.store(false, Relaxed);
+    for &cells in &[2_500u32, 10_000, 40_000] {
+        let mut best = f64::MAX;
+        let mut info = (0, 0);
+        for _ in 0..3 {
+            let r = run_point_source(cells, 1usize << 40, 30_000, true);
+            if r.wall_ms < best { best = r.wall_ms; info = (r.steps_total, r.units); }
+        }
+        println!("TIMEU cells={cells} unbegrenztes Budget: Schritte={} Einheiten={} beste_Wandzeit={best:.1} ms ({:.3} us/Zelle, {:.1} ns/Einheit)", info.0, info.1, best * 1e3 / f64::from(cells), best * 1e6 / info.1 as f64);
+    }
+}
+
+#[test]
+fn diag_hash() {
+    COUNT.store(false, Relaxed); TIME.store(false, Relaxed);
+    for &cells in &[2_500u32, 10_000] {
+        for &b in &[6_000usize, 1usize << 40] {
+            let r = run_point_source(cells, b, 30_000, true);
+            println!("HASH cells={cells} budget={b} steps={} units={} hash={}", r.steps_total, r.units, r.hash);
+        }
+    }
+}
+
+#[test]
+fn diag_wall10k() {
+    COUNT.store(false, Relaxed); TIME.store(false, Relaxed);
+    let mut best = f64::MAX;
+    for _ in 0..5 { best = best.min(run_point_source(10_000, 6_000, 30_000, true).wall_ms); }
+    println!("WALL10K beste von 5 (Budget 6000, 10000 Zellen): {best:.1} ms");
+}
