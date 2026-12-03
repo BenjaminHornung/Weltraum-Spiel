@@ -146,3 +146,15 @@ Stand 03.12.2026, 18 Uhr. Rohdaten, Skript und Bauweg: `rohdaten/vorgriff_wasm/`
 - Für die laufende Nacharbeit bleibt es bei der tragenden Weltunterkante.
 
 Nicht geprüft: die beiden Bauarten mit Threads, der Browser, andere Vorgriffswerte, das Hallendach.
+
+**Nachtrag: Zähler des Schrittberichts (Viadukt, SIMD, Summe der Schrittwerte über 600 Schritte).** Rohdaten `rohdaten/vorgriff_wasm/zaehler_*.txt`.
+
+| Zähler | ohne Vorgriff | mit Vorgriff |
+|---|---|---|
+| Bruchstücke aus Aufprall an Körpern (`impactBodyFragments`) | 146 | 98 |
+| Geländezellen aus Aufprall (`impactTerrainCells`) | 141 | 121 |
+| angenommene Bruchpläne (`fracturePlansAccepted`) | 25 | 21 |
+| Zellen, die bei Überlast zu Partikeln wurden (`overloadParticleCells`) | 42.676 | 17.308 |
+| Zeit für die Aufprallbeobachtung (`impactObservationMs`) | 61 ms | 108 ms |
+
+Die Zähler stützen die Vermutung nur schwach: Es bricht etwas weniger durch Aufprall. Der größte Unterschied liegt bei den Zellen, die bei Überlast zu Partikeln werden. Das kann auch daher kommen, dass das Fahrbahnstück ohne Durchdringen nicht mehr in Schritt 257 zerbricht. Am Viadukt ist also offen, wie viel vom Unterschied eine Nebenwirkung ist und wie viel der behobene Fehler. Der spätere Einsturz im Kugelfall ist eine echte Änderung; seine Ursache ist nicht gemessen. Die Aufprallbeobachtung kostet mit Vorgriff mehr Zeit, vermutlich weil mehr Kontakte bestehen.

@@ -1,0 +1,17 @@
+// Viadukt F4, 600 Schritte: Summen aller Zaehler im Schrittbericht, deren Name nach Aufprall oder Bruch klingt.
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+const [wasmDir, cityBin, stepsArg] = process.argv.slice(2);
+const dir = pathToFileURL(wasmDir.endsWith("/") ? wasmDir : wasmDir + "/");
+const { default: init, World } = await import(new URL("hestia_core.js", dir));
+await init({ module_or_path: await readFile(new URL("hestia_core_bg.wasm", dir)) });
+const world = World.voxel_scene(17845293n, await readFile(cityBin));
+const STEPS = Number(stepsArg ?? 600); const sums = new Map(); let keys = null;
+for (let step = 1; step <= STEPS; step++) {
+  if (step === 30) world.submit_sphere(238, 40, 266, 10, 2.0);
+  const rep = JSON.parse(world.step()); world.take_changes().free?.();
+  if (!keys) keys = Object.keys(rep);
+  for (const [k, v] of Object.entries(rep)) if (typeof v === "number" && /impact|break|split|chip|fractur|particle|formation|collapse|detach/i.test(k)) sums.set(k, (sums.get(k) ?? 0) + v);
+}
+console.log("Felder im Schrittbericht:", keys.length);
+console.log([...sums.entries()].map(([k, v]) => `${k}=${Number.isInteger(v) ? v : v.toFixed(1)}`).join("  "));
