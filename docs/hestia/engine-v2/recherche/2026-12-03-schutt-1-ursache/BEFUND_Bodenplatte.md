@@ -37,6 +37,8 @@ Der Lauf trifft die Lieferung: Im Bericht gingen im Lauf `nachmessung/F4/simd-6t
 
 **Außerhalb des Grabens hält der Boden:** Über 600 Schritte liegen höchstens rund 80 von 40.000 bis 84.000 Körperzellen mit der Mitte in festem Gelände, höchstens 4 Zellen tief, und das klingt ab (Schritt 600: 12 Zellen außerhalb des Grabens).
 
+**Bauart ohne SIMD (dieselbe Lieferung, in Node; `f4a_scalar.txt`, `f4c_scalar.txt`):** Auch dort gehen Zellen unter die Welt, aber andere Stücke. Körper 46 (964 Zellen) dringt am Rand des Grabens durch und wird in Schritt 251 gelöscht. Körper 30 (46 Zellen) geht bei x 25 bis 27 m, z 38,3 m unter die Welt, wo der Boden mindestens 10 Zellen dick ist, und wird in Schritt 249 gelöscht. Zusammen 1.010 Zellen in 300 Schritten. Das Durchdringen hängt also nicht am Graben allein; der dünne Boden macht es nur leichter.
+
 ## Was am Quelltext dazu steht (Stand `3fed6c06`)
 
 - Stoßkörper von Gelände und Körpern sind Voxel-Formen (`SharedShape::voxels`, physics.rs:6194 und :6891).
@@ -68,7 +70,7 @@ Geprüft am selben WASM, Halle mit 120 Kugeln wie im Abnahmetest (`new World(178
 
 Urteil: Im Kugelfall fallen Wandstücke der Außenwand seitlich über die Kante der Platte. Das ist nach Regel g der Schuttschicht ein erlaubter Verlust („aus der Welt gefallen"). Der Kern meldet ihn unter demselben Grund `belowFloor` wie den Verlust am Viadukt; im Bericht hieß beides „unter der Bodenplatte". Die dünne Platte der Halle hält, weil dort nur kleine Stücke fallen.
 
-Für die Nacharbeit heißt das: Das Ziel „0 Zellen" gilt für den Viadukt. Im Kugelfall bleibt der Verlust, sollte aber einen eigenen Grund bekommen („seitlich aus der Welt"), damit „unter der Bodenplatte" in allen Läufen 0 sein kann. Die anderen Bauarten (369 bis 540 im Bericht) hat der Planer nicht nachgerechnet.
+Für die Nacharbeit heißt das: Das Ziel „0 Zellen" gilt für den Viadukt. Im Kugelfall bleibt der Verlust, sollte aber einen eigenen Grund bekommen („seitlich aus der Welt"), damit „unter der Bodenplatte" in allen Läufen 0 sein kann. Zusätzlich gerechnet ist die Bauart ohne SIMD (`kugelfall_scalar.txt`): 894 Zellen in 20 Ereignissen. 19 davon liegen bei z < 0 oder x < 0, also neben der Welt. Das zwanzigste (Körper 14, 22 Zellen) wurde mit dem Ursprung 0,23 m innerhalb der Plattenkante gelöscht; im SIMD-Lauf fiel derselbe Körper bei z = −2,04 m. Auch dort ist am Ende keine Bodenspalte offen. Die Bauarten mit Threads (im Bericht 369 bis 540) hat der Planer nicht nachgerechnet.
 
 ## Gegenprobe im Fallversuch: Die Unterteilung behebt das Durchdringen, ist aber teuer
 
