@@ -212,7 +212,17 @@ impl FractureEdit {
         })
     }
 
-    pub(crate) fn advance(&mut self, terrain: &Terrain, work: &mut crate::work::WorkBudget) -> bool {
+    #[cfg(test)]
+    pub(crate) fn advance(&mut self, terrain: &Terrain, work: &mut WorkBudget) -> bool {
+        self.advance_observing_sphere(terrain, work, |_| {})
+    }
+
+    pub(crate) fn advance_observing_sphere(
+        &mut self,
+        terrain: &Terrain,
+        work: &mut WorkBudget,
+        mut observe_empty_sphere_cell: impl FnMut(Cell),
+    ) -> bool {
         const VISITS_PER_UNIT: usize = 16;
         let (edit, hit) = (self.edit, self.hit);
         let impact_chip_radius = (self.impact_radius / 10).max(1);
@@ -234,10 +244,15 @@ impl FractureEdit {
                         && terrain
                             .material_at(cell)
                             .is_some_and(|id| crate::impact::breaks(id, force_n, energy_j_kg))
-                } else if let Edit::Sphere { radius, .. } = edit
-                    && distance_squared(cell, hit) > (radius as i32).pow(2)
-                {
-                    false
+                } else if let Edit::Sphere { radius, .. } = edit {
+                    if distance_squared(cell, hit) > (radius as i32).pow(2) {
+                        false
+                    } else if terrain.contains(cell) {
+                        true
+                    } else {
+                        observe_empty_sphere_cell(cell);
+                        false
+                    }
                 } else {
                     terrain.contains(cell)
                 };

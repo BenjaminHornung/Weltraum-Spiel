@@ -333,6 +333,11 @@ fn raised_rotated_support_under_sleeping_two_support_beam_survives_a_lost_contac
         Pose::from_translation(Vector::new(0.5, peak_y, CELL_SIZE)),
         Vector::ZERO,
     );
+    // This is a partial return under a sleeping body outside the batch. The
+    // current budget excludes the beam while still allowing its support to plan.
+    let ceiling = (world.limits.work_budget_ms * 1_000.0).round() as usize;
+    let beam_member = world.bodies.iter_mut().find(|body| body.handle == beam).unwrap();
+    beam_member.return_budget_blocked_at = Some((world.terrain_revision, ceiling));
     // The audited fixture starts asleep in this exact pose. First solve under
     // gravity to establish loaded contacts, then initialize the sleeping island.
     world.physics.step();
@@ -417,7 +422,18 @@ fn raised_rotated_support_under_sleeping_two_support_beam_survives_a_lost_contac
     let com_x = world.physics.bodies[beam].center_of_mass().x;
     assert!(com_x > 1.25 && right_witnesses.iter().all(|p| p.x > com_x));
     let placement = world.plan_retirement(0);
-    assert_eq!(placement.terrain.len(), 12);
+    assert_eq!(placement.terrain.len(), 10);
+    let remaining = serde_json::to_string(&placement.rubble).unwrap();
+    assert_eq!(placement.rubble.len(), 2, "{remaining}");
+    let blockers = world.retirement_blockers(0, |_| false);
+    for (index, remnant) in placement.rubble.iter().enumerate() {
+        let retirement::RubbleReturn::Deposit(voxel) = remnant else {
+            panic!("expected both tip cells to be blocked by the beam: {remaining}");
+        };
+        assert_eq!(*voxel, Voxel { cell: Cell([65, 3, 30 + index as i32]), material_id: einsturz::MASONRY });
+        assert!(blockers.iter().any(|blocker| blocker.overlaps(voxel.cell)));
+    }
+    assert!(placement.particles.is_empty());
     let raster_top = placement
         .terrain
         .iter()
@@ -445,6 +461,7 @@ fn raised_rotated_support_under_sleeping_two_support_beam_survives_a_lost_contac
         Some(world.terrain_revision)
     );
     assert!(world.physics.bodies[beam].is_sleeping());
+    assert_eq!(world.rubble.packet_count(), 0, "the retained body still owns both tip cells");
     eprintln!(
         "partial support: loaded supports={}, sleeping steps={RETURN_AFTER_STEPS}, right witnesses={right_witnesses:?}, rasterTop={raster_top}, comX={com_x}, retained=true, decisionStep={}",
         loaded.len(),

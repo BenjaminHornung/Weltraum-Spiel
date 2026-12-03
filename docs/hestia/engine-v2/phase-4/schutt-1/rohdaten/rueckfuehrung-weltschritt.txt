@@ -1,0 +1,19 @@
+
+running 11 tests
+test physics::ownership_tests::returned_pages_preserve_weld_order_support_roles_and_source_revisions ... ok
+test retirement::rubble_tests::a_shared_raster_cell_returns_once_and_passes_the_other_material_to_rule_three ... ok
+test physics::tests::return_remnants_preserve_each_cell_and_material_at_the_body_pose ... ok
+test retirement::rubble_tests::return_on_loose_ground_falls_from_the_pose_and_fixed_ground_can_carry_it ... ok
+test physics::tests::lagoon_returns_an_error_for_an_isolated_floating_rock ... ok
+test physics::rubble_return_tests::return_footprint_invalidates_pending_raster_when_loose_occupancy_changes ... ok
+I loose_support=false releases=1 returns=1 return_step=46 end=166 fixed_return_cells=75 loose_cells=0 hash=a74abf9c31296299
+I loose_support=true releases=1 returns=1 return_step=46 end=166 fixed_return_cells=0 loose_cells=271 hash=6c28494144a9ef8a
+test physics::rubble_return_tests::settled_body_returns_once_on_loose_ground_and_preserves_every_material ... ok
+large return cells=20736 slices=6 peak_work=4801
+test physics::tests::a_large_unanchored_body_returns_within_budget_without_losing_cells ... ok
+test physics::ownership_tests::return_group_over_the_ceiling_keeps_its_owner_and_leaves_other_groups_runnable ... ok
+test physics::tests::sleeping_stack_returns_its_support_before_the_top ... ok
+test physics::tests::cut_preserves_ownership_and_mass_through_release_and_return ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 131 filtered out; finished in 1.21s
+

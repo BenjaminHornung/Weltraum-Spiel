@@ -30,12 +30,19 @@ function assertDirectRemoval(report, expected) {
   return removed;
 }
 
+function assertMaterialBalance(report) {
+  assert.equal(report.initialCells, report.terrainCells + report.looseCells + report.bodyCells + report.particleCells +
+    report.directRemovedCellsTotal + report.implicitLostCellsTotal + report.unspawnedCells);
+  assert.equal(report.initialMassKg, report.terrainMassKg + report.looseMassKg + report.bodyMassKg + report.particleMassKg +
+    report.directRemovedMassKg + report.implicitLostMassKg + report.unspawnedMassKg);
+}
+
 for (const kind of ["M", "sphere"]) {
   const world = new World(17845293n);
   try {
     const blocks = new Map();
     const owners = new Map();
-    const initial = world.take_changes();
+    const initial = world.take_display_changes(false);
     const initialKeys = initial.block_keys();
     const initialBits = initial.block_bits();
     initial.free();
@@ -44,6 +51,8 @@ for (const kind of ["M", "sphere"]) {
     for (let i = 0; i < initialKeys.length / 3; i++) {
       blocks.set(initialKeys.subarray(3 * i, 3 * i + 3).join(","), cellCount(initialBits.subarray(512 * i, 512 * i + 512)));
     }
+    let projectedTerrainCells = [...blocks.values()].reduce((total, cells) => total + cells, 0);
+    let projectedBodyCells = 0;
 
     if (kind === "M") world.submit(1, 112, 51, 80);
     else world.submit_sphere(112, 51, 80, 14, 2);
@@ -51,9 +60,8 @@ for (const kind of ["M", "sphere"]) {
     const cutCells = kind === "M" ? 5000 : 4992;
     let removed = 0;
     let released = 0;
-    let particleGroups = 0;
-    let particleCells = 0;
-    let pendingImpactCells = 0;
+    let peakFlightPackets = 0;
+    let peakFlightCells = 0;
     let moving = 0;
     let returned = 0;
     let done = false;
@@ -66,11 +74,10 @@ for (const kind of ["M", "sphere"]) {
       }
       assertDirectRemoval(report, cutCells);
       peakBatch = Math.max(peakBatch, report.releasedBodies);
-      assert.equal(report.initialCells, report.terrainCells + report.bodyCells + report.particleCells +
-        report.directRemovedCellsTotal + report.implicitLostCellsTotal);
+      assertMaterialBalance(report);
       moving = Math.max(moving, report.movingBodies);
       removed += report.removedCells;
-      const changes = world.take_changes();
+      const changes = world.take_display_changes(false);
       const keys = changes.block_keys();
       const bits = changes.block_bits();
       const ids = changes.body_ids();
@@ -84,39 +91,40 @@ for (const kind of ["M", "sphere"]) {
       changes.free();
       assert.ok(local instanceof Int32Array && local.length === offsets.at(-1) * 3);
       assert.ok(counts instanceof Uint32Array);
+      assert.equal(velocities.length, counts.length * 3);
+      assert.ok(velocities.every(Number.isFinite));
       assert.ok(counts.every(count => count > 0 && count <= 64));
       assert.ok(materials instanceof Uint8Array && materials.length === counts.length);
       assert.ok(materials.every(id => id > 0));
       assert.ok(positions instanceof Float32Array && positions.length === counts.length * 3);
-      assert.ok(velocities instanceof Float32Array && velocities.length === positions.length);
-      const discardedCells = counts.reduce((sum, count) => sum + count, 0);
-      let returnedCells = 0;
+      assert.ok(positions.every(Number.isFinite));
+      const flightCells = counts.reduce((sum, count) => sum + count, 0);
+      assert.equal(counts.length, report.flightPackets);
+      assert.equal(flightCells, report.particleCells);
       for (const id of removedIds) {
         assert.ok(owners.has(id));
-        returnedCells += owners.get(id);
+        projectedBodyCells -= owners.get(id);
         owners.delete(id);
       }
       for (let j = 0; j < ids.length; j++) {
         assert.ok(!owners.has(ids[j]));
-        owners.set(ids[j], offsets[j + 1] - offsets[j]);
+        const cells = offsets[j + 1] - offsets[j];
+        owners.set(ids[j], cells);
+        projectedBodyCells += cells;
       }
-      let terrainLoss = 0;
       for (let j = 0; j < keys.length / 3; j++) {
         const key = keys.subarray(j * 3, j * 3 + 3).join(",");
         const occupied = cellCount(bits.subarray(j * 512, j * 512 + 512));
-        terrainLoss += (blocks.get(key) ?? 0) - occupied;
+        projectedTerrainCells += occupied - (blocks.get(key) ?? 0);
         blocks.set(key, occupied);
       }
-      const implicitLost = report.implicitLosses.reduce((sum, loss) => sum + loss.cellCount, 0);
-      assert.equal(terrainLoss, report.removedCells + local.length / 3 + discardedCells + implicitLost - returnedCells +
-        report.pendingImpactCells - pendingImpactCells);
-      pendingImpactCells = report.pendingImpactCells;
+      assert.equal(projectedTerrainCells, report.terrainCells + report.looseCells);
+      assert.equal(projectedBodyCells + report.pendingImpactCells, report.bodyCells);
       assert.equal(ids.length, report.newBodies);
-      assert.equal(counts.length, report.particles);
       released += ids.length;
       returned += removedIds.length;
-      particleGroups += counts.length;
-      particleCells += discardedCells;
+      peakFlightPackets = Math.max(peakFlightPackets, counts.length);
+      peakFlightCells = Math.max(peakFlightCells, flightCells);
       if (report.editsWaiting + report.editsInProgress === 0
           && report.releaseQueueLength === 0 && report.generationPending === 0 && report.connectivityPending === 0
           && released > 0 && moving > 0) {
@@ -131,8 +139,9 @@ for (const kind of ["M", "sphere"]) {
     assert.ok(done, `${kind} must complete the release queue and move bodies`);
     assert.equal(removed, cutCells);
     assert.ok(peakBatch > 1);
-    assert.ok(particleGroups > 0);
-    console.log(JSON.stringify({ variant, kind, removed, released, particleGroups, particleCells, moving, returned, peakBatch, releaseSteps, wasmMemoryBytes: memory.buffer.byteLength }));
+    assert.ok(peakFlightPackets > 0);
+    console.log(JSON.stringify({ variant, kind, removed, released, peakFlightPackets, peakFlightCells, moving,
+      returned, peakBatch, releaseSteps, wasmMemoryBytes: memory.buffer.byteLength }));
   } finally {
     world.free();
   }
@@ -159,10 +168,7 @@ for (const {kind, terrain, cutCells, wholeCells} of [
       const report = JSON.parse(world.step());
       removed = assertDirectRemoval(report, cutCells);
       assert.ok(report.maxTerrainPenetrationM <= 0.25, `${kind} penetrated ${report.maxTerrainPenetrationM} m`);
-      assert.equal(report.initialCells, report.terrainCells + report.bodyCells + report.particleCells +
-        report.directRemovedCellsTotal + report.implicitLostCellsTotal);
-      assert.equal(report.initialMassKg, report.terrainMassKg + report.bodyMassKg + report.particleMassKg +
-        report.directRemovedMassKg + report.implicitLostMassKg);
+      assertMaterialBalance(report);
       if (report.bodyCells === wholeCells && !bodyDamage && !report.impactBodyCells) {
         assert.equal(report.bodyCount, 1);
         const snapshot = world.bodies();
@@ -209,10 +215,7 @@ try {
     const report = JSON.parse(plate.step());
     removed = assertDirectRemoval(report, 144);
     assert.ok(report.maxTerrainPenetrationM <= 0.25);
-    assert.equal(report.initialCells, report.terrainCells + report.bodyCells +
-      report.directRemovedCellsTotal + report.implicitLostCellsTotal);
-    assert.equal(report.initialMassKg, report.terrainMassKg + report.bodyMassKg +
-      report.directRemovedMassKg + report.implicitLostMassKg);
+    assertMaterialBalance(report);
     assert.equal(report.impactTerrainCells + report.impactBodyCells + report.impactBodyFragments + report.particleCells, 0);
     if (report.bodyCount > 0) {
       assert.equal(report.bodyCount, 1);

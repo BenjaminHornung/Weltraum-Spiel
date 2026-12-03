@@ -1,0 +1,37 @@
+
+running 1 test
+Haus step=187 bodies=88 awake=88 returned=1 return_rubble=1 packets=0 packet_cells=0 active_loose=0 terrain_changed=2 return_pending=false work=1116
+Haus step=327 bodies=82 awake=78 returned=6 return_rubble=720 packets=720 packet_cells=720 active_loose=0 terrain_changed=3 return_pending=false work=4114
+Haus step=328 bodies=81 awake=78 returned=1 return_rubble=5 packets=717 packet_cells=717 active_loose=0 terrain_changed=3 return_pending=false work=1454
+Haus step=329 bodies=78 awake=78 returned=3 return_rubble=100 packets=817 packet_cells=817 active_loose=0 terrain_changed=0 return_pending=false work=1998
+Haus step=373 bodies=76 awake=0 returned=2 return_rubble=9 packets=9 packet_cells=9 active_loose=0 terrain_changed=2 return_pending=false work=1009
+Haus step=500 bodies=77 awake=0 returned=0 return_rubble=0 packets=0 packet_cells=0 active_loose=0 terrain_changed=0 return_pending=true work=5003
+Haus step=520 bodies=77 awake=0 returned=0 return_rubble=0 packets=0 packet_cells=0 active_loose=0 terrain_changed=0 return_pending=true work=5004
+Haus step=540 bodies=77 awake=0 returned=0 return_rubble=0 packets=0 packet_cells=0 active_loose=0 terrain_changed=0 return_pending=true work=5005
+Haus step=560 bodies=77 awake=0 returned=0 return_rubble=0 packets=0 packet_cells=0 active_loose=0 terrain_changed=0 return_pending=true work=5005
+Haus step=565 bodies=44 awake=44 returned=33 return_rubble=1586 packets=1512 packet_cells=1512 active_loose=25 terrain_changed=38 return_pending=false work=5986
+Haus step=580 bodies=44 awake=44 returned=0 return_rubble=0 packets=1152 packet_cells=1152 active_loose=0 terrain_changed=9 return_pending=false work=2619
+Haus step=600 bodies=44 awake=44 returned=0 return_rubble=0 packets=1039 packet_cells=1039 active_loose=0 terrain_changed=5 return_pending=false work=1659
+Haus step=620 bodies=44 awake=44 returned=0 return_rubble=0 packets=36 packet_cells=36 active_loose=0 terrain_changed=1 return_pending=false work=543
+Haus step=640 bodies=44 awake=0 returned=0 return_rubble=0 packets=0 packet_cells=0 active_loose=0 terrain_changed=1 return_pending=false work=109
+Haus step=641 bodies=44 awake=0 returned=0 return_rubble=0 packets=0 packet_cells=0 active_loose=0 terrain_changed=0 return_pending=false work=3
+Haus step=660 bodies=44 awake=0 returned=0 return_rubble=0 packets=0 packet_cells=0 active_loose=0 terrain_changed=0 return_pending=true work=5003
+Haus step=667 bodies=44 awake=0 returned=0 return_rubble=0 packets=0 packet_cells=0 active_loose=0 terrain_changed=0 return_pending=false work=227
+Haus step=680 bodies=44 awake=0 returned=0 return_rubble=0 packets=0 packet_cells=0 active_loose=0 terrain_changed=0 return_pending=false work=3
+Haus step=700 bodies=44 awake=0 returned=0 return_rubble=0 packets=0 packet_cells=0 active_loose=0 terrain_changed=0 return_pending=false work=3
+Haus step=720 bodies=44 awake=0 returned=0 return_rubble=0 packets=0 packet_cells=0 active_loose=0 terrain_changed=0 return_pending=false work=3
+Haus step=740 bodies=44 awake=0 returned=0 return_rubble=0 packets=0 packet_cells=0 active_loose=0 terrain_changed=0 return_pending=false work=3
+Haus rest quiet=512 settled=667 stable=2934 end=3600 packets=0 loose_active=0 stateHash=f89829d6e12376b1
+
+thread 'physics::tests::only_the_house_side_loss_brings_down_the_house' (62996) panicked at src\physics.rs:7327:21:
+house debris: quiet in step 512, settled in 667, stable for 2934 steps
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test physics::tests::only_the_house_side_loss_brings_down_the_house ... FAILED
+
+failures:
+
+failures:
+    physics::tests::only_the_house_side_loss_brings_down_the_house
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 145 filtered out; finished in 1.03s
+

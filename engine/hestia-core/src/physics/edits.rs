@@ -121,7 +121,12 @@ impl DirectEdit {
     fn select(&mut self, world: &World, work: &mut WorkBudget) -> bool {
         match &mut self.selection {
             EditSelection::Fracture(scan) => {
-                if !scan.advance(&world.terrain, work) {
+                let has_loose = world.rubble.ground.len() != 0;
+                if !scan.advance_observing_sphere(&world.terrain, work, |cell| {
+                    if has_loose && world.rubble.ground.material(cell).is_some() {
+                        self.blocks.entry(cell.block()).or_default().push_back(cell);
+                    }
+                }) {
                     return false;
                 }
                 let selection = std::mem::replace(&mut self.selection, EditSelection::Done);
@@ -233,7 +238,17 @@ impl DirectEdit {
     ) -> bool {
         // A commit can replace the changed block and up to six seam neighbors.
         let overhead = EDIT_COMMIT_BASE_UNITS + 7 * EDIT_COLLIDER_INSTALL_UNITS;
-        let cap = MAX_EDIT_BATCH_CELLS.min(work.limit().saturating_sub(overhead));
+        let capacity = work.limit().saturating_sub(overhead);
+        let loose_cells = if matches!(self.edit, Edit::Sphere { .. }) {
+            world.rubble.ground.len()
+        } else {
+            0
+        };
+        let loose_units = LooseCollision::PROJECT_TILE_UNITS;
+        let cap = capacity
+            .saturating_sub(loose_projection_quote(loose_cells))
+            .max(capacity / (1 + loose_units))
+            .min(MAX_EDIT_BATCH_CELLS);
         if self.batch.as_ref().is_some_and(|batch| {
             batch.cells.len() > cap
                 || batch.revisions.iter().any(|(&key, &revision)| {
@@ -254,7 +269,9 @@ impl DirectEdit {
             let mut rebuild = BTreeSet::new();
             let mut revisions = BTreeMap::new();
             for &cell in &cells {
-                world.collect_collider_blocks(cell, &mut rebuild);
+                if world.terrain.contains(cell) {
+                    world.collect_collider_blocks(cell, &mut rebuild);
+                }
                 let key = cell.block();
                 revisions.insert(key, world.terrain_block_revision(key));
                 for (axis, local) in cell.local().0.into_iter().enumerate() {
@@ -312,11 +329,15 @@ impl DirectEdit {
         }
         collider.record(work.used() - before, now_ms() - started);
         let edit_units = EDIT_COMMIT_BASE_UNITS + batch.cells.len();
-        let install_units = batch.shapes.len() * EDIT_COLLIDER_INSTALL_UNITS;
-        // Reserve room for the atomic collider install. The commit only
-        // spends it if at least one of the checked cells still exists.
+        let install_units = batch.shapes.len() * EDIT_COLLIDER_INSTALL_UNITS
+            + loose_projection_quote(batch.cells.len().min(loose_cells));
+        // Reserve both collider installs before mutating either occupancy owner.
         work.remaining() >= edit_units + install_units && work.try_charge(edit_units)
     }
+}
+
+fn loose_projection_quote(cells: usize) -> usize {
+    cells.min(LooseCollision::MAX_PROJECT_TILES_PER_TERRAIN_BLOCK) * LooseCollision::PROJECT_TILE_UNITS
 }
 
 #[derive(Clone, Copy, Serialize)]
@@ -420,13 +441,22 @@ impl World {
     ) -> bool {
         let mut accepted = DamageWork::default();
         let mut impact_chips = Vec::new();
+        let mut removed_loose = Vec::new();
+        let sphere = matches!(edit.edit, Edit::Sphere { .. });
         let install_units = batch.shapes.len() * EDIT_COLLIDER_INSTALL_UNITS;
         let started = now_ms();
         for cell in batch.cells {
             let Some(material_id) = self.terrain.material_at(cell) else {
+                if sphere && let Some(material_id) = self.rubble.ground.remove(cell) {
+                    self.note_loose_change(cell);
+                    self.direct_removed.record(Voxel { cell, material_id });
+                    report.removed_cells += 1;
+                    removed_loose.push(cell);
+                }
                 continue;
             };
             self.terrain.remove(cell);
+            self.rubble.ground.terrain_changed(cell);
             if self.queued_detached_members.remove(&cell) {
                 self.queued_detached_cells -= 1;
             }
@@ -453,8 +483,8 @@ impl World {
                 report,
             );
         }
-        let changed = !accepted.applied.removed.is_empty();
-        if changed && !edit.started {
+        let changed_fixed = !accepted.applied.removed.is_empty();
+        if changed_fixed && !edit.started {
             edit.started = true;
             let isolated_blast = edit.blast.is_some()
                 && self.pending_edits.is_empty()
@@ -528,7 +558,8 @@ impl World {
             }
         }
         report.apply_ms += now_ms() - started;
-        if changed {
+        let changed_loose = !removed_loose.is_empty();
+        if changed_fixed {
             work.charge(install_units);
             let started = now_ms();
             self.install_terrain_colliders(batch.shapes);
@@ -536,7 +567,15 @@ impl World {
             report.work_by_kind.collider_build.record(install_units, elapsed);
             report.rapier_transfer_ms += elapsed;
         }
-        changed
+        if changed_loose {
+            let started = now_ms();
+            let before = work.used();
+            self.loose_collision.project(&mut self.physics, &self.rubble.ground, removed_loose, work);
+            let elapsed = now_ms() - started;
+            report.work_by_kind.loose.record(work.used() - before, elapsed);
+            report.rapier_transfer_ms += elapsed;
+        }
+        changed_fixed || changed_loose
     }
 
     pub(super) fn start_release_invalidation(&mut self) {
@@ -741,6 +780,10 @@ impl ReleaseInvalidation {
         true
     }
 }
+
+#[cfg(any(test, target_arch = "wasm32"))]
+#[path = "rubble_edit_tests.rs"]
+mod rubble_edit_tests;
 
 #[cfg(test)]
 mod tests {

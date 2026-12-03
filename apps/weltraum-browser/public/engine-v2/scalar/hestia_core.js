@@ -200,6 +200,90 @@ export class ChangeSnapshot {
 }
 if (Symbol.dispose) ChangeSnapshot.prototype[Symbol.dispose] = ChangeSnapshot.prototype.free;
 
+export class RubbleProbe {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        RubbleProbeFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_rubbleprobe_free(ptr, 0);
+    }
+    /**
+     * @param {number} cells
+     */
+    constructor(cells) {
+        const ret = wasm.rubbleprobe_new(cells);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        this.__wbg_ptr = ret[0];
+        RubbleProbeFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * @returns {string}
+     */
+    step() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.rubbleprobe_step(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+}
+if (Symbol.dispose) RubbleProbe.prototype[Symbol.dispose] = RubbleProbe.prototype.free;
+
+export class RubbleWorldProbe {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        RubbleWorldProbeFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_rubbleworldprobe_free(ptr, 0);
+    }
+    /**
+     * @param {string} scenario
+     */
+    constructor(scenario) {
+        const ptr0 = passStringToWasm0(scenario, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.rubbleworldprobe_new(ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        this.__wbg_ptr = ret[0];
+        RubbleWorldProbeFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * @returns {string}
+     */
+    step() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.rubbleworldprobe_step(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+}
+if (Symbol.dispose) RubbleWorldProbe.prototype[Symbol.dispose] = RubbleWorldProbe.prototype.free;
+
 /**
  * Isolated P03 play prop. Each source group keeps its full render geometry and one cuboid collider.
  */
@@ -593,6 +677,14 @@ export class World {
         return ChangeSnapshot.__wrap(ret);
     }
     /**
+     * @param {boolean} include_material_blocks
+     * @returns {ChangeSnapshot}
+     */
+    take_display_changes(include_material_blocks) {
+        const ret = wasm.world_take_display_changes(this.__wbg_ptr, include_material_blocks);
+        return ChangeSnapshot.__wrap(ret);
+    }
+    /**
      * @param {number} x
      * @param {number} y
      * @param {number} z
@@ -753,6 +845,31 @@ export class WorldLoader {
 if (Symbol.dispose) WorldLoader.prototype[Symbol.dispose] = WorldLoader.prototype.free;
 
 /**
+ * @param {string} scenario
+ * @returns {string}
+ */
+export function rubble_cases(scenario) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passStringToWasm0(scenario, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.rubble_cases(ptr0, len0);
+        var ptr2 = ret[0];
+        var len2 = ret[1];
+        if (ret[3]) {
+            ptr2 = 0; len2 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
  * @param {Uint8Array | number[]} bytes
  * @returns {boolean}
  */
@@ -819,6 +936,12 @@ const BodySnapshotFinalization = (typeof FinalizationRegistry === 'undefined')
 const ChangeSnapshotFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_changesnapshot_free(ptr, 1));
+const RubbleProbeFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_rubbleprobe_free(ptr, 1));
+const RubbleWorldProbeFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_rubbleworldprobe_free(ptr, 1));
 const ToyContainerFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_toycontainer_free(ptr, 1));

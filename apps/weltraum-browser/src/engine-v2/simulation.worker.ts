@@ -50,7 +50,6 @@ interface WasmChanges {
   body_cells(): Int32Array;
   removed_ids(): Uint32Array;
   particle_positions(): Float32Array;
-  particle_velocities(): Float32Array;
   particle_cell_counts(): Uint32Array;
   particle_material_ids(): Uint8Array;
   free(): void;
@@ -79,6 +78,7 @@ interface WasmWorld {
   step(): string;
   bodies(): WasmStates;
   take_changes(): WasmChanges;
+  take_display_changes(includeMaterialBlocks: boolean): WasmChanges;
 }
 
 interface WasmWorldLoader {
@@ -135,7 +135,7 @@ const worker = self as unknown as {
 };
 
 function takeChanges(world: WasmWorld, sourceIds?: Uint8Array): Changes {
-  const changes = world.take_changes();
+  const changes = world.take_display_changes(sourceIds !== undefined);
   try {
     const materialChanges: Partial<Changes> = {};
     const particleMaterialIds = changes.particle_material_ids();
@@ -163,7 +163,7 @@ function takeChanges(world: WasmWorld, sourceIds?: Uint8Array): Changes {
       blockKeys: changes.block_keys(), blockBits: changes.block_bits(),
       bodyIds: changes.body_ids(), bodyOrigins: changes.body_origins(), bodyOffsets: changes.body_offsets(),
       bodyCells: changes.body_cells(), removedIds: changes.removed_ids(),
-      particlePositions: changes.particle_positions(), particleVelocities: changes.particle_velocities(),
+      particlePositions: changes.particle_positions(),
       particleCellCounts: changes.particle_cell_counts(),
       particleMaterialIds,
     };
@@ -501,7 +501,10 @@ async function start(command: Start) {
         }
         stepsInSecond++;
       }
+      const projectionStart = measure ? clockMs() : 0;
       const states = readPoses(world);
+      const changes = takeChanges(world, sourceIds);
+      if (measure) report.displayProjectionMs = clockMs() - projectionStart;
       if (measure && terrain === "platte" && states.ids.length === 1) report.plateHeightM = states.poses[1];
       if (measure && observeRestPoses) {
         if (previousRestPoses) report.restPoseDelta = compareRestPoses(previousRestPoses, states);
@@ -514,7 +517,7 @@ async function start(command: Start) {
         const upright = 1 - 2 * (x * x + z * z);
         report.towerTiltDegrees = Math.acos(Math.max(-1, Math.min(1, upright))) * 180 / Math.PI;
       }
-      publish({ type: "step", report, startedAt, endedAt, states, changes: takeChanges(world, sourceIds), edits, timeScale,
+      publish({ type: "step", report, startedAt, endedAt, states, changes, edits, timeScale,
         coreMemoryBytes: measureMemory ? memory.buffer.byteLength : undefined });
       if (playback) {
         playback.port1.close();

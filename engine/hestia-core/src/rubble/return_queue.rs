@@ -1,0 +1,130 @@
+use crate::retirement::RubbleReturn;
+use crate::structure::Voxel;
+
+use super::{Cargo, Checksum, InFlight, Motion, PacketHash, PacketQueue, Rubble, Stock, center, fixed_position, metres};
+
+#[derive(Default)]
+pub(crate) struct ReturnBatch {
+    entries: PacketQueue<ReturnPacket>,
+    stock: Stock,
+}
+
+impl ReturnBatch {
+    pub(crate) fn push(&mut self, remnant: RubbleReturn) {
+        let packet = match remnant {
+            RubbleReturn::Fall { material_id, position_m } => ReturnPacket::Fall {
+                material_id, position: fixed_position(position_m),
+            },
+            RubbleReturn::Deposit(voxel) => ReturnPacket::Deposit(voxel),
+        };
+        self.stock[packet.material_id() as usize] += 1;
+        self.entries.push(packet);
+    }
+
+    pub(crate) fn len(&self) -> usize {
+        self.entries.items.len()
+    }
+
+    pub(crate) fn stock(&self) -> crate::material::Stock {
+        crate::material::Stock::from_counts(self.stock)
+    }
+
+    pub(crate) fn hash_into(&self, hash: &mut Checksum) {
+        hash.value(&(self.len(), self.entries.digest, self.stock));
+    }
+}
+
+#[derive(Clone, Copy, serde::Serialize)]
+enum ReturnPacket {
+    Fall { material_id: u8, position: [i64; 3] },
+    Deposit(Voxel),
+}
+
+impl ReturnPacket {
+    fn material_id(self) -> u8 {
+        match self {
+            Self::Fall { material_id, .. } => material_id,
+            Self::Deposit(voxel) => voxel.material_id,
+        }
+    }
+}
+
+impl PacketHash for ReturnPacket {
+    fn digest(&self) -> u64 {
+        let mut hash = Checksum::default();
+        hash.value(self);
+        hash.raw()
+    }
+}
+
+pub(super) struct Returning {
+    entries: PacketQueue<ReturnPacket>,
+    step: u64,
+}
+
+impl Returning {
+    pub(super) fn views(&self) -> impl Iterator<Item = super::FlightView> + '_ {
+        self.entries.items.iter().map(|&(remnant, _)| super::FlightView {
+            position_m: match remnant {
+                ReturnPacket::Fall { position, .. } => metres(position),
+                ReturnPacket::Deposit(voxel) => metres(center(voxel.cell)),
+            },
+            velocity_mps: [0.; 3],
+            material_id: remnant.material_id(),
+            cell_count: 1,
+            waiting: true,
+        })
+    }
+}
+
+impl PacketHash for Returning {
+    fn digest(&self) -> u64 {
+        let mut hash = Checksum::default();
+        hash.value(&(self.step, self.entries.items.len(), self.entries.digest));
+        hash.raw()
+    }
+}
+
+impl Rubble {
+    pub(crate) fn accept_return_batch(&mut self, batch: ReturnBatch, step: u64) {
+        let count = batch.len();
+        if count == 0 {
+            return;
+        }
+        for (total, added) in self.stock.iter_mut().zip(batch.stock) {
+            *total += added;
+        }
+        self.particle_cells += count;
+        self.returning_cells += count;
+        *self.wait_counts.entry(step).or_default() += count;
+        self.returning.push(Returning { entries: batch.entries, step });
+    }
+
+    pub(super) fn advance_returns(&mut self, step: u64, budget: &mut usize) {
+        while *budget > 0 {
+            let Some(mut pending) = self.returning.pop() else { break };
+            *budget -= 1;
+            let remnant = pending.entries.pop().unwrap();
+            let cargo = Cargo::new(remnant.material_id(), 1);
+            self.returning_cells -= 1;
+            let waiting = self.wait_counts.get_mut(&pending.step).unwrap();
+            *waiting -= 1;
+            if *waiting == 0 {
+                self.wait_counts.remove(&pending.step);
+            }
+            match remnant {
+                ReturnPacket::Fall { position, .. } => {
+                    self.flying.push(InFlight {
+                        cargo,
+                        motion: Motion::new(position, [0; 3]),
+                        next_step: step + 1,
+                    });
+                }
+                ReturnPacket::Deposit(voxel) => self.land(cargo, voxel.cell, pending.step),
+            }
+            if !pending.entries.items.is_empty() {
+                self.returning.push(pending);
+            }
+        }
+    }
+}

@@ -4,7 +4,12 @@ use crate::checksum::Checksum;
 impl World {
     pub fn state_hash(&self) -> String {
         let mut hash = Checksum::default();
-        hash.bytes(b"hestia-state-2.3d/v1\n");
+        hash.bytes(b"hestia-state/rubble-1\n");
+        self.rubble.hash_into(&mut hash);
+        self.loose_collision.hash_into(&mut hash);
+        hash.value(&self.loose_revision);
+        let revisions: BTreeMap<_, _> = self.loose_block_revisions.iter().collect();
+        hash.value(&revisions.into_iter().collect::<Vec<_>>());
         hash.value(&(&self.config, self.step, &self.limits, self.next_body_id));
         self.terrain.hash_into(|bytes| hash.bytes(bytes));
         hash.value(&self.terrain.cached_label_keys());
@@ -38,7 +43,7 @@ impl World {
                 body.id,
                 body.handle.into_raw_parts(),
                 body.origin,
-                body.mass_kg,
+                body.stock.mass_kg,
                 body.size.to_array(),
             ));
             hash.value(&(
@@ -198,6 +203,7 @@ impl World {
             hash.value(&(
                 batch.current,
                 batch.terrain_revision,
+                batch.rubble_revision,
                 batch.bounds.mins.to_array(),
                 batch.bounds.maxs.to_array(),
                 &batch.raster,
@@ -211,15 +217,13 @@ impl World {
             if let Some(staging) = &batch.staging {
                 hash.value(&(
                     &staging.placement,
-                    staging.origin,
                     staging.next_cell,
                     staging.next_face,
                     staging.next_remnant,
                     staging.terrain_stock,
-                    staging.particle_stock,
-                    staging.centers.0.map(|(count, center)| (count, center.to_array())),
+                    &staging.deposits,
                 ));
-                hash.value(&return_emissions(&staging.emissions));
+                staging.rubble.hash_into(&mut hash);
             }
             batch.pages.terrain.hash(&mut hash);
             let connectivity: BTreeSet<_> = batch.pages.connectivity.iter().collect();
@@ -237,10 +241,14 @@ impl World {
                 hash.value(&(
                     sleeping_member(&placement.member),
                     placement.terrain_stock,
-                    placement.particle_stock,
-                    placement.implicit_loss,
-                    return_emissions(&placement.emissions),
+                    &placement.deposits,
                 ));
+                placement.rubble.hash_into(&mut hash);
+            }
+            let plan = &batch.deposit_plan;
+            hash.value(&(plan.body, &plan.reserved, plan.terrain_revision, plan.search.is_some()));
+            if let Some(search) = &plan.search {
+                search.hash_into(&mut hash);
             }
             hash.value(&batch.changed_blocks.iter().collect::<Vec<_>>());
             hash.value(&batch.unjoined_shapes.iter().map(|(key, shape)| (*key, shape.is_some())).collect::<Vec<_>>());
@@ -278,6 +286,8 @@ impl World {
             hash.value(key);
             hash.bytes(bits);
         }
+        let materials: BTreeMap<_, _> = self.published_block_materials.iter().collect();
+        hash.value(&materials.into_iter().collect::<Vec<_>>());
         hash.finish()
     }
 
@@ -357,10 +367,6 @@ fn hash_impact_preparation(hash: &mut Checksum, impact: &PreparedImpact) {
         hash.bytes(b"impact-prepared-mass/1\n");
         hash.value(geometry);
     }
-}
-
-fn return_emissions(emissions: &[(u8, u32, Vector)]) -> Vec<(u8, u32, [f32; 3])> {
-    emissions.iter().map(|&(material, count, position)| (material, count, position.to_array())).collect()
 }
 
 fn pose_values(pose: Pose) -> ([f32; 3], [f32; 4]) {

@@ -1,0 +1,14 @@
+
+running 6 tests
+test physics::ownership_tests::returned_pages_preserve_weld_order_support_roles_and_source_revisions ... ok
+material cells=Cell([71, 36, 69]),Cell([72, 36, 69]); regions=Cell([10, 5, 10]),Cell([10, 6, 10]); historical shifted region=Cell([10, 6, 9]); child sizes=1,1
+test physics::ownership_tests::body_impact_uses_the_original_material_coordinates_at_the_audited_y_boundary ... ok
+ring: material crack=Face { lower: Cell([37, 21, 15]), axis: 0 }, surviving bodies at its ends=4,3
+test physics::ownership_tests::detached_ring_keeps_its_crack_when_a_second_hit_removes_the_other_path ... ok
+partial support: loaded supports=2, sleeping steps=12, right witnesses=[Vec3(8.198438, 0.478563, 3.9998438), Vec3(8.198485, 0.47850472, 3.7498438)], rasterTop=0.375, comX=5.5000315, retained=true, decisionStep=14
+test physics::ownership_tests::raised_rotated_support_under_sleeping_two_support_beam_survives_a_lost_contact_patch ... ok
+test physics::ownership_tests::direct_edit_backlog_leaves_work_for_body_fracture_and_retirement ... ok
+test physics::ownership_tests::return_group_over_the_ceiling_keeps_its_owner_and_leaves_other_groups_runnable ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 139 filtered out; finished in 0.08s
+

@@ -318,15 +318,13 @@ export async function startEngineV2(params: URLSearchParams) {
       if (data.changes.materialBlockKeys?.length || (!diagnostic?.omitDynamicProjection && (data.changes.bodyIds.length || data.changes.removedIds.length))) {
         bodyChanges.push(data.changes);
       }
+      if (!diagnostic?.omitDynamicProjection) particles.replace(data.changes);
       if (data.type === "ready") {
         coreReady = true;
         if (measurement) measurement.core = data.core;
         if (lagoon) void prepareView().catch(error => fail(String(error)));
         else loaded = true;
         return;
-      }
-      if (!diagnostic?.omitDynamicProjection && data.changes.particleCellCounts.length) {
-        particles.add(data.changes, data.report.step);
       }
       latest = data;
       if (measurement) {
@@ -389,7 +387,7 @@ export async function startEngineV2(params: URLSearchParams) {
       }
       if (!diagnostic?.omitDynamicProjection) {
         if (latest && latest.report.step !== lastPresentedStep) renderer.updatePoses(latest.states);
-        particles.render(camera.view, latest?.report.step ?? 0);
+        particles.render(camera.view);
       }
       const frame = renderer.render(camera.view);
 

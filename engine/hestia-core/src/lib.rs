@@ -10,6 +10,8 @@ mod physics;
 pub mod replay;
 mod retirement;
 mod rubble;
+#[cfg(target_arch = "wasm32")]
+mod rubble_probe;
 mod sprengplatz;
 mod stability;
 mod structure;
@@ -25,7 +27,7 @@ pub use bauwerke::BuildingScene;
 pub use material::material_id;
 pub use physics::{
     BlockChange, BodyState, BodyStates, ConstructionTimings, Edit, NewBody, Particle, StepReport, TerrainKind,
-    WorkLimits, World, WorldChanges, WorldConfig,
+    MaterialBalanceRow, MaterialQuantity, WorkLimits, World, WorldChanges, WorldConfig,
 };
 pub use retirement::{BodyRetirementStatus, Stats as ReturnStats, Transfer as ReturnTransfer};
 pub use sprengplatz::{

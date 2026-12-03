@@ -80,12 +80,26 @@ pub fn cell_mass(id: u8) -> f64 {
 pub struct Stock {
     pub cells: usize,
     pub mass_kg: f64,
+    pub(crate) material_counts: [usize; COUNT],
 }
 
 impl Stock {
     pub fn record(&mut self, voxel: Voxel) {
         self.cells += 1;
         self.mass_kg += cell_mass(voxel.material_id);
+        self.material_counts[usize::from(voxel.material_id)] += 1;
+    }
+
+    pub(crate) fn from_material(material_id: u8, cells: usize) -> Self {
+        let mut material_counts = [0; COUNT];
+        material_counts[usize::from(material_id)] = cells;
+        Self { cells, mass_kg: cells as f64 * cell_mass(material_id), material_counts }
+    }
+
+    pub(crate) fn from_counts(material_counts: [usize; COUNT]) -> Self {
+        let mass_kg = material_counts.iter().copied().enumerate().skip(1)
+            .map(|(id, count)| count as f64 * cell_mass(id as u8)).sum();
+        Self { cells: material_counts.iter().sum(), mass_kg, material_counts }
     }
 
     pub fn from_voxels(voxels: &[Voxel]) -> Self {
@@ -99,11 +113,17 @@ impl Stock {
     pub fn add(&mut self, other: Self) {
         self.cells += other.cells;
         self.mass_kg += other.mass_kg;
+        for (total, added) in self.material_counts.iter_mut().zip(other.material_counts) {
+            *total += added;
+        }
     }
 
     pub fn subtract(&mut self, other: Self) {
         self.cells -= other.cells;
         self.mass_kg -= other.mass_kg;
+        for (total, removed) in self.material_counts.iter_mut().zip(other.material_counts) {
+            *total -= removed;
+        }
     }
 }
 

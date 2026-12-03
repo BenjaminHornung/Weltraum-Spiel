@@ -1,0 +1,70 @@
+   Compiling bytemuck v1.25.2
+   Compiling rawpointer v0.2.1
+   Compiling byteorder v1.5.0
+   Compiling stable_deref_trait v1.2.1
+   Compiling typenum v1.20.1
+   Compiling log v0.4.35
+   Compiling foldhash v0.2.0
+   Compiling smallvec v1.16.6
+   Compiling static_assertions v1.1.0
+   Compiling bitflags v2.13.2
+   Compiling either v1.19.0
+   Compiling arrayvec v0.7.8
+   Compiling downcast-rs v2.0.2
+   Compiling slab v0.4.12
+   Compiling itoa v1.0.19
+   Compiling safe_arch v1.2.0
+   Compiling hash32 v0.3.1
+   Compiling ena v0.14.4
+   Compiling hashbrown v0.17.2
+   Compiling memchr v2.8.3
+   Compiling libm v0.2.16
+   Compiling matrixmultiply v0.3.11
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling thiserror v2.0.21
+   Compiling profiling v1.0.18
+   Compiling heapless v0.8.0
+   Compiling wide v1.7.1
+   Compiling num-traits v0.2.19
+   Compiling approx v0.5.1
+   Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
+   Compiling rstar v0.13.1
+   Compiling ordered-float v5.5.1
+   Compiling glam v0.33.12
+   Compiling num-rational v0.4.2
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling simba v0.10.2
+   Compiling nalgebra v0.35.0
+   Compiling glamx v0.3.1
+   Compiling parry3d v0.31.1 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core\vendor\parry3d)
+   Compiling rapier3d v0.36.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core\vendor\rapier-r03\crates\rapier3d)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: field `material_id` is never read
+  --> src\rubble.rs:44:35
+   |
+44 |     Moved { from: Cell, to: Cell, material_id: u8 },
+   |     ----- field in this variant   ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `hestia-core` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 2m 36s
+     Running unittests src\lib.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/contacts\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 6 tests
+test physics::rubble_collision::tests::block_projection_follows_negative_cell_coordinates_and_tile_crossings ... ok
+test physics::rubble_collision::tests::body_appearing_in_an_already_scanned_slide_restarts_only_that_slide ... ok
+test physics::rubble_collision::tests::body_probe_ignores_holes_even_with_many_overlapping_body_bounds ... H geometry: overlapping_aabbs=12 first_cell=hole second_cell=occupied
+ok
+test physics::rubble_collision::tests::world_lands_five_thousand_cells_on_and_beside_sleeping_fragment ... H load: cells=5000 rigid_cells=2000 steps=21 speed_mps=0.961279 work_peak=5991 loose_ms=36.021 loose_peak_ms=4.512 projected_tiles=1596 project_ms=6.837 peak_project_batch_ms=0.239 body_shape_queries=27744 geometry_notifications=7735
+ok
+test physics::rubble_collision::tests::world_rechecks_loose_support_after_body_moves ... H body movement: notifications=34 released_as_packet=true
+ok
+test physics::rubble_collision::tests::world_sphere_wakes_fragment_by_removing_its_loose_support ... H removal: initial_y=0.1233 lowest_y=0.0728 wake_step=Some(2) project_setup_units=144 project_setup_ms=0.289 project_total_ms=0.334 peak_world_units=1327
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 139 filtered out; finished in 0.06s
+

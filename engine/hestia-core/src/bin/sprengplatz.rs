@@ -234,6 +234,7 @@ fn main() -> Result<(), String> {
             .filter(|report| {
                 report.initial_cells
                     != report.terrain_cells
+                        + report.loose_cells
                         + report.body_cells
                         + report.particle_cells
                         + report.direct_removed_cells_total
@@ -241,6 +242,7 @@ fn main() -> Result<(), String> {
                         + report.unspawned_cells
                     || report.initial_mass_kg
                         != report.terrain_mass_kg
+                            + report.loose_mass_kg
                             + report.body_mass_kg
                             + report.particle_mass_kg
                             + report.direct_removed_mass_kg

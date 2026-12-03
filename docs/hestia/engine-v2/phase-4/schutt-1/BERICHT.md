@@ -72,3 +72,34 @@ Der Flug verwendet 20 Festkomma-Nachkommabits pro Zellkoordinate. Eine bezahlte 
 | I · Rückführung | Die native Rasterprüfung gab über losem Schutt beide geprüften Zellen in die Schuttschicht, über fester Unterlage beide zurück ins feste Gelände. Der vollständige Freigabe- und Rückführungszyklus ist im Weltschritt zu prüfen. |
 
 [Flug, Durchquerung einer dünnen Wand, C/D/G und Schrittkosten](rohdaten/flugpakete-native-cursorfix.txt) · [Native Kernfälle](rohdaten/kern-nativ-freigabe.txt) · [14 Haufen mit allen acht Höhenprofilen](rohdaten/cargo-E-bodenprofile-final.log) · [Frühere Winkelfehler](rohdaten/native-E-bodenprofile-quantisiert.log)
+
+## Einbau in den Weltschritt
+
+Der native Kernstand ist `16fdd1f5`. Der Weltschritt bietet dem Schutt zuerst ein Sechstel der verfügbaren Einheiten an. Nach Eingriffen, Freigaben und Körperarbeit erhält er weitere freie Einheiten. Ein neu eingesetzter Körper wird nach der nächsten Aktualisierung von Rapiers räumlichem Index für Ablageziele sichtbar. Solange diese Aktualisierung aussteht, wartet die zweite Schuttportion.
+
+Die Flugbahn prüft feste und lose Voxel sowie den Boden. Bei der Ablage und beim Rutschen hält Rapiers vorhandene Formabfrage den Platz eines Körpers frei. Für den Kontakt von Körpern mit ruhendem Schutt aktualisiert der Kern nur geänderte 4 × 4 × 4 große Ausschnitte. Änderungen erscheinen über dieselben Belegungs- und Stoffdaten wie reguläres Gelände. Die Anzeige liest Flugpakete in jedem Schritt an der Kernposition und beendet ihre Darstellung mit dem Ende des Pakets.
+
+| Weltschrittprüfung | Ergebnis |
+|---|---|
+| Materialkonten | PASS in den gezielten nativen Tests. Eine Kugel entfernte feste und lose Zellen. Getrennte Unterbodenverluste aus Körper und Flugpaket, ein ruhendes Haufenkonto und der Übergang vom noch nicht erzeugten Material in einen Körper schlossen je Stoff in Zellen und Kilogramm. |
+| I · Freigabe und Rückführung | PASS. Derselbe zweistoffige Körper mit 75 Zellen wurde einmal freigegeben und in Schritt 46 einmal zurückgeführt. Über loser Unterlage lagen in Schritt 166 alle 271 Zellen als ruhender Schutt vor (196 ursprüngliche und 75 zurückgeführte). Über fester Unterlage wurden die 75 Körperzellen wieder fest. In beiden Läufen blieb die Bilanz in jedem Schritt geschlossen. |
+| Große Rückführung | PASS. 20.736 Zellen wurden in sechs Arbeitsabschnitten vorbereitet. Die teuerste Portion kostete 4.801 von 6.000 Einheiten. Bei der Übergabe gingen sämtliche Zellen in den Paketbestand über. |
+| F · Gleichzeitige Eingriffe und Überlast | PASS. 20 Radius-16-Kugeln und der Überlasttransfer von 100.000 festen Zellen waren in Schritt 69 abgearbeitet. Beide Arbeiten überlappten sich. Spitze 5.993 von 6.000 Einheiten bei geschlossener Bilanz je Stoff. |
+| G · Untergraben | PASS. Ein Kugelschnitt nahm die feste Stütze weg. Die außerhalb der Kugel liegende Schuttzelle fiel, wurde erneut abgelegt und ruhte in Schritt 14. |
+| H · Körper auf Schutt | PASS in zwei nativen Läufen. Nach Schritt 21 lagen alle 5.000 Zellen um und auf dem 2.000-Zellen-Körper. Höchstgeschwindigkeit 0,961279 m/s, Spitze 5.991 Einheiten. Im Gegenversuch entfernte die Kugel genau 400 lose Stützzellen. Der Körper wachte in Schritt 2 auf und sank von 0,1233 auf 0,0728 m. |
+
+[Rückführung](rohdaten/rueckfuehrung-weltschritt.txt) · [Materialkonten und Aufprall](rohdaten/bestand/materialbilanz-native.txt) · [Eingriffe und Untergraben](rohdaten/eingriff-weltschritt.txt) · [Körperkontakt](rohdaten/cargo-H-kollision-final.log) · [WASM-Anzeigeprüfung](rohdaten/wasm-anzeige-smoke.txt)
+
+### Drei eingeschlossene Zellen im Hausfall
+
+Im ersten integrierten Scalar-Lauf blieb der Hausfall bis Schritt 14.400 ohne Ruhefenster. Seit Schritt 889 änderte sich am Gelände nichts mehr. Drei sichtbare Pakete mit je einer Zelle waren weiterhin vorhanden und kosteten zusammen sechs Einheiten je Schritt. Der Bestand schloss mit 78.740 festen, 4.505 losen, drei paketierten und 1.728 direkt entfernten Zellen. Die SIMD-Bahn erreichte bereits in Schritt 612 Ruhe.
+
+Eine instrumentierte Wiederholung protokollierte die Rohbelegung vor und nach der Rückführung in Schritt 372. Körper 3 hinterließ einen Ablagerest bei `[106,23,48]`, Körper 66 zwei bei `[70,34,60]` und `[77,34,83]`. Vor der Rückführung waren die drei Zielzellen und alle 18 direkten Nachbarn frei. Derselbe Vorgang trug in alle 21 Zellen festen Stoff 5 ein und reihte die drei überschüssigen Zellen erst danach zur Ablage ein. Damit hatte er sämtliche Wege selbst verschlossen. [Scalar bis Schritt 14.400](rohdaten/haus-ruhe-scalar.json) · [SIMD](rohdaten/haus-ruhe-simd.json) · [Belegung beim Commit](rohdaten/haus-ruhe-rohbytes.json)
+
+Der Kern reserviert den nächsten erreichbaren freien Platz jetzt vor der gemeinsamen Veröffentlichung, wenn die Rückführung die Saat oder einen ihrer Ausgänge besetzt. Festes Gelände sperrt die Suche. Für denselben Vorgang vorgemerkte feste Zellen können vor der Veröffentlichung passiert werden und scheiden als Ablageziel aus. Die gestaffelte Suche und die Prüfung der Reservierungen zählen zum Budget.
+
+Im erneuten WASM-Lauf erreichte das Scalar-Haus ab Schritt 703 vollständige Ruhe. In Schritt 3.600 waren 78.768 Zellen fest, 4.480 lose, keine in Körpern oder Paketen. SIMD erreichte Ruhe in Schritt 547 mit 80.526 festen und 2.722 losen Zellen. In beiden Fällen wurden 1.728 Zellen direkt entfernt, implizite Verluste blieben null. [Scalar nach Korrektur](rohdaten/haus-nach-vorplanung-scalar.json) · [SIMD nach Korrektur](rohdaten/haus-nach-vorplanung-simd.json)
+
+**FAIL in der bisherigen nativen Hausprüfung.** Vom ersten 30-Schritt-Ruhefenster bis zur endgültigen Ruhe vergingen 155 Schritte bei einer Grenze von 120. Ab Schritt 512 standen die Körper zunächst still. In Schritt 565 kehrten weitere 33 Körper mit 1.586 Schuttzellen zurück. Dabei wachten 44 Körper wieder auf. Ab Schritt 640 waren sämtliche Pakete abgelegt. Nach der letzten Rückführungsvorbereitung blieb das Haus ab Schritt 667 für 2.934 Schritte stabil. [Zeitverlauf und ursprüngliche Grenze](rohdaten/haus-ruhe-nativ.txt)
+
+Der vollständige native Release-Testlauf meldete 135 bestandene Bibliothekstests, die eine verfehlte Hausfrist und zehn standardmäßig ausgeblendete Messproben. Die drei Integrationstests zu laufendem Schaden bestanden. Alle vier WASM-Bauarten wurden zweimal gebaut, jeweils mit identischem SHA-256. Der Produktbuild und die Paketdarstellung für beide seriellen WASM-Arten bestanden. [Nativer Gesamtlauf](rohdaten/weltschritt-final.txt) · [WASM-Bau](rohdaten/wasm-bau-final.txt) · [Anzeige Scalar](rohdaten/anzeige-nach-vorplanung-scalar.txt) · [Anzeige SIMD](rohdaten/anzeige-nach-vorplanung-simd.txt)

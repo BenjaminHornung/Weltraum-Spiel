@@ -13,10 +13,13 @@ const target = path.resolve(app, "../../engine/hestia-core/target-e8-output");
 const git = (...args) => execFileSync("git", args, { cwd: app, encoding: "utf8", maxBuffer: 8 * 2 ** 20 });
 const out = path.resolve(process.argv[2]);
 const mode = process.argv[3] ?? "all";
+const prepareSchutt = mode === "prepare-schutt";
+const schutt = mode === "hard-limits-schutt" || prepareSchutt;
+const schuttD = mode === "schutt-d";
 const followup = mode === "hard-limits-followup";
-const hardLimits = mode === "hard-limits" || followup;
-assert.ok(["all", "smoke", "bench", "parity", "hard-limits", "hard-limits-followup", "uncapped", "stress", "stress-once", "stress-probe", "patch-perf"].includes(mode));
-await mkdir(out, { recursive: true });
+const hardLimits = mode === "hard-limits" || followup || schutt;
+assert.ok(["all", "smoke", "bench", "parity", "hard-limits", "hard-limits-followup", "hard-limits-schutt", "prepare-schutt",
+  "schutt-d", "uncapped", "stress", "stress-once", "stress-probe", "patch-perf"].includes(mode));
 const shipped = path.join(app, "public/engine-v2");
 const reference = mode === "parity" ? process.env.HESTIA_E8_REFERENCE_CORES : shipped;
 assert.ok(reference && path.isAbsolute(reference), "Parity requires HESTIA_E8_REFERENCE_CORES with the original E8 serial binaries");
@@ -30,13 +33,7 @@ const candidate = {
   "stress-scalar": path.join(target, "../target-e8-stress/threaded-scalar"),
   "stress-simd": path.join(target, "../target-e8-stress/threaded-simd"),
 };
-if (process.env.HESTIA_MEASURE_GATE) await once(process.stdin, "data");
-process.stdin.pause();
-const chrome = await chromium.launch({
-  executablePath: process.env.WELTRAUM_PLAYWRIGHT_EXECUTABLE_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  headless: false, chromiumSandbox: true, ignoreDefaultArgs: ["--enable-unsafe-swiftshader"],
-  args: ["--enable-webgpu-developer-features", "--force-high-performance-gpu", "--window-size=1600,1000"],
-});
+let chrome;
 const write = (name, data) => writeFile(path.join(out, name + ".json"), JSON.stringify(data) + "\n", { flag: "wx" });
 
 async function productChecks() {
@@ -159,9 +156,16 @@ async function previewCheck() {
 const integrationEvidence = "docs/hestia/engine-v2/integration-2/rohdaten/";
 const integrationBase = "a78e2053ccf6b9c4acc5b7eacf1d9f04b0f24ccf";
 const integrationJson = file => JSON.parse(git("show", `${integrationBase}:${integrationEvidence}${file}`));
-const followupBase = "8b33c0425e5b897a149d0d1e728c2450e40a3265";
-const followupEvidence = "docs/hestia/engine-v2/phase-4/harte-grenzen/rohdaten/referenzen/g5-abnahme/";
-const followupJson = file => JSON.parse(git("show", `${followupBase}:${followupEvidence}${file}`));
+const sourceBase = schutt ? "c7a08a1c7ef44656f607e7792a62855f8289b341" : "8b33c0425e5b897a149d0d1e728c2450e40a3265";
+const evidence = "docs/hestia/engine-v2/phase-4/harte-grenzen/rohdaten/";
+const sourceEvidence = evidence + (schutt ? "nacharbeit/referenzen/g6/" : "referenzen/g5-abnahme/");
+const sourceJson = file => JSON.parse(git("show", `${sourceBase}:${file}`));
+const rubbleProbeJobs = [10_000, 80_000].map(cells => ({ name: `Schutt-Fall-${cells}`, rubbleProbeCells: cells }));
+const schuttProbeJobs = [
+  ...rubbleProbeJobs,
+  ...["B", "E"].map(kind => ({ name: `Schutt-${kind}`, rubbleCase: kind })),
+  ...["F", "G", "H1", "H2", "I"].map(kind => ({ name: `Schutt-${kind}`, rubbleWorldCase: kind })),
+];
 
 function existingReplays() {
   const canonical = Object.fromEntries(["scalar", "simd"].map(simd => [
@@ -179,20 +183,32 @@ function existingReplays() {
   return { canonical, older };
 }
 
+function hallReplayJobs(simd) {
+  return ["hall-spheres", "hall-roof-cuts", "hall-roof", "sphere-burst"].map(scene => {
+    const path = evidence + `nacharbeit/endmessung-rx/${scene}/${simd ? "simd-6t" : "scalar-0t"}-1.json`;
+    const { fixedReplay: replay } = sourceJson(path);
+    assert.equal(replay.format, "hestia-replay/1");
+    assert.equal(replay.simd, simd);
+    return { name: `Schutt-${scene}`, path, replay, audit: true, schutt: true };
+  });
+}
+
 async function hardLimitsMatrix(page, measure, canonical, older) {
   const comparisons = [];
+  const probeComparisons = [];
   const divergences = [];
-  const comparisonBase = followup ? followupBase : integrationBase;
+  const comparisonBase = followup || schutt ? sourceBase : integrationBase;
   const unchangedInputFields = ["format", "seed", "terrain", "terrainId", "haufenCount", "workLimits", "commands", "endStep"];
   for (const [variant, simd] of [["scalar", false], ["simd", true]]) {
     let serial;
+    let serialProbe;
     for (const threads of [0, 1, 2, 4, 6]) {
       const lane = threads || "rebuilt";
       const name = `referenzen-${variant}-${threads}t`;
       const build = threads ? "threaded-" + variant : "rebuilt-" + variant;
       const old = integrationJson(`e8-matrix/parity-${variant}-${lane}.json`);
-      const prior = followup ? followupJson(name + "-1.json") : undefined;
-      if (prior) assert.equal(prior.cases.length, 38, "8b33c042 baseline case count");
+      const prior = followup || schutt ? sourceJson(sourceEvidence + name + "-1.json") : undefined;
+      if (prior) assert.equal(prior.cases.length, 38, "baseline case count");
       const city = ["ruhe", "F1", "F2", "F3", "F4", "F5", "F6"].map(id =>
         integrationJson(`stadt/${id}/${variant}-${threads}t-1.json`));
       const jobs = [...canonical[variant], ...older, spheres, ...city.map(item => ({
@@ -209,10 +225,12 @@ async function hardLimitsMatrix(page, measure, canonical, older) {
             }
           }
         }
-        return { ...job, replay: recorded?.recording ?? job.replay, audit: true };
+        return { ...job, replay: recorded?.recording ?? job.replay, audit: true, schutt };
       });
       assert.equal(jobs.length, 38);
       assert.deepEqual(old.cases.map(item => item.name), jobs.slice(0, 31).map(item => item.name));
+      const hallReplays = schutt ? hallReplayJobs(simd) : [];
+      jobs.push(...hallReplays);
       const first = await measure(name + "-1", build, threads, jobs);
       assert.equal(first.cases.length, jobs.length);
       assert.equal(first.threads, threads);
@@ -224,6 +242,7 @@ async function hardLimitsMatrix(page, measure, canonical, older) {
         const job = jobs[index];
         const previous = old.cases[index] ?? city[index - 31];
         const previousRun = prior?.cases[index];
+        const priorHall = index >= 38 ? job.replay : undefined;
         assert.equal(item.name, job.name);
         assert.match(item.hash, /^[0-9a-f]{16}$/);
         if (job.fixedStep) assert.equal(item.balance.initialCells, previous.zellbilanz.anfang, `${item.name}: city cells`);
@@ -242,20 +261,21 @@ async function hardLimitsMatrix(page, measure, canonical, older) {
           }
           rebound.push({ name: item.name, recording });
         }
-        const oldRecording = previousRun?.recording ?? previous.recording ?? job.replay;
+        const oldRecording = previousRun?.recording ?? previous?.recording ?? job.replay;
         comparisons.push({ variant, threads, name: item.name, terrain: job.replay.terrain ?? "halle", endStep: job.replay.endStep,
-          oldHash: previousRun?.hash ?? previous.hash ?? previous.pruefsummeEnde.hash, newHash: item.hash,
+          oldHash: previousRun?.hash ?? priorHall?.stateHash ?? previous.hash ?? previous.pruefsummeEnde.hash, newHash: item.hash,
           oldFixed: prior ? job.fixedStep && { schritt: job.fixedStep, hash: previousRun.fixedHash } : previous.pruefsumme,
           newFixed: job.fixedStep && { schritt: job.fixedStep, hash: item.fixedHash },
-          oldWasmSha256: prior?.wasmSha256 ?? oldRecording.wasmSha256 ?? old.wasmSha256, newWasmSha256: first.wasmSha256,
+          oldWasmSha256: priorHall?.wasmSha256 ?? prior?.wasmSha256 ?? oldRecording.wasmSha256 ?? old.wasmSha256,
+          newWasmSha256: first.wasmSha256,
           oldSceneVersion: oldRecording.sceneVersion, newSceneVersion: item.recording?.sceneVersion,
           oldMaterialVersion: oldRecording.materialVersion, newMaterialVersion: item.recording?.materialVersion,
           input: job.path, archiveHash: job.replay.stateHash,
-          source: prior ? followupEvidence + name + "-1.json" :
+          source: priorHall ? job.path : prior ? sourceEvidence + name + "-1.json" :
             index < 31 ? `e8-matrix/parity-${variant}-${lane}.json` : `stadt/${previous.fall}/${variant}-${threads}t-1.json`,
         });
       }
-      assert.equal(rebound.length, 37);
+      assert.equal(rebound.length, 37 + hallReplays.length);
       await write(name + "-aufzeichnungen", rebound);
       const played = [];
       for (const entry of rebound) {
@@ -285,16 +305,41 @@ async function hardLimitsMatrix(page, measure, canonical, older) {
         divergences.push({ name, case: jobs[30].name, first: first.cases[30].hash, second: pressureResult.cases[0].hash });
       }
       await write(name + "-wiedergabe-2", played);
+      if (schutt) {
+        const probeFirst = await measure(name + "-schutt-probe-1", build, threads, schuttProbeJobs);
+        const probeSecond = await measure(name + "-schutt-probe-2", build, threads, schuttProbeJobs);
+        assert.equal(probeFirst.wasmSha256, first.wasmSha256);
+        assert.equal(probeSecond.wasmSha256, first.wasmSha256);
+        const trace = run => JSON.stringify(run.cases.map(item => ({
+          name: item.name,
+          hash: item.hash,
+          state: item.probe.steps ?? item.probe,
+        })), (key, value) => (key === "ms" || key.endsWith("Ms")) ? undefined : value);
+        serialProbe ??= trace(probeFirst);
+        if (trace(probeFirst) !== serialProbe || trace(probeSecond) !== serialProbe) {
+          divergences.push({ name, case: "Schutt-Probe", error: "Schutt probe trace differs" });
+        }
+        probeComparisons.push({ name, variant, threads, wasmSha256: probeFirst.wasmSha256,
+          cases: probeFirst.cases.map(({ name, hash, probe }, index) => ({
+            name, hash, secondHash: probeSecond.cases[index].hash,
+            audit: probe.errors === undefined ? null
+              : probe.errors.length === 0 && probeSecond.cases[index].probe.errors.length === 0,
+            pass: probe.pass ?? null, settled: probe.settled ?? null, steps: probe.steps?.length ?? probe.maxSteps ?? null,
+          })) });
+      }
       console.log(name, "Product Worker verified", played.filter(item => !item.error).length, "/", played.length);
     }
   }
-  await write("abgleich", { integrationBase, comparisonBase, casesPerLane: 38, runsPerCase: 2, comparisons, divergences });
+  await write("abgleich", { integrationBase, comparisonBase, casesPerLane: schutt ? 42 : 38,
+    probeCasesPerLane: schutt ? schuttProbeJobs.length : 0, runsPerCase: 2, comparisons, probeComparisons, divergences });
   const rows = comparisons.filter(item => item.threads === 0).map(item =>
     `| ${item.variant} | ${item.name} | ${item.endStep} | \`${item.oldHash}\` | \`${item.newHash}\` |`);
-  const table = [followup ? "# G6 · Stand 8b33c042 und neue Bezugsprüfsummen" : "# G5 · Integrationsstand und neue Bezugsprüfsummen", "",
+  const table = [schutt ? "# J · Stand c7a08a1c und Schutt-Prüfsummen"
+    : followup ? "# G6 · Stand 8b33c042 und neue Bezugsprüfsummen" : "# G5 · Integrationsstand und neue Bezugsprüfsummen", "",
     "Die Tabelle zeigt den seriellen Endhash. Der JSON-Abgleich enthält alle Threadzahlen, die festen Stadtprüfpunkte und etwaige Abweichungen.", "",
-    "Die Wiedergabedateien enthalten 37 Versuche über den Produkt-Worker pro Spur. Der E8-Kugellastfall wurde zweimal mit seinem ursprünglichen Testwerkzeug ausgeführt.", "",
-    followup ? "| Bauart | Fall | Endschritt | 8b33c042 | Nacharbeit |" : "| Bauart | Fall | Endschritt | Zusammenführung 2 | Harte Grenzen |",
+    `Die Wiedergabedateien enthalten ${schutt ? 41 : 37} Versuche über den Produkt-Worker pro Spur. Der E8-Kugellastfall wurde zweimal mit seinem ursprünglichen Testwerkzeug ausgeführt.`, "",
+    schutt ? "| Bauart | Fall | Endschritt | c7a08a1c | Schutt |"
+      : followup ? "| Bauart | Fall | Endschritt | 8b33c042 | Nacharbeit |" : "| Bauart | Fall | Endschritt | Zusammenführung 2 | Harte Grenzen |",
     "|---|---|---:|---|---|", ...rows, ""].join("\n");
   await writeFile(path.join(out, "abgleich.md"), table, { flag: "wx" });
   assert.deepEqual(divergences, [], "Repeatability and cross-thread agreement");
@@ -310,11 +355,13 @@ const roof = pressure("hall-roof-cuts", 600, Array.from({ length: 600 }, (_, i) 
 
 async function bench() {
   const worker = await readFile(new URL("threads-evidence.worker.mjs", import.meta.url));
+  const audit = await readFile(new URL("schutt-audit.mjs", import.meta.url));
   const route = async (req, res, next) => {
     const h = { "Document-Isolation-Policy": "isolate-and-credentialless", "Cache-Control": "no-store" };
     try {
       if (req.url === "/") { res.writeHead(200, { ...h, "Content-Type": "text/html" }).end("<title>Hestia E8 · Kernmessung</title><p>E8 Kernmessung</p>"); return; }
       if (req.url === "/worker.mjs") { res.writeHead(200, { ...h, "Content-Type": "text/javascript" }).end(worker); return; }
+      if (req.url === "/schutt-audit.mjs") { res.writeHead(200, { ...h, "Content-Type": "text/javascript" }).end(audit); return; }
       if (hardLimits && req.url === "/city-block.bin") {
         res.writeHead(200, { ...h, "Content-Type": "application/octet-stream" })
           .end(await readFile(path.join(app, "src/engine-v2/city/city-block.bin")));
@@ -340,7 +387,7 @@ async function bench() {
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     await page.bringToFront();
     assert.equal(await page.evaluate(() => document.visibilityState === "visible" && self.crossOriginIsolated), true);
-    const { canonical, older } = existingReplays();
+    const { canonical, older } = schuttD ? { older: [] } : existingReplays();
     const meta = { chrome: chrome.version(), base: git("rev-parse", "HEAD").trim(), corpusRevision: integrationBase,
       corpus: older.map(({ name, path }) => ({ name, path })) };
     await write("meta", meta);
@@ -371,6 +418,16 @@ async function bench() {
       assert.equal(result.crossOriginIsolated, true);
       console.log(name, result.cases.length, result.cases[0].hash, result.poolInitMs ?? 0);
       return result;
+    }
+    if (schuttD) {
+      const result = await measure("schutt-d-simd-6t", "threaded-simd", 6, rubbleProbeJobs);
+      assert.equal(result.simd, true);
+      assert.equal(result.threads, 6);
+      const runs = result.cases.map(({ name, hash, probe: { steps, ...probe } }) =>
+        ({ name, hash, ...probe, last: steps.at(-1), maxUnits: Math.max(...steps.map(step => step.workUnits)) }));
+      await write("schutt-d", { wasmSha256: result.wasmSha256, threads: result.threads, simd: result.simd, runs });
+      assert.ok(runs.every(run => run.gateD), "D: see schutt-d.json and per-step data");
+      return;
     }
     if (hardLimits) {
       await hardLimitsMatrix(page, measure, canonical, older);
@@ -421,6 +478,33 @@ async function bench() {
   }
 }
 
+if (prepareSchutt) {
+  const { canonical, older } = existingReplays();
+  for (const [variant, simd] of [["scalar", false], ["simd", true]]) {
+    assert.equal(canonical[variant].length + older.length + 1, 31);
+    assert.equal(hallReplayJobs(simd).length, 4);
+    for (const threads of [0, 1, 2, 4, 6]) {
+      const prior = sourceJson(sourceEvidence + `referenzen-${variant}-${threads}t-1.json`);
+      assert.equal(prior.cases.length, 38);
+      assert.equal(prior.threads, threads);
+      assert.equal(prior.simd, simd);
+      assert.equal(prior.cases.filter(row => row.recording).length, 37);
+      for (const scene of ["ruhe", "F1", "F2", "F3", "F4", "F5", "F6"]) {
+        assert.ok(integrationJson(`stadt/${scene}/${variant}-${threads}t-1.json`).recording);
+      }
+    }
+  }
+  console.log(`Prepared: 31 prior cases, 7 city cases, 4 hall replays, ${schuttProbeJobs.length} Schutt WASM cases per lane; no browser started`);
+  process.exit(0);
+}
+await mkdir(out, { recursive: true });
+if (process.env.HESTIA_MEASURE_GATE) await once(process.stdin, "data");
+process.stdin.pause();
+chrome = await chromium.launch({
+  executablePath: process.env.WELTRAUM_PLAYWRIGHT_EXECUTABLE_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  headless: false, chromiumSandbox: true, ignoreDefaultArgs: ["--enable-unsafe-swiftshader"],
+  args: ["--enable-webgpu-developer-features", "--force-high-performance-gpu", "--window-size=1600,1000"],
+});
 try {
   if (mode === "all" || mode === "smoke") await productChecks();
   if (["all", "smoke", "bench", "uncapped"].includes(mode)) await previewCheck();

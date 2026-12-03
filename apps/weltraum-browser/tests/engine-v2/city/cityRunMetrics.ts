@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 /** One core step of a city run, as read from the normal simulation worker report. */
 export interface CityRunStep {
   step:number; totalMs:number; physicsMs:number; stateHash?:string; initialCells:number; terrainCells:number; bodyCells:number;
-  particleCells:number; directRemovedCellsTotal:number; implicitLostCellsTotal:number;
+  particleCells:number; directRemovedCellsTotal:number; implicitLostCellsTotal:number; looseCells?:number;
   unspawnedCells:number; activeBodies:number; bodyCount:number;
 }
 
@@ -23,7 +23,7 @@ export function summarizeCityRun(rows:CityRunStep[], frames:GpuFrame[], expected
   for (const [index,row] of rows.entries()) {
     assert.equal(row.step,index+1,"missing or repeated core step");
     assert.equal(row.initialCells,initialCells);
-    const stocks = [row.terrainCells,row.bodyCells,row.particleCells,row.directRemovedCellsTotal,
+    const stocks = [row.terrainCells,row.looseCells ?? 0,row.bodyCells,row.particleCells,row.directRemovedCellsTotal,
       row.implicitLostCellsTotal,row.unspawnedCells];
     assert.ok(stocks.every(value=>Number.isSafeInteger(value) && value>=0),"invalid cell count");
     assert.equal(stocks.reduce((sum,value)=>sum+value,0),initialCells,"cell balance at step " + row.step);

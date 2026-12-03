@@ -1,0 +1,19 @@
+
+running 11 tests
+test rubble::ground::tests::deposit_cannot_go_through_solid_and_resumes_after_opening ... ok
+test rubble::ground::tests::deposit_resumes_with_one_unit_and_takes_nearest_then_lowest_then_coordinates ... ok
+test rubble::ground::tests::forty_five_degree_staircase_needs_a_checked_two_column_path ... E staircase: cells=1331 neighbors_per_surface_cell=8 adjacent_downward_destinations=0 target_angle=35 initial_angle=45 first_jump=Cell([-5, 16, 5])->Cell([-3, 15, 5]) work=6000
+ok
+test rubble::ground::tests::longer_slide_cannot_cross_a_wall_or_body ... ok
+test rubble::ground::tests::loose_cell_can_rest_on_body_and_falls_when_body_leaves ... ok
+test rubble::ground::tests::measure_eight_flanks ... ignored, 40,000-cell-per-material calibration measurement
+test rubble::ground::tests::newly_empty_nearest_cell_is_reconsidered_during_and_after_search ... ok
+test rubble::ground::tests::point_source_drains_ten_thousand_cells ... C: cells=10000 post_input_steps=1192 work=4315318 elapsed_ms=390.0
+ok
+test rubble::ground::tests::randomized_terrain_and_mixed_rubble_comes_to_rest ... B: scenes=2000 max_steps=8 work_budget=64 loose_cells_per_scene=32
+ok
+test rubble::ground::tests::staged_terrain_removal_hashes_and_wakes_supported_loose_under_the_slice_limit ... ok
+test rubble::ground::tests::undermining_releases_falling_cells_and_quiescence_costs_zero ... ok
+
+test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 134 filtered out; finished in 0.56s
+

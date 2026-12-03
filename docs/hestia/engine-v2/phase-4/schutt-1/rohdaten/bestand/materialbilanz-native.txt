@@ -1,0 +1,37 @@
+Schuttschicht, Stufe 1, World-Integration: Zell- und Massenkonten je Stoff
+Natives Windows-x86_64, Cargo 1.97.1, Phase-2-Arbeitsstand
+
+cargo +1.97.1 test --manifest-path engine/hestia-core/Cargo.toml --release --locked --lib physics::material_balance -- --nocapture
+Exit 0
+
+running 2 tests
+test physics::material_balance::tests::world_material_accounts_follow_sphere_flight_settlement_and_below_floor ... ok
+test physics::material_balance::tests::haufen_material_stock_moves_from_unspawned_to_body ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 139 filtered out; finished in 0.07s
+
+Geprüft je World-Schritt: Summe der Stoffkonten gegen jede aggregierte Zell- und
+Massenmeldung sowie Mengenabschluss für jeden einzelnen Stoff. Direkte Kugel
+entfernt feste Sand- und lose Holzzelle; Glas wechselt von Flug zu lose; je ein
+Asphalt- und Sandvoxel gehen als Körper und drei Asphaltzellen als Flugpaket
+unterhalb der Weltgrenze ins Verlustkonto. Der Haufenversuch prüft den realen
+Abgang aus der noch nicht erzeugten Reserve in den ersten Körper.
+
+Erste Staged-Impact-Probe (Vorzustand), Exit 101:
+test physics::tests::oversized_impact_drains_bodies_and_particles_within_the_250_unit_policy ... FAILED
+assertion `left == right` failed
+  left: 297
+ right: 255
+
+Die alte Preisassertion stoppte vor der Bilanzschleife. Der Versuch fordert
+jetzt ausdrücklich, dass das Vorhaben mehr als eine 250er-Portion benötigt.
+
+cargo +1.97.1 test --manifest-path engine/hestia-core/Cargo.toml --release --locked --lib oversized_impact_drains_bodies_and_particles_within_the_250_unit_policy -- --nocapture
+Exit 0
+
+running 1 test
+test physics::tests::oversized_impact_drains_bodies_and_particles_within_the_250_unit_policy ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 144 filtered out; finished in 0.01s
+
+Alle drei Varianten der bestehenden Testszene erreichen die gestaffelte
+Übergabe. Zell- und Massenkonten schließen bei jedem World-Schritt und damit
+auch während der Zwischenzustände mit ausstehendem Körpermaterial.

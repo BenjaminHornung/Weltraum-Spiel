@@ -1,5 +1,5 @@
 use std::cmp::Reverse;
-use std::collections::{BinaryHeap, HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, BinaryHeap, HashMap, HashSet, VecDeque};
 
 use serde::Serialize;
 
@@ -31,6 +31,8 @@ struct Slide {
 #[derive(Default)]
 pub(crate) struct Ground {
     cells: HashMap<Cell, u8>,
+    block_index: HashMap<Cell, LooseBlock>,
+    material_counts: [usize; crate::material::COUNT],
     active: VecDeque<(u64, Cell)>,
     queued: HashSet<Cell>,
     next_ticket: u64,
@@ -40,6 +42,20 @@ pub(crate) struct Ground {
     search_changes_digest: u64,
     cells_digest: u64,
     active_digest: u64,
+    removed_terrain: VecDeque<BTreeMap<Cell, Vec<Cell>>>,
+    opened_block: Option<Cell>,
+}
+
+struct LooseBlock {
+    bits: [u8; 512],
+    len: usize,
+    material_digest: u64,
+}
+
+impl Default for LooseBlock {
+    fn default() -> Self {
+        Self { bits: [0; 512], len: 0, material_digest: 0 }
+    }
 }
 
 pub(crate) struct DepositSearch {
@@ -49,6 +65,12 @@ pub(crate) struct DepositSearch {
     frontier_digest: u64,
     seen_digest: u64,
     observed_changes_end: Option<u64>,
+}
+
+pub(crate) enum DepositResult {
+    Pending,
+    Enclosed,
+    Found(Cell),
 }
 
 impl DepositSearch {
@@ -69,6 +91,43 @@ impl DepositSearch {
             self.frontier_digest ^= fingerprint(cell, distance as u64);
             self.frontier.push(Reverse((distance, cell.0[1], cell)));
         }
+    }
+
+    pub(crate) fn preview(origin: Cell, floor_y: i32) -> Self {
+        let mut search = Self::new(origin);
+        let Cell([x, y, z]) = origin;
+        search.visit(Cell([x, y.max(floor_y), z]), 0);
+        search
+    }
+
+    pub(crate) fn find(
+        &mut self,
+        floor_y: i32,
+        solid: impl Fn(Cell) -> bool,
+        unavailable: impl Fn(Cell) -> bool,
+        budget: &mut usize,
+    ) -> DepositResult {
+        while *budget > 0 {
+            let Some(Reverse((distance, _, cell))) = self.frontier.pop() else {
+                return DepositResult::Enclosed;
+            };
+            *budget -= 1;
+            self.frontier_digest ^= fingerprint(cell, distance as u64);
+            let fixed = solid(cell);
+            if fixed && distance != 0 {
+                continue;
+            }
+            for (axis, sign) in [(0, -1), (0, 1), (1, -1), (1, 1), (2, -1), (2, 1)] {
+                let Some(next) = cell.0[axis].checked_add(sign) else { continue };
+                if axis != 1 || next >= floor_y {
+                    self.visit(cell.offset(axis, sign), distance + 1);
+                }
+            }
+            if !fixed && !unavailable(cell) {
+                return DepositResult::Found(cell);
+            }
+        }
+        DepositResult::Pending
     }
 
     pub(crate) fn hash_into(&self, hash: &mut Checksum) {
@@ -92,8 +151,62 @@ impl Ground {
         self.active.len() + usize::from(self.slide.is_some())
     }
 
+    pub(crate) fn has_pending_slide(&self) -> bool {
+        self.slide.is_some()
+    }
+
+    pub(crate) fn pending_slide_intersects(&self, min: Cell, max: Cell) -> bool {
+        self.slide.as_ref().is_some_and(|slide| {
+            let [x, y, z] = slide.source.0;
+            let low_y = slide.probe.into_iter()
+                .chain(slide.best.map(|(_, cell)| cell))
+                .map(|cell| cell.0[1])
+                .min()
+                .unwrap_or(y);
+            min.0[0] <= x.saturating_add(2) && max.0[0] >= x.saturating_sub(2)
+                && min.0[1] <= y && max.0[1] >= low_y
+                && min.0[2] <= z.saturating_add(2) && max.0[2] >= z.saturating_sub(2)
+        })
+    }
+
+    pub(crate) fn restart_pending_slide(&mut self) {
+        if let Some(slide) = self.slide.take() {
+            self.enqueue(slide.source);
+        }
+    }
+
+    pub(crate) fn has_pending_removals(&self) -> bool {
+        !self.removed_terrain.is_empty()
+    }
+
     pub(crate) fn material(&self, cell: Cell) -> Option<u8> {
         self.cells.get(&cell).copied()
+    }
+
+    pub(crate) fn block_materials(&self, key: Cell) -> impl Iterator<Item = (Cell, u8)> + '_ {
+        self.block_index.get(&key).into_iter().flat_map(move |block| {
+            block.bits.iter().enumerate().filter(|&(_, &bits)| bits != 0).flat_map(move |(byte, &bits)| {
+                (0..8).filter_map(move |bit| {
+                    if bits & (1 << bit) == 0 {
+                        return None;
+                    }
+                    let cell = Cell::from_index(byte * 8 + bit, key.origin());
+                    Some((cell, self.cells[&cell]))
+                })
+            })
+        })
+    }
+
+    pub(crate) fn block_bits(&self, key: Cell) -> [u8; 512] {
+        self.block_index.get(&key).map_or([0; 512], |block| block.bits)
+    }
+
+    pub(crate) fn block_material_digest(&self, key: Cell) -> u64 {
+        self.block_index.get(&key).map_or(0, |block| block.material_digest)
+    }
+
+    pub(crate) fn material_counts(&self) -> &[usize; crate::material::COUNT] {
+        &self.material_counts
     }
 
     pub(crate) fn hash_into(&self, hash: &mut Checksum) {
@@ -107,7 +220,15 @@ impl Ground {
             self.search_changes.len(),
             self.search_changes_digest,
             &self.slide,
+            self.opened_block,
         ));
+        hash.value(&self.removed_terrain.len());
+        for batch in &self.removed_terrain {
+            hash.value(&batch.len());
+            for block in batch {
+                hash.value(&block);
+            }
+        }
     }
 
     pub(crate) fn insert(&mut self, cell: Cell, material_id: u8) {
@@ -116,6 +237,13 @@ impl Ground {
             panic!("loose cell already occupied: {cell:?}");
         };
         slot.insert(material_id);
+        let [x, y, z] = cell.local().0;
+        let slot = (x + (y + z * 16) * 16) as usize;
+        let block = self.block_index.entry(cell.block()).or_default();
+        block.bits[slot / 8] |= 1 << (slot % 8);
+        block.len += 1;
+        block.material_digest ^= crate::structure::material_slot_digest(slot, material_id);
+        self.material_counts[usize::from(material_id)] += 1;
         self.cells_digest ^= fingerprint(cell, u64::from(material_id));
         self.interrupt_slide(cell);
         self.enqueue(cell);
@@ -123,6 +251,17 @@ impl Ground {
 
     pub(crate) fn remove(&mut self, cell: Cell) -> Option<u8> {
         let material_id = self.cells.remove(&cell)?;
+        let [x, y, z] = cell.local().0;
+        let slot = (x + (y + z * 16) * 16) as usize;
+        let key = cell.block();
+        let block = self.block_index.get_mut(&key).expect("occupied loose block");
+        block.bits[slot / 8] &= !(1 << (slot % 8));
+        block.len -= 1;
+        block.material_digest ^= crate::structure::material_slot_digest(slot, material_id);
+        if block.len == 0 {
+            self.block_index.remove(&key);
+        }
+        self.material_counts[usize::from(material_id)] -= 1;
         self.cells_digest ^= fingerprint(cell, u64::from(material_id));
         self.record_search_change(cell);
         self.opened(cell);
@@ -132,6 +271,64 @@ impl Ground {
     pub(crate) fn terrain_changed(&mut self, cell: Cell) {
         self.record_search_change(cell);
         self.opened(cell);
+    }
+
+    pub(crate) fn fixed_added_batch(&mut self) {
+        // A newly fixed cell can disconnect even a distant cached frontier.
+        self.invalidate_searches();
+    }
+
+    pub(crate) fn terrain_removed_blocks(&mut self, blocks: BTreeMap<Cell, Vec<Cell>>) {
+        self.invalidate_searches();
+        if !self.cells.is_empty() && !blocks.is_empty() {
+            self.removed_terrain.push_back(blocks);
+        }
+    }
+
+    pub(crate) fn advance_terrain_removals(&mut self, left: &mut usize) {
+        while *left > 0 && let Some(batch) = self.removed_terrain.front_mut() {
+            let mut first = batch.first_entry().expect("nonempty terrain removal batch");
+            let key = *first.key();
+            if self.opened_block != Some(key) {
+                *left -= 1;
+                let [x, y, z] = key.0;
+                // Openings can wake loose cells up to two columns away and three layers above.
+                let near_loose = (x - 1..=x + 1).any(|x| (z - 1..=z + 1).any(|z| {
+                    self.block_index.contains_key(&Cell([x, y, z]))
+                        || self.block_index.contains_key(&Cell([x, y + 1, z]))
+                }));
+                if !near_loose {
+                    first.remove();
+                    if batch.is_empty() {
+                        self.removed_terrain.pop_front();
+                    }
+                    continue;
+                }
+                self.opened_block = Some(key);
+                if *left == 0 {
+                    break;
+                }
+            }
+            let cell = first.get_mut().pop().expect("nonempty terrain removal block");
+            if first.get().is_empty() {
+                first.remove();
+                self.opened_block = None;
+            }
+            if batch.is_empty() {
+                self.removed_terrain.pop_front();
+            }
+            *left -= 1;
+            self.opened(cell);
+        }
+    }
+
+    fn invalidate_searches(&mut self) {
+        self.search_changes.clear();
+        self.search_changes_digest = 0;
+        self.search_changes_end += 1;
+        if let Some(interrupted) = self.slide.take() {
+            self.enqueue(interrupted.source);
+        }
     }
 
     fn record_search_change(&mut self, cell: Cell) {
@@ -163,12 +360,14 @@ impl Ground {
             let Cell([sx, sy, sz]) = s.source;
             sx.abs_diff(x) <= 2 && sz.abs_diff(z) <= 2 && y <= sy
         }) {
-            let interrupted = self.slide.take().unwrap();
-            self.enqueue(interrupted.source);
+            self.restart_pending_slide();
         }
     }
 
     fn opened(&mut self, cell: Cell) {
+        if self.cells.is_empty() {
+            return;
+        }
         self.interrupt_slide(cell);
         let Cell([x, y, z]) = cell;
         if y < i32::MAX {
@@ -244,24 +443,11 @@ impl Ground {
             search.visit(start, 0);
             search.observed_changes_end = Some(self.search_changes_end);
         }
-        while *budget > 0 {
-            let Reverse((distance, _, cell)) = search.frontier.pop()?;
-            *budget -= 1;
-            search.frontier_digest ^= fingerprint(cell, distance as u64);
-            let fixed = solid(cell);
-            if fixed && distance != 0 {
-                continue;
-            }
-            for (axis, sign) in [(0, -1), (0, 1), (1, -1), (1, 1), (2, -1), (2, 1)] {
-                let Some(next) = cell.0[axis].checked_add(sign) else { continue };
-                if axis != 1 || next >= floor_y {
-                    search.visit(cell.offset(axis, sign), distance + 1);
-                }
-            }
-            if !fixed && self.material(cell).is_none() && !body_occupied(cell) {
-                self.insert(cell, material_id);
-                return Some(cell);
-            }
+        if let DepositResult::Found(cell) = search.find(
+            floor_y, solid, |cell| self.material(cell).is_some() || body_occupied(cell), budget,
+        ) {
+            self.insert(cell, material_id);
+            return Some(cell);
         }
         None
     }
@@ -431,6 +617,6 @@ fn fingerprint(Cell([x, y, z]): Cell, label: u64) -> u64 {
         ^ mix(label))
 }
 
-#[cfg(test)]
+#[cfg(any(test, target_arch = "wasm32"))]
 #[path = "ground_tests.rs"]
-mod tests;
+pub(crate) mod tests;

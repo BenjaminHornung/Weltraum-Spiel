@@ -1,8 +1,7 @@
 use super::*;
 use crate::material::{cell_mass, material};
 
-#[test]
-fn mixed_packets_settle_in_2000_uneven_scenes() {
+pub(crate) fn mixed_packet_scenes() -> (String, usize, u64) {
     let dt = 1.0 / 60.0;
     let gravity = fixed_acceleration([0., -9.81, 0.], dt);
     let slope = |id| material(id).repose_slope_squared_ppm().unwrap();
@@ -12,6 +11,7 @@ fn mixed_packets_settle_in_2000_uneven_scenes() {
         (random >> 8) % range
     };
     let mut slowest = (0, 0);
+    let mut hash = Checksum::default();
     for seed in 0..2000 {
         let heights: [i32; 121] = std::array::from_fn(|_| draw(4) as i32);
         let solid = |Cell([x, y, z])| {
@@ -48,10 +48,18 @@ fn mixed_packets_settle_in_2000_uneven_scenes() {
             if rubble.packet_count() == 0 && rubble.ground.active_len() == 0 {
                 if step > slowest.1 { slowest = (seed, step); }
                 assert_eq!(rubble.advance(step + 1, 0, gravity, solid, slope, 128, |_| unreachable!()), 0);
+                hash.value(&(seed, step));
+                rubble.hash_into(&mut hash);
                 break;
             }
             assert!(step < 2000, "scene {seed} did not settle");
         }
     }
-    println!("B: scenes=2000, maximum_steps={}, scenario_index={}, units_per_step=128", slowest.1, slowest.0);
+    (hash.finish(), slowest.0, slowest.1)
+}
+
+#[test]
+fn mixed_packets_settle_in_2000_uneven_scenes() {
+    let (hash, scenario, steps) = mixed_packet_scenes();
+    println!("B: scenes=2000, maximum_steps={steps}, scenario_index={scenario}, units_per_step=128, state_hash={hash}");
 }

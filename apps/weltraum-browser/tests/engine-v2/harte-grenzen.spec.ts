@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -10,6 +10,7 @@ import { blockBytes, blockSize, type Cell, type ImplicitLoss, type ScheduledEdit
 import type { EngineReplay } from "../../src/engine-v2/simulation.worker";
 import { expectRx7900Xtx } from "./rx-adapter";
 import { summarizeCityRun } from "./city/cityRunMetrics";
+import { auditMaterials, auditSchuttStep, isSchuttQuiet, quietFields, stockSummary, timingSummary } from "./schutt-audit.mjs";
 
 type Edit = ScheduledEdit & { radius?: number; impulse?: number };
 type CoreReport = Omit<StepReport, "implicitLostCellsTotal" | "implicitLostMassKg" | "implicitLosses"> & {
@@ -24,6 +25,8 @@ type CoreReport = Omit<StepReport, "implicitLostCellsTotal" | "implicitLostMassK
   implicitLosses?: ImplicitLoss[];
   editsOffered?: number; editsAccepted?: number; editsWaiting?: number; editsInProgress?: number; oldestEditWaitSteps?: number;
   workByKind?: Record<string, { units: number; ms: number }>;
+  looseCells?: number; looseMassKg?: number; oldestPacketWaitSteps?: number;
+  materialBalance?: unknown;
   unclassifiedWorkUnits?: number;
   [field: string]: unknown;
 };
@@ -63,21 +66,28 @@ fixtures.push(
 const out = process.env.HESTIA_LIMITS_OUT;
 const preview = process.env.HESTIA_LIMITS_PREVIEW_DIR ?? fileURLToPath(new URL("../../dist", import.meta.url));
 const profile = process.env.HESTIA_LIMITS_PROFILE ?? "candidate";
+const schuttCutControl = profile === "schutt-schnittkontrolle";
+const schutt = profile === "schutt" || schuttCutControl;
+const schuttStepLimit = schuttCutControl ? 660 : Number(process.env.HESTIA_SCHUTT_STEP_LIMIT ?? 7200);
+if (schutt && (!Number.isSafeInteger(schuttStepLimit) || schuttStepLimit < (schuttCutControl ? 660 : 1830))) {
+  throw new Error("HESTIA_SCHUTT_STEP_LIMIT must include the last fixed comparison and its 30-step quiet window");
+}
 const hallProfile = ["halle-ui", "halle-sequenzen", "halle-endstand"].includes(profile);
-if (!hallProfile && !["base", "candidate", "nacharbeit", "pilot", "arbeit", "geraet", "uhrprobe"].includes(profile)) {
+if (!hallProfile && !schutt && !["base", "candidate", "nacharbeit", "pilot", "arbeit", "geraet", "uhrprobe"].includes(profile)) {
   throw new Error("Bad HESTIA_LIMITS_PROFILE");
 }
 const pilot = profile === "pilot";
 const followup = profile === "nacharbeit" || pilot;
 const workProbe = profile === "arbeit";
 const clockProbe = profile === "uhrprobe";
-const returnColliderFullUnits = followup ? Number(process.env.HESTIA_LIMITS_RETURN_COLLIDER_UNITS) : 650;
+const returnColliderFullUnits = followup || schutt ? Number(process.env.HESTIA_LIMITS_RETURN_COLLIDER_UNITS) : 650;
 if (!Number.isSafeInteger(returnColliderFullUnits) || returnColliderFullUnits <= 0) {
   throw new Error("Set HESTIA_LIMITS_RETURN_COLLIDER_UNITS to this build's nominal full return-collider price");
 }
-if (followup) fixtures.push({ id: cutControlId, route: hall, steps: 600, edits: roofCuts.slice(0, separationOfferStep) });
+if (followup || schuttCutControl) fixtures.push({ id: cutControlId, route: hall, steps: 600, edits: roofCuts.slice(0, separationOfferStep) });
 const workKinds = ["edit", "stability", "connectivity", "searchSetup", "bodyPlanning", "bodyFormation",
   "release", "colliderBuild", "retirement", "impactFracture"];
+if (schutt) workKinds.push("loose");
 const baseHashes: Record<string, string> = {
   scalar: "2cb91789af37d53d579421a374f606aae24b4c9e045254d395324484e5cf8c3c",
   simd: "af3145fff8c61a88f9f247694200ed38ad5350edbd01028a098275bea06458fc",
@@ -104,8 +114,32 @@ async function advance(page: Page, count: number, target: number, capture = fals
   }), { count, target, capture });
 }
 
+if (schutt) {
+  test.afterEach(async ({ page }, testInfo) => {
+    if (!out || testInfo.status === testInfo.expectedStatus) return;
+    const id = fixtures.find(fixture => testInfo.title === `${fixture.id} simd-6t`)?.id;
+    if (!id) return;
+    const folder = join(out, id);
+    const name = `simd-6t-${testInfo.repeatEachIndex + 1}`;
+    if (await access(join(folder, `${name}.steps.json.gz`)).then(() => true, () => false)) return;
+    await mkdir(folder, { recursive: true });
+    const partial = await page.evaluate(() => {
+      const state = window.__engineV2;
+      return state ? { ...state, url: location.href } : { url: location.href, noProbe: true };
+    }).catch(error => ({ captureError: String(error) }));
+    await writeFile(join(folder, `${name}.partial.steps.json.gz`), gzipSync(JSON.stringify(partial)), { flag: "wx" });
+    await writeFile(join(folder, `${name}.partial.json`), JSON.stringify({
+      fixture: id, profile, repeat: testInfo.repeatEachIndex + 1, status: testInfo.status,
+      errors: testInfo.errors.map(error => error.message),
+      observedSteps: "steps" in partial ? partial.steps.length : 0,
+    }, null, 2) + "\n", { flag: "wx" });
+  });
+}
+
 for (const fixture of fixtures) for (const threads of [0, 6] as const) for (const simd of [false, true]) {
   if (profile === "geraet" || hallProfile) continue;
+  if (schutt && !(simd && threads === 6 && fixture.id !== "haufen800" &&
+      schuttCutControl === (fixture.id === cutControlId))) continue;
   if (clockProbe && !(simd && threads === 0 && ["F4", "hall-spheres"].includes(fixture.id))) continue;
   if (profile === "base" && !(threads === 6 && simd && ["F4", "hall-spheres", "hall-roof"].includes(fixture.id))) continue;
   if (workProbe && !(threads === 6 && simd && fixture.id !== "haufen800")) continue;
@@ -113,10 +147,12 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
   if (followup && threads === 6 && !simd) continue;
   if (fixture.id === cutControlId && !(threads === 6 && simd)) continue;
   const lane = `${simd ? "simd" : "scalar"}-${threads}t`;
-  const liveClock = clockProbe || (profile === "nacharbeit" && (threads === 0 || fixture.id === "haufen800"));
+  const liveClock = schutt || clockProbe || (profile === "nacharbeit" && (threads === 0 || fixture.id === "haufen800"));
   const followupGate = followup && !liveClock && fixture.id !== cutControlId && simd && threads === 6;
-  const traceCut = followup && simd && threads === 6 && [cutControlId, "hall-roof-cuts"].includes(fixture.id);
+  const traceCut = (followup || schutt) && simd && threads === 6 && [cutControlId, "hall-roof-cuts"].includes(fixture.id);
   test(`${fixture.id} ${lane}`, async ({ page, browser }, testInfo) => {
+    const schuttQuietTimeout = Math.max(180_000, 10_000 + Math.ceil(schuttStepLimit / 60 * 1500));
+    if (schutt && schuttStepLimit > 7200) test.setTimeout(schuttQuietTimeout + 150_000);
     if (!out) throw new Error("Set HESTIA_LIMITS_OUT to a new evidence directory");
     const folder = join(out, fixture.id);
     await mkdir(folder, { recursive: true });
@@ -127,7 +163,46 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
     const begin = new Date().toISOString();
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(String(error)));
-    await page.addInitScript(({ city, edits, steps, liveClock, observed, size, bytes }) => {
+    const schuttPictures = schutt && testInfo.repeatEachIndex === 0 && ["F4", "hall-spheres"].includes(fixture.id);
+    await page.addInitScript(({ city, edits, steps, liveClock, observed, size, bytes, schuttPictures }) => {
+      if (schuttPictures) {
+        const captures: { name: string; step: number; frame: number; png?: string; error?: string }[] = [];
+        Reflect.set(window, "__schuttPictures", captures);
+        const raf = window.requestAnimationFrame.bind(window);
+        window.requestAnimationFrame = callback => raf(time => {
+          const previous = window.__engineV2?.frames.at(-1)?.frame;
+          callback(time);
+          const view = window.__engineV2;
+          const latest = view?.frames.at(-1);
+          if (!latest || latest.frame === previous || captures.length === 3) return;
+          const inputStep = edits[0].step;
+          const restStep = Reflect.get(window, "__schuttRestStep") as number | undefined;
+          const name = restStep !== undefined && latest.step >= restStep ? "ruhe"
+            : latest.step < inputStep ? "vorher"
+            : latest.step >= inputStep + 30 && view?.steps[latest.step - 1]?.report.movingBodies ? "mitten" : undefined;
+          if (!name || captures.some(capture => capture.name === name)) return;
+          const capture: typeof captures[number] = { name, step: latest.step, frame: latest.frame };
+          captures.push(capture);
+          const layers = document.querySelectorAll<HTMLCanvasElement>(".sprengplatz canvas");
+          if (layers.length !== 2) { capture.error = "Missing product canvases"; return; }
+          const [gpu, particles] = Array.from(layers);
+          const composed = new OffscreenCanvas(gpu.width, gpu.height);
+          const ctx = composed.getContext("2d");
+          if (!ctx) { capture.error = "Cannot compose product canvases"; return; }
+          try {
+            ctx.drawImage(gpu, 0, 0);
+            if (particles.width && particles.height) ctx.drawImage(particles, 0, 0, gpu.width, gpu.height);
+            void composed.convertToBlob().then(blob => {
+              const reader = new FileReader();
+              reader.onload = () => { capture.png = String(reader.result).split(",")[1]; };
+              reader.onerror = () => { capture.error = String(reader.error); };
+              reader.readAsDataURL(blob);
+            }).catch(error => { capture.error = String(error); });
+          } catch (error) {
+            capture.error = String(error);
+          }
+        });
+      }
       // Only the test controls delivery of the fixed input schedule and the simulation clock.
       const post = Worker.prototype.postMessage;
       Worker.prototype.postMessage = function (message, ...options: unknown[]) {
@@ -157,7 +232,7 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
         }
         return Reflect.apply(post, this, [message, ...options]);
       };
-    }, { city: fixture.city, edits: fixture.edits, steps: fixture.steps, liveClock,
+    }, { city: fixture.city, edits: fixture.edits, steps: fixture.steps, liveClock, schuttPictures,
       observed: traceCut ? separationCut.cell : undefined, size: blockSize, bytes: blockBytes });
     const route = liveClock ? fixture.route.replace("&stadtschritt=hand", "") : fixture.route;
     await page.goto(`/?${route}&measure=1&simd=${Number(simd)}&kernThreads=${threads}`);
@@ -174,6 +249,7 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
     expect(start).toMatchObject({ visible: true, crossOriginIsolated: true, core: { simd, threads, reason: "address" } });
     let target = 0;
     let liveCityStop: { quietCheckpoint: number; reachedQuiet: boolean; requestSentAfter: number } | undefined;
+    let schuttStop: { step: number; quiet: boolean; limit: number } | undefined;
     const pictureSteps: number[] = [];
     async function picture(step: number) {
       if (testInfo.repeatEachIndex !== 0 || !simd || threads !== 6) return;
@@ -196,7 +272,46 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
         const probe = window.__engineV2!;
         return probe.fatal || (probe.steps.at(-1)?.report.step ?? 0) >= step;
       }, target, { timeout: 180_000 });
-      if (fixture.city === "F4") {
+      if (schutt) {
+        const limit = schuttStepLimit;
+        const checkpoint = await page.waitForFunction(({ start, limit, quietFields }) => {
+          const probe = window.__engineV2!;
+          if (probe.fatal) throw new Error(probe.fatal);
+          const step = Math.min(probe.steps.length, limit);
+          // A sustained quiet window rejects a transiently empty queue.
+          if (step >= start + 29 && probe.steps.slice(step - 30, step).every(({ report }) =>
+            quietFields.every(field => (report as unknown as Record<string, unknown>)[field] === 0))) {
+            return { step, quiet: true, limit };
+          }
+          return step === limit && { step, quiet: false, limit };
+        }, { start: fixture.id === "F4" ? 901 : fixture.steps, limit, quietFields }, { timeout: schuttQuietTimeout, polling: 100 })
+          .then(handle => handle.jsonValue(), async error => {
+            const step = await page.evaluate(() => {
+              if (window.__engineV2?.fatal) throw new Error(window.__engineV2.fatal);
+              return window.__engineV2?.steps.at(-1)?.report.step;
+            });
+            if (!step || !String(error).includes("Timeout")) throw error;
+            return { step, quiet: false, limit };
+          });
+        if (!checkpoint) throw new Error("Missing Schutt quiet checkpoint");
+        schuttStop = checkpoint;
+        if (schuttPictures && checkpoint.quiet) {
+          await page.evaluate(step => Reflect.set(window, "__schuttRestStep", step), checkpoint.step);
+          await page.waitForFunction(() => {
+            const pictures = Reflect.get(window, "__schuttPictures") as { name: string; png?: string; error?: string }[];
+            return pictures.some(picture => picture.name === "ruhe" && (picture.png || picture.error));
+          }, undefined, { timeout: 5000 }).catch(() => undefined);
+        }
+        const requestedAfter = await page.evaluate(() => {
+          const step = window.__engineV2!.steps.at(-1)!.report.step;
+          (Reflect.get(window, "__limitsCapture") as () => void)();
+          return step;
+        });
+        const hash = await page.waitForFunction(after => window.__engineV2!.steps.find(({ report }) =>
+          report.step > after && report.stateHash)?.report.step ?? false,
+        requestedAfter, { timeout: 20_000 });
+        target = Number(await hash.jsonValue());
+      } else if (fixture.city === "F4") {
         const checkpoint = await page.waitForFunction(({ fixed, limit }) => {
           const probe = window.__engineV2!;
           if (probe.fatal) throw new Error(probe.fatal);
@@ -253,8 +368,8 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
       const { steps, frames, fatal, timeScale } = window.__engineV2!;
       const captured = steps.slice(0, target);
       return { steps: captured, fatal, cutTrace: Reflect.get(window, "__limitsCutTrace") as CutTrace | undefined,
-        frames: frames.filter(frame => frame.step <= target).map(({ frame, step, gpu, completedAt }) =>
-        ({ frame, step, frameMs: gpu?.frameMs ?? null, gpu, completedAt })),
+        frames: frames.filter(frame => frame.step <= target).map(({ frame, step, gpu, completedAt, submittedAt, cpuIntervalMs }) =>
+        ({ frame, step, frameMs: gpu?.frameMs ?? null, gpu, completedAt, submittedAt, cpuIntervalMs })),
       timeScale: liveClock ? timeScale.filter(sample => sample.startAt + 1000 <= (captured.at(-1)?.endedAt ?? 0)) : undefined };
     }, { target, liveClock });
     expect(data.fatal).toBeUndefined();
@@ -285,9 +400,9 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
       }
       const implicitCells = row.implicitLostCellsTotal ?? 0;
       const implicitMassKg = row.implicitLostMassKg ?? 0;
-      const cells = row.initialCells - row.terrainCells - row.bodyCells - row.particleCells
+      const cells = row.initialCells - row.terrainCells - (schutt ? row.looseCells! : 0) - row.bodyCells - row.particleCells
         - row.directRemovedCellsTotal - row.unspawnedCells - implicitCells;
-      const massKg = row.initialMassKg - row.terrainMassKg - row.bodyMassKg - row.particleMassKg
+      const massKg = row.initialMassKg - row.terrainMassKg - (schutt ? row.looseMassKg! : 0) - row.bodyMassKg - row.particleMassKg
         - row.directRemovedMassKg - row.unspawnedMassKg - implicitMassKg;
       return { step: row.step, cells, massKg, eventCells: implicitCells - eventCells, eventMassKg: implicitMassKg - eventMassKg };
     });
@@ -296,7 +411,7 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
     const lossProtocolErrors = rows.filter(row => profile !== "base" && (
       !Number.isSafeInteger(row.implicitLostCellsTotal) || !Number.isFinite(row.implicitLostMassKg)
       || !Array.isArray(row.implicitLosses) || row.implicitLosses.some(event =>
-        !["returnRemnant", "belowFloor"].includes(event.reason) || !Number.isSafeInteger(event.bodyId)
+        !(schutt ? event.reason === "belowFloor" : ["returnRemnant", "belowFloor"].includes(event.reason)) || !Number.isSafeInteger(event.bodyId)
         || !Array.isArray(event.positionM) || event.positionM.length !== 3 || !event.positionM.every(Number.isFinite)
         || !Number.isSafeInteger(event.materialId) || !Number.isSafeInteger(event.cellCount)
         || event.cellCount <= 0 || !Number.isFinite(event.massKg) || event.massKg <= 0))).map(row => row.step);
@@ -346,14 +461,14 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
       physicsMs: firstPostReleasePhysics.physicsMs, physicsStepMs: firstPostReleasePhysics.physicsStepMs,
       totalMs: firstPostReleasePhysics.totalMs,
     };
-    const detachedTelemetryErrors = followup ? rows.filter(row =>
+    const detachedTelemetryErrors = followup || schutt ? rows.filter(row =>
       ![row.detachedWaitingCells, row.detachedWaitingParts, row.oldestDetachedWaitSteps, row.oldestBodyImpactWaitSteps, row.completedPlanAgeSteps,
         row.oldestPlanWaitSteps, row.releaseWaitMaxSteps]
         .every(value => value !== undefined && Number.isSafeInteger(value) && value >= 0)
       || typeof row.detachedWaitingCountsExact !== "boolean"
       || (row.detachedWaitingCountsExact === true && (row.detachedWaitingParts ?? 0) > (row.detachedWaitingCells ?? 0))
       || (row.detachedWaitingCells ?? 0) > row.terrainCells).map(row => row.step) : [];
-    const waitHistory = followup ? {
+    const waitHistory = followup || schutt ? {
       errors: detachedTelemetryErrors,
       peakDetachedCells: Math.max(...rows.map(row => row.detachedWaitingCells ?? 0)),
       endDetachedCells: last.detachedWaitingCells,
@@ -371,7 +486,7 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
       endPlanAge: last.oldestPlanWaitSteps,
       endBodyImpactAge: last.oldestBodyImpactWaitSteps,
     } : undefined;
-    const workKindErrors = (workProbe || (followup && !liveClock)) ? rows.filter(row =>
+    const workKindErrors = (workProbe || schutt || (followup && !liveClock)) ? rows.filter(row =>
       workKinds.some(kind => {
         const sample = row.workByKind?.[kind];
         return !sample || !Number.isSafeInteger(sample.units) || sample.units < 0 ||
@@ -384,14 +499,17 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
     const longSteps = rows.filter(row => row.totalMs > 16.7).map(row => ({
       step: row.step, totalMs: row.totalMs, phases: Object.fromEntries(Object.keys(phaseSamples).map(key => [key, row[key]])),
     }));
-    const firstTerrainRelease = traceCut ? rows.find(row => row.fragmentCellsTotal > 0) : undefined;
+    const firstTerrainRelease = traceCut ? rows.find(row => schutt
+      ? row.step >= (data.cutTrace?.firstRemovedAt ?? Infinity) &&
+        row.stabilityReleasedCells > 0
+      : row.fragmentCellsTotal > 0) : undefined;
     const separation = traceCut && {
       cut: separationCut.cell,
       offeredAt: separationOfferStep,
       initiallyOccupied: data.cutTrace?.initiallyOccupied ?? false,
       committedAt: data.cutTrace?.firstRemovedAt ?? null,
       firstTerrainRelease: firstTerrainRelease?.step ?? null,
-      firstReleasedCells: firstTerrainRelease?.fragmentCellsTotal ?? 0,
+      firstReleasedCells: schutt ? firstTerrainRelease?.stabilityReleasedCells ?? 0 : firstTerrainRelease?.fragmentCellsTotal ?? 0,
     };
     const separationObservable = Boolean(separation && separation.initiallyOccupied && separation.committedAt !== null &&
       separation.committedAt >= separation.offeredAt && separation.firstTerrainRelease !== null &&
@@ -436,6 +554,65 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
       endInProgress: last.editsInProgress,
       oldestWaitSteps: Math.max(...rows.map(row => row.oldestEditWaitSteps ?? 0)),
     } : undefined;
+    const schuttEvidence = schutt && schuttStop && waitHistory ? {
+      latestComparableStep: fixture.id === "F4" ? 901 : fixture.steps,
+      quiet: schuttStop,
+      endQuiet: isSchuttQuiet(last),
+      timing: timingSummary(rows, data.frames.filter(frame => frame.step > 0)),
+      materialErrors: rows.flatMap(row => {
+        const errors = auditMaterials(row, rows[0].materialBalance);
+        return errors.length ? [{ step: row.step, errors }] : [];
+      }),
+      stepErrors: rows.flatMap(row => {
+        const errors = auditSchuttStep(row);
+        return errors.length ? [{ step: row.step, errors }] : [];
+      }),
+      progress: rows.filter((row, i) => row.step === fixture.steps || row.step % 600 === 0 || i === rows.length - 1)
+        .map(row => ({
+          step: row.step, looseCells: row.looseCells, particleCells: row.particleCells,
+          flightPackets: row.flightPackets, looseActiveCells: row.looseActiveCells,
+          depositedCellsTotal: row.depositedCellsTotal, oldestPacketWaitSteps: row.oldestPacketWaitSteps,
+          looseWorkUnits: row.looseWorkUnits, activeBodies: row.activeBodies, releaseQueueLength: row.releaseQueueLength,
+        })),
+      maxWaitSteps: Math.max(waitHistory.maxDetachedAge, waitHistory.maxPublishedAge, waitHistory.maxPlanAge,
+        waitHistory.maxBodyImpactAge, ...rows.map(row => row.oldestPacketWaitSteps ?? Infinity)),
+      picturesRequired: schuttPictures,
+      material: {
+        vergleich: stockSummary(rows[(fixture.id === "F4" ? 901 : fixture.steps) - 1]),
+        ruhe: stockSummary(last),
+      },
+    } : undefined;
+    const capturedPictures = schuttPictures ? await page.evaluate(() => {
+      const captures = Reflect.get(window, "__schuttPictures") as { name: string; step: number; frame: number; png?: string; error?: string }[];
+      return captures.map(picture => {
+        const frame = window.__engineV2!.frames.find(frame => frame.frame === picture.frame);
+        return { ...picture, completedAt: frame?.completedAt, gpu: frame?.gpu };
+      });
+    }) : [];
+    const schuttImages: (Omit<typeof capturedPictures[number], "png"> & { file?: string })[] = [];
+    for (const { png, ...picture } of capturedPictures) {
+      const file = png && `${name}-${picture.name}-step-${picture.step}.png`;
+      if (file && png) await writeFile(join(folder, file), Buffer.from(png, "base64"), { flag: "wx" });
+      schuttImages.push({ ...picture, file });
+    }
+    const atMost = (value: number | null, limit: number) => value !== null && value <= limit;
+    const schuttGates = schuttEvidence && {
+      a: violations.length === 0 && lossProtocolErrors.length === 0 && schuttEvidence.materialErrors.length === 0,
+      quiet: schuttEvidence.quiet.quiet && schuttEvidence.endQuiet,
+      stepContract: schuttEvidence.stepErrors.length === 0 && unitViolations.length === 0 &&
+        colliderUnitViolations.length === 0 && workKindErrors.length === 0,
+      overall: atMost(schuttEvidence.timing.totalMaxMs, 16.7),
+      ownP999: atMost(schuttEvidence.timing.ownP999Ms, 8),
+      ownMax: atMost(schuttEvidence.timing.ownMaxMs, 12),
+      worstSecond: atMost(schuttEvidence.timing.worstSecondMeanMs, 8),
+      frames: atMost(schuttEvidence.timing.frameP95Ms, 16.7),
+      release: separation ? separationObservable && separation.firstTerrainRelease! - separation.committedAt! <= 120 : null,
+      wait: detachedTelemetryErrors.length === 0 && schuttEvidence.maxWaitSteps <= 300,
+      movement: ["F4", "hall-roof"].includes(fixture.id) ? firstMovement !== null &&
+        firstMovement <= (fixture.id === "F4" ? 64 : 30) : null,
+      pictures: schuttPictures ? (last.looseCells ?? 0) > 0 && ["vorher", "mitten", "ruhe"].every(name => schuttImages.some(
+        picture => picture.name === name && picture.file && picture.gpu && picture.completedAt !== undefined)) : null,
+    };
     const summary = {
       profile, fixture: fixture.id, lane, repeat: testInfo.repeatEachIndex + 1, begin, finishedAt,
       chrome: browser.version(), viewport: page.viewportSize(), route: page.url(), ...start,
@@ -445,6 +622,7 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
       fixedReplay: fixed.replay, endReplay: last.replay,
       timing, timingError, phaseErrors, phaseMax, worstAverageMs,
       maxResidualMs, theoreticalTimeFactor, liveTimeScale, liveCheckpoints, liveF4Extension,
+      schutt: schuttEvidence && { ...schuttEvidence, gates: schuttGates, images: schuttImages },
       gateMeasures, waitHistory, physicsAfterRelease,
       separation: separation || undefined, workKindErrors,
       checks: { worstAverageLe8: profile === "candidate" && simd && threads === 6 && ["F4", "hall-spheres", "hall-roof-cuts"].includes(fixture.id)
@@ -497,6 +675,9 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
       if (gateMeasures) for (const [gate, pass] of Object.entries(gateMeasures)) {
         if (pass !== null) expect.soft(pass, `Nacharbeit ${gate.toUpperCase()}`).toBe(true);
       }
+      if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+        if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+      }
       if (summary.checks.worstAverageLe8 !== null) {
         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
       }
@@ -509,7 +690,7 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
         const previous: typeof summary = JSON.parse(await readFile(join(folder, `${lane}-1.json`), "utf8"));
         expect(fixed.replay).toEqual(previous.fixedReplay);
         // A live capture can arrive at a different later step even when the fixed state agrees.
-        if (!liveF4Extension || last.replay?.endStep === previous.endReplay?.endStep) {
+        if ((!liveF4Extension && !schutt) || last.replay?.endStep === previous.endReplay?.endStep) {
           expect(last.replay).toEqual(previous.endReplay);
         }
       }

@@ -1,0 +1,130 @@
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: associated functions `city_view` and `city_loader` are never used
+    --> src\physics.rs:2161:19
+     |
+2116 | impl World {
+     | ---------- associated functions in this implementation
+...
+2161 |     pub(crate) fn city_view(seed: u64, bytes: &[u8]) -> Result<Self, String> {
+     |                   ^^^^^^^^^
+...
+2180 |     pub(crate) fn city_loader(seed: u64, bytes: Vec<u8>) -> Result<WorldLoader, String> {
+     |                   ^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `city` is never used
+   --> src\physics\loading.rs:112:19
+    |
+ 62 | impl WorldLoader {
+    | ---------------- associated function in this implementation
+...
+112 |     pub(super) fn city(config: WorldConfig, bytes: Vec<u8>) -> Result<Self, String> {
+    |                   ^^^^
+
+warning: function `rasterize` is never used
+  --> src\retirement.rs:74:15
+   |
+74 | pub(crate) fn rasterize(
+   |               ^^^^^^^^^
+
+warning: method `advance` is never used
+   --> src\retirement.rs:116:19
+    |
+115 | impl Rasterization {
+    | ------------------ method in this implementation
+116 |     pub(crate) fn advance(
+    |                   ^^^^^^^
+
+warning: field `waiting` is never read
+  --> src\rubble.rs:39:16
+   |
+34 | pub(crate) struct FlightView {
+   |                   ---------- field in this struct
+...
+39 |     pub(crate) waiting: bool,
+   |                ^^^^^^^
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:43:29
+   |
+43 |     Deposited { cell: Cell, material_id: u8 },
+   |     ---------               ^^^^^^^^^^^
+   |     |
+   |     field in this variant
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:44:35
+   |
+44 |     Moved { from: Cell, to: Cell, material_id: u8 },
+   |     ----- field in this variant   ^^^^^^^^^^^
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:45:27
+   |
+45 |     Falling { cell: Cell, material_id: u8 },
+   |     -------               ^^^^^^^^^^^
+   |     |
+   |     field in this variant
+
+warning: methods `queue_deposit`, `particle_cells`, and `advance` are never used
+   --> src\rubble.rs:96:19
+    |
+ 74 | impl Rubble {
+    | ----------- methods in this implementation
+...
+ 96 |     pub(crate) fn queue_deposit(&mut self, material_id: u8, cells: u32, origin: Cell, step: u64) {
+    |                   ^^^^^^^^^^^^^
+...
+123 |     pub(crate) fn particle_cells(&self) -> usize {
+    |                   ^^^^^^^^^^^^^^
+...
+178 |     pub(crate) fn advance(
+    |                   ^^^^^^^
+
+warning: struct `Changes` is never constructed
+   --> src\structure.rs:521:12
+    |
+521 | pub struct Changes {
+    |            ^^^^^^^
+
+warning: method `apply` is never used
+    --> src\structure.rs:1051:12
+     |
+ 677 | impl Terrain {
+     | ------------ method in this implementation
+...
+1051 |     pub fn apply(&mut self, changes: &Changes) -> AppliedChanges {
+     |            ^^^^^
+
+warning: linker stdout:    Creating library E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\hestia_core.dll.lib and object E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\hestia_core.dll.exp
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `hestia-core` (lib) generated 12 warnings
+    Finished `release` profile [optimized] target(s) in 1m 21s
+     Running tests\continuous_damage.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\continuous_damage-e5e420e6af57b37f.exe)
+
+running 3 tests
+test distant_cuts_and_empty_commands_allow_roof_release_and_impact ... remote y=None release=Some(30) fracture=Some(215) floor=Some(88) hash=2366aa8ee48abcfa
+remote y=Some(64) release=Some(30) fracture=Some(304) floor=Some(88) hash=a9970d953ca9400e
+remote y=Some(0) release=Some(71) fracture=Some(329) floor=Some(129) hash=4941fed53a044f3e
+ok
+test large_fracture_finishes_without_borrowing_work_from_a_future_step ... budget=1250 step=340 children=25 body_cells=100351 particle_cells=1 hash=fcef05fc066c5e05
+ok
+
+thread 'one_slot_replaces_the_broken_roof_with_a_smaller_child_and_debris' (35828) panicked at tests\continuous_damage.rs:125:13:
+assertion `left == right` failed
+  left: 34015
+ right: 100352
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test one_slot_replaces_the_broken_roof_with_a_smaller_child_and_debris ... FAILED
+
+failures:
+
+failures:
+    one_slot_replaces_the_broken_roof_with_a_smaller_child_and_debris
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+
+error: test failed, to rerun pass `--test continuous_damage`

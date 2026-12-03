@@ -1,0 +1,27 @@
+    Blocking waiting for file lock on build directory
+warning: field `material_id` is never read
+  --> src\rubble.rs:44:35
+   |
+44 |     Moved { from: Cell, to: Cell, material_id: u8 },
+   |     ----- field in this variant   ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `hestia-core` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 6m 03s
+     Running unittests src\lib.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 6 tests
+test physics::rubble_collision::tests::block_projection_follows_negative_cell_coordinates_and_tile_crossings ... ok
+test physics::rubble_collision::tests::body_appearing_in_an_already_scanned_slide_restarts_only_that_slide ... ok
+test physics::rubble_collision::tests::body_probe_ignores_holes_even_with_many_overlapping_body_bounds ... H geometry: overlapping_aabbs=12 first_cell=hole second_cell=occupied
+ok
+test physics::rubble_collision::tests::world_lands_five_thousand_cells_on_and_beside_sleeping_fragment ... H load: cells=5000 rigid_cells=2000 steps=21 speed_mps=0.961279 work_peak=5991 loose_ms=40.377 loose_peak_ms=3.966 projected_tiles=1596 project_ms=6.595 peak_project_batch_ms=0.174 body_shape_queries=27744 geometry_notifications=7735
+ok
+test physics::rubble_collision::tests::world_rechecks_loose_support_after_body_moves ... H body movement: notifications=34 released_as_packet=true
+ok
+test physics::rubble_collision::tests::world_sphere_wakes_fragment_by_removing_its_loose_support ... H removal: initial_y=0.1233 lowest_y=0.0728 wake_step=Some(2) project_setup_units=144 project_setup_ms=0.201 project_total_ms=0.253 peak_world_units=1327
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 139 filtered out; finished in 0.06s
+

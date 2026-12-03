@@ -1,3 +1,5 @@
+import { auditMaterials, auditSchuttStep, stockSummary } from "./schutt-audit.mjs";
+
 function submit(world, edit) {
   switch (edit.kind) {
     case "structure-blast": world.submit_structure_blast(); break;
@@ -7,6 +9,121 @@ function submit(world, edit) {
     case "cut":
     case "grenade": world.submit(edit.kind === "cut" ? 0 : 1, ...edit.cell); break;
     default: throw new Error(`Unknown edit ${edit.kind}`);
+  }
+}
+
+function rubbleProbe(pkg, count) {
+  const probe = new pkg.RubbleProbe(count);
+  const limit = count === 10_000 ? 1200 : 2600;
+  const steps = [];
+  let looseMs = 0;
+  try {
+    for (let step = 1; step <= limit; step++) {
+      const row = JSON.parse(probe.step());
+      const counters = [row.packetCells, row.flightPackets, row.looseCells, row.looseActiveCells, row.workUnits];
+      if (row.step !== step || typeof row.sourceFlying !== "boolean" ||
+          !counters.every(n => Number.isSafeInteger(n) && n >= 0) || row.workUnits > 6000 ||
+          !Number.isFinite(row.looseMs) || row.looseMs < 0 || !/^[0-9a-f]{16}$/.test(row.stateHash)) {
+        throw new Error(`Invalid RubbleProbe row ${JSON.stringify(row)}`);
+      }
+      steps.push(row);
+      looseMs += row.looseMs;
+      if (step >= 60 && !row.sourceFlying && row.packetCells === 0 && row.flightPackets === 0 && row.looseActiveCells === 0) break;
+    }
+    const last = steps.at(-1);
+    const settled = !last.sourceFlying && last.packetCells === 0 && last.flightPackets === 0 &&
+      last.looseActiveCells === 0 && last.looseCells === count;
+    const landing = marker => Number.isSafeInteger(marker) && marker >= 1 && marker <= last.step ? last.step - marker : null;
+    const sinceLastSourceLanding = landing(last.lastSourceLandingStep);
+    const sinceAnyLanding = landing(last.lastLandingStep);
+    const stepBudget = count === 10_000 ? 300 : 1200;
+    const timeBudgetMs = count === 10_000 ? 200 : 1600;
+    return {
+      count, settled, sinceLastSourceLanding, sinceAnyLanding, looseMs, steps,
+      gateD: settled && sinceLastSourceLanding !== null && sinceAnyLanding !== null &&
+        sinceLastSourceLanding <= stepBudget && looseMs <= timeBudgetMs,
+      limits: { stepBudget, timeBudgetMs, sampleSteps: limit },
+    };
+  } finally {
+    probe.free();
+  }
+}
+
+function rubbleWorldProbe(pkg, kind) {
+  const limit = { F: 4000, G: 121, H1: 250, H2: 35, I: 600 }[kind];
+  if (!limit) throw new Error(`Unknown Schutt World fixture ${kind}`);
+  const world = new pkg.RubbleWorldProbe(kind);
+  const steps = [];
+  let overload = 0, concurrent = false;
+  let maxSpeed = 0, bodyStartY = null, bodyMinY = null, awake = false;
+  let releases = 0, returnStep = null;
+  const releasedIds = [], transfers = [], errors = [];
+  let settled = false;
+  const warmupSteps = kind.startsWith("H") ? 1 : 0;
+  try {
+    for (let step = 1; step <= limit; step++) {
+      const row = JSON.parse(world.step());
+      const materialErrors = [...auditMaterials(row, steps[0]?.materialBalance), ...auditSchuttStep(row)];
+      if (row.step !== step + warmupSteps || !/^[0-9a-f]{16}$/.test(row.stateHash) || row.workUnits > 6000 ||
+          row.workUnits > row.workAvailableUnits) materialErrors.push("world step, state hash or work budget");
+      if (materialErrors.length) errors.push({ step, errors: materialErrors });
+      steps.push(row);
+      const looseQuiet = row.particleCells === 0 && row.flightPackets === 0 && row.looseActiveCells === 0;
+      if (kind === "F") {
+        overload += row.overloadParticleCells;
+        concurrent ||= row.overloadParticleCells > 0 && row.editsWaiting + row.editsInProgress > 0;
+        if (row.editsOffered !== (step === 1 ? 20 : 0)) errors.push({ step, errors: ["unexpected offered edits"] });
+        settled = overload >= 100_000 && row.releaseQueueLength === 0 && row.editsWaiting + row.editsInProgress === 0;
+      } else if (kind === "G") {
+        if (row.materialBalance?.[7]?.directRemoved.cells !== 0) errors.push({ step, errors: ["undercut removed the loose test cell"] });
+        settled = row.depositedCellsTotal > 0 && looseQuiet;
+      } else if (kind === "I") {
+        releases += row.releasedBodies;
+        releasedIds.push(...row.newBodyIds);
+        for (const transfer of row.returnTransfers) {
+          transfers.push(transfer);
+          returnStep ??= step;
+          if (row.returnRubbleCells !== 75 || row.returnRubbleBodies !== 1) {
+            errors.push({ step, errors: ["wrong rubble return stock"] });
+          }
+        }
+        if (row.implicitLostCellsTotal !== 0) errors.push({ step, errors: ["loss in return fixture"] });
+        settled = returnStep !== null && step >= returnStep + 120 && looseQuiet;
+      } else {
+        if (!Number.isFinite(row.initialBodyY) || typeof row.initialBodySleeping !== "boolean" ||
+            !Number.isFinite(row.bodyY) || !Number.isFinite(row.bodySpeed) || typeof row.bodySleeping !== "boolean") {
+          errors.push({ step, errors: ["missing or invalid body pose"] });
+        } else {
+          maxSpeed = Math.max(maxSpeed, row.bodySpeed);
+          bodyStartY ??= row.initialBodyY;
+          bodyMinY = Math.min(bodyMinY ?? row.bodyY, row.bodyY);
+          awake ||= row.initialBodySleeping && !row.bodySleeping;
+        }
+        settled = kind === "H1" ? looseQuiet && row.looseCells === 5000
+          : row.looseCells === 0 && awake && bodyStartY - bodyMinY > 0.04;
+      }
+      if (settled) break;
+    }
+    const last = steps.at(-1);
+    const outcome = {
+      F: () => concurrent && overload === 100_000 && last.materialBalance?.[1]?.directRemoved.cells === 20 &&
+        last.materialBalance?.[7]?.directRemoved.cells === 20,
+      G: () => last.materialBalance?.[7]?.loose.cells === 1,
+      H1: () => maxSpeed <= 1,
+      H2: () => awake && bodyStartY - bodyMinY > 0.04,
+      I: () => releases === 1 && releasedIds.length === 1 && transfers.length === 1 &&
+        transfers[0].bodyId === releasedIds[0] && transfers[0].beforeCells === 75 &&
+        transfers[0].terrainCells === 0 && transfers[0].particleCells === 75 &&
+        transfers[0].removedCells === 0 && last.bodyCount === 0,
+    }[kind]();
+    return {
+      steps, errors, settled, pass: settled && outcome && errors.length === 0,
+      ...(kind === "F" ? { overload, concurrent } : {}),
+      ...(kind.startsWith("H") ? { maxSpeed, bodyStartY, bodyMinY, awake } : {}),
+      ...(kind === "I" ? { releases, releasedIds, transfers, returnStep } : {}),
+    };
+  } finally {
+    world.free();
   }
 }
 
@@ -29,7 +146,26 @@ self.onmessage = async ({ data: { build, threads, jobs, bind } }) => {
     }
     const cases = [];
     let city;
-    for (const { name, replay, timing, stressLimit, fixedStep, audit } of jobs) {
+    for (const { name, replay, timing, stressLimit, fixedStep, audit, schutt,
+      rubbleProbeCells, rubbleWorldCase, rubbleCase } of jobs) {
+      if (rubbleProbeCells) {
+        const probe = rubbleProbe(pkg, rubbleProbeCells);
+        cases.push({ name, hash: probe.steps.at(-1).stateHash, probe });
+        continue;
+      }
+      if (rubbleWorldCase) {
+        const probe = rubbleWorldProbe(pkg, rubbleWorldCase);
+        cases.push({ name, hash: probe.steps.at(-1).stateHash, probe });
+        continue;
+      }
+      if (rubbleCase) {
+        const probe = JSON.parse(pkg.rubble_cases(rubbleCase));
+        if (!/^[0-9a-f]{16}$/.test(probe.stateHash) || typeof probe.pass !== "boolean") {
+          throw new Error(`Invalid Schutt ${rubbleCase} result`);
+        }
+        cases.push({ name, hash: probe.stateHash, probe });
+        continue;
+      }
       if (replay.terrain === "stadtblock" && !city) {
         const response = await fetch("/city-block.bin");
         if (!response.ok) throw new Error(`City binary fetch failed: ${response.status}`);
@@ -51,14 +187,21 @@ self.onmessage = async ({ data: { build, threads, jobs, bind } }) => {
         }
         world.take_changes().free();
         const totalMs = [], physicsStepMs = [];
-        let next = 0, hash, fixedHash, balance, awakePeak = 0, residentPeak = 0;
+        let next = 0, hash, fixedHash, balance, initialMaterial, awakePeak = 0, residentPeak = 0;
         const before = new Date().toISOString();
         for (let step = 1; step <= replay.endStep; step++) {
           while (replay.commands[next]?.step === step) submit(world, replay.commands[next++]);
           const report = world.step();
           if (timing || stressLimit || audit) {
             const parsed = JSON.parse(report);
-            if (audit) {
+            if (audit && schutt) {
+              const errors = [...auditMaterials(parsed, initialMaterial), ...auditSchuttStep(parsed)];
+              if (parsed.step !== step || errors.length) {
+                throw new Error(`${name}, step ${step}: ${errors.join("; ") || "wrong step"}`);
+              }
+              initialMaterial ??= parsed.materialBalance;
+              balance = { initialCells: parsed.initialCells, ...stockSummary(parsed), materialBalance: parsed.materialBalance };
+            } else if (audit) {
               const { initialCells, terrainCells, bodyCells, particleCells, directRemovedCellsTotal, unspawnedCells,
                 implicitLostCellsTotal, initialMassKg, terrainMassKg, bodyMassKg, particleMassKg,
                 directRemovedMassKg, unspawnedMassKg, implicitLostMassKg } = parsed;

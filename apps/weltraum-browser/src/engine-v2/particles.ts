@@ -10,18 +10,11 @@ const coreColors = [
 ];
 const rgb = (components: number[]) => `rgb(${components.join(",")})`;
 
-interface Particle {
-  position: Vector3;
-  velocity: Vector3;
-  size: number;
-  step: number;
-  color: string;
-}
+type FlightSnapshot = Pick<Changes, "particlePositions" | "particleCellCounts" | "particleMaterialIds" | "particlePaletteIds">;
 
 export function createParticles(canvas: HTMLCanvasElement, city: boolean, site?: TerrainSite) {
   const context = canvas.getContext("2d")!;
-  const particles: Particle[] = [];
-  const lifetimeSteps = 36;
+  let packets: FlightSnapshot | undefined;
   const point = new Vector3();
   let drawn = false;
   const sceneColors = new Map<number, string>();
@@ -33,20 +26,12 @@ export function createParticles(canvas: HTMLCanvasElement, city: boolean, site?:
     }
   }
 
-  function add({ particlePositions, particleVelocities, particleCellCounts, particleMaterialIds, particlePaletteIds }: Changes, step: number) {
-    for (const [index, cells] of particleCellCounts.entries()) {
-      const color = particlePaletteIds ? sceneColors.get(particlePaletteIds[index]) : coreColors[particleMaterialIds[index]];
-      if (!color) throw new Error(`Missing particle color for material ${particleMaterialIds[index]}`);
-      particles.push({
-        position: new Vector3().fromArray(particlePositions, index * 3),
-        velocity: new Vector3().fromArray(particleVelocities, index * 3),
-        size: Math.cbrt(cells) * cellMeters, step, color,
-      });
-    }
+  function replace({ particlePositions, particleCellCounts, particleMaterialIds, particlePaletteIds }: FlightSnapshot) {
+    packets = { particlePositions, particleCellCounts, particleMaterialIds, particlePaletteIds };
   }
 
-  function render(view: View, step: number) {
-    if (!drawn && !particles.length) return;
+  function render(view: View) {
+    if (!drawn && !packets?.particleCellCounts.length) return;
     const width = canvas.clientWidth, height = canvas.clientHeight;
     const pixelRatio = window.devicePixelRatio;
     const pixelsWide = Math.round(width * pixelRatio), pixelsHigh = Math.round(height * pixelRatio);
@@ -55,26 +40,22 @@ export function createParticles(canvas: HTMLCanvasElement, city: boolean, site?:
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     context.clearRect(0, 0, width, height);
     drawn = false;
-    let remaining = 0;
-    for (const particle of particles) {
-      const age = step - particle.step;
-      if (age >= lifetimeSteps) continue;
-      particles[remaining++] = particle;
-      const seconds = age / 60;
-      point.copy(particle.position).addScaledVector(particle.velocity, seconds).sub(view.eye);
-      point.y -= 4.905 * seconds * seconds;
+    if (!packets) return;
+    const { particlePositions, particleCellCounts, particleMaterialIds, particlePaletteIds } = packets;
+    for (const [index, cells] of particleCellCounts.entries()) {
+      point.fromArray(particlePositions, index * 3).sub(view.eye);
       const depth = point.dot(view.forward);
       if (depth <= 0.08) continue;
       const scale = height / (2 * view.tangent * depth);
-      const size = particle.size * scale;
+      const size = Math.cbrt(cells) * cellMeters * scale;
       const x = width / 2 + point.dot(view.right) * scale;
       const y = height / 2 - point.dot(view.up) * scale;
-      context.globalAlpha = 1 - age / lifetimeSteps;
-      context.fillStyle = particle.color;
+      const color = particlePaletteIds ? sceneColors.get(particlePaletteIds[index]) : coreColors[particleMaterialIds[index]];
+      if (!color) throw new Error(`Missing particle color for material ${particleMaterialIds[index]}`);
+      context.fillStyle = color;
       context.fillRect(x - size / 2, y - size / 2, size, size);
       drawn = true;
     }
-    particles.length = remaining;
   }
-  return { add, render };
+  return { replace, render };
 }

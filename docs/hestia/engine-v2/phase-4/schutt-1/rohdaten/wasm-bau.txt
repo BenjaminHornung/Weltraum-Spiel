@@ -1,0 +1,190 @@
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: function `world_on_floor` is never used
+   --> src\physics\rubble_collision.rs:265:19
+    |
+265 |     pub(super) fn world_on_floor() -> World {
+    |                   ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `waiting` is never read
+  --> src\rubble.rs:39:16
+   |
+34 | pub(crate) struct FlightView {
+   |                   ---------- field in this struct
+...
+39 |     pub(crate) waiting: bool,
+   |                ^^^^^^^
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:44:35
+   |
+44 |     Moved { from: Cell, to: Cell, material_id: u8 },
+   |     ----- field in this variant   ^^^^^^^^^^^
+
+warning: struct `Changes` is never constructed
+   --> src\structure.rs:521:12
+    |
+521 | pub struct Changes {
+    |            ^^^^^^^
+
+warning: method `apply` is never used
+    --> src\structure.rs:1051:12
+     |
+ 677 | impl Terrain {
+     | ------------ method in this implementation
+...
+1051 |     pub fn apply(&mut self, changes: &Changes) -> AppliedChanges {
+     |            ^^^^^
+
+warning: `hestia-core` (lib) generated 5 warnings
+    Finished `release` profile [optimized] target(s) in 43.63s
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          57C3AFCCFB0CF362ACB98344E84BE099C0930C18550F5EEA7203A15F3039468F       E:\DEV\Weltraum-Spiel\City33-RX\…
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: function `world_on_floor` is never used
+   --> src\physics\rubble_collision.rs:265:19
+    |
+265 |     pub(super) fn world_on_floor() -> World {
+    |                   ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `waiting` is never read
+  --> src\rubble.rs:39:16
+   |
+34 | pub(crate) struct FlightView {
+   |                   ---------- field in this struct
+...
+39 |     pub(crate) waiting: bool,
+   |                ^^^^^^^
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:44:35
+   |
+44 |     Moved { from: Cell, to: Cell, material_id: u8 },
+   |     ----- field in this variant   ^^^^^^^^^^^
+
+warning: struct `Changes` is never constructed
+   --> src\structure.rs:521:12
+    |
+521 | pub struct Changes {
+    |            ^^^^^^^
+
+warning: method `apply` is never used
+    --> src\structure.rs:1051:12
+     |
+ 677 | impl Terrain {
+     | ------------ method in this implementation
+...
+1051 |     pub fn apply(&mut self, changes: &Changes) -> AppliedChanges {
+     |            ^^^^^
+
+warning: `hestia-core` (lib) generated 5 warnings
+    Finished `release` profile [optimized] target(s) in 46.86s
+SHA256          41806FFF62E702DAB48C55DBC8A4536AE4545146629C9B3B481E748AE360B275       E:\DEV\Weltraum-Spiel\City33-RX\…
+warning: unused import: `crate::geometry::ColliderHandle`
+  --> vendor\rapier-r03\crates\rapier3d\..\..\src\pipeline\physics_pipeline\substep.rs:11:5
+   |
+11 | use crate::geometry::ColliderHandle;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rapier3d` (lib) generated 1 warning (run `cargo fix --lib -p rapier3d` to apply 1 suggestion)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: function `world_on_floor` is never used
+   --> src\physics\rubble_collision.rs:265:19
+    |
+265 |     pub(super) fn world_on_floor() -> World {
+    |                   ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `waiting` is never read
+  --> src\rubble.rs:39:16
+   |
+34 | pub(crate) struct FlightView {
+   |                   ---------- field in this struct
+...
+39 |     pub(crate) waiting: bool,
+   |                ^^^^^^^
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:44:35
+   |
+44 |     Moved { from: Cell, to: Cell, material_id: u8 },
+   |     ----- field in this variant   ^^^^^^^^^^^
+
+warning: struct `Changes` is never constructed
+   --> src\structure.rs:521:12
+    |
+521 | pub struct Changes {
+    |            ^^^^^^^
+
+warning: method `apply` is never used
+    --> src\structure.rs:1051:12
+     |
+ 677 | impl Terrain {
+     | ------------ method in this implementation
+...
+1051 |     pub fn apply(&mut self, changes: &Changes) -> AppliedChanges {
+     |            ^^^^^
+
+warning: `hestia-core` (lib) generated 5 warnings
+    Finished `release` profile [optimized] target(s) in 38.91s
+SHA256          3F4724F9B3300F5DF516A8C76212384DC30C51A4E7B209A7F8E3E6743EA61909       E:\DEV\Weltraum-Spiel\City33-RX\…
+warning: unused import: `crate::geometry::ColliderHandle`
+  --> vendor\rapier-r03\crates\rapier3d\..\..\src\pipeline\physics_pipeline\substep.rs:11:5
+   |
+11 | use crate::geometry::ColliderHandle;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rapier3d` (lib) generated 1 warning (run `cargo fix --lib -p rapier3d` to apply 1 suggestion)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: function `world_on_floor` is never used
+   --> src\physics\rubble_collision.rs:265:19
+    |
+265 |     pub(super) fn world_on_floor() -> World {
+    |                   ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `waiting` is never read
+  --> src\rubble.rs:39:16
+   |
+34 | pub(crate) struct FlightView {
+   |                   ---------- field in this struct
+...
+39 |     pub(crate) waiting: bool,
+   |                ^^^^^^^
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:44:35
+   |
+44 |     Moved { from: Cell, to: Cell, material_id: u8 },
+   |     ----- field in this variant   ^^^^^^^^^^^
+
+warning: struct `Changes` is never constructed
+   --> src\structure.rs:521:12
+    |
+521 | pub struct Changes {
+    |            ^^^^^^^
+
+warning: method `apply` is never used
+    --> src\structure.rs:1051:12
+     |
+ 677 | impl Terrain {
+     | ------------ method in this implementation
+...
+1051 |     pub fn apply(&mut self, changes: &Changes) -> AppliedChanges {
+     |            ^^^^^
+
+warning: `hestia-core` (lib) generated 5 warnings
+    Finished `release` profile [optimized] target(s) in 37.44s
+SHA256          B7E20265D1A1C6AF00914B077019E56CA8751BE891E7E386CFD264406EF2E56F       E:\DEV\Weltraum-Spiel\City33-RX\…
+

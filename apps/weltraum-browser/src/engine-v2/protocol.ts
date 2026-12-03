@@ -4,7 +4,7 @@ import type { CoreChoice } from "./coreSelection";
 
 export type Cell = [number, number, number];
 export interface ImplicitLoss {
-  reason: "returnRemnant" | "belowFloor";
+  reason: "belowFloor";
   bodyId: number;
   positionM: [number, number, number];
   materialId: number;
@@ -71,11 +71,30 @@ export interface WorkByKind {
   colliderBuild: WorkMeasure;
   retirement: WorkMeasure;
   impactFracture: WorkMeasure;
+  loose: WorkMeasure;
+}
+
+interface MaterialQuantity {
+  cells: number;
+  massKg: number;
+}
+
+interface MaterialBalanceRow {
+  materialId: number;
+  initial: MaterialQuantity;
+  fixed: MaterialQuantity;
+  loose: MaterialQuantity;
+  bodies: MaterialQuantity;
+  flight: MaterialQuantity;
+  directRemoved: MaterialQuantity;
+  unspawned: MaterialQuantity;
+  implicitLost: MaterialQuantity;
 }
 
 export interface StepReport {
   step: number;
   totalMs: number;
+  displayProjectionMs?: number;
   generateMs: number;
   applyMs: number;
   connectivityMs: number;
@@ -144,6 +163,12 @@ export interface StepReport {
   haufenHeightM: number;
   initialCells: number;
   terrainCells: number;
+  looseCells: number;
+  looseActiveCells: number;
+  flightPackets: number;
+  depositedCellsTotal: number;
+  looseWorkUnits: number;
+  oldestPacketWaitSteps: number;
   bodyCells: number;
   /** Prepared fragments awaiting publication, included in bodyCells. */
   pendingImpactCells: number;
@@ -154,6 +179,7 @@ export interface StepReport {
   unspawnedCells: number;
   initialMassKg: number;
   terrainMassKg: number;
+  looseMassKg: number;
   bodyMassKg: number;
   /** Prepared fragment mass awaiting publication, included in bodyMassKg. */
   pendingImpactMassKg: number;
@@ -161,6 +187,7 @@ export interface StepReport {
   directRemovedMassKg: number;
   implicitLostMassKg: number;
   unspawnedMassKg: number;
+  materialBalance: MaterialBalanceRow[];
   impactTerrainCells: number;
   impactBodyCells: number;
   impactBodyFragments: number;
@@ -212,8 +239,8 @@ export interface Changes {
   bodyOffsets: Uint32Array;
   bodyCells: Int32Array;
   removedIds: Uint32Array;
+  /** Current core flight packets. An empty snapshot clears the particle layer. */
   particlePositions: Float32Array;
-  particleVelocities: Float32Array;
   particleCellCounts: Uint32Array;
   particleMaterialIds: Uint8Array;
   particlePaletteIds?: Uint8Array;

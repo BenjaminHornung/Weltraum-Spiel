@@ -6,6 +6,8 @@ use crate::structure::Cell;
 
 mod flight;
 pub(crate) mod ground;
+mod return_queue;
+pub(crate) use return_queue::ReturnBatch;
 
 #[cfg(test)]
 mod body_tests;
@@ -13,13 +15,21 @@ mod body_tests;
 mod flight_tests;
 #[cfg(test)]
 mod overload_tests;
-#[cfg(test)]
-mod scene_tests;
+#[cfg(any(test, target_arch = "wasm32"))]
+pub(crate) mod scene_tests;
 
 use flight::{Advance, Motion, center, fixed_position, fixed_units, metres};
 use ground::{DepositSearch, Ground, GroundChange};
 
 pub(crate) const MAX_PACKET_CELLS: u32 = 64;
+
+#[cfg(target_arch = "wasm32")]
+#[derive(Default)]
+pub(crate) struct FlightLandings {
+    pub(crate) latest: u64,
+    pub(crate) latest_multi_cell: u64,
+    pub(crate) multi_cell_count: usize,
+}
 
 pub(crate) struct FlightView {
     pub(crate) position_m: [f32; 3],
@@ -49,12 +59,16 @@ pub(crate) struct Rubble {
     sweeps: PacketQueue<InFlight>,
     prefer_sweep: bool,
     waiting: PacketQueue<Waiting>,
+    returning: PacketQueue<return_queue::Returning>,
+    returning_cells: usize,
     wait_counts: BTreeMap<u64, usize>,
     searches: BTreeMap<Cell, SearchSlot>,
     search_digest: u64,
     stock: Stock,
     particle_cells: usize,
     deposited_cells_total: usize,
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) flight_landings: Option<FlightLandings>,
 }
 
 impl Rubble {
@@ -111,7 +125,7 @@ impl Rubble {
     }
 
     pub(crate) fn packet_count(&self) -> usize {
-        self.flying.items.len() + self.sweeps.items.len() + self.waiting.items.len()
+        self.flying.items.len() + self.sweeps.items.len() + self.waiting.items.len() + self.returning_cells
     }
 
     pub(crate) fn oldest_packet_wait_steps(&self, step: u64) -> u64 {
@@ -139,7 +153,7 @@ impl Rubble {
             material_id: packet.cargo.material_id,
             cell_count: packet.cargo.cells,
             waiting: true,
-        }))
+        })).chain(self.returning.items.iter().flat_map(|(batch, _)| batch.views()))
     }
 
     pub(crate) fn hash_into(&self, hash: &mut Checksum) {
@@ -153,6 +167,8 @@ impl Rubble {
             self.prefer_sweep,
             self.waiting.items.len(),
             self.waiting.digest,
+            self.returning_cells,
+            self.returning.digest,
             self.search_digest,
             self.stock,
             self.deposited_cells_total,
@@ -184,6 +200,18 @@ impl Rubble {
         mut emit: impl FnMut(RubbleChange),
     ) -> usize {
         let mut left = budget;
+        if self.ground.has_pending_removals() && left > 0 {
+            let offered = (left / 4).max(1);
+            let mut share = offered;
+            self.ground.advance_terrain_removals(&mut share);
+            left -= offered - share;
+        }
+        if self.returning_cells > 0 && left > 0 {
+            let offered = (left / 3).max(1);
+            let mut share = offered;
+            self.advance_returns(step, &mut share);
+            left -= offered - share;
+        }
         let has_packets = self.packet_count() != 0;
         let mut ground_share = if has_packets { left / 3 } else { left };
         let offered = ground_share;
@@ -259,7 +287,17 @@ impl Rubble {
                     self.flying.push(packet);
                 }
                 Advance::Pending => self.sweeps.push(packet),
-                Advance::Hit(origin) => self.land(packet.cargo, origin, step),
+                Advance::Hit(origin) => {
+                    #[cfg(target_arch = "wasm32")]
+                    if let Some(landings) = &mut self.flight_landings {
+                        landings.latest = step;
+                        if packet.cargo.cells > 1 {
+                            landings.latest_multi_cell = step;
+                            landings.multi_cell_count += 1;
+                        }
+                    }
+                    self.land(packet.cargo, origin, step);
+                }
                 Advance::BelowFloor => {
                     let Cargo { cells, material_id } = packet.cargo;
                     self.remove_stock(material_id, cells);

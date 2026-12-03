@@ -1,4 +1,4 @@
-use super::{BEDROCK_COLUMN, Block, Cell, ROCK, Terrain, Voxel, WIDTH};
+use super::{BEDROCK_COLUMN, Block, Cell, ROCK, Terrain, Voxel, WIDTH, material_slot_digest};
 use crate::material::{COUNT, SAND, STONE};
 use crate::sprengplatz::SIZE_CELLS;
 
@@ -50,6 +50,7 @@ impl Terrain {
                                 let index = x + side * (y + side * z);
                                 block.slots[index] = column_slot;
                                 block.occupancy[index / 8] |= 1 << (index % 8);
+                                block.material_digest ^= material_slot_digest(index, base);
                             }
                             block.occupied += count;
                         }
@@ -127,6 +128,7 @@ impl Terrain {
                             let index = x % side + side * (y % side + side * (z % side));
                             block.slots[index] = slot;
                             block.occupancy[index / 8] |= 1 << (index % 8);
+                            block.material_digest ^= material_slot_digest(index, id);
                         }
                         block.occupied += end - bottom;
                         bottom = end;

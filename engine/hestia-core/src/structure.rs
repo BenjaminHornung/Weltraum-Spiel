@@ -14,6 +14,16 @@ const ROCK: u8 = 0x80;
 const BEDROCK_COLUMN: u8 = 0x40;
 const MATERIAL: u8 = !(ROCK | BEDROCK_COLUMN);
 
+pub(crate) fn material_slot_digest(index: usize, material_id: u8) -> u64 {
+    if material_id == 0 {
+        return 0;
+    }
+    let mut value = ((index as u64) << 8) | u64::from(material_id);
+    value = (value ^ (value >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
+    value = (value ^ (value >> 27)).wrapping_mul(0x94d049bb133111eb);
+    value ^ (value >> 31)
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum GroundRole {
     Structure,
@@ -249,6 +259,7 @@ struct Block {
     // The lower cell owns each positive face, including faces across a block seam.
     released_faces: Option<Box<[u8; BLOCK_CELLS]>>,
     occupied: usize,
+    material_digest: u64,
     slot_revision: u64,
 }
 
@@ -392,6 +403,7 @@ impl ReleasedBlock {
             assert_ne!(*slot, 0);
             assert_eq!(*slot & BEDROCK_COLUMN, 0, "queued debris must be detached");
             self.removed_materials[(*slot & MATERIAL) as usize] += 1;
+            self.block.material_digest ^= material_slot_digest(index, *slot & MATERIAL);
             *slot = 0;
             self.block.occupancy[index / 8] &= !(1 << (index % 8));
         }
@@ -406,6 +418,7 @@ impl Default for Block {
             occupancy: Box::new([0; BLOCK_CELLS / 8]),
             released_faces: None,
             occupied: 0,
+            material_digest: 0,
             slot_revision: 0,
         }
     }
@@ -633,6 +646,7 @@ pub struct Terrain {
     labels: HashMap<Cell, Labels>,
     material_counts: [usize; crate::material::COUNT],
     changed_material_blocks: Option<BTreeSet<Cell>>,
+    replaced_material_blocks: BTreeSet<Cell>,
     // Reference fixtures have unknown edges. The Sprengplatz is fully loaded.
     grid_size: Option<Cell>,
 }
@@ -644,6 +658,22 @@ pub struct MaterialBlocks {
     pub values: Vec<u8>,
 }
 
+impl MaterialBlocks {
+    pub(crate) fn push_block(&mut self, key: Cell, slots: &[u8; BLOCK_CELLS]) {
+        if self.offsets.is_empty() {
+            self.offsets.push(0);
+        }
+        self.keys.extend(key.0);
+        let first = slots[0];
+        if slots.iter().all(|&slot| slot == first) {
+            self.values.push(first);
+        } else {
+            self.values.extend_from_slice(slots);
+        }
+        self.offsets.push(self.values.len() as u32);
+    }
+}
+
 impl Terrain {
     pub(crate) fn track_material_changes(&mut self) {
         self.changed_material_blocks = Some(BTreeSet::new());
@@ -653,23 +683,27 @@ impl Terrain {
         self.changed_material_blocks.is_some()
     }
 
+    pub(crate) fn take_material_change_keys(&mut self) -> BTreeSet<Cell> {
+        let mut keys = std::mem::take(&mut self.replaced_material_blocks);
+        if let Some(changed) = &mut self.changed_material_blocks {
+            keys.append(changed);
+        }
+        keys
+    }
+
+    pub(crate) fn block_material_slots(&self, key: Cell) -> [u8; BLOCK_CELLS] {
+        self.blocks.get(&key).map_or([0; BLOCK_CELLS], |block| block.slots.map(|slot| slot & MATERIAL))
+    }
+
+    pub(crate) fn block_material_digest(&self, key: Cell) -> u64 {
+        self.blocks.get(&key).map_or(0, |block| block.material_digest)
+    }
+
+    #[cfg(test)]
     pub(crate) fn take_material_blocks(&mut self) -> MaterialBlocks {
         let mut result = MaterialBlocks::default();
-        let Some(changed) = &mut self.changed_material_blocks else { return result };
-        result.offsets.push(0);
-        for key in std::mem::take(changed) {
-            result.keys.extend(key.0);
-            if let Some(block) = self.blocks.get(&key) {
-                let first = block.slots[0] & MATERIAL;
-                if block.occupied == BLOCK_CELLS && block.slots.iter().all(|slot| slot & MATERIAL == first) {
-                    result.values.push(first);
-                } else {
-                    result.values.extend(block.slots.iter().map(|slot| slot & MATERIAL));
-                }
-            } else {
-                result.values.push(0);
-            }
-            result.offsets.push(result.values.len() as u32);
+        for key in self.take_material_change_keys() {
+            result.push_block(key, &self.block_material_slots(key));
         }
         result
     }
@@ -702,6 +736,14 @@ impl Terrain {
         let block = self.blocks.entry(key).or_default();
         let index = voxel.cell.index();
         let slot = &mut block.slots[index];
+        let previous_material = *slot & MATERIAL;
+        if previous_material != voxel.material_id {
+            block.material_digest ^= material_slot_digest(index, previous_material)
+                ^ material_slot_digest(index, voxel.material_id);
+        }
+        if *slot != 0 && *slot & MATERIAL != voxel.material_id {
+            self.replaced_material_blocks.insert(key);
+        }
         if let Some(changed) = &mut self.changed_material_blocks
             && *slot & MATERIAL != voxel.material_id
         {
@@ -911,12 +953,7 @@ impl Terrain {
     }
 
     pub fn stock(&self) -> crate::material::Stock {
-        let mut stock = crate::material::Stock::default();
-        for (id, count) in self.material_counts.iter().copied().enumerate().skip(1) {
-            stock.cells += count;
-            stock.mass_kg += count as f64 * crate::material::cell_mass(id as u8);
-        }
-        stock
+        crate::material::Stock::from_counts(self.material_counts)
     }
 
     pub(crate) fn face_released(&self, face: Face) -> bool {
@@ -945,6 +982,7 @@ impl Terrain {
         }
         let was_ground = *slot & BEDROCK_COLUMN != 0;
         self.material_counts[(*slot & MATERIAL) as usize] -= 1;
+        block.material_digest ^= material_slot_digest(index, *slot & MATERIAL);
         *slot = 0;
         block.occupancy[index / 8] &= !(1 << (index % 8));
         block.occupied -= 1;
@@ -977,6 +1015,7 @@ impl Terrain {
                 slots: current.slots.clone(),
                 occupancy: current.occupancy.clone(),
                 occupied: current.occupied,
+                material_digest: current.material_digest,
                 slot_revision: current.slot_revision,
                 released_faces: None,
             },

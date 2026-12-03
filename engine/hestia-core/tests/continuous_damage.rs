@@ -18,11 +18,13 @@ fn hall(active_limit: usize, work_budget_ms: f64) -> World {
 fn assert_balance(r: &StepReport) {
     assert_eq!(
         r.initial_cells,
-        r.terrain_cells + r.body_cells + r.particle_cells + r.direct_removed_cells_total + r.implicit_lost_cells_total
+        r.terrain_cells + r.loose_cells + r.body_cells + r.particle_cells + r.direct_removed_cells_total
+            + r.implicit_lost_cells_total + r.unspawned_cells
     );
     assert_eq!(
         r.initial_mass_kg,
-        r.terrain_mass_kg + r.body_mass_kg + r.particle_mass_kg + r.direct_removed_mass_kg + r.implicit_lost_mass_kg
+        r.terrain_mass_kg + r.loose_mass_kg + r.body_mass_kg + r.particle_mass_kg + r.direct_removed_mass_kg
+            + r.implicit_lost_mass_kg + r.unspawned_mass_kg
     );
 }
 
@@ -98,39 +100,73 @@ fn one_slot_replaces_the_broken_roof_with_a_smaller_child_and_debris() {
     let mut world = hall(1, 6.0);
     world.submit(Edit::StructureBlast);
     let mut roof = None;
+    let mut first_transfer_step = None;
+    let mut pending = 0;
+    let mut child = None;
+    let mut debris = 0;
+    let mut overloaded = false;
     for step in 1..=900 {
         let report = world.step();
         assert_balance(&report);
-        assert!(report.active_bodies <= 1);
+        assert!(report.active_bodies_before_physics <= 1 && report.active_bodies <= 1);
+        assert!(report.body_count <= 1);
         assert!(
             report.work_units <= report.work_available_units,
             "step {step}"
         );
         let changes = world.take_changes();
         if let Some((parent, parent_cells)) = roof {
-            if !changes.removed_ids.contains(&parent) {
-                continue;
+            if first_transfer_step.is_none() {
+                if !changes.removed_ids.contains(&parent) {
+                    assert_eq!(report.pending_impact_cells, 0);
+                    continue;
+                }
+                assert_eq!(changes.removed_ids, [parent]);
+                first_transfer_step = Some(step);
+                pending = parent_cells;
+                assert!(report.pending_impact_cells > 0, "expected a staged parent transfer");
+            } else {
+                assert!(changes.removed_ids.is_empty(), "another body was removed during the roof transfer");
             }
-            assert_eq!(changes.new_bodies.len(), 1);
-            let child = &changes.new_bodies[0];
-            let particles: usize = changes
+            let mut cells_in_child = 0;
+            for body in &changes.new_bodies {
+                assert!(child.is_none(), "more than one replacement used the single slot");
+                assert_ne!(body.id, parent);
+                assert!((1..parent_cells).contains(&body.cells.len()));
+                cells_in_child = body.cells.len();
+                child = Some((body.id, cells_in_child));
+            }
+            let particles = changes
                 .particles
                 .iter()
                 .map(|group| group.cell_count as usize)
-                .sum();
-            assert_ne!(child.id, parent);
-            assert!(child.cells.len() < parent_cells && particles > 1);
+                .sum::<usize>();
+            let roof_debris = particles.checked_sub(report.impact_terrain_cells)
+                .expect("terrain chips must be included among this step's published particles");
             assert_eq!(
-                child.cells.len() + particles,
-                parent_cells + report.impact_terrain_cells
+                cells_in_child + roof_debris + report.pending_impact_cells,
+                pending,
+                "step {step} of parent {parent}'s transfer"
             );
-            assert!(report.overload_particle_fragments > 0);
+            debris += roof_debris;
+            overloaded |= report.overload_particle_fragments > 0;
+            pending = report.pending_impact_cells;
             println!(
-                "limit=1 step={step} parent={parent_cells} child={} particles={particles} hash={}",
-                child.cells.len(),
-                world.state_hash()
+                "limit=1 step={step} parent={parent} child_cells={cells_in_child} roof_debris={roof_debris} terrain_chips={} pending={pending}",
+                report.impact_terrain_cells
             );
-            return;
+            if pending == 0 {
+                let (child_id, child_cells) = child.expect("one slot must produce a replacement child");
+                assert!(debris > 1 && overloaded);
+                assert_eq!(report.body_count, 1);
+                assert_eq!(child_cells + debris, parent_cells);
+                println!(
+                    "limit=1 transfer={}..={step} parent={parent}/{parent_cells} child={child_id}/{child_cells} debris={debris} hash={}",
+                    first_transfer_step.unwrap(), world.state_hash()
+                );
+                return;
+            }
+            continue;
         }
         if let [body] = changes.new_bodies.as_slice() {
             assert_eq!(body.cells.len(), 100_352);

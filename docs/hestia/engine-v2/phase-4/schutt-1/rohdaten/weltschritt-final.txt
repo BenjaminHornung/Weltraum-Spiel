@@ -1,0 +1,297 @@
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\City33-RX\engine\hestia-core)
+warning: associated functions `city_view` and `city_loader` are never used
+    --> src\physics.rs:2179:19
+     |
+2134 | impl World {
+     | ---------- associated functions in this implementation
+...
+2179 |     pub(crate) fn city_view(seed: u64, bytes: &[u8]) -> Result<Self, String> {
+     |                   ^^^^^^^^^
+...
+2198 |     pub(crate) fn city_loader(seed: u64, bytes: Vec<u8>) -> Result<WorldLoader, String> {
+     |                   ^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `city` is never used
+   --> src\physics\loading.rs:112:19
+    |
+ 62 | impl WorldLoader {
+    | ---------------- associated function in this implementation
+...
+112 |     pub(super) fn city(config: WorldConfig, bytes: Vec<u8>) -> Result<Self, String> {
+    |                   ^^^^
+
+warning: function `rasterize` is never used
+  --> src\retirement.rs:74:15
+   |
+74 | pub(crate) fn rasterize(
+   |               ^^^^^^^^^
+
+warning: method `advance` is never used
+   --> src\retirement.rs:116:19
+    |
+115 | impl Rasterization {
+    | ------------------ method in this implementation
+116 |     pub(crate) fn advance(
+    |                   ^^^^^^^
+
+warning: field `waiting` is never read
+  --> src\rubble.rs:39:16
+   |
+34 | pub(crate) struct FlightView {
+   |                   ---------- field in this struct
+...
+39 |     pub(crate) waiting: bool,
+   |                ^^^^^^^
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:43:29
+   |
+43 |     Deposited { cell: Cell, material_id: u8 },
+   |     ---------               ^^^^^^^^^^^
+   |     |
+   |     field in this variant
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:44:35
+   |
+44 |     Moved { from: Cell, to: Cell, material_id: u8 },
+   |     ----- field in this variant   ^^^^^^^^^^^
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:45:27
+   |
+45 |     Falling { cell: Cell, material_id: u8 },
+   |     -------               ^^^^^^^^^^^
+   |     |
+   |     field in this variant
+
+warning: methods `queue_deposit`, `particle_cells`, and `advance` are never used
+   --> src\rubble.rs:96:19
+    |
+ 74 | impl Rubble {
+    | ----------- methods in this implementation
+...
+ 96 |     pub(crate) fn queue_deposit(&mut self, material_id: u8, cells: u32, origin: Cell, step: u64) {
+    |                   ^^^^^^^^^^^^^
+...
+123 |     pub(crate) fn particle_cells(&self) -> usize {
+    |                   ^^^^^^^^^^^^^^
+...
+178 |     pub(crate) fn advance(
+    |                   ^^^^^^^
+
+warning: struct `Changes` is never constructed
+   --> src\structure.rs:521:12
+    |
+521 | pub struct Changes {
+    |            ^^^^^^^
+
+warning: method `apply` is never used
+    --> src\structure.rs:1051:12
+     |
+ 677 | impl Terrain {
+     | ------------ method in this implementation
+...
+1051 |     pub fn apply(&mut self, changes: &Changes) -> AppliedChanges {
+     |            ^^^^^
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:44:35
+   |
+44 |     Moved { from: Cell, to: Cell, material_id: u8 },
+   |     ----- field in this variant   ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: linker stdout:    Creating library E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\hestia_core.dll.lib and object E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\hestia_core.dll.exp
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `hestia-core` (lib) generated 12 warnings
+warning: `hestia-core` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 45s
+     Running unittests src\lib.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\hestia_core-2e6f964318fd9563.exe)
+
+running 146 tests
+test bauwerke::tests::expanded_reference_geometry_and_every_support_match_the_python_fixtures ... ok
+test haufen::tests::crossing_uses_rim_height_at_the_wall_instead_of_final_height ... ok
+test material::tests::city_material_ids_and_pattern_slots_are_stable ... ok
+test material::tests::depositable_materials_have_matching_integer_repose_limits ... ok
+test physics::collider_work::tests::collider_block_work_preserves_fast_shapes_and_fixed_charge_at_250_units ... ok
+test physics::collider_work::tests::collider_seam_work_charges_a_real_interface_and_preserves_its_faces_at_250_units ... ok
+test physics::edits::rubble_edit_tests::sphere_removes_loose_material_and_its_collider ... ok
+test physics::edits::rubble_edit_tests::sphere_undercut_reactivates_loose_cells_outside_the_sphere ... ok
+test physics::edits::rubble_edit_tests::twenty_radius_sixteen_edits_share_the_world_budget_with_100000_overload_cells ... ok
+test physics::edits::tests::low_budget_collider_preparation_leaves_terrain_and_shape_in_sync ... ok
+test physics::edits::tests::radius_sixteen_and_backlog_drain_in_fifo_slices ... ok
+test physics::edits::tests::release_invalidation_keeps_fifo_and_seeds_surviving_cells_at_original_age ... ok
+test physics::edits::tests::stale_direct_edit_candidates_do_not_pay_for_uninstalled_colliders ... ok
+test physics::edits::tests::started_two_block_edit_waits_for_the_overlapping_proof ... ok
+test physics::loading::tests::city_input_is_bounded_and_bad_bytes_never_reach_a_world ... ok
+test physics::loading::tests::loading_rejects_strict_imports_before_handoff ... ok
+test physics::loading::tests::retirement_warmup_reaches_blocked_voxel_raster_and_balanced_terrain_commit ... ok
+test physics::loading::tests::sliced_settlement_matches_synchronous_world_and_pays_each_slice ... ok
+test physics::loading::tests::warmup_reaches_active_voxel_contacts_without_changing_the_loaded_world ... ok
+test physics::material_balance::tests::haufen_material_stock_moves_from_unspawned_to_body ... ok
+test physics::material_balance::tests::world_material_accounts_follow_sphere_flight_settlement_and_below_floor ... ok
+test physics::ownership_tests::body_impact_uses_the_original_material_coordinates_at_the_audited_y_boundary ... ok
+test physics::ownership_tests::detached_ring_keeps_its_crack_when_a_second_hit_removes_the_other_path ... ok
+test physics::ownership_tests::direct_edit_backlog_leaves_work_for_body_fracture_and_retirement ... ok
+test physics::ownership_tests::raised_rotated_support_under_sleeping_two_support_beam_survives_a_lost_contact_patch ... ok
+test physics::ownership_tests::return_group_over_the_ceiling_keeps_its_owner_and_leaves_other_groups_runnable ... ok
+test physics::ownership_tests::returned_pages_preserve_weld_order_support_roles_and_source_revisions ... ok
+test physics::progress_tests::city_f2_first_shot_standing_slices ... ignored, native F2 first-shot standing workload diagnostic
+test physics::progress_tests::city_f4_and_hall_blast_first_movement ... ignored, native city and hall first-movement acceptance
+test physics::progress_tests::hall_spheres_release_pressure ... ignored, 120 Kugeln, native Vergleichsmessung
+test physics::progress_tests::roof_cuts_keep_releasing_under_continuous_input ... ignored, native 600-cut progress acceptance with same-input prefix controls
+test physics::progress_tests::small_fragments_leave_body_slots_under_pressure ... ok
+test physics::rubble_collision::tests::block_projection_follows_negative_cell_coordinates_and_tile_crossings ... ok
+test physics::rubble_collision::tests::body_appearing_in_an_already_scanned_slide_restarts_only_that_slide ... ok
+test physics::rubble_collision::tests::body_probe_ignores_holes_even_with_many_overlapping_body_bounds ... ok
+test physics::rubble_collision::tests::world_lands_five_thousand_cells_on_and_beside_sleeping_fragment ... ok
+test physics::rubble_collision::tests::world_rechecks_loose_support_after_body_moves ... ok
+test physics::rubble_collision::tests::world_sphere_wakes_fragment_by_removing_its_loose_support ... ok
+test physics::rubble_display::tests::publishes_material_replacement_in_builtin_terrain ... ok
+test physics::rubble_display::tests::publishes_material_when_fixed_cell_becomes_loose_without_an_occupancy_change ... ok
+test physics::rubble_return_tests::return_footprint_invalidates_pending_raster_when_loose_occupancy_changes ... ok
+test physics::rubble_return_tests::return_reserves_distinct_targets_before_its_last_exit_becomes_fixed ... ok
+test physics::rubble_return_tests::settled_body_returns_once_on_loose_ground_and_preserves_every_material ... ok
+test physics::state_hash::tests::replay_hash_distinguishes_velocity_and_future_work_at_the_same_pose ... ok
+test physics::state_hash::tests::replay_hash_retains_particle_trajectories_after_delivery ... ok
+test physics::tests::a_fast_body_substeps_only_if_its_sweep_can_touch_terrain_or_a_body ... ok
+test physics::tests::a_large_unanchored_body_returns_within_budget_without_losing_cells ... ok
+test physics::tests::a_local_hall_roof_hole_does_not_release_distant_roof_cells ... ok
+test physics::tests::active_connectivity_protects_completed_detached_parts_and_carries_original_age ... ok
+test physics::tests::actual_drop_breaks_only_with_enough_energy_and_contact_force ... ok
+test physics::tests::angular_sweep_bounds_occupied_voxels_about_the_rotated_bodys_mass_center ... ok
+test physics::tests::audit_beam_rechecks_the_seventeen_cell_remainder_under_budget ... ok
+test physics::tests::building_stays_whole_until_contact_then_fractures_with_exact_balance ... ok
+test physics::tests::collider_only_rebuild_does_not_republish_the_terrain_block ... ok
+test physics::tests::cut_preserves_ownership_and_mass_through_release_and_return ... ok
+test physics::tests::deadline_impact_uses_original_age_and_emits_all_material_through_slices ... ok
+test physics::tests::debris_below_the_playable_floor_frees_capacity_without_losing_mass ... ok
+test physics::tests::disconnected_material_parcels_report_a_part_upper_bound_until_release ... ok
+test physics::tests::disconnected_queue_keeps_age_distance_and_position_order_across_slices ... ok
+test physics::tests::distance_pricing_holds_raw_cap_and_preserves_a_late_nearest_center ... ok
+test physics::tests::editing_a_block_seam_keeps_unaffected_collider_shapes ... ok
+test physics::tests::expired_queue_limits_real_geometry_and_resumes_with_exact_membership ... ok
+test physics::tests::grenade_releases_nearest_fragments_before_farther_ones ... ok
+test physics::tests::hall_retirement_comparison ... ignored, native hall retirement timing and balance comparison
+test physics::tests::lagoon_returns_an_error_for_an_isolated_floating_rock ... ok
+test physics::tests::large_overload_drops_locally_and_wakes_loose_cells_on_released_support ... ok
+test physics::tests::large_plate_keeps_terrain_ownership_while_its_collider_is_prepared ... ok
+test physics::tests::large_release_moments_match_the_standalone_mass_in_offset_terrain ... ok
+test physics::tests::only_the_house_side_loss_brings_down_the_house ... FAILED
+test physics::tests::overlapping_edit_preserves_detachment_age_before_release_handoff ... ok
+test physics::tests::overloaded_release_drains_fragments_in_queue_order ... ok
+test physics::tests::oversized_impact_drains_bodies_and_particles_within_the_250_unit_policy ... ok
+test physics::tests::particles_preserve_material_centers_and_cap_each_emission ... ok
+test physics::tests::persistent_overload_drains_a_large_release_in_bounded_particles ... ok
+test physics::tests::pinned_parry_panics_when_two_internal_chunks_are_emptied - should panic ... ok
+test physics::tests::proved_walk_keeps_its_age_through_materialization_and_overlapping_edit ... ok
+test physics::tests::proven_survivors_keep_age_and_exclude_raster_welds_until_particle_release ... ok
+test physics::tests::release_charges_the_preview_install_only_if_its_block_is_unchanged ... ok
+test physics::tests::repeat_sphere_replay_is_independent_of_measured_physics_time ... ok
+test physics::tests::repeated_spheres_empty_the_release_queue_and_retire_sleepers ... ok
+test physics::tests::retirement_collider_build_and_seams_keep_their_full_price_in_small_slices ... ok
+test physics::tests::retirement_ignores_removed_collider_edges_before_the_next_physics_step ... ok
+test physics::tests::retiring_a_fragment_leaves_unaffected_sleeper_on_same_block_asleep ... ok
+test physics::tests::return_remnants_preserve_each_cell_and_material_at_the_body_pose ... ok
+test physics::tests::sleeping_stack_returns_its_support_before_the_top ... ok
+test physics::tests::sparse_release_larger_than_a_full_budget_falls_back_without_cell_loss ... ok
+test physics::tests::staged_release_refreshes_changed_occupancy_and_new_seam_neighbors ... ok
+test physics::tests::structural_impact_order_ignores_timing_telemetry ... ok
+test physics::tests::waiting_fragments_still_become_bodies_below_the_limit ... ok
+test physics::tests::waking_a_neighbor_preserves_the_awake_parents_slot_for_its_largest_child ... ok
+test physics::toy_container::tests::delivered_groups_preserve_source_cells_and_settle_after_the_game_action ... ok
+test physics::toy_container::tests::gripper_rotates_the_selection_then_gravity_drops_it_onto_contacts ... ok
+test reference::typescript_component_index_reference ... ok
+test retirement::rubble_tests::a_shared_raster_cell_returns_once_and_passes_the_other_material_to_rule_three ... ok
+test retirement::rubble_tests::return_on_loose_ground_falls_from_the_pose_and_fixed_ground_can_carry_it ... ok
+test retirement::tests::a_single_anchor_proves_the_connected_raster_without_revisiting_all_seeds ... ok
+test retirement::tests::nearest_candidate_matches_exhaustive_search_with_ties_and_rotated_blockers ... ok
+test rubble::body_tests::body_wakes_and_falls_when_its_loose_support_is_removed ... ok
+test rubble::body_tests::five_thousand_loose_cells_do_not_launch_a_sleeping_body ... ok
+test rubble::flight_tests::flight_cannot_tunnel_through_a_single_cell_wall ... ok
+test rubble::flight_tests::flight_finishes_a_long_sweep_in_one_step_with_budget_to_spare ... ok
+test rubble::flight_tests::flight_hash_covers_pending_motion_and_ages ... ok
+test rubble::flight_tests::flight_rechecks_a_suspended_cursor_against_new_terrain ... ok
+test rubble::flight_tests::flight_starting_inside_fixed_terrain_waits_at_its_start ... ok
+test rubble::flight_tests::floor_escape_only_loses_material_already_below_the_floor ... ok
+test rubble::flight_tests::measure_point_source_10000 ... ignored, native point-source measurement
+test rubble::flight_tests::measure_point_source_80000 ... ignored, native point-source measurement
+test rubble::flight_tests::measure_point_source_convergence ... ignored, native point-source measurement
+test rubble::flight_tests::moving_packets_hit_loose_ground_and_track_material_counts ... ok
+test rubble::flight_tests::undercut_pile_falls_and_settles_without_losing_material ... ok
+test rubble::ground::tests::deposit_cannot_go_through_solid_and_resumes_after_opening ... ok
+test rubble::ground::tests::deposit_resumes_with_one_unit_and_takes_nearest_then_lowest_then_coordinates ... ok
+test rubble::ground::tests::forty_five_degree_staircase_needs_a_checked_two_column_path ... ok
+test rubble::ground::tests::longer_slide_cannot_cross_a_wall_or_body ... ok
+test rubble::ground::tests::loose_cell_can_rest_on_body_and_falls_when_body_leaves ... ok
+test rubble::ground::tests::measure_eight_flanks ... ignored, 40,000-cell-per-material calibration measurement
+test rubble::ground::tests::newly_empty_nearest_cell_is_reconsidered_during_and_after_search ... ok
+test rubble::ground::tests::point_source_drains_ten_thousand_cells ... ok
+test rubble::ground::tests::randomized_terrain_and_mixed_rubble_comes_to_rest ... ok
+test rubble::ground::tests::staged_terrain_removal_hashes_and_wakes_supported_loose_under_the_slice_limit ... ok
+test rubble::ground::tests::undermining_releases_falling_cells_and_quiescence_costs_zero ... ok
+test rubble::overload_tests::overload_keeps_all_100000_cells_while_serving_a_shared_budget ... ok
+test rubble::scene_tests::mixed_packets_settle_in_2000_uneven_scenes ... ok
+test sprengplatz::tests::cached_tipping_tiles_preserve_nearest_region_and_ties ... ok
+test sprengplatz::tests::grenade_on_sparse_overhang_repeats_its_fracture_pattern_for_the_same_seed ... ok
+test stability::tests::a_balanced_beam_sheds_only_the_overlength_regions ... ok
+test stability::tests::a_side_attached_rock_ledge_supports_a_beam_until_its_last_rock_face_opens ... ok
+test stability::tests::losing_one_support_tips_a_connected_span_but_a_small_hole_does_not ... ok
+test stability::tests::raised_rock_supports_contribute_at_their_actual_contacts ... ok
+test stability::tests::undercut_sand_separates_while_lateral_rock_stays_anchored ... ok
+test structure::lagoon::tests::bulk_import_publishes_all_occupied_cells ... ok
+test structure::lagoon::tests::lagoon_rock_ledge_supports_building_until_its_last_terrain_face_opens ... ok
+test structure::lagoon::tests::material_updates_preserve_occupied_replacements_uniform_blocks_and_empty_blocks ... ok
+test structure::tests::a_cold_block_search_does_not_build_all_labels_on_its_first_unit ... ok
+test structure::tests::an_empty_seam_does_not_build_the_adjacent_occupied_block ... ok
+test structure::tests::dense_seed_rows_keep_lattice_order_across_negative_coordinates_and_word_seams ... ok
+test structure::tests::filled_column_only_supports_the_upper_blocks_across_an_intact_seam ... ok
+test structure::tests::label_and_member_slices_resume_to_the_same_sorted_piece ... ok
+test structure::tests::releasing_a_face_detaches_an_otherwise_anchored_neighbor ... ok
+test structure::tests::standing_neighbor_slots_keep_the_lower_cell_face_at_block_seams ... ok
+test structure::voxel_scene::tests::delivered_scene_preserves_occupied_cells_and_floor_connection ... ok
+test structure::voxel_scene::tests::measure_idle_snapshot_handoff ... ignored, native S01 timing experiment; run explicitly in release mode
+test structure::voxel_scene::tests::original_s01_passes_the_unmodified_initial_standing_rule ... ok
+test structure::voxel_scene::tests::original_s01_remains_idle_for_120_steps ... ok
+test structure::voxel_scene::tests::preserves_labels_and_requires_face_connection_to_floor ... ok
+test structure::voxel_scene::tests::rejects_overlaps_and_unassigned_labels ... ok
+
+failures:
+
+---- physics::tests::only_the_house_side_loss_brings_down_the_house stdout ----
+Haus rest quiet=512 settled=667 stable=2934 end=3600 packets=0 loose_active=0 stateHash=f89829d6e12376b1
+
+thread 'physics::tests::only_the_house_side_loss_brings_down_the_house' (55812) panicked at src\physics.rs:7314:21:
+house debris: quiet in step 512, settled in 667, stable for 2934 steps
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    physics::tests::only_the_house_side_loss_brings_down_the_house
+
+test result: FAILED. 135 passed; 1 failed; 10 ignored; 0 measured; 0 filtered out; finished in 57.50s
+
+error: test failed, to rerun pass `--lib`
+     Running unittests src\bin\sprengplatz.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\sprengplatz-3b660d1558c2fec0.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\continuous_damage.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native\release\deps\continuous_damage-e5e420e6af57b37f.exe)
+
+running 3 tests
+test distant_cuts_and_empty_commands_allow_roof_release_and_impact ... ok
+test large_fracture_finishes_without_borrowing_work_from_a_future_step ... ok
+test one_slot_replaces_the_broken_roof_with_a_smaller_child_and_debris ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+
+error: 1 target failed:
+    `--lib`

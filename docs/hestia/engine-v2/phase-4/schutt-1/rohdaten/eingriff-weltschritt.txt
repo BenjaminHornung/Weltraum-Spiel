@@ -1,0 +1,52 @@
+Schuttschicht, Stufe 1 — nativer F/G-Weltschritt
+Wiederholung am 2026-12-03, 12:10 MEZ
+Checkout: E:/DEV/Weltraum-Spiel/City33-RX
+Arbeitsbaum zum Lauf: HEAD 16fdd1f5 mit lokalen Integrationsänderungen.
+Fixtures: engine/hestia-core/src/physics/rubble_edit_tests.rs
+
+F PASS: 20 Kugeln mit Radius 16 im ersten Schritt angeboten. Zu Beginn dieses
+Schritts lagen die 100.000 festen, bereits abgelösten Zellen in der normalen
+Freigabewarteschlange und waren für den Überlasttransfer markiert. Kugeln und
+Überlasttransfer überlappten. Beide waren in Schritt 69 abgearbeitet.
+Spitzenlast 5.993 von 6.000 Einheiten. Je 20 Zellen der Stoffe 1 und 7 direkt
+entfernt. Zell- und Massenbilanz je Stoff in jedem gemessenen Schritt geprüft.
+
+G PASS: Der Schnitt vor Schritt 2 entfernte die feste Unterlage. Die lose Zelle
+außerhalb der Kugel fiel und wurde bis zur Ruhe in Schritt 14 einmal abgelagert.
+Keine lose Zelle direkt entfernt. Zell- und Massenbilanz je Stoff in jedem
+gemessenen Schritt geprüft.
+
+Build aus dem Checkout in PowerShell mit dem vorhandenen Windows-Toolchain-Kit
+
+    $kit = 'E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge'
+    $bin = "$kit/rustup/toolchains/1.97.1-x86_64-pc-windows-msvc/bin"
+    $env:CARGO_HOME = "$kit/cargo"
+    $env:RUSTUP_HOME = "$kit/rustup"
+    $env:RUSTC = "$bin/rustc.exe"
+    $env:CARGO_TARGET_DIR = "$kit/targets/native-fg"
+    $env:CARGO_PROFILE_RELEASE_LTO = 'off'
+    $msvc = 'C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.44.35207'
+    $sdk = 'C:/Program Files (x86)/Windows Kits/10/Lib/10.0.26100.0'
+    $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER = "$msvc/bin/Hostx64/x64/link.exe"
+    $env:LIB = "$msvc/lib/x64;$sdk/um/x64;$sdk/ucrt/x64"
+    & "$bin/cargo.exe" test --release --offline --locked --manifest-path engine/hestia-core/Cargo.toml --lib 'physics::edits' -- --nocapture
+
+Wiederholung aus engine/hestia-core mit vorhandener Testdatei, Exitcode 0
+
+    & 'E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/native-fg/release/deps/hestia_core-d2c353fc9170bfc3.exe' 'physics::edits' --nocapture
+
+SHA-256 der Testdatei: f693e35574e8fae32efcf4d4a3cfe42c317be02f99d5df1dd709397cff129549
+
+running 8 tests
+test physics::edits::rubble_edit_tests::sphere_removes_loose_material_and_its_collider ... ok
+test physics::edits::tests::stale_direct_edit_candidates_do_not_pay_for_uninstalled_colliders ... ok
+test physics::edits::tests::release_invalidation_keeps_fifo_and_seeds_surviving_cells_at_original_age ... ok
+test physics::edits::tests::started_two_block_edit_waits_for_the_overlapping_proof ... ok
+test physics::edits::tests::low_budget_collider_preparation_leaves_terrain_and_shape_in_sync ... ok
+undercut loose cell quiet at step 14, one cell redeposited and none directly removed
+test physics::edits::rubble_edit_tests::sphere_undercut_reactivates_loose_cells_outside_the_sphere ... ok
+test physics::edits::tests::radius_sixteen_and_backlog_drain_in_fifo_slices ... ok
+20 radius-16 spheres and 100000 overload cells: drained at step 69, peak work 5993/6000
+test physics::edits::rubble_edit_tests::twenty_radius_sixteen_edits_share_the_world_budget_with_100000_overload_cells ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 137 filtered out; finished in 0.15s

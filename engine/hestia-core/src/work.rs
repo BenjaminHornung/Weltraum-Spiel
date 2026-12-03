@@ -22,6 +22,7 @@ impl WorkMeasure {
 #[derive(Debug, Default, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WorkByKind {
+    pub loose: WorkMeasure,
     pub edit: WorkMeasure,
     pub stability: WorkMeasure,
     pub connectivity: WorkMeasure,
@@ -39,7 +40,7 @@ impl WorkByKind {
         let mut total = WorkMeasure::default();
         for sample in [
             self.edit, self.stability, self.connectivity, self.search_setup, self.body_planning,
-            self.body_formation, self.release, self.collider_build, self.retirement, self.impact_fracture,
+            self.body_formation, self.release, self.collider_build, self.retirement, self.impact_fracture, self.loose,
         ] {
             total.record(sample.units, sample.ms);
         }

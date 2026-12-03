@@ -76,16 +76,20 @@ impl Case {
             }
             if report.initial_cells
                 != report.terrain_cells
+                    + report.loose_cells
                     + report.body_cells
                     + report.particle_cells
                     + report.direct_removed_cells_total
                     + report.implicit_lost_cells_total
+                    + report.unspawned_cells
                 || report.initial_mass_kg
                     != report.terrain_mass_kg
+                        + report.loose_mass_kg
                         + report.body_mass_kg
                         + report.particle_mass_kg
                         + report.direct_removed_mass_kg
                         + report.implicit_lost_mass_kg
+                        + report.unspawned_mass_kg
             {
                 return Err(format!(
                     "{self:?}: cell or mass balance failed in step {}",
@@ -188,6 +192,7 @@ impl Digest {
             report.fragment_particle_cells_total,
             report.stability_released_cells,
             report.terrain_cells,
+            report.loose_cells,
             report.work_units,
             report.detached_waiting_cells,
             report.detached_waiting_parts,

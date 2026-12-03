@@ -249,6 +249,25 @@ impl WasmWorld {
     pub fn take_changes(&mut self) -> ChangeSnapshot {
         self.0.take_changes().into()
     }
+
+    pub fn take_display_changes(&mut self, include_material_blocks: bool) -> ChangeSnapshot {
+        let mut changes = self.0.take_projection_changes(include_material_blocks);
+        changes.particles.clear();
+        let mut snapshot = ChangeSnapshot::from(changes);
+        let packets = self.0.flight_particles();
+        let count = packets.size_hint().0;
+        snapshot.particle_positions.reserve(count * 3);
+        snapshot.particle_velocities.reserve(count * 3);
+        snapshot.particle_cell_counts.reserve(count);
+        snapshot.particle_material_ids.reserve(count);
+        for packet in packets {
+            snapshot.particle_positions.extend(packet.position);
+            snapshot.particle_velocities.extend(packet.velocity);
+            snapshot.particle_cell_counts.push(packet.cell_count);
+            snapshot.particle_material_ids.push(packet.material_id);
+        }
+        snapshot
+    }
 }
 
 #[wasm_bindgen]

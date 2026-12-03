@@ -77,10 +77,10 @@ function run(scenario, recording) {
       above25 += Number(report.totalMs > 25);
       assert.ok(report.maxTerrainPenetrationM <= 0.25,
         `${scenario} penetrated ${report.maxTerrainPenetrationM} m in step ${report.step}`);
-      assert.equal(report.terrainCells + report.bodyCells + report.particleCells +
+      assert.equal(report.terrainCells + report.looseCells + report.bodyCells + report.particleCells +
         report.directRemovedCellsTotal + report.implicitLostCellsTotal + report.unspawnedCells,
         report.initialCells, `${scenario} cell balance at step ${step}`);
-      assert.equal(report.terrainMassKg + report.bodyMassKg + report.particleMassKg +
+      assert.equal(report.terrainMassKg + report.looseMassKg + report.bodyMassKg + report.particleMassKg +
         report.directRemovedMassKg + report.implicitLostMassKg + report.unspawnedMassKg,
         report.initialMassKg, `${scenario} mass balance at step ${step}`);
       reports.push(Object.fromEntries(Object.entries(report).filter(([name]) => !name.endsWith("Ms"))));

@@ -37,9 +37,13 @@ for (const variant of ["scalar", "simd"]) {
     const observation = { counts, solidCells: counts[1] + counts[3], massKg: (counts[1] * 2400 + counts[3] * 1200) / 512, initialHash: world.state_hash() };
     variants.push(observation);
     const initial = world.take_changes();
-    assert.equal(initial.material_block_keys().length, 0);
-    assert.deepEqual([...initial.material_block_offsets()], [0]);
-    assert.equal(initial.material_block_values().length, 0);
+    const initialKeys = initial.material_block_keys();
+    const initialOffsets = initial.material_block_offsets();
+    assert.ok(initialKeys.length > 0);
+    assert.deepEqual(initialKeys, initial.block_keys());
+    assert.equal(initialOffsets.length, initialKeys.length / 3 + 1);
+    assert.equal(initialOffsets[0], 0);
+    assert.equal(initialOffsets.at(-1), initial.material_block_values().length);
     initial.free();
     let firstRelease, firstReturn, report, peakBodies = 0, peakParticles = 0;
     let updatedBlocks = 0, bodyMaterialCells = 0, sourceCheckedBodyCells = 0, newlyOccupiedSand = 0;
@@ -50,8 +54,8 @@ for (const variant of ["scalar", "simd"]) {
       assert.equal(report.initialMassKg, observation.massKg);
       assert.equal(report.directRemovedCellsTotal, 0);
       assert.equal(report.implicitLostCellsTotal, 0);
-      assert.equal(report.terrainCells + report.bodyCells + report.particleCells, report.initialCells);
-      assert.equal(report.terrainMassKg + report.bodyMassKg + report.particleMassKg, report.initialMassKg);
+      assert.equal(report.terrainCells + report.looseCells + report.bodyCells + report.particleCells, report.initialCells);
+      assert.equal(report.terrainMassKg + report.looseMassKg + report.bodyMassKg + report.particleMassKg, report.initialMassKg);
       if (report.releasedBodies || report.particleCells) firstRelease ??= step;
       if (report.returnedBodies) firstReturn ??= step;
       peakBodies = Math.max(peakBodies, report.bodyCount);

@@ -1,10 +1,13 @@
 use super::*;
 use std::collections::BTreeMap;
 
+#[cfg(test)]
 const STONE: u8 = 1;
+#[cfg(test)]
 const SAND: u8 = 8;
 const BUDGET: usize = 6_000;
 
+#[cfg(test)]
 fn slope(material_id: u8) -> u32 {
     crate::material::material(material_id).repose_slope_squared_ppm().unwrap()
 }
@@ -101,6 +104,36 @@ fn undermining_releases_falling_cells_and_quiescence_costs_zero() {
     ]);
     assert_eq!(ground.len(), 0);
     assert_eq!(ground.active_len(), 0);
+}
+
+#[test]
+fn staged_terrain_removal_hashes_and_wakes_supported_loose_under_the_slice_limit() {
+    let support = Cell([0, 15, 0]);
+    let loose = support.offset(1, 1);
+    let far = Cell([-100, 0, 0]);
+    let mut ground = Ground::default();
+    ground.insert(loose, STONE);
+    let walls = |c: Cell| c.0[0] != 0 || c.0[2] != 0;
+    let mut budget = BUDGET;
+    ground.advance(0, |c| c == support || walls(c), |_| false, slope, &mut budget, |_| {});
+    assert_eq!(ground.active_len(), 0);
+
+    ground.terrain_removed_blocks(BTreeMap::from([(far.block(), vec![far]), (support.block(), vec![support])]));
+    let mut queued = Checksum::default();
+    ground.hash_into(&mut queued);
+    ground.advance_terrain_removals(&mut 2);
+    assert!(ground.has_pending_removals());
+    assert_eq!(ground.active_len(), 0);
+    ground.advance_terrain_removals(&mut 1);
+    assert!(!ground.has_pending_removals());
+    assert_eq!(ground.active_len(), 1);
+    let mut advanced = Checksum::default();
+    ground.hash_into(&mut advanced);
+    assert_ne!(queued.finish(), advanced.finish());
+    let mut changes = Vec::new();
+    let mut budget = BUDGET;
+    ground.advance(0, walls, |_| false, slope, &mut budget, |change| changes.push(change));
+    assert_eq!(changes, [GroundChange::Falling { cell: loose, material_id: STONE }]);
 }
 
 #[test]
@@ -259,8 +292,7 @@ fn pile(
     material_id: u8,
     slope_ppm: u32,
     landings_per_step: usize,
-) -> (Ground, usize, usize, std::time::Duration) {
-    let start = std::time::Instant::now();
+) -> (Ground, usize, usize) {
     let mut ground = Ground::default();
     let mut launched = 0;
     let mut landed = 0;
@@ -302,7 +334,7 @@ fn pile(
         assert_eq!(ground.len() + wait.len(), landed);
         work += BUDGET - budget;
         if landed == count && wait.is_empty() && ground.active_len() == 0 {
-            return (ground, step - last_input_step, work, start.elapsed());
+            return (ground, step - last_input_step, work);
         }
     }
     panic!("pile did not settle: held={} wait={} active={} work={work}", ground.len(), wait.len(), ground.active_len());
@@ -310,10 +342,61 @@ fn pile(
 
 #[test]
 fn point_source_drains_ten_thousand_cells() {
-    let (ground, steps, work, elapsed) = pile(10_000, STONE, slope(STONE), 8);
+    let start = std::time::Instant::now();
+    let (ground, steps, work) = pile(10_000, STONE, slope(STONE), 8);
+    let elapsed = start.elapsed();
     assert_eq!(ground.len(), 10_000);
     assert_eq!(ground.active_len(), 0);
     println!("C: cells={} post_input_steps={steps} work={work} elapsed_ms={:.1}", ground.len(), elapsed.as_secs_f64()*1000.);
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct FlankMeasurement {
+    material_id: u8,
+    angle_deg: u8,
+    angles: Vec<f64>,
+    radii: Vec<usize>,
+    profiles: Vec<Vec<i32>>,
+    spread: f64,
+    pub(crate) pass: bool,
+    steps: usize,
+    work: usize,
+    pub(crate) state_hash: String,
+}
+
+pub(crate) fn flank_fixture(id: u8) -> FlankMeasurement {
+    let material = crate::material::material(id);
+    let angle = material.repose_angle_deg.unwrap();
+    let (ground, steps, work) = pile(40_000, id, material.repose_slope_squared_ppm().unwrap(), 1);
+    let mut column_top = BTreeMap::new();
+    for Cell([x, y, z]) in ground.cells.keys() {
+        column_top.entry((*x, *z)).and_modify(|top: &mut i32| *top = (*top).max(*y)).or_insert(*y);
+    }
+    let directions = [(-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)];
+    let mut angles = Vec::new();
+    let mut radii = Vec::new();
+    let mut profiles = Vec::new();
+    for (dx, dz) in directions {
+        let radius = (0..).take_while(|r| column_top.contains_key(&(dx * r, dz * r))).count() - 1;
+        radii.push(radius);
+        profiles.push((0..=radius).map(|r| column_top[&(dx * r as i32, dz * r as i32)]).collect());
+        let start = (radius / 5).max(1);
+        let end = (radius * 4 / 5).max(start + 1);
+        let rise = column_top[&(dx * start as i32, dz * start as i32)]
+            - column_top.get(&(dx * end as i32, dz * end as i32)).copied().unwrap_or(0);
+        let run = (end - start) as f64 * f64::from(dx * dx + dz * dz).sqrt();
+        angles.push((f64::from(rise) / run).atan().to_degrees());
+    }
+    let spread = angles[..4].iter().flat_map(|x| angles[4..].iter().map(move |d| (x - d).abs()))
+        .fold(0., f64::max);
+    let pass = angles.iter().all(|actual| (*actual - f64::from(angle)).abs() <= 5.) && spread <= 6.;
+    let mut hash = Checksum::default();
+    ground.hash_into(&mut hash);
+    FlankMeasurement {
+        material_id: id, angle_deg: angle, angles, radii, profiles, spread,
+        pass, steps, work, state_hash: hash.finish(),
+    }
 }
 
 #[test]
@@ -321,33 +404,11 @@ fn point_source_drains_ten_thousand_cells() {
 fn measure_eight_flanks() {
     let mut failed = 0;
     for id in 1..crate::material::COUNT as u8 {
-        let material = crate::material::material(id);
-        let Some(angle) = material.repose_angle_deg else { continue };
-        let (ground, steps, work, elapsed) = pile(40_000, id, material.repose_slope_squared_ppm().unwrap(), 1);
-        let mut column_top = BTreeMap::new();
-        for Cell([x,y,z]) in ground.cells.keys() {
-            column_top.entry((*x, *z)).and_modify(|top: &mut i32| *top = (*top).max(*y)).or_insert(*y);
-        }
-        let directions = [(-1,0),(1,0),(0,-1),(0,1),(-1,-1),(-1,1),(1,-1),(1,1)];
-        let mut angles = Vec::new();
-        let mut radii = Vec::new();
-        let mut profiles = Vec::new();
-        for (dx, dz) in directions {
-            let radius = (0..).take_while(|r| column_top.contains_key(&(dx*r,dz*r))).count() - 1;
-            radii.push(radius);
-            profiles.push((0..=radius).map(|r| column_top[&(dx*r as i32,dz*r as i32)]).collect::<Vec<_>>());
-            let start = (radius / 5).max(1);
-            let end = (radius * 4 / 5).max(start + 1);
-            let rise = column_top[&(dx * start as i32, dz * start as i32)] -
-                column_top.get(&(dx*end as i32,dz*end as i32)).copied().unwrap_or(0);
-            let run = (end - start) as f64 * f64::from(dx*dx+dz*dz).sqrt();
-            angles.push((f64::from(rise) / run).atan().to_degrees());
-        }
-        let spread = angles[..4].iter().flat_map(|x| angles[4..].iter().map(move |d| (x-d).abs()))
-            .fold(0., f64::max);
-        let pass = angles.iter().all(|actual| (*actual - f64::from(angle)).abs() <= 5.) && spread <= 6.;
+        let start = std::time::Instant::now();
+        let FlankMeasurement { angle_deg, angles, radii, profiles, spread, pass, steps, work, state_hash, .. } = flank_fixture(id);
         failed += usize::from(!pass);
-        println!("E: material={id} target={angle} angles={angles:.2?} radii={radii:?} spread={spread:.2} pass={pass} post_input_steps={steps} work={work} elapsed_ms={:.1}", elapsed.as_secs_f64()*1000.);
+        let elapsed_ms = start.elapsed().as_secs_f64() * 1000.;
+        println!("E: material={id} target={angle_deg} angles={angles:.2?} radii={radii:?} spread={spread:.2} pass={pass} post_input_steps={steps} work={work} elapsed_ms={elapsed_ms:.1} state_hash={state_hash}");
         println!("E profiles: material={id} heights={profiles:?}");
     }
     assert_eq!(failed, 0, "{failed} materials exceed the flank tolerance");
