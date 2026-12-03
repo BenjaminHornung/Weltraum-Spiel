@@ -43,9 +43,12 @@ Der Lauf trifft die Lieferung: Im Bericht gingen im Lauf `nachmessung/F4/simd-6t
 - Die durchgehende Stoßprüfung ist nur im Haufen-Versuch an: `.ccd_enabled(self.haufen.is_some())` (physics.rs:5854). In der Stadt ist sie aus.
 - Körper werden gelöscht, wenn ihr Ursprung und ihre ganze Hülle tiefer als 1 m unter der Welt liegen und sie nach unten fallen (`next_escaped_body`, physics.rs ab 4066). Flugpakete werden gelöscht, sobald sie unter 0 m liegen (`rubble/flight.rs`, `Advance::BelowFloor`).
 
-## Vermutete Ursache des Durchdringens
+## Ursache des Durchdringens (gemessen am selben WASM; Skripte `scheiben.mjs.txt` und `scheiben2.mjs.txt`, Ausgaben `scheiben_*.txt`)
 
-Nicht gemessen, nur geschlossen: Ein Körper mit 8 bis 10 m/s legt je Schritt 0,13 bis 0,17 m zurück, also mehr als eine Zelle. Bei einer Platte von 2 Zellen liegt eine Körperzelle nach ein bis zwei Schritten hinter der Plattenmitte. Die Stoßauflösung schiebt dann zur näheren freien Seite, und die liegt an der Weltunterkante unten. Ein Unteragent misst gerade, ab welcher Plattendicke und Geschwindigkeit das passiert (Befund folgt in diesem Ordner, falls er fertig wird).
+- **Die Stadt läuft mit einer einzigen Stoßprüfung je Schritt.** Der Schrittbericht zeigt in allen 300 Schritten `physicsSubsteps` = 1. In der Halle teilt der Kern den Schritt dagegen in bis zu 6 Zeitscheiben: in 555 von 600 Schritten des Kugelfalls ist es mehr als eine.
+- Am Quelltext (`3fed6c06`, `physics.rs`, `physics_substeps`): Für alles außer Bauwerk-Szenen kommt sofort 1 zurück (`if !structure { return 1; }`). Bauwerk-Szenen sind Halle, Turm, Haus, Platte und die Testbauwerke. Die Regel dort: Kein Körper soll je Zeitscheibe weiter als eine halbe Zelle kommen, höchstens 8 Scheiben. Für Stadt, Sprengplatz und Landschaften gilt sie nicht. Dort wird auch die Eindringtiefe nicht gemessen (`maxTerrainPenetrationM` bleibt 0).
+- Das Fahrbahnstück (10.130 Zellen, etwa 5 × 2,5 × 4 m, schräg) fällt mit 10,0 m/s; alle seine Zellen legen 1,33 bis 1,41 Zellen je Schritt zurück. In Schritt 173 trifft eine Seite auf. Danach bewegen sich sieben Schritte lang 4.200 bis 4.700 seiner Zellen weiter mit mehr als einer Zelle je Schritt, bis zu 2,0 Zellen (1,84 bis 1,92 nach unten). In diesen Schritten wächst die Zahl der Zellen unter 0 m von 0 auf 59, 310, 613, 946, 1.298 und 1.461.
+- Deutung: Wer in einem Schritt mehr als eine Zelle zurücklegt, landet hinter der obersten Schicht des Bodens. Bei einem Boden aus 2 Zellen ist die nächste Schicht schon die Unterseite, und deren freie Seite zeigt nach unten. Die Stoßauflösung schiebt das Stück dann hinaus statt zurück. In der Halle verhindert das die Unterteilung in Zeitscheiben; dort blieb die 2 Zellen dünne Platte dicht (siehe Nachtrag zum Kugelfall).
 
 ## Folgen
 

@@ -1,0 +1,36 @@
+// Viadukt F4: Wie weit bewegen sich die Zellen des Fahrbahnstuecks (Koerper 43) je Schritt beim Aufschlag?
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+const [wasmDir, cityBin] = process.argv.slice(2);
+const dir = pathToFileURL(wasmDir.endsWith("/") ? wasmDir : wasmDir + "/");
+const { default: init, World } = await import(new URL("hestia_core.js", dir));
+await init({ module_or_path: await readFile(new URL("hestia_core_bg.wasm", dir)) });
+const world = World.voxel_scene(17845293n, await readFile(cityBin));
+const CELL = 0.125; const shapes = new Map();
+const absorb = (ch) => { const ids = ch.body_ids(), offsets = ch.body_offsets(), cells = ch.body_cells(), removed = ch.removed_ids(); for (let i = 0; i < ids.length; i++) shapes.set(ids[i], cells.slice(3 * offsets[i], 3 * offsets[i + 1])); for (const id of removed) shapes.delete(id); ch.free?.(); };
+absorb(world.take_changes());
+const place = (c, p) => { const [px, py, pz, qx, qy, qz, qw] = p; const out = new Float64Array(c.length);
+  for (let i = 0; i < c.length; i += 3) { const vx = (c[i] + 0.5) * CELL, vy = (c[i + 1] + 0.5) * CELL, vz = (c[i + 2] + 0.5) * CELL;
+    const tx = 2 * (qy * vz - qz * vy), ty = 2 * (qz * vx - qx * vz), tz = 2 * (qx * vy - qy * vx);
+    out[i] = vx + qw * tx + (qy * tz - qz * ty) + px; out[i + 1] = vy + qw * ty + (qz * tx - qx * tz) + py; out[i + 2] = vz + qw * tz + (qx * ty - qy * tx) + pz; }
+  return out; };
+let prev = null;
+for (let step = 1; step <= 185; step++) {
+  if (step === 30) world.submit_sphere(238, 40, 266, 10, 2.0);
+  world.step();
+  const snap = world.bodies(); const ids = snap.ids(), poses = snap.poses(); snap.free?.();
+  const i = ids.indexOf(43); const c = shapes.get(43);
+  if (i >= 0 && c && step >= 165) {
+    const pos = place(c, Array.from(poses.slice(7 * i, 7 * i + 7)));
+    let xs = [1e9, -1e9], ys = [1e9, -1e9], zs = [1e9, -1e9];
+    for (let k = 0; k < pos.length; k += 3) { xs = [Math.min(xs[0], pos[k]), Math.max(xs[1], pos[k])]; ys = [Math.min(ys[0], pos[k + 1]), Math.max(ys[1], pos[k + 1])]; zs = [Math.min(zs[0], pos[k + 2]), Math.max(zs[1], pos[k + 2])]; }
+    if (prev && prev.length === pos.length) {
+      let max = 0, maxDown = 0, over1 = 0, over2 = 0, below = 0;
+      for (let k = 0; k < pos.length; k += 3) { const d = Math.hypot(pos[k] - prev[k], pos[k + 1] - prev[k + 1], pos[k + 2] - prev[k + 2]) / CELL; const down = (prev[k + 1] - pos[k + 1]) / CELL; if (d > max) max = d; if (down > maxDown) maxDown = down; if (d > 1) over1++; if (d > 2) over2++; if (pos[k + 1] < 0) below++; }
+      console.log(`Schritt ${step}: groesste Zellbewegung ${max.toFixed(2)} Zellen (nach unten ${maxDown.toFixed(2)}); Zellen mit mehr als 1 Zelle je Schritt: ${over1}, mehr als 2: ${over2}; unter 0 m: ${below}; Ausdehnung x ${xs[0].toFixed(1)}..${xs[1].toFixed(1)} y ${ys[0].toFixed(2)}..${ys[1].toFixed(2)} z ${zs[0].toFixed(1)}..${zs[1].toFixed(1)} m`);
+    }
+    prev = pos;
+  }
+  absorb(world.take_changes());
+}
+console.log(`Koerper 43: ${shapes.get(43)?.length / 3} Zellen`);

@@ -1,0 +1,36 @@
+// Wie viele Zeitscheiben der Stossprüfung laufen je Schritt? Stadt F4 gegen Halle (Kugelfall). Dazu Tempo und Drehung des Fahrbahnstuecks beim Aufschlag.
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+const [wasmDir, cityBin, mode, stepsArg] = process.argv.slice(2);
+const dir = pathToFileURL(wasmDir.endsWith("/") ? wasmDir : wasmDir + "/");
+const { default: init, World } = await import(new URL("hestia_core.js", dir));
+await init({ module_or_path: await readFile(new URL("hestia_core_bg.wasm", dir)) });
+const city = mode === "stadt";
+const world = city ? World.voxel_scene(17845293n, await readFile(cityBin)) : new World(17845293n, 2, undefined);
+world.take_changes().free?.();
+const STEPS = Number(stepsArg ?? 300);
+const edits = Array.from({ length: 120 }, (_, i) => ({ step: 1 + 10 * i, cell: [28 + 9 * (i % 12), 37, 12 + 10 * Math.floor(i / 12)] }));
+let next = 0; const hist = new Map(); let prev = new Map(); let keyNames = null; let fastest = { v: 0 };
+for (let step = 1; step <= STEPS; step++) {
+  if (city) { if (step === 30) world.submit_sphere(238, 40, 266, 10, 2.0); }
+  else while (edits[next]?.step === step) { const [x, y, z] = edits[next].cell; world.submit_sphere(x, y, z, 5, 2); next++; }
+  const rep = JSON.parse(world.step());
+  world.take_changes().free?.();
+  if (!keyNames) { keyNames = Object.keys(rep).filter(k => /substep|penetration|sweep/i.test(k)); console.log("Felder im Schrittbericht:", keyNames.join(", ")); }
+  const n = rep.physicsSubsteps; hist.set(n, (hist.get(n) ?? 0) + 1);
+  const snap = world.bodies(); const ids = snap.ids(), poses = snap.poses(); snap.free?.();
+  const cur = new Map();
+  for (let i = 0; i < ids.length; i++) {
+    const p = Array.from(poses.slice(7 * i, 7 * i + 7)); cur.set(ids[i], p);
+    const q = prev.get(ids[i]);
+    if (q) {
+      const v = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) * 60;
+      const dot = Math.abs(p[3] * q[3] + p[4] * q[4] + p[5] * q[5] + p[6] * q[6]); const w = 2 * Math.acos(Math.min(1, dot)) * 60;
+      if (v > fastest.v) fastest = { v, w, id: ids[i], step, y: p[1] };
+      if (city && ids[i] === 43 && step >= 160 && step <= 182) console.log(`Schritt ${step}: Koerper 43 Ursprung y=${p[1].toFixed(3)} m, Tempo ${v.toFixed(2)} m/s (${(v / 60 / 0.125).toFixed(2)} Zellen je Schritt), Drehung ${w.toFixed(2)} rad/s, Zeitscheiben ${n}, maxTerrainPenetrationM ${rep.maxTerrainPenetrationM}`);
+    }
+  }
+  prev = cur;
+}
+console.log(`${mode}: Zeitscheiben je Schritt (Anzahl: Schritte):`, [...hist.entries()].sort((a, b) => a[0] - b[0]).map(([k, n]) => `${k}: ${n}`).join(", "));
+console.log(`schnellster Koerper: ${fastest.id} in Schritt ${fastest.step} mit ${fastest.v.toFixed(1)} m/s (${(fastest.v / 60 / 0.125).toFixed(2)} Zellen je Schritt), Drehung ${fastest.w?.toFixed(2)} rad/s, y=${fastest.y?.toFixed(2)} m`);
