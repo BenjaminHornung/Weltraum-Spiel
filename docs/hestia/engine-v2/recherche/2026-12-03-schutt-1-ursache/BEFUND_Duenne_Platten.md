@@ -1,6 +1,11 @@
 # Befund: Dünne Bodenplatten, Durchdringen und Stützebene (Stand 16:52 UTC)
 
-Vorbemerkung des Planers (03.12.2026 abends): Versuch eines Unteragenten, gebaut in einer Kopie des Kerns außerhalb des Repositorys. Der Bericht spricht den Planer mit „du" an; „dein Viadukt-Fehler" ist der Befund in `BEFUND_Bodenplatte.md`. Der Planer hat die Rohausgaben der Zusatzläufe (Zeitscheiben, Viadukt, Verlustereignisse) und die Kurztabelle gelesen und die Fundstelle `shape_never_ccd_swept` am Quelltext nachgelesen. Der Unterschied zwischen dem nativen Lauf und dem WASM-Lauf am Viadukt (Abschnitt 0, Satz 1 und Abschnitt 7) kommt nach Urteil des Planers aus der Bauart: Der Befund des Planers stammt vom ausgelieferten SIMD-WASM des Stands `87f242df`, dieser Versuch lief nativ ohne SIMD auf `3fed6c06`; beide rechnen mit einer Zeitscheibe, aber mit anderen Zahlen, und der Viadukt zerbricht deshalb anders.
+Vorbemerkung des Planers (03.12.2026 abends): Versuch eines Unteragenten, gebaut in einer Kopie des Kerns außerhalb des Repositorys. Der Bericht spricht den Planer mit „du" an; „dein Viadukt-Fehler" ist der Befund in `BEFUND_Bodenplatte.md`. Der Planer hat die Rohausgaben der Zusatzläufe (Zeitscheiben, Vorgriff, Viadukt, Verlustereignisse) und die Kurztabelle gelesen, die 48 Zeilen der breiten Reihe mit Vorgriff durchgezählt und drei Fundstellen am Quelltext nachgelesen (`shape_never_ccd_swept`, `physics_substeps`, die Rechnung des Vorgriffs in `pair_update.rs`).
+
+Drei Einordnungen des Planers:
+- Der Unterschied zwischen dem nativen Lauf und dem WASM-Lauf am Viadukt (Abschnitt 0, Satz 1 und Abschnitt 7) kommt aus der Bauart. Der Befund des Planers stammt vom ausgelieferten WASM des Stands `87f242df` (mit und ohne SIMD), dieser Versuch lief nativ auf `3fed6c06`. Alle rechnen mit einer Zeitscheibe, aber mit anderen Zahlen; der Viadukt zerbricht deshalb anders.
+- Der Schalter für die Zeitscheiben stellt die ganze Szene auf „Bauwerk" um. Darin stecken neben den Zeitscheiben weitere Sonderregeln, zum Beispiel die Messung der Eindringtiefe in jeder Scheibe. Die Mehrzeit am Viadukt (Abschnitt 3) ist deshalb eine Obergrenze für die Zeitscheiben allein.
+- Der Vorgriff (Abschnitt 8) rechnet nur mit der Fahrt eines Körpers, nicht mit seiner Drehung (`pair_update.rs`, Zeile 336 bis 351). Am Viadukt kam das Durchdringen aus Fahrt und Drehung zusammen. Ob der Vorgriff dort reicht, muss am WASM-Fall gemessen werden.
 
 Kennzeichen: GEMESSEN = selbst gelaufen, BELEGT = am Quelltext gesehen, VERMUTET = Schluss ohne Messung.
 Alle Messungen: nativ, Release, Kern Stand 3fed6c06 mit deinen Zählern, ohne Merkmal `threads`.
@@ -96,3 +101,19 @@ Viadukt F4 nativ, 600 Schritte, ohne Stützfläche, mit erzwungenen Scheiben (GE
 - Nur 2 Stoffe (plus Stahl ungekippt), 2 Kippwinkel (0, 30), eine Körperform je Größe. Keine 3-Zellen-feinen Dicken zwischen 4 und 6.
 - Zeitscheiben-Test: nur 6 Zeilen, kein Test für andere Kippungen oder 10-Zellen-Lagen mit Ebene gleichzeitig.
 - Testmodul: `diag_platte.rs` (Kindmodul von physics, Eintrag per Patch `testmodul_und_scheiben_schalter.patch`); Läufe z. B. `DICKEN=2,3 VEL=20 MAT=9 KOERPER=p TILT=30 HESTIA_DIAG_PLANE=1 cargo test ... diag_platte_reihe -- --nocapture`.
+
+## 8. Weicher Vorgriff (soft CCD) statt Zeitscheiben (Stand 16:58 UTC)
+1. BELEGT: Das Feld gibt es: vendor/rapier-r03/src/dynamics/rigid_body.rs:617 (`set_soft_ccd_prediction`), :2091 (Builder `soft_ccd_prediction`), :2159. Es wird in vendor/rapier-r03/src/geometry/narrow_phase/pair_update.rs:327-343 ausgewertet: Die Vorhersageweite eines Paares (`effective_prediction_distance`, Zeile 329, weitergereicht um Zeile 443) wird um den Weg der Geschwindigkeit (auf `soft_ccd_prediction/dt` begrenzt) erweitert. BELEGT: Die Voxel-Voxel-Kontakte nutzen den `prediction`-Parameter (contact_manifolds_voxels_voxels.rs: `local_aabb().loosened(prediction/2)`, `half_ext*_in_*` mit `+ prediction`, `contact_manifold_cuboid_cuboid(..., prediction, ...)`). Es baut.
+2. Schalter in der Kopie: `HESTIA_DIAG_SOFTCCD=<Meter>` bei `insert_prepared_fragment` direkt nach `.ccd_enabled` (gilt für alle neuen Körper, auch Bruchstücke). Patch: testmodul_scheiben_softccd_schalter.patch (ersetzt die ältere Patch-Datei).
+3. GEMESSEN, eine Zeitscheibe (`scheiben_max=1` in den Rohdaten), Platte 30 Grad, Beton, ohne Stützebene. Zellen unter 0 m / verloren / Tiefe in Zellen:
+| Dicke | v0 | ohne | 0,5 m | 2,0 m |
+|---|---|---|---|---|
+| 2 | 10 | 0/0/0,6 | 0/0/0,2 | 0/0/0,2 |
+| 2 | 20 | 1090/1090/32,0 | 0/0/0,1 | 0/0/0,1 |
+| 3 | 10 | 617/1072/31,4 | 0/0/0,3 | 0/0/0,3 |
+| 3 | 20 | 3925/4228/35,0 | 0/0/0,1 | 0/0/0,1 |
+| 10 | 10 | 196/196/38,5 | 0/0/6,0 | 0/0/6,0 |
+| 10 | 20 | 6502/7362/42,7 | 0/0/6,0 | 0/0/6,0 |
+(Tiefe 6,0 bei Dicke 10 ist Krater, wie in Abschnitt 2.) Beide Werte liefern gleiche Zahlen. Breiter geprüft mit 0,5 m: alle 48 Zeilen gekippte Platte (Beton und Holz, Dicke 1 bis 10, 5 bis 20 m/s): keine Zelle unter 0 m, kein Verlust (`roh_softccd_breit_0.5.txt`). Ja: der weiche Vorgriff verhindert das Durchschlagen in diesen Fällen bei einer Zeitscheibe.
+4. Viadukt F4 nativ, 600 Schritte, 0,5 m, eine Zeitscheibe, zwei Läufe (GEMESSEN): Schrittzeit p50 11,1 / 12,0 ms, p95 17,4 / 21,6 ms, max 20,6 / 31,3 ms (Vergleich ohne: 10,05 / 14,56 / 20,6; Zeitscheiben: 21,9 / 51 / 81). Zellen unter 0 m: 0 über alle Schritte; verloren 0; Prüfsumme c14631f2e4b15adc (in beiden Läufen gleich, also deterministisch). Der Ablauf ändert sich gegenüber ohne (cc281fd725a97515). Einschränkung: Der Fehler tritt nativ ohnehin nicht auf (Abschnitt 0), daher beweist F4 nur die Kosten, nicht die Wirkung. Zeiten schwanken wegen parallelem Rechnerbetrieb. Rohdaten: roh_softccd_*.txt.
+5. VERMUTET: Der Kostenaufschlag liegt bei etwa 10 bis 40 Prozent (p50), sehr viel unter den Zeitscheiben. Der Wert 2,0 m wurde in F4 nicht gemessen und könnte durch größere Broad-Phase-Arbeit teurer sein; 0,5 m reicht in der Reihe. Offen: Wirkung gegen den echten WASM-Fehler (nicht reproduziert), andere Kippwinkel/Stoffe, Stahl.

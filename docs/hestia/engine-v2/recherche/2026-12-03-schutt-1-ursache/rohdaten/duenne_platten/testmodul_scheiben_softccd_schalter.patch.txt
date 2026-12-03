@@ -1,0 +1,26 @@
+--- <Arbeitsordner>/work/duenne_platten/physics.rs.orig	2026-12-03 16:24:08.891360905 +0000
++++ src/physics.rs	2026-12-03 16:54:39.948276457 +0000
+@@ -2664,6 +2664,7 @@
+     }
+ 
+     fn is_structure_scene(&self) -> bool {
++        if std::env::var_os("HESTIA_DIAG_SUBSTEPS").is_some() { return true; }
+         matches!(
+             self.config.terrain,
+             TerrainKind::Halle
+@@ -5852,6 +5853,7 @@
+             .pose(pose)
+             .linvel(velocity)
+             .ccd_enabled(self.haufen.is_some())
++            .soft_ccd_prediction(std::env::var("HESTIA_DIAG_SOFTCCD").ok().and_then(|v| v.parse::<f32>().ok()).unwrap_or(0.0))
+             .gyroscopic_forces_enabled(false)
+             .additional_mass_properties(mass);
+         if self.haufen.is_none() {
+@@ -8833,3 +8835,7 @@
+ 
+ pub static DIAG_BATCH_DISCARDED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+ pub static DIAG_BATCH_BEGUN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
++
++#[cfg(test)]
++#[path = "physics/diag_platte.rs"]
++mod diag_platte;

@@ -93,3 +93,14 @@ Schräge Betonplatte (30° gekippt, rund 8.000 Zellen) fällt auf einen Boden, u
 - Preis der Unterteilung am Viadukt (nativ ohne SIMD und ohne Threads, 600 Schritte): Schrittzeit im Mittel 21,9 statt 10,1 ms, 95-%-Wert 51,0 statt 14,6 ms, größter Schritt 81 statt 21 ms; bis 8 Scheiben je Schritt. Im nativen Lauf fiel das Fahrbahnstück anders als im WASM-Lauf und drang auch ohne Unterteilung nicht unter die Welt; der Verlust hängt also von der Bauart ab.
 
 Folge: Die Regel der Halle kann für die Stadt nicht einfach eingeschaltet werden. Für die Nacharbeit genügt die tragende Weltunterkante, für Körper und für Pakete. Offen bleibt ein Weg, der nur die schnellen Stücke betrifft, statt die ganze Welt mehrfach zu rechnen.
+
+## Billiger Kandidat: Vorgriff je Körper
+
+Derselbe Versuch, Abschnitt 8 in `BEFUND_Duenne_Platten.md`; Rohdaten `rohdaten/duenne_platten/roh_softccd_*.txt`.
+
+- Die Physikbibliothek kann je Körper einen Vorgriff setzen (`soft_ccd_prediction`). Kontakte entstehen dann schon vor der Berührung, um den Weg, den der Körper in einem Schritt zurücklegt, höchstens um den eingestellten Wert. Die Voxelkontakte benutzen diesen Wert (am Quelltext belegt). Im Kern ist das eine Zeile beim Anlegen eines Körpers.
+- Mit 0,5 m und mit 2,0 m liegt in allen sechs Fällen der Tabelle oben keine Zelle unter 0 m, bei einer einzigen Stoßprüfung je Schritt. Mit 0,5 m gilt das für alle 48 Läufe der schrägen Platte (Beton und Holz, Böden von 1 bis 10 Zellen, 5 bis 20 m/s).
+- Preis am Viadukt (nativ, 600 Schritte, zwei Läufe, gleiche Prüfsumme): Schrittzeit im Mittel 11,1 und 12,0 ms statt 10,1 ms; 95-%-Wert 17,4 und 21,6 statt 14,6 ms; größter Schritt 20,6 und 31,3 statt 20,6 ms. Die Zeiten schwanken, weil der Rechner nebenher belegt war.
+- Grenzen: Der Vorgriff rechnet nur mit der Fahrt, nicht mit der Drehung. Am Viadukt kam das Durchdringen aus beidem. Der native Viaduktlauf zeigt den Fehler nicht, also auch nicht die Wirkung. Ob Stücke damit weiter ruhig liegen und einschlafen, ist nicht geprüft; am Ende des Viaduktlaufs lagen 349 Körperzellen in festem Gelände (ohne Vorgriff 52, mit Zeitscheiben 110).
+
+Folge: Der Vorgriff ist der Kandidat für alle Welten. Er gehört als Messpunkt in die Nacharbeit: am WASM-Fall des Viadukts in allen vier Bauarten, dazu Kugelfall und Hallendach, mit Verlusten, Zellen unter 0 m und in festem Gelände, Schrittzeiten und Ruhe. Die tragende Weltunterkante bleibt in jedem Fall nötig.
