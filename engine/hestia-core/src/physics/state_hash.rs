@@ -203,7 +203,7 @@ impl World {
         hash.value(&self.retirement_batch.is_some());
         if let Some(batch) = &self.retirement_batch {
             let staged: BTreeSet<_> = batch.staged_cells.iter().collect();
-            let staged_handles: BTreeMap<_, _> = batch.staged_handles.iter()
+            let staged_handles: BTreeSet<_> = batch.staged_handles.iter()
                 .map(|(handle, &ordinal)| (handle.into_raw_parts(), ordinal))
                 .collect();
             let rubble_reservations: BTreeSet<_> = batch.rubble_reservations.cells().collect();
@@ -520,5 +520,40 @@ mod tests {
 
         let first = world.state_hash();
         assert_eq!(world.state_hash(), first);
+    }
+
+    #[test]
+    fn replay_hash_serializes_staged_handle_ordinals_as_stable_pairs() {
+        let members = vec![Voxel { cell: Cell([8, 1, 8]), material_id: crate::material::STONE }];
+        let mut world = World::from_terrain(
+            WorldConfig {
+                terrain: TerrainKind::Sprengplatz,
+                seed: sprengplatz::DEFAULT_SEED,
+                haufen_count: 0,
+            },
+            Terrain::default(),
+            None,
+        ).unwrap();
+        let handle = world.insert_fragment(
+            PreparedFragment::new(&members),
+            members,
+            Pose::from_translation(local_meters(Cell([8, 1, 8]), WORLD_ORIGIN)),
+            Vector::ZERO,
+        );
+        world.physics.step();
+        world.physics.bodies[handle].sleep();
+        world.bodies[0].sleeping_since = Some(0);
+        world.step = RETURN_AFTER_STEPS;
+
+        let mut batch = world.begin_retirement(6_000).expect("eligible sleeping body");
+        batch.staged_handles.insert(handle, 0);
+        world.retirement_batch = Some(batch);
+
+        let ordinal_zero = world.state_hash();
+        assert_eq!(world.state_hash(), ordinal_zero, "same staged handle and ordinal hash deterministically");
+        world.retirement_batch.as_mut().unwrap().staged_handles.insert(handle, 1);
+        let ordinal_one = world.state_hash();
+        assert_ne!(ordinal_one, ordinal_zero, "the ordinal changes future readset validation");
+        assert_eq!(world.state_hash(), ordinal_one, "the changed ordinal also hashes deterministically");
     }
 }
