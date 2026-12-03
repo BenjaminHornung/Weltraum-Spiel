@@ -1,0 +1,50 @@
+// Viadukt F4: Wie viele Koerperzellen liegen mit ihrer Mitte in festem Gelaende (Durchdringung), getrennt nach Graben (Boden 2 Zellen) und uebrigem Boden?
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+const [wasmDir, cityBin, stepsArg, everyArg] = process.argv.slice(2);
+const dir = pathToFileURL(wasmDir.endsWith("/") ? wasmDir : wasmDir + "/");
+const { default: init, World } = await import(new URL("hestia_core.js", dir));
+await init({ module_or_path: await readFile(new URL("hestia_core_bg.wasm", dir)) });
+const world = World.voxel_scene(17845293n, await readFile(cityBin));
+const STEPS = Number(stepsArg ?? 300), EVERY = Number(everyArg ?? 6), CELL = 0.125;
+const shapes = new Map();
+const absorb = (ch) => {
+  const ids = ch.body_ids(), origins = ch.body_origins(), offsets = ch.body_offsets(), cells = ch.body_cells(), removed = ch.removed_ids();
+  for (let i = 0; i < ids.length; i++) shapes.set(ids[i], cells.slice(3 * offsets[i], 3 * offsets[i + 1]));
+  for (const id of removed) shapes.delete(id);
+  ch.free?.();
+};
+absorb(world.take_changes());
+let lost = 0;
+for (let step = 1; step <= STEPS; step++) {
+  if (step === 30) world.submit_sphere(238, 40, 266, 10, 2.0);
+  const rep = JSON.parse(world.step());
+  absorb(world.take_changes());
+  if (rep.implicitLostCellsTotal !== lost) { console.log(`Schritt ${step}: VERLOREN jetzt ${rep.implicitLostCellsTotal}`); lost = rep.implicitLostCellsTotal; }
+  if (step < 60 || step % EVERY) continue;
+  const snap = world.bodies(); const ids = snap.ids(), poses = snap.poses(), sl = snap.sleeping(); snap.free?.();
+  let inside = 0, insideTrench = 0, below0 = 0, total = 0, deepest = 0, bodiesIn = 0, sleepIn = 0, sleepInsideCells = 0; const worst = [];
+  for (let i = 0; i < ids.length; i++) {
+    const c = shapes.get(ids[i]); if (!c) continue;
+    const px = poses[7 * i], py = poses[7 * i + 1], pz = poses[7 * i + 2], qx = poses[7 * i + 3], qy = poses[7 * i + 4], qz = poses[7 * i + 5], qw = poses[7 * i + 6];
+    let n = 0, maxDepth = 0;
+    for (let k = 0; k < c.length; k += 3) {
+      const lx = (c[k] + 0.5) * CELL, ly = (c[k + 1] + 0.5) * CELL, lz = (c[k + 2] + 0.5) * CELL;
+      const cx = qy * lz - qz * ly, cy = qz * lx - qx * lz, cz = qx * ly - qy * lx;
+      const x = lx + 2 * (qw * cx + qy * cz - qz * cy) + px, y = ly + 2 * (qw * cy + qz * cx - qx * cz) + py, z = lz + 2 * (qw * cz + qx * cy - qy * cx) + pz;
+      total++;
+      if (y < 0) { below0++; continue; }
+      const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL), gz = Math.floor(z / CELL);
+      if (world.terrain_material_at(gx, gy, gz)) {
+        n++;
+        let d = 1; while (d < 12 && world.terrain_material_at(gx, gy + d, gz)) d++;
+        if (d > maxDepth) maxDepth = d;
+        if (gx >= 280 && gx <= 343 && gz >= 240 && gz <= 291 && gy < 2) insideTrench++;
+      }
+    }
+    inside += n; if (n) { bodiesIn++; worst.push([ids[i], c.length / 3, n, maxDepth, sl[i]]); if (sl[i]) { sleepIn++; sleepInsideCells += n; } }
+    if (maxDepth > deepest) deepest = maxDepth;
+  }
+  worst.sort((a, b) => b[2] - a[2]);
+  console.log(`Schritt ${step}: Koerper ${ids.length} mit ${total} Zellen; in festem Gelaende ${inside} Zellen (davon Grabenboden ${insideTrench}) bei ${bodiesIn} Koerpern, tiefste Ueberdeckung ${deepest} Zellen; unter der Welt ${below0}; schlafend und im Gelaende: ${sleepIn} Koerper/${sleepInsideCells} Zellen | groesste: ` + worst.slice(0, 3).map(w => `${w[0]} (${w[1]} Z.): ${w[2]} drin, ${w[3]} tief${w[4] ? ", schlaeft" : ""}`).join("; "));
+}

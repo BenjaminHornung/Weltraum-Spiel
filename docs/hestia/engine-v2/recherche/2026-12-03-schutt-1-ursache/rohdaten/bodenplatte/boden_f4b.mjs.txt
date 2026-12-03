@@ -1,0 +1,32 @@
+// Viadukt F4: Bahn der Koerper im Graben unter der Fahrbahn; bleibt der duenne Grabenboden (2 Zellen) ganz?
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+const [wasmDir, cityBin, stepsArg] = process.argv.slice(2);
+const dir = pathToFileURL(wasmDir.endsWith("/") ? wasmDir : wasmDir + "/");
+const { default: init, World } = await import(new URL("hestia_core.js", dir));
+await init({ module_or_path: await readFile(new URL("hestia_core_bg.wasm", dir)) });
+const world = World.voxel_scene(17845293n, await readFile(cityBin));
+world.take_changes().free?.();
+const STEPS = Number(stepsArg ?? 300), CELL = 0.125;
+// Graben: Spalten mit Bodenhoehe 2 im Bereich x 210..413, z 240..291
+const trench = [];
+for (let z = 240; z < 292; z++) for (let x = 210; x < 414; x++) if (world.terrain_material_at(x, 1, z) && !world.terrain_material_at(x, 2, z)) trench.push([x, z]);
+const xs = trench.map(c => c[0]), zs = trench.map(c => c[1]);
+console.log(`Graben: ${trench.length} Spalten, x ${Math.min(...xs)}..${Math.max(...xs)}, z ${Math.min(...zs)}..${Math.max(...zs)}; Material unten ${world.terrain_material_at(trench[0][0], 0, trench[0][1])}/${world.terrain_material_at(trench[0][0], 1, trench[0][1])}`);
+const trenchSolid = () => { let n = 0, open = 0; for (const [x, z] of trench) { const a = world.terrain_material_at(x, 0, z) ? 1 : 0, b = world.terrain_material_at(x, 1, z) ? 1 : 0; n += a + b; if (!a && !b) open++; } return [n, open]; };
+const prev = new Map(); const track = new Map();
+let last = trenchSolid()[0], lost = 0;
+for (let step = 1; step <= STEPS; step++) {
+  if (step === 30) world.submit_sphere(238, 40, 266, 10, 2.0);
+  const rep = JSON.parse(world.step());
+  world.take_changes().free?.();
+  const snap = world.bodies(); const ids = snap.ids(), poses = snap.poses(); snap.free?.();
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i], x = poses[7 * i], y = poses[7 * i + 1], z = poses[7 * i + 2];
+    const p = prev.get(id); const vy = p ? (y - p) * 60 : 0; prev.set(id, y);
+    if ([170, 118, 167, 171].includes(id)) { if (!track.has(id)) track.set(id, []); track.get(id).push(`${step}:${y.toFixed(2)}(${vy.toFixed(1)})`); }
+  }
+  if (step >= 150) { const [n, open] = trenchSolid(); if (n !== last || open) { console.log(`Schritt ${step}: Grabenboden ${n} feste Zellen (vorher ${last}), ganz offene Spalten ${open}`); last = n; } }
+  if (rep.implicitLostCellsTotal !== lost) { console.log(`Schritt ${step}: verloren jetzt ${rep.implicitLostCellsTotal} (+${rep.implicitLostCellsTotal - lost}); Koerper ${rep.bodyCount}, Pakete ${rep.flightPackets}`); lost = rep.implicitLostCellsTotal; }
+}
+for (const [id, t] of track) console.log(`Koerper ${id} (Schritt:y(vy m/s)): ${t.filter((_, i) => i % 3 === 0 || i > t.length - 14).join(" ")}`);

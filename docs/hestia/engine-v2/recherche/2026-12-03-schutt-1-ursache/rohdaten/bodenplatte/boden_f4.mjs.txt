@@ -1,0 +1,42 @@
+// Viadukt F4 mit dem ausgelieferten SIMD-WASM (seriell) in Node: Wer faellt unter den Boden, und ist der Boden dort noch da?
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+const [wasmDir, cityBin, stepsArg] = process.argv.slice(2);
+const dir = pathToFileURL(wasmDir.endsWith("/") ? wasmDir : wasmDir + "/");
+const { default: init, World } = await import(new URL("hestia_core.js", dir));
+await init({ module_or_path: await readFile(new URL("hestia_core_bg.wasm", dir)) });
+const block = await readFile(cityBin);
+const world = World.voxel_scene(17845293n, block);
+world.take_changes().free?.();
+const STEPS = Number(stepsArg ?? 320), CELL = 0.125, GROUND_TOP = 10 * CELL;
+const lowest = new Map(); // id -> {minY, step, x, z}
+const firstBelow = new Map();
+let lostSeen = 0;
+const solidColumn = (x, z) => { let s = ""; for (let y = 0; y < 12; y++) s += world.terrain_material_at(x, y, z) ? "#" : "."; return s; };
+for (let step = 1; step <= STEPS; step++) {
+  if (step === 30) world.submit_sphere(238, 40, 266, 10, 2.0);
+  const rep = JSON.parse(world.step());
+  world.take_changes().free?.();
+  const snap = world.bodies(); const ids = snap.ids(), poses = snap.poses(); snap.free?.();
+  for (let i = 0; i < ids.length; i++) {
+    const x = poses[7 * i], y = poses[7 * i + 1], z = poses[7 * i + 2];
+    const cur = lowest.get(ids[i]);
+    if (!cur || y < cur.minY) lowest.set(ids[i], { minY: y, step, x, z });
+    if (y < GROUND_TOP - 0.25 && !firstBelow.has(ids[i])) {
+      const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
+      firstBelow.set(ids[i], step);
+      console.log(`Schritt ${step}: Koerper ${ids[i]} Ursprung bei y=${y.toFixed(3)} m (x=${x.toFixed(2)}, z=${z.toFixed(2)}); Bodenspalte dort y0..11: ${solidColumn(cx, cz)} | Nachbarn ${solidColumn(cx + 4, cz)} ${solidColumn(cx - 4, cz)} ${solidColumn(cx, cz + 4)} ${solidColumn(cx, cz - 4)}`);
+    }
+  }
+  if (rep.implicitLostCellsTotal !== lostSeen) {
+    for (const e of rep.implicitLosses ?? []) console.log(`Schritt ${step}: Verlust ${e.cellCount} Zellen Koerper ${e.bodyId} bei y=${e.positionM[1].toFixed(3)} x=${e.positionM[0].toFixed(2)} z=${e.positionM[2].toFixed(2)}`);
+    lostSeen = rep.implicitLostCellsTotal;
+  }
+  if (step % 60 === 0) console.log(`-- Schritt ${step}: fest ${rep.terrainCells} lose ${rep.looseCells} Koerper ${rep.bodyCount} (${rep.bodyCells}) Pakete ${rep.flightPackets} verloren ${rep.implicitLostCellsTotal} Aufprall-Gelaende ${rep.impactTerrainCells} | Pruefsumme ${step % 300 === 0 ? world.state_hash() : ""}`);
+}
+// Loch im Boden? Zaehle fehlende Zellen der Bodenplatte (y 0..9) im Bereich unter der Fahrbahn
+let missing = 0, cols = 0, holes = [];
+for (let z = 240; z < 292; z++) for (let x = 210; x < 414; x++) { let gone = 0; for (let y = 0; y < 10; y++) if (!world.terrain_material_at(x, y, z)) gone++; cols++; missing += gone; if (gone === 10) holes.push([x, z]); }
+console.log(`Bodenplatte unter dem Viadukt: ${missing} fehlende Zellen in ${cols} Spalten; ${holes.length} Spalten ganz durchgeschlagen`, holes.slice(0, 12).join(" | "));
+const worst = [...lowest.entries()].sort((a, b) => a[1].minY - b[1].minY).slice(0, 8);
+console.log("tiefste Koerper:", worst.map(([id, v]) => `${id}: y=${v.minY.toFixed(2)} Schritt ${v.step} (x=${v.x.toFixed(1)}, z=${v.z.toFixed(1)})`).join("; "));

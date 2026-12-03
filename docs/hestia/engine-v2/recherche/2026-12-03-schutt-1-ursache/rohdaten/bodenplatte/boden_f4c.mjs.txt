@@ -1,0 +1,52 @@
+// Viadukt F4: Wie viele Koerperzellen stecken im oder unter dem duennen Grabenboden?
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+const [wasmDir, cityBin, stepsArg] = process.argv.slice(2);
+const dir = pathToFileURL(wasmDir.endsWith("/") ? wasmDir : wasmDir + "/");
+const { default: init, World } = await import(new URL("hestia_core.js", dir));
+await init({ module_or_path: await readFile(new URL("hestia_core_bg.wasm", dir)) });
+const world = World.voxel_scene(17845293n, await readFile(cityBin));
+const STEPS = Number(stepsArg ?? 300), CELL = 0.125;
+const shapes = new Map(); let printedConv = false;
+const absorb = (ch) => {
+  const ids = ch.body_ids(), origins = ch.body_origins(), offsets = ch.body_offsets(), cells = ch.body_cells(), removed = ch.removed_ids();
+  for (let i = 0; i < ids.length; i++) {
+    const o = [origins[3 * i], origins[3 * i + 1], origins[3 * i + 2]];
+    const c = cells.slice(3 * offsets[i], 3 * offsets[i + 1]);
+    if (!printedConv && c.length) { console.log(`Format: Koerper ${ids[i]} Ursprung ${o} erste Zelle ${[c[0], c[1], c[2]]} (${c.length / 3} Zellen)`); printedConv = true; }
+    shapes.set(ids[i], { o, c });
+  }
+  for (const id of removed) shapes.delete(id);
+  ch.free?.();
+};
+absorb(world.take_changes());
+let abs = null;
+const below = (shape, p, q) => { // zaehlt Zellmitten unter 0 m, unter 0,25 m, und tiefste Mitte
+  const [px, py, pz] = p, [qx, qy, qz, qw] = q; let n0 = 0, n25 = 0, minY = 1e9; const { o, c } = shape;
+  for (let i = 0; i < c.length; i += 3) {
+    const lx = ((abs ? c[i] - o[0] : c[i]) + 0.5) * CELL, ly = ((abs ? c[i + 1] - o[1] : c[i + 1]) + 0.5) * CELL, lz = ((abs ? c[i + 2] - o[2] : c[i + 2]) + 0.5) * CELL;
+    // y-Komponente von q * v * q^-1
+    const y = ly + 2 * (qw * (qz * lx - qx * lz) + qz * (qy * lz - qz * ly) - qx * (qx * ly - qy * lx)) + py;
+    if (y < 0) n0++; if (y < 0.25) n25++; if (y < minY) minY = y;
+  }
+  return [n0, n25, minY];
+};
+let lost = 0, lastLine = "";
+for (let step = 1; step <= STEPS; step++) {
+  if (step === 30) world.submit_sphere(238, 40, 266, 10, 2.0);
+  const rep = JSON.parse(world.step());
+  absorb(world.take_changes());
+  if (abs === null && shapes.size) { const s = shapes.values().next().value; abs = Math.abs(s.c[0] - s.o[0]) < 4096 && s.c[0] > 64 && s.o[0] > 64; console.log("Zellen absolut:", abs); }
+  if (step < 150) continue;
+  const snap = world.bodies(); const ids = snap.ids(), poses = snap.poses(), sl = snap.sleeping(); snap.free?.();
+  let t0 = 0, t25 = 0; const worst = [];
+  for (let i = 0; i < ids.length; i++) {
+    const s = shapes.get(ids[i]); if (!s) continue;
+    const p = [poses[7 * i], poses[7 * i + 1], poses[7 * i + 2]], q = [poses[7 * i + 3], poses[7 * i + 4], poses[7 * i + 5], poses[7 * i + 6]];
+    const [n0, n25, minY] = below(s, p, q); t0 += n0; t25 += n25; if (n25) worst.push([ids[i], s.c.length / 3, n0, n25, minY, sl[i]]);
+  }
+  worst.sort((a, b) => b[3] - a[3]);
+  const line = `unter 0 m: ${t0} Zellen, unter 0,25 m (im Grabenboden oder tiefer): ${t25} | ` + worst.slice(0, 4).map(w => `Koerper ${w[0]} (${w[1]} Z.): ${w[2]}/${w[3]}, tiefste Mitte ${w[4].toFixed(2)} m${w[5] ? " schlaeft" : ""}`).join("; ");
+  if (line !== lastLine && (step % 6 === 0 || rep.implicitLostCellsTotal !== lost || step > 250 && step < 262)) { console.log(`Schritt ${step}: ${line}`); lastLine = line; }
+  if (rep.implicitLostCellsTotal !== lost) { console.log(`Schritt ${step}: VERLOREN jetzt ${rep.implicitLostCellsTotal} (+${rep.implicitLostCellsTotal - lost})`); lost = rep.implicitLostCellsTotal; }
+}

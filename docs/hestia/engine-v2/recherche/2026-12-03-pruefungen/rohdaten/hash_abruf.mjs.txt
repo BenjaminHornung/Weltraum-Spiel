@@ -1,0 +1,24 @@
+// Haengt die Pruefsumme davon ab, wie oft die Anzeige die Aenderungen abholt? (Viadukt F4, ausgeliefertes SIMD-WASM)
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+const [wasmDir, cityBin, mode, stepsArg] = process.argv.slice(2);
+const dir = pathToFileURL(wasmDir.endsWith("/") ? wasmDir : wasmDir + "/");
+const { default: init, World } = await import(new URL("hestia_core.js", dir));
+await init({ module_or_path: await readFile(new URL("hestia_core_bg.wasm", dir)) });
+const world = World.voxel_scene(17845293n, await readFile(cityBin));
+const STEPS = Number(stepsArg ?? 300); const out = [];
+const poll = (step) => {
+  if (mode === "jeden") world.take_changes().free?.();
+  else if (mode === "jeden7" && step % 7 === 0) world.take_changes().free?.();
+  else if (mode === "render") world.take_render_changes(false).free?.();
+  else if (mode === "anzeige") world.take_display_changes(false).free?.();
+};
+out.push(`0:${world.state_hash()}`);
+let rep;
+for (let step = 1; step <= STEPS; step++) {
+  if (step === 30) world.submit_sphere(238, 40, 266, 10, 2.0);
+  rep = JSON.parse(world.step());
+  poll(step);
+  if ([29, 31, 60, 150, 300, 600].includes(step)) out.push(`${step}:${world.state_hash()}`);
+}
+console.log(`${mode.padEnd(8)} ${out.join("  ")} | Ende: fest ${rep.terrainCells} lose ${rep.looseCells} Koerper ${rep.bodyCount}/${rep.bodyCells} Pakete ${rep.flightPackets} verloren ${rep.implicitLostCellsTotal}`);
