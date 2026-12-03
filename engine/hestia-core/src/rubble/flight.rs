@@ -60,6 +60,7 @@ impl Motion {
         &mut self,
         floor_y: i32,
         acceleration: [i64; 3],
+        floor_column: Option<&dyn Fn(Cell) -> bool>,
         occupied: impl Fn(Cell) -> bool,
     ) -> Advance {
         let current = self.current_cell();
@@ -67,6 +68,10 @@ impl Motion {
             return Advance::Hit(self.previous_free.unwrap_or(current));
         }
         if current.0[1] < floor_y {
+            if let Some(floor_column) = floor_column {
+                let surface = Cell([current.0[0], floor_y, current.0[2]]);
+                return if floor_column(surface) { Advance::Hit(surface) } else { Advance::BelowFloor };
+            }
             return Advance::BelowFloor;
         }
         if self.sweep.is_none() {
@@ -86,7 +91,17 @@ impl Motion {
         for _ in 0..CELLS_PER_UNIT {
             let previous = sweep.cell;
             let cell = sweep.next_cell();
-            if cell.0[1] < floor_y || occupied(cell) {
+            if cell.0[1] < floor_y {
+                if let Some(floor_column) = floor_column {
+                    let surface = Cell([cell.0[0], floor_y, cell.0[2]]);
+                    if floor_column(surface) {
+                        return Advance::Hit(surface);
+                    }
+                } else {
+                    return Advance::Hit(previous);
+                }
+            }
+            if occupied(cell) {
                 return Advance::Hit(previous);
             }
             self.previous_free = Some(previous);

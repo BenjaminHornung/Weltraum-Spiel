@@ -1,0 +1,1453 @@
+{
+  "revision": "87f242df3b681b92a60a9c81cc853740ce4aac26",
+  "runs": [
+    {
+      "scene": "F4",
+      "repeat": 1,
+      "source": "nachmessung/F4/simd-6t-1.steps.json.gz",
+      "total": 1936,
+      "first": 258,
+      "last": 1120,
+      "groups": [
+        {
+          "kind": "Koerper",
+          "materialId": 9,
+          "cells": 1327
+        },
+        {
+          "kind": "Paket",
+          "materialId": 9,
+          "cells": 609
+        }
+      ],
+      "events": [
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            37.786636,
+            -0.22026598,
+            34.198544
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.270214,
+            -0.34733093,
+            34.20127
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.333755,
+            -0.10554707,
+            34.199505
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.75379,
+            -0.474396,
+            34.203995
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.817333,
+            -0.23261213,
+            34.202232
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.23737,
+            -0.60146093,
+            34.206722
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.30091,
+            -0.3596772,
+            34.204956
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.720947,
+            -0.7285259,
+            34.209446
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.78449,
+            -0.48674202,
+            34.207684
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            37.7862,
+            -0.21924019,
+            34.32354
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.26978,
+            -0.34630513,
+            34.326263
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.753357,
+            -0.4733702,
+            34.32899
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.849106,
+            -0.111720204,
+            34.20135
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.236935,
+            -0.60043514,
+            34.331715
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.33268,
+            -0.23878527,
+            34.204075
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.720512,
+            -0.7275001,
+            34.334442
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.81626,
+            -0.3658501,
+            34.206802
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.33332,
+            -0.104521275,
+            34.3245
+          ],
+          "materialId": 9,
+          "cellCount": 12,
+          "massKg": 56.25
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.78513,
+            -0.35247827,
+            34.32811
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.8169,
+            -0.23158634,
+            34.32723
+          ],
+          "materialId": 9,
+          "cellCount": 12,
+          "massKg": 56.25
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.268707,
+            -0.4795432,
+            34.330833
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.300476,
+            -0.35865128,
+            34.329952
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.75228,
+            -0.60660815,
+            34.33356
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.784054,
+            -0.48571622,
+            34.33268
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            37.785767,
+            -0.21821427,
+            34.448532
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.269344,
+            -0.34527934,
+            34.45126
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.332886,
+            -0.10349548,
+            34.449497
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.752922,
+            -0.4723444,
+            34.453987
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.816463,
+            -0.23056054,
+            34.45222
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.2365,
+            -0.59940934,
+            34.45671
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.364017,
+            -0.11686742,
+            34.32819
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.30004,
+            -0.35762548,
+            34.45495
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.720078,
+            -0.7264744,
+            34.459435
+          ],
+          "materialId": 9,
+          "cellCount": 6,
+          "massKg": 28.125
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.847595,
+            -0.24393237,
+            34.330914
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.78362,
+            -0.48469055,
+            34.457672
+          ],
+          "materialId": 9,
+          "cellCount": 2,
+          "massKg": 9.375
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            37.78533,
+            -0.2171886,
+            34.57353
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.26891,
+            -0.34425354,
+            34.576256
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.752487,
+            -0.4713186,
+            34.57898
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.848236,
+            -0.10966861,
+            34.45134
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.236065,
+            -0.59838355,
+            34.581707
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.33181,
+            -0.23673356,
+            34.454067
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.719643,
+            -0.7254485,
+            34.58443
+          ],
+          "materialId": 9,
+          "cellCount": 2,
+          "massKg": 9.375
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            40.025406,
+            -0.548223,
+            34.459038
+          ],
+          "materialId": 9,
+          "cellCount": 10,
+          "massKg": 46.875
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.300682,
+            -0.22336161,
+            34.575375
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.33245,
+            -0.10246968,
+            34.574493
+          ],
+          "materialId": 9,
+          "cellCount": 12,
+          "massKg": 56.25
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.78426,
+            -0.35042667,
+            34.5781
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.81603,
+            -0.22953475,
+            34.577217
+          ],
+          "materialId": 9,
+          "cellCount": 11,
+          "massKg": 51.5625
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.267838,
+            -0.47749162,
+            34.580826
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.299606,
+            -0.3565997,
+            34.579945
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.75141,
+            -0.60455656,
+            34.58355
+          ],
+          "materialId": 9,
+          "cellCount": 3,
+          "massKg": 14.0625
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.783184,
+            -0.48366463,
+            34.58267
+          ],
+          "materialId": 9,
+          "cellCount": 6,
+          "massKg": 28.125
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            37.784897,
+            -0.2161628,
+            34.698524
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.268475,
+            -0.34322774,
+            34.70125
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.332016,
+            -0.10144389,
+            34.699486
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.752052,
+            -0.4702928,
+            34.703976
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.242252,
+            -0.083049536,
+            34.5775
+          ],
+          "materialId": 9,
+          "cellCount": 5,
+          "massKg": 23.4375
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.23563,
+            -0.59735775,
+            34.7067
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.363148,
+            -0.11481583,
+            34.57818
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.719208,
+            -0.7244227,
+            34.709427
+          ],
+          "materialId": 9,
+          "cellCount": 3,
+          "massKg": 14.0625
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.846725,
+            -0.24188077,
+            34.580906
+          ],
+          "materialId": 9,
+          "cellCount": 6,
+          "massKg": 28.125
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            37.784462,
+            -0.215137,
+            34.82352
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.26804,
+            -0.34220195,
+            34.826244
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.751617,
+            -0.469267,
+            34.82897
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.847366,
+            -0.10761702,
+            34.701332
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.235195,
+            -0.59633195,
+            34.831696
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.33094,
+            -0.23468208,
+            34.704056
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.814518,
+            -0.3617469,
+            34.706783
+          ],
+          "materialId": 9,
+          "cellCount": 6,
+          "massKg": 28.125
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.33158,
+            -0.10041809,
+            34.824482
+          ],
+          "materialId": 9,
+          "cellCount": 12,
+          "massKg": 56.25
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            38.81516,
+            -0.22748315,
+            34.827206
+          ],
+          "materialId": 9,
+          "cellCount": 12,
+          "massKg": 56.25
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.266968,
+            -0.47544003,
+            34.830814
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.298737,
+            -0.3545481,
+            34.829933
+          ],
+          "materialId": 9,
+          "cellCount": 12,
+          "massKg": 56.25
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.75054,
+            -0.60250497,
+            34.83354
+          ],
+          "materialId": 9,
+          "cellCount": 1,
+          "massKg": 4.6875
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            39.782314,
+            -0.48161304,
+            34.832657
+          ],
+          "materialId": 9,
+          "cellCount": 5,
+          "massKg": 23.4375
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            37.31263,
+            -0.11576843,
+            31.445927
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            37.312195,
+            -0.11474264,
+            31.570923
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            37.31176,
+            -0.11371684,
+            31.695917
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            37.311325,
+            -0.112691045,
+            31.820913
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            37.31089,
+            -0.11166525,
+            31.945908
+          ],
+          "materialId": 9,
+          "cellCount": 1,
+          "massKg": 4.6875
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            37.431786,
+            -0.14343154,
+            31.946589
+          ],
+          "materialId": 9,
+          "cellCount": 7,
+          "massKg": 32.8125
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            37.310455,
+            -0.11063945,
+            32.070904
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            40.252052,
+            -0.24193239,
+            31.457191
+          ],
+          "materialId": 9,
+          "cellCount": 1,
+          "massKg": 4.6875
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            40.28382,
+            -0.12104046,
+            31.45631
+          ],
+          "materialId": 9,
+          "cellCount": 10,
+          "massKg": 46.875
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            40.341175,
+            -0.39459074,
+            31.458755
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            40.404716,
+            -0.15280688,
+            31.456991
+          ],
+          "materialId": 9,
+          "cellCount": 14,
+          "massKg": 65.625
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            40.28208,
+            -0.1169374,
+            31.956291
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            40.339436,
+            -0.39048755,
+            31.958735
+          ],
+          "materialId": 9,
+          "cellCount": 4,
+          "massKg": 18.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            40.402977,
+            -0.1487037,
+            31.956972
+          ],
+          "materialId": 9,
+          "cellCount": 8,
+          "massKg": 37.5
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            40.080967,
+            -0.5356157,
+            34.74386
+          ],
+          "materialId": 9,
+          "cellCount": 36,
+          "massKg": 168.75
+        },
+        {
+          "step": 258,
+          "reason": "belowFloor",
+          "bodyId": 0,
+          "positionM": [
+            40.350872,
+            -0.8494786,
+            31.46252
+          ],
+          "materialId": 9,
+          "cellCount": 2,
+          "massKg": 9.375
+        },
+        {
+          "step": 294,
+          "reason": "belowFloor",
+          "bodyId": 170,
+          "positionM": [
+            39.20797,
+            -1.9533409,
+            31.83923
+          ],
+          "materialId": 9,
+          "cellCount": 757,
+          "massKg": 3548.4375
+        },
+        {
+          "step": 1120,
+          "reason": "belowFloor",
+          "bodyId": 171,
+          "positionM": [
+            36.26015,
+            -2.3445265,
+            34.44002
+          ],
+          "materialId": 9,
+          "cellCount": 570,
+          "massKg": 2671.875
+        }
+      ]
+    },
+    {
+      "scene": "F4",
+      "repeat": 2,
+      "source": "nachmessung-rest/F4/simd-6t-2.steps.json.gz",
+      "total": 1936,
+      "first": 258,
+      "last": 1120,
+      "groups": [
+        {
+          "kind": "Koerper",
+          "materialId": 9,
+          "cells": 1327
+        },
+        {
+          "kind": "Paket",
+          "materialId": 9,
+          "cells": 609
+        }
+      ]
+    },
+    {
+      "scene": "F4",
+      "repeat": 3,
+      "source": "nachmessung-rest/F4/simd-6t-3.steps.json.gz",
+      "total": 1936,
+      "first": 258,
+      "last": 1120,
+      "groups": [
+        {
+          "kind": "Koerper",
+          "materialId": 9,
+          "cells": 1327
+        },
+        {
+          "kind": "Paket",
+          "materialId": 9,
+          "cells": 609
+        }
+      ]
+    },
+    {
+      "scene": "hall-spheres",
+      "repeat": 1,
+      "source": "nachmessung/hall-spheres/simd-6t-1.steps.json.gz",
+      "total": 369,
+      "first": 86,
+      "last": 473,
+      "groups": [
+        {
+          "kind": "Koerper",
+          "materialId": 5,
+          "cells": 369
+        }
+      ],
+      "events": [
+        {
+          "step": 86,
+          "reason": "belowFloor",
+          "bodyId": 5,
+          "positionM": [
+            2.353767,
+            -1.5475712,
+            -1.7316058
+          ],
+          "materialId": 5,
+          "cellCount": 11,
+          "massKg": 38.671875
+        },
+        {
+          "step": 92,
+          "reason": "belowFloor",
+          "bodyId": 13,
+          "positionM": [
+            2.7647948,
+            -1.5434679,
+            -1.2361438
+          ],
+          "materialId": 5,
+          "cellCount": 18,
+          "massKg": 63.28125
+        },
+        {
+          "step": 106,
+          "reason": "belowFloor",
+          "bodyId": 4,
+          "positionM": [
+            2.8984442,
+            -1.5249028,
+            -1.3401902
+          ],
+          "materialId": 5,
+          "cellCount": 65,
+          "massKg": 228.515625
+        },
+        {
+          "step": 133,
+          "reason": "belowFloor",
+          "bodyId": 14,
+          "positionM": [
+            3.792067,
+            -1.3882208,
+            -2.039396
+          ],
+          "materialId": 5,
+          "cellCount": 21,
+          "massKg": 73.828125
+        },
+        {
+          "step": 143,
+          "reason": "belowFloor",
+          "bodyId": 20,
+          "positionM": [
+            5.9133606,
+            -1.3613962,
+            -0.87350965
+          ],
+          "materialId": 5,
+          "cellCount": 22,
+          "massKg": 77.34375
+        },
+        {
+          "step": 148,
+          "reason": "belowFloor",
+          "bodyId": 21,
+          "positionM": [
+            5.332409,
+            -1.2696497,
+            -1.13574
+          ],
+          "materialId": 5,
+          "cellCount": 12,
+          "massKg": 42.1875
+        },
+        {
+          "step": 201,
+          "reason": "belowFloor",
+          "bodyId": 22,
+          "positionM": [
+            7.075389,
+            -1.420306,
+            -0.95240706
+          ],
+          "materialId": 5,
+          "cellCount": 18,
+          "massKg": 63.28125
+        },
+        {
+          "step": 208,
+          "reason": "belowFloor",
+          "bodyId": 55,
+          "positionM": [
+            9.183451,
+            -1.475298,
+            -0.8104317
+          ],
+          "materialId": 5,
+          "cellCount": 24,
+          "massKg": 84.375
+        },
+        {
+          "step": 228,
+          "reason": "belowFloor",
+          "bodyId": 104,
+          "positionM": [
+            5.338232,
+            -1.6522188,
+            -0.8420131
+          ],
+          "materialId": 5,
+          "cellCount": 49,
+          "massKg": 172.265625
+        },
+        {
+          "step": 269,
+          "reason": "belowFloor",
+          "bodyId": 117,
+          "positionM": [
+            13.280106,
+            -1.5130086,
+            -1.0441606
+          ],
+          "materialId": 5,
+          "cellCount": 46,
+          "massKg": 161.71875
+        },
+        {
+          "step": 293,
+          "reason": "belowFloor",
+          "bodyId": 199,
+          "positionM": [
+            10.424741,
+            -1.7046883,
+            -0.63432854
+          ],
+          "materialId": 5,
+          "cellCount": 54,
+          "massKg": 189.84375
+        },
+        {
+          "step": 473,
+          "reason": "belowFloor",
+          "bodyId": 335,
+          "positionM": [
+            17.488197,
+            -1.544221,
+            -0.21404552
+          ],
+          "materialId": 5,
+          "cellCount": 29,
+          "massKg": 101.953125
+        }
+      ]
+    },
+    {
+      "scene": "hall-spheres",
+      "repeat": 2,
+      "source": "nachmessung-rest/hall-spheres/simd-6t-2.steps.json.gz",
+      "total": 369,
+      "first": 86,
+      "last": 473,
+      "groups": [
+        {
+          "kind": "Koerper",
+          "materialId": 5,
+          "cells": 369
+        }
+      ]
+    },
+    {
+      "scene": "hall-spheres",
+      "repeat": 3,
+      "source": "nachmessung-rest/hall-spheres/simd-6t-3.steps.json.gz",
+      "total": 369,
+      "first": 86,
+      "last": 473,
+      "groups": [
+        {
+          "kind": "Koerper",
+          "materialId": 5,
+          "cells": 369
+        }
+      ]
+    }
+  ]
+}

@@ -4,7 +4,9 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use super::{CELL_SIZE, ColliderBuilder, ColliderHandle, PhysicsWorld, Pose, QueryFilter, RigidBodyHandle,
     SharedShape, Vector, WORLD_ORIGIN, box_envelope, grid_cell_at, grid_offset, local_meters};
 use crate::checksum::Checksum;
-use crate::rubble::{ground::Ground, COLLIDER_TILE_SIZE as TILE, COLLIDER_TILES_PER_GROUND_UNIT};
+use crate::rubble::{
+    ground::Ground, COLLIDER_TILE_SIZE as TILE, COLLIDER_TILES_PER_GROUND_UNIT,
+};
 use crate::structure::{Cell, WIDTH, cells};
 use crate::work::WorkBudget;
 use rapier3d::parry::shape::Cuboid;
@@ -20,8 +22,17 @@ pub(crate) struct LooseCollision {
     changed_digest: u64,
     next_ticket: u64,
     slide_invalidated: bool,
+    step_wake_metrics: StepWakeMetrics,
+    awake_timer_candidates: BTreeMap<(u32, u32), (RigidBodyHandle, f32)>,
     #[cfg(test)]
     measurements: TestMeasurements,
+}
+
+#[derive(Debug, Default, Clone, Copy)]
+pub(crate) struct StepWakeMetrics {
+    pub(crate) collider_tile_changes: usize,
+    pub(crate) sleeping_bodies_woken: usize,
+    pub(crate) awake_sleep_timers_reset: usize,
 }
 
 #[cfg(test)]
@@ -63,6 +74,26 @@ impl LooseCollision {
         self.measurements.projected_tiles
     }
 
+    pub(crate) fn begin_step(&mut self) {
+        self.step_wake_metrics = StepWakeMetrics::default();
+        self.awake_timer_candidates.clear();
+    }
+
+    pub(crate) fn take_step_wake_metrics(&mut self) -> StepWakeMetrics {
+        self.awake_timer_candidates.clear();
+        std::mem::take(&mut self.step_wake_metrics)
+    }
+
+    pub(crate) fn observe_wake_effects(&mut self, physics: &PhysicsWorld, dt: f32) {
+        for (_, (handle, time_before)) in std::mem::take(&mut self.awake_timer_candidates) {
+            let Some(body) = physics.bodies.get(handle) else { continue };
+            let time_after = body.activation().time_since_can_sleep;
+            if !body.is_sleeping() && time_before > 0.0 && time_after <= dt + 1.0e-5 {
+                self.step_wake_metrics.awake_sleep_timers_reset += 1;
+            }
+        }
+    }
+
     pub(crate) fn project(
         &mut self,
         physics: &mut PhysicsWorld,
@@ -70,11 +101,21 @@ impl LooseCollision {
         changed_cells: impl IntoIterator<Item = Cell>,
         work: &mut WorkBudget,
     ) {
+        let changed_cells: BTreeSet<_> = changed_cells.into_iter().collect();
         let dirty: BTreeSet<_> = changed_cells
-            .into_iter()
+            .iter()
+            .copied()
             .map(|Cell(p)| Cell(p.map(|coord| coord.div_euclid(TILE) * TILE)))
             .collect();
         work.charge(dirty.len() * Self::PROJECT_TILE_UNITS);
+        let probe = self.body_probe(physics);
+        let mut changed_bodies = BTreeMap::new();
+        for cell in changed_cells {
+            for handle in probe.bodies_touching(cell) {
+                changed_bodies.insert(handle.into_raw_parts(), handle);
+            }
+        }
+        self.record(probe.finish(), work);
         #[cfg(test)]
         let started = std::time::Instant::now();
         #[cfg(test)]
@@ -86,18 +127,40 @@ impl LooseCollision {
                 .collect();
             if grid.is_empty() {
                 if let Some(handle) = self.colliders.remove(&origin) {
+                    physics.narrow_phase.delegate_collider_change_wake(handle);
                     physics.remove_collider(handle);
+                    self.step_wake_metrics.collider_tile_changes += 1;
                 }
                 continue;
             }
             let shape = SharedShape::voxels(Vector::splat(CELL_SIZE), &grid);
             if let Some(&handle) = self.colliders.get(&origin) {
+                physics.narrow_phase.delegate_collider_change_wake(handle);
                 physics.colliders[handle].set_shape(shape);
+                self.step_wake_metrics.collider_tile_changes += 1;
             } else {
                 let collider = ColliderBuilder::new(shape)
                     .translation(local_meters(origin, WORLD_ORIGIN))
                     .friction(0.8);
-                self.colliders.insert(origin, physics.colliders.insert(collider));
+                let handle = physics.colliders.insert(collider);
+                self.colliders.insert(origin, handle);
+                self.step_wake_metrics.collider_tile_changes += 1;
+            }
+        }
+        for handle in changed_bodies.into_values() {
+            let (sleeping, timer) = {
+                let body = &physics.bodies[handle];
+                (body.is_sleeping(), body.activation().time_since_can_sleep)
+            };
+            if sleeping {
+                physics.wake_up(handle, true);
+                if !physics.bodies[handle].is_sleeping() {
+                    self.step_wake_metrics.sleeping_bodies_woken += 1;
+                }
+            } else if timer > 0.0 {
+                self.awake_timer_candidates
+                    .entry(handle.into_raw_parts())
+                    .or_insert((handle, timer));
             }
         }
         #[cfg(test)]
@@ -110,17 +173,31 @@ impl LooseCollision {
     }
 
     pub(crate) fn body_probe<'a>(&self, physics: &'a PhysicsWorld) -> BodyProbe<'a> {
-        BodyProbe { physics, observations: RefCell::default() }
+        BodyProbe {
+            physics,
+            observations: RefCell::default(),
+            touching: RefCell::default(),
+        }
     }
 
     pub(crate) fn record(&mut self, observations: BodyObservations, work: &mut WorkBudget) {
-        work.charge(observations.0.len().div_ceil(BODY_CHECKS_PER_UNIT));
+        work.charge(observations.cells.div_ceil(BODY_CHECKS_PER_UNIT));
         #[cfg(test)]
         {
-            self.measurements.shape_queries += observations.0.len();
+            self.measurements.shape_queries += observations.cells;
         }
-        for (cell, owner) in observations.0 {
+        for (cell, owner) in observations.occupied {
             if let Some(owner) = owner {
+                let observed = self.observed.entry(owner).or_default();
+                if observed.cells.insert(cell) {
+                    let hash = fingerprint(owner, cell);
+                    observed.digest ^= hash;
+                    self.observed_digest ^= hash;
+                }
+            }
+        }
+        for (cell, owners) in observations.touching {
+            for owner in owners {
                 let observed = self.observed.entry(owner).or_default();
                 if observed.cells.insert(cell) {
                     let hash = fingerprint(owner, cell);
@@ -132,11 +209,16 @@ impl LooseCollision {
     }
 
     pub(crate) fn body_probe_allowance(physics: &PhysicsWorld, work: &WorkBudget) -> usize {
-        // One paid ground unit runs at most four direction probes. Each can
+        // One paid ground unit runs a fixed number of direction probes. Each can
         // test up to five intermediate cells plus the start and end of a
-        // vertical sample. The fixed margin also pays for final validation.
-        let body_units = if physics.bodies.is_empty() { 0 } else { (7 * crate::rubble::ground::SLIDE_PROBES_PER_UNIT).div_ceil(BODY_CHECKS_PER_UNIT) + 2 };
-        work.remaining() / (1 + body_units + COLLIDER_TILES_PER_GROUND_UNIT * Self::PROJECT_TILE_UNITS)
+        // vertical sample. The fixed margin pays for final validation; a
+        // changed cell also needs one exact query unit to limit collider wakes.
+        let body_units = if physics.bodies.is_empty() { 0 } else {
+            (7 * crate::rubble::ground::SLIDE_PROBES_PER_UNIT).div_ceil(BODY_CHECKS_PER_UNIT) + 2
+        };
+        let wake_probe_units = usize::from(!physics.bodies.is_empty());
+        work.remaining() / (1 + body_units + wake_probe_units
+            + COLLIDER_TILES_PER_GROUND_UNIT * Self::PROJECT_TILE_UNITS)
     }
 
     pub(crate) fn body_changed(&mut self, handle: RigidBodyHandle) {
@@ -214,11 +296,16 @@ fn mix(mut value: u64) -> u64 {
     value ^ (value >> 31)
 }
 
-pub(crate) struct BodyObservations(BTreeMap<Cell, Option<RigidBodyHandle>>);
+pub(crate) struct BodyObservations {
+    cells: usize,
+    occupied: BTreeMap<Cell, Option<RigidBodyHandle>>,
+    touching: BTreeMap<Cell, Vec<RigidBodyHandle>>,
+}
 
 pub(crate) struct BodyProbe<'a> {
     physics: &'a PhysicsWorld,
     observations: RefCell<BTreeMap<Cell, Option<RigidBodyHandle>>>,
+    touching: RefCell<BTreeMap<Cell, Vec<RigidBodyHandle>>>,
 }
 
 impl BodyProbe<'_> {
@@ -241,6 +328,28 @@ impl BodyProbe<'_> {
         self.body_at(cell, QueryFilter::only_dynamic().predicate(&predicate)).is_some()
     }
 
+    pub(crate) fn bodies_touching(&self, cell: Cell) -> Vec<RigidBodyHandle> {
+        if self.physics.bodies.is_empty() {
+            return Vec::new();
+        }
+        if let Some(owners) = self.touching.borrow().get(&cell) {
+            return owners.clone();
+        }
+        let half = Vector::splat(CELL_SIZE * 0.5);
+        let pose = Pose::from_translation(local_meters(cell, WORLD_ORIGIN) + half);
+        let tolerance = self.physics.integration_parameters.allowed_linear_error().max(0.0)
+            .min(CELL_SIZE * 0.25);
+        let cell_contact = Cuboid::new(half + Vector::splat(tolerance));
+        let mut owners: Vec<_> = self.physics.query_pipeline_with_filter(QueryFilter::only_dynamic())
+            .intersect_shape(pose, &cell_contact)
+            .filter_map(|(_, collider)| collider.parent())
+            .collect();
+        owners.sort_unstable_by_key(|handle| handle.into_raw_parts());
+        owners.dedup();
+        self.touching.borrow_mut().insert(cell, owners.clone());
+        owners
+    }
+
     fn body_at(&self, cell: Cell, filter: QueryFilter<'_>) -> Option<RigidBodyHandle> {
         let half = Vector::splat(CELL_SIZE * 0.5);
         let pose = Pose::from_translation(local_meters(cell, WORLD_ORIGIN) + half);
@@ -255,7 +364,11 @@ impl BodyProbe<'_> {
     }
 
     pub(crate) fn finish(self) -> BodyObservations {
-        BodyObservations(self.observations.into_inner())
+        let occupied = self.observations.into_inner();
+        let touching = self.touching.into_inner();
+        let cells = occupied.len()
+            + touching.keys().filter(|cell| !occupied.contains_key(cell)).count();
+        BodyObservations { cells, occupied, touching }
     }
 }
 
@@ -361,6 +474,26 @@ mod tests {
     use crate::physics::World;
     use crate::structure::Voxel;
 
+    fn one_cell_body(world: &mut World, cell: Cell) -> RigidBodyHandle {
+        let voxels = vec![Voxel { cell: Cell([0; 3]), material_id: STONE }];
+        world.initial_stock.add(crate::material::Stock::from_voxels(&voxels));
+        world.insert_fragment(
+            crate::physics::PreparedFragment::new(&voxels),
+            voxels,
+            Pose::from_translation(local_meters(cell, WORLD_ORIGIN)),
+            Vector::ZERO,
+        )
+    }
+
+    fn tile_pair_activity(world: &World, tile: Cell, body: RigidBodyHandle) -> Option<bool> {
+        let collider = *world.loose_collision.colliders.get(&tile)?;
+        world.physics.contact_pairs_with(collider).find_map(|pair| {
+            let other = if pair.collider1 == collider { pair.collider2 } else { pair.collider1 };
+            (world.physics.colliders.get(other).and_then(|collider| collider.parent()) == Some(body))
+                .then_some(pair.has_any_active_contact())
+        })
+    }
+
     #[test]
     fn world_lands_five_thousand_cells_on_and_beside_sleeping_fragment() {
         let mut world = World::new_rubble_contact_probe(true);
@@ -400,6 +533,8 @@ mod tests {
     #[test]
     fn world_sphere_wakes_fragment_by_removing_its_loose_support() {
         let mut world = World::new_rubble_contact_probe(false);
+        assert_eq!(world.rubble.ground.len(), 400,
+            "H2 requires a resting mound before the sphere edit; the initial footprint has a hole under it");
         let handle = world.bodies[0].handle;
         let (initial_y, _, sleeping) = world.rubble_contact_probe_body().unwrap();
         assert!(sleeping);
@@ -408,9 +543,15 @@ mod tests {
         let mut wake_step = None;
         let mut lowest = initial_y;
         let mut peak_work = 0;
+        let mut tile_changes = 0;
+        let mut sleeping_bodies_woken = 0;
+        let mut awake_sleep_timers_reset = 0;
         for _ in 0..35 {
             let report = world.step_rubble_contact_probe(false);
             peak_work = peak_work.max(report.work_units);
+            tile_changes += report.loose_collider_tile_changes;
+            sleeping_bodies_woken += report.loose_sleeping_bodies_woken;
+            awake_sleep_timers_reset += report.loose_awake_sleep_timers_reset;
             assert!(report.work_units <= report.work_budget_units);
             let rigid = &world.physics.bodies[handle];
             assert!(rigid.translation().is_finite());
@@ -427,8 +568,12 @@ mod tests {
         assert_eq!(world.direct_removed.material_counts[SAND as usize], 400);
         assert!(wake_step.is_some(), "fragment slept after losing its loose support");
         assert!(initial_y - lowest > 0.04, "fragment did not descend");
+        assert!(tile_changes > 0, "H2 support removal did not change a loose collider tile");
+        assert!(sleeping_bodies_woken > 0, "H2 did not count the supported sleeper wake");
+        assert_eq!(awake_sleep_timers_reset, 0,
+            "H2 reset an already-awake body's sleep timer through a loose collider update");
         let stats = &world.loose_collision.measurements;
-        println!("H removal: initial_y={initial_y:.4} lowest_y={lowest:.4} wake_step={wake_step:?} project_setup_units={} project_setup_ms={setup_ms:.3} project_total_ms={:.3} peak_world_units={peak_work}",
+        println!("H2 removal: initial_y={initial_y:.4} lowest_y={lowest:.4} wake_step={wake_step:?} tile_changes={tile_changes} direct_sleepers_woken={sleeping_bodies_woken} awake_timer_resets={awake_sleep_timers_reset} project_setup_units={} project_setup_ms={setup_ms:.3} project_total_ms={:.3} peak_world_units={peak_work}",
             setup_units, stats.project_ms);
     }
 
@@ -516,6 +661,210 @@ mod tests {
         assert!(collision.colliders.contains_key(&to));
         assert_eq!(ground.block_bits(from.block()), [0; 512]);
         assert_eq!(ground.block_materials(to.block()).collect::<Vec<_>>(), [(to, SAND)]);
+    }
+
+    #[test]
+    fn new_tile_insertion_wakes_only_the_body_touching_its_changed_cell() {
+        let mut world = world_on_floor();
+        let touched = one_cell_body(&mut world, Cell([8, 1, 8]));
+        let unrelated = one_cell_body(&mut world, Cell([10, 1, 10]));
+        world.step();
+        world.physics.bodies[touched].sleep();
+        world.physics.bodies[unrelated].sleep();
+
+        let changed = Cell([8, 2, 8]);
+        world.rubble.ground.insert(changed, SAND);
+        world.loose_collision.begin_step();
+        world.loose_collision.project(
+            &mut world.physics,
+            &world.rubble.ground,
+            [changed],
+            &mut WorkBudget::new(8),
+        );
+        assert!(!world.physics.bodies[touched].is_sleeping(),
+            "the body touching a newly inserted loose cell was not directly woken");
+        assert!(world.physics.bodies[unrelated].is_sleeping(),
+            "inserting a collider tile woke an unrelated same-tile body");
+
+        let dt = world.physics.integration_parameters.dt;
+        world.physics.step();
+        world.loose_collision.observe_wake_effects(&world.physics, dt);
+        world.physics.narrow_phase.finish_collider_change_wakes();
+        assert_eq!(tile_pair_activity(&world, Cell([8, 0, 8]), touched), Some(true),
+            "the changed cell did not create its real contact pair");
+        assert_eq!(tile_pair_activity(&world, Cell([8, 0, 8]), unrelated), Some(false),
+            "the fixture must expose the same-chunk broadphase pair without actual contact");
+        assert!(world.physics.bodies[unrelated].is_sleeping(),
+            "the new tile's broadphase pair woke a body that does not touch the changed cell");
+        let metrics = world.loose_collision.take_step_wake_metrics();
+        assert_eq!(metrics.collider_tile_changes, 1);
+        assert_eq!(metrics.sleeping_bodies_woken, 1);
+        assert_eq!(metrics.awake_sleep_timers_reset, 0);
+    }
+
+    #[test]
+    fn rubble_shape_change_wakes_only_a_body_touching_the_changed_cell() {
+        let mut world = world_on_floor();
+        let support = Cell([8, 2, 8]);
+        let unrelated_cell = Cell([11, 3, 11]);
+        world.rubble.ground.insert(support, SAND);
+        world.loose_collision.project(
+            &mut world.physics,
+            &world.rubble.ground,
+            [support],
+            &mut WorkBudget::new(8),
+        );
+
+        let touched = one_cell_body(&mut world, Cell([8, 1, 8]));
+        let unrelated = one_cell_body(&mut world, Cell([10, 1, 10]));
+        world.step();
+        world.physics.bodies[touched].sleep();
+        world.physics.bodies[unrelated].sleep();
+        assert_eq!(tile_pair_activity(&world, Cell([8, 0, 8]), unrelated), Some(false),
+            "the fixture must expose a broadphase-only same-tile neighbor");
+
+        world.physics.bodies[unrelated].wake_up(true);
+        world.physics.bodies[unrelated].activation_mut().time_since_can_sleep = 0.2;
+        world.rubble.ground.insert(unrelated_cell, SAND);
+        world.loose_collision.begin_step();
+        world.loose_collision.project(
+            &mut world.physics,
+            &world.rubble.ground,
+            [unrelated_cell],
+            &mut WorkBudget::new(8),
+        );
+        let dt = world.physics.integration_parameters.dt;
+        world.physics.step();
+        world.loose_collision.observe_wake_effects(&world.physics, dt);
+        world.physics.narrow_phase.finish_collider_change_wakes();
+        assert!(world.physics.bodies[touched].is_sleeping(),
+            "an unrelated same-tile shape update woke the sleeper");
+        assert!(!world.physics.bodies[unrelated].is_sleeping());
+        assert!(world.physics.bodies[unrelated].activation().time_since_can_sleep > dt,
+            "an unrelated same-tile shape update reset an awake body's sleep timer");
+        let metrics = world.loose_collision.take_step_wake_metrics();
+        assert_eq!(metrics.collider_tile_changes, 1);
+        assert_eq!(metrics.sleeping_bodies_woken, 0);
+        assert_eq!(metrics.awake_sleep_timers_reset, 0);
+
+        world.loose_collision.begin_step();
+        world.rubble.ground.remove(support);
+        world.loose_collision.project(
+            &mut world.physics,
+            &world.rubble.ground,
+            [support],
+            &mut WorkBudget::new(8),
+        );
+        assert!(!world.physics.bodies[touched].is_sleeping(),
+            "removing the touched support did not wake its sleeper");
+        assert!(!world.physics.bodies[unrelated].is_sleeping(),
+            "removing a touched support put an unrelated awake body to sleep");
+        world.physics.step();
+        world.loose_collision.observe_wake_effects(&world.physics, dt);
+        world.physics.narrow_phase.finish_collider_change_wakes();
+        let metrics = world.loose_collision.take_step_wake_metrics();
+        assert_eq!(metrics.collider_tile_changes, 1);
+        assert_eq!(metrics.sleeping_bodies_woken, 1);
+        assert_eq!(metrics.awake_sleep_timers_reset, 0);
+
+        world.physics.bodies[touched].wake_up(true);
+        world.physics.bodies[touched].activation_mut().time_since_can_sleep = 0.2;
+        world.loose_collision.begin_step();
+        world.rubble.ground.insert(support, SAND);
+        world.loose_collision.project(
+            &mut world.physics,
+            &world.rubble.ground,
+            [support],
+            &mut WorkBudget::new(8),
+        );
+        world.physics.step();
+        world.loose_collision.observe_wake_effects(&world.physics, dt);
+        world.physics.narrow_phase.finish_collider_change_wakes();
+        let metrics = world.loose_collision.take_step_wake_metrics();
+        assert_eq!(metrics.sleeping_bodies_woken, 0,
+            "an already awake body was redundantly counted as woken");
+        assert_eq!(metrics.awake_sleep_timers_reset, 1,
+            "the exact touched awake body's timer reset was not counted");
+
+        world.physics.bodies[touched].activation_mut().time_since_can_sleep = 0.2;
+        world.physics.bodies[unrelated].sleep();
+        world.loose_collision.begin_step();
+        world.rubble.ground.remove(support);
+        world.loose_collision.project(
+            &mut world.physics,
+            &world.rubble.ground,
+            [support],
+            &mut WorkBudget::new(8),
+        );
+        world.rubble.ground.remove(unrelated_cell);
+        world.loose_collision.project(
+            &mut world.physics,
+            &world.rubble.ground,
+            [unrelated_cell],
+            &mut WorkBudget::new(8),
+        );
+        world.physics.step();
+        world.loose_collision.observe_wake_effects(&world.physics, dt);
+        world.physics.narrow_phase.finish_collider_change_wakes();
+        assert!(world.physics.bodies[unrelated].is_sleeping(),
+            "removing the final cell from an unrelated tile woke a sleeper");
+        let metrics = world.loose_collision.take_step_wake_metrics();
+        assert_eq!(metrics.collider_tile_changes, 2,
+            "the update and final collider removal must both be counted");
+        assert_eq!(metrics.sleeping_bodies_woken, 0);
+        assert!(world.physics.bodies[touched].activation().time_since_can_sleep <= dt + 1.0e-5,
+            "the exact touched body's timer did not expose the real physics reset");
+        assert_eq!(metrics.awake_sleep_timers_reset, 1,
+            "the exact touched awake body's timer reset was not counted");
+    }
+
+    #[test]
+    fn removing_supported_rubble_wakes_and_drops_the_sleeping_body_in_the_world() {
+        let mut world = world_on_floor();
+        // Clear the original stone first so the measured edit changes only loose support.
+        // The original footprint still provides a surface for the pile on y=0.
+        world.submit(crate::physics::Edit::Sphere { center: [14, 0, 14], radius: 16, impulse: 0.0 });
+        for _ in 0..120 {
+            let report = world.step();
+            world.take_changes();
+            if report.edits_waiting + report.edits_in_progress == 0 { break; }
+        }
+        let mound: Vec<_> = cells(Cell([5, 0, 5]), Cell([20, 1, 20])).collect();
+        for &cell in &mound {
+            assert!(world.floor_columns.contains(cell) && !world.terrain.contains(cell));
+            world.initial_stock.record(Voxel { cell, material_id: SAND });
+            world.rubble.ground.insert(cell, SAND);
+        }
+        world.loose_collision.project(&mut world.physics, &world.rubble.ground, mound,
+            &mut WorkBudget::new(6_000));
+        let handle = body(&mut world, 1);
+        world.step();
+        world.take_changes();
+        world.physics.bodies[handle].sleep();
+        let start_y = world.physics.bodies[handle].translation().y;
+        assert_eq!(world.rubble.ground.len(), 400);
+        world.submit(crate::physics::Edit::Sphere { center: [14, 0, 14], radius: 16, impulse: 0.0 });
+        let mut first_wake = None;
+        for _ in 0..35 {
+            let report = world.step();
+            crate::physics::material_balance::assert_conserved(&report);
+            assert!(report.work_units <= report.work_available_units);
+            if report.loose_sleeping_bodies_woken > 0 {
+                first_wake.get_or_insert(report.step);
+            }
+            let rigid = &world.physics.bodies[handle];
+            let fall = start_y - rigid.translation().y;
+            world.take_changes();
+            if fall > 0.04 && report.material_balance[SAND as usize].loose.cells == 0 {
+                assert!(first_wake.is_some());
+                assert_eq!(report.material_balance[SAND as usize].direct_removed.cells, 400);
+                println!("H2 supported mound: wake={first_wake:?}, fall={fall:.4} m at step {}", report.step);
+                return;
+            }
+        }
+        panic!("supported mound: start={start_y}, end={}, wake={first_wake:?}, loose={}, directly removed sand={}",
+            world.physics.bodies[handle].translation().y, world.rubble.ground.len(),
+            world.direct_removed.material_counts[SAND as usize]);
     }
 
     #[test]

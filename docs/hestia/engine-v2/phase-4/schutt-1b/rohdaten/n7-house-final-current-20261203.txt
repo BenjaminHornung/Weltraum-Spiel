@@ -1,0 +1,90 @@
+N7 current-copy final native run
+Source copy: Integration-1-Werkzeuge/tmp/schutt-1b-n7-current-ready3-20261203
+Product physics.rs SHA256 6A8788458E6F44DE22623C1DD00617A0024FCE436645DED0BF464FE4E2294BCB
+Product rubble_collision.rs SHA256 7323198901FA8902C350F1C2916727659AA8385884883A4E5772AF0281F74667
+test executable SHA256 4F5E279646C195213E9138A34687F64C76808CB40077F428154FC9DEB4B0AA53
+Temporary copy contains one diagnostic-only test; product house assertions unchanged
+cargo test --manifest-path <copy>/engine/hestia-core/Cargo.toml --locked --no-run: PASS (exit 0)
+
+=== H / rubble-collision tests ===
+warning: hard linking files in the incremental compilation cache failed. copying files instead. consider moving the cache directory to a file system which supports hard linking in session dir `\\?\E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\targets\schutt-n7-current-ready3-20261203\debug\incremental\hestia_core-17emtix6dtekh\s-hoqrsmlvra-04zmayi-working`
+
+warning: `hestia-core` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.63s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\targets\schutt-n7-current-ready3-20261203\debug\deps\hestia_core-87cde757c0987b00.exe)
+
+running 8 tests
+test physics::rubble_collision::tests::body_appearing_in_an_already_scanned_slide_restarts_only_that_slide ... ok
+test physics::rubble_collision::tests::block_projection_follows_negative_cell_coordinates_and_tile_crossings ... ok
+H geometry: overlapping_aabbs=12 first_cell=hole second_cell=occupied
+test physics::rubble_collision::tests::body_probe_ignores_holes_even_with_many_overlapping_body_bounds ... ok
+test physics::rubble_collision::tests::rubble_shape_change_wakes_only_a_body_touching_the_changed_cell ... ok
+test physics::rubble_collision::tests::new_tile_insertion_wakes_only_the_body_touching_its_changed_cell ... ok
+test physics::rubble_collision::tests::world_rechecks_loose_support_after_body_moves ... ok
+H2 removal: initial_y=0.1233 lowest_y=0.0728 wake_step=Some(2) tile_changes=36 direct_sleepers_woken=1 awake_timer_resets=0 project_setup_units=144 project_setup_ms=6.834 project_total_ms=7.407 peak_world_units=1780
+test physics::rubble_collision::tests::world_sphere_wakes_fragment_by_removing_its_loose_support ... ok
+H load: cells=5000 rigid_cells=2000 steps=9 speed_mps=0.961279 work_peak=5975 loose_ms=1155.678 loose_peak_ms=171.978 projected_tiles=2028 project_ms=330.811 peak_project_batch_ms=2.648 body_shape_queries=43711 geometry_notifications=3980
+test physics::rubble_collision::tests::world_lands_five_thousand_cells_on_and_beside_sleeping_fragment ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 182 filtered out; finished in 1.46s
+
+H_FILTER_EXIT=0
+
+=== H / house acceptance ===
+cargo test --manifest-path <copy>/engine/hestia-core/Cargo.toml --locked --lib physics::tests::only_the_house_side_loss_brings_down_the_house -- --nocapture
+warning: hard linking files in the incremental compilation cache failed. copying files instead. consider moving the cache directory to a file system which supports hard linking in session dir `\\?\E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\targets\schutt-n7-current-ready3-20261203\debug\incremental\hestia_core-17emtix6dtekh\s-hoqrsmlvra-04zmayi-working`
+
+warning: `hestia-core` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.64s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\targets\schutt-n7-current-ready3-20261203\debug\deps\hestia_core-87cde757c0987b00.exe)
+
+running 1 test
+
+thread 'physics::tests::only_the_house_side_loss_brings_down_the_house' (14760) panicked at src\physics.rs:7964:17:
+Haus Some(HouseSideBlast) penetrated terrain by 0.251 m in step 446
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test physics::tests::only_the_house_side_loss_brings_down_the_house ... FAILED
+
+failures:
+
+failures:
+    physics::tests::only_the_house_side_loss_brings_down_the_house
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 189 filtered out; finished in 44.59s
+
+error: test failed, to rerun pass `--lib`
+HOUSE_FILTER_EXIT=101
+
+=== H / 3,600-step diagnostic-only SideBlast trace ===
+cargo test --manifest-path <copy>/engine/hestia-core/Cargo.toml --locked --lib physics::tests::n7_sideblast_full_trace_probe -- --nocapture
+This isolated probe continues after the product penetration assertion; it does not change the product test.
+warning: hard linking files in the incremental compilation cache failed. copying files instead. consider moving the cache directory to a file system which supports hard linking in session dir `\\?\E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\targets\schutt-n7-current-ready3-20261203\debug\incremental\hestia_core-17emtix6dtekh\s-hoqrsmlvra-04zmayi-working`
+
+warning: `hestia-core` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.69s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\targets\schutt-n7-current-ready3-20261203\debug\deps\hestia_core-87cde757c0987b00.exe)
+
+running 1 test
+N7 trace step=443: tiles=6 sleepers=0 timer_resets=0 active=7 moving=4 quiet=3 changed_blocks=3 released=0 created=0 packets=585 loose_active=511 penetration_m=0.194262 work=5977/6000
+N7 trace step=446: tiles=4 sleepers=0 timer_resets=0 active=6 moving=3 quiet=3 changed_blocks=1 released=0 created=0 packets=570 loose_active=483 penetration_m=0.251372 work=5977/6000
+N7 trace step=473: tiles=37 sleepers=0 timer_resets=0 active=23 moving=3 quiet=20 changed_blocks=6 released=0 created=0 packets=316 loose_active=26 penetration_m=0.325584 work=5975/6000
+N7 trace step=502: tiles=0 sleepers=0 timer_resets=0 active=5 moving=2 quiet=3 changed_blocks=0 released=0 created=0 packets=278 loose_active=266 penetration_m=0.339892 work=5976/6000
+N7 trace step=600: tiles=0 sleepers=0 timer_resets=0 active=0 moving=0 quiet=0 changed_blocks=0 released=0 created=0 packets=155 loose_active=0 penetration_m=0.004960 work=5977/6000
+N7 trace step=726: tiles=0 sleepers=0 timer_resets=0 active=0 moving=0 quiet=0 changed_blocks=0 released=0 created=0 packets=0 loose_active=0 penetration_m=0.004960 work=2/6000
+N7 trace step=1800: tiles=0 sleepers=0 timer_resets=0 active=0 moving=0 quiet=0 changed_blocks=0 released=0 created=0 packets=0 loose_active=0 penetration_m=0.004960 work=2/6000
+N7 trace step=3600: tiles=0 sleepers=0 timer_resets=0 active=0 moving=0 quiet=0 changed_blocks=0 released=0 created=0 packets=0 loose_active=0 penetration_m=0.004960 work=2/6000
+N7 trace final step=3600 quiet_window=Some(703) settled=Some(703) bodies=17 awake=0 sleeping=17 moving=0 released_total=27952 created_total=101 direct_removed=1728 release_queue=0 packets=0 ground_active=0 loose_collider_tiles=4755 loose_sleepers_woken=11 loose_awake_timer_resets=13 half_budget_steps=18 last_blocks=674 last_pose_change=562 peak_penetration=0.397666@489 large_bodies=["id=2 cells=896 sleeping=true y=1.713 linvel=0.000 angvel=0.000", "id=12 cells=232 sleeping=true y=2.915 linvel=0.000 angvel=0.000", "id=28 cells=782 sleeping=true y=1.637 linvel=0.000 angvel=0.000", "id=17 cells=1065 sleeping=true y=4.898 linvel=0.000 angvel=0.000", "id=20 cells=1081 sleeping=true y=1.692 linvel=0.000 angvel=0.000", "id=21 cells=1562 sleeping=true y=1.966 linvel=0.000 angvel=0.000", "id=22 cells=1520 sleeping=true y=4.423 linvel=0.000 angvel=0.000", "id=23 cells=252 sleeping=true y=5.972 linvel=0.000 angvel=0.000", "id=24 cells=1858 sleeping=true y=4.330 linvel=0.000 angvel=0.000", "id=26 cells=1285 sleeping=true y=4.260 linvel=0.000 angvel=0.000", "id=27 cells=610 sleeping=true y=6.014 linvel=0.000 angvel=0.000", "id=33 cells=1963 sleeping=true y=3.979 linvel=0.000 angvel=0.000"]
+N7 trace sideblast_window_tiles=1588
+test physics::tests::n7_sideblast_full_trace_probe ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 189 filtered out; finished in 57.29s
+
+FULL_TRACE_EXIT=0
+
+=== Ruhefenster-Auslegung aus demselben Trace ===
+Trace-Snapshot: Produkt-physics.rs SHA256 6A8788458E6F44DE22623C1DD00617A0024FCE436645DED0BF464FE4E2294BCB; Test-EXE SHA256 4F5E279646C195213E9138A34687F64C76808CB40077F428154FC9DEB4B0AA53.
+Befund: bei Schritt 3600 sind 17 Bodies vorhanden, alle 17 schlafen, awake=0, moving=0; packets=0, loose ground active=0. Sie zählen im bestehenden Ruhevertrag nicht als wartende/aktive Bodies: RestObservation prüft report.active_bodies == 0 und prüft nicht die Gesamtzahl world.bodies. Es verlangt zusätzlich keine Pending-Arbeit, Pose-Delta <= 1 mm/s, returned_bodies == 0 und changed_terrain_blocks == 0.
+Zeit: quiet_window_end=703 und settled_step=703; erste Ruhemarke bis stabile Ruhe: 0 Schritte Differenz. quiet_window_end wird nach 30 aufeinanderfolgenden nicht-pending Schritten mit Pose-Delta <= 10 mm/s gesetzt. Das Haus-Gate verlangt settled-quiet <= 120 und stable_steps >= 600.
+stable_steps wurde im Trace selbst nicht ausgegeben. Aus dem unverändert bei 703 verbliebenen settled_step und dem Tracker-Code folgt für Schritt 3600 eine kontinuierliche stabile Spanne 703..3600 inkl., also 2.898 stable steps; dieser Zählerstand ist code-derived, nicht direkt im Trace erfasst.
+Wichtig: der reguläre Haus-Filter erreichte das Ruhe-Gate nicht, weil er zuvor bei Schritt 446 wegen terrain penetration 0.251 m mit Exit 101 abbrach. Die 3.600-Schritt-Diagnose läuft nur in der temporären Kopie ohne diese Assert. Ihr Ruhewert belegt den Tracker-Ausgang, nicht das Bestehen des regulären Filters.
+Nach dem Trace wurde im Shared-Baum FloorColumns für negative/außerhalb liegende Kacheln geändert (physics.rs SHA jetzt D1E61BB0C7FADBCC264DDCDC59E6280BAE2FE2DF41B6F942E925F28CC0069CD2). Diese spätere Änderung ist nicht in diesem Lauf enthalten.

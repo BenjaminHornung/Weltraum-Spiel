@@ -1,0 +1,206 @@
+{
+  "schema": "hestia-n11-bildtakt-control-v1",
+  "createdUtc": "2026-12-03T17:20:32.184Z",
+  "preview": {
+    "baseUrl": "http://127.0.0.1:5197",
+    "commit": "3fed6c06409f9d0286bae9ba0fad52feede1666e"
+  },
+  "method": "Headful installed Chrome; one additive requestAnimationFrame sampler; about:blank then the fixed F1 edit on the normal product clock; F1 idle sample starts after step 600. Same Chrome window and monitor for all samples.",
+  "sampleMs": 1000,
+  "runtime": {
+    "title": "Weltraum Browser",
+    "url": "http://127.0.0.1:5197/?engineV2=stadtblock&measure=1&stadtfall=F1&simd=1&kernThreads=6&bildtakt-modus=ohne",
+    "visible": true,
+    "focused": true,
+    "engineMeasurementPresent": false,
+    "fixture": "Stadtblock",
+    "stepAtCapture": 722,
+    "workerStart": {
+      "measure": false,
+      "terrain": "stadtblock",
+      "scheduledEdits": [
+        {
+          "step": 30,
+          "kind": "sphere",
+          "cell": [
+            72,
+            24,
+            52
+          ],
+          "radius": 8,
+          "impulse": 2
+        }
+      ],
+      "manualSteps": false
+    },
+    "screen": {
+      "width": 1536,
+      "height": 960,
+      "dpr": 1.25
+    },
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "webgpu": {
+      "vendor": "amd",
+      "architecture": "rdna-3",
+      "isFallbackAdapter": false
+    },
+    "webglRenderer": "ANGLE (AMD, AMD Radeon RX 7900 XTX (0x0000744C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "runs": [
+    {
+      "label": "blank",
+      "sampleMs": 1000,
+      "elapsedMs": 1020.6,
+      "frames": 27,
+      "intervalsMs": [
+        33,
+        163.8,
+        33,
+        33.1,
+        33,
+        32.9,
+        32.7,
+        33.4,
+        33,
+        32.8,
+        33,
+        33,
+        33,
+        32.5,
+        32.6,
+        32.9,
+        32.5,
+        33,
+        32.7,
+        32.4,
+        32.6,
+        32.2,
+        33.1,
+        33.1,
+        32.6,
+        32.5
+      ],
+      "summary": {
+        "n": 26,
+        "p50": 32.9,
+        "p95": 33.4,
+        "p99": 163.8,
+        "max": 163.8,
+        "above16_7ms": 26
+      },
+      "visible": true,
+      "focused": true,
+      "viewport": {
+        "width": 1536,
+        "height": 826,
+        "dpr": 1.25
+      }
+    },
+    {
+      "label": "F1-ohne-Messmodus-ab-Schritt-60",
+      "sampleMs": 1000,
+      "elapsedMs": 1015.2,
+      "frames": 31,
+      "intervalsMs": [
+        33.005,
+        33.03,
+        33.005,
+        33.085,
+        32.78,
+        33.005,
+        32.41,
+        32.52,
+        33,
+        33.01,
+        33.025,
+        32.54,
+        33.055,
+        32.52,
+        33.02,
+        33.025,
+        32.51,
+        33.04,
+        33.025,
+        32.51,
+        32.525,
+        32.995,
+        32.525,
+        32.51,
+        33.015,
+        32.52,
+        32.845,
+        32.425,
+        32.56,
+        32.48
+      ],
+      "summary": {
+        "n": 30,
+        "p50": 32.845,
+        "p95": 33.055,
+        "p99": 33.085,
+        "max": 33.085,
+        "above16_7ms": 30
+      },
+      "visible": true,
+      "focused": true,
+      "viewport": {
+        "width": 1536,
+        "height": 826,
+        "dpr": 1.25
+      }
+    },
+    {
+      "label": "F1-ohne-Messmodus-ab-Schritt-600",
+      "sampleMs": 1000,
+      "elapsedMs": 1001.1,
+      "frames": 31,
+      "intervalsMs": [
+        33.085,
+        33.015,
+        32.52,
+        33.02,
+        33.005,
+        33.055,
+        33.1,
+        32.615,
+        33.1,
+        32.255,
+        32.58,
+        32.475,
+        32.51,
+        33.02,
+        33.515,
+        32.52,
+        33.46,
+        33.575,
+        32.51,
+        32.51,
+        33,
+        32.355,
+        32.585,
+        32.91,
+        33.02,
+        33.01,
+        32.38,
+        33.07,
+        33.19,
+        33.075
+      ],
+      "summary": {
+        "n": 30,
+        "p50": 33.005,
+        "p95": 33.515,
+        "p99": 33.575,
+        "max": 33.575,
+        "above16_7ms": 30
+      },
+      "visible": true,
+      "focused": true,
+      "viewport": {
+        "width": 1536,
+        "height": 826,
+        "dpr": 1.25
+      }
+    }
+  ]
+}

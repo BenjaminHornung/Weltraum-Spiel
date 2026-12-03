@@ -1,0 +1,76 @@
+N10 Bodenmaske – fokussierte native Prüfdaten
+
+Buildvariante: nativer Host, `cargo test`-Testprofil (nicht `--release`), isolierte Kopie unter `Integration-1-Werkzeuge/tmp/n10-isolated-20261203`; Quelle aus `Schutt-1b/engine/hestia-core/src` synchronisiert. Während des isolierten Laufs erforderte die laufende N6-Umstellung von `staged_handles` auf `HashMap` den Testadapter `insert(seed.handle, 0)` in dieser Kopie; derselbe HashMap-Wert steht jetzt im gemeinsamen Quellstand. H2-Ausgabeinstrumentierung war ausschließlich temporär. Kein Produktcode wurde in der isolierten Kopie geändert.
+
+Cargo: `E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\cargo\bin\cargo.exe`; `CARGO_HOME=E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\cargo`, `RUSTUP_HOME=E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup`, `CARGO_TARGET_DIR=E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\tmp\n10-isolated-20261203\target`. Manifest: `E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\tmp\n10-isolated-20261203\engine\hestia-core\Cargo.toml`.
+
+1. Schlafender Körper, 5.000 Landungszellen (H1)
+
+Aufruf: `cargo test --manifest-path E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\tmp\n10-isolated-20261203\engine\hestia-core\Cargo.toml --lib world_lands_five_thousand_cells_on_and_beside_sleeping_fragment -- --nocapture`
+
+```text
+H load: cells=5000 rigid_cells=2000 steps=8 speed_mps=0.961279 work_peak=5976 loose_ms=1053.740 loose_peak_ms=180.369 projected_tiles=1905 project_ms=305.499 peak_project_batch_ms=3.653 body_shape_queries=41830 geometry_notifications=3460
+test physics::rubble_collision::tests::world_lands_five_thousand_cells_on_and_beside_sleeping_fragment ... ok
+test result: ok. 1 passed; 0 failed
+```
+
+2. Packet-, Loch-, positive-Rand- und Bodenstützen-Kontrollen
+
+Aufruf: `cargo test --manifest-path E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\tmp\n10-isolated-20261203\engine\hestia-core\Cargo.toml --lib rubble_step::tests -- --nocapture`
+
+```text
+test physics::rubble_step::tests::escaped_body_loss_splits_cells_by_original_support_even_when_centroid_is_inside ... ok
+test physics::rubble_step::tests::packets_use_the_same_floor_mask_and_report_only_unbacked_columns_as_side_loss ... ok
+test physics::rubble_step::tests::high_mixed_column_sag_projects_only_the_two_changed_end_faces ... ok
+test physics::rubble_step::tests::immutable_floor_quads_support_bodies_but_leave_holes_and_positive_edges_open ... ok
+test result: ok. 4 passed; 0 failed
+```
+
+Die Paketprobe behielt eine Zelle über der gestützten Säule; innere Lücke sowie positive X-/Z-Außenkante erzeugten je einen `OutsideWorldSide`-Verlust. Bilanz blieb erhalten. Die Körperverlustprobe ist absichtlich mit einem unmöglichen Unterboden-Körper eingespeist; zwei seiner Zellen lagen unter gestützten Ursprungsspalten (`BelowFloor`), eine unter einer offenen Spalte (`OutsideWorldSide`).
+
+Aufruf: `cargo test --manifest-path E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\tmp\n10-isolated-20261203\engine\hestia-core\Cargo.toml --lib finite_floor_ -- --nocapture`
+
+```text
+test rubble::ground::tests::n5_emergency_uses_nearest_free_cell_then_finite_floor_releases_it ... ok
+test rubble::ground::tests::finite_floor_keeps_supported_negative_columns_and_sheds_ninety_nine_open_floor_cells ... ok
+test result: ok. 2 passed; 0 failed
+```
+
+Vier belegte negative Grundspalten blieben tragend; 99 Zellen auf offenen Nachbarspalten und am offenen Rand fielen aus dem Ground in 99 Pakete.
+
+Aufruf: `cargo test --manifest-path E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\tmp\n10-isolated-20261203\engine\hestia-core\Cargo.toml --lib floor_capture_and_cuboids_preserve_negative_columns_and_open_neighbors -- --nocapture`
+
+```text
+test physics::loading::tests::floor_capture_and_cuboids_preserve_negative_columns_and_open_neighbors ... ok
+test result: ok. 1 passed; 0 failed
+```
+
+Erfasst wurden Anfangsspalten `(-20,-20)`, `(-19,-20)` und `(20,20)` mit Bounds `[-20,-20,21,21]`; offene Nachbarn blieben leer. Das Meshing installierte zwei getrennte Bodenquader.
+
+3. Alter H2-Wake-Eingang: negativer Befund
+
+Aufruf: `cargo test --manifest-path E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\tmp\n10-isolated-20261203\engine\hestia-core\Cargo.toml --lib world_sphere_wakes_fragment_by_removing_its_loose_support -- --nocapture`
+
+```text
+H2 probe step=2 bodies=1 ground=0 particles=400 returned=0 escaped_bodies=0 escaped_cells=0 implicit=0 tile_changes=0 woken=0 timer_resets=0 handle_present=true
+H2 pose=Vec3(0.625, 0.125, 0.625) velocity=Vec3(0.0, 0.0, 0.0)
+H2 probe step=9 bodies=1 ground=0 particles=0 returned=0 escaped_bodies=0 escaped_cells=0 implicit=400 tile_changes=0 woken=0 timer_resets=0 handle_present=true
+H2 pose=Vec3(0.625, 0.125, 0.625) velocity=Vec3(0.0, 0.0, 0.0)
+H2 probe step=13 bodies=0 ground=0 particles=2000 returned=1 escaped_bodies=0 escaped_cells=0 implicit=400 tile_changes=0 woken=0 timer_resets=0 handle_present=false
+thread 'physics::rubble_collision::tests::world_sphere_wakes_fragment_by_removing_its_loose_support' panicked at src\physics\rubble_collision.rs:556:46: No element at index
+test result: FAILED. 0 passed; 1 failed
+```
+
+Fixtureursache aus dem unveränderten Testaufbau: `world_with_floor(true)` lässt Terrain innerhalb Radius 17 um `(14,14)` offen. Der Mound besteht aus `x,z = 5..24`; sein größter Abstand zum Lochzentrum ist `sqrt(10²+10²) ≈ 14,14`, daher liegen alle 400 `y=0`-Zellen über fehlenden Anfangsstützspalten. `new_rubble_contact_probe(false)` führt vor dem Sphere-Eingriff bereits `world.step()` aus. Beim ersten beobachteten Schritt sind die 400 Zellen daher schon Flugmaterial; die Rigidbody bleibt bei Nullgeschwindigkeit schlafen. Es gibt bis zur Rückführung weder einen Tile-Wechsel noch einen Wake; bei Schritt 13 wird der unveränderte Körper regulär mit 2.000 Zellen zurückgeführt. Der alte Test belegt unter endlicher Anfangsmaske keinen Wake durch entfernte Loose-Unterstützung.
+
+4. Separater H2-Positivfall mit fester Anfangsunterlage
+
+Native Release, LTO=off/codegen-units=16; Test `physics::rubble_collision::tests::removing_supported_rubble_wakes_and_drops_the_sleeping_body_in_the_world`. Rohlog: `rohdaten/h2-gestuetzter-haufen.txt`.
+
+```text
+H2 supported mound: wake=Some(4), fall=0.0505 m at step 9
+test physics::rubble_collision::tests::removing_supported_rubble_wakes_and_drops_the_sleeping_body_in_the_world ... ok
+test result: ok. 1 passed; 0 failed
+```
+
+Alle 400 Sandstützzellen wurden direkt entfernt; Körper-Wake, Fall, Materialbilanz und Workbudget wurden in jedem Schritt geprüft.

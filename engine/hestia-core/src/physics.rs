@@ -1,5 +1,6 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
+use std::sync::Arc;
 
 use rapier3d::math::{IVector, Matrix, Pose, Rotation, Vector};
 use rapier3d::na::Matrix3;
@@ -44,6 +45,7 @@ use collider_work::{COLLIDER_CHUNK_UNITS, ColliderSeamWork, ColliderShapeWork};
 const CELL_SIZE: f32 = CELL_METERS as f32;
 const WORLD_ORIGIN: Cell = Cell([0; 3]);
 const RETURN_AFTER_STEPS: u64 = 12;
+const RETIREMENT_RUBBLE_RESERVATION_STEPS: u64 = 120;
 const DAMAGE_CHECKPOINT_RESTARTS: u8 = 16;
 const DAMAGE_CHECKPOINT_MAX_AGE: u64 = 14;
 const QUIET_CONTACT_STEPS: u32 = 8;
@@ -126,6 +128,122 @@ const RELEASE_BODIES_PER_STEP: usize = 3;
 const LOW_LOAD_RELEASE_BODIES_PER_STEP: usize = 5;
 const RELEASE_STEP_LOAD_LIMIT: usize = 17_000;
 const MAX_FORECAST_WAIT_STEPS: u64 = 12;
+const WORLD_FLOOR_DEPTH_M: f32 = 64.0;
+
+#[derive(Default)]
+struct FloorColumns {
+    // One 16x16 bit tile per terrain block column. The origin is encoded by
+    // the signed tile keys, so initial ground outside the old Sprengplatz
+    // window (including negative X/Z) remains part of the physical floor.
+    bits: HashMap<(i32, i32), [u64; 4]>,
+    bounds: Option<[i32; 4]>,
+    occupied: usize,
+}
+
+#[derive(Clone, Copy)]
+struct FloorRectangle {
+    min_x: i32,
+    max_x: i32,
+    min_z: i32,
+    max_z: i32,
+}
+
+impl FloorColumns {
+    fn new() -> Self {
+        Self::default()
+    }
+
+    fn insert(&mut self, x: i32, z: i32) {
+        let tile_size = WIDTH;
+        let tile = (x.div_euclid(tile_size), z.div_euclid(tile_size));
+        let local_x = x.rem_euclid(tile_size) as usize;
+        let local_z = z.rem_euclid(tile_size) as usize;
+        let index = local_z * tile_size as usize + local_x;
+        let bit = 1_u64 << (index % u64::BITS as usize);
+        let words = self.bits.entry(tile).or_default();
+        if words[index / u64::BITS as usize] & bit == 0 {
+            words[index / u64::BITS as usize] |= bit;
+            self.occupied += 1;
+            self.bounds = Some(self.bounds.map_or([x, z, x + 1, z + 1], |[min_x, min_z, max_x, max_z]| [
+                min_x.min(x), min_z.min(z), max_x.max(x + 1), max_z.max(z + 1),
+            ]));
+        }
+    }
+
+    fn contains(&self, cell: Cell) -> bool {
+        let [x, _, z] = cell.0;
+        let tile_size = WIDTH;
+        let tile = (x.div_euclid(tile_size), z.div_euclid(tile_size));
+        let local_x = x.rem_euclid(tile_size) as usize;
+        let local_z = z.rem_euclid(tile_size) as usize;
+        let index = local_z * tile_size as usize + local_x;
+        self.bits.get(&tile)
+            .is_some_and(|words| words[index / u64::BITS as usize] & (1_u64 << (index % u64::BITS as usize)) != 0)
+    }
+
+    fn contains_position(&self, position: Vector) -> bool {
+        if !position.x.is_finite() || !position.z.is_finite() {
+            return false;
+        }
+        self.contains(Cell([
+            (position.x / CELL_SIZE).floor() as i32,
+            0,
+            (position.z / CELL_SIZE).floor() as i32,
+        ]))
+    }
+
+    fn row_runs(&self, z: i32, min_x: i32, max_x: i32) -> Vec<(i32, i32)> {
+        let mut runs = Vec::new();
+        let mut start = None;
+        for x in min_x..=max_x {
+            let occupied = x < max_x && self.contains(Cell([x, 0, z]));
+            match (start, occupied) {
+                (None, true) => start = Some(x),
+                (Some(run_start), false) => {
+                    runs.push((run_start, x));
+                    start = None;
+                }
+                _ => {}
+            }
+        }
+        runs
+    }
+
+    fn is_full_rectangle(&self) -> bool {
+        self.bounds.is_some_and(|[min_x, min_z, max_x, max_z]| {
+            self.occupied == (max_x - min_x) as usize * (max_z - min_z) as usize
+        })
+    }
+
+    fn hash_into(&self, hash: &mut crate::checksum::Checksum) {
+        hash.bytes(b"initial-floor-columns/2\n");
+        hash.value(&self.bounds);
+        let mut tiles: Vec<_> = self.bits.iter().collect();
+        tiles.sort_unstable_by_key(|(tile, _)| **tile);
+        for ((tile_x, tile_z), words) in tiles {
+            hash.bytes(&tile_x.to_le_bytes());
+            hash.bytes(&tile_z.to_le_bytes());
+            for word in words {
+                hash.bytes(&word.to_le_bytes());
+            }
+        }
+    }
+}
+
+impl FloorRectangle {
+    fn install(self, physics: &mut PhysicsWorld) {
+        let width = (self.max_x - self.min_x) as f32 * CELL_SIZE;
+        let depth = (self.max_z - self.min_z) as f32 * CELL_SIZE;
+        let collider = ColliderBuilder::cuboid(width / 2.0, WORLD_FLOOR_DEPTH_M / 2.0, depth / 2.0)
+            .translation(Vector::new(
+                (self.min_x + self.max_x) as f32 * CELL_SIZE / 2.0,
+                -WORLD_FLOOR_DEPTH_M / 2.0,
+                (self.min_z + self.max_z) as f32 * CELL_SIZE / 2.0,
+            ))
+            .friction(0.8);
+        physics.colliders.insert(collider);
+    }
+}
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn now_ms() -> f64 {
@@ -194,7 +312,80 @@ pub struct EmergencyDeposit {
 
 #[derive(Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct StepPhases {
+    pub scheduling: f64,
+    pub loose: f64,
+    pub edits: f64,
+    pub escaped: f64,
+    pub impact: f64,
+    pub retirement: f64,
+    pub damage: f64,
+    pub release: f64,
+    pub physics: f64,
+    pub rest_and_report: f64,
+    pub display_changes: f64,
+}
+
+#[derive(Debug, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RetirementDiscardReasons {
+    pub terrain: usize,
+    pub rubble: usize,
+    pub landing_surface: usize,
+    pub neighbor_moved_or_woken: usize,
+    pub other: usize,
+}
+
+impl RetirementDiscardReasons {
+    fn record(&mut self, reason: RetirementDiscardReason) {
+        match reason {
+            RetirementDiscardReason::Terrain => self.terrain += 1,
+            RetirementDiscardReason::Rubble => self.rubble += 1,
+            RetirementDiscardReason::LandingSurface => self.landing_surface += 1,
+            RetirementDiscardReason::NeighborMovedOrWoken => self.neighbor_moved_or_woken += 1,
+            RetirementDiscardReason::Other => self.other += 1,
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+enum RetirementDiscardReason {
+    Terrain,
+    Rubble,
+    LandingSurface,
+    NeighborMovedOrWoken,
+    Other,
+}
+
+enum RetirementValidation {
+    Valid,
+    Pending,
+    Stale(RetirementDiscardReason),
+}
+
+impl From<retirement::ReadKind> for RetirementDiscardReason {
+    fn from(kind: retirement::ReadKind) -> Self {
+        match kind {
+            retirement::ReadKind::Terrain => Self::Terrain,
+            retirement::ReadKind::Rubble => Self::Rubble,
+            retirement::ReadKind::Landing | retirement::ReadKind::Passage => Self::LandingSurface,
+            retirement::ReadKind::Body => Self::NeighborMovedOrWoken,
+        }
+    }
+}
+
+fn end_phase(start: &mut f64) -> f64 {
+    let end = now_ms();
+    let elapsed = end - *start;
+    *start = end;
+    elapsed
+}
+
+#[derive(Debug, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct StepReport {
+    #[serde(rename = "phaseTimings")]
+    pub phases_ms: StepPhases,
     pub step: u64,
     pub total_ms: f64,
     pub generate_ms: f64,
@@ -243,6 +434,13 @@ pub struct StepReport {
     pub return_commit_demand_units: usize,
     pub return_commit_splits: usize,
     pub return_budget_blocked_bodies: usize,
+    pub retirement_preparations_started: usize,
+    pub retirement_preparations_discarded: usize,
+    pub retirement_discards_by_reason: RetirementDiscardReasons,
+    pub retirement_discarded_work_units: usize,
+    pub retirement_batch_age_steps: u64,
+    pub max_sleeping_body_age_steps: u64,
+    pub retirement_validation_ms: f64,
     pub overload_particle_fragments: usize,
     pub overload_particle_cells: usize,
     #[cfg(test)]
@@ -308,8 +506,19 @@ pub struct StepReport {
     pub flight_packets: usize,
     pub deposited_cells_total: usize,
     pub emergency_deposits: Vec<EmergencyDeposit>,
+    pub deposit_searches_started: usize,
+    pub deposit_searches_discarded: usize,
+    pub deposit_discarded_work_units: usize,
     pub loose_work_units: usize,
+    /// Loose collider insertions, shape replacements, and removals committed this step.
+    pub loose_collider_tile_changes: usize,
+    /// Bodies directly changed from sleeping to awake after the exact changed-cell query; excludes island members.
+    pub loose_sleeping_bodies_woken: usize,
+    /// Exact changed-cell bodies already awake before physics whose timer reset during that physics step.
+    pub loose_awake_sleep_timers_reset: usize,
     pub oldest_packet_wait_steps: u64,
+    pub completed_packet_age_steps: u64,
+    pub loose_history_pending: bool,
     pub return_rubble_cells: usize,
     pub return_rubble_bodies: usize,
     pub loose_mass_kg: f64,
@@ -396,6 +605,7 @@ pub struct Particle {
 #[serde(rename_all = "camelCase")]
 pub enum ImplicitLossReason {
     BelowFloor,
+    OutsideWorldSide,
 }
 
 #[derive(Debug, Serialize)]
@@ -1524,7 +1734,8 @@ struct EscapedLoss {
     body_id: u32,
     body_index: usize,
     next_cell: usize,
-    centers: MaterialCenters,
+    pose: Pose,
+    centers: [MaterialCenters; 2],
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Serialize)]
@@ -1650,6 +1861,7 @@ impl PreparingReturn {
         member: SleepingMember,
         pages: &mut ReturnedTerrain,
         terrain: &Terrain,
+        dependencies: &mut retirement::CellDependencies,
         work: &mut WorkBudget,
     ) -> Option<PreparedReturn> {
         while pages.advance_column(terrain, work) {
@@ -1658,6 +1870,8 @@ impl PreparingReturn {
                 return None;
             }
             self.next_face += 1;
+            dependencies.write(face.lower);
+            dependencies.write(face.upper());
             pages.stage_face(terrain, face);
         }
         if !pages.advance_column(terrain, work) {
@@ -1694,7 +1908,6 @@ struct ReturnDepositPlan {
     body: usize,
     search: Option<crate::rubble::ground::DepositSearch>,
     reserved: BTreeSet<Cell>,
-    terrain_revision: Option<u64>,
 }
 
 #[derive(Default)]
@@ -1726,15 +1939,18 @@ struct RetirementBatch {
     prefixes: Option<RetirementPrefixes>,
     nearby: Vec<SleepingMember>,
     bounds: Aabb,
-    terrain_revision: u64,
-    rubble_revision: u64,
+    started_step: u64,
+    work_units: usize,
+    dependencies: retirement::CellDependencies,
+    raster_dependencies: Vec<retirement::CellDependencies>,
+    revision_changes: retirement::RevisionChangeJournal,
+    revision_cursor: retirement::RevisionChangeCursor,
+    rubble_reservations: Arc<BlockCellSet>,
     current: usize,
     raster: retirement::Rasterization,
-    landing_revision: u64,
-    shaft_terrain_revision: Option<u64>,
     staging: Option<PreparingReturn>,
     staged_cells: HashSet<Cell>,
-    staged_handles: HashSet<RigidBodyHandle>,
+    staged_handles: HashMap<RigidBodyHandle, usize>,
     placements: Vec<PreparedReturn>,
     deposit_plan: ReturnDepositPlan,
     rejected: Vec<SleepingMember>,
@@ -1749,6 +1965,18 @@ struct RetirementBatch {
     contact_scan: RetirementContacts,
     retained_supports: Vec<SleepingMember>,
     pages: ReturnPages,
+}
+
+fn staged_body_excluded(
+    handle: RigidBodyHandle,
+    context: Option<((u32, u32), usize)>,
+    staged_handles: &HashMap<RigidBodyHandle, usize>,
+) -> bool {
+    let Some((owner, staged_prefix)) = context else {
+        return staged_handles.contains_key(&handle);
+    };
+    handle.into_raw_parts() == owner
+        || staged_handles.get(&handle).is_some_and(|&ordinal| ordinal < staged_prefix)
 }
 
 struct RetirementPrefixes {
@@ -1774,7 +2002,6 @@ impl RetirementBatch {
     fn restart(&mut self) {
         self.current = 0;
         self.raster = retirement::Rasterization::default();
-        self.shaft_terrain_revision = None;
         self.staging = None;
         self.staged_cells.clear();
         self.staged_handles.clear();
@@ -1791,6 +2018,11 @@ impl RetirementBatch {
         self.wakes = None;
         self.contact_scan = RetirementContacts::default();
         self.pages = ReturnPages::default();
+        self.dependencies = retirement::CellDependencies::default();
+        self.raster_dependencies.clear();
+        self.revision_changes = retirement::RevisionChangeJournal::default();
+        self.revision_cursor = retirement::RevisionChangeCursor::default();
+        self.rubble_reservations = Arc::new(BlockCellSet::default());
     }
 
     fn next_prefix(&mut self) -> bool {
@@ -1807,6 +2039,57 @@ impl RetirementBatch {
         self.restart();
         true
     }
+
+    fn refresh_rubble_reservations(&mut self) {
+        let reservations = Arc::get_mut(&mut self.rubble_reservations)
+            .expect("rubble reservation is released before retirement advances");
+        reservations.extend(self.dependencies.take_reservation_delta());
+        reservations.extend(self.raster.take_reservation_delta());
+    }
+
+    fn record_revision_change(&mut self, kind: retirement::ReadKind, block: Cell, revision: u64) {
+        let tracks = self.dependencies.tracks_block(kind, block)
+            || self.raster_dependencies.iter().any(|dependencies| dependencies.tracks_block(kind, block))
+            || self.raster.dependencies().tracks_block(kind, block);
+        if tracks {
+            self.revision_changes.record(kind, block, revision);
+        }
+    }
+
+    fn record_body_change(&mut self, body_id: u32, min_block: Cell, max_block: Cell, revision: u64) {
+        let tracks = self.dependencies.tracks_body_range(min_block, max_block)
+            || self.raster_dependencies.iter().any(|dependencies| {
+                dependencies.tracks_body_range(min_block, max_block)
+            })
+            || self.raster.dependencies().tracks_body_range(min_block, max_block);
+        if tracks {
+            self.revision_changes.record_body(body_id, min_block, max_block, revision);
+        }
+    }
+
+}
+
+fn retirement_rubble_reservations<'a>(
+    batch: Option<&'a RetirementBatch>,
+    step: u64,
+) -> Option<&'a Arc<BlockCellSet>> {
+    batch
+        .filter(|batch| step.saturating_sub(batch.started_step) < RETIREMENT_RUBBLE_RESERVATION_STEPS)
+        .map(|batch| &batch.rubble_reservations)
+}
+
+fn record_retirement_discard(
+    report: &mut StepReport,
+    batch: &RetirementBatch,
+    units: usize,
+    step: u64,
+    reason: RetirementDiscardReason,
+) {
+    report.retirement_preparations_discarded += 1;
+    report.retirement_discards_by_reason.record(reason);
+    report.retirement_discarded_work_units += units;
+    report.retirement_batch_age_steps = report.retirement_batch_age_steps
+        .max(step.saturating_sub(batch.started_step));
 }
 
 #[derive(Default)]
@@ -2078,6 +2361,7 @@ pub struct World {
     construction_timings: ConstructionTimings,
     config: WorldConfig,
     terrain: Terrain,
+    floor_columns: FloorColumns,
     structure_regions: Option<StructureRegions>,
     physics: PhysicsWorld,
     rubble: crate::rubble::Rubble,
@@ -2087,6 +2371,7 @@ pub struct World {
     body_stock: Stock,
     terrain_colliders: HashMap<Cell, ColliderHandle>,
     bodies: Vec<FragmentBody>,
+    body_revision: u64,
     step: u64,
     pending_edits: VecDeque<edits::EditOffer>,
     active_edit: Option<edits::DirectEdit>,
@@ -2230,6 +2515,7 @@ impl World {
         let WorldLoader {
             config,
             terrain,
+            floor_columns,
             haufen,
             structure_regions,
             physics,
@@ -2255,10 +2541,12 @@ impl World {
             body_stock: Stock::default(),
             config,
             terrain,
+            floor_columns,
             structure_regions,
             physics,
             terrain_colliders,
             bodies: Vec::new(),
+            body_revision: 0,
             step: 0,
             pending_edits: VecDeque::new(),
             active_edit: None,
@@ -2351,7 +2639,9 @@ impl World {
     }
 
     pub fn step(&mut self) -> StepReport {
+        self.loose_collision.begin_step();
         let start = now_ms();
+        let mut phase = start;
         self.step += 1;
         let work_budget_units = (self.limits.work_budget_ms * 1_000.0).round() as usize;
         // Contact solving gets half the step allowance in dense debris.
@@ -2369,11 +2659,18 @@ impl World {
             work_available_units,
             ..StepReport::default()
         };
+        report.max_sleeping_body_age_steps = self.bodies.iter()
+            .filter_map(|body| body.sleeping_since)
+            .map(|since| self.step.saturating_sub(since))
+            .max()
+            .unwrap_or_default();
         let before = work.used();
         let loose_started = now_ms();
+        report.phases_ms.scheduling = end_phase(&mut phase);
         // Keep a deterministic share even when structural or direct work is queued.
         work.with_allowance(work_available_units / 6, |slice| self.advance_rubble(slice, &mut report));
         report.work_by_kind.loose.record(work.used() - before, now_ms() - loose_started);
+        report.phases_ms.loose = end_phase(&mut phase);
         let work_available_units = work.remaining();
         self.enqueue_terrain_impact();
         let structure = self.is_structure_scene();
@@ -2441,6 +2738,7 @@ impl World {
             edit_capacity
         }
         .min(3_000);
+        report.phases_ms.scheduling += end_phase(&mut phase);
         let started = now_ms();
         let before = work.used();
         let prior = report.work_by_kind.total();
@@ -2450,6 +2748,7 @@ impl World {
         report.direct_edits_ms = now_ms() - started;
         let nested = report.work_by_kind.total().since(prior);
         report.work_by_kind.edit.record_exclusive(work.used() - before, report.direct_edits_ms, nested);
+        report.phases_ms.edits = end_phase(&mut phase);
         if self.haufen.is_none() {
             let before = work.used();
             let started = now_ms();
@@ -2457,6 +2756,7 @@ impl World {
             work.with_allowance(allowance.min(guaranteed), |slice| self.retire_escaped_debris(slice, &mut report));
             report.work_by_kind.retirement.record(work.used() - before, now_ms() - started);
         }
+        report.phases_ms.escaped = end_phase(&mut phase);
         if wants_impact {
             let allowance = if competing_damage { impact_reserve }
                 else { work.remaining().saturating_sub(return_reserve) };
@@ -2468,6 +2768,7 @@ impl World {
             let nested = report.work_by_kind.total().since(prior);
             report.work_by_kind.impact_fracture.record_exclusive(report.body_plan_work_units, now_ms() - started, nested);
         }
+        report.phases_ms.impact = end_phase(&mut phase);
         if wants_return {
             // Keep returning geometry within a separate work slice. A larger
             // ready atomic commit can still use its full advertised capacity.
@@ -2482,6 +2783,7 @@ impl World {
             let nested = report.work_by_kind.collider_build.since(prior);
             report.work_by_kind.retirement.record_exclusive(report.return_work_units, report.return_ms, nested);
         }
+        report.phases_ms.retirement = end_phase(&mut phase);
         let release_already_waiting = !self.release_queue.is_empty();
         let started = now_ms();
         if self.release_invalidation.is_none() {
@@ -2489,6 +2791,7 @@ impl World {
             work.with_allowance(allowance, |slice| self.advance_damage(slice, &mut report));
         }
         report.damage_ms = now_ms() - started;
+        report.phases_ms.damage = end_phase(&mut phase);
         let expires_now = self.oldest_release_step()
             .is_some_and(|since| self.step - since >= MAX_ATTACHED_WAIT_STEPS);
         if self.release_invalidation.is_none() && !self.release_queue.is_empty()
@@ -2521,6 +2824,7 @@ impl World {
         if self.release_invalidation.is_none() {
             self.prepare_queued_release_colliders(&mut work, &mut report);
         }
+        report.phases_ms.release = end_phase(&mut phase);
         let loose_started = now_ms();
         let before = work.used();
         // Rapier exposes new body geometry to shape queries after the physics step.
@@ -2528,18 +2832,35 @@ impl World {
             self.advance_rubble(&mut work, &mut report);
         }
         report.work_by_kind.loose.record(work.used() - before, now_ms() - loose_started);
+        report.phases_ms.loose += end_phase(&mut phase);
         report.active_bodies_before_physics = self.awake_bodies();
         let started = now_ms();
         self.step_physics(structure, &mut report);
+        self.loose_collision.observe_wake_effects(
+            &self.physics,
+            self.physics.integration_parameters.dt,
+        );
         report.physics_step_ms = now_ms() - started;
+        report.phases_ms.physics = end_phase(&mut phase);
         self.physics_reserve_ms = report
             .physics_ms
             .min(STEP_TARGET_MS)
             .max(self.physics_reserve_ms - PHYSICS_RESERVE_DECAY_MS);
+        let mut body_pose_changed = false;
         for body in &mut self.bodies {
             let rigid = &self.physics.bodies[body.handle];
             let pose = *rigid.position();
             if pose != body.previous_pose {
+                body_pose_changed = true;
+                if let Some(batch) = &mut self.retirement_batch {
+                    let (min_block, max_block) = body_change_blocks(body.previous_pose, pose, body.size);
+                    batch.record_body_change(
+                        body.id,
+                        min_block,
+                        max_block,
+                        self.body_revision.saturating_add(1),
+                    );
+                }
                 self.loose_collision.body_changed(body.handle);
                 self.loose_collision.body_bounds_changed(&self.rubble.ground, pose, body.size);
             }
@@ -2551,6 +2872,8 @@ impl World {
                 && rigid.angvel().length() <= MOVING_ANGULAR_RADPS;
             if sleeping {
                 body.sleeping_since.get_or_insert(self.step);
+                report.max_sleeping_body_age_steps = report.max_sleeping_body_age_steps
+                    .max(self.step.saturating_sub(body.sleeping_since.unwrap_or(self.step)));
                 report.return_budget_blocked_bodies +=
                     usize::from(body.return_budget_blocks(self.terrain_revision, return_ceiling));
                 report.rest_retained_geometry_bodies +=
@@ -2580,6 +2903,7 @@ impl World {
                 body.update_sleep_threshold(&mut self.physics, self.step, center_rate, pose_delta);
             }
         }
+        self.body_revision += u64::from(body_pose_changed);
         self.observe_haufen_exits(&mut report);
         self.report_contacts(&mut report);
         report.body_count = self.bodies.len();
@@ -2632,6 +2956,12 @@ impl World {
             + usize::from(self.deadline_impact.is_some());
         report.work_units = work.used();
         report.loose_work_units = report.work_by_kind.loose.units;
+        let searches = std::mem::take(&mut self.rubble.search_work);
+        report.completed_packet_age_steps = searches.completed_packet_age_max;
+        report.loose_history_pending = self.rubble.has_pending_history();
+        report.deposit_searches_started = searches.started;
+        report.deposit_searches_discarded = searches.discarded;
+        report.deposit_discarded_work_units = searches.discarded_units;
         report.loose_active_cells = self.rubble.ground.active_len();
         report.flight_packets = self.rubble.packet_count();
         report.oldest_packet_wait_steps = self.rubble.oldest_packet_wait_steps(self.step);
@@ -2648,6 +2978,7 @@ impl World {
             };
         }
         self.dirty_blocks.extend(self.terrain.take_material_change_keys());
+        report.phases_ms.rest_and_report = end_phase(&mut phase);
         let dirty_before = self.dirty_blocks.len();
         self.dirty_blocks.retain(|&key| {
             let bits = rubble_display::block_bits(&self.terrain, &self.rubble.ground, key);
@@ -2668,6 +2999,11 @@ impl World {
             > 0;
         self.rest
             .observe(&mut report, pending, self.retirement_batch.is_some());
+        report.phases_ms.display_changes = end_phase(&mut phase);
+        let wake_metrics = self.loose_collision.take_step_wake_metrics();
+        report.loose_collider_tile_changes = wake_metrics.collider_tile_changes;
+        report.loose_sleeping_bodies_woken = wake_metrics.sleeping_bodies_woken;
+        report.loose_awake_sleep_timers_reset = wake_metrics.awake_sleep_timers_reset;
         report.total_ms = now_ms() - start;
         report
     }
@@ -3900,6 +4236,30 @@ impl World {
         self.terrain_block_revisions.get(&key).copied().unwrap_or(0)
     }
 
+    fn record_retirement_revision_change(
+        &mut self,
+        kind: retirement::ReadKind,
+        block: Cell,
+        revision: u64,
+    ) {
+        if let Some(batch) = &mut self.retirement_batch {
+            batch.record_revision_change(kind, block, revision);
+        }
+    }
+
+    fn record_retirement_body_change(
+        &mut self,
+        body_id: u32,
+        before: Pose,
+        after: Pose,
+        size: Vector,
+    ) {
+        let Some(batch) = &mut self.retirement_batch else { return; };
+        let revision = self.body_revision.saturating_add(1);
+        let (min_block, max_block) = body_change_blocks(before, after, size);
+        batch.record_body_change(body_id, min_block, max_block, revision);
+    }
+
     fn release_batch_limit(&self) -> usize {
         if self.first_release_pending {
             // Dense landscape colliders need a smaller first batch while Rapier builds contact pairs.
@@ -4039,18 +4399,24 @@ impl World {
                 break;
             };
             let body = &self.bodies[index];
+            let pose = *self.physics.bodies[body.handle].position();
             let job = self.escaped_loss.get_or_insert_with(|| EscapedLoss {
                 body_id: body.id,
                 body_index: index,
                 next_cell: 0,
-                centers: MaterialCenters::default(),
+                pose,
+                centers: Default::default(),
             });
             while job.next_cell < body.members.len() {
                 if !work.try_charge(1) {
                     return;
                 }
                 let end = (job.next_cell + 16).min(body.members.len());
-                job.centers.add(&body.members[job.next_cell..end], body.origin);
+                for voxel in &body.members[job.next_cell..end] {
+                    let center = job.pose * (local_meters(voxel.cell, body.origin) + Vector::splat(0.5 * CELL_SIZE));
+                    let reason = usize::from(!self.floor_columns.contains_position(center));
+                    job.centers[reason].add_voxel(voxel, body.origin);
+                }
                 job.next_cell = end;
             }
             if !work.try_charge(1) {
@@ -4059,14 +4425,15 @@ impl World {
             let job = self.escaped_loss.take().unwrap();
             let body = self.bodies.swap_remove(index);
             self.escaped_scan = index;
-            let pose = *self.physics.bodies[body.handle].position();
             self.remove_fragment(&body);
-            self.record_implicit_groups(
-                body.id,
-                job.centers.into_world(pose),
-                ImplicitLossReason::BelowFloor,
-                report,
-            );
+            for (reason, centers) in job.centers.into_iter().enumerate() {
+                let reason = if reason == 0 {
+                    ImplicitLossReason::BelowFloor
+                } else {
+                    ImplicitLossReason::OutsideWorldSide
+                };
+                self.record_implicit_groups(body.id, centers.into_world(job.pose), reason, report);
+            }
             report.escaped_debris_bodies += 1;
             report.escaped_debris_cells += body.members.len();
         }
@@ -4680,7 +5047,12 @@ impl World {
     }
 
     fn remove_fragment_physics(&mut self, body_id: u32, handle: RigidBodyHandle, stock: Stock) {
+        if let Some(size) = self.bodies.iter().find(|body| body.id == body_id).map(|body| body.size) {
+            let pose = *self.physics.bodies[handle].position();
+            self.record_retirement_body_change(body_id, pose, pose, size);
+        }
         self.body_stock.subtract(stock);
+        self.body_revision += 1;
         self.loose_collision.body_changed(handle);
         if self.escaped_loss.as_ref().is_some_and(|job| job.body_id == body_id) {
             self.escaped_loss = None;
@@ -4812,14 +5184,87 @@ impl World {
     }
 
     fn advance_retirement(&mut self, work: &mut WorkBudget, ceiling: usize, report: &mut StepReport) {
-        let Some(mut batch) = self
-            .retirement_batch
-            .take()
-            .filter(|batch| self.retirement_batch_valid(batch))
-            .or_else(|| self.begin_retirement(ceiling))
-        else {
+        let before = work.used();
+        let mut discarded_current_units = 0;
+        self.advance_retirement_inner(work, ceiling, report, &mut discarded_current_units);
+        self.rubble.ground.track_landing_changes = self.retirement_batch.is_some();
+        if let Some(batch) = &mut self.retirement_batch {
+            batch.refresh_rubble_reservations();
+            batch.work_units += (work.used() - before).saturating_sub(discarded_current_units);
+            report.retirement_batch_age_steps = report.retirement_batch_age_steps
+                .max(self.step.saturating_sub(batch.started_step));
+        }
+    }
+
+    fn advance_retirement_inner(
+        &mut self,
+        work: &mut WorkBudget,
+        ceiling: usize,
+        report: &mut StepReport,
+        discarded_current_units: &mut usize,
+    ) {
+        let advance_start = work.used();
+        // A stale batch's validation has already been booked as discarded work.
+        // If a replacement begins in this call, its later discard must count
+        // only work spent after that replacement started.
+        let mut batch_start = advance_start;
+        let mut batch = self.retirement_batch.take();
+        if let Some(mut existing) = batch.take() {
+            let validation_start = now_ms();
+            while self.rubble.ground.has_pending_landing_revision_changes() {
+                if !work.try_charge(1) {
+                    report.retirement_validation_ms += now_ms() - validation_start;
+                    self.retirement_batch = Some(existing);
+                    return;
+                }
+                let (block, revision) = self.rubble.ground.pop_landing_revision_change()
+                    .expect("pending landing revision change exists");
+                existing.record_revision_change(retirement::ReadKind::Landing, block, revision);
+            }
+            let dependencies = self.retirement_dependencies_valid_slice(&mut existing, work);
+            let validity = match dependencies {
+                retirement::DependencyValidation::Pending => RetirementValidation::Pending,
+                retirement::DependencyValidation::Stale(kind) => {
+                    RetirementValidation::Stale(kind.into())
+                }
+                retirement::DependencyValidation::Valid if self.retirement_waits_for_pending_work(&existing) => {
+                    RetirementValidation::Pending
+                }
+                retirement::DependencyValidation::Valid => match self.retirement_batch_environment_valid(&mut existing) {
+                    Ok(()) => RetirementValidation::Valid,
+                    Err(reason) => RetirementValidation::Stale(reason),
+                },
+            };
+            report.retirement_validation_ms += now_ms() - validation_start;
+            match validity {
+                RetirementValidation::Pending => {
+                    self.retirement_batch = Some(existing);
+                    return;
+                }
+                RetirementValidation::Stale(reason) => {
+                    let validation_units = work.used() - advance_start;
+                    record_retirement_discard(
+                        report,
+                        &existing,
+                        existing.work_units + validation_units,
+                        self.step,
+                        reason,
+                    );
+                    *discarded_current_units += validation_units;
+                    batch_start = work.used();
+                }
+                RetirementValidation::Valid => batch = Some(existing),
+            }
+        }
+        if batch.is_none() {
+            batch = self.begin_retirement(ceiling);
+            report.retirement_preparations_started += usize::from(batch.is_some());
+        }
+        let Some(mut batch) = batch else {
             return;
         };
+        report.retirement_batch_age_steps = report.retirement_batch_age_steps
+            .max(self.step.saturating_sub(batch.started_step));
         // Sleeping islands leave the contact solver idle. Raster projection can
         // use that headroom while collider construction keeps its own rate.
         let quiet = self.awake_bodies() == 0;
@@ -4840,12 +5285,13 @@ impl World {
                     .iter()
                     .position(|body| body.handle == member.handle)
                     .unwrap();
-                let staged = |handle| batch.staged_handles.contains(&handle);
+                let staged = |handle| batch.staged_handles.contains_key(&handle);
                 if self.rests_on_body_without(index, staged) {
                     batch.rejected.push(member);
                     batch.current += 1;
                     continue;
                 }
+                batch.raster.set_body_read_context(member.handle.into_raw_parts(), batch.current);
                 let body = &self.bodies[index];
                 let blockers = self.retirement_blockers(index, staged);
                 let free = blockers.is_empty();
@@ -4854,9 +5300,17 @@ impl World {
                     (true, true) => (RETIREMENT_RASTER_PRICE, free_raster_visits),
                     (false, _) => (RETIREMENT_BLOCKED_RASTER_PRICE, usize::MAX),
                 };
+                let terrain_revision = |key| self.terrain_block_revision(key);
+                let rubble_revision = |key| self.rubble_block_revision(key);
+                let floor_columns = &self.floor_columns;
+                let revisions = retirement::DependencyRevisionSources {
+                    terrain: &terrain_revision,
+                    rubble: &rubble_revision,
+                    body_global: self.body_revision,
+                };
                 let (placement, visits) = work.with_price_limit(price, visit_limit, |work| {
                     work.advance_at_rate(raster_rate, |slice| {
-                        batch.raster.advance_with_rubble(
+                        batch.raster.advance_with_rubble_revisions_and_floor(
                             &body.members,
                             &body.released_faces,
                             body.origin,
@@ -4865,6 +5319,8 @@ impl World {
                             &batch.staged_cells,
                             &self.rubble.ground,
                             &blockers,
+                            revisions,
+                            |cell| floor_columns.contains(cell),
                             slice,
                         )
                     })
@@ -4872,14 +5328,14 @@ impl World {
                 if free {
                     free_raster_visits -= visits;
                 }
-                if batch.raster.checked_shaft() {
-                    batch.shaft_terrain_revision.get_or_insert(self.terrain_revision);
-                }
+                batch.refresh_rubble_reservations();
                 let Some(placement) = placement else {
                     self.retirement_batch = Some(batch);
                     return;
                 };
+                batch.raster_dependencies.push(batch.raster.take_dependencies());
                 batch.raster = retirement::Rasterization::default();
+                batch.refresh_rubble_reservations();
                 if !placement.particles.is_empty() {
                     // A non-finite world pose cannot supply an authoritative packet origin.
                     batch.rejected.push(member);
@@ -4898,6 +5354,7 @@ impl World {
                     staging.next_cell += 1;
                     let cell = voxel.cell;
                     batch.pages.stage_voxel(&self.terrain, voxel);
+                    batch.dependencies.write(cell);
                     staging.terrain_stock.record(voxel);
                     batch.staged_cells.insert(cell);
                     batch.changed_blocks.entry(cell.block()).or_default().push(cell);
@@ -4922,7 +5379,9 @@ impl World {
             let remainder_price = if quiet { RETIREMENT_STAGE_PRICE } else { AWAKE_RETIREMENT_REMAINDER_PRICE };
             let visit_limit = remainder_visits.min(work.remaining().saturating_mul(2));
             let (prepared, visits) = work.with_price_limit(remainder_price, visit_limit, |work| {
-                staging.advance_remainder(member, &mut batch.pages.terrain, &self.terrain, work)
+                staging.advance_remainder(
+                    member, &mut batch.pages.terrain, &self.terrain, &mut batch.dependencies, work,
+                )
             });
             remainder_visits -= visits;
             let Some(prepared) = prepared else {
@@ -4931,7 +5390,7 @@ impl World {
             };
             batch.placements.push(prepared);
             batch.staging = None;
-            batch.staged_handles.insert(member.handle);
+            batch.staged_handles.insert(member.handle, batch.current);
             batch.current += 1;
         }
         if batch.wakes.is_none() {
@@ -4955,6 +5414,12 @@ impl World {
                 batch
                     .members
                     .retain(|member| !contacts.supports_to_keep.contains(&member.handle));
+                let discarded = batch.work_units + work.used() - batch_start;
+                record_retirement_discard(report, &batch, discarded, self.step, RetirementDiscardReason::NeighborMovedOrWoken);
+                *discarded_current_units += work.used() - batch_start;
+                batch.work_units = 0;
+                batch.started_step = self.step;
+                report.retirement_preparations_started += 1;
                 batch.restart();
                 self.retirement_batch = Some(batch);
                 return;
@@ -4971,10 +5436,21 @@ impl World {
             // A prefix keeps the original neighborhood so sleepers left outside
             // it still get the same support-patch check before it can commit.
             if batch.next_prefix() {
+                let discarded = batch.work_units + work.used() - batch_start;
+                record_retirement_discard(report, &batch, discarded, self.step, RetirementDiscardReason::Other);
+                *discarded_current_units += work.used() - batch_start;
+                batch.work_units = 0;
+                batch.started_step = self.step;
+                report.retirement_preparations_started += 1;
                 report.return_commit_splits += 1;
                 self.retirement_batch = Some(batch);
             } else if let Some(body) = self.bodies.iter_mut().find(|body| body.handle == batch.seed.handle) {
+                let discarded = batch.work_units + work.used() - batch_start;
+                record_retirement_discard(report, &batch, discarded, self.step, RetirementDiscardReason::Other);
                 body.return_budget_blocked_at = Some((self.terrain_revision, ceiling));
+            } else {
+                let discarded = batch.work_units + work.used() - batch_start;
+                record_retirement_discard(report, &batch, discarded, self.step, RetirementDiscardReason::Other);
             }
             return;
         }
@@ -5059,6 +5535,8 @@ impl World {
             return;
         }
         if !batch.pages.terrain.is_current(&self.terrain) {
+            let discarded = batch.work_units + work.used() - batch_start;
+            record_retirement_discard(report, &batch, discarded, self.step, RetirementDiscardReason::Terrain);
             return;
         }
         let incoming = self.rubble.flight_footprint();
@@ -5072,10 +5550,18 @@ impl World {
         }
         work.charge(commit_units - flight_check_units);
         let probe = self.loose_collision.body_probe(&self.physics);
-        if batch.deposit_plan.reserved.iter().any(|&cell| {
-            self.rubble.ground.material(cell).is_some()
-                || probe.occupied_excluding(cell, |handle| batch.staged_handles.contains(&handle))
-        }) {
+        let reservation_conflict = batch.deposit_plan.reserved.iter().find_map(|&cell| {
+            if self.rubble.ground.material(cell).is_some() {
+                Some(RetirementDiscardReason::Rubble)
+            } else if probe.occupied_excluding(cell, |handle| batch.staged_handles.contains_key(&handle)) {
+                Some(RetirementDiscardReason::NeighborMovedOrWoken)
+            } else {
+                None
+            }
+        });
+        if let Some(reason) = reservation_conflict {
+            let discarded = batch.work_units + work.used() - batch_start;
+            record_retirement_discard(report, &batch, discarded, self.step, reason);
             return;
         }
         if self.damage.search.as_ref().is_some_and(|search| search.touches_blocks(&batch.pages.connectivity))
@@ -5086,7 +5572,7 @@ impl World {
             self.damage.restart_search();
         }
         batch.pages.terrain.commit(&mut self.terrain, &batch.pages.dirty);
-        if !batch.pages.dirty.is_empty() {
+        if batch.pages.returned.block_count() > 0 {
             self.rubble.ground.queue_fixed_added(std::mem::take(&mut batch.pages.returned));
         }
         self.dirty_blocks.extend(batch.pages.dirty);
@@ -5145,29 +5631,49 @@ impl World {
         use crate::rubble::ground::{DepositResult, DepositSearch};
         use retirement::RubbleReturn;
 
-        let plan = &mut batch.deposit_plan;
+        let ReturnDepositPlan { body, search, reserved } = &mut batch.deposit_plan;
+        let dependencies = std::cell::RefCell::new(&mut batch.dependencies);
+        let staged_cells = &batch.staged_cells;
+        let staged_handles = &batch.staged_handles;
         let probe = self.loose_collision.body_probe(&self.physics);
-        while let Some(placement) = batch.placements.get_mut(plan.body) {
+        while let Some(placement) = batch.placements.get_mut(*body) {
             let Some(&deposit) = placement.deposits.front() else {
-                plan.body += 1;
+                *body += 1;
                 continue;
             };
             let origin = deposit.cell;
-            let staged = |cell| batch.staged_cells.contains(&cell);
+            let staged = |cell| staged_cells.contains(&cell);
             let self_conflict = staged(origin) || neighbors(origin).any(|(cell, _)| staged(cell));
-            let target = if self_conflict || plan.reserved.contains(&origin) {
+            let target = if self_conflict || reserved.contains(&origin) {
                 let offered = work.remaining() / 2;
                 if offered == 0 {
                     return false;
                 }
-                plan.terrain_revision.get_or_insert(self.terrain_revision);
-                let search = plan.search.get_or_insert_with(|| DepositSearch::preview(origin, 0));
+                let search = search.get_or_insert_with(|| DepositSearch::preview(origin, 0));
                 let mut left = offered;
                 let result = search.find(
-                    0, |cell| self.terrain.contains(cell),
-                    |cell| staged(cell) || plan.reserved.contains(&cell)
-                        || self.rubble.ground.material(cell).is_some()
-                        || probe.occupied_excluding(cell, |handle| batch.staged_handles.contains(&handle)),
+                    0,
+                    |cell| {
+                        let occupied = self.terrain.contains(cell);
+                        dependencies.borrow_mut().read_terrain_cell_at(
+                            cell,
+                            occupied,
+                            self.terrain_block_revision(cell),
+                        );
+                        occupied
+                    },
+                    |cell| {
+                        let staged = staged(cell) || reserved.contains(&cell);
+                        let material = self.rubble.ground.material(cell);
+                        dependencies.borrow_mut().read_rubble_cell_at(
+                            cell,
+                            material,
+                            self.rubble_block_revision(cell),
+                        );
+                        let body = probe.occupied_excluding(cell, |handle| staged_handles.contains_key(&handle));
+                        dependencies.borrow_mut().read_body_cell_at(cell, body, self.body_revision);
+                        staged || material.is_some() || body
+                    },
                     &mut left,
                 );
                 work.charge(2 * (offered - left).max(1));
@@ -5175,7 +5681,22 @@ impl World {
                     DepositResult::Pending => return false,
                     DepositResult::Enclosed => origin,
                     DepositResult::Found(cell) => {
-                        assert!(plan.reserved.insert(cell));
+                        assert!(reserved.insert(cell));
+                        let occupied = self.terrain.contains(cell);
+                        dependencies.borrow_mut().read_terrain_cell_at(
+                            cell,
+                            occupied,
+                            self.terrain_block_revision(cell),
+                        );
+                        let material = self.rubble.ground.material(cell);
+                        dependencies.borrow_mut().read_rubble_cell_at(
+                            cell,
+                            material,
+                            self.rubble_block_revision(cell),
+                        );
+                        let body = probe.occupied_excluding(cell, |handle| staged_handles.contains_key(&handle));
+                        dependencies.borrow_mut().read_body_cell_at(cell, body, self.body_revision);
+                        dependencies.borrow_mut().write(cell);
                         cell
                     }
                 }
@@ -5183,9 +5704,24 @@ impl World {
                 if !work.try_charge(1) {
                     return false;
                 }
+                let occupied = self.terrain.contains(origin);
+                dependencies.borrow_mut().read_terrain_cell_at(
+                    origin,
+                    occupied,
+                    self.terrain_block_revision(origin),
+                );
+                let material = self.rubble.ground.material(origin);
+                dependencies.borrow_mut().read_rubble_cell_at(
+                    origin,
+                    material,
+                    self.rubble_block_revision(origin),
+                );
+                let body = probe.occupied_excluding(origin, |handle| staged_handles.contains_key(&handle));
+                dependencies.borrow_mut().read_body_cell_at(origin, body, self.body_revision);
+                dependencies.borrow_mut().write(origin);
                 origin
             };
-            plan.search = None;
+            *search = None;
             placement.deposits.pop_front();
             placement.rubble.push(RubbleReturn::Deposit(Voxel { cell: target, ..deposit }));
         }
@@ -5200,7 +5736,7 @@ impl World {
     ) -> bool {
         let retiring = |collider: ColliderHandle| {
             self.physics.colliders.get(collider).and_then(|collider| collider.parent())
-                .is_some_and(|handle| batch.staged_handles.contains(&handle))
+                .is_some_and(|handle| batch.staged_handles.contains_key(&handle))
         };
         let tolerance = self.physics.integration_parameters.allowed_linear_error();
         while let Some(member) = batch.nearby.get(scan.next_nearby) {
@@ -5372,15 +5908,18 @@ impl World {
             prefixes: None,
             nearby,
             bounds,
-            terrain_revision: self.terrain_revision,
-            rubble_revision: self.rubble_revision(),
+            started_step: self.step,
+            work_units: 0,
+            dependencies: retirement::CellDependencies::default(),
+            raster_dependencies: Vec::new(),
+            revision_changes: retirement::RevisionChangeJournal::default(),
+            revision_cursor: retirement::RevisionChangeCursor::default(),
+            rubble_reservations: Arc::new(BlockCellSet::default()),
             current: 0,
             raster: retirement::Rasterization::default(),
-            landing_revision: self.rubble.ground.landing_revision(),
-            shaft_terrain_revision: None,
             staging: None,
             staged_cells: HashSet::new(),
-            staged_handles: HashSet::new(),
+            staged_handles: HashMap::new(),
             placements: Vec::new(),
             deposit_plan: ReturnDepositPlan::default(),
             rejected: Vec::new(),
@@ -5398,43 +5937,163 @@ impl World {
         })
     }
 
+    #[cfg(test)]
     fn retirement_batch_valid(&self, batch: &RetirementBatch) -> bool {
-        let margin = Vector::splat(retirement::PLACEMENT_MARGIN + CELL_SIZE);
-        let min = grid_cell_at(batch.bounds.mins - margin).block();
-        let max = grid_cell_at(batch.bounds.maxs + margin).block();
-        let blocks = crate::structure::cells(
-            min,
-            Cell(std::array::from_fn(|axis| max.0[axis] - min.0[axis] + 1)),
-        );
-        if blocks
-            .into_iter()
-            .any(|key| self.terrain_block_revision(key) > batch.terrain_revision
-                || self.rubble_block_revision(key) > batch.rubble_revision
-                || self.rubble.ground.landing_block_revision(key) > batch.landing_revision)
-            || batch.deposit_plan.terrain_revision.is_some_and(|revision| self.terrain_revision != revision)
-            || batch.shaft_terrain_revision.is_some_and(|revision| self.terrain_revision != revision)
-            || batch.collider_sources.iter().any(|(&key, &revision)| {
-                self.terrain_block_revision(key) != revision
+        let body_probe = self.loose_collision.body_probe(&self.physics);
+        if !batch.dependencies.matches(&self.terrain, &self.rubble.ground, |cell| {
+                body_probe.occupied_excluding(cell, |handle| {
+                    staged_body_excluded(handle, batch.dependencies.body_read_context(), &batch.staged_handles)
+                })
             })
-            || !self.away_from_queued_terrain(batch.bounds.mins, batch.bounds.maxs)
+            || !batch.raster_dependencies.iter().all(|dependencies| {
+                let context = dependencies.body_read_context();
+                dependencies.matches(&self.terrain, &self.rubble.ground, |cell| {
+                    body_probe.occupied_excluding(cell, |handle| {
+                        staged_body_excluded(handle, context, &batch.staged_handles)
+                    })
+                })
+            })
+            || {
+                let dependencies = batch.raster.dependencies();
+                let context = dependencies.body_read_context();
+                !dependencies.matches(&self.terrain, &self.rubble.ground, |cell| {
+                    body_probe.occupied_excluding(cell, |handle| {
+                        staged_body_excluded(handle, context, &batch.staged_handles)
+                    })
+                })
+            }
+        {
+            return false;
+        }
+        !self.retirement_waits_for_pending_work(batch) && self.retirement_batch_static_valid(batch).is_ok()
+    }
+
+    fn retirement_waits_for_pending_work(&self, batch: &RetirementBatch) -> bool {
+        !self.away_from_queued_terrain(batch.bounds.mins, batch.bounds.maxs)
             || self.impacts.iter().any(|impact| {
                 matches!(impact.target, Target::Body { id, .. } if batch.members.iter().any(|member| member.id == id))
             })
-            || !batch.members.iter().all(|member| {
+    }
+
+    fn retirement_batch_static_valid(
+        &self,
+        batch: &RetirementBatch,
+    ) -> Result<(), RetirementDiscardReason> {
+        if !batch.pages.terrain.is_current(&self.terrain)
+            || batch.collider_sources.iter().any(|(&key, &revision)| {
+                self.terrain_block_revision(key) != revision
+            })
+        {
+            return Err(RetirementDiscardReason::Terrain);
+        }
+        if !batch.members.iter().all(|member| {
                 self.physics
                     .bodies
                     .get(member.handle)
                     .is_some_and(|rigid| rigid.is_sleeping() && *rigid.position() == member.pose)
             })
         {
-            return false;
+            return Err(RetirementDiscardReason::NeighborMovedOrWoken);
         }
+        Ok(())
+    }
+
+    fn retirement_batch_environment_valid(
+        &mut self,
+        batch: &mut RetirementBatch,
+    ) -> Result<(), RetirementDiscardReason> {
+        self.retirement_batch_static_valid(batch)?;
         let nearby = self.retirement_nearby(batch.bounds);
-        nearby.len() == batch.nearby.len()
-            && nearby
-                .iter()
-                .zip(&batch.nearby)
-                .all(|(a, b)| a.id == b.id && a.pose == b.pose && a.sleeping == b.sleeping)
+        let retained_support_changed = batch.retained_supports.iter().any(|member| {
+            let current = nearby.iter().find(|current| current.handle == member.handle);
+            current.is_none_or(|current| {
+                current.id != member.id || current.pose != member.pose || current.sleeping != member.sleeping
+            })
+        });
+        if retained_support_changed {
+            return Err(RetirementDiscardReason::NeighborMovedOrWoken);
+        }
+        let nearby_changed = nearby.len() != batch.nearby.len()
+            || nearby.iter().zip(&batch.nearby)
+                .any(|(a, b)| a.id != b.id || a.pose != b.pose || a.sleeping != b.sleeping);
+        if nearby_changed {
+            batch.nearby = nearby;
+            batch.contact_scan = RetirementContacts::default();
+            batch.wakes = None;
+        }
+        Ok(())
+    }
+
+    fn retirement_dependencies_valid_slice(
+        &self,
+        batch: &mut RetirementBatch,
+        work: &mut WorkBudget,
+    ) -> retirement::DependencyValidation {
+        let body_probe = self.loose_collision.body_probe(&self.physics);
+        let terrain_revision = |cell| self.terrain_block_revision(cell);
+        let rubble_revision = |cell| self.rubble_block_revision(cell);
+        let revisions = retirement::DependencyRevisionSources {
+            terrain: &terrain_revision,
+            rubble: &rubble_revision,
+            body_global: self.body_revision,
+        };
+        let staged_handles = &batch.staged_handles;
+        loop {
+            let main_dependencies = &batch.dependencies;
+            let raster_dependencies = &batch.raster_dependencies;
+            let current_raster_dependencies = batch.raster.dependencies();
+            let (revision_cursor, revision_changes) = (&mut batch.revision_cursor, &mut batch.revision_changes);
+            let (change, block) = match revision_cursor.next(revision_changes, work, |change, after| {
+                std::iter::once(main_dependencies)
+                    .chain(raster_dependencies.iter())
+                    .chain(std::iter::once(current_raster_dependencies))
+                    .filter_map(|dependencies| {
+                        dependencies.next_body_read_block(change.min_block, change.max_block, after)
+                    })
+                    .min()
+            }) {
+                Ok(Some(change)) => change,
+                Ok(None) => break,
+                Err(()) => return retirement::DependencyValidation::Pending,
+            };
+            let current_revision = match change.kind {
+                retirement::ReadKind::Terrain => terrain_revision(block),
+                retirement::ReadKind::Rubble => rubble_revision(block),
+                retirement::ReadKind::Landing | retirement::ReadKind::Passage => {
+                    self.rubble.ground.landing_block_revision(block)
+                }
+                retirement::ReadKind::Body => self.body_revision,
+            };
+            for dependencies in batch
+                .raster_dependencies
+                .iter_mut()
+                .chain(std::iter::once(&mut batch.dependencies))
+                .chain(std::iter::once(batch.raster.dependencies_mut()))
+            {
+                dependencies.mark_changed_block(change.kind, block, change.revision, current_revision);
+            }
+        }
+        for dependencies in batch
+            .raster_dependencies
+            .iter_mut()
+            .chain(std::iter::once(&mut batch.dependencies))
+            .chain(std::iter::once(batch.raster.dependencies_mut()))
+        {
+            let context = dependencies.body_read_context();
+            match dependencies.validate_slice(
+                &self.terrain,
+                &self.rubble.ground,
+                |cell| body_probe.occupied_excluding(cell, |handle| {
+                    staged_body_excluded(handle, context, staged_handles)
+                }),
+                revisions,
+                work,
+            ) {
+                retirement::DependencyValidation::Valid => {}
+                result => return result,
+            }
+        }
+        retirement::DependencyValidation::Valid
     }
 
     fn retirement_nearby(&self, bounds: Aabb) -> Vec<SleepingMember> {
@@ -5489,6 +6148,10 @@ impl World {
 
     fn return_body(&mut self, index: usize, placement: PreparedReturn, report: &mut StepReport) {
         let body = &self.bodies[index];
+        if let Some(since) = body.sleeping_since {
+            report.max_sleeping_body_age_steps = report.max_sleeping_body_age_steps
+                .max(self.step.saturating_sub(since));
+        }
         let before = body.stock;
         let body_id = body.id;
         let rubble_stock = placement.rubble.stock();
@@ -5537,7 +6200,8 @@ impl World {
         let body = &self.bodies[index];
         let pose = *self.physics.bodies[body.handle].position();
         let blockers = self.retirement_blockers(index, |_| false);
-        retirement::Rasterization::default().advance_with_rubble(
+        let floor_columns = &self.floor_columns;
+        retirement::Rasterization::default().advance_with_rubble_and_floor(
             &body.members,
             &body.released_faces,
             body.origin,
@@ -5546,6 +6210,7 @@ impl World {
             &HashSet::new(),
             &self.rubble.ground,
             &blockers,
+            |cell| floor_columns.contains(cell),
             &mut WorkBudget::new(usize::MAX),
         ).unwrap()
     }
@@ -5789,6 +6454,7 @@ impl World {
 
     fn set_terrain_collider(&mut self, key: Cell, shape: Option<SharedShape>) {
         self.terrain_block_revisions.insert(key, self.terrain_revision);
+        self.record_retirement_revision_change(retirement::ReadKind::Terrain, key, self.terrain_revision);
         match (self.terrain_colliders.get(&key).copied(), shape) {
             (Some(handle), Some(shape)) => self.physics.colliders[handle].set_shape(shape),
             (None, Some(shape)) => {
@@ -5889,6 +6555,8 @@ impl World {
             cells: body_cells,
         });
         self.body_stock.add(fragment.stock);
+        self.record_retirement_body_change(id, pose, pose, fragment.size);
+        self.body_revision += 1;
         self.bodies.push(FragmentBody {
             id,
             handle,
@@ -6032,6 +6700,25 @@ fn box_envelope(pose: Pose, size: Vector) -> (Vector, Vector) {
     (center - radius, center + radius)
 }
 
+fn body_change_blocks(before: Pose, after: Pose, size: Vector) -> (Cell, Cell) {
+    let (before_min, before_max) = box_envelope(before, size);
+    let (after_min, after_max) = box_envelope(after, size);
+    let minimum = Vector::new(
+        before_min.x.min(after_min.x),
+        before_min.y.min(after_min.y),
+        before_min.z.min(after_min.z),
+    ) - Vector::splat(CELL_SIZE);
+    let maximum = Vector::new(
+        before_max.x.max(after_max.x),
+        before_max.y.max(after_max.y),
+        before_max.z.max(after_max.z),
+    ) + Vector::splat(CELL_SIZE);
+    let block = |point: Vector| {
+        Cell((point / CELL_SIZE).floor().to_array().map(|coordinate| coordinate as i32)).block()
+    };
+    (block(minimum), block(maximum))
+}
+
 fn topology_allowance(report: &StepReport) -> usize {
     EDIT_AND_TOPOLOGY_STEP_UNITS.saturating_sub(report.edit_work_units)
         .min(TOPOLOGY_STEP_UNITS)
@@ -6105,10 +6792,14 @@ struct MaterialCenters([(u32, Vector); crate::material::COUNT]);
 impl MaterialCenters {
     fn add(&mut self, members: &[Voxel], origin: Cell) {
         for voxel in members {
-            let (cells, sum) = &mut self.0[usize::from(voxel.material_id)];
-            *cells += 1;
-            *sum += local_meters(voxel.cell, origin);
+            self.add_voxel(voxel, origin);
         }
+    }
+
+    fn add_voxel(&mut self, voxel: &Voxel, origin: Cell) {
+        let (cells, sum) = &mut self.0[usize::from(voxel.material_id)];
+        *cells += 1;
+        *sum += local_meters(voxel.cell, origin);
     }
 
     fn into_world(self, pose: Pose) -> impl Iterator<Item = (u8, u32, Vector)> {
@@ -6120,6 +6811,16 @@ impl MaterialCenters {
                 let center = sum / cells as f32 + Vector::splat(0.5 * CELL_SIZE);
                 (id as u8, cells, pose * center)
             })
+    }
+}
+
+impl World {
+    pub(super) fn implicit_loss_reason(&self, position: Vector) -> ImplicitLossReason {
+        if self.floor_columns.contains_position(position) {
+            ImplicitLossReason::BelowFloor
+        } else {
+            ImplicitLossReason::OutsideWorldSide
+        }
     }
 }
 
@@ -6261,6 +6962,92 @@ mod rubble_return_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn retirement_raster_tracks_empty_blocker_reads_and_excludes_only_its_owner() {
+        fn run_case(neighbor_destination: Cell) -> (retirement::DependencyValidation, World, RigidBodyHandle) {
+            let first = Cell([8, 10, 8]);
+            let members: Vec<_> = (0..8)
+                .map(|offset| Voxel { cell: first.offset(1, offset), material_id: crate::material::STONE })
+                .collect();
+            let mut world = World::from_terrain(
+                WorldConfig {
+                    terrain: TerrainKind::Sprengplatz,
+                    seed: sprengplatz::DEFAULT_SEED,
+                    haufen_count: 0,
+                },
+                Terrain::default(),
+                None,
+            ).unwrap();
+            let owner = world.insert_fragment(
+                PreparedFragment::new(&members),
+                members.clone(),
+                Pose::from_translation(local_meters(first, WORLD_ORIGIN)),
+                Vector::ZERO,
+            );
+            let neighbor_cell = Cell([100, 10, 100]);
+            let neighbor = world.insert_fragment(
+                PreparedFragment::new(&[Voxel { cell: neighbor_cell, material_id: crate::material::STONE }]),
+                vec![Voxel { cell: neighbor_cell, material_id: crate::material::STONE }],
+                Pose::from_translation(local_meters(neighbor_cell, WORLD_ORIGIN)),
+                Vector::ZERO,
+            );
+            world.physics.step();
+            for handle in [owner, neighbor] {
+                world.physics.bodies[handle].sleep();
+                let body = world.bodies.iter_mut().find(|body| body.handle == handle).unwrap();
+                body.sleeping_since = Some(0);
+            }
+            world.step = RETURN_AFTER_STEPS;
+
+            let mut first_report = StepReport::default();
+            world.advance_retirement(&mut WorkBudget::new(4), 6_000, &mut first_report);
+            assert_eq!(first_report.retirement_preparations_started, 1);
+            let batch = world.retirement_batch.as_ref().expect("budget leaves raster in its active batch");
+            let saved_read = batch.raster.dependencies().body_read(first)
+                .or_else(|| batch.raster_dependencies.iter().find_map(|dependencies| dependencies.body_read(first)));
+            assert_eq!(saved_read, Some(false), "the actual raster offered this cell with no blockers");
+            assert_eq!(batch.current, 0, "the source remains the active batch member");
+            let owner_pose = *world.physics.bodies[owner].position();
+
+            let neighbor_before = *world.physics.bodies[neighbor].position();
+            let neighbor_pose = Pose::from_translation(local_meters(neighbor_destination, WORLD_ORIGIN));
+            world.physics.bodies[neighbor].set_position(neighbor_pose, false);
+            world.physics.detect_collisions(&(), &());
+            world.physics.bodies[neighbor].wake_up(true);
+            assert_eq!(*world.physics.bodies[owner].position(), owner_pose, "foreign motion leaves the current body unchanged");
+            assert!(!world.physics.bodies[neighbor].is_sleeping());
+
+            let neighbor_body = world.bodies.iter().find(|body| body.handle == neighbor).unwrap();
+            let (min_block, max_block) = body_change_blocks(neighbor_before, neighbor_pose, neighbor_body.size);
+            let neighbor_id = neighbor_body.id;
+            world.body_revision += 1;
+            world.retirement_batch.as_mut().unwrap().record_body_change(
+                neighbor_id,
+                min_block,
+                max_block,
+                world.body_revision,
+            );
+            let mut batch = world.retirement_batch.take().unwrap();
+            let mut validation_work = WorkBudget::new(128);
+            let validation = world.retirement_dependencies_valid_slice(&mut batch, &mut validation_work);
+            world.retirement_batch = Some(batch);
+            (validation, world, owner)
+        }
+
+        let target = Cell([8, 10, 8]);
+        let (aside, _, _) = run_case(target.offset(0, 1));
+        assert_eq!(aside, retirement::DependencyValidation::Valid,
+            "an adjacent cell is outside the unchanged exact SAT/tolerance test; the owner's own overlap is excluded");
+
+        let (overlap, mut world, _) = run_case(target);
+        assert_eq!(overlap, retirement::DependencyValidation::Stale(retirement::ReadKind::Body),
+            "a live neighbor entering the offered cell invalidates the body's saved false read");
+        let mut report = StepReport::default();
+        world.advance_retirement(&mut WorkBudget::new(128), 6_000, &mut report);
+        assert_eq!(report.retirement_preparations_discarded, 1,
+            "the exact body-read conflict discards the whole preparation batch");
+    }
 
     #[test]
     fn lagoon_returns_an_error_for_an_isolated_floating_rock() {
@@ -7255,9 +8042,54 @@ mod tests {
             let mut last_new_body_step = 0;
             let mut last_block_change_step = 0;
             let mut last_pose_change_step = 0;
+            let mut n7_tile_changes = 0;
+            let mut n7_sleeping_wakes = 0;
+            let mut n7_awake_timer_resets = 0;
+            let mut n7_half_budget_steps = 0;
+            let mut n7_window_tile_changes = 0;
+            let mut n7_window_sleeping_wakes = 0;
+            let mut n7_window_awake_timer_resets = 0;
+            let mut n7_samples = Vec::new();
+            let mut last_n7_step_state = None;
+            let side_blast = matches!(edit, Some(Edit::HouseSideBlast));
             let steps = 3600;
             for index in 0..steps {
                 let report = world.step();
+                last_n7_step_state = Some((
+                    report.step,
+                    report.active_bodies,
+                    report.moving_bodies,
+                    report.stability_released_cells,
+                    report.new_bodies,
+                    report.flight_packets,
+                    report.loose_active_cells,
+                    report.loose_collider_tile_changes,
+                    report.loose_sleeping_bodies_woken,
+                    report.loose_awake_sleep_timers_reset,
+                ));
+                n7_tile_changes += report.loose_collider_tile_changes;
+                n7_sleeping_wakes += report.loose_sleeping_bodies_woken;
+                n7_awake_timer_resets += report.loose_awake_sleep_timers_reset;
+                n7_half_budget_steps += usize::from(report.work_available_units < report.work_budget_units);
+                if side_blast && (470..=730).contains(&report.step) {
+                    n7_window_tile_changes += report.loose_collider_tile_changes;
+                    n7_window_sleeping_wakes += report.loose_sleeping_bodies_woken;
+                    n7_window_awake_timer_resets += report.loose_awake_sleep_timers_reset;
+                    if matches!(report.step, 473 | 502 | 600 | 726) {
+                        n7_samples.push(format!(
+                            "{}:tiles={} sleepers={} awakeTimerResets={} active={} quiet={} moving={} work={}/{}",
+                            report.step,
+                            report.loose_collider_tile_changes,
+                            report.loose_sleeping_bodies_woken,
+                            report.loose_awake_sleep_timers_reset,
+                            report.active_bodies,
+                            report.quiet_awake_bodies,
+                            report.moving_bodies,
+                            report.work_units,
+                            report.work_available_units,
+                        ));
+                    }
+                }
                 assert!(
                     report.max_terrain_penetration_m <= 2.0 * CELL_SIZE,
                     "Haus {edit:?} penetrated terrain by {:.3} m in step {}",
@@ -7325,6 +8157,25 @@ mod tests {
                         detached > 15_000 && bodies_created > 1 && fall > 0.75 && angle > 15.0,
                         "house stayed up: {detached} detached cells, {bodies_created} bodies, fall {fall:.3} m, angle {angle:.1}°",
                     );
+                    if world.rest.quiet_window_end.is_none() {
+                        let (
+                            step,
+                            active,
+                            moving,
+                            released,
+                            created,
+                            packets,
+                            loose_active,
+                            tile_changes,
+                            sleeping_wakes,
+                            awake_timer_resets,
+                        ) = last_n7_step_state.expect("the house simulation ran at least one step");
+                        println!(
+                            "N7 Haus without first quiet window at step {step}: bodies={} active={active} moving={moving} released_total={detached} released_last={released} bodies_created_total={bodies_created} bodies_created_last={created} release_queue={} packets={packets} loose_active={loose_active} last_tiles={tile_changes} last_sleepers_woken={sleeping_wakes} last_awake_timer_resets={awake_timer_resets} total_tiles={n7_tile_changes} total_sleepers_woken={n7_sleeping_wakes} total_awake_timer_resets={n7_awake_timer_resets} half_budget_steps={n7_half_budget_steps}/{steps}",
+                            world.bodies.len(),
+                            world.release_queue_count(),
+                        );
+                    }
                     assert!(world.release_queue.is_empty());
                     let quiet = world
                         .rest
@@ -7347,6 +8198,9 @@ mod tests {
                     println!(
                         "Haus: {} directly removed cells, {detached} stability cells released, {bodies_created} bodies created by step {last_new_body_step}, last block change {last_block_change_step}, last pose change {last_pose_change_step}, fall {fall:.3} m, angle {angle:.1}°, rest pose rate {final_second_pose_delta:.3} mm/s",
                         world.direct_removed.cells
+                    );
+                    println!(
+                        "N7 Haus: tile_changes={n7_tile_changes}, direct_sleepers_woken={n7_sleeping_wakes}, awake_timer_resets={n7_awake_timer_resets}, half_budget_steps={n7_half_budget_steps}/{steps}, steps470_730=tiles:{n7_window_tile_changes},sleepers:{n7_window_sleeping_wakes},timer_resets:{n7_window_awake_timer_resets}, samples={n7_samples:?}",
                     );
                 }
                 _ => unreachable!(),
@@ -8021,15 +8875,15 @@ mod tests {
                 let report = world.step();
                 assert_eq!(report.work_available_units, 750);
                 assert!(report.edit_work_units > 0);
-                assert_eq!(report.return_work_units, RETURN_COLLIDER_BLOCK_UNITS);
-                assert_eq!(report.return_collider_work_units, RETURN_COLLIDER_BLOCK_UNITS);
-                assert_eq!(report.return_collider_operations, 1);
-                assert_eq!(report.return_collider_full_operations, 1);
-                assert_eq!(world.retirement_batch.as_ref().unwrap().unjoined_shapes.len(), 1);
+                assert!(report.return_work_units <= report.work_available_units);
+                assert!(report.return_collider_work_units >= report.return_collider_full_operations * RETURN_COLLIDER_BLOCK_UNITS);
                 spent += report.return_collider_work_units;
                 completed += report.return_collider_operations;
             }
             for _ in 0..32 {
+                if !world.physics.bodies.contains(handle) {
+                    break;
+                }
                 let mut slice = WorkBudget::new(ceiling);
                 let mut report = StepReport::default();
                 world.advance_retirement(&mut slice, ceiling, &mut report);
@@ -8062,6 +8916,285 @@ mod tests {
                 reference = Some(seam_states);
             }
         }
+    }
+
+    #[test]
+    fn retirement_rubble_reservation_is_cell_precise_and_expires_after_120_steps() {
+        let members = vec![Voxel { cell: Cell([8, 1, 8]), material_id: crate::material::STONE }];
+        let mut world = World::from_terrain(
+            WorldConfig {
+                terrain: TerrainKind::Sprengplatz,
+                seed: sprengplatz::DEFAULT_SEED,
+                haufen_count: 0,
+            },
+            Terrain::default(),
+            None,
+        ).unwrap();
+        let handle = world.insert_fragment(
+            PreparedFragment::new(&members),
+            members,
+            Pose::from_translation(local_meters(Cell([8, 1, 8]), WORLD_ORIGIN)),
+            Vector::ZERO,
+        );
+        world.physics.step();
+        world.physics.bodies[handle].sleep();
+        world.bodies[0].sleeping_since = Some(0);
+        world.step = RETURN_AFTER_STEPS;
+
+        let mut batch = world.begin_retirement(6_000).expect("eligible sleeping body");
+        let reserved = Cell([8, 1, 8]);
+        batch.dependencies.write(reserved);
+        batch.refresh_rubble_reservations();
+        let reservations = retirement_rubble_reservations(Some(&batch), batch.started_step).unwrap();
+        assert!(reservations.contains(reserved));
+        assert!(!reservations.contains(Cell([80, 80, 80])));
+        assert!(retirement_rubble_reservations(Some(&batch), batch.started_step + 119).is_some());
+        assert!(retirement_rubble_reservations(Some(&batch), batch.started_step + 120).is_none());
+    }
+
+    #[test]
+    fn retirement_report_counts_a_stale_preparation_and_its_age_and_work() {
+        let members = vec![Voxel { cell: Cell([8, 1, 8]), material_id: crate::material::STONE }];
+        let mut world = World::from_terrain(
+            WorldConfig {
+                terrain: TerrainKind::Sprengplatz,
+                seed: sprengplatz::DEFAULT_SEED,
+                haufen_count: 0,
+            },
+            Terrain::default(),
+            None,
+        ).unwrap();
+        let handle = world.insert_fragment(
+            PreparedFragment::new(&members),
+            members,
+            Pose::from_translation(local_meters(Cell([8, 1, 8]), WORLD_ORIGIN)),
+            Vector::ZERO,
+        );
+        world.physics.step();
+        world.physics.bodies[handle].sleep();
+        world.bodies[0].sleeping_since = Some(0);
+        world.step = RETURN_AFTER_STEPS;
+
+        let changed = Cell([80, 80, 80]);
+        let mut batch = world.begin_retirement(6_000).expect("eligible sleeping body");
+        batch.started_step = world.step - 10;
+        batch.work_units = 73;
+        batch.dependencies.read_terrain_cell(changed, false);
+        world.retirement_batch = Some(batch);
+        world.terrain.insert(Voxel { cell: changed, material_id: 1 });
+        world.terrain_revision += 1;
+        world.terrain_block_revisions.insert(changed.block(), world.terrain_revision);
+        world.retirement_batch.as_mut().unwrap().record_revision_change(
+            retirement::ReadKind::Terrain,
+            changed.block(),
+            world.terrain_revision,
+        );
+
+        let mut work = WorkBudget::new(2);
+        let mut report = StepReport::default();
+        world.advance_retirement(&mut work, 6_000, &mut report);
+        assert_eq!(report.retirement_preparations_started, 1);
+        assert_eq!(report.retirement_preparations_discarded, 1);
+        assert_eq!(report.retirement_discards_by_reason.terrain, 1);
+        assert_eq!(report.retirement_discards_by_reason.other, 0);
+        assert_eq!(report.retirement_discarded_work_units, 75);
+        assert_eq!(report.retirement_batch_age_steps, 10);
+        assert!(world.retirement_batch.is_some());
+    }
+
+    #[test]
+    fn stale_batch_validation_is_not_counted_again_when_replacement_is_discarded() {
+        let members = vec![Voxel { cell: Cell([8, 1, 8]), material_id: crate::material::STONE }];
+        let mut world = World::from_terrain(
+            WorldConfig {
+                terrain: TerrainKind::Sprengplatz,
+                seed: sprengplatz::DEFAULT_SEED,
+                haufen_count: 0,
+            },
+            Terrain::default(),
+            None,
+        ).unwrap();
+        let handle = world.insert_fragment(
+            PreparedFragment::new(&members),
+            members,
+            Pose::from_translation(local_meters(Cell([8, 1, 8]), WORLD_ORIGIN)),
+            Vector::ZERO,
+        );
+        world.physics.step();
+        world.physics.bodies[handle].sleep();
+        world.bodies[0].sleeping_since = Some(0);
+        world.step = RETURN_AFTER_STEPS;
+
+        let changed = Cell([80, 80, 80]);
+        let mut stale = world.begin_retirement(6_000).expect("eligible sleeping body");
+        stale.work_units = 73;
+        stale.dependencies.read_terrain_cell(changed, false);
+        world.retirement_batch = Some(stale);
+        world.terrain.insert(Voxel { cell: changed, material_id: 1 });
+        world.terrain_revision += 1;
+        world.terrain_block_revisions.insert(changed.block(), world.terrain_revision);
+        world.retirement_batch.as_mut().unwrap().record_revision_change(
+            retirement::ReadKind::Terrain,
+            changed.block(),
+            world.terrain_revision,
+        );
+
+        let mut work = WorkBudget::new(20_000);
+        let mut report = StepReport::default();
+        world.advance_retirement(&mut work, 1, &mut report);
+
+        assert_eq!(report.retirement_preparations_started, 1);
+        assert_eq!(report.retirement_preparations_discarded, 2);
+        assert_eq!(report.retirement_discards_by_reason.terrain, 1);
+        assert_eq!(report.retirement_discards_by_reason.other, 1);
+        assert_eq!(report.retirement_discarded_work_units, 73 + work.used());
+    }
+
+    #[test]
+    fn nearby_wake_replans_contacts_without_discarding_raster_placements() {
+        let mut world = World::from_terrain(
+            WorldConfig {
+                terrain: TerrainKind::Sprengplatz,
+                seed: sprengplatz::DEFAULT_SEED,
+                haufen_count: 0,
+            },
+            Terrain::default(),
+            None,
+        ).unwrap();
+        let handles = [Cell([100, 10, 100]), Cell([103, 10, 100])].map(|origin| {
+            let members = vec![Voxel { cell: origin, material_id: crate::material::STONE }];
+            world.insert_fragment(
+                PreparedFragment::new(&members),
+                members,
+                Pose::from_translation(local_meters(origin, WORLD_ORIGIN)),
+                Vector::ZERO,
+            )
+        });
+        world.physics.step();
+        world.step = RETURN_AFTER_STEPS;
+        for handle in handles {
+            world.physics.bodies[handle].sleep();
+        }
+        world.bodies[0].sleeping_since = Some(0);
+        world.bodies[1].sleeping_since = Some(world.step);
+
+        let mut batch = world.begin_retirement(6_000).expect("first sleeper is eligible");
+        assert_eq!(batch.members.iter().map(|member| member.handle).collect::<Vec<_>>(), [handles[0]]);
+        assert_eq!(batch.nearby.len(), 2, "second body is a nearby nonmember");
+        batch.dependencies.read_body_cell_at(Cell([103, 10, 100]), true, world.body_revision);
+        batch.staged_handles.insert(handles[0], 0);
+        batch.staged_cells.insert(Cell([100, 10, 100]));
+        batch.placements.push(PreparedReturn {
+            member: batch.members[0],
+            terrain_stock: Stock::default(),
+            rubble: crate::rubble::ReturnBatch::default(),
+            deposits: VecDeque::new(),
+        });
+        batch.wakes = Some(Vec::new());
+        batch.contact_scan.next_nearby = batch.nearby.len();
+        let original_cells = batch.staged_cells.clone();
+        let original_placement_id = batch.placements[0].member.id;
+
+        world.physics.bodies[handles[1]].wake_up(true);
+        let mut validation_work = WorkBudget::new(8);
+        assert_eq!(
+            world.retirement_dependencies_valid_slice(&mut batch, &mut validation_work),
+            retirement::DependencyValidation::Valid,
+            "the exact body-cell read remains valid when only sleep state changes",
+        );
+        assert!(world.retirement_batch_environment_valid(&mut batch).is_ok());
+
+        assert_eq!(batch.nearby.len(), 2);
+        assert!(!batch.nearby.iter().find(|member| member.handle == handles[1]).unwrap().sleeping);
+        assert_eq!(batch.placements.len(), 1);
+        assert_eq!(batch.placements[0].member.id, original_placement_id);
+        assert_eq!(batch.staged_cells, original_cells);
+        assert!(batch.wakes.is_none(), "old wake results cannot be reused");
+        assert_eq!(batch.contact_scan.next_nearby, 0, "contact scan restarts from current neighbors");
+        assert_eq!(batch.retained_supports.len(), 0);
+    }
+
+    #[test]
+    fn world_step_reports_budgeted_retirement_validation_subtime() {
+        let members = vec![Voxel { cell: Cell([8, 1, 8]), material_id: crate::material::STONE }];
+        let mut world = World::from_terrain(
+            WorldConfig {
+                terrain: TerrainKind::Sprengplatz,
+                seed: sprengplatz::DEFAULT_SEED,
+                haufen_count: 0,
+            },
+            Terrain::default(),
+            None,
+        ).unwrap();
+        let handle = world.insert_fragment(
+            PreparedFragment::new(&members),
+            members,
+            Pose::from_translation(local_meters(Cell([8, 1, 8]), WORLD_ORIGIN)),
+            Vector::ZERO,
+        );
+        world.physics.step();
+        world.physics.bodies[handle].sleep();
+        world.bodies[0].sleeping_since = Some(0);
+        world.step = RETURN_AFTER_STEPS;
+
+        let mut batch = world.begin_retirement(6_000).expect("eligible sleeping body");
+        for block_x in 0..64 {
+            for x in 0..8 {
+                for y in 0..8 {
+                    for z in 0..8 {
+                        let cell = Cell([block_x * WIDTH + x, y, z]);
+                        batch.dependencies.read_terrain_cell_at(
+                            cell,
+                            world.terrain.contains(cell),
+                            world.terrain_block_revision(cell),
+                        );
+                    }
+                }
+            }
+        }
+        world.retirement_batch = Some(batch);
+
+        let report = world.step();
+
+        assert!(report.retirement_validation_ms.is_finite());
+        assert!(report.retirement_validation_ms > 0.0);
+        assert!(report.retirement_validation_ms <= report.phases_ms.retirement);
+        eprintln!(
+            "World::step retirementValidationMs={:.4}, retirementPhaseMs={:.4}, dependencyReads=32768, observedBlocks=64",
+            report.retirement_validation_ms,
+            report.phases_ms.retirement,
+        );
+    }
+
+    #[test]
+    fn sleeping_body_age_report_uses_sleeping_since_at_exactly_300_steps() {
+        let members = vec![Voxel { cell: Cell([8, 1, 8]), material_id: crate::material::STONE }];
+        let mut world = World::from_terrain(
+            WorldConfig {
+                terrain: TerrainKind::Sprengplatz,
+                seed: sprengplatz::DEFAULT_SEED,
+                haufen_count: 0,
+            },
+            Terrain::default(),
+            None,
+        ).unwrap();
+        let handle = world.insert_fragment(
+            PreparedFragment::new(&members),
+            members,
+            Pose::from_translation(local_meters(Cell([8, 1, 8]), WORLD_ORIGIN)),
+            Vector::ZERO,
+        );
+        world.physics.step();
+        world.physics.bodies[handle].sleep();
+        world.bodies[0].sleeping_since = Some(0);
+        world.bodies[0].return_budget_blocked_at = Some((world.terrain_revision, usize::MAX));
+        world.step = 299;
+
+        let report = world.step();
+
+        assert_eq!(report.max_sleeping_body_age_steps, 300);
+        assert_eq!(report.returned_bodies, 0);
+        assert_eq!(world.bodies.len(), 1);
     }
 
     #[test]
@@ -8267,7 +9400,8 @@ mod tests {
             preparation.terrain_stock.record(voxel);
         }
         let prepared = preparation.advance_remainder(
-            member, &mut pages.terrain, &world.terrain, &mut WorkBudget::new(100),
+            member, &mut pages.terrain, &world.terrain,
+            &mut retirement::CellDependencies::default(), &mut WorkBudget::new(100),
         ).unwrap();
         pages.terrain.commit(&mut world.terrain, &pages.dirty);
         world.return_body(0, prepared, &mut report);

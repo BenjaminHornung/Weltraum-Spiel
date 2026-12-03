@@ -57,13 +57,19 @@ mod tests {
     #[test]
     fn return_packets_stay_out_of_render_projection_until_voxel_placement() {
         let config = WorldConfig { terrain: TerrainKind::Sprengplatz, seed: 1, haufen_count: 0 };
-        let mut world = World::from_terrain(config, Terrain::default(), None).unwrap();
+        let mut terrain = Terrain::default();
+        for x in 0..10 {
+            for z in 0..7 {
+                terrain.insert_ground(Voxel { cell: Cell([x, 0, z]), material_id: STONE });
+            }
+        }
+        let mut world = World::from_terrain(config, terrain, None).unwrap();
         let dt = world.physics.integration_parameters.dt;
-        let deposit = Cell([1, 0, 0]);
-        let fall = Cell([3, 0, 0]);
+        let deposit = Cell([2, 1, 3]);
+        let fall = Cell([5, 1, 3]);
         let mut batch = ReturnBatch::default();
         batch.push(RubbleReturn::Deposit(Voxel { cell: deposit, material_id: SAND }));
-        batch.push(RubbleReturn::Fall { material_id: SAND, position_m: [0.4375, 0.6, 0.0625] });
+        batch.push(RubbleReturn::Fall { material_id: SAND, position_m: [0.6875, 0.6, 0.4375] });
         world.rubble.accept_return_batch(batch, 0);
         world.rubble.launch(STONE, 2, [1.0625, 5., 0.0625], [0.; 3], dt, 0);
         world.initial_stock.add(crate::material::Stock::from_material(SAND, 2));

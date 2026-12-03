@@ -1,0 +1,109 @@
+N7 current-copy native run
+Source copy: Integration-1-Werkzeuge/tmp/schutt-1b-n7-current-ready2-20261203
+physics.rs SHA256 11E67BA41E624F27C072ECAF6A28BE11281451B85091D3F25A8F8D87D51CF12A
+rubble_collision.rs SHA256 2BE979D24E880F27AE5847096DA8E8E7567F2A156C1298209A0329AE8FEEB52D
+test executable SHA256 5B1724FBB72A13EAD51CED89EE13BABD03DF517627BC7C4550457120089D6F59
+cargo test --manifest-path <copy>/engine/hestia-core/Cargo.toml --locked --no-run: PASS (exit 0)
+
+=== H / rubble-collision tests ===
+warning: method `rubble_revision` is never used
+  --> src\physics\rubble_step.rs:47:19
+   |
+34 | impl World {
+   | ---------- method in this implementation
+...
+47 |     pub(super) fn rubble_revision(&self) -> u64 { self.loose_revision }
+   |                   ^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `has_body_reads` is never used
+   --> src\retirement.rs:207:19
+    |
+116 | impl CellDependencies {
+    | --------------------- method in this implementation
+...
+207 |     pub(crate) fn has_body_reads(&self) -> bool {
+    |                   ^^^^^^^^^^^^^^
+
+warning: method `landing_revision` is never used
+   --> src\rubble\ground.rs:517:19
+    |
+465 | impl Ground {
+    | ----------- method in this implementation
+...
+517 |     pub(crate) fn landing_revision(&self) -> u64 {
+    |                   ^^^^^^^^^^^^^^^^
+
+warning: `hestia-core` (lib test) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\targets\schutt-n7-current-ready2-20261203\debug\deps\hestia_core-87cde757c0987b00.exe)
+
+running 8 tests
+test physics::rubble_collision::tests::body_appearing_in_an_already_scanned_slide_restarts_only_that_slide ... ok
+test physics::rubble_collision::tests::block_projection_follows_negative_cell_coordinates_and_tile_crossings ... ok
+H geometry: overlapping_aabbs=12 first_cell=hole second_cell=occupied
+test physics::rubble_collision::tests::body_probe_ignores_holes_even_with_many_overlapping_body_bounds ... ok
+test physics::rubble_collision::tests::rubble_shape_change_wakes_only_a_body_touching_the_changed_cell ... ok
+test physics::rubble_collision::tests::new_tile_insertion_wakes_only_the_body_touching_its_changed_cell ... ok
+test physics::rubble_collision::tests::world_rechecks_loose_support_after_body_moves ... ok
+H2 removal: initial_y=0.1233 lowest_y=0.0728 wake_step=Some(2) tile_changes=36 direct_sleepers_woken=1 awake_timer_resets=0 project_setup_units=144 project_setup_ms=6.940 project_total_ms=7.587 peak_world_units=1780
+test physics::rubble_collision::tests::world_sphere_wakes_fragment_by_removing_its_loose_support ... ok
+H load: cells=5000 rigid_cells=2000 steps=9 speed_mps=0.961279 work_peak=5975 loose_ms=1135.159 loose_peak_ms=174.620 projected_tiles=2028 project_ms=323.050 peak_project_batch_ms=2.516 body_shape_queries=43711 geometry_notifications=3980
+test physics::rubble_collision::tests::world_lands_five_thousand_cells_on_and_beside_sleeping_fragment ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 181 filtered out; finished in 1.43s
+
+H_FILTER_EXIT=0
+
+=== H / house acceptance ===
+cargo test --manifest-path <copy>/engine/hestia-core/Cargo.toml --locked --lib physics::tests::only_the_house_side_loss_brings_down_the_house -- --nocapture
+warning: method `rubble_revision` is never used
+  --> src\physics\rubble_step.rs:47:19
+   |
+34 | impl World {
+   | ---------- method in this implementation
+...
+47 |     pub(super) fn rubble_revision(&self) -> u64 { self.loose_revision }
+   |                   ^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `has_body_reads` is never used
+   --> src\retirement.rs:207:19
+    |
+116 | impl CellDependencies {
+    | --------------------- method in this implementation
+...
+207 |     pub(crate) fn has_body_reads(&self) -> bool {
+    |                   ^^^^^^^^^^^^^^
+
+warning: method `landing_revision` is never used
+   --> src\rubble\ground.rs:517:19
+    |
+465 | impl Ground {
+    | ----------- method in this implementation
+...
+517 |     pub(crate) fn landing_revision(&self) -> u64 {
+    |                   ^^^^^^^^^^^^^^^^
+
+warning: `hestia-core` (lib test) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.19s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\targets\schutt-n7-current-ready2-20261203\debug\deps\hestia_core-87cde757c0987b00.exe)
+
+running 1 test
+
+thread 'physics::tests::only_the_house_side_loss_brings_down_the_house' (32552) panicked at src\physics.rs:7953:17:
+Haus Some(HouseSideBlast) penetrated terrain by 0.252 m in step 446
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test physics::tests::only_the_house_side_loss_brings_down_the_house ... FAILED
+
+failures:
+
+failures:
+    physics::tests::only_the_house_side_loss_brings_down_the_house
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 188 filtered out; finished in 46.56s
+
+error: test failed, to rerun pass `--lib`
+HOUSE_FILTER_EXIT=101

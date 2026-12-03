@@ -12,10 +12,10 @@ use crate::World;
 pub fn rubble_cases(scenario: &str) -> Result<String, JsError> {
     let row = match scenario {
         "B" => {
-            let (hash, slowest, steps) = mixed_packet_scenes();
+            let (hash, slowest, steps, work) = mixed_packet_scenes();
             json!({
                 "stateHash": hash, "pass": true, "sceneCount": 2000,
-                "maxSteps": steps, "slowestScenario": slowest,
+                "maxSteps": steps, "slowestScenario": slowest, "workByScenario": work,
             })
         }
         "E" => {
@@ -142,6 +142,9 @@ impl RubbleProbe {
             "packetAgeSteps": rubble.oldest_packet_wait_steps(self.source.step)
                 .max(rubble.search_work.completed_packet_age_max),
             "workUnits": units,
+            "searchesStartedTotal": rubble.search_work.started,
+            "searchesDiscardedTotal": rubble.search_work.discarded,
+            "discardedSearchUnitsTotal": rubble.search_work.discarded_units,
             "deposits": rubble.deposited_cells_total(),
             "moves": self.source.moves,
             "hops": rubble.deposit_hops_total,

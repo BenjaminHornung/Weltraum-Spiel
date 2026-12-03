@@ -1,7 +1,16 @@
 use super::*;
 use crate::material::{cell_mass, material};
 
-pub(crate) fn mixed_packet_scenes() -> (String, usize, u64) {
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct SceneWork {
+    work_units: usize,
+    searches_started: usize,
+    searches_discarded: usize,
+    discarded_units: usize,
+}
+
+pub(crate) fn mixed_packet_scenes() -> (String, usize, u64, Vec<SceneWork>) {
     let dt = 1.0 / 60.0;
     let gravity = fixed_acceleration([0., -9.81, 0.], dt);
     let slope = |id| material(id).repose_slope_squared_ppm().unwrap();
@@ -12,6 +21,7 @@ pub(crate) fn mixed_packet_scenes() -> (String, usize, u64) {
     };
     let mut slowest = (0, 0);
     let mut hash = Checksum::default();
+    let mut scene_work = Vec::with_capacity(2_000);
     for seed in 0..2000 {
         let heights: [i32; 121] = std::array::from_fn(|_| draw(4) as i32);
         let solid = |Cell([x, y, z])| {
@@ -23,6 +33,7 @@ pub(crate) fn mixed_packet_scenes() -> (String, usize, u64) {
             }
         };
         let mut rubble = Rubble::default();
+        let mut work_units = 0;
         let (mut arrived, mut loose) = ([0usize; COUNT], [0usize; COUNT]);
         for _ in 0..12 {
             let id = (1 + draw(COUNT as u32 - 1)) as u8;
@@ -40,6 +51,7 @@ pub(crate) fn mixed_packet_scenes() -> (String, usize, u64) {
                 RubbleChange::EmergencyDeposit { .. } => {}
             });
             assert!(used <= 128);
+            work_units += used;
             assert_eq!(rubble.ground.len(), loose.iter().sum::<usize>());
             for id in 1..COUNT {
                 let left = loose[id] + rubble.flight_stock()[id];
@@ -51,16 +63,20 @@ pub(crate) fn mixed_packet_scenes() -> (String, usize, u64) {
                 assert_eq!(rubble.advance(step + 1, 0, gravity, solid, slope, 128, |_| unreachable!()), 0);
                 hash.value(&(seed, step));
                 rubble.hash_into(&mut hash);
+                scene_work.push(SceneWork { work_units, searches_started: rubble.search_work.started,
+                    searches_discarded: rubble.search_work.discarded, discarded_units: rubble.search_work.discarded_units });
                 break;
             }
             assert!(step < 2000, "scene {seed} did not settle");
         }
     }
-    (hash.finish(), slowest.0, slowest.1)
+    (hash.finish(), slowest.0, slowest.1, scene_work)
 }
 
 #[test]
 fn mixed_packets_settle_in_2000_uneven_scenes() {
-    let (hash, scenario, steps) = mixed_packet_scenes();
+    let (hash, scenario, steps, work) = mixed_packet_scenes();
     println!("B: scenes=2000, maximum_steps={steps}, scenario_index={scenario}, units_per_step=128, state_hash={hash}");
+    println!("B: scenes with >10% discarded search work: {}",
+        work.iter().filter(|scene| scene.discarded_units * 10 > scene.work_units).count());
 }

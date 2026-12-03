@@ -1,0 +1,297 @@
+{
+  "schema": "hestia-n11-bildtakt-control-v1",
+  "createdUtc": "2026-12-03T17:42:20.510Z",
+  "preview": {
+    "baseUrl": "http://127.0.0.1:5197",
+    "commit": "3fed6c06409f9d0286bae9ba0fad52feede1666e"
+  },
+  "method": "Headful installed Chrome; one additive requestAnimationFrame sampler; about:blank then the fixed F1 edit on the normal product clock; F1 idle sample starts after step 600. Same Chrome window and monitor for all samples.",
+  "sampleMs": 1000,
+  "runtime": {
+    "title": "Weltraum Browser",
+    "url": "http://127.0.0.1:5197/?engineV2=stadtblock&measure=1&stadtfall=F1&simd=1&kernThreads=6&bildtakt-modus=ohne",
+    "visible": true,
+    "focused": true,
+    "engineMeasurementPresent": false,
+    "fixture": "Stadtblock",
+    "stepAtCapture": 724,
+    "workerStart": {
+      "measure": false,
+      "terrain": "stadtblock",
+      "scheduledEdits": [
+        {
+          "step": 30,
+          "kind": "sphere",
+          "cell": [
+            72,
+            24,
+            52
+          ],
+          "radius": 8,
+          "impulse": 2
+        }
+      ],
+      "manualSteps": false
+    },
+    "screen": {
+      "width": 1536,
+      "height": 960,
+      "dpr": 1.25
+    },
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "webgpu": {
+      "vendor": "amd",
+      "architecture": "rdna-3",
+      "isFallbackAdapter": false
+    },
+    "webglRenderer": "ANGLE (AMD, AMD Radeon RX 7900 XTX (0x0000744C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "chromeProcesses": [
+    {
+      "type": "browser",
+      "id": 59372,
+      "cpuTime": 1.100452
+    },
+    {
+      "type": "renderer",
+      "id": 37336,
+      "cpuTime": 0.03849
+    },
+    {
+      "type": "renderer",
+      "id": 62700,
+      "cpuTime": 2.845967
+    },
+    {
+      "type": "renderer",
+      "id": 39344,
+      "cpuTime": 0.171852
+    },
+    {
+      "type": "GPU",
+      "id": 46064,
+      "cpuTime": 2.98068
+    },
+    {
+      "type": "network.mojom.NetworkService",
+      "id": 19276,
+      "cpuTime": 0.160692
+    },
+    {
+      "type": "storage.mojom.StorageService",
+      "id": 8780,
+      "cpuTime": 0.02787
+    }
+  ],
+  "monitor": {
+    "hwnd": "0x65154E",
+    "pid": 59372,
+    "process": "chrome",
+    "title": "N11-Bildtakt-1796319739833 - Google Chrome",
+    "monitorDevice": "\\\\.\\DISPLAY17",
+    "bounds": {
+      "left": 0,
+      "top": 0,
+      "right": 1536,
+      "bottom": 960
+    },
+    "monitorFlags": 1,
+    "adapterDescription": "Microsoft Remote Display Adapter",
+    "adapterId": "RdpIdd_IndirectDisplay",
+    "childMonitor": {
+      "name": "\\\\.\\DISPLAY17\\Monitor0",
+      "description": "Generic PnP Monitor",
+      "flags": 3,
+      "id": "MONITOR\\Remote_Monitor\\{4d36e96e-e325-11ce-bfc1-08002be10318}\\0004"
+    },
+    "enumDisplaySettings": {
+      "device": "CDD",
+      "width": 1920,
+      "height": 1200,
+      "frequencyHz": 32,
+      "bitsPerPixel": 32,
+      "reportedDmSize": 188,
+      "managedStructSize": 220,
+      "supportedFrequenciesAtCurrentResolution": [
+        32
+      ]
+    },
+    "activeDisplayConfig": {
+      "bufferError": 0,
+      "queryError": 0,
+      "pathCount": 1,
+      "paths": [
+        {
+          "sourceGdi": "\\\\.\\DISPLAY17",
+          "outputTechnology": 4294967295,
+          "targetAvailable": true,
+          "refreshNumerator": 32,
+          "refreshDenominator": 1,
+          "refreshHz": 32,
+          "monitorName": "",
+          "monitorFlags": 2,
+          "monitorDevicePath": "\\\\?\\DISPLAY#Default_Monitor#1&1f0c3c2f&0&UID256#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}"
+        }
+      ]
+    }
+  },
+  "runs": [
+    {
+      "label": "blank",
+      "sampleMs": 1000,
+      "elapsedMs": 1020.9,
+      "frames": 28,
+      "intervalsMs": [
+        1.3,
+        32.6,
+        163.5,
+        32.6,
+        33,
+        32.5,
+        32.5,
+        33,
+        33.2,
+        32.5,
+        33,
+        33.5,
+        32.5,
+        33.1,
+        33,
+        32.1,
+        32.3,
+        33.1,
+        32.6,
+        32.7,
+        33,
+        33.1,
+        33,
+        33,
+        33,
+        32.5,
+        32.6
+      ],
+      "summary": {
+        "n": 27,
+        "p50": 33,
+        "p95": 33.5,
+        "p99": 163.5,
+        "max": 163.5,
+        "above16_7ms": 26
+      },
+      "visible": true,
+      "focused": true,
+      "viewport": {
+        "width": 1536,
+        "height": 826,
+        "dpr": 1.25
+      }
+    },
+    {
+      "label": "F1-ohne-Messmodus-ab-Schritt-60",
+      "sampleMs": 1000,
+      "elapsedMs": 1014.2,
+      "frames": 31,
+      "intervalsMs": [
+        33.015,
+        32.61,
+        33.63,
+        32.63,
+        33.045,
+        32.51,
+        32.51,
+        33.015,
+        32.51,
+        32.51,
+        33,
+        32.5,
+        32.555,
+        32.98,
+        32.51,
+        32.505,
+        32.62,
+        32.585,
+        32.51,
+        33.025,
+        33.515,
+        32.515,
+        33.015,
+        33.025,
+        32.515,
+        33.02,
+        32.2,
+        32.55,
+        32.535,
+        33.005
+      ],
+      "summary": {
+        "n": 30,
+        "p50": 32.585,
+        "p95": 33.515,
+        "p99": 33.63,
+        "max": 33.63,
+        "above16_7ms": 30
+      },
+      "visible": true,
+      "focused": true,
+      "viewport": {
+        "width": 1536,
+        "height": 826,
+        "dpr": 1.25
+      }
+    },
+    {
+      "label": "F1-ohne-Messmodus-ab-Schritt-600",
+      "sampleMs": 1000,
+      "elapsedMs": 1031.2,
+      "frames": 32,
+      "intervalsMs": [
+        32.505,
+        32.505,
+        33.01,
+        32.51,
+        32.505,
+        33.025,
+        33.51,
+        32.5,
+        33.05,
+        33.03,
+        32.675,
+        33.015,
+        32.77,
+        32.695,
+        33.025,
+        32.995,
+        32.645,
+        33.015,
+        32.35,
+        32.545,
+        32.52,
+        32.51,
+        33.03,
+        32.505,
+        32.515,
+        33.025,
+        32.505,
+        32.52,
+        33.02,
+        32.52,
+        32.515
+      ],
+      "summary": {
+        "n": 31,
+        "p50": 32.645,
+        "p95": 33.05,
+        "p99": 33.51,
+        "max": 33.51,
+        "above16_7ms": 31
+      },
+      "visible": true,
+      "focused": true,
+      "viewport": {
+        "width": 1536,
+        "height": 826,
+        "dpr": 1.25
+      }
+    }
+  ]
+}

@@ -6,6 +6,10 @@ fn world_with(terrain: Terrain) -> World {
 
 const UNDERCUT_SUPPORTED: Cell = Cell([25, 2, 24]);
 
+fn overload_edit_centers() -> impl Iterator<Item = Cell> {
+    (0..20).map(|i| Cell([24 + i % 5 * 40, 0, 320 + i / 5 * 40]))
+}
+
 impl World {
     pub(crate) fn rubble_undercut_fixture() -> Self {
         let mut terrain = Terrain::default();
@@ -33,7 +37,7 @@ impl World {
         let source: Vec<_> = crate::structure::cells(Cell([240, 25, 48]), Cell([80, 25, 50]))
             .map(|cell| Voxel { cell, material_id: if cell.0[1] % 2 == 0 { 1 } else { 7 } })
             .collect();
-        let centers: Vec<_> = (0..20).map(|i| Cell([24 + i % 5 * 40, 0, 320 + i / 5 * 40])).collect();
+        let centers: Vec<_> = overload_edit_centers().collect();
         let mut terrain = Terrain::default();
         for cell in &centers {
             terrain.insert_ground(Voxel { cell: cell.offset(0, 1), material_id: 1 });
@@ -143,6 +147,7 @@ fn twenty_radius_sixteen_edits_share_the_world_budget_with_100000_overload_cells
     let mut overload_cells = 0;
     let mut peak_work = 0;
     let mut concurrent = false;
+    let mut lost_edit_markers = BTreeSet::new();
     for step in 1..=4_000 {
         let report = world.step();
         assert_eq!(report.work_budget_units, 6_000);
@@ -150,6 +155,15 @@ fn twenty_radius_sixteen_edits_share_the_world_budget_with_100000_overload_cells
         assert!(report.work_units <= 6_000);
         assert_eq!(report.edits_offered, if step == 1 { 20 } else { 0 });
         crate::physics::material_balance::assert_conserved(&report);
+        for event in &report.implicit_losses {
+            let [x, _, z] = grid_cell_at(Vector::from_array(event.position_m)).0;
+            if event.material_id == 7 && (320..=440).contains(&z) {
+                assert_eq!(event.reason, ImplicitLossReason::OutsideWorldSide);
+                assert_eq!(event.body_id, 0);
+                assert_eq!(event.cell_count, 1);
+                assert!(lost_edit_markers.insert((x, z)), "duplicate marker loss at {x},{z}");
+            }
+        }
         overload_cells += report.overload_particle_cells;
         peak_work = peak_work.max(report.work_units);
         concurrent |= report.overload_particle_cells != 0 && report.edits_waiting + report.edits_in_progress != 0;
@@ -158,8 +172,13 @@ fn twenty_radius_sixteen_edits_share_the_world_budget_with_100000_overload_cells
         if world.release_queue_count() == 0 && report.edits_waiting + report.edits_in_progress == 0 {
             assert!(concurrent, "overload transfer did not overlap the pending sphere edits");
             assert_eq!(overload_cells, 100_000);
+            eprintln!("F completed in step {step}, peak work {peak_work}, loose markers directly removed {}, lateral loss sites {lost_edit_markers:?}", report.material_balance[7].direct_removed.cells);
             assert_eq!(report.material_balance[1].direct_removed.cells, 20);
-            assert_eq!(report.material_balance[7].direct_removed.cells, 20);
+            // Only the adjacent stone cells have an initial floor under them.
+            // The loose markers fall over the edge before the queued edits reach them.
+            assert_eq!(report.material_balance[7].direct_removed.cells, 0);
+            let expected_sites = overload_edit_centers().map(|Cell([x, _, z])| (x, z)).collect::<BTreeSet<_>>();
+            assert_eq!(lost_edit_markers, expected_sites);
             println!("20 radius-16 spheres and {overload_cells} overload cells: drained at step {step}, peak work {peak_work}/6000");
             return;
         }

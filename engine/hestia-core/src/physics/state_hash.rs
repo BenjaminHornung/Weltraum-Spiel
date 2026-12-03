@@ -12,6 +12,7 @@ impl World {
         hash.value(&revisions.into_iter().collect::<Vec<_>>());
         hash.value(&(&self.config, self.step, &self.limits, self.next_body_id));
         self.terrain.hash_into(|bytes| hash.bytes(bytes));
+        self.floor_columns.hash_into(&mut hash);
         hash.value(&self.terrain.cached_label_keys());
         hash.value(&(
             &self.initial_stock,
@@ -29,7 +30,8 @@ impl World {
                 job.body_id,
                 job.body_index,
                 job.next_cell,
-                job.centers.0.map(|(cells, center)| (cells, center.to_array())),
+                pose_values(job.pose),
+                job.centers.each_ref().map(|centers| centers.0.map(|(cells, center)| (cells, center.to_array()))),
             )
         }));
 
@@ -193,6 +195,7 @@ impl World {
         hash.value(&revisions.into_iter().collect::<Vec<_>>());
         hash.value(&(
             self.terrain_revision,
+            self.body_revision,
             self.previous_awake_contact_points,
             self.previous_physics_substeps,
         ));
@@ -200,16 +203,24 @@ impl World {
         hash.value(&self.retirement_batch.is_some());
         if let Some(batch) = &self.retirement_batch {
             let staged: BTreeSet<_> = batch.staged_cells.iter().collect();
+            let staged_handles: BTreeMap<_, _> = batch.staged_handles.iter()
+                .map(|(handle, &ordinal)| (handle.into_raw_parts(), ordinal))
+                .collect();
+            let rubble_reservations: BTreeSet<_> = batch.rubble_reservations.cells().collect();
             hash.value(&(
                 batch.current,
-                batch.terrain_revision,
-                batch.rubble_revision,
-                batch.landing_revision,
-                batch.shaft_terrain_revision,
+                batch.started_step,
+                batch.work_units,
                 batch.bounds.mins.to_array(),
                 batch.bounds.maxs.to_array(),
                 &batch.raster,
+                &batch.dependencies,
+                &batch.raster_dependencies,
+                &batch.revision_changes,
+                &batch.revision_cursor,
+                rubble_reservations,
                 staged,
+                staged_handles,
             ));
             hash.value(&sleeping_member(&batch.seed));
             hash.value(&batch.prefixes.as_ref().map(|prefixes| {
@@ -248,7 +259,7 @@ impl World {
                 placement.rubble.hash_into(&mut hash);
             }
             let plan = &batch.deposit_plan;
-            hash.value(&(plan.body, &plan.reserved, plan.terrain_revision, plan.search.is_some()));
+            hash.value(&(plan.body, &plan.reserved, plan.search.is_some()));
             if let Some(search) = &plan.search {
                 search.hash_into(&mut hash);
             }
@@ -468,5 +479,46 @@ mod tests {
         }
         assert_eq!(first.particle_stock.mass_kg, second.particle_stock.mass_kg);
         assert_ne!(first.state_hash(), second.state_hash());
+    }
+
+    #[test]
+    fn replay_hash_serializes_pending_retirement_revision_keys_deterministically() {
+        let members = vec![Voxel { cell: Cell([8, 1, 8]), material_id: crate::material::STONE }];
+        let mut world = World::from_terrain(
+            WorldConfig {
+                terrain: TerrainKind::Sprengplatz,
+                seed: sprengplatz::DEFAULT_SEED,
+                haufen_count: 0,
+            },
+            Terrain::default(),
+            None,
+        ).unwrap();
+        let handle = world.insert_fragment(
+            PreparedFragment::new(&members),
+            members,
+            Pose::from_translation(local_meters(Cell([8, 1, 8]), WORLD_ORIGIN)),
+            Vector::ZERO,
+        );
+        world.physics.step();
+        world.physics.bodies[handle].sleep();
+        world.bodies[0].sleeping_since = Some(0);
+        world.step = RETURN_AFTER_STEPS;
+
+        let mut batch = world.begin_retirement(6_000).expect("eligible sleeping body");
+        let read = Cell([80, 80, 80]);
+        batch.dependencies.read_terrain_cell_at(read, false, world.terrain_block_revision(read));
+        world.terrain.insert(Voxel { cell: read, material_id: crate::material::STONE });
+        world.terrain_revision += 1;
+        world.terrain_block_revisions.insert(read.block(), world.terrain_revision);
+        batch.record_revision_change(retirement::ReadKind::Terrain, read.block(), world.terrain_revision);
+        let mut work = WorkBudget::new(1);
+        assert_eq!(
+            world.retirement_dependencies_valid_slice(&mut batch, &mut work),
+            retirement::DependencyValidation::Pending,
+        );
+        world.retirement_batch = Some(batch);
+
+        let first = world.state_hash();
+        assert_eq!(world.state_hash(), first);
     }
 }

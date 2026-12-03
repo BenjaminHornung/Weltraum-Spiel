@@ -1,0 +1,28 @@
+warning: unused import: `crate::geometry::ColliderHandle`
+  --> vendor\rapier-r03\crates\rapier3d\..\..\src\pipeline\physics_pipeline\substep.rs:11:5
+   |
+11 | use crate::geometry::ColliderHandle;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rapier3d` (lib) generated 1 warning (run `cargo fix --lib -p rapier3d` to apply 1 suggestion)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Schutt-1b\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 24.54s
+     Running unittests src\lib.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/schutt-1b-iter\release\deps\hestia_core-675c5196025101a5.exe)
+
+running 7 tests
+test physics::rubble_return_tests::fixed_return_with_32768_cells_completes_under_the_work_budget ... 32768 fixed return: step=29 commit_units=434 peak_work=5001
+ok
+test physics::rubble_return_tests::prepared_fixed_return_waits_for_a_flying_packet_to_clear_its_cell ... ok
+test physics::rubble_return_tests::return_footprint_invalidates_pending_raster_when_loose_occupancy_changes ... ok
+test physics::rubble_return_tests::return_footprint_reopens_for_a_new_local_fixed_cell_after_raster_starts ... ok
+test physics::rubble_return_tests::return_reserves_distinct_targets_before_its_last_exit_becomes_fixed ... ok
+test physics::rubble_return_tests::settled_body_returns_once_on_loose_ground_and_preserves_every_material ... I loose_support=false releases=1 returns=1 return_step=46 end=166 fixed_return_cells=75 loose_cells=0 hash=884f8a3751c4296b
+I loose_support=true releases=1 returns=1 return_step=46 end=166 fixed_return_cells=0 loose_cells=271 hash=f8e053db0d32e32d
+ok
+embedded return: 2 bodies, 350 initially overlapping cells; step=176, fixed=0, loose=350, lost=0
+test physics::rubble_return_tests::sleeping_bodies_embedded_in_two_fixed_layers_return_all_350_cells ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 182 filtered out; finished in 0.22s
+

@@ -663,11 +663,12 @@ fn pile(
     material_id: u8,
     slope_ppm: u32,
     landings_per_step: usize,
-) -> (Ground, usize, usize) {
+) -> (Ground, usize, usize, crate::rubble::SearchWork) {
     let mut ground = Ground::default();
     let mut launched = 0;
     let mut landed = 0;
     let mut wait = std::collections::VecDeque::new();
+    let mut searches = crate::rubble::SearchWork::default();
     let mut work = 0;
     let solid = |_| false;
     let mut last_input_step = 0;
@@ -679,7 +680,10 @@ fn pile(
         }
         let mut deposit_budget = budget / 3;
         while let Some((search, id)) = wait.front_mut() {
-            if ground.deposit(search, *id, 0, solid, |_| false, 0, crate::material::material(*id).repose_slope_squared_ppm().unwrap(), &mut deposit_budget).map(|p| p.cell).is_none() {
+            let placed = ground.deposit(search, *id, 0, solid, |_| false, 0,
+                crate::material::material(*id).repose_slope_squared_ppm().unwrap(), &mut deposit_budget);
+            searches.collect(search);
+            if placed.is_none() {
                 break;
             }
             wait.pop_front();
@@ -690,7 +694,18 @@ fn pile(
             while ground.material(site).is_some() {
                 site = site.offset(1, 1);
             }
-            if ground.deposit(&mut DepositSearch::new(site), material_id, 0, solid, |_| false, 0, slope_ppm, &mut deposit_budget).map(|p| p.cell).is_none() {
+            let mut search = DepositSearch::new(site);
+            let before = deposit_budget;
+            let prior_discards = searches.discarded_units;
+            let placed = ground.deposit(&mut search, material_id, 0, solid, |_| false, 0, slope_ppm, &mut deposit_budget);
+            searches.collect(&mut search);
+            if placed.is_none() {
+                // This fixture retries the source cell next step. Count any
+                // partial search it drops, including work outside a BFS.
+                if before != deposit_budget {
+                    searches.discarded += 1;
+                    searches.discarded_units = prior_discards + before - deposit_budget;
+                }
                 break;
             }
             landed += 1;
@@ -705,7 +720,7 @@ fn pile(
         assert_eq!(ground.len() + wait.len(), landed);
         work += BUDGET - budget;
         if landed == count && wait.is_empty() && ground.active_len() == 0 {
-            return (ground, step - last_input_step, work);
+            return (ground, step - last_input_step, work, searches);
         }
     }
     panic!("pile did not settle: held={} wait={} active={} work={work}", ground.len(), wait.len(), ground.active_len());
@@ -714,7 +729,7 @@ fn pile(
 #[test]
 fn point_source_drains_ten_thousand_cells() {
     let start = std::time::Instant::now();
-    let (ground, steps, work) = pile(10_000, STONE, slope(STONE), 8);
+    let (ground, steps, work, _) = pile(10_000, STONE, slope(STONE), 8);
     let elapsed = start.elapsed();
     assert_eq!(ground.len(), 10_000);
     assert_eq!(ground.active_len(), 0);
@@ -733,13 +748,16 @@ pub(crate) struct FlankMeasurement {
     pub(crate) pass: bool,
     steps: usize,
     work: usize,
+    searches_started: usize,
+    searches_discarded: usize,
+    discarded_units: usize,
     pub(crate) state_hash: String,
 }
 
 pub(crate) fn flank_fixture(id: u8) -> FlankMeasurement {
     let material = crate::material::material(id);
     let angle = material.repose_angle_deg.unwrap();
-    let (ground, steps, work) = pile(40_000, id, material.repose_slope_squared_ppm().unwrap(), 1);
+    let (ground, steps, work, searches) = pile(40_000, id, material.repose_slope_squared_ppm().unwrap(), 1);
     let mut column_top = BTreeMap::new();
     for Cell([x, y, z]) in ground.cells.keys() {
         column_top.entry((*x, *z)).and_modify(|top: &mut i32| *top = (*top).max(*y)).or_insert(*y);
@@ -766,7 +784,8 @@ pub(crate) fn flank_fixture(id: u8) -> FlankMeasurement {
     ground.hash_into(&mut hash);
     FlankMeasurement {
         material_id: id, angle_deg: angle, angles, radii, profiles, spread,
-        pass, steps, work, state_hash: hash.finish(),
+        pass, steps, work, searches_started: searches.started, searches_discarded: searches.discarded,
+        discarded_units: searches.discarded_units, state_hash: hash.finish(),
     }
 }
 
@@ -783,4 +802,73 @@ fn measure_eight_flanks() {
         println!("E profiles: material={id} heights={profiles:?}");
     }
     assert_eq!(failed, 0, "{failed} materials exceed the flank tolerance");
+}
+
+
+#[test]
+fn finite_floor_keeps_supported_negative_columns_and_sheds_ninety_nine_open_floor_cells() {
+    let supported = HashSet::from([(-20, -20), (-20, 20), (20, -20), (20, 20)]);
+    let mut unsupported = vec![(-21, -20), (21, -20), (20, 21), (-20, 21)];
+    unsupported.extend((100..195).map(|x| (x, 0)));
+    assert_eq!(unsupported.len(), 99);
+
+    let mut rubble = crate::rubble::Rubble::default();
+    for &(x, z) in &supported {
+        rubble.ground.insert(Cell([x, 0, z]), SAND);
+    }
+    for &(x, z) in &unsupported {
+        rubble.ground.insert(Cell([x, 0, z]), SAND);
+    }
+
+    let mut falling = 0;
+    let used = rubble.advance_with_floor_columns(
+        1,
+        0,
+        [0; 3],
+        |_| false,
+        |_| false,
+        |cell| supported.contains(&(cell.0[0], cell.0[2])),
+        slope,
+        BUDGET,
+        |change| {
+            if matches!(change, crate::rubble::RubbleChange::Falling { .. }) {
+                falling += 1;
+            }
+        },
+    );
+
+    assert!(used <= BUDGET);
+    assert_eq!(falling, 99);
+    assert_eq!(rubble.ground.len(), 4);
+    assert!(supported.iter().all(|&(x, z)| rubble.ground.material(Cell([x, 0, z])) == Some(SAND)));
+    assert!(unsupported.iter().all(|&(x, z)| rubble.ground.material(Cell([x, 0, z])).is_none()));
+    assert_eq!(rubble.packet_count(), 99);
+}
+
+#[test]
+fn n5_emergency_uses_nearest_free_cell_then_finite_floor_releases_it() {
+    let origin = Cell([-20, 0, 40]);
+    let mut ground = Ground::default();
+    ground.finite_floor_support = true;
+    let mut search = DepositSearch::new(origin);
+    let mut budget = BUDGET;
+    let emergency = ground.deposit(
+        &mut search,
+        SAND,
+        0,
+        |_| false,
+        |_| false,
+        120,
+        slope(SAND),
+        &mut budget,
+    ).expect("N5 places at the nearest free cell even without a floor column");
+    assert!(emergency.fallback);
+    assert_eq!(emergency.cell, origin);
+    assert_eq!(ground.material(origin), Some(SAND));
+
+    let mut changes = Vec::new();
+    let mut support_budget = BUDGET;
+    ground.advance(0, |_| false, |_| false, slope, &mut support_budget, |change| changes.push(change));
+    assert_eq!(ground.material(origin), None);
+    assert_eq!(changes, [GroundChange::Falling { cell: origin, material_id: SAND, cell_count: 1 }]);
 }

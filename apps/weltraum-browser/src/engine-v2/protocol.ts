@@ -4,7 +4,7 @@ import type { CoreChoice } from "./coreSelection";
 
 export type Cell = [number, number, number];
 export interface ImplicitLoss {
-  reason: "belowFloor";
+  reason: "belowFloor" | "outsideWorldSide";
   bodyId: number;
   positionM: [number, number, number];
   materialId: number;
@@ -94,6 +94,7 @@ interface MaterialBalanceRow {
 export interface StepReport {
   step: number;
   totalMs: number;
+  phaseTimings?: Record<string, number>;
   displayProjectionMs?: number;
   generateMs: number;
   applyMs: number;
@@ -168,7 +169,25 @@ export interface StepReport {
   flightPackets: number;
   depositedCellsTotal: number;
   looseWorkUnits: number;
+  looseColliderTileChanges?: number;
+  looseSleepingBodiesWoken?: number;
+  looseAwakeSleepTimersReset?: number;
+  emergencyDeposits?: { cell: [number, number, number]; materialId: number; cellCount: number }[];
+  depositSearchesStarted?: number;
+  depositSearchesDiscarded?: number;
+  depositDiscardedWorkUnits?: number;
+  retirementPreparationsStarted?: number;
+  retirementPreparationsDiscarded?: number;
+  retirementDiscardsByReason?: {
+    terrain: number; rubble: number; landingSurface: number; neighborMovedOrWoken: number; other: number;
+  };
+  retirementDiscardedWorkUnits?: number;
+  retirementBatchAgeSteps?: number;
+  retirementValidationMs?: number;
+  maxSleepingBodyAgeSteps?: number;
   oldestPacketWaitSteps: number;
+  completedPacketAgeSteps: number;
+  looseHistoryPending: boolean;
   bodyCells: number;
   /** Prepared fragments awaiting publication, included in bodyCells. */
   pendingImpactCells: number;

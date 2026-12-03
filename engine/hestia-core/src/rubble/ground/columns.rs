@@ -177,7 +177,7 @@ pub(super) fn start_if_unsupported(
     solid: &impl Fn(Cell) -> bool,
     body_occupied: &impl Fn(Cell) -> bool,
 ) -> bool {
-    if !is_top(ground, source) || source.0[1] <= floor_y {
+    if !is_top(ground, source) {
         return false;
     }
 
@@ -188,6 +188,24 @@ pub(super) fn start_if_unsupported(
             break;
         }
         bottom_y = below_y;
+    }
+
+    if ground.finite_floor_support
+        && bottom_y <= floor_y
+        && !supports_floor(ground, x, z, floor_y, solid, body_occupied)
+    {
+        ground.column_work = Some(ColumnWork::Fall {
+            x,
+            z,
+            bottom_y,
+            top_y: source_y,
+            next_y: bottom_y,
+            package: None,
+        });
+        return true;
+    }
+    if source_y <= floor_y {
+        return false;
     }
 
     let mut landing_y = bottom_y;
@@ -204,6 +222,20 @@ pub(super) fn start_if_unsupported(
     if distance == 0 {
         return false;
     }
+    if ground.finite_floor_support
+        && landing_y == floor_y
+        && !supports_floor(ground, x, z, floor_y, solid, body_occupied)
+    {
+        ground.column_work = Some(ColumnWork::Fall {
+            x,
+            z,
+            bottom_y,
+            top_y: source_y,
+            next_y: bottom_y,
+            package: None,
+        });
+        return true;
+    }
 
     ground.column_work = Some(if distance <= MAX_SAG_DISTANCE {
         ColumnWork::Sag { x, z, bottom_y, top_y: source_y, distance, paid: 0 }
@@ -211,6 +243,20 @@ pub(super) fn start_if_unsupported(
         ColumnWork::Fall { x, z, bottom_y, top_y: source_y, next_y: bottom_y, package: None }
     });
     true
+}
+
+fn supports_floor(
+    ground: &Ground,
+    x: i32,
+    z: i32,
+    floor_y: i32,
+    solid: &impl Fn(Cell) -> bool,
+    body_occupied: &impl Fn(Cell) -> bool,
+) -> bool {
+    floor_y.checked_sub(1).is_some_and(|support_y| {
+        let support = Cell([x, support_y, z]);
+        ground.occupied(support, solid) || body_occupied(support)
+    })
 }
 
 /// Pays for every changed cell across calls, then commits the small vertical operation atomically.
@@ -372,7 +418,9 @@ fn sag_clear(
         }
     }
     let support = Cell([x, landing_y - 1, z]);
-    landing_y == floor_y || ground.occupied(support, solid) || body_occupied(support)
+    (!ground.finite_floor_support && landing_y == floor_y)
+        || ground.occupied(support, solid)
+        || body_occupied(support)
 }
 
 fn sag_projection_tiles(x: i32, z: i32, bottom_y: i32, top_y: i32, distance: i32) -> BTreeSet<Cell> {

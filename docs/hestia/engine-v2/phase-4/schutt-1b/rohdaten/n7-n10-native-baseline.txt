@@ -1,0 +1,79 @@
+N7/N10 native baseline evidence
+===============================
+
+Build/source
+------------
+Base source: Schutt-Vorschau commit 3fed6c06409f9d0286bae9ba0fad52feede1666e.
+Harness: temporary instrumented clone at
+  engine/hestia-core/target-native-baseline/source
+Build: Windows x86_64-pc-windows-msvc, Rust 1.97.1, Release, --locked,
+  --features threads, Cargo offline. Isolated target directory:
+  engine/hestia-core/target-native-baseline/build
+The copied source was instrumented for this diagnosis; it is not a clean
+baseline checkout after instrumentation. No GPU measurements are included.
+Host CPU overlap with concurrent Phase 1 work was not isolated, so these rows
+are diagnostic only and are not calibrated timing results.
+
+Harness: physics::progress_tests::n10_f4_and_kugelfall_until_rest
+-----------------------------------------------------------------
+F4 input: World::city_view(DEFAULT_SEED, city-block.bin); submit at step 30
+  Sphere(center=[238,40,266], radius=10, impulse=2.0); one World::step per
+  step, cap 6000. Kugelfall input: Halle, DEFAULT_SEED, haufen_count=200;
+  steps 1..=7200, submitting Sphere(center=[28+9*(i%12),37,12+10*(i/12)],
+  radius=5, impulse=2.0) at steps 1,11,...,1191; one World::step per step.
+True rest required stable_steps>=120 and zero bodies, flight packets, active
+loose cells, release queue, connectivity, generation and impact work.
+
+scene       cap   first movement   true rest   bodies  packets  loose active  queue/connectivity/generation/impact  peak work  max wait age  max floor penetration  escaped / implicit lost  state hash
+F4          6000  60               none        118     3616     2887          0/0/0/0                             6000/6000  5645          0.000000 m              0 / 7                    c781572493d3a23f
+Kugelfall   7200  3                none          6     2355      346          0/0/0/0                             6000/6000  6823          0.703222 m            894 / 894                  36540fed41890c2d
+
+F4 underfloor packet source
+---------------------------
+At step 3457, seven one-cell STONE packets were created at x=207..210,
+z=260..263 and y=-0.013..-0.120 m. Their x/z columns contained STONE at each
+of y=0,1,2. Motion::new observed each packet already under floor with zero
+velocity, no active sweep and no previous-free cell. Instrumented
+publish_particle, publish_overload_packets, publish_impact_particle and
+record_particle emitted no matching source event. The remaining production
+creation path is ReturnBatch::Fall in rubble/return_queue.rs, populated by
+RubbleReturn::Fall from retirement::Rasterization's normal body-return path.
+This establishes an underfloor return on a filled floor column; it is distinct
+from an in-flight packet crossing a floor during its sweep.
+
+Closed-floor positive control: one-cell body at [10,80,10], downward velocity
+-18 m/s, on the Hall plate with 10-cell X/Z margin. It returned normally;
+finalY=0.24993035 m, body absent, maxClosedFloorDepth=0.028172 m, escaped=0.
+
+Kugelfall open-boundary body trace
+---------------------------------
+Hall plate footprint: x=[0,160), y=[0,2), z=[0,144) cells.
+Body 53 was already outside the z edge while above the plate: step 170
+center=(y=2.644 m,z=-0.039 m), step 190 center=(y=0.283 m,z=-0.460 m).
+At step 197 its envelope overlapped the plate edge from outside
+(z=[-0.653,0.494] m), while floor penetration remained 0. At step 198,
+1/32 material centers were under a filled plate column and measured floor
+depth reached 0.529327 m. At retirement step 216 the body was wholly outside
+the plate in z and 0/32 centers were under the plate. Across all 20 retired
+bodies in this 894-cell loss, each body was fully outside the plate's z edge
+at retirement. This loss is an open-side-boundary case; the transient
+step-198 overlap is an edge-entry path, not a top-down pass through a closed
+interior floor. Do not mix the 894 cells with closed-floor losses.
+
+Archived 87f242df F4 body losses
+--------------------------------
+Source: rohdaten/verluste-rx-87f242df.json; detailed events are from archived
+F4 repeat 1. Its source step stream records reports and edit kinds, but no
+body poses between retirement events, so the first floor contact/trajectory
+cannot be reconstructed from that stream alone.
+
+body  step  cells  material  reason       loss position (m)                X/Z cell  floor cells present
+170   294   757    9         belowFloor   (39.207970,-1.953341,31.839230)  (313,254) y=0,1
+171   1120  570    9         belowFloor   (36.260150,-2.344527,34.440020)  (290,275) y=0,1
+
+Archived city geometry is 512x128x512 at 0.125 m/cell. Both event columns are
+inside the x/z map and have fixed city voxels at y=0 and y=1; they are not
+outer-edge escapes. The archived endpoint evidence makes them closed-floor
+breach candidates, but does not prove a top-down crossing or exclude a large
+body's earlier side path. The current native body-envelope probe is still
+needed before changing rigid-body collision rules.

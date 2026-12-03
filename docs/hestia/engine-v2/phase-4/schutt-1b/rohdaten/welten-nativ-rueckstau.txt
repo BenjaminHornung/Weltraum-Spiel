@@ -1,0 +1,65 @@
+warning: unused import: `crate::geometry::ColliderHandle`
+  --> vendor\rapier-r03\crates\rapier3d\..\..\src\pipeline\physics_pipeline\substep.rs:11:5
+   |
+11 | use crate::geometry::ColliderHandle;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rapier3d` (lib) generated 1 warning (run `cargo fix --lib -p rapier3d` to apply 1 suggestion)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Schutt-1b\engine\hestia-core)
+warning: unused variable: `min_x`
+   --> src\retirement.rs:465:10
+    |
+465 |     let [min_x, min_y, min_z] = change.min_block.0;
+    |          ^^^^^ help: if this is intentional, prefix it with an underscore: `_min_x`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `terrain_global`, `rubble_global`, and `landing_global` are never read
+   --> src\retirement.rs:353:9
+    |
+352 | pub(crate) struct DependencyRevisionSources<'a> {
+    |                   ------------------------- fields in this struct
+353 |     pub terrain_global: u64,
+    |         ^^^^^^^^^^^^^^
+354 |     pub terrain: &'a dyn Fn(Cell) -> u64,
+355 |     pub rubble_global: u64,
+    |         ^^^^^^^^^^^^^
+356 |     pub rubble: &'a dyn Fn(Cell) -> u64,
+357 |     pub landing_global: u64,
+    |         ^^^^^^^^^^^^^^
+    |
+    = note: `DependencyRevisionSources` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `next_body_change_block` is never used
+   --> src\retirement.rs:464:15
+    |
+464 | pub(crate) fn next_body_change_block(change: RevisionChange, after: Option<Cell>) -> Option<Cell> {
+    |               ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `hestia-core` (lib test) generated 3 warnings (run `cargo fix --lib -p hestia-core --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 23.03s
+     Running unittests src\lib.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/schutt-1b-iter\release\deps\hestia_core-675c5196025101a5.exe)
+
+running 1 test
+F4 checkpoint=1800 awake=0 moving=0 bodies=93 flightPackets=3933 looseActive=818 sleepingAge=0 packetAge=1465 units=5638929 discarded=441787
+F4 pass=false step=3232 firstMovement=Some(60) quietSince=Some(3113) quietSteps=120 maxSleep=150 maxPacketAge=2523 discarded=543882 units=12805574 hash=4bb07645d7c8d5f1 material=[{"materialId":0,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":1,"initial":{"cells":2336168,"massKg":10950787.5},"fixed":{"cells":2331902,"massKg":10930790.625},"loose":{"cells":4266,"massKg":19996.875},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":2,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":3,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":4,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":5,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":6,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":7,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":8,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":9,"initial":{"cells":356852,"massKg":1672743.75},"fixed":{"cells":308008,"massKg":1443787.5},"loose":{"cells":47114,"massKg":220846.875},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":1730,"massKg":8109.375},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":10,"initial":{"cells":124002,"massKg":1901202.5390625},"fixed":{"cells":122986,"massKg":1885625.1953125},"loose":{"cells":1016,"massKg":15577.34375},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":11,"initial":{"cells":19884,"massKg":97089.84375},"fixed":{"cells":19884,"massKg":97089.84375},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":12,"initial":{"cells":36868,"massKg":129614.0625},"fixed":{"cells":36868,"massKg":129614.0625},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":13,"initial":{"cells":26296,"massKg":30815.625},"fixed":{"cells":23400,"massKg":27421.875},"loose":{"cells":2896,"massKg":3393.75},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":14,"initial":{"cells":45952,"massKg":206425.0},"fixed":{"cells":39787,"massKg":178730.6640625},"loose":{"cells":6165,"massKg":27694.3359375},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}}]
+F4 belowFloor=0 lostTotal=0 tileChanges=71327 wokenByTile=166 sleepTimersReset=597 discardReasons={"terrain":1,"rubble":0,"landingSurface":0,"neighborMovedOrWoken":4,"other":0}
+hall-spheres pass=false step=1864 firstMovement=Some(3) quietSince=Some(1745) quietSteps=120 maxSleep=111 maxPacketAge=1176 discarded=1049262 units=6664370 hash=ffcd2417d07ad477 material=[{"materialId":0,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":1,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":2,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":3,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":4,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":5,"initial":{"cells":100352,"massKg":352800.0},"fixed":{"cells":25073,"massKg":88147.265625},"loose":{"cells":57060,"massKg":200601.5625},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":17839,"massKg":62715.234375},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":380,"massKg":1335.9375}},{"materialId":6,"initial":{"cells":1152,"massKg":5850.0},"fixed":{"cells":668,"massKg":3392.1875},"loose":{"cells":484,"massKg":2457.8125},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":7,"initial":{"cells":46080,"massKg":198000.0},"fixed":{"cells":45342,"massKg":194828.90625},"loose":{"cells":738,"massKg":3171.09375},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":8,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":9,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":10,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":11,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":12,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":13,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}},{"materialId":14,"initial":{"cells":0,"massKg":0.0},"fixed":{"cells":0,"massKg":0.0},"loose":{"cells":0,"massKg":0.0},"bodies":{"cells":0,"massKg":0.0},"flight":{"cells":0,"massKg":0.0},"directRemoved":{"cells":0,"massKg":0.0},"unspawned":{"cells":0,"massKg":0.0},"implicitLost":{"cells":0,"massKg":0.0}}]
+hall-spheres belowFloor=0 lostTotal=380 tileChanges=55149 wokenByTile=149 sleepTimersReset=623 discardReasons={"terrain":3,"rubble":0,"landingSurface":0,"neighborMovedOrWoken":26,"other":0}
+
+thread 'physics::progress_tests::rubble_city_and_hall_until_rest' (48644) panicked at src\physics\progress_tests.rs:403:5:
+integrated native acceptance; see both scene results
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test physics::progress_tests::rubble_city_and_hall_until_rest ... FAILED
+
+failures:
+
+failures:
+    physics::progress_tests::rubble_city_and_hall_until_rest
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 185 filtered out; finished in 31.48s
+
+error: test failed, to rerun pass `--lib`

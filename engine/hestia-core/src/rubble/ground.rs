@@ -40,9 +40,13 @@ pub(crate) enum GroundChange {
 pub(crate) struct Ground {
     // Borrowed from the current retirement preparation only during a rubble slice.
     pub(crate) retirement_cells: Option<std::sync::Arc<crate::structure::BlockCellSet>>,
+    pub(crate) track_landing_changes: bool,
     // World enables collider accounting only while it advances rubble. Native ground
     // operations have no collider projection to reserve.
     pub(crate) project_colliders: bool,
+    // Production rubble calls provide the immutable initial floor-column mask.
+    // Direct Ground probes keep the historical unbounded floor semantics.
+    pub(super) finite_floor_support: bool,
     cells: HashMap<Cell, u8>,
     block_index: HashMap<Cell, LooseBlock>,
     material_counts: [usize; crate::material::COUNT],
@@ -70,6 +74,7 @@ pub(crate) struct Ground {
     landing_columns: BTreeSet<(i32, i32, i32)>,
     landing_revision: u64,
     landing_block_revisions: BTreeMap<Cell, u64>,
+    landing_revision_changes: VecDeque<(Cell, u64)>,
 }
 
 struct LooseBlock {
@@ -477,7 +482,11 @@ impl Ground {
             for bx in min_x..=max_x {
                 for by in min_y..=max_y {
                     for bz in min_z..=max_z {
-                        self.landing_block_revisions.insert(Cell([bx, by, bz]), self.landing_revision);
+                        let block = Cell([bx, by, bz]);
+                        self.landing_block_revisions.insert(block, self.landing_revision);
+                        if self.track_landing_changes {
+                            self.landing_revision_changes.push_back((block, self.landing_revision));
+                        }
                     }
                 }
             }
@@ -494,7 +503,11 @@ impl Ground {
             for bx in min_x..=max_x {
                 for by in min_y..=max_y {
                     for bz in min_z..=max_z {
-                        self.landing_block_revisions.insert(Cell([bx, by, bz]), self.landing_revision);
+                        let block = Cell([bx, by, bz]);
+                        self.landing_block_revisions.insert(block, self.landing_revision);
+                        if self.track_landing_changes {
+                            self.landing_revision_changes.push_back((block, self.landing_revision));
+                        }
                     }
                 }
             }
@@ -509,12 +522,16 @@ impl Ground {
         self.landing_columns.contains(&(x, z, y))
     }
 
-    pub(crate) fn landing_revision(&self) -> u64 {
-        self.landing_revision
-    }
-
     pub(crate) fn landing_block_revision(&self, block: Cell) -> u64 {
         self.landing_block_revisions.get(&block).copied().unwrap_or(0)
+    }
+
+    pub(crate) fn has_pending_landing_revision_changes(&self) -> bool {
+        !self.landing_revision_changes.is_empty()
+    }
+
+    pub(crate) fn pop_landing_revision_change(&mut self) -> Option<(Cell, u64)> {
+        self.landing_revision_changes.pop_front()
     }
 
     pub(crate) fn protects_landing_passage(&self, Cell([x, y, z]): Cell, terrain: &Terrain) -> bool {
@@ -698,6 +715,7 @@ impl Ground {
         for (block, revision) in &self.landing_block_revisions {
             hash.value(&(block, revision));
         }
+        hash.value(&self.landing_revision_changes);
     }
 
     pub(crate) fn insert(&mut self, cell: Cell, material_id: u8) {
@@ -887,6 +905,22 @@ impl Ground {
         self.cells.contains_key(&cell) || solid(cell)
     }
 
+    fn floor_supported(
+        &self,
+        x: i32,
+        z: i32,
+        floor_y: i32,
+        solid: &impl Fn(Cell) -> bool,
+        body_occupied: &impl Fn(Cell) -> bool,
+    ) -> bool {
+        if !self.finite_floor_support {
+            return true;
+        }
+        let Some(support_y) = floor_y.checked_sub(1) else { return false };
+        let support = Cell([x, support_y, z]);
+        self.occupied(support, solid) || body_occupied(support)
+    }
+
     fn enqueue(&mut self, cell: Cell) {
         if self.cells.contains_key(&cell) && self.queued.insert(cell) {
             self.active.push_back((self.next_ticket, cell));
@@ -933,7 +967,11 @@ impl Ground {
             if origin.0[1] < floor_y || self.occupied(origin, solid) || body_occupied(origin) {
                 return RunoutResult::Unsupported;
             }
-            if origin.0[1] > floor_y {
+            if origin.0[1] == floor_y {
+                if !self.floor_supported(origin.0[0], origin.0[2], floor_y, solid, body_occupied) {
+                    return RunoutResult::Unsupported;
+                }
+            } else if origin.0[1] > floor_y {
                 let below = origin.offset(1, -1);
                 runout.observe(below);
                 if !self.occupied(below, solid) && !body_occupied(below) {
@@ -967,10 +1005,11 @@ impl Ground {
         if cell.0[1] < floor_y || self.occupied(cell, solid) || body_occupied(cell) {
             return false;
         }
-        cell.0[1] == floor_y || {
-            let below = cell.offset(1, -1);
-            self.occupied(below, solid) || body_occupied(below)
+        if cell.0[1] == floor_y {
+            return self.floor_supported(cell.0[0], cell.0[2], floor_y, solid, body_occupied);
         }
+        let below = cell.offset(1, -1);
+        self.occupied(below, solid) || body_occupied(below)
     }
 
     fn review_runout_route(&self, runout: &mut Runout, budget: &mut usize) -> bool {
@@ -1069,7 +1108,19 @@ impl Ground {
         if runout.complete {
             return RunoutResult::Placed { cell: runout.cursor, hops: runout.hops };
         }
-        if runout.cursor.0[1] <= floor_y {
+        if runout.cursor.0[1] < floor_y {
+            if self.finite_floor_support {
+                return RunoutResult::Unsupported;
+            }
+            runout.complete = true;
+            return RunoutResult::Placed { cell: runout.cursor, hops: runout.hops };
+        }
+        if runout.cursor.0[1] == floor_y {
+            if !self.floor_supported(
+                runout.cursor.0[0], runout.cursor.0[2], floor_y, solid, body_occupied,
+            ) {
+                return RunoutResult::Unsupported;
+            }
             runout.complete = true;
             return RunoutResult::Placed { cell: runout.cursor, hops: runout.hops };
         }
@@ -1182,6 +1233,13 @@ impl Ground {
                     continue;
                 }
             }
+            if probe.0[1] <= floor_y
+                && !self.floor_supported(probe.0[0], probe.0[2], floor_y, solid, body_occupied)
+            {
+                runout.probe = None;
+                runout.direction += 1;
+                continue;
+            }
             if probe.0[1] < y {
                 let rise = (i64::from(y) - i64::from(probe.0[1]) + 1) as u64;
                 let distance_sq = (dx * dx + dz * dz) as u64;
@@ -1254,7 +1312,7 @@ impl Ground {
                 continue;
             }
             let supported = if cell.0[1] == floor_y {
-                true
+                self.floor_supported(cell.0[0], cell.0[2], floor_y, solid, body_occupied)
             } else {
                 let below = Cell([cell.0[0], cell.0[1] - 1, cell.0[2]]);
                 self.material(below).is_some() || solid(below) || body_occupied(below)
@@ -1440,8 +1498,11 @@ impl Ground {
                     if self.material(cell).is_some() || body_occupied(cell) || solid(cell) {
                         return true;
                     }
-                    if cell.0[1] <= floor_y {
+                    if cell.0[1] < floor_y {
                         return false;
+                    }
+                    if cell.0[1] == floor_y {
+                        return !self.floor_supported(cell.0[0], cell.0[2], floor_y, &solid, &body_occupied);
                     }
                     let below = cell.offset(1, -1);
                     !self.occupied(below, &solid) && !body_occupied(below)

@@ -22,6 +22,9 @@ impl LoadFailure {
 
 #[derive(Clone, Copy)]
 enum LoadPhase {
+    FloorColumns,
+    FloorRectangles,
+    FloorColliders,
     Seeds,
     Standing,
     SettlementSeeds,
@@ -39,6 +42,12 @@ enum LoadPhase {
 pub(crate) struct WorldLoader {
     pub(super) config: WorldConfig,
     pub(super) terrain: Terrain,
+    pub(super) floor_columns: super::FloorColumns,
+    floor_key_cursor: usize,
+    floor_row_cursor: Option<i32>,
+    floor_active_rectangles: BTreeMap<(i32, i32), i32>,
+    floor_rectangles: Vec<super::FloorRectangle>,
+    floor_rectangle_cursor: usize,
     pub(super) haufen: Option<Haufen>,
     pub(super) structure_regions: Option<StructureRegions>,
     pub(super) physics: PhysicsWorld,
@@ -73,6 +82,7 @@ impl WorldLoader {
         let validation = Some(StabilitySearch::pending(config.seed));
         let mut physics = PhysicsWorld::new();
         physics.integration_parameters.dt = 1.0 / 60.0;
+        let floor_columns = super::FloorColumns::new();
         let mut unspawned_stock = Stock::default();
         if let Some(haufen) = &haufen {
             for cells in &haufen.stock {
@@ -88,6 +98,12 @@ impl WorldLoader {
         Self {
             config,
             terrain,
+            floor_columns,
+            floor_key_cursor: 0,
+            floor_row_cursor: None,
+            floor_active_rectangles: BTreeMap::new(),
+            floor_rectangles: Vec::new(),
+            floor_rectangle_cursor: 0,
             haufen,
             structure_regions,
             physics,
@@ -102,7 +118,7 @@ impl WorldLoader {
             settle,
             separation: Separation::default(),
             settlement_seeds: SearchSeeds::default(),
-            phase: LoadPhase::Seeds,
+            phase: LoadPhase::FloorColumns,
             cursor: 0,
             credit: 0,
             rejected: None,
@@ -158,6 +174,24 @@ impl WorldLoader {
         loop {
             let started = now_ms();
             match self.phase {
+                LoadPhase::FloorColumns => {
+                    if !self.capture_floor_columns(work) {
+                        return Ok(false);
+                    }
+                    self.transition(LoadPhase::FloorRectangles);
+                }
+                LoadPhase::FloorRectangles => {
+                    if !self.mesh_floor_rectangles(work) {
+                        return Ok(false);
+                    }
+                    self.transition(LoadPhase::FloorColliders);
+                }
+                LoadPhase::FloorColliders => {
+                    if !self.install_floor_colliders(work) {
+                        return Ok(false);
+                    }
+                    self.transition(LoadPhase::Seeds);
+                }
                 LoadPhase::Seeds => {
                     let complete = self.scan_seeds(work, false);
                     self.timings.structure_preparation_ms += now_ms() - started;
@@ -280,6 +314,88 @@ impl WorldLoader {
     fn transition(&mut self, phase: LoadPhase) {
         self.phase = phase;
         self.cursor = 0;
+    }
+
+    fn capture_floor_columns(&mut self, work: &mut WorkBudget) -> bool {
+        const BLOCK_SCAN_UNITS: usize = (WIDTH * WIDTH) as usize / 32;
+        while let Some(&key) = self.keys.get(self.floor_key_cursor) {
+            self.floor_key_cursor += 1;
+            if key.0[1] != 0 {
+                if !self.pay(1, work) {
+                    self.floor_key_cursor -= 1;
+                    return false;
+                }
+                continue;
+            }
+            if !self.pay(BLOCK_SCAN_UNITS, work) {
+                self.floor_key_cursor -= 1;
+                return false;
+            }
+            for local_z in 0..WIDTH as usize {
+                let start = local_z * (WIDTH * WIDTH) as usize;
+                for cell in self.terrain.block_cells_in(key, start..start + WIDTH as usize) {
+                    self.floor_columns.insert(cell.0[0], cell.0[2]);
+                }
+            }
+        }
+        true
+    }
+
+    fn mesh_floor_rectangles(&mut self, work: &mut WorkBudget) -> bool {
+        if self.floor_row_cursor.is_none() {
+            let Some([min_x, min_z, max_x, max_z]) = self.floor_columns.bounds else {
+                self.floor_row_cursor = Some(0);
+                return true;
+            };
+            if self.floor_columns.is_full_rectangle() {
+                if !work.try_charge(1) {
+                    return false;
+                }
+                self.floor_rectangles.push(super::FloorRectangle { min_x, max_x, min_z, max_z });
+                self.floor_row_cursor = Some(max_z + 1);
+                return true;
+            }
+            self.floor_row_cursor = Some(min_z);
+        }
+        let Some([min_x, _min_z, max_x, max_z]) = self.floor_columns.bounds else { return true };
+        let mut z = self.floor_row_cursor.unwrap();
+        while z < max_z {
+            let row_units = ((max_x - min_x) as usize).div_ceil(32).max(1);
+            if !self.pay(row_units, work) {
+                return false;
+            }
+            let runs = self.floor_columns.row_runs(z, min_x, max_x);
+            let mut next = BTreeMap::new();
+            for run in runs {
+                next.insert(run, self.floor_active_rectangles.remove(&run).unwrap_or(z));
+            }
+            for ((run_start, run_end), first_z) in std::mem::take(&mut self.floor_active_rectangles) {
+                self.floor_rectangles.push(super::FloorRectangle {
+                    min_x: run_start, max_x: run_end, min_z: first_z, max_z: z,
+                });
+            }
+            self.floor_active_rectangles = next;
+            z += 1;
+            self.floor_row_cursor = Some(z);
+        }
+        for ((run_start, run_end), first_z) in std::mem::take(&mut self.floor_active_rectangles) {
+            self.floor_rectangles.push(super::FloorRectangle {
+                min_x: run_start, max_x: run_end, min_z: first_z, max_z,
+            });
+        }
+        self.floor_row_cursor = Some(max_z + 1);
+        true
+    }
+
+    fn install_floor_colliders(&mut self, work: &mut WorkBudget) -> bool {
+        while let Some(&rectangle) = self.floor_rectangles.get(self.floor_rectangle_cursor) {
+            if !work.try_charge(1) {
+                return false;
+            }
+            rectangle.install(&mut self.physics);
+            self.floor_rectangle_cursor += 1;
+        }
+        true
     }
 
     fn scan_seeds(&mut self, work: &mut WorkBudget, checked: bool) -> bool {
@@ -424,6 +540,88 @@ mod tests {
         }
         terrain.insert(Voxel { cell: Cell([16, 8, 0]), material_id: 1 });
         terrain
+    }
+
+    #[test]
+    fn perforated_floor_capture_mesh_and_install_progress_with_one_unit_slices() {
+        let mut terrain = Terrain::default();
+        for x in 4..8 {
+            for z in 4..8 {
+                if (x, z) != (6, 6) {
+                    terrain.insert_ground(Voxel { cell: Cell([x, 0, z]), material_id: 1 });
+                }
+            }
+        }
+        terrain.insert(Voxel { cell: Cell([4, 16, 4]), material_id: 1 });
+        let mut loader = WorldLoader::new(config(), terrain, None, false, now_ms());
+
+        let mut capture_slices = 0;
+        loop {
+            let mut work = WorkBudget::new(1);
+            let complete = loader.capture_floor_columns(&mut work);
+            assert!(work.used() <= 1);
+            capture_slices += 1;
+            if complete {
+                break;
+            }
+            assert_eq!(work.used(), 1, "floor capture must spend each one-unit slice");
+            assert!(capture_slices < 16, "floor capture must resume its partial block scan");
+        }
+        assert_eq!(capture_slices, 9, "one floor block scan plus one skipped upper block");
+        assert!(loader.floor_columns.contains(Cell([4, 0, 4])));
+        assert!(!loader.floor_columns.contains(Cell([6, 0, 6])));
+        assert!(!loader.floor_columns.contains(Cell([8, 0, 4])));
+
+        let mut mesh_slices = 0;
+        loop {
+            let mut work = WorkBudget::new(1);
+            if loader.mesh_floor_rectangles(&mut work) {
+                mesh_slices += 1;
+                break;
+            }
+            assert_eq!(work.used(), 1, "row meshing must retain partial work credit");
+            mesh_slices += 1;
+            assert!(mesh_slices < 8, "perforated floor row cursor must resume");
+        }
+        assert_eq!(mesh_slices, 4);
+        assert_eq!(loader.floor_rectangles.len(), 4, "the central opening stays open");
+
+        let mut install_slices = 0;
+        loop {
+            let mut work = WorkBudget::new(1);
+            if loader.install_floor_colliders(&mut work) {
+                install_slices += 1;
+                break;
+            }
+            assert_eq!(work.used(), 1);
+            install_slices += 1;
+            assert!(install_slices < 8);
+        }
+        assert_eq!(install_slices, 4);
+        assert_eq!(loader.physics.colliders.len(), 4);
+    }
+
+    #[test]
+    fn floor_capture_and_cuboids_preserve_negative_columns_and_open_neighbors() {
+        let mut terrain = Terrain::default();
+        for cell in [Cell([-20, 0, -20]), Cell([-19, 0, -20]), Cell([20, 0, 20])] {
+            terrain.insert_ground(Voxel { cell, material_id: 1 });
+        }
+        let mut loader = WorldLoader::new(config(), terrain, None, false, now_ms());
+        assert!(loader.capture_floor_columns(&mut WorkBudget::new(100)));
+
+        assert!(loader.floor_columns.contains(Cell([-20, 0, -20])));
+        assert!(loader.floor_columns.contains(Cell([-19, 0, -20])));
+        assert!(loader.floor_columns.contains(Cell([20, 0, 20])));
+        assert!(!loader.floor_columns.contains(Cell([-21, 0, -20])));
+        assert!(!loader.floor_columns.contains(Cell([-20, 0, -19])));
+        assert_eq!(loader.floor_columns.bounds, Some([-20, -20, 21, 21]));
+        assert_eq!(loader.floor_columns.row_runs(-20, -21, -18), [(-20, -18)]);
+
+        assert!(loader.mesh_floor_rectangles(&mut WorkBudget::new(1_000)));
+        assert_eq!(loader.floor_rectangles.len(), 2);
+        assert!(loader.install_floor_colliders(&mut WorkBudget::new(10)));
+        assert_eq!(loader.physics.colliders.len(), 2);
     }
 
     fn config() -> WorldConfig {

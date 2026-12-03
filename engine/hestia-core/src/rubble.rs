@@ -203,7 +203,12 @@ impl Rubble {
         let material_id = cargo.material_id;
         // On the world floor no downhill step exists. Pay for the occupancy
         // check and publish immediately when the landing cell is free.
-        if origin.0[1] == floor_y && *left > 0 {
+        let floor_supported = !self.ground.finite_floor_support
+            || floor_y.checked_sub(1).is_some_and(|support_y| {
+                let support = Cell([origin.0[0], support_y, origin.0[2]]);
+                solid(support) || body_occupied(support)
+            });
+        if origin.0[1] == floor_y && floor_supported && *left > 0 {
             *left -= 1;
             if self.ground.material(origin).is_none() && !solid(origin) && !body_occupied(origin)
                 && !self.ground.write_reserved(origin)
@@ -322,8 +327,51 @@ impl Rubble {
         body_occupied: impl Fn(Cell) -> bool,
         slope_squared_ppm: impl Fn(u8) -> u32,
         budget: usize,
+        emit: impl FnMut(RubbleChange),
+    ) -> usize {
+        self.advance_inner(
+            step, floor_y, acceleration, solid, body_occupied, None, slope_squared_ppm, budget, emit,
+        )
+    }
+
+    pub(crate) fn advance_with_floor_columns(
+        &mut self,
+        step: u64,
+        floor_y: i32,
+        acceleration: [i64; 3],
+        solid: impl Fn(Cell) -> bool,
+        body_occupied: impl Fn(Cell) -> bool,
+        floor_column: impl Fn(Cell) -> bool,
+        slope_squared_ppm: impl Fn(u8) -> u32,
+        budget: usize,
+        emit: impl FnMut(RubbleChange),
+    ) -> usize {
+        self.advance_inner(
+            step, floor_y, acceleration, solid, body_occupied, Some(&floor_column), slope_squared_ppm, budget, emit,
+        )
+    }
+
+    fn advance_inner(
+        &mut self,
+        step: u64,
+        floor_y: i32,
+        acceleration: [i64; 3],
+        solid: impl Fn(Cell) -> bool,
+        body_occupied: impl Fn(Cell) -> bool,
+        floor_column: Option<&dyn Fn(Cell) -> bool>,
+        slope_squared_ppm: impl Fn(u8) -> u32,
+        budget: usize,
         mut emit: impl FnMut(RubbleChange),
     ) -> usize {
+        self.ground.finite_floor_support = floor_column.is_some();
+        let floor_support = |cell: Cell| {
+            let Some(floor_column) = floor_column else { return false };
+            floor_column(Cell([cell.0[0], 0, cell.0[2]]))
+        };
+        let ground_solid = |cell: Cell| {
+            solid(cell)
+                || (floor_y.checked_sub(1) == Some(cell.0[1]) && floor_support(cell))
+        };
         let mut left = budget;
         self.ground.begin_runout_cache_slice();
         let oldest = self.waiting_search_revisions.oldest_or(self.ground.current_search_revision());
@@ -342,29 +390,30 @@ impl Rubble {
         if self.returning_cells > 0 && left > 0 {
             let offered = (left / 3).max(1);
             let mut share = offered;
-            self.advance_returns(step, floor_y, &solid, &body_occupied, &slope_squared_ppm, &mut share, &mut emit);
+            self.advance_returns(step, floor_y, &ground_solid, &body_occupied, &slope_squared_ppm, &mut share, &mut emit);
             left -= offered - share;
         }
         let has_packets = self.packet_count() != 0;
         let mut ground_share = if has_packets { left / 3 } else { left };
         let offered = ground_share;
-        self.advance_ground(step, floor_y, &solid, &body_occupied, &slope_squared_ppm, &mut ground_share, &mut emit);
+        self.advance_ground(step, floor_y, &ground_solid, &body_occupied, &slope_squared_ppm, &mut ground_share, &mut emit);
         left -= offered - ground_share;
 
         let mut flight_share = if self.waiting.items.is_empty() { left } else { left.div_ceil(2) };
         let offered = flight_share;
-        self.advance_flight(step, floor_y, acceleration, &solid, &body_occupied, &slope_squared_ppm, &mut flight_share, &mut emit);
+        self.advance_flight(step, floor_y, acceleration, &solid, &ground_solid, &body_occupied, floor_column, &slope_squared_ppm, &mut flight_share, &mut emit);
         left -= offered - flight_share;
 
-        self.advance_deposits(step, floor_y, &solid, &body_occupied, &slope_squared_ppm, &mut left, &mut emit);
-        self.advance_flight(step, floor_y, acceleration, &solid, &body_occupied, &slope_squared_ppm, &mut left, &mut emit);
-        self.advance_ground(step, floor_y, &solid, &body_occupied, &slope_squared_ppm, &mut left, &mut emit);
+        self.advance_deposits(step, floor_y, &ground_solid, &body_occupied, &slope_squared_ppm, &mut left, &mut emit);
+        self.advance_flight(step, floor_y, acceleration, &solid, &ground_solid, &body_occupied, floor_column, &slope_squared_ppm, &mut left, &mut emit);
+        self.advance_ground(step, floor_y, &ground_solid, &body_occupied, &slope_squared_ppm, &mut left, &mut emit);
         let oldest = self.waiting_search_revisions.oldest_or(self.ground.current_search_revision());
         self.ground.prune_search_changes_before(oldest, &mut left);
         if self.ground.has_pending_fixed_changes() {
             let oldest = self.waiting_fixed_revisions.oldest_or(self.ground.fixed_added_revision());
             self.ground.prune_fixed_added_before(oldest);
         }
+        self.ground.finite_floor_support = false;
         self.ground.end_runout_cache_slice();
         budget - left
     }
@@ -405,7 +454,9 @@ impl Rubble {
         floor_y: i32,
         acceleration: [i64; 3],
         solid: &impl Fn(Cell) -> bool,
+        deposit_solid: &impl Fn(Cell) -> bool,
         body_occupied: &impl Fn(Cell) -> bool,
+        floor_column: Option<&dyn Fn(Cell) -> bool>,
         slope: &impl Fn(u8) -> u32,
         left: &mut usize,
         emit: &mut impl FnMut(RubbleChange),
@@ -425,7 +476,7 @@ impl Rubble {
             *left -= 1;
             self.prefer_sweep = !resume;
             let current = packet.motion.current_cell();
-            let result = packet.motion.advance(floor_y, acceleration, |cell| {
+            let result = packet.motion.advance(floor_y, acceleration, floor_column, |cell| {
                 solid(cell) || self.ground.material(cell).is_some()
             });
             let still_flying = matches!(result, Advance::Flying | Advance::Pending);
@@ -451,7 +502,7 @@ impl Rubble {
                             landings.multi_cell_count += 1;
                         }
                     }
-                    self.land_or_place(packet.cargo, origin, step, floor_y, solid, body_occupied, slope, left, emit);
+                    self.land_or_place(packet.cargo, origin, step, floor_y, deposit_solid, body_occupied, slope, left, emit);
                 }
                 Advance::BelowFloor => {
                     let Cargo { cells, material_id, .. } = packet.cargo;

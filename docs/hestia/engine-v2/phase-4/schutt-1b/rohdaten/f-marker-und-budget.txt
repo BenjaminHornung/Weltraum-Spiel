@@ -1,0 +1,9 @@
+3151ED1E0E2AA730C1CCFC776373E83DC4D105BAA38E3E484017992E07026108
+
+running 1 test
+20 radius-16 spheres and 100000 overload cells: drained at step 70, peak work 5997/6000
+F completed in step 70, peak work 5997, loose markers directly removed 0, lateral loss sites {(24, 320), (24, 360), (24, 400), (24, 440), (64, 320), (64, 360), (64, 400), (64, 440), (104, 320), (104, 360), (104, 400), (104, 440), (144, 320), (144, 360), (144, 400), (144, 440), (184, 320), (184, 360), (184, 400), (184, 440)}
+test physics::edits::rubble_edit_tests::twenty_radius_sixteen_edits_share_the_world_budget_with_100000_overload_cells ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 195 filtered out; finished in 0.47s
+

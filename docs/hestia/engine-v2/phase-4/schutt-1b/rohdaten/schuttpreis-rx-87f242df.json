@@ -1,0 +1,308 @@
+{
+  "revision": "87f242df3b681b92a60a9c81cc853740ce4aac26",
+  "activeSteps": 70218,
+  "median": 0.8006042314079953,
+  "p99": 3.0000001192092896,
+  "runs": [
+    {
+      "scene": "F1",
+      "repeat": 1,
+      "source": "rx/F1/simd-6t-1.steps.json.gz",
+      "steps": 139,
+      "units": 15947,
+      "ms": 22.290000021457672,
+      "median": 1.296296274220502,
+      "p99": 15.000000596046448
+    },
+    {
+      "scene": "F1",
+      "repeat": 2,
+      "source": "rx/F1/simd-6t-2.steps.json.gz",
+      "steps": 139,
+      "units": 15947,
+      "ms": 20.849999994039536,
+      "median": 1.1688312152763465,
+      "p99": 9.999990463256836
+    },
+    {
+      "scene": "F1",
+      "repeat": 3,
+      "source": "nachmessung-rest/F1/simd-6t-3.steps.json.gz",
+      "steps": 139,
+      "units": 15947,
+      "ms": 22.35000006854534,
+      "median": 1.2962963845994737,
+      "p99": 9.999990463256836
+    },
+    {
+      "scene": "F2",
+      "repeat": 1,
+      "source": "rx/F2/simd-6t-1.steps.json.gz",
+      "steps": 407,
+      "units": 102083,
+      "ms": 158.9900000244379,
+      "median": 1.6532257920311344,
+      "p99": 6.440677969469189
+    },
+    {
+      "scene": "F2",
+      "repeat": 2,
+      "source": "rx/F2/simd-6t-2.steps.json.gz",
+      "steps": 407,
+      "units": 102083,
+      "ms": 161.19000020623207,
+      "median": 1.6532257920311344,
+      "p99": 5.000010132789612
+    },
+    {
+      "scene": "F2",
+      "repeat": 3,
+      "source": "nachmessung-rest/F2/simd-6t-3.steps.json.gz",
+      "steps": 407,
+      "units": 102083,
+      "ms": 162.94499999284744,
+      "median": 1.7361111111111112,
+      "p99": 6.525423735548547
+    },
+    {
+      "scene": "F3",
+      "repeat": 1,
+      "source": "rx/F3/simd-6t-1.steps.json.gz",
+      "steps": 259,
+      "units": 10458,
+      "ms": 18.76000003516674,
+      "median": 2.08333320915699,
+      "p99": 6.666666517655055
+    },
+    {
+      "scene": "F3",
+      "repeat": 2,
+      "source": "rx/F3/simd-6t-2.steps.json.gz",
+      "steps": 259,
+      "units": 10458,
+      "ms": 18.68999983370304,
+      "median": 2.0833338300387063,
+      "p99": 9.285714477300644
+    },
+    {
+      "scene": "F3",
+      "repeat": 3,
+      "source": "nachmessung-rest/F3/simd-6t-3.steps.json.gz",
+      "steps": 259,
+      "units": 10458,
+      "ms": 19.945000126957893,
+      "median": 2.2916669646898904,
+      "p99": 9.464285735573087
+    },
+    {
+      "scene": "F4",
+      "repeat": 1,
+      "source": "nachmessung/F4/simd-6t-1.steps.json.gz",
+      "steps": 7147,
+      "units": 15371301,
+      "ms": 10522.969999656081,
+      "median": 0.7449664375525993,
+      "p99": 1.9327731443052532
+    },
+    {
+      "scene": "F4",
+      "repeat": 2,
+      "source": "nachmessung-rest/F4/simd-6t-2.steps.json.gz",
+      "steps": 7143,
+      "units": 15356381,
+      "ms": 11657.56000135839,
+      "median": 0.8333333357861994,
+      "p99": 2.1193415662388744
+    },
+    {
+      "scene": "F4",
+      "repeat": 3,
+      "source": "nachmessung-rest/F4/simd-6t-3.steps.json.gz",
+      "steps": 7147,
+      "units": 15371301,
+      "ms": 11403.584999546409,
+      "median": 0.8127571930610594,
+      "p99": 2.181818268515847
+    },
+    {
+      "scene": "F5",
+      "repeat": 1,
+      "source": "rx/F5/simd-6t-1.steps.json.gz",
+      "steps": 479,
+      "units": 678938,
+      "ms": 869.2800000458956,
+      "median": 1.4504504633379411,
+      "p99": 5.000002682209015
+    },
+    {
+      "scene": "F5",
+      "repeat": 2,
+      "source": "nachmessung-rest/F5/simd-6t-2.steps.json.gz",
+      "steps": 479,
+      "units": 678938,
+      "ms": 899.5849999189377,
+      "median": 1.4740866604961373,
+      "p99": 4.999995231628418
+    },
+    {
+      "scene": "F5",
+      "repeat": 3,
+      "source": "nachmessung-rest/F5/simd-6t-3.steps.json.gz",
+      "steps": 479,
+      "units": 678938,
+      "ms": 876.5650000423193,
+      "median": 1.461418550272798,
+      "p99": 4.999995231628418
+    },
+    {
+      "scene": "F6",
+      "repeat": 1,
+      "source": "rx/F6/simd-6t-1.steps.json.gz",
+      "steps": 323,
+      "units": 108779,
+      "ms": 132.39500001072884,
+      "median": 1.2171052788433276,
+      "p99": 2.6190475654349754
+    },
+    {
+      "scene": "F6",
+      "repeat": 2,
+      "source": "nachmessung-rest/F6/simd-6t-2.steps.json.gz",
+      "steps": 323,
+      "units": 108779,
+      "ms": 132.97499999403954,
+      "median": 1.2500000496705372,
+      "p99": 2.735848977880658
+    },
+    {
+      "scene": "F6",
+      "repeat": 3,
+      "source": "nachmessung-rest/F6/simd-6t-3.steps.json.gz",
+      "steps": 323,
+      "units": 108779,
+      "ms": 127.32499998807907,
+      "median": 1.1920529781587865,
+      "p99": 3.8461536169052124
+    },
+    {
+      "scene": "hall-spheres",
+      "repeat": 1,
+      "source": "nachmessung/hall-spheres/simd-6t-1.steps.json.gz",
+      "steps": 7198,
+      "units": 23493454,
+      "ms": 11602.620000004768,
+      "median": 0.5171255848406144,
+      "p99": 1.6666668048803357
+    },
+    {
+      "scene": "hall-spheres",
+      "repeat": 2,
+      "source": "nachmessung-rest/hall-spheres/simd-6t-2.steps.json.gz",
+      "steps": 7202,
+      "units": 23497826,
+      "ms": 12632.994999811053,
+      "median": 0.5591098763183361,
+      "p99": 1.8604651280080697
+    },
+    {
+      "scene": "hall-spheres",
+      "repeat": 3,
+      "source": "nachmessung-rest/hall-spheres/simd-6t-3.steps.json.gz",
+      "steps": 7202,
+      "units": 23497826,
+      "ms": 12585.109999909997,
+      "median": 0.5672514612911738,
+      "p99": 1.7090909047560259
+    },
+    {
+      "scene": "sphere-burst",
+      "repeat": 1,
+      "source": "rx/sphere-burst/simd-6t-1.steps.json.gz",
+      "steps": 411,
+      "units": 482058,
+      "ms": 501.93999992311,
+      "median": 1.0095294864494364,
+      "p99": 2.931034256672037
+    },
+    {
+      "scene": "sphere-burst",
+      "repeat": 2,
+      "source": "nachmessung-rest/sphere-burst/simd-6t-2.steps.json.gz",
+      "steps": 411,
+      "units": 482058,
+      "ms": 558.4499998241663,
+      "median": 1.0920148135996697,
+      "p99": 2.758620627995195
+    },
+    {
+      "scene": "sphere-burst",
+      "repeat": 3,
+      "source": "nachmessung-rest/sphere-burst/simd-6t-3.steps.json.gz",
+      "steps": 411,
+      "units": 482058,
+      "ms": 537.5449999570847,
+      "median": 1.0516701542261,
+      "p99": 2.0689655994546823
+    },
+    {
+      "scene": "hall-roof-cuts",
+      "repeat": 1,
+      "source": "nachmessung/hall-roof-cuts/simd-6t-1.steps.json.gz",
+      "steps": 6913,
+      "units": 22367355,
+      "ms": 17245.71500042081,
+      "median": 0.8114919376869997,
+      "p99": 1.5742607534893098
+    },
+    {
+      "scene": "hall-roof-cuts",
+      "repeat": 2,
+      "source": "nachmessung-rest/hall-roof-cuts/simd-6t-2.steps.json.gz",
+      "steps": 6912,
+      "units": 22364378,
+      "ms": 18144.63999916613,
+      "median": 0.8534946258590427,
+      "p99": 1.704312111317989
+    },
+    {
+      "scene": "hall-roof-cuts",
+      "repeat": 3,
+      "source": "nachmessung-rest/hall-roof-cuts/simd-6t-3.steps.json.gz",
+      "steps": 6913,
+      "units": 22367355,
+      "ms": 18209.059999614954,
+      "median": 0.8613861433350214,
+      "p99": 1.7174432497013141
+    },
+    {
+      "scene": "hall-roof",
+      "repeat": 1,
+      "source": "ruhe-korrektur/hall-roof/simd-6t-1.steps.json.gz",
+      "steps": 129,
+      "units": 42387,
+      "ms": 32.019999876618385,
+      "median": 3.0000001192092896,
+      "p99": 14.999985694885254
+    },
+    {
+      "scene": "hall-roof",
+      "repeat": 2,
+      "source": "ruhe-korrektur/hall-roof/simd-6t-2.steps.json.gz",
+      "steps": 129,
+      "units": 42387,
+      "ms": 30.554999992251396,
+      "median": 3.0000001192092896,
+      "p99": 13.240740806968123
+    },
+    {
+      "scene": "hall-roof",
+      "repeat": 3,
+      "source": "ruhe-korrektur/hall-roof/simd-6t-3.steps.json.gz",
+      "steps": 129,
+      "units": 42387,
+      "ms": 29.314999982714653,
+      "median": 3.4999996423721313,
+      "p99": 14.814814759625328
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+Schutt 1b N9 Notablage-Tarifversuch
+Datum: 2026-12-03
+Status: Faktor 8 verworfen; nur Rohdatenablage, keine Codeänderung.
+
+## Messaufbau
+
+Native Release-Probe aus einer frischen Temp-Kopie des damals integrierten, aber
+dirty Shared-Worktrees. Repo-HEAD war `605e6011d89ecfae41335dba02bbfebbc4a07e06`;
+der Test basiert auf der Working-Tree-Kopie, nicht auf einem sauberen HEAD. Die
+unveränderte Eingabedatei `rubble/ground.rs` hatte beim Kopieren SHA-256
+`BB9ED938F939A8D99CC1C9B3A15F7C80F34A2D1E71CA4061B588E8E43C37AD9C`.
+Temp-Verzeichnis: `Integration-1-Werkzeuge/tmp/schutt-1b-n9-current-20261203`.
+Release-Testbinary der B-Probe SHA-256
+`37351D7488762CF54A6F35DCE9382D2533DE581F41C39C91FC4722B9EB2FD370`.
+
+Die F4-Probe verwendete `World::city_view(DEFAULT_SEED, CITY)` und einen
+Radius-10-Sphereingriff mit Impuls 2.0 bei Schritt 30. Die Hallen-Kugelfall-Probe
+verwendete `TerrainKind::Halle`, `haufen_count=200` als Konfigurationswert und
+120 Sphereingriffe mit Radius 5 und Impuls 2.0 in Schritten 1 bis 1191 im
+10-Schritt-Raster. Der Konfigurationswert erzeugt hier keine 200 Haufen.
+Beide Läufe nutzten dasselbe `World::step()`-Harness bis zur Ruhe oder zum
+24.000-Schritt-Limit. Ruhe verlangte 120 stabile Schritte und leere Flug-,
+Lose-, Release-, Generierungs-, Connectivity-, Impact- und Edit-Queues sowie
+keine Körper.
+
+N9 zählt nur Notablage-Kandidaten, die der Notablage-Scan neu prüft. Lose Zellen
+und feste Zellen werden getrennt gezählt. Für statisch freie Kandidaten folgt
+die Körperabfrage; Ziel-Revalidierungen, Reservierungen und Ablagen stehen
+separat. N9-Wandzeit umfasst den Aufruf der Notablagefunktion, einschließlich
+Kandidatenerzeugung und dynamischer Prüfungen. A und B verwenden dieselben
+Messzähler. Die Zähler und Timer existieren ausschließlich in der Temp-Kopie.
+
+A: bestehender Tarif, jeder Notablage-Kandidat kostet eine Einheit.
+B: einziger Tarifeingriff in der Temp-Kopie. Ein bezahlter statisch blockierter
+Kandidat erlaubt bis zu sieben unmittelbar folgende, ebenfalls statisch
+blockierte Kandidaten ohne weitere Einheit. Die Schleife beginnt jeden
+Kandidaten nur bei `budget > 0`; erreicht eine Prüfung das Budgetende, erfolgt
+keine weitere Kandidatenprüfung. Ein statisch freier Kandidat wird normal
+abgerechnet und vollständig auf Körperbelegung und Reservierung geprüft. Die
+Reihenfolge, Geometrie, Zielwahl und Schreiboperation blieben gleich.
+
+N8 ist die Summe aus `deposit_discarded_work_units` und
+`retirement_discarded_work_units` aus jeder StepReport-Zeile geteilt durch die
+Summe `work_units`. Weltzeit summiert die tatsächlich gemessene Laufzeit von
+jedem `World::step()`. `ms/1k` ist diese Zeit geteilt durch die Arbeitseinheiten
+und mit 1.000 multipliziert. Paketalter ist das Maximum aus oldest und
+completed packet age über alle Schritte; Schlafalter ist das Maximum über alle
+StepReports.
+
+## F4 und Hallen-Kugelfall
+
+| Szene/Tarif | Ergebnis | max Sleep | max Paketalter | Gesamtarbeit | N8 verworfen | World.step ms | ms/1k | N9 Kandidaten: statisch / Bodychecks | N9 Rabatt | N9 ms | Verlust |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| F4 A | 6.505; Ruhe ab 6.386, aber nach 1.800-Frist | 251 | 5.665 | 29.392.266 | 11.206.761 (38,128%) | 30.618,553 | 1,042 | 8.495.451 / 249.264 von 8.744.715 (97,150%) | 0 | 921,101 | keine |
+| F4 B | Limit 24.000; keine Ruhe, 7 Körper verbleiben | 21.648 | 1.862 | 9.290.585 | 1.414.274 (15,223%) | 13.700,562 | 1,475 | 6.838.125 / 485.370 von 7.323.495 (93,372%) | 5.765.062 | 1.063,485 | keine |
+| Halle A | 2.136; Ruhe ab 2.017 | 105 | 1.142 | 7.603.379 | 828.114 (10,891%) | 11.975,635 | 1,575 | 831.023 / 308.543 von 1.139.566 (72,925%) | 0 | 400,495 | 685 OutsideWorldSide, 0 BelowFloor |
+| Halle B | 2.029; Ruhe ab 1.910 | 209 | 1.257 | 6.470.083 | 734.894 (11,358%) | 11.051,499 | 1,708 | 1.896.029 / 194.820 von 2.090.849 (90,682%) | 1.581.523 | 340,885 | 604 OutsideWorldSide, 0 BelowFloor |
+
+`statisch` zerfällt in F4 A `4.042.060 lose + 4.453.391 fest`, F4 B
+`2.749.876 lose + 4.088.249 fest`, Halle A `506.962 lose + 324.061 fest` und
+Halle B `1.323.672 lose + 572.357 fest`. B-Körperblockaden waren F4 457.781
+von 485.370 und Halle 169.897 von 194.820. F4 B hatte am Ende sieben
+`retainedRasterGeometry`-Körper, alle schlafend und ohne Bewegung, mit
+`sleepingSteps=21.648`: IDs/Größen `10/9`, `108/130`, `120/260`, `121/13`,
+`122/2.303`, `125/132`, `126/324`. IDs 120 und 122 meldeten
+`supportingBody=true`; die übrigen meldeten false. Die vollständigen
+Platzierungszähler `(Terrain, kein Platz, nicht unterstützt)` waren: ID 10
+`(4,5,0)`, 108 `(118,9,3)`, 120 `(230,30,0)`, 121 `(6,7,0)`, 122
+`(0,370,1.933)`, 125 `(90,2,40)` und 126 `(254,67,3)`. Das vollständige
+Platzierungsdiagnostik-JSON steht im Temp-Log
+`Integration-1-Werkzeuge/tmp/schutt-1b-n9-current-20261203/n9-b-f4-hall-repeat.log`.
+
+Alle Hallenverluste lagen an `OutsideWorldSide`; die Halle hatte in beiden
+Läufen null `BelowFloor`-Verluste. Die Seitenverluste sind von der Unterboden-
+Bilanz getrennt zu behandeln. F4 hatte in beiden Läufen null Verluste.
+
+Der Faktor 8 senkte die abgerechneten Einheiten, lieferte aber keine sichere
+N5/N6/N8-Verbesserung. F4 B erreichte die geforderte Ruhe nicht und ließ die
+sieben ruhenden Körper zurück; Hall B überschritt die 300-Schritt-N5-Grenze
+und die 10%-N8-Grenze. Auch `World.step ms/1k` wurde in beiden Szenen höher:
+F4 1,042 auf 1,475 und Halle 1,575 auf 1,708. B wird verworfen.
+
+## Punktquelle D auf Tarif B
+
+Beide Proben nutzten die bestehende native Punktquellenmessung mit 6.000
+Einheiten je Schritt, Materialbilanz pro Schritt und Endzustand `quiet`.
+
+| Probe | Ruhe/letzte Landung | Gesamtarbeit | Peakbudget | max Paketalter | Wandzeit | ms/1k | N9 Kandidaten / statisch / rabattiert / Bodychecks | N9 ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| D 10k B | Schritt 105 / 105 | 87.164 | 6.000/6.000 | 0 | 68,585 | 0,787 | 0 / 0 / 0 / 0 | 0,000 |
+| D 80k B | Schritt 330 / 103; 227 Schritte danach | 1.652.430 | 6.000/6.000 | 265 | 819,052 | 0,496 | 78.488 / 78.232 / 68.411 / 256 | 3,301 |
+
+Beide D-Tests bestanden. D 10k enthielt keine Notablage-Kandidaten. D 80k
+blieb unter 300 Schritten Paketalter und unter 6.000 Arbeitseinheiten pro
+Schritt. Frühere D-Angaben `10k 103,53ms` und `80k 1.165,21ms, max Alter 597`
+stammen aus einem älteren Cache-native Stand und sind keine kontrollierte
+Gegenmessung mit demselben Source-Digest.
+
+## Befehle und Grenzen
+
+Release/MSVC, Rust 1.97.1, Cargo offline, isoliertes Cargo-Target. Voller
+F4/Hallen-Befehl:
+
+```text
+cargo test --manifest-path <temp>/source/engine/hestia-core/Cargo.toml --release --locked --features threads --lib physics::progress_tests::rubble_city_and_hall_until_rest -- --ignored --nocapture
+```
+
+D-Befehle nutzten denselben Präfix und jeweils den Filter
+`rubble::flight_tests::measure_point_source_10000` beziehungsweise
+`rubble::flight_tests::measure_point_source_80000` vor `-- --ignored --nocapture`.
+Die F4/Hallen-Integrationstests endeten erwartbar mit Exit 101 wegen der oben
+ausgewiesenen N5/N6/N8-Kriterien. Die beiden D-Filter endeten mit Exit 0.
+Es gab keine Änderung an Produktcode, Arbeitszweig, Reihenfolge oder externer
+Welt.

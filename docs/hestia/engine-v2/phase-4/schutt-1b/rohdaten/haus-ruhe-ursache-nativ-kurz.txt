@@ -1,0 +1,21 @@
+Native Haus-Cause Trace
+Command: cargo test --manifest-path engine/hestia-core/Cargo.toml --locked --lib only_the_house_side_loss_brings_down_the_house -- --nocapture
+Source: Integration-1-Werkzeuge/tmp/schutt-1b-stufe1/engine/hestia-core/src/physics.rs
+Full event trace: haus-ruhe-ursache-nativ.txt
+Result: FAIL (expected reproduction; acceptance assertion retained)
+quiet=473 settled=726 (delta=253), stable=2875 at end=3600, packets=0, loose_active=0, stateHash=546d63549279f921
+
+Cause / chronology:
+- quiet marker 473 is never cleared by the following return, deposits, or wake cycles. At 473: 91 bodies, 0 awake; return_work=4999; loose=440; no flight packets.
+- 502: one atomic return commit retires 30 bodies (IDs 88-101,108,110-119,121-125). before_cells=3062; terrain=2636; particle=426; removed=0. return_work=4504, return_collider=3328, loose_work=1466, total work=5976/6000; changed blocks=14. The initial return batch had been staged over the preceding steps 473-501, usually spending about 5000 return-work units per step.
+- 502 wake distinction: batch.wakes=0; direct target IDs=[]; before/after body-collider delegate, after return, after terrain-collider delegate, and after explicit wake_up all have 0 awake bodies. PhysicsWorld::step wakes the 61 remaining bodies. After that step they are all persistent island Some(0), with 158 active body-body contact pairs (first 32 listed in full trace). This is a connected Rapier contact island, not a bulk batch.wakes list.
+- Deposits/flight from that batch: loose ground grows 440 -> 866 (426 cells total) by step 528; packet count rises to 382 at 502, then 218 at 503, 178 at 504, 154 at 505, and 0 at 528. Per-step ground deltas 502..528 are preserved in full trace. Occupancy projection at 502 reports 9 removed cells, 2689 added cells (24 coordinates shown, 2665 omitted); later `HC` lines list capped samples and omitted counts.
+- Re-activation/sleep: 59 bodies sleep at 563, the same 59 wake at 566; body 120 sleeps at 573. Body 120 returns at 585 (20 cells: 4 terrain, 16 particle; origin [84,25,48], sample [[88,25,48],[89,25,48],[85,26,48],[86,26,48],[87,26,48],[88,26,48]]). All 60 remaining sleep at 592, wake again at 593, and sleep at 609.
+- Retirement preparation work resets settled: settled first appears at 609; return_work resumes at 621 (5000 units for most steps through 655), then body 80 returns at 656 (20 cells: 0 terrain, 20 particle; origin [88,25,48], sample [[91,25,48],[90,26,48],[91,26,48],[92,26,48],[89,27,48],[90,27,48]]). The 59 remaining bodies wake at 656 and sleep at 679; settled appears at 679.
+- A further return-preparation batch resumes at 691 (about 5000 work units per step through 725), resetting settled. At 726 it consumes 295 return-work units; the 59 remaining bodies all increment return_attempts to 3, no body returns, and settled reappears with stable=1. It stays there through the end.
+
+Key cell projection samples:
+step 585 added [[90,5,43],[90,6,43],[91,6,43],[90,7,43],[90,2,45]]
+step 656 removed [[89,4,45]], added [[91,2,45],[93,2,45],[94,2,45],[95,2,45],[95,2,46]]
+Full trace contains all 30 step-502 transfers with body IDs, member counts, origins and six-cell samples; all body sleep/wake/attempt events; per-step work and deposit counts; and capped occupancy-change samples.
+EXIT_CODE=101

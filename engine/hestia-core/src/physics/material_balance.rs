@@ -116,7 +116,10 @@ mod tests {
         world.initial_stock.add(Stock::from_material(glass, 8));
 
         let asphalt = material_id("Asphalt").unwrap();
-        world.rubble.launch(asphalt, 3, [0.0625, -0.5, 0.0625], [0.0; 3], 1.0 / 60.0, 0);
+        // The packet starts outside the original floor footprint, so its loss
+        // exercises the distinct legal side-exit reason. The body below is
+        // deliberately forced through a supported column to cover belowFloor.
+        world.rubble.launch(asphalt, 3, [4.0625, -0.5, 0.0625], [0.0; 3], 1.0 / 60.0, 0);
         world.initial_stock.add(Stock::from_material(asphalt, 3));
         let members = vec![
             Voxel { cell: Cell([0, 0, 0]), material_id: asphalt },
@@ -140,11 +143,14 @@ mod tests {
             let report = world.step();
             assert_conserved(&report);
             for event in &report.implicit_losses {
-                assert!(matches!(event.reason, ImplicitLossReason::BelowFloor));
+                assert!(matches!(event.reason,
+                    ImplicitLossReason::BelowFloor | ImplicitLossReason::OutsideWorldSide));
                 losses[event.material_id as usize] += event.cell_count as usize;
                 if event.material_id == asphalt {
-                    packet_loss_seen |= event.body_id == 0 && event.cell_count == 3;
-                    body_loss_seen |= event.body_id != 0 && event.cell_count == 1;
+                    packet_loss_seen |= event.body_id == 0 && event.cell_count == 3
+                        && event.reason == ImplicitLossReason::OutsideWorldSide;
+                    body_loss_seen |= event.body_id != 0 && event.cell_count == 1
+                        && event.reason == ImplicitLossReason::BelowFloor;
                 }
             }
             for row in &report.material_balance {

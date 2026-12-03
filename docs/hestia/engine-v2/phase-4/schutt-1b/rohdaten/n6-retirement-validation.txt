@@ -1,0 +1,57 @@
+N6/N8 Retirement-Validator, targeted native evidence
+Captured: 2026-12-03 18:32:26 +01:00
+Worktree: feature/hestia-engine-v2-schutt-1b
+Toolchain: Rust 1.97.1, local Integration-1-Werkzeuge cargo/rustup, offline registry
+
+Command:
+cargo test --manifest-path engine/hestia-core/Cargo.toml --locked --lib retirement_ -- --nocapture
+Exit: 0
+Result: 9 passed, 0 failed, 1 ignored, 167 filtered out; 36.73 s
+
+Dependency long-slice regression (same test output):
+reads=32768, touched blocks=64, revision-check units=64, slices=16, budget=4 units/slice
+incremental validation wall time across 16 slices=0.0396 ms
+direct full-read scan wall time on same dependency set=3.1888 ms
+World::step retirementValidationMs=0.0353 ms
+World::step retirement phase=12.2544 ms
+
+Assertions exercised:
+- unchanged reads are skipped after scanning their block revisions;
+- a changed revision for another cell in a read block stays valid;
+- changing the exact read cell becomes stale;
+- block-scan cursor completes across multiple low-budget slices;
+- a real World::step reports validation as a subtime of the retirement phase;
+- stale-preparation report includes the two units spent validating its changed read.
+
+Serde/state-hash focused regression:
+Command:
+cargo test --manifest-path engine/hestia-core/Cargo.toml --locked --lib replay_hash_serializes_pending_retirement_revision_keys_deterministically -- --nocapture
+Exit: 0; 1 passed, 176 filtered out; 0.00 s
+The test leaves a pending (ReadKind, Cell) key and checks two equal World::state_hash() results.
+
+N8 limit:
+The focused unit filter verifies preparation-discard accounting, but does not execute a full mandatory workload or establish the <=10% discarded-work acceptance gate.
+
+
+Current shared-source repeat after budgeted write reservations and stale-batch work-accounting fixes
+Captured: 2026-12-03 20:08:13 +01:00
+Worktree: feature/hestia-engine-v2-schutt-1b
+Profile: cargo test default test profile (debug); local Rust 1.97.1 toolchain; offline registry
+
+Retirement/N6 command:
+cargo test --manifest-path engine/hestia-core/Cargo.toml --locked --lib retirement -- --nocapture
+Exit: 0
+Result: 23 passed, 0 failed, 1 ignored, 170 filtered out; 34.71 s
+
+N6 exact-read scan with 64 actual block edits:
+Fixture: 32,768 recorded terrain reads (512 per observed block); one real terrain voxel inserted in each of 64 observed blocks, outside that block's 8x8x8 read sample. Exact read values remain unchanged, so validation must complete rather than stop stale.
+Result: valid after 64 block deltas; 32,832 charged units (64 delta visits + 32,768 exact read checks); 8,208 slices at 4 units/slice.
+Measured incremental validation across slices: 67.3664 ms.
+Measured direct scan of the same dependency map: 13.4522 ms.
+World::step probe: retirementValidationMs=0.0270 ms within retirementPhaseMs=18.6890 ms.
+These are single local debug-profile measurements; the sliced path is slower in aggregate wall time in this microbenchmark, while respecting the per-slice work budget. No speedup is claimed.
+
+N8 stale/replacement discard command:
+cargo test --manifest-path engine/hestia-core/Cargo.toml --locked --lib stale_batch_validation_is_not_counted_again_when_replacement_is_discarded -- --nocapture
+Exit: 0; 1 passed, 193 filtered out; 0.00 s
+The test starts with 73 historical units, spends 6 current units (including stale validation and replacement preparation), and confirms total discarded work is 79 rather than double-counting the old validation.

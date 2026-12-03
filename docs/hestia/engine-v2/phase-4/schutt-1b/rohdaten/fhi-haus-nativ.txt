@@ -1,0 +1,147 @@
+Integrated native F/H/I and house acceptance
+
+===== FILTER physics::edits::rubble_edit_tests =====
+   Compiling autocfg v1.5.1
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libm v0.2.16
+   Compiling bytemuck v1.25.2
+   Compiling heapless v0.8.0
+   Compiling byteorder v1.5.0
+   Compiling rawpointer v0.2.1
+   Compiling serde_core v1.0.229
+   Compiling stable_deref_trait v1.2.1
+   Compiling thiserror v2.0.21
+   Compiling typenum v1.20.1
+   Compiling smallvec v1.16.6
+   Compiling foldhash v0.2.0
+   Compiling log v0.4.35
+   Compiling zmij v1.0.23
+   Compiling arrayvec v0.7.8
+   Compiling either v1.19.0
+   Compiling bitflags v2.13.2
+   Compiling downcast-rs v2.0.2
+   Compiling serde v1.0.229
+   Compiling static_assertions v1.1.0
+   Compiling slab v0.4.12
+   Compiling serde_json v1.0.154
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling safe_arch v1.2.0
+   Compiling hash32 v0.3.1
+   Compiling num-traits v0.2.19
+   Compiling matrixmultiply v0.3.11
+   Compiling ena v0.14.4
+   Compiling hashbrown v0.17.2
+   Compiling wide v1.7.1
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling approx v0.5.1
+   Compiling num-complex v0.4.6
+   Compiling num-integer v0.1.47
+   Compiling ordered-float v5.5.1
+   Compiling rstar v0.13.1
+   Compiling glam v0.33.12
+   Compiling num-rational v0.4.2
+   Compiling thiserror-impl v2.0.21
+   Compiling num-derive v0.5.1
+   Compiling serde_derive v1.0.229
+   Compiling nalgebra-macros v0.3.0
+   Compiling profiling-procmacros v1.0.18
+   Compiling profiling v1.0.18
+   Compiling simba v0.10.2
+   Compiling nalgebra v0.35.0
+   Compiling glamx v0.3.1
+   Compiling parry3d v0.31.1 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\tmp\schutt-1b-stufe1\engine\hestia-core\vendor\parry3d)
+   Compiling rapier3d v0.36.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\tmp\schutt-1b-stufe1\engine\hestia-core\vendor\rapier-r03\crates\rapier3d)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\tmp\schutt-1b-stufe1\engine\hestia-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 34.67s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\targets\fhi-native-check\debug\deps\hestia_core-87cde757c0987b00.exe)
+
+running 3 tests
+test physics::edits::rubble_edit_tests::sphere_removes_loose_material_and_its_collider ... ok
+G undercut rest=2 initial_source=Cell([25, 2, 24]) resting=[(Cell([24, 0, 24]), 7)]
+G: undercut cell sagged and settled by step 2, no packets or direct removal
+test physics::edits::rubble_edit_tests::sphere_undercut_reactivates_loose_cells_outside_the_sphere ... ok
+20 radius-16 spheres and 100000 overload cells: drained at step 70, peak work 6000/6000
+test physics::edits::rubble_edit_tests::twenty_radius_sixteen_edits_share_the_world_budget_with_100000_overload_cells ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 165 filtered out; finished in 5.44s
+
+FILTER_EXIT=0
+
+===== FILTER physics::rubble_collision::tests =====
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\targets\fhi-native-check\debug\deps\hestia_core-87cde757c0987b00.exe)
+
+running 6 tests
+test physics::rubble_collision::tests::body_appearing_in_an_already_scanned_slide_restarts_only_that_slide ... ok
+test physics::rubble_collision::tests::block_projection_follows_negative_cell_coordinates_and_tile_crossings ... ok
+H geometry: overlapping_aabbs=12 first_cell=hole second_cell=occupied
+test physics::rubble_collision::tests::body_probe_ignores_holes_even_with_many_overlapping_body_bounds ... ok
+test physics::rubble_collision::tests::world_rechecks_loose_support_after_body_moves ... ok
+H removal: initial_y=0.1233 lowest_y=0.0728 wake_step=Some(2) project_setup_units=144 project_setup_ms=5.701 project_total_ms=6.244 peak_world_units=1727
+test physics::rubble_collision::tests::world_sphere_wakes_fragment_by_removing_its_loose_support ... ok
+H load: cells=5000 rigid_cells=2000 steps=8 speed_mps=0.961279 work_peak=5977 loose_ms=982.598 loose_peak_ms=164.461 projected_tiles=2025 project_ms=310.490 peak_project_batch_ms=2.999 body_shape_queries=37085 geometry_notifications=3062
+test physics::rubble_collision::tests::world_lands_five_thousand_cells_on_and_beside_sleeping_fragment ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 162 filtered out; finished in 1.17s
+
+FILTER_EXIT=0
+
+===== FILTER rubble::body_tests =====
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.65s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\targets\fhi-native-check\debug\deps\hestia_core-87cde757c0987b00.exe)
+
+running 2 tests
+H undercut: removed=1600, first_awake=Some(1), drop_m=0.500001, peak_mps=2.932453
+test rubble::body_tests::body_wakes_and_falls_when_its_loose_support_is_removed ... ok
+H deposition: rest=Some(243), loose=5000, above=1721, alongside=3279, overlaps=0, first_overlap=None, peak_at=60, peak_mps=0.000003
+test rubble::body_tests::five_thousand_loose_cells_do_not_launch_a_sleeping_body ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 166 filtered out; finished in 2.85s
+
+FILTER_EXIT=0
+
+===== FILTER physics::rubble_return_tests =====
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.60s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\targets\fhi-native-check\debug\deps\hestia_core-87cde757c0987b00.exe)
+
+running 6 tests
+test physics::rubble_return_tests::return_footprint_reopens_for_a_new_local_landing_after_raster_starts ... ok
+test physics::rubble_return_tests::return_footprint_invalidates_pending_raster_when_loose_occupancy_changes ... ok
+test physics::rubble_return_tests::prepared_fixed_return_waits_for_a_flying_packet_to_clear_its_cell ... ok
+test physics::rubble_return_tests::return_reserves_distinct_targets_before_its_last_exit_becomes_fixed ... ok
+I loose_support=false releases=1 returns=1 return_step=46 end=166 fixed_return_cells=75 loose_cells=0 hash=d2f3d9aabff84e7e
+I loose_support=true releases=1 returns=1 return_step=46 end=166 fixed_return_cells=0 loose_cells=271 hash=1cc737703b0ed363
+test physics::rubble_return_tests::settled_body_returns_once_on_loose_ground_and_preserves_every_material ... ok
+32768 fixed return: step=29 commit_units=434 peak_work=5001
+test physics::rubble_return_tests::fixed_return_with_32768_cells_completes_under_the_work_budget ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 162 filtered out; finished in 0.94s
+
+FILTER_EXIT=0
+
+===== FILTER only_the_house_side_loss_brings_down_the_house =====
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s
+     Running unittests src\lib.rs (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\targets\fhi-native-check\debug\deps\hestia_core-87cde757c0987b00.exe)
+
+running 1 test
+test physics::tests::only_the_house_side_loss_brings_down_the_house has been running for over 60 seconds
+Haus rest quiet=473 settled=726 stable=2875 end=3600 packets=0 loose_active=0 stateHash=546d63549279f921
+
+thread 'physics::tests::only_the_house_side_loss_brings_down_the_house' (14760) panicked at src\physics.rs:7342:21:
+house debris: quiet in step 473, settled in 726, stable for 2875 steps
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test physics::tests::only_the_house_side_loss_brings_down_the_house ... FAILED
+
+failures:
+
+failures:
+    physics::tests::only_the_house_side_loss_brings_down_the_house
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 167 filtered out; finished in 66.87s
+
+error: test failed, to rerun pass `--lib`
+FILTER_EXIT=101

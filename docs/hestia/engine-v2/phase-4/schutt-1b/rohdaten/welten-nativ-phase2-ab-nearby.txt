@@ -1,0 +1,121 @@
+# Native Release A/B: nearby-only retirement replan
+
+## Snapshot and method
+
+- Both runs use candidate snapshot 605e6011d89ecfae41335dba02bbfebbc4a07e06, source-manifest SHA-256 F57743620537C28E7F03E2C7F1F66E9F1050E88B7469AC1DA17E7882B9674E12, and city asset SHA-256 29C4A8695E4B7F6266DA0BAE25956F20362FC06F9F234F4B7AB00EB15130E46C (2,946,022 initial city cells).
+- Toolchain: rustc 1.97.1 (8bab26f4f, 2026-07-14), cargo 1.97.1 (c980f4866), x86_64-pc-windows-msvc, MSVC 14.44.35207, Windows SDK 10.0.26100.0; Cargo offline, locked, Release, feature threads.
+- Identical input series and World::step() calls in A and B. F4: city scene, step-30 sphere center [238,40,266], radius 10, impulse 2.0, limit 6,000. Hall: Halle scene with haufen_count=200; radius-5, impulse-2.0 spheres at [28+9*(i%12),37,12+10*(i/12)] every 10 steps through 1,200; limit 7,200.
+- A is the unmodified candidate measurement. B changes only the validator in an isolated temporary copy: body/raster/page/block reads, active-member and retained-support pose/sleep checks, and impacts on those bodies remain hard invalidations. A changed nonmember-nearby list replaces the contact neighborhood and resets wakes/contact scan while preserving raster and prepared placements. Test-only counters record discard units by cause. No product algorithm, hard limit, cell rule, or publication behavior was changed.
+- Temporary build accommodations were present identically in A and B: missing compile-time include fixtures and the existing WIDTH import fix. No product files were edited for the experiment.
+- A log: Integration-1-Werkzeuge/tmp/schutt-1b-phase2-candidate-20261203-181024/native-release-f4-kugelfall-m-diagnostic.log. B log: Integration-1-Werkzeuge/tmp/schutt-1b-phase2-candidate-ab-nearby-20261203/native-release-nearby-ab-units.log.
+- B source SHA-256: physics.rs 0E9488D0A0D25A78D055146D84C3C2E2B650AC0C080D4321302891C1278CDD2A; test probe progress_tests.rs 33A14505C4791E2E3D95243D98B58CA684A6E79548C11B11F10229690670EBCF. B test executable SHA-256 0FD290B69A651BE86489FF0B20F7AE5485421FD469ECA06E61045EA3A619A75E.
+
+## Results
+
+| Scene | Run | Steps / rest | Max N6 sleep age | N8 discarded / total | Retirement starts / discards / discarded units | Nearby replans |
+|---|---|---:|---:|---:|---:|---:|
+| F4 | A | 6,000 / no rest | 564; first >300 at step 868 | 6,636,984 / 20,636,915 = 32.1607% | 1,992 / 1,957 / 6,400,852 | 0 |
+| F4 | B | 6,000 / no rest | 186; no body exceeded 300 | 3,424,356 / 22,589,462 = 15.1591% | 158 / 110 / 2,798,747 | 126 |
+| Hall | A | 3,039 / settled 2,920, stable 120 | 919; first >300 at step 633 | 4,319,215 / 10,332,565 = 41.8020% | 1,752 / 1,707 / 4,054,393 | 0 |
+| Hall | B | 1,877 / settled 1,758, stable 120 | 138; no body exceeded 300 | 426,269 / 7,770,944 = 5.4854% | 75 / 26 / 102,950 | 197 |
+
+B passes M<=300 in both scenes and Hall N8<=10%. F4 N8 remains above 10%. Per-step, per-material conservation assertions passed in the full A/B test. Final BelowFloor loss was F4 52 cells (materials 10:36, 13:16); Hall A 2,366 cells and B 839 cells (material 5). StepReport directRemoved and implicitLost are separate cumulative counts of cells directly removed and implicitly lost; final-step implicitLost equals the summed loss events. FinalMaterial reports the surviving inventory, while escapedThroughFloor is a separate counter. State hashes were unavailable in this probe.
+
+## F4 discarded-work causes in B
+
+The 110 discarded preparations account for 2,798,747 units. Nearby-only replan events discard no units.
+
+| Cause | Events | Discarded units |
+|---|---:|---:|
+| Prefix split after commit estimate exceeds ceiling | 44 | 1,460,307 |
+| Active member pose/sleep invalidation | 18 | 566,248 |
+| Raster cell-dependency invalidation | 4 | 399,204 |
+| Retained-support replan | 43 | 371,316 |
+| Terrain page revision invalidation | 1 | 1,672 |
+
+Largest individual discard: prefix split at step 5,093, batch seed/body ID 194, batch age 39, 196,647 units. This is the largest target for the follow-on bounded commit-cost experiment.
+
+Hall B discard units: raster-cell dependencies 58,545 (12 events), raster state 39,603 (8), active member pose/sleep 2,928 (3), collider source revision 1,874 (3). Largest was 14,245 raster-dependency units at step 817, seed/body ID 496, age 4.
+
+## Compact samples (cumulative at each snapshot)
+
+retire = starts/discards/discarded units; replan = nearby-only contact replans. N6 and N8 count every StepReport, including return steps.
+
+A F4  300 n6=88  n8=5.7830%  retire=73/69/28172       replan=0
+A F4  600 n6=205 n8=13.8110% retire=372/350/174747   replan=0
+A F4  900 n6=333 n8=38.8890% retire=657/631/950156  replan=0
+A F4 1200 n6=426 n8=50.3837% retire=948/920/1688761  replan=0
+A F4 1500 n6=426 n8=57.6820% retire=1242/1214/2449422 replan=0
+A F4 1800 n6=522 n8=62.5329% retire=1542/1514/3203192 replan=0
+A F4 2100 n6=564 n8=65.2489% retire=1812/1782/3929155 replan=0
+A F4 2400 n6=564 n8=60.0742% retire=1878/1846/4117578 replan=0
+A F4 2700 n6=564 n8=53.8286% retire=1888/1856/4142692 replan=0
+A F4 3000 n6=564 n8=50.8575% retire=1968/1933/4463070 replan=0
+A F4 3300 n6=564 n8=46.4784% retire=1968/1933/4463070 replan=0
+A F4 3600 n6=564 n8=42.3453% retire=1968/1933/4463070 replan=0
+A F4 3900 n6=564 n8=40.1738% retire=1972/1937/4698892 replan=0
+A F4 4200 n6=564 n8=37.1147% retire=1972/1937/4698892 replan=0
+A F4 4500 n6=564 n8=33.9964% retire=1973/1937/4698892 replan=0
+A F4 4800 n6=564 n8=32.7369% retire=1974/1939/4828881 replan=0
+A F4 5100 n6=564 n8=32.5290% retire=1978/1943/5171121 replan=0
+A F4 5400 n6=564 n8=30.6198% retire=1978/1943/5171121 replan=0
+A F4 5700 n6=564 n8=31.6367% retire=1985/1950/5815554 replan=0
+A F4 6000 n6=564 n8=32.1607% retire=1992/1957/6400852 replan=0
+B F4  300 n6=52  n8=3.6409%  retire=9/2/13348         replan=43
+B F4  600 n6=186 n8=4.7735%  retire=32/2/13348        replan=73
+B F4  900 n6=186 n8=6.0802%  retire=36/2/13348        replan=78
+B F4 1200 n6=186 n8=6.1407%  retire=37/2/13348        replan=87
+B F4 1500 n6=186 n8=4.9322%  retire=38/2/13348        replan=88
+B F4 1800 n6=186 n8=4.1938%  retire=38/2/13348        replan=88
+B F4 2100 n6=186 n8=4.1054%  retire=39/2/13348        replan=103
+B F4 2400 n6=186 n8=3.5020%  retire=39/2/13348        replan=103
+B F4 2700 n6=186 n8=8.9028%  retire=49/11/546444      replan=103
+B F4 3000 n6=186 n8=8.0907%  retire=52/15/565651      replan=103
+B F4 3300 n6=186 n8=7.3377%  retire=53/16/570650      replan=103
+B F4 3600 n6=186 n8=6.6906%  retire=53/16/570650      replan=103
+B F4 3900 n6=186 n8=6.1720%  retire=53/16/570650      replan=103
+B F4 4200 n6=186 n8=5.7802%  retire=53/16/570650      replan=103
+B F4 4500 n6=186 n8=5.4947%  retire=55/16/570650      replan=107
+B F4 4800 n6=186 n8=6.4516%  retire=60/21/792180      replan=107
+B F4 5100 n6=186 n8=9.6843%  retire=81/39/1466582     replan=118
+B F4 5400 n6=186 n8=10.9462% retire=101/57/1820991    replan=125
+B F4 5700 n6=186 n8=14.8154% retire=157/110/2798747   replan=125
+B F4 6000 n6=186 n8=15.1591% retire=158/110/2798747   replan=126
+A Hall 300 n6=35  n8=5.8661%  retire=64/63/21648       replan=0
+A Hall 600 n6=268 n8=12.8773% retire=336/334/131453    replan=0
+A Hall 900 n6=467 n8=23.5432% retire=634/616/469035    replan=0
+A Hall 1200 n6=767 n8=38.7577% retire=931/911/1151875  replan=0
+A Hall 1500 n6=919 n8=40.4767% retire=1088/1056/1549068 replan=0
+A Hall 1800 n6=919 n8=45.3914% retire=1300/1266/2232354 replan=0
+A Hall 2100 n6=919 n8=41.8535% retire=1341/1308/2432530 replan=0
+A Hall 2400 n6=919 n8=46.7314% retire=1595/1558/3265989 replan=0
+A Hall 2700 n6=919 n8=46.7645% retire=1738/1696/4003168 replan=0
+A Hall 3000 n6=919 n8=41.8020% retire=1752/1707/4054393 replan=0
+A Hall 3039 n6=919 n8=41.8020% retire=1752/1707/4054393 replan=0
+B Hall  300 n6=16  n8=3.0263%  retire=10/3/1053          replan=7
+B Hall  600 n6=63  n8=4.4778%  retire=27/6/3956          replan=45
+B Hall  900 n6=138 n8=7.8283%  retire=69/26/102950       replan=185
+B Hall 1200 n6=138 n8=9.3597%  retire=74/26/102950       replan=197
+B Hall 1500 n6=138 n8=6.8438%  retire=74/26/102950       replan=197
+B Hall 1800 n6=138 n8=5.4854%  retire=75/26/102950       replan=197
+B Hall 1877 n6=138 n8=5.4854%  retire=75/26/102950       replan=197
+
+## Verification limits
+
+- A/B full test: PASS, one filtered test; B run finished in 45.96 seconds, 173 tests filtered out. Both scenarios called per-step material_balance::assert_conserved.
+- Targeted physics::rubble_return_tests:: on B: 5 passed, 1 failed. The same return_reserves_distinct_targets_before_its_last_exit_becomes_fixed failure reproduces on unmodified A at line 324: it increments only the global terrain_revision counter and expects invalidation without a concrete change. That expectation conflicts with cell-scoped validation; no A/B change caused the failure. Root owns replacing this legacy assertion with concrete write/read-target coverage and a foreign-revision negative control.
+- The timing of this diagnostic B run includes extra cfg(test) atomic/mutex accounting. Do not compare it as a product-performance benchmark; the source, age, N8, material and discard-cost outcomes above are the measured purpose.
+
+## Rejected B-prime: pre-deposit commit lower bound
+
+After the contact/support scan completed, B-prime checked the current commit estimate before advancing return-deposit searches. At that point prepared pages, placements, rejected/retained members, wakes and support decisions are fixed; the remaining deposit plan can only add reserved cells and commit cost. If the estimate already exceeded the unchanged ceiling, it used the existing prefix split. This was confined to a second temporary copy.
+
+| Scene | Early splits (bound sum / max) | N6 max | N8 discarded / total | Retirement starts / discards / units | Outcome vs B |
+|---|---:|---:|---:|---:|---|
+| F4 | 8 (42,509 / 5,589) | 304; first >300 at step 5,641, worst body 122 at step 5,644 | 5,533,300 / 22,590,898 = 24.4935% | 155 / 111 / 5,260,499 | Worse than B: N6 crossed 300; N8 +9.3344 percentage points; discarded units +2,461,752 |
+| Hall | 0 (0 / 0) | 138 | 426,269 / 7,770,944 = 5.4854% | 75 / 26 / 102,950 | Same outcome as B; bound never exceeded the ceiling |
+
+F4's discarded units shifted to raster dependencies 1,034,067, raster state 24,999, terrain page 1,672, member pose/sleep 546,654, support replans 2,197,067, and prefix splits 1,456,040. The 8 early splits did not reduce prefix work; support replans rose by 1,825,751 units and raster-dependency invalidations by 634,863 units. This variant is rejected; no partial-preparation-retention variant was run.
+
+- B-prime test: PASS, one filtered test, 173 filtered out; finished in 46.83 seconds. Per-step, per-material balance checks passed.
+- B-prime log: Integration-1-Werkzeuge/tmp/schutt-1b-phase2-candidate-ab-prefix-20261203/native-release-prefix-lower-bound.log. Source SHA-256: physics.rs 065BEE36A83B9692B70ED7CDFE20DD0DE9527C9E20D1735E12887B467516662F; progress_tests.rs 786ED5BC987AFA569AC6283CA6724A0FEBCAC355DAE21EEBDF4809EDD339921F. Executable SHA-256 B9277F6966244BCF28C26A5A5E8E4E458E7F84CA7C1B447D9B7926E976C2EAB3.

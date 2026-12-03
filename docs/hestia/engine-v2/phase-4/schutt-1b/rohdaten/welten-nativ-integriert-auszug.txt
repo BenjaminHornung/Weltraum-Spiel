@@ -1,0 +1,16 @@
+Native integrierte Abnahme, vor dem Halt gestartet
+Build: Release ohne LTO, codegen-units=16, --features threads, Rust 1.97.1, x86_64-pc-windows-msvc
+Command: cargo test --offline --locked --release --features threads --manifest-path engine/hestia-core/Cargo.toml --lib rubble_city_and_hall_until_rest -- --ignored --nocapture
+Build completed in 37.38 s. Exit 101. Test finished in 70.51 s.
+
+Auszug aus der Konsolenausgabe:
+F4 pass=false step=6000 firstMovement=Some(60) quietSince=None quietSteps=0 maxSleep=898 maxPacketAge=5585 discarded=9162410 units=18687361 hash=08b6eae7c03d27e1
+thread 'physics::progress_tests::rubble_city_and_hall_until_rest' panicked at src\physics\progress_tests.rs:374:5:
+integrated native acceptance; see both scene results
+test physics::progress_tests::rubble_city_and_hall_until_rest ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 177 filtered out; finished in 70.51s
+
+Die Konsole kürzte den Materialdump und die zweite Szenenzeile bei der Übergabe.
+Dies ist ein Auszug. Vollständige Materialbestände der früheren Messkopie stehen separat.
+Die Prüfsumme dieses Zwischenversuchs wurde nach dem Auslesen des letzten
+Schritts ermittelt. Sie dient ausschließlich zur Identifikation dieses Laufs.

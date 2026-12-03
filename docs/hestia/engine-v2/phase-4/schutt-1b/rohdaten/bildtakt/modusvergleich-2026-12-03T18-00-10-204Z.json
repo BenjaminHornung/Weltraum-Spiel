@@ -1,0 +1,56 @@
+{
+  "schema": "hestia-n11-bildtakt-modes-v1",
+  "status": "failed-pre-sample",
+  "createdUtc": "2026-12-03T18:00:10.204Z",
+  "preview": {
+    "baseUrl": "http://127.0.0.1:5197",
+    "commit": "3fed6c06409f9d0286bae9ba0fad52feede1666e"
+  },
+  "method": "Attempted visible installed-Chrome startup on preview 5197; no frame sample was collected. The harness rejected a successful start because its assertion expected fatal=null while the no-error value was undefined. Corrected harness output is in the later modusvergleich record.",
+  "failure": "AssertionError at n11-bildtakt.mjs:293: runtime.fatal was undefined on successful start but the harness expected null.",
+  "instrumentation": {
+    "rafLoop": "function fe(e){U||",
+    "canRenderExpression": "yt<b",
+    "rendererGate": "measure skipped.gpuBusy and direct canRender result counter"
+  },
+  "sampleMs": 1000,
+  "monitor": null,
+  "chromeProcesses": [
+    {
+      "type": "browser",
+      "id": 29208,
+      "cpuTime": 0.481615
+    },
+    {
+      "type": "renderer",
+      "id": 13596,
+      "cpuTime": 0.040293
+    },
+    {
+      "type": "renderer",
+      "id": 34120,
+      "cpuTime": 0.047844
+    },
+    {
+      "type": "renderer",
+      "id": 25976,
+      "cpuTime": 0.088791
+    },
+    {
+      "type": "GPU",
+      "id": 36060,
+      "cpuTime": 0.127467
+    },
+    {
+      "type": "network.mojom.NetworkService",
+      "id": 41792,
+      "cpuTime": 0.077564
+    },
+    {
+      "type": "storage.mojom.StorageService",
+      "id": 62008,
+      "cpuTime": 0.025312
+    }
+  ],
+  "runs": []
+}

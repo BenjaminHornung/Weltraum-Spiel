@@ -170,14 +170,7 @@ fn assert_step_accounting(report: &StepReport) {
     assert!(report.enqueue_geometry_visits <= report.enqueue_member_visits);
     assert!(report.enqueue_order_visits <= ENQUEUE_ORDER_VISITS);
     assert!(report.enqueue_distance_visits <= TOPOLOGY_STEP_UNITS * 16);
-    assert_eq!(
-        report.terrain_cells + report.body_cells + report.particle_cells
-            + report.direct_removed_cells_total + report.implicit_lost_cells_total,
-        report.initial_cells,
-    );
-    let accounted_mass = report.terrain_mass_kg + report.body_mass_kg + report.particle_mass_kg
-        + report.direct_removed_mass_kg + report.implicit_lost_mass_kg;
-    assert!((accounted_mass - report.initial_mass_kg).abs() < 1e-6);
+    super::material_balance::assert_conserved(report);
 }
 
 fn trace_cuts(prefix: usize, threshold: usize, continue_all_cuts: bool) -> CutTrace {
@@ -320,4 +313,103 @@ fn city_f2_first_shot_standing_slices() {
         world.take_changes();
     }
     assert!(passes > 0);
+}
+
+#[test]
+#[ignore = "Schutt 1b: integrated native rest, material and retirement acceptance"]
+fn rubble_city_and_hall_until_rest() {
+    let mut passed = true;
+    for (scene, mut world, deadline, limit) in [
+        ("F4", World::city_view(DEFAULT_SEED, CITY).unwrap(), 1_800, 24_000),
+        ("hall-spheres", hall(), 2_400, 24_000),
+    ] {
+        world.take_changes();
+        let mut units = 0u64;
+        let mut discarded = 0u64;
+        let mut reasons = RetirementDiscardReasons::default();
+        let (mut deposit_started, mut deposit_discarded, mut deposit_waste) = (0u64, 0u64, 0u64);
+        let (mut return_started, mut return_discarded, mut return_waste) = (0u64, 0u64, 0u64);
+        let mut emergency_cells = 0u64;
+        let (mut tile_changes, mut tile_wakes, mut timer_resets) = (0, 0, 0);
+        let mut below_floor = 0u64;
+        let mut max_sleep = 0;
+        let mut max_packet_age = 0;
+        let mut first_movement = None;
+        let mut first_quiet = None;
+        let mut quiet_for = 0;
+        for step in 1..=limit {
+            if scene == "F4" && step == 30 {
+                world.submit(Edit::Sphere { center: [238, 40, 266], radius: 10, impulse: 2.0 });
+            }
+            if scene == "hall-spheres" && step <= 1191 && (step - 1) % 10 == 0 {
+                let i = ((step - 1) / 10) as i32;
+                world.submit(Edit::Sphere {
+                    center: [28 + 9 * (i % 12), 37, 12 + 10 * (i / 12)], radius: 5, impulse: 2.0,
+                });
+            }
+            let report = world.step();
+            assert_step_accounting(&report);
+            units += report.work_units as u64;
+            discarded += (report.deposit_discarded_work_units + report.retirement_discarded_work_units) as u64;
+            deposit_started += report.deposit_searches_started as u64;
+            deposit_discarded += report.deposit_searches_discarded as u64;
+            deposit_waste += report.deposit_discarded_work_units as u64;
+            return_started += report.retirement_preparations_started as u64;
+            return_discarded += report.retirement_preparations_discarded as u64;
+            return_waste += report.retirement_discarded_work_units as u64;
+            emergency_cells += report.emergency_deposits.iter().map(|event| u64::from(event.cell_count)).sum::<u64>();
+            let why = &report.retirement_discards_by_reason;
+            assert_eq!(report.retirement_preparations_discarded,
+                why.terrain + why.rubble + why.landing_surface + why.neighbor_moved_or_woken + why.other);
+            reasons.terrain += why.terrain;
+            reasons.rubble += why.rubble;
+            reasons.landing_surface += why.landing_surface;
+            reasons.neighbor_moved_or_woken += why.neighbor_moved_or_woken;
+            reasons.other += why.other;
+            tile_changes += report.loose_collider_tile_changes;
+            tile_wakes += report.loose_sleeping_bodies_woken;
+            timer_resets += report.loose_awake_sleep_timers_reset;
+            below_floor += report.implicit_losses.iter()
+                .filter(|loss| loss.reason == ImplicitLossReason::BelowFloor)
+                .map(|loss| u64::from(loss.cell_count)).sum::<u64>();
+            max_sleep = max_sleep.max(report.max_sleeping_body_age_steps);
+            max_packet_age = max_packet_age.max(report.oldest_packet_wait_steps).max(report.completed_packet_age_steps);
+            if report.moving_bodies > 0 { first_movement.get_or_insert(step); }
+            let all_edits_offered = step >= if scene == "F4" { 30 } else { 1191 };
+            if all_edits_offered && report.rest_stable_steps > 0 && report.body_count == 0
+                && report.flight_packets == 0 && report.loose_active_cells == 0 && !report.loose_history_pending
+                && report.impact_pending == 0 && report.connectivity_pending == 0 && report.generation_pending == 0
+                && report.release_queue_length == 0 && report.edits_waiting == 0 && report.edits_in_progress == 0 {
+                first_quiet.get_or_insert(step);
+                quiet_for += 1;
+            } else {
+                first_quiet = None;
+                quiet_for = 0;
+            }
+            if step == deadline || step % 6_000 == 0 {
+                eprintln!("{scene} checkpoint={step} awake={} moving={} bodies={} flightPackets={} looseActive={} sleepingAge={} packetAge={} units={units} discarded={discarded}",
+                    report.active_bodies, report.moving_bodies, report.body_count, report.flight_packets,
+                    report.loose_active_cells, report.max_sleeping_body_age_steps, report.oldest_packet_wait_steps);
+            }
+            if quiet_for == 120 || step == limit {
+                let ok = quiet_for == 120 && first_quiet.is_some_and(|s| s <= deadline)
+                    && max_sleep <= 300 && max_packet_age <= 300 && discarded * 10 <= units
+                    && below_floor == 0
+                    && (scene != "F4" || first_movement.is_some_and(|s| s <= 64) && report.implicit_lost_cells_total == 0);
+                passed &= ok;
+                eprintln!("{scene} pass={ok} step={step} firstMovement={first_movement:?} quietSince={first_quiet:?} quietSteps={quiet_for} maxSleep={max_sleep} maxPacketAge={max_packet_age} discarded={discarded} units={units} hash={} material={}",
+                    world.state_hash(), serde_json::to_string(&report.material_balance).unwrap());
+                eprintln!("{scene} belowFloor={below_floor} lostTotal={} tileChanges={tile_changes} wokenByTile={tile_wakes} sleepTimersReset={timer_resets} discardReasons={}",
+                    report.implicit_lost_cells_total, serde_json::to_string(&reasons).unwrap());
+                eprintln!("{scene} depositStarted={deposit_started} depositDiscarded={deposit_discarded} depositWastedUnits={deposit_waste} returnStarted={return_started} returnDiscarded={return_discarded} returnWastedUnits={return_waste} emergencyCells={emergency_cells}");
+                if report.body_count > 0 {
+                    eprintln!("{scene} remainingBodies={}", serde_json::to_string(&world.retirement_diagnostics()).unwrap());
+                }
+                world.take_changes();
+                break;
+            }
+            world.take_changes();
+        }
+    }
+    assert!(passed, "integrated native acceptance; see both scene results");
 }

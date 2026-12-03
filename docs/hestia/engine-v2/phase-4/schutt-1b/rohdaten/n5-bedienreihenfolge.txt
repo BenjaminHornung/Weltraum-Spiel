@@ -1,0 +1,87 @@
+N5: Bedienreihenfolge und FIFO-A/B
+Stand: 2026-12-03
+
+Fragestellung
+Diagnose des integrierten Phase-2-Kandidaten für F4 (maximales Paketalter 5480)
+und Kugelfall (2198). Eine einzige Alternative wurde geprüft: unvollständige
+Pakete stets ans Ende der Warteschlange stellen. N5-Schwelle, Suchpfad,
+Notablage-Reihenfolge/Tie-Break und Arbeitsbudget wurden dabei nicht geändert.
+
+Quellstand und Reproduzierbarkeit
+- Unveränderte Kandidatenquelle:
+  E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/tmp/
+  schutt-1b-phase2-candidate-20261203-181024/source
+- Quelle enthält kein .git-Verzeichnis. Identität über die mitgelieferte
+  source-manifest.sha256; Datei-SHA-256:
+  F57743620537C28E7F03E2C7F1F66E9F1050E88B7469AC1DA17E7882B9674E12
+- Beide Läufe liefen nacheinander in einer isolierten Diagnosekopie unter
+  Integration-1-Werkzeuge/tmp/schutt-1b-n5-diagnostic-root-20261203; der
+  Baseline-Trace wurde vor dem FIFO-Patch gesichert. Die Phase-2-Quelle blieb
+  unangetastet. Die Basisfassung enthielt nur #[cfg(test)]-N5-Beobachtungscode.
+- Temporäre FIFO-Kandidatenänderung in
+  engine/hestia-core/src/rubble.rs: Die bisherige Sonderbehandlung
+  `share == 0 && packet.cargo.cells < incoming_cells => push_front(packet)`
+  wurde durch `push(packet)` für jedes unvollständige Paket ersetzt.
+  Die geänderte Diagnosekopie hat RUBBLE SHA-256
+  8CF539018F9FFA407F86E4A29E39149252CF57F08C7F262BEFFD222821DD5F68.
+- Diagnosequellen und vollständige Ausgaben:
+  n5-trace.txt (Basis), n5-fifo-trace.txt (FIFO) in obigem Diagnoseordner.
+
+Befehl je Lauf
+Arbeitsverzeichnis:
+  .../schutt-1b-n5-diagnostic-root-20261203/source/engine/hestia-core
+Umgebung:
+  CARGO_HOME=E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/cargo
+  RUSTC=E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/rustup/toolchains/
+    1.97.1-x86_64-pc-windows-msvc/bin/rustc.exe
+  CARGO_TARGET_DIR=.../schutt-1b-n5-diagnostic-root-20261203/build
+  N5_TRACE=1; PATH begann mit dem obigen Toolchain-bin und cargo/bin.
+Befehl:
+  cargo test --locked --offline --lib --release \
+    phase2_f4_and_kugelfall_until_rest -- --ignored --nocapture
+Ergebnis beider Läufe: PASS, 1 Test bestanden, 0 fehlgeschlagen.
+Basislauf: 47.38 s; FIFO-Lauf: 55.14 s (gesamte Testprozesszeit, kein isolierter
+Produktlaufzeitvergleich). Work- und Szenenmetriken stammen aus den P2-Zeilen.
+
+Ergebnisse
+Metrik                         Basis             FIFO               Delta
+F4 max. Paketalter             5480              4984               -496 (-9.1 %)
+F4 Work gesamt                 20,636,915        20,806,267         +169,352 (+0.8 %)
+F4 Suche Start/Discard/Units   71,912/26,392/236,132
+                                101,082/36,973/515,886
+F4 escapedCells / implicitLost 54 / 52            395 / 501
+F4 restStep (Limit 6000)       None              None
+
+Kugelfall max. Paketalter      2198              1786               -412 (-18.7 %)
+Kugelfall Work gesamt          10,332,565        10,581,367         +248,802 (+2.4 %)
+Kugelfall Suche Start/Discard/Units
+                               67,286/26,120/264,822
+                               80,050/29,217/335,575
+Kugelfall escapedCells / implicitLost
+                               2386 / 2366       465 / 453
+Kugelfall Ende                 restStep=3039     restStep=None bis Limit 7200
+
+Warteschlangenprofil der Basisfassung (N5-Zeilen)
+- F4 Schritt 1000: 1169 wartende Pakete. Ältestes: Alter 649, Rang 444,
+  Ursprung [243,15,264], Stoff 9, 27 Zellen; letzte Ablage 126 Schritte zuvor.
+  Search: Emergency, Distanz 4, 20 Einheiten, kein Runout/BFS, kein reserviertes
+  Emergency-Ziel.
+- Schritt 2000: 5366 wartende Pakete. Dasselbe Paket noch 27 Zellen; Alter 1649,
+  Rang 177, letzte Ablage 1126 Schritte zuvor, 74 Einheiten. Zwischen Schritt
+  1000 und 2000 also +54 Such-Einheiten, aber keine platzierte Zelle.
+- Schritt 3000: 7887 wartende Pakete; ältestes Alter 2644, Rang 2934.
+- Schritt 4000: 2813 wartende Pakete; ältestes Alter 3593, Rang 1772.
+- Schritt 6000: 1106 wartende Pakete; ältestes Alter 5480, Rang 301,
+  11 Zellen, letzte Ablage 131 Schritte zuvor.
+- In den aufgezeichneten alten Paketen: `runoutDone=true`, kein Runout und kein
+  BFS; Notablage-Schalensuche aktiv. `reservedEmergencyTarget=false`. Damit ist
+  die Alterslast keine beobachtete N6-Reservierungsblockade und kein laufender
+  normaler Runout. Der Rang springt stark, während die Queue auf 7887 anwächst
+  und später abfällt; die Messung zeigt begrenzten Suchdurchsatz unter Last.
+
+Bewertung
+FIFO senkt das maximale Paketalter in beiden Szenen, ändert aber den Verlauf
+deutlich: F4 verliert wesentlich mehr Zellen und erreicht innerhalb des Limits
+keine Ruhe; Kugelfall erreicht seine Basis-Ruhe bei Schritt 3039 im FIFO-Lauf
+nicht. Der Work-Bedarf steigt. Die Alternative wird daher verworfen und nicht
+in Produktquellen übernommen. Keine Produktdatei wurde für den A/B-Test geändert.

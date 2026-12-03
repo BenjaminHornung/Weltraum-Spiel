@@ -1,0 +1,49 @@
+warning: unused import: `crate::geometry::ColliderHandle`
+  --> vendor\rapier-r03\crates\rapier3d\..\..\src\pipeline\physics_pipeline\substep.rs:11:5
+   |
+11 | use crate::geometry::ColliderHandle;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rapier3d` (lib) generated 1 warning (run `cargo fix --lib -p rapier3d` to apply 1 suggestion)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Schutt-1b\engine\hestia-core)
+warning: method `rubble_revision` is never used
+  --> src\physics\rubble_step.rs:47:19
+   |
+34 | impl World {
+   | ---------- method in this implementation
+...
+47 |     pub(super) fn rubble_revision(&self) -> u64 { self.loose_revision }
+   |                   ^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `has_body_reads` is never used
+   --> src\retirement.rs:207:19
+    |
+116 | impl CellDependencies {
+    | --------------------- method in this implementation
+...
+207 |     pub(crate) fn has_body_reads(&self) -> bool {
+    |                   ^^^^^^^^^^^^^^
+
+warning: method `landing_revision` is never used
+   --> src\rubble\ground.rs:517:19
+    |
+465 | impl Ground {
+    | ----------- method in this implementation
+...
+517 |     pub(crate) fn landing_revision(&self) -> u64 {
+    |                   ^^^^^^^^^^^^^^^^
+
+warning: `hestia-core` (lib test) generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 26.42s
+     Running unittests src\lib.rs (E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/targets/schutt-1b-iter\release\deps\hestia_core-675c5196025101a5.exe)
+
+running 1 test
+embedded return: 2 bodies, 350 initially overlapping cells; step=176, fixed=0, loose=350, lost=0
+test physics::rubble_return_tests::sleeping_bodies_embedded_in_two_fixed_layers_return_all_350_cells ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 188 filtered out; finished in 0.02s
+

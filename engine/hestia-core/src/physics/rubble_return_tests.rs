@@ -56,6 +56,25 @@ fn return_fixture(loose_support: bool) -> World {
 }
 
 #[cfg(test)]
+fn read_raster_dependencies(world: &World, batch: &mut RetirementBatch) {
+    let index = world.bodies.iter().position(|body| body.handle == batch.seed.handle).unwrap();
+    let body = &world.bodies[index];
+    let blockers = world.retirement_blockers(index, |_| false);
+    batch.raster.set_body_read_context(body.handle.into_raw_parts(), batch.current);
+    batch.raster.advance_with_rubble(
+        &body.members,
+        &body.released_faces,
+        body.origin,
+        batch.seed.pose,
+        &world.terrain,
+        &batch.staged_cells,
+        &world.rubble.ground,
+        &blockers,
+        &mut WorkBudget::new(1_000_000),
+    ).expect("fixture raster completes");
+}
+
+#[cfg(test)]
 #[test]
 fn settled_body_returns_once_on_loose_ground_and_preserves_every_material() {
     for loose_support in [false, true] {
@@ -136,7 +155,8 @@ fn return_footprint_invalidates_pending_raster_when_loose_occupancy_changes() {
     world.physics.bodies[body.handle].sleep();
     body.sleeping_since = Some(0);
     world.step = RETURN_AFTER_STEPS + 1;
-    let batch = world.begin_retirement(6_000).expect("prepared retirement candidate");
+    let mut batch = world.begin_retirement(6_000).expect("prepared retirement candidate");
+    read_raster_dependencies(&world, &mut batch);
     let remote = Cell([200, 1, 200]);
     world.rubble.ground.insert(remote, SAND);
     world.note_loose_change(remote);
@@ -149,19 +169,18 @@ fn return_footprint_invalidates_pending_raster_when_loose_occupancy_changes() {
 
 #[cfg(test)]
 #[test]
-fn return_footprint_reopens_for_a_new_local_landing_after_raster_starts() {
+fn return_footprint_reopens_for_a_new_local_fixed_cell_after_raster_starts() {
     let mut world = return_fixture(false);
     assert_eq!(world.step().released_bodies, 1);
     let body = &mut world.bodies[0];
     world.physics.bodies[body.handle].sleep();
     body.sleeping_since = Some(0);
     world.step = RETURN_AFTER_STEPS + 1;
-    let batch = world.begin_retirement(6_000).unwrap();
+    let mut batch = world.begin_retirement(6_000).unwrap();
+    read_raster_dependencies(&world, &mut batch);
     let target = grid_cell_at(batch.seed.pose.translation + Vector::splat(CELL_SIZE * 0.5));
 
-    world.rubble.queue_deposit(SAND, 1, Cell([200, 1, 200]), world.step);
-    assert!(world.retirement_batch_valid(&batch));
-    world.rubble.queue_deposit(SAND, 1, target.offset(1, -1), world.step);
+    world.terrain.insert(Voxel { cell: target, material_id: STONE });
     assert!(!world.retirement_batch_valid(&batch));
     let next = world.begin_retirement(6_000).unwrap();
     assert!(world.retirement_batch_valid(&next));
@@ -252,11 +271,70 @@ fn prepared_fixed_return_waits_for_a_flying_packet_to_clear_its_cell() {
     for step in 1..=4 {
         world.rubble.advance(step, 0, [0; 3], |cell| terrain.contains(cell), |_| 1_000_000, 32, |_| {});
     }
+    // Queuing the neighborhood alone does not change any prepared cell.
+    let prepared = world.retirement_batch.as_ref().unwrap().prepared_shapes.len();
+    assert!(world.queued_blocks.insert(cell.block()));
+    let mut pending = StepReport::default();
+    world.advance_retirement(&mut WorkBudget::new(6_000), 6_000, &mut pending);
+    assert_eq!(pending.returned_bodies, 0);
+    assert_eq!(pending.retirement_preparations_discarded, 0);
+    assert_eq!(world.retirement_batch.as_ref().unwrap().prepared_shapes.len(), prepared);
+    assert!(world.queued_blocks.remove(&cell.block()));
     let mut report = StepReport::default();
     world.advance_retirement(&mut WorkBudget::new(6_000), 6_000, &mut report);
     assert_eq!(report.returned_bodies, 1);
     assert!(world.terrain.contains(cell));
     assert_eq!(world.rubble.particle_cells(), 1);
+}
+
+#[cfg(test)]
+#[test]
+fn sleeping_bodies_embedded_in_two_fixed_layers_return_all_350_cells() {
+    let mut terrain = Terrain::default();
+    for cell in crate::structure::cells(Cell([0, 0, 0]), Cell([48, 2, 48])) {
+        terrain.insert_ground(Voxel { cell, material_id: STONE });
+    }
+    let config = WorldConfig { terrain: TerrainKind::Sprengplatz, seed: 1, haufen_count: 0 };
+    let mut world = World::from_terrain(config, terrain, None).unwrap();
+    for origin in [Cell([8, 1, 8]), Cell([8, 0, 26])] {
+        let members: Vec<_> = crate::structure::cells(origin, Cell([25, 1, 7]))
+            .map(|cell| Voxel { cell, material_id: SAND }).collect();
+        assert!(members.iter().all(|member| world.terrain.material_at(member.cell) == Some(STONE)));
+        world.initial_stock.add(Stock::from_voxels(&members));
+        let handle = world.insert_fragment(PreparedFragment::new(&members), members,
+            Pose::from_translation(local_meters(origin, WORLD_ORIGIN)), Vector::ZERO);
+        world.physics.bodies[handle].sleep();
+        world.bodies.last_mut().unwrap().sleeping_since = Some(0);
+    }
+    world.take_changes();
+    let mut returned = 0;
+    for _ in 1..=300 {
+        let report = world.step();
+        super::material_balance::assert_conserved(&report);
+        assert!(report.work_units <= report.work_available_units && report.work_available_units <= 6000);
+        assert_eq!(report.implicit_lost_cells_total, 0);
+        assert_eq!(report.direct_removed_cells_total, 0);
+        returned += report.returned_bodies;
+        world.take_changes();
+        if report.body_count == 0 && report.flight_packets == 0 && report.loose_active_cells == 0 {
+            assert_eq!(returned, 2);
+            let stock = &report.material_balance[usize::from(SAND)];
+            assert_eq!(stock.fixed.cells + stock.loose.cells, 350);
+            let mut placed = 0;
+            for cell in crate::structure::cells(Cell([0, 0, 0]), Cell([48, 32, 48])) {
+                let fixed = world.terrain.material_at(cell);
+                let loose = world.rubble.ground.material(cell);
+                assert!(fixed.is_none() || loose.is_none());
+                if cell.0[1] < 2 { assert_eq!(fixed, Some(STONE)); }
+                placed += usize::from(fixed == Some(SAND) || loose == Some(SAND));
+            }
+            assert_eq!(placed, 350);
+            eprintln!("embedded return: 2 bodies, 350 initially overlapping cells; step={}, fixed={}, loose={}, lost=0",
+                report.step, stock.fixed.cells, stock.loose.cells);
+            return;
+        }
+    }
+    panic!("embedded bodies did not finish their return within 300 steps");
 }
 
 #[cfg(test)]
@@ -280,7 +358,7 @@ fn return_reserves_distinct_targets_before_its_last_exit_becomes_fixed() {
         }
 
         let mut batch = world.begin_retirement(6_000).unwrap();
-        batch.staged_handles.insert(batch.seed.handle);
+        batch.staged_handles.insert(batch.seed.handle, 0);
         batch.staged_cells.insert(exit);
         if !fixed_origin {
             batch.staged_cells.insert(origin);
@@ -304,6 +382,8 @@ fn return_reserves_distinct_targets_before_its_last_exit_becomes_fixed() {
         assert_eq!(batch.deposit_plan.reserved, BTreeSet::from(expected));
         assert!(world.retirement_batch_valid(&batch));
         world.terrain_revision += 1;
+        assert!(world.retirement_batch_valid(&batch));
+        world.terrain.insert(Voxel { cell: expected[0], material_id: STONE });
         assert!(!world.retirement_batch_valid(&batch));
         let mut probe = crate::rubble::Rubble::default();
         probe.accept_return_batch(std::mem::take(&mut batch.placements[0].rubble), world.step);
