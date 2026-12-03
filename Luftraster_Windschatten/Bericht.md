@@ -1,6 +1,6 @@
 # Hestia · Luftraster 6 · Windschatten und Nachrechnen ohne festen Rand
 
-**Belegt:** 03.12.2026, eigenständige Rechenprobe. Kennzeichnung auch für folgende Tabellen: **Belegt** = Quelle/Code, **Gerechnet** = Messung, **Annahme** = Modellwahl/Empfehlung.
+**Belegt:** 03.12.2026. Kennzeichnung für Text und Tabellen: **Belegt** = Quelle/Code, **Gerechnet** = Messung, **Annahme** = Modellwahl/Empfehlung.
 
 **Belegt:** Alle Simulationsentscheidungen sind ganzzahlig und fest geordnet. Fließkomma dient nur der Auswertung. Genannte Messdateien liegen im ZIP unter `results/`, die Kurve unter `images/`.
 
@@ -39,7 +39,7 @@
 
 **Annahme:** Faktor je Luftteil s=1−aD, gleich für Teile derselben Grobzelle. Kantenwind wird mit dem Mittel beider Endfaktoren multipliziert, ohne Vorzeichenwechsel. Zellmittel können sich dabei drehen. Die Regel ist eine Näherung, keine Strömungslösung.
 
-**Gerechnet:** Nur zehn A-Punkte je Richtung, 0,25…4,75 m hinter der Fassade bei 2,25 m Höhe, gehen in den Fit ein. Von 102 Sätzen gewinnt λ=8, a=1, beide am oberen Suchrand. Ziel: ganzzahlige Betragsfehlerquadrate mit Integerwurzel. B/Straße bleiben Prüfung; die Stadt beeinflusst weiterhin A. Batch- und portionierte Faktorbildung sind bitgleich.
+**Gerechnet:** Nur zehn A-Punkte je Richtung, 0,25…4,75 m hinter der Fassade bei 2,25 m Höhe, gehen in den Fit ein. Von 102 Sätzen gewinnt λ=8, a=1, beide am oberen Suchrand. Ziel: ganzzahlige Betragsfehlerquadrate mit Integerwurzel. B/Straßenmittel werden nicht zum Fit benutzt. 6 A+X-Punkte überlappen die Straße; zusätzliche getrennte Probe auf 594 Zellen: +1495,2 % ohne, -52,8 % mit Regel (`street_disjoint.json`). Faktorbildung batch/portioniert bitgleich.
 
 ## 4. Sechs Messorte und drei Nachlauflinien
 
