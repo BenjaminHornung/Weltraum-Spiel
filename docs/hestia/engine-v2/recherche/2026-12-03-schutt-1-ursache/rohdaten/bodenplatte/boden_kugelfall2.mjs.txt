@@ -1,0 +1,59 @@
+// Kugelfall (Halle, 120 Kugeln): Fallen die verlorenen Stuecke seitlich ueber die Plattenkante oder durch die Platte?
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+const [wasmDir, stepsArg] = process.argv.slice(2);
+const dir = pathToFileURL(wasmDir.endsWith("/") ? wasmDir : wasmDir + "/");
+const { default: init, World } = await import(new URL("hestia_core.js", dir));
+await init({ module_or_path: await readFile(new URL("hestia_core_bg.wasm", dir)) });
+const world = new World(17845293n, 2, undefined);
+const STEPS = Number(stepsArg ?? 600), CELL = 0.125, N = 512;
+const thick = new Uint8Array(N * N); let x0 = 1e9, x1 = -1, z0 = 1e9, z1 = -1;
+for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) { let t = 0; while (t < 40 && world.terrain_material_at(x, t, z)) t++; thick[z * N + x] = t; if (t) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } }
+console.log(`Bodenplatte: x-Zellen ${x0}..${x1}, z-Zellen ${z0}..${z1} (${(x1 - x0 + 1)} x ${(z1 - z0 + 1)} Spalten, ${((x1 - x0 + 1) * CELL).toFixed(2)} x ${((z1 - z0 + 1) * CELL).toFixed(2)} m)`);
+// Was steht ueber der Platte am Rand z0? Hoehe der festen Zellen in Spalte (x0+20, z0) und (x0+20, z0+1)
+const col = (x, z) => { let s = ""; for (let y = 0; y < 48; y++) s += world.terrain_material_at(x, y, z) ? "#" : "."; return s; };
+console.log(`Spalten am Rand z=${z0}: x=${x0 + 20}: ${col(x0 + 20, z0)} | z=${z0 + 1}: ${col(x0 + 20, z0 + 1)} | z=${z0 + 4}: ${col(x0 + 20, z0 + 4)}`);
+const shapes = new Map();
+const absorb = (ch) => {
+  const ids = ch.body_ids(), origins = ch.body_origins(), offsets = ch.body_offsets(), cells = ch.body_cells(), removed = ch.removed_ids();
+  for (let i = 0; i < ids.length; i++) shapes.set(ids[i], cells.slice(3 * offsets[i], 3 * offsets[i + 1]));
+  for (const id of removed) shapes.delete(id);
+  ch.free?.();
+};
+absorb(world.take_changes());
+const inPlate = (x, z) => { const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL); return cx >= 0 && cx < N && cz >= 0 && cz < N && thick[cz * N + cx] > 0; };
+const classify = (c, p, q) => { // Zellmitten: unter 0 m ueber der Platte / unter 0 m neben der Platte / in der Plattenhoehe (0..0,25) ueber der Platte
+  const [px, py, pz] = p, [qx, qy, qz, qw] = q; let under = 0, beside = 0, inPl = 0, n = c.length / 3;
+  for (let i = 0; i < c.length; i += 3) {
+    const vx = (c[i] + 0.5) * CELL, vy = (c[i + 1] + 0.5) * CELL, vz = (c[i + 2] + 0.5) * CELL;
+    const tx = 2 * (qy * vz - qz * vy), ty = 2 * (qz * vx - qx * vz), tz = 2 * (qx * vy - qy * vx);
+    const x = vx + qw * tx + (qy * tz - qz * ty) + px, y = vy + qw * ty + (qz * tx - qx * tz) + py, z = vz + qw * tz + (qx * ty - qy * tx) + pz;
+    if (y < 0) { if (inPlate(x, z)) under++; else beside++; } else if (y < 0.25 && inPlate(x, z)) inPl++;
+  }
+  return [under, beside, inPl, n];
+};
+const edits = Array.from({ length: 120 }, (_, i) => ({ step: 1 + 10 * i, cell: [28 + 9 * (i % 12), 37, 12 + 10 * Math.floor(i / 12)] }));
+let next = 0, lostSeen = 0; const track = new Map(); let maxUnder = 0, maxUnderInfo = "", maxIn = 0, maxInInfo = "";
+for (let step = 1; step <= STEPS; step++) {
+  while (edits[next]?.step === step) { const [x, y, z] = edits[next].cell; world.submit_sphere(x, y, z, 5, 2); next++; }
+  const rep = JSON.parse(world.step());
+  const snap = world.bodies(); const ids = snap.ids(), poses = snap.poses(); snap.free?.();
+  let sumUnder = 0, sumIn = 0;
+  for (let i = 0; i < ids.length; i++) {
+    const py = poses[7 * i + 1]; if (py > 3) continue;
+    const c = shapes.get(ids[i]); if (!c) continue;
+    const [under, beside, inPl, n] = classify(c, [poses[7 * i], py, poses[7 * i + 2]], [poses[7 * i + 3], poses[7 * i + 4], poses[7 * i + 5], poses[7 * i + 6]]);
+    sumUnder += under; sumIn += inPl;
+    if (under || beside) { const t = track.get(ids[i]) ?? { n, first: step, maxUnder: 0, maxBeside: 0, firstUnder: 0, firstBeside: 0 }; if (!track.has(ids[i])) { t.firstUnder = under; t.firstBeside = beside; } t.maxUnder = Math.max(t.maxUnder, under); t.maxBeside = Math.max(t.maxBeside, beside); track.set(ids[i], t); }
+  }
+  if (sumUnder > maxUnder) { maxUnder = sumUnder; maxUnderInfo = `Schritt ${step}`; }
+  if (sumIn > maxIn) { maxIn = sumIn; maxInInfo = `Schritt ${step}`; }
+  if (rep.implicitLostCellsTotal !== lostSeen) {
+    for (const e of rep.implicitLosses ?? []) { const t = track.get(e.bodyId); console.log(`Schritt ${step}: verloren Koerper ${e.bodyId} mit ${e.cellCount} Zellen bei z=${e.positionM[2].toFixed(2)} m | zuerst unter 0 m in Schritt ${t?.first}: ${t?.firstUnder} Zellen unter der Platte, ${t?.firstBeside} neben der Platte; Hoechstwert unter der Platte ${t?.maxUnder}, neben der Platte ${t?.maxBeside}`); }
+    lostSeen = rep.implicitLostCellsTotal;
+  }
+  absorb(world.take_changes());
+}
+console.log(`Alle Koerper zusammen: hoechstens ${maxUnder} Zellmitten unter 0 m ueber der Plattenflaeche (${maxUnderInfo}); hoechstens ${maxIn} Zellmitten in der Plattenhoehe 0 bis 0,25 m (${maxInInfo})`);
+const others = [...track.entries()].filter(([id, t]) => t.maxUnder > 0);
+console.log(`Koerper, die je Zellen unter der Platte hatten: ${others.length}`, others.slice(0, 15).map(([id, t]) => `${id} (${t.n} Z., hoechstens ${t.maxUnder} unter, ${t.maxBeside} neben)`).join("; "));

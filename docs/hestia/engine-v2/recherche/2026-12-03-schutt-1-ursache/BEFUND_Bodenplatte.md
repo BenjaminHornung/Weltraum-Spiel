@@ -49,7 +49,20 @@ Nicht gemessen, nur geschlossen: Ein Körper mit 8 bis 10 m/s legt je Schritt 0,
 
 ## Folgen
 
-- **Für die Nacharbeit (N10):** Das Ziel „0 Zellen unter der Bodenplatte" ist mit einer tragenden Weltunterkante erreichbar. Vorschlag als Ergebnis, nicht als Verfahren: Innerhalb der Grundfläche der Welt verlässt kein Körper und kein Paket die Welt nach unten. Naheliegend ist eine einzige feste, unzerstörbare Stützfläche bei 0 m in der Physik; Pakete, die sie erreichen, werden dort abgelegt wie auf Gelände. Der Verlustgrund „unter der Bodenplatte" bleibt dann nur für Stücke, die seitlich über den Weltrand hinaus fallen.
+- **Für die Nacharbeit (N10):** Das Ziel „0 Zellen unter der Bodenplatte" ist mit einer tragenden Weltunterkante erreichbar. Vorschlag als Ergebnis, nicht als Verfahren: Innerhalb der Grundfläche der Welt verlässt kein Körper und kein Paket die Welt nach unten. Naheliegend ist eine einzige feste, unzerstörbare Stützfläche bei 0 m in der Physik; Pakete, die sie erreichen, werden dort abgelegt wie auf Gelände. Was seitlich neben dem Boden oder über den Weltrand hinaus fällt, bleibt ein erlaubter Verlust und sollte einen eigenen Verlustgrund bekommen (siehe Nachtrag zum Kugelfall).
 - **Offen bleibt:** Körper, die im dünnen Boden stecken (Körper 167 und 171 mit zusammen rund 350 Zellen im festen Gelände), müssen bei der Rückführung einen freien Platz bekommen. Das sollte der Agent in F4 ausdrücklich prüfen.
 - **Für später:** Dasselbe kann an jeder dünnen Platte passieren (Decken, Stege, Glas), nur fällt es dort nicht in der Bilanz auf. Das braucht eine eigene Messung und eine eigene Regel, nicht diese Nacharbeit.
 - **Für die Prüfwelt:** Der Graben ist die einzige Stelle im Stadtblock mit so dünnem Boden. Die Prüfwelt bleibt unverändert, sonst ändern sich alle Bezugsprüfsummen.
+
+## Nachtrag: Der Kugelfall ist ein anderer Fall
+
+Geprüft am selben WASM, Halle mit 120 Kugeln wie im Abnahmetest (`new World(17845293, 2)`, Kugel i in Schritt 1 + 10·i bei Zelle (28 + 9·(i mod 12), 37, 12 + 10·⌊i/12⌋), Radius 5, Stoß 2), 1.800 Schritte. Skripte und Ausgaben: `rohdaten/bodenplatte/boden_kugelfall*.mjs.txt`, `kugelfall.txt`, `kugelfall2.txt`.
+
+- Die Welt der Halle hat nur eine Bodenplatte von 160 × 144 Spalten (20 × 18 m), 2 Zellen dick, an der Ecke der Welt (x-Zellen 0 bis 159, z-Zellen 0 bis 143). In den übrigen 239.104 Spalten gibt es keinen Boden.
+- Verloren gehen 369 Zellen in 12 Ereignissen (Schritte 86 bis 473), alle als ganze Körper mit 11 bis 65 Zellen. Das ist die untere Zahl aus dem Bericht (369 bis 540).
+- Alle 12 Körper werden bei z zwischen −2,04 und −0,21 m gelöscht, also neben der Platte und außerhalb der Welt. Für jeden wurden die Zellmitten in jedem Schritt nachgerechnet: Keiner hatte je eine Zelle unter 0 m über der Plattenfläche. Über alle Körper und alle 600 nachgerechneten Schritte lag nie eine Zellmitte in oder unter der Platte.
+- Am Ende ist keine Bodenspalte offen; 45 Spalten sind dünner als am Anfang.
+
+Urteil: Im Kugelfall fallen Wandstücke der Außenwand seitlich über die Kante der Platte. Das ist nach Regel g der Schuttschicht ein erlaubter Verlust („aus der Welt gefallen"). Der Kern meldet ihn unter demselben Grund `belowFloor` wie den Verlust am Viadukt; im Bericht hieß beides „unter der Bodenplatte". Die dünne Platte der Halle hält, weil dort nur kleine Stücke fallen.
+
+Für die Nacharbeit heißt das: Das Ziel „0 Zellen" gilt für den Viadukt. Im Kugelfall bleibt der Verlust, sollte aber einen eigenen Grund bekommen („seitlich aus der Welt"), damit „unter der Bodenplatte" in allen Läufen 0 sein kann. Die anderen Bauarten (369 bis 540 im Bericht) hat der Planer nicht nachgerechnet.
