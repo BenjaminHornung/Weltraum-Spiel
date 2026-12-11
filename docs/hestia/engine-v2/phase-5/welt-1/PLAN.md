@@ -14,8 +14,8 @@ Die Umwelt folgt je 64-m-Bereich dem abgeschlossenen Schritt des Rechenkerns. Gr
 
 ## Phasen, Prüfung und Rückweg
 
-- [ ] 0 Quellen vor Einbau prüfen. Vier Nachrechnungen, Standort und Vorherbild, eigener Worker, Speichern, Laden und Node-Gegenprobe.
-- [ ] 1 Bildgrundlage und Küste mit den Farb- und Kontrastmaßen der Vorlage prüfen.
+- [x] 0 Quellen vor Einbau prüfen. Vier Nachrechnungen, Standort und Vorherbild, eigener Worker, Speichern, Laden und Node-Gegenprobe.
+- [x] 1 Bildgrundlage und Küste mit den Farb- und Kontrastmaßen der Vorlage prüfen. H scheitert am Kontrast.
 - [ ] 2 Wasser an Krater, Becken, Überhang und Verdrängung mit Einzelbilanzen prüfen.
 - [ ] 3 Wetter und Tageszeit über 30 Tage prüfen.
 - [ ] 4 Luft an sechs Windorten, Wand, Ecke und Nebel prüfen.

@@ -11,7 +11,7 @@ Arbeitsstand ab Bild 1 `61a05973`. [Plan und Schnittstellen](PLAN.md). Solange e
 | E Wetter | NICHT MESSBAR | 30 Tage im Produkt offen |
 | F Umweltzeit | NICHT MESSBAR | Drei Vergleichsläufe je Variante offen |
 | G Zielbilder | NICHT MESSBAR | Urteil des Eigentümers steht aus |
-| H Lagune | NICHT MESSBAR | Messbild offen |
+| H Lagune | FAIL | [53,25 % Pflanzen, dunkelstes Drittel Ø 67,33, Kontrast 0,1065](kueste-4/boden.json) bei mindestens 0,13 |
 | I Raster | NICHT MESSBAR | Wasser und Pflanzen in Bewegung offen |
 | J GPU | NICHT MESSBAR | Neun Fahrten mit Wetter offen |
 | K Ruhe | NICHT MESSBAR | 60 Bilder offen |
@@ -99,3 +99,24 @@ Die neue Crate nutzt nur wasm-bindgen 0.2.130 für die Browsergrenze. Der neue R
 | [Chrome ohne Umwelt](ausgang/messung.json) und mit Umwelt | RX 7900 XTX, 1.672 × 941, Stufe 3, 100 GPU-Werte, p95 0,6124 und 0,59476 ms. Je ein Standbildlauf. CPU vor Start 16 bzw. 19 %, Netzbetrieb. Kein Nachweis für J oder eine Beschleunigung. |
 
 Die Skripte `tests/engine-v2/welt-node.mjs` und `welt-bild.mjs` laufen aus der Browser-App über `welt-messen.ps1 <Sperrpfad> <Skript> [Zielordner Zielbild Query]`. Eine erste dynamische Einbindung über den relativen öffentlichen Pfad scheiterte in Vite. Der absolute Ursprung wie beim Rechenkern funktioniert. Die gezielte strenge TypeScript-Prüfung der Engine besteht. Die Gesamtprüfung scheitert im frischen Checkout an der nicht mitgelieferten generierten Datei `vendor/rapier-phy01-positive-margin-r05/dist/src/rapier` (TS2307). Die gelieferte Physik bleibt unberührt.
+
+## Stufe 1 · Küste und Bildgrundlage · 5a04eb5b
+
+[Standard](kueste-4/tafel.jpg) · [Seed 0](seed-0/tafel.jpg) · [Seed 42](seed-42/tafel.jpg) · [Großes Bild](kueste-4/bild-2.png). Die Bilder sind Stilvorgaben. Der Vergleich hält die Kamera fest, auch wenn ein Baum die Bucht verdeckt. Das Urteil über G liegt beim Eigentümer.
+
+Das Biom liefert Felsschichten, Pflanzenarten, Farben und die Grundanordnung der Testlagune. Der Seed variiert Inselbreiten, Tiefen und Lage einschließlich der Buchten. Er erzeugt fünf bis neun äußere Inseln. Riffe erodieren unterhalb des Wasserspiegels. Die zuvor von Hand gesetzten Vordergrundpflanzungen und zwei feste Baumpositionen entfallen. Feste Profilanker für die innere Lagune und für Fernberge bestehen weiter. Ein frei zusammengesetztes Netz mehrerer Biome steht noch aus.
+
+Die Produktkurve ist PBR Neutral mit +0,25 EV. Die Farbtafel und `kurve=referenz` verwenden den bisherigen Vergleich bei −0,5 EV. Licht, Dunst und Stofffarben kommen aus dem Standort. Die bestehende Verdeckung reagiert auf die engere Folge von Vorsprüngen. Fugen und Einschlüsse sitzen im Weltraster. Unterpixelgroße Details laufen zwischen 70 und 190 m aus. Die alten gemalten Wolken bleiben bis zur Wetterstufe. Vor allem die dunklen, regelmäßigen Baumkronen, die Fernberge und die Stufen am flachen Ufer fallen noch künstlich auf.
+
+| Probe | Pflanzen | dunkel / hell, RGB | Kontrast | GPU p95 / max ms | CPU vor Start |
+|---|---:|---|---:|---:|---:|
+| [1](kueste-1/boden.json) zu flache Riffplatte | 60,23 % | 80 73 55 / 161 165 158 | 0,0584 | 0,626 / 0,828 | 29 % |
+| [2](kueste-2/boden.json) Schatten zu dunkel | 56,69 % | 51 48 36 / 183 186 170 | 0,0761 | 0,598 / 0,847 | 9 % |
+| [3](kueste-3/boden.json) Körnung im Fernbild | 56,69 % | 61 65 60 / 197 191 172 | 0,1006 | 0,608 / 0,856 | 23 % |
+| [4](kueste-4/boden.json) übernommen | 53,25 % | 68 70 64 / 209 198 170 | 0,1065 | 0,598 / 0,874 | 17 % |
+| [Seed 0](seed-0/boden.json) | 50,45 % | 65 65 59 / 187 185 173 | 0,0956 | 0,512 / 0,795 | 15 % |
+| [Seed 42](seed-42/boden.json) | 66,35 % | 53 55 47 / 196 187 168 | 0,1068 | 0,600 / 0,832 | 45 % |
+
+`welt-bild.mjs` im sichtbaren Chrome auf der RX, Netzbetrieb, 100 GPU-Werte, 1.672 × 941, Stufe 3. Jeweils `messung.json` im selben Ordner. Last ist die Systemlast unmittelbar vor dem Lauf. Diese Einzelproben dienen der Bildprüfung. Gemessen mit der Tiefenmaske und `bodenfarben.mjs`, bilinear auf 960 × 540. Bei 109.064 gültigen Ursprungspixeln fehlen 0,0235 zum Kontrastziel. Weitere Versuche sollten kleine, tatsächlich verschattete Bruchkanten prüfen. Frühe Farbprobe mit Absorption 1,05 scheiterte am zulässigen Bereich, korrigiert auf 1. Die unveränderte Typprüfung der Engine besteht nach Entfernung der beiden leeren Pflanzlisten und ihrer Leser.
+
+[Node-Prüfung](seeds.json) über `welt-seeds.mjs` für 17845293, 0, 42 und 4294967295. Vier verschiedene Küstenmasken, 70.245 bis 87.222 trockene Spalten, 9.722 bis 13.686 Spalten mit Überhang. Der Standard-Seed liefert nach Verdrängung aus dem Cache erneut dieselben SHA-256-Werte für Gelände und Umriss.
