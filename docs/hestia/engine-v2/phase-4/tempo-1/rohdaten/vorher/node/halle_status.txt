@@ -1,0 +1,17 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-11T21:53:39.7020975Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=5
+# Command: node E:\DEV\Weltraum-Spiel\Tempo-1\docs\hestia\engine-v2\phase-4\tempo-1\werkzeuge\koerper_status.mjs E:\DEV\Weltraum-Spiel\Tempo-1\apps\weltraum-browser\public\engine-v2\simd halle E:\DEV\Weltraum-Spiel\Tempo-1\apps\weltraum-browser\src\engine-v2\city\city-block.bin 900,1500,1800,2100,2400
+Schritt 900: 269 Koerper, Pakete 3717, aktive lose 1936, Stapelalter 9
+   awake                       245 Koerper  40885 Zellen (kleinster 8, groesster 1342) | laengster Schlaf 0 Schritte | Versuche 1 | Probeablage: 14768 fest, 20911 ohne Auflage, 5206 ohne Platz
+   sleepTime                     8 Koerper   1198 Zellen (kleinster 12, groesster 663) | laengster Schlaf 11 Schritte | Versuche 0 | Probeablage: 823 fest, 235 ohne Auflage, 140 ohne Platz
+   waitingForBudget             10 Koerper   2982 Zellen (kleinster 12, groesster 834) | laengster Schlaf 94 Schritte | Versuche 0 | Probeablage: 2432 fest, 37 ohne Auflage, 513 ohne Platz
+   waitingForSupportingBody      6 Koerper   3183 Zellen (kleinster 15, groesster 971) | laengster Schlaf 26 Schritte | Versuche 0 | Probeablage: 0 fest, 3079 ohne Auflage, 104 ohne Platz
+Schritt 1500: 225 Koerper, Pakete 1810, aktive lose 3116, Stapelalter 0
+   awake                       190 Koerper  16154 Zellen (kleinster 8, groesster 1342) | laengster Schlaf 0 Schritte | Versuche 0 | Probeablage: 4332 fest, 9430 ohne Auflage, 2392 ohne Platz
+   sleepTime                    35 Koerper  15649 Zellen (kleinster 9, groesster 1225) | laengster Schlaf 3 Schritte | Versuche 0 | Probeablage: 3204 fest, 9803 ohne Auflage, 2642 ohne Platz
+Schritt 1800: 225 Koerper, Pakete 428, aktive lose 3732, Stapelalter 0
+   awake                       225 Koerper  31803 Zellen (kleinster 8, groesster 1342) | laengster Schlaf 0 Schritte | Versuche 0 | Probeablage: 7967 fest, 19369 ohne Auflage, 4467 ohne Platz
+Schritt 2100: 10 Koerper, Pakete 4691, aktive lose 0, Stapelalter 0
+   retainedRasterGeometry       10 Koerper    405 Zellen (kleinster 9, groesster 101) | laengster Schlaf 58 Schritte | Versuche 30 | Probeablage: 32 fest, 280 ohne Auflage, 93 ohne Platz
+Schritt 2400: 0 Koerper, Pakete 0, aktive lose 0, Stapelalter 0
+# Host after: utc=2026-12-11T21:54:05.0578417Z cpuLoadPct=2 exitCode=0

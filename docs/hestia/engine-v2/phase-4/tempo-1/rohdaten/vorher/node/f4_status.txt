@@ -1,0 +1,49 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-11T21:52:45.0090570Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=1
+# Command: node E:\DEV\Weltraum-Spiel\Tempo-1\docs\hestia\engine-v2\phase-4\tempo-1\werkzeuge\koerper_status.mjs E:\DEV\Weltraum-Spiel\Tempo-1\apps\weltraum-browser\public\engine-v2\simd f4 E:\DEV\Weltraum-Spiel\Tempo-1\apps\weltraum-browser\src\engine-v2\city\city-block.bin 900,1200,1500,1800,2100,2400,2410,2430,3000,6000
+Schritt 900: 122 Koerper, Pakete 8538, aktive lose 372, Stapelalter 4
+   awake                         7 Koerper    699 Zellen (kleinster 9, groesster 326) | laengster Schlaf 0 Schritte | Versuche 0 | Probeablage: 319 fest, 290 ohne Auflage, 90 ohne Platz
+   sleepTime                    53 Koerper  13935 Zellen (kleinster 8, groesster 2801) | laengster Schlaf 6 Schritte | Versuche 0 | Probeablage: 4455 fest, 6522 ohne Auflage, 2958 ohne Platz
+   waitingForBudget             14 Koerper   5443 Zellen (kleinster 13, groesster 1130) | laengster Schlaf 64 Schritte | Versuche 0 | Probeablage: 2953 fest, 875 ohne Auflage, 1615 ohne Platz
+   waitingForSupportingBody     48 Koerper  20980 Zellen (kleinster 8, groesster 2335) | laengster Schlaf 64 Schritte | Versuche 0 | Probeablage: 0 fest, 15956 ohne Auflage, 5024 ohne Platz
+Schritt 1200: 112 Koerper, Pakete 4551, aktive lose 1386, Stapelalter 0
+   awake                       112 Koerper  40413 Zellen (kleinster 8, groesster 2801) | laengster Schlaf 0 Schritte | Versuche 0 | Probeablage: 7605 fest, 22533 ohne Auflage, 10275 ohne Platz
+Schritt 1500: 111 Koerper, Pakete 3292, aktive lose 1798, Stapelalter 0
+   awake                       111 Koerper  40361 Zellen (kleinster 8, groesster 2801) | laengster Schlaf 0 Schritte | Versuche 0 | Probeablage: 7697 fest, 23177 ohne Auflage, 9487 ohne Platz
+Schritt 1800: 110 Koerper, Pakete 2802, aktive lose 1729, Stapelalter 0
+   awake                       110 Koerper  40349 Zellen (kleinster 8, groesster 2801) | laengster Schlaf 0 Schritte | Versuche 0 | Probeablage: 7766 fest, 23393 ohne Auflage, 9190 ohne Platz
+Schritt 2100: 110 Koerper, Pakete 2331, aktive lose 0, Stapelalter 0
+   awake                         6 Koerper    647 Zellen (kleinster 9, groesster 326) | laengster Schlaf 0 Schritte | Versuche 0 | Probeablage: 253 fest, 333 ohne Auflage, 61 ohne Platz
+   sleepTime                   104 Koerper  39702 Zellen (kleinster 8, groesster 2801) | laengster Schlaf 4 Schritte | Versuche 0 | Probeablage: 7635 fest, 23370 ohne Auflage, 8697 ohne Platz
+Schritt 2400: 108 Koerper, Pakete 2082, aktive lose 598, Stapelalter 12
+   awake                         6 Koerper    647 Zellen (kleinster 9, groesster 326) | laengster Schlaf 0 Schritte | Versuche 0 | Probeablage: 255 fest, 337 ohne Auflage, 55 ohne Platz
+   sleepTime                    41 Koerper  13138 Zellen (kleinster 8, groesster 2801) | laengster Schlaf 4 Schritte | Versuche 0 | Probeablage: 4558 fest, 6507 ohne Auflage, 2073 ohne Platz
+   waitingForBudget             17 Koerper  11988 Zellen (kleinster 13, groesster 2335) | laengster Schlaf 24 Schritte | Versuche 0 | Probeablage: 3167 fest, 4476 ohne Auflage, 4345 ohne Platz
+   waitingForSupportingBody     44 Koerper  14423 Zellen (kleinster 8, groesster 2174) | laengster Schlaf 24 Schritte | Versuche 0 | Probeablage: 0 fest, 12439 ohne Auflage, 1984 ohne Platz
+Schritt 2410: 108 Koerper, Pakete 2078, aktive lose 56, Stapelalter 22
+   awake                         6 Koerper    647 Zellen (kleinster 9, groesster 326) | laengster Schlaf 0 Schritte | Versuche 0 | Probeablage: 255 fest, 337 ohne Auflage, 55 ohne Platz
+   waitingForBudget             49 Koerper  18049 Zellen (kleinster 8, groesster 2335) | laengster Schlaf 34 Schritte | Versuche 0 | Probeablage: 7694 fest, 5141 ohne Auflage, 5214 ohne Platz
+   waitingForSupportingBody     53 Koerper  21500 Zellen (kleinster 8, groesster 2801) | laengster Schlaf 34 Schritte | Versuche 0 | Probeablage: 31 fest, 18281 ohne Auflage, 3188 ohne Platz
+Schritt 2430: 108 Koerper, Pakete 2070, aktive lose 713, Stapelalter 11
+   awake                        67 Koerper  27058 Zellen (kleinster 8, groesster 2335) | laengster Schlaf 0 Schritte | Versuche 0 | Probeablage: 3427 fest, 17265 ohne Auflage, 6366 ohne Platz
+   waitingForBudget             32 Koerper   6061 Zellen (kleinster 8, groesster 1557) | laengster Schlaf 34 Schritte | Versuche 0 | Probeablage: 4527 fest, 665 ohne Auflage, 869 ohne Platz
+   waitingForSupportingBody      9 Koerper   7077 Zellen (kleinster 16, groesster 2801) | laengster Schlaf 34 Schritte | Versuche 0 | Probeablage: 31 fest, 5842 ohne Auflage, 1204 ohne Platz
+Schritt 3000: 108 Koerper, Pakete 1805, aktive lose 978, Stapelalter 20
+   awake                         6 Koerper    647 Zellen (kleinster 9, groesster 326) | laengster Schlaf 0 Schritte | Versuche 0 | Probeablage: 262 fest, 322 ohne Auflage, 63 ohne Platz
+   sleepTime                    61 Koerper  26411 Zellen (kleinster 8, groesster 2335) | laengster Schlaf 4 Schritte | Versuche 0 | Probeablage: 3238 fest, 17078 ohne Auflage, 6095 ohne Platz
+   waitingForBudget             34 Koerper   8306 Zellen (kleinster 8, groesster 2055) | laengster Schlaf 32 Schritte | Versuche 0 | Probeablage: 4541 fest, 2574 ohne Auflage, 1191 ohne Platz
+   waitingForSupportingBody      7 Koerper   4832 Zellen (kleinster 16, groesster 2801) | laengster Schlaf 32 Schritte | Versuche 0 | Probeablage: 32 fest, 3949 ohne Auflage, 851 ohne Platz
+Schritt 6000: 108 Koerper, Pakete 1226, aktive lose 1207, Stapelalter 5
+   awake                         6 Koerper    647 Zellen (kleinster 9, groesster 326) | laengster Schlaf 0 Schritte | Versuche 0 | Probeablage: 269 fest, 316 ohne Auflage, 62 ohne Platz
+   sleepTime                    61 Koerper  26411 Zellen (kleinster 8, groesster 2335) | laengster Schlaf 4 Schritte | Versuche 0 | Probeablage: 3403 fest, 17663 ohne Auflage, 5345 ohne Platz
+   waitingForBudget             34 Koerper   8306 Zellen (kleinster 8, groesster 2055) | laengster Schlaf 17 Schritte | Versuche 0 | Probeablage: 4561 fest, 2623 ohne Auflage, 1122 ohne Platz
+   waitingForSupportingBody      7 Koerper   4832 Zellen (kleinster 16, groesster 2801) | laengster Schlaf 17 Schritte | Versuche 0 | Probeablage: 33 fest, 3959 ohne Auflage, 840 ohne Platz
+   groesste: Koerper 129 2801 Zellen waitingForSupportingBody schlaeft 17 Versuche 0 Mitte y 3.19 m Tempo 0.000 m/s auf Koerper true
+   groesste: Koerper 204 2335 Zellen sleepTime schlaeft 4 Versuche 0 Mitte y 2.04 m Tempo 0.000 m/s auf Koerper false
+   groesste: Koerper 194 2174 Zellen sleepTime schlaeft 4 Versuche 0 Mitte y 1.59 m Tempo 0.000 m/s auf Koerper true
+   groesste: Koerper 205 2170 Zellen sleepTime schlaeft 4 Versuche 0 Mitte y 2.56 m Tempo 0.000 m/s auf Koerper false
+   groesste: Koerper 195 2134 Zellen sleepTime schlaeft 4 Versuche 0 Mitte y 1.59 m Tempo 0.000 m/s auf Koerper true
+   groesste: Koerper 183 2055 Zellen waitingForBudget schlaeft 17 Versuche 0 Mitte y 2.51 m Tempo 0.000 m/s auf Koerper false
+   groesste: Koerper 206 2040 Zellen sleepTime schlaeft 4 Versuche 0 Mitte y 2.49 m Tempo 0.000 m/s auf Koerper false
+   groesste: Koerper 207 1734 Zellen sleepTime schlaeft 4 Versuche 0 Mitte y 2.46 m Tempo 0.000 m/s auf Koerper true
+# Host after: utc=2026-12-11T21:53:38.6482148Z cpuLoadPct=4 exitCode=0

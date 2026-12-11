@@ -1,0 +1,38 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-11T21:57:00.1086917Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=4
+# Command: node E:\DEV\Weltraum-Spiel\Tempo-1\docs\hestia\engine-v2\phase-4\tempo-1\werkzeuge\zeit_verteilung.mjs E:\DEV\Weltraum-Spiel\Tempo-1\apps\weltraum-browser\public\engine-v2\simd f4 6000 E:\DEV\Weltraum-Spiel\Tempo-1\apps\weltraum-browser\src\engine-v2\city\city-block.bin E:\DEV\Weltraum-Spiel\Tempo-1\docs\hestia\engine-v2\phase-4\tempo-1\rohdaten\vorher\node\f4_step6000.json
+Gesamtzeit der Schritte in Node: 46833 ms ueber 6000 Schritte
+Summen der Zeitfelder (ms), groesste zuerst:
+  totalMs                                      46569
+  workByKind.loose.ms                          18505
+  returnMs                                     15075
+  workByKind.retirement.ms                     15063
+  retirementValidationMs                       12264
+  physicsStepMs                                11579
+  physicsReserveMs                             11315
+  physicsMs                                    10995
+  damageMs                                     580
+  impactObservationMs                          521
+  workByKind.stability.ms                      449
+  stabilityMs                                  446
+  releaseMs                                    136
+  rapierTransferMs                             105
+  workByKind.colliderBuild.ms                  103
+  workByKind.edit.ms                           66
+  workByKind.release.ms                        66
+  physicsSweepMs                               54
+  impactBodyPlanningMs                         52
+  workByKind.impactFracture.ms                 48
+  generateMs                                   46
+  connectivityMs                               37
+  workByKind.connectivity.ms                   37
+  releaseColliderMs                            37
+  directEditsMs                                36
+  releasePrepareMs                             34
+Fuenf langsamste Schritte (Node-Zeit, Schritt, groesste Felder):
+  33.4 ms in Schritt 154: totalMs=33.3 physicsStepMs=32.6 physicsMs=32.1 physicsReserveMs=4.7 workByKind.loose.ms=0.4 impactBodyPlanningMs=0.3
+  19.3 ms in Schritt 994: totalMs=19.2 workByKind.loose.ms=16.8 physicsStepMs=2.3 physicsMs=2.2 physicsReserveMs=2.0 impactObservationMs=0.1
+  18.8 ms in Schritt 193: totalMs=18.7 physicsReserveMs=12.1 physicsStepMs=10.3 physicsMs=10.2 damageMs=6.3 stabilityMs=6.3
+  17.9 ms in Schritt 4129: totalMs=10.2 workByKind.loose.ms=8.7 physicsReserveMs=1.8 physicsStepMs=1.5 physicsMs=1.3 impactObservationMs=0.1
+  17.8 ms in Schritt 1081: totalMs=17.8 workByKind.loose.ms=15.6 physicsStepMs=2.1 physicsReserveMs=2.1 physicsMs=2.0 impactObservationMs=0.1
+# Host after: utc=2026-12-11T21:57:51.8644196Z cpuLoadPct=2 exitCode=0

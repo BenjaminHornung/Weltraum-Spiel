@@ -1,0 +1,38 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-11T21:58:02.9398449Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=5
+# Command: node E:\DEV\Weltraum-Spiel\Tempo-1\docs\hestia\engine-v2\phase-4\tempo-1\werkzeuge\zeit_verteilung.mjs E:\DEV\Weltraum-Spiel\Tempo-1\apps\weltraum-browser\public\engine-v2\simd halle 4200 E:\DEV\Weltraum-Spiel\Tempo-1\apps\weltraum-browser\src\engine-v2\city\city-block.bin E:\DEV\Weltraum-Spiel\Tempo-1\docs\hestia\engine-v2\phase-4\tempo-1\rohdaten\vorher\node\halle_step4200.json
+Gesamtzeit der Schritte in Node: 22476 ms ueber 4200 Schritte
+Summen der Zeitfelder (ms), groesste zuerst:
+  totalMs                                      22309
+  physicsStepMs                                11758
+  physicsReserveMs                             10882
+  physicsMs                                    10453
+  workByKind.loose.ms                          7358
+  returnMs                                     1903
+  workByKind.retirement.ms                     1876
+  retirementValidationMs                       881
+  impactObservationMs                          631
+  damageMs                                     596
+  penetrationCheckMs                           555
+  workByKind.stability.ms                      269
+  stabilityMs                                  268
+  workByKind.colliderBuild.ms                  205
+  rapierTransferMs                             197
+  directEditsMs                                176
+  workByKind.edit.ms                           148
+  releaseMs                                    139
+  workByKind.release.ms                        138
+  physicsSweepMs                               112
+  connectivityMs                               97
+  workByKind.connectivity.ms                   97
+  generateMs                                   75
+  queueDisconnectedMs                          72
+  searchSetupMs                                72
+  workByKind.searchSetup.ms                    72
+Fuenf langsamste Schritte (Node-Zeit, Schritt, groesste Felder):
+  43.7 ms in Schritt 415: totalMs=43.6 physicsStepMs=35.6 physicsMs=34.4 physicsReserveMs=16.7 workByKind.loose.ms=7.7 impactObservationMs=0.7
+  43.6 ms in Schritt 417: totalMs=43.5 physicsStepMs=36.9 physicsMs=35.5 physicsReserveMs=16.7 workByKind.loose.ms=6.4 impactObservationMs=0.8
+  34.6 ms in Schritt 411: totalMs=34.6 physicsStepMs=29.9 physicsMs=28.7 physicsReserveMs=16.7 directEditsMs=2.0 workByKind.edit.ms=1.5
+  34.6 ms in Schritt 419: totalMs=34.5 physicsStepMs=27.8 physicsMs=26.8 physicsReserveMs=16.7 workByKind.loose.ms=6.6 impactObservationMs=0.5
+  32.4 ms in Schritt 413: totalMs=32.3 physicsStepMs=28.2 physicsMs=27.1 physicsReserveMs=16.7 damageMs=2.8 connectivityMs=2.8
+# Host after: utc=2026-12-11T21:58:27.8315378Z cpuLoadPct=13 exitCode=0
