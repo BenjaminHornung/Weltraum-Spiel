@@ -37,10 +37,10 @@ Dein Auftrag, in dieser Reihenfolge:
 - Schreiben darfst du in:
     engine/hestia-core/ (Kern und Tests; vendor/ nur wenn nötig, jede Änderung dort einzeln im Bericht begründen)
     apps/weltraum-browser/public/engine-v2/ (die vier WASM-Ausgaben)
-    apps/weltraum-browser/src/engine-v2/ (nur soweit Schrittbericht und Protokoll es brauchen)
+    apps/weltraum-browser/src/engine-v2/protocol.ts, simulation.worker.ts und coreSelection.ts (nur soweit Schrittbericht und Protokoll es brauchen)
     apps/weltraum-browser/tests/engine-v2/ (Messläufe)
     docs/hestia/engine-v2/phase-4/tempo-1/ (Bericht, Rohdaten, Werkzeuge, Bilder)
-- Nicht anfassen: main, STAND.md, package.json und Lockfiles, Shader und Bildlinie (feature/hestia-engine-v2-bild-1). Kein Merge, kein Pull-Request.
+- Nicht anfassen: main, STAND.md, package.json und Lockfiles, alle anderen Dateien unter apps/weltraum-browser/src/engine-v2/ (Renderer, Shader, Partikel, Standorte). Dort arbeitet gleichzeitig ein zweiter Agent am Aussehen (Branch feature/hestia-engine-v2-bild-2). Kein Merge, kein Pull-Request.
 
 
 4. ZUERST LESEN
@@ -145,7 +145,7 @@ L. Sichtbar: Je vier Bilder von Viadukt, Kugelfall und Hallendach in den Schritt
 - Das Budget bleibt hart: nie über 6.000 Einheiten je Schritt. Nichts wartet ohne Grenze; was wartet, steht mit Alter im Schrittbericht.
 - Nicht Teil dieses Auftrags und nicht als Abkürzung erlaubt: Vorgriff bei der Stoßprüfung (soft CCD) und Zeitscheiben der Physik in der Stadt. Beides hat der Planer gemessen; es ändert den Ablauf des Einsturzes oder kostet das 2,2-Fache der Schrittzeit. Ebenso nicht: Tragfähigkeit, Große Welt, Wasser, Zusammenführung mit der Bildlinie.
 - Ruheschwellen darfst du ändern, wenn du belegst, dass kein Stück in der Bewegung einfriert.
-- Messen: Läufe nie gleichzeitig, Netzbetrieb, Hintergrundlast notieren. Bewertet werden die schlechteste Sekunde und der längste Schritt, kein Perzentil über den ganzen Lauf. Fehlversuche bleiben in den Rohdaten.
+- Messen: Läufe nie gleichzeitig, auch nicht mit Messläufen des Bild-Agenten auf demselben Rechner (Absprache über den Eigentümer). Netzbetrieb, Hintergrundlast notieren. Bewertet werden die schlechteste Sekunde und der längste Schritt, kein Perzentil über den ganzen Lauf. Fehlversuche bleiben in den Rohdaten.
 - Bildtakt nur an einem echten Bildschirm mit mindestens 60 Hz messen. Dein Vorgänger hat über eine Fernsitzung mit 32 Hz gemessen und deshalb FAIL bekommen. Prüfe vorher, auf welchem Bildschirm das Chrome-Fenster liegt. Geht es nur über die Fernsitzung, gelten die Kernzeiten trotzdem, und der Bildtakt wird NICHT MESSBAR.
 - Wenn ein Ziel nach ernsthaftem Versuch nicht erreichbar ist: Ziel nicht umdeuten. FAIL eintragen, mit erreichter Zahl, Ursache und Vorschlag.
 - Kleine Commits, eine Ursache je Commit, regelmäßig pushen. Kein Force-Push.
