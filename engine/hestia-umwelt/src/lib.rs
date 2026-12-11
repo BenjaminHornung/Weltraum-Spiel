@@ -1,9 +1,12 @@
+mod hydro;
+pub mod water;
+use hydro::Hydro;
 use std::collections::{BTreeMap, VecDeque};
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;
 
 pub const CELL: u32 = 16_711_680;
-const MAGIC: &[u8; 8] = b"HENV0001";
+const MAGIC: &[u8; 8] = b"HENV0002";
 const BUDGET: u32 = 65_536;
 type Key = [i32; 3];
 
@@ -75,6 +78,8 @@ pub struct Environment {
     pending: VecDeque<Change>,
     occupied: u32,
     work: u32,
+    hydro: Option<Hydro>,
+    water_work: u32,
 }
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
@@ -89,6 +94,8 @@ impl Environment {
             pending: VecDeque::new(),
             occupied: 0,
             work: 0,
+            hydro: (site == 1).then(Hydro::new),
+            water_work: 0,
         }
     }
 
@@ -132,14 +139,27 @@ impl Environment {
             });
         }
         self.work = 0;
+        // Keep a quarter of the tick for flow even under continuous demolition.
+        let edits = if self.hydro.is_some() {
+            BUDGET * 3 / 4
+        } else {
+            BUDGET
+        };
         while let Some(item) = self.pending.front() {
-            let cost = item.bytes.len() as u32;
-            if tick != 0 && self.work + cost > BUDGET {
+            let mut cost = item.bytes.len() as u32;
+            if self.hydro.is_some() && cost == 512 {
+                cost += 4 * 256;
+            }
+            if tick != 0 && self.work + cost > edits {
                 break;
             }
             let Change { key, bytes, .. } = self.pending.pop_front().unwrap();
             self.work += cost;
             if bytes.len() == 512 {
+                if let Some(h) = &mut self.hydro {
+                    let old = self.blocks.get(&key).map_or(&[][..], |b| b.bits.as_slice());
+                    h.change(key, old, &bytes, tick == 0);
+                }
                 if let Some(old) = self.blocks.get(&key) {
                     self.occupied -= count(&old.bits);
                 }
@@ -159,6 +179,10 @@ impl Environment {
             } else if let Some(block) = self.blocks.get_mut(&key) {
                 block.material = bytes;
             }
+        }
+        if let Some(h) = &mut self.hydro {
+            self.water_work = h.advance(tick, 8_192.min(BUDGET.saturating_sub(self.work)))?;
+            self.work += self.water_work;
         }
         self.tick = Some(tick);
         Ok(())
@@ -182,6 +206,30 @@ impl Environment {
         self.occupied
     }
 
+    pub fn water_work(&self) -> u32 {
+        self.water_work
+    }
+    pub fn water_pending(&self) -> usize {
+        self.hydro.as_ref().map_or(0, |h| h.water.pending())
+    }
+    pub fn water_active_ticks(&self) -> u32 {
+        self.hydro
+            .as_ref()
+            .and_then(|h| h.active_since)
+            .map_or(0, |t| self.tick.unwrap() - t + 1)
+    }
+    pub fn water_volume(&self) -> u64 {
+        self.hydro.as_ref().map_or(0, |h| h.water.volume())
+    }
+    pub fn water_boundary(&self) -> i64 {
+        self.hydro.as_ref().map_or(0, |h| h.water.boundary())
+    }
+    pub fn surfaces(&mut self, full: bool) -> Vec<u32> {
+        self.hydro
+            .as_mut()
+            .map_or_else(Vec::new, |h| h.surfaces(full))
+    }
+
     pub fn save(&self) -> Result<Vec<u8>, String> {
         let mut out = MAGIC.to_vec();
         for n in [
@@ -202,6 +250,10 @@ impl Environment {
             put(&mut out, c.tick);
             write_key(&mut out, c.key);
             data(&mut out, &c.bytes);
+        }
+        if let Some(h) = &self.hydro {
+            put(&mut out, h.active_since.unwrap_or(0));
+            out.extend(h.water.save());
         }
         out.extend(digest(&out).to_le_bytes());
         Ok(out)
@@ -249,7 +301,20 @@ impl Environment {
                 bytes: r.bytes(&[1, 512, 4096])?,
             });
         }
-        if !r.0.is_empty() {
+        if let Some(h) = &mut state.hydro {
+            for (&key, block) in &state.blocks {
+                h.change(key, &[], &block.bits, true);
+            }
+            let start = r.number()?;
+            if start > tick {
+                return Err("invalid water age".into());
+            }
+            h.active_since = (start != 0).then_some(start);
+            h.water = water::Water::load(r.0)?;
+            if h.water.dimensions() != (hydro::SIDE as u16, hydro::SEA) {
+                return Err("wrong water domain".into());
+            }
+        } else if !r.0.is_empty() {
             return Err("trailing bytes".into());
         }
         *self = state;
@@ -266,7 +331,7 @@ mod tests {
     use super::*;
     #[test]
     fn restart_during_demolition() {
-        let mut a = Environment::new(1, 19);
+        let mut a = Environment::new(3, 19);
         let keys: Vec<_> = (0..160).flat_map(|x| [x % 16, 0, x / 16]).collect();
         a.step(0, &keys, &vec![255; 160 * 512], &[-1, 0, 0], &[0, 1], &[0])
             .unwrap();
@@ -276,7 +341,7 @@ mod tests {
             (a.work(), a.pending(), a.occupied()),
             (BUDGET, 32, 32 * 4096)
         );
-        let mut b = Environment::new(1, 19);
+        let mut b = Environment::new(3, 19);
         let mut saved = a.save().unwrap();
         b.load(&saved).unwrap();
         assert_eq!(b.checksum(), a.checksum());

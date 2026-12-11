@@ -11,8 +11,9 @@ export type EnvironmentInput =
 export type EnvironmentReport = {
   type: "report"; tick: number; work: number; pending: number; age: number;
   occupied: number; checksum?: string; elapsedMs: number; auditMs: number;
+  water: { volume: number; boundary: number; work: number; pending: number; activeTicks: number; columns: number };
 };
-export type EnvironmentOutput = EnvironmentReport | { type: "error"; message: string }
+export type EnvironmentOutput = (EnvironmentReport & { surfaces?: Uint32Array }) | { type: "error"; message: string }
   | { type: "snapshot"; tick: number; bytes: Uint8Array };
 
 const worker = self as unknown as {
@@ -46,10 +47,16 @@ async function receive(data: EnvironmentInput) {
   const start = performance.now();
   world.step(tick, changes.blockKeys, changes.blockBits, changes.materialBlockKeys ?? emptyKeys,
     changes.materialBlockOffsets ?? emptyOffsets, changes.materialBlockValues ?? emptyValues);
+  const surfaces = world.surfaces(tick === 0);
+  // 512² × 128 × 16,711,680 fits exactly in a JavaScript safe integer.
+  const water = { volume: Number(world.water_volume()), boundary: Number(world.water_boundary()),
+    work: world.water_work(), pending: world.water_pending(), activeTicks: world.water_active_ticks(), columns: surfaces.length / 5 };
+  if (!Number.isSafeInteger(water.volume) || !Number.isSafeInteger(water.boundary)) throw Error("Wasserkonto zu groß");
   const end = performance.now();
   const checksum = tick % 600 === 0 ? world.checksum().toString(16).padStart(16,"0") : undefined;
   worker.postMessage({ type:"report", tick, work:world.work(), pending:world.pending(), age:world.age(),
-    occupied:world.occupied(), checksum, elapsedMs:end-start, auditMs:performance.now()-end });
+    occupied:world.occupied(), water, surfaces: surfaces.length ? surfaces : undefined,
+    checksum, elapsedMs:end-start, auditMs:performance.now()-end }, surfaces.length ? [surfaces.buffer] : []);
 }
 
 // Preserve the order of arrivals during asynchronous WASM compilation as well.

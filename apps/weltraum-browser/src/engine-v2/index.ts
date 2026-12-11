@@ -1,5 +1,6 @@
 import { createCamera } from "./camera";
 import type { EnvironmentInput, EnvironmentOutput, EnvironmentReport } from "./umwelt/umwelt.worker";
+import { WaterView } from "./umwelt/waterView";
 import { isReferenceScene, referenceScenes } from "./referenceScenes";
 import { clockMs, plannedMinimumTimeScale, type Changes, type EngineEdit, type HaufenCount, type TerrainEdit,
   type TerrainKind, type TimeScaleSample, type WorkerCommand, type WorkerUpdate } from "./protocol";
@@ -264,12 +265,15 @@ export async function startEngineV2(params: URLSearchParams) {
     let latest: Extract<WorkerUpdate, { type: "step" }> | undefined;
     let latestSample: StepSample | undefined;
     let loaded = false;
+    let water: WaterView | undefined;
+    let flowTime = 0;
     let frameNumber = 0, lastPresentedStep = 0, previousFrameAt = 0;
     let previousAnimation: number | undefined;
     let nextFrameAt = 0;
     const skipped = { throttle: 0, gpuBusy: 0, longestRafGapMs: 0 };
 
     async function prepareView() {
+      if (water) renderer.useWater(water);
       const probeGpuMs: number[] = [];
       if (autoQuality && renderer.adapterInfo.timestampQuery) {
         status.textContent = `Messe Grafikkartenzeit · ${site?.title} …`;
@@ -286,6 +290,7 @@ export async function startEngineV2(params: URLSearchParams) {
           if (quality !== 2) {
             renderer.dispose();
             renderer = await makeRenderer(quality);
+            if (water) renderer.useWater(water);
             projection.invalidate();
           }
         }
@@ -317,7 +322,13 @@ export async function startEngineV2(params: URLSearchParams) {
       environment.onerror = event => fail(event.message);
       environment.onmessage = ({ data }: MessageEvent<EnvironmentOutput>) => {
         if (data.type === "error") fail(data.message);
-        else if (data.type === "report") measurement?.umwelt?.push(data);
+        else if (data.type === "report") {
+          const { surfaces, ...report } = data;
+          measurement?.umwelt?.push(report);
+          if (surfaces && params.get("wasser") !== "0") (water ??= new WaterView()).update(surfaces);
+          if (report.water.columns && report.tick && params.get("stroemung") !== "0") flowTime += 1 / 60;
+          if (report.tick === 0 && lagoon) void prepareView().catch(error => fail(String(error)));
+        }
       };
       environment.postMessage({ type: "init", site: domain, seed: siteSeed ?? 17845293 } satisfies EnvironmentInput);
     }
@@ -343,8 +354,8 @@ export async function startEngineV2(params: URLSearchParams) {
       if (data.type === "ready") {
         coreReady = true;
         if (measurement) measurement.core = data.core;
-        if (lagoon) void prepareView().catch(error => fail(String(error)));
-        else loaded = true;
+        if (!lagoon) loaded = true;
+        else if (!environment) void prepareView().catch(error => fail(String(error)));
         return;
       }
       if (!diagnostic?.omitDynamicProjection && data.changes.particleCellCounts.length) {
@@ -415,7 +426,7 @@ export async function startEngineV2(params: URLSearchParams) {
         for (const [changes, step] of pendingParticles) renderer.addParticles(changes, step);
         pendingParticles.length = 0;
       }
-      const frame = renderer.render(camera.view, { particleStep: latest?.report.step ?? 0, exportLandMask });
+      const frame = renderer.render(camera.view, { particleStep: latest?.report.step ?? 0, exportLandMask, waterTime: flowTime });
 
       nextFrameAt = nextFrameAt > 0 && now - nextFrameAt < frameInterval
         ? nextFrameAt + frameInterval

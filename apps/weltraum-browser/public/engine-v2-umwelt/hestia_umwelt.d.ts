@@ -15,7 +15,13 @@ export class Environment {
     pending(): number;
     save(): Uint8Array;
     step(tick: number, keys: Int32Array | number[], bits: Uint8Array | number[], materials: Int32Array | number[], offsets: Uint32Array | number[], values: Uint8Array | number[]): void;
+    surfaces(full: boolean): Uint32Array;
     tick(): number | undefined;
+    water_active_ticks(): number;
+    water_boundary(): bigint;
+    water_pending(): number;
+    water_volume(): bigint;
+    water_work(): number;
     work(): number;
 }
 
@@ -32,7 +38,13 @@ export interface InitOutput {
     readonly environment_pending: (a: number) => number;
     readonly environment_save: (a: number) => [number, number, number, number];
     readonly environment_step: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number) => [number, number];
+    readonly environment_surfaces: (a: number, b: number) => [number, number];
     readonly environment_tick: (a: number) => number;
+    readonly environment_water_active_ticks: (a: number) => number;
+    readonly environment_water_boundary: (a: number) => bigint;
+    readonly environment_water_pending: (a: number) => number;
+    readonly environment_water_volume: (a: number) => bigint;
+    readonly environment_water_work: (a: number) => number;
     readonly environment_work: (a: number) => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __externref_table_dealloc: (a: number) => void;

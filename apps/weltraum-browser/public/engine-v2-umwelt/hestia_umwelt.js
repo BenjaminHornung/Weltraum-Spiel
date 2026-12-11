@@ -114,11 +114,56 @@ export class Environment {
         }
     }
     /**
+     * @param {boolean} full
+     * @returns {Uint32Array}
+     */
+    surfaces(full) {
+        const ret = wasm.environment_surfaces(this.__wbg_ptr, full);
+        var v1 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
      * @returns {number | undefined}
      */
     tick() {
         const ret = wasm.environment_tick(this.__wbg_ptr);
         return ret === Number.MAX_SAFE_INTEGER ? undefined : ret;
+    }
+    /**
+     * @returns {number}
+     */
+    water_active_ticks() {
+        const ret = wasm.environment_water_active_ticks(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * @returns {bigint}
+     */
+    water_boundary() {
+        const ret = wasm.environment_water_boundary(this.__wbg_ptr);
+        return ret;
+    }
+    /**
+     * @returns {number}
+     */
+    water_pending() {
+        const ret = wasm.environment_water_pending(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * @returns {bigint}
+     */
+    water_volume() {
+        const ret = wasm.environment_water_volume(this.__wbg_ptr);
+        return BigInt.asUintN(64, ret);
+    }
+    /**
+     * @returns {number}
+     */
+    water_work() {
+        const ret = wasm.environment_water_work(this.__wbg_ptr);
+        return ret >>> 0;
     }
     /**
      * @returns {number}
@@ -158,6 +203,11 @@ function __wbg_get_imports() {
 const EnvironmentFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_environment_free(ptr, 1));
+
+function getArrayU32FromWasm0(ptr, len) {
+    ptr = ptr >>> 0;
+    return getUint32ArrayMemory0().subarray(ptr / 4, ptr / 4 + len);
+}
 
 function getArrayU8FromWasm0(ptr, len) {
     ptr = ptr >>> 0;

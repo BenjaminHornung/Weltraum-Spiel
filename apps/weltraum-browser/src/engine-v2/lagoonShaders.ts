@@ -38,6 +38,56 @@ ${landscapeShadowSampling(reduced)}
 @group(0) @binding(12) var domeSampler: sampler;
 @group(0) @binding(13) var canopy: texture_2d<f32>;
 const seaLevel = ${style.waterLevel.toFixed(3)};
+@group(0) @binding(18) var waterColumns: texture_2d<u32>;
+fn insideWaterDomain(xz:vec2f)->bool {
+  return frame.right.w>0. && all(xz>=vec2f(0)) && all(xz<vec2f(64));
+}
+fn wetCell(mask:vec4u, y:i32)->bool {
+  return y>=0 && y<128 && (mask[u32(y)>>5u] & (1u<<(u32(y)&31u)))!=0u;
+}
+fn floodedDepth(p:vec3f)->f32 {
+  if(!insideWaterDomain(p.xz)){return max(0.,seaLevel-p.y);}
+  if(p.y>=frame.right.w){return 0.;}
+  let mask=textureLoad(waterColumns,vec2i(p.xz*8.),0);
+  let first=i32(floor(p.y*8.));
+  var y=first;
+  while(wetCell(mask,y)){y++;}
+  return select(0.,f32(y)*.125-p.y,y>first);
+}
+// Traverse only the portion of the ray inside the simulated volume before opaque geometry.
+// Outside that box the open sea remains a fixed boundary.
+fn waterHit(ray:vec3f,limit:f32)->f32 {
+  let eye=frame.eye.xyz;
+  let inv=1./select(ray,vec3f(.0000001),abs(ray)<vec3f(.0000001));
+  let sea=(seaLevel-eye.y)*inv.y;
+  var fixedHit=limit;
+  if(sea>0. && sea<limit && !insideWaterDomain(eye.xz+ray.xz*sea)){fixedHit=sea;}
+  if(frame.right.w<=0.){return fixedHit;}
+  let a=-eye*inv;
+  let b=(vec3f(64.,frame.right.w,64.)-eye)*inv;
+  let lo=min(a,b); let hi=max(a,b);
+  var t=max(0.,max(lo.x,max(lo.y,lo.z)));
+  let end=min(fixedHit,min(hi.x,min(hi.y,hi.z)));
+  if(t>=end){return fixedHit;}
+  var cell=clamp(vec3i(floor((eye+ray*(t+.00001))*8.)),vec3i(0),vec3i(511,127,511));
+  let stride=select(vec3i(-1),vec3i(1),inv>vec3f(0));
+  var edge=((vec3f(cell)+vec3f(max(stride,vec3i(0))))*.125-eye)*inv;
+  let delta=abs(inv)*.125;
+  var immersed=false;
+  for(var i=0;i<1152;i++){
+    let mask=textureLoad(waterColumns,cell.xz,0);
+    let wet=wetCell(mask,cell.y);
+    if(i==0 && t==0.){immersed=wet;}
+    if(wet!=immersed){return t;}
+    t=min(edge.x,min(edge.y,edge.z));
+    if(t>=end){break;}
+    let crossAxis=edge<=vec3f(t);
+    cell+=select(vec3i(0),stride,crossAxis);
+    edge+=select(vec3f(0),delta,crossAxis);
+  }
+  if(immersed && end<fixedHit && (eye.y+ray.y*end)>=frame.right.w-.0001){return end;}
+  return fixedHit;
+}
 fn vegetationMask(point: vec3f) -> vec2f {
   let uv=(point.xz-vec2f(${canopyOrigin}.0))/${canopySpan}.0;
   if(any(uv<=vec2f(0)) || any(uv>=vec2f(1))) {return vec2f(0);}
@@ -197,8 +247,8 @@ ${materialSurface ? materialLighting : `fn landscapeColor(pixel:vec2i,p:vec4f,su
       +${rgb(style.sunTint)}*1.84*max(0.,dot(lightNormal,frame.sun.xyz))*sun;
     let halfVector=normalize(normalize(frame.eye.xyz-p.xyz)+frame.sun.xyz);
     color+=ground.wash*min(lit.x,shadow)*.24*pow(max(0.,dot(n,halfVector)),18.);
-    ${uniformSurface ? "" : `if(p.y<seaLevel) {
-      let depth=seaLevel-p.y;
+    ${uniformSurface ? "" : `let depth=floodedDepth(p.xyz+n*.002);
+    if(depth>0.) {
       let tile=floor(p.xz*2.)*.5;
       let bedPattern=.78*mineralNoise(tile*.13)+.22*mineralNoise(tile*.65);
       let colony=bedPattern+.09*(grain(vec3f(tile,0.))-.5);
@@ -245,18 +295,29 @@ fn screenReflection(origin:vec3f,direction:vec3f,waterY:f32)->vec4f {
   return vec4f(0,0,0,0);
 }
 
+// Read the ledge between two wet columns. A dry wall never drives a ripple.
+fn lowerWater(cell: vec2i, y: i32) -> f32 {
+  let mask=textureLoad(waterColumns,cell,0);
+  return select(0.,1., !wetCell(mask,y) && (wetCell(mask,y-1) || wetCell(mask,y-2)));
+}
 @fragment fn lagoonWater(@builtin(position) coord:vec4f)->@location(0) vec4f {
   let ray=lagoonRay(coord.xy);
-  let waterY=seaLevel;
-  if(abs(ray.y)<.00001){discard;}
-  let t=(waterY-frame.eye.y)/ray.y;
-  if(t<=0. || t>1080.){discard;}
-  let p=frame.eye.xyz+ray*t;
   let floorPoint=textureLoad(positions,vec2i(coord.xy),0);
-  // Opaque surfaces win the tie at the water plane, within raster precision.
-  if(floorPoint.w>0. && (floorPoint.y-waterY)*sign(ray.y)<=.0001){discard;}
+  let limit=select(1080.,dot(floorPoint.xyz-frame.eye.xyz,ray)-.0001,floorPoint.w>0.);
+  let t=waterHit(ray,limit);
+  if(t<=0. || t>=limit){discard;}
+  let p=frame.eye.xyz+ray*t;
+  let waterY=p.y;
   let waterDepth=select(8.,max(0.,waterY-floorPoint.y),floorPoint.w>0.);
-  let time=frame.eye.w;
+  var stream=vec2f(0);
+  if(${!reduced} && frame.eye.w>0. && insideWaterDomain(p.xz)){
+    let cell=vec2i(p.xz*8.);
+    let y=i32(p.y*8.-.001);
+    stream=vec2f(lowerWater(cell+vec2i(1,0),y)-lowerWater(cell-vec2i(1,0),y),
+                 lowerWater(cell+vec2i(0,1),y)-lowerWater(cell-vec2i(0,1),y));
+  }
+  let flow=min(1.,length(stream));
+  let time=flow*frame.eye.w;
   let ripple=sin(p.z*4.8 + sin(p.x*2.3+.37*time)*1.8+.8*time) +
     .52*sin(p.z*8.5-p.x*1.7-time);
   let attenuation=1.-smoothstep(38.,195.,t);
@@ -272,7 +333,8 @@ fn screenReflection(origin:vec3f,direction:vec3f,waterY:f32)->vec4f {
   color+=vec3f(.72,.79,.72)*glint;
   let coast=1.-smoothstep(.07,.46,waterDepth);
   let shoreGrain=mineralNoise(floor(p.xz*4.)*.2);
-  let foam=coast*smoothstep(.58,.88,shoreGrain)*.22;
+  let foam=coast*smoothstep(.58,.88,shoreGrain)*.22+
+    .32*flow*smoothstep(.15,.95,sin(dot(p.xz,stream)*25.-time*9.+shoreGrain*3.));
   color=mix(color,${srgbColorWGSL(.91,.99,.90)},foam);
   color+=.035*smoothstep(.97,1.30,ripple)*attenuation;
   let alpha=clamp(.12+.37*depthFade+.24*fresnel+.63*foam,.12,.98);
