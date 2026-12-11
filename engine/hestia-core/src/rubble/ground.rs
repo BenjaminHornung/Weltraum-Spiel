@@ -1299,11 +1299,11 @@ impl Ground {
             if search.landing_path.insert(cell) {
                 search.landing_path_digest ^= fingerprint(cell, 0x6c61_6e64);
             }
-            if solid(cell) || body_occupied(cell) {
+            if solid(cell) {
                 search.landing_cursor = None;
                 return LandingScan::Unsupported;
             }
-            if self.material(cell).is_some() {
+            if self.material(cell).is_some() || body_occupied(cell) {
                 let Some(next_y) = cell.0[1].checked_add(1) else {
                     search.landing_cursor = None;
                     return LandingScan::Unsupported;
@@ -1493,7 +1493,7 @@ impl Ground {
             }
             let result = search.find(
                 floor_y,
-                |cell| solid(cell) || (cell != start && body_occupied(cell)),
+                |cell| solid(cell),
                 |cell| {
                     if self.material(cell).is_some() || body_occupied(cell) || solid(cell) {
                         return true;

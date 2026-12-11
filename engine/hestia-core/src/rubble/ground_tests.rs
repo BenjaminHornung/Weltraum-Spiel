@@ -872,3 +872,62 @@ fn n5_emergency_uses_nearest_free_cell_then_finite_floor_releases_it() {
     assert_eq!(ground.material(origin), None);
     assert_eq!(changes, [GroundChange::Falling { cell: origin, material_id: SAND, cell_count: 1 }]);
 }
+
+#[test]
+fn packet_inside_body_with_open_top_climbs_and_deposits_without_fallback() {
+    let mut ground = Ground::default();
+    let solid = |Cell([_, y, _]): Cell| y == 0;
+    let body_occupied = |Cell([x, y, z]): Cell| {
+        (4..8).contains(&x) && (1..4).contains(&y) && (4..8).contains(&z)
+    };
+    let origin = Cell([6, 1, 6]);
+    let mut search = DepositSearch::new(origin);
+    let mut budget = BUDGET;
+    let placement = ground
+        .deposit(
+            &mut search,
+            SAND,
+            1,
+            solid,
+            body_occupied,
+            0,
+            slope(SAND),
+            &mut budget,
+        )
+        .expect("open-top body scan should place packet onto or beside body");
+    assert!(!placement.fallback);
+    assert!(!solid(placement.cell));
+    assert!(!body_occupied(placement.cell));
+    assert_eq!(ground.material(placement.cell), Some(SAND));
+    assert!(budget > BUDGET - 100);
+}
+
+#[test]
+fn packet_inside_body_under_solid_ceiling_exits_sideways_without_fallback() {
+    let mut ground = Ground::default();
+    let solid = |Cell([x, y, z]): Cell| {
+        y == 0 || (y == 4 && (3..=8).contains(&x) && (3..=8).contains(&z))
+    };
+    let body_occupied = |Cell([x, y, z]): Cell| {
+        (4..8).contains(&x) && (1..4).contains(&y) && (4..8).contains(&z)
+    };
+    let origin = Cell([6, 2, 6]);
+    let mut search = DepositSearch::new(origin);
+    let mut budget = BUDGET;
+    let placement = ground
+        .deposit(
+            &mut search,
+            SAND,
+            1,
+            solid,
+            body_occupied,
+            0,
+            slope(SAND),
+            &mut budget,
+        )
+        .expect("capped body BFS should traverse out the side without fallback");
+    assert!(!placement.fallback);
+    assert!(!solid(placement.cell));
+    assert!(!body_occupied(placement.cell));
+    assert_eq!(ground.material(placement.cell), Some(SAND));
+}
