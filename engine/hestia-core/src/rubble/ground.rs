@@ -1391,25 +1391,6 @@ impl Ground {
         let start = Cell([x, y.max(floor_y), z]);
         let before = *budget;
         let outcome = (|| {
-            let confirmed_runout = search.runout.is_some() || search.bfs_candidate.is_some();
-            if wait_steps >= 120
-                && !search.emergency && !confirmed_runout
-            {
-                search.discard();
-                search.emergency = true;
-                search.runout = None;
-                search.runout_done = true;
-                search.bfs_candidate = None;
-                search.landing_cursor = None;
-                search.landing_path.clear();
-                search.landing_path_digest = 0;
-                search.emergency_target = None;
-                search.clear_frontier();
-                search.reset_emergency_scan();
-                search.fixed_revision = self.fixed_added_revision;
-                search.fixed_initialized = true;
-                search.fixed_check = None;
-            }
             search.begin_work();
 
             if !search.fixed_initialized {
@@ -1439,11 +1420,34 @@ impl Ground {
                 match self.advance_landing_scan(search, start, floor_y, &solid, &body_occupied, budget) {
                     LandingScan::Pending => return None,
                     LandingScan::Unsupported => search.runout_done = true,
-                LandingScan::Found(cell) => {
-                    search.support_target = (cell.0[1] > floor_y).then(|| cell.offset(1, -1));
-                    search.runout = Some(Runout::new(cell, material_id));
+                    LandingScan::Found(cell) => {
+                        search.support_target = (cell.0[1] > floor_y).then(|| cell.offset(1, -1));
+                        search.runout = Some(Runout::new(cell, material_id));
+                    }
                 }
-                }
+            }
+
+            if wait_steps >= 120
+                && !search.emergency
+                && search.runout_done
+                && search.runout.is_none()
+                && search.bfs_candidate.is_none()
+            {
+                search.discard();
+                search.emergency = true;
+                search.landing_cursor = None;
+                search.landing_path.clear();
+                search.landing_path_digest = 0;
+                search.emergency_target = None;
+                search.clear_frontier();
+                search.reset_emergency_scan();
+                search.fixed_revision = self.fixed_added_revision;
+                search.fixed_initialized = true;
+                search.fixed_check = None;
+                search.begin_work();
+                return self.advance_emergency_deposit(
+                    search, start, material_id, floor_y, &solid, &body_occupied, budget,
+                );
             }
 
             if search.runout.is_some() {

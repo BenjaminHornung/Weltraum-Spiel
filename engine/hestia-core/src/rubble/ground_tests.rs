@@ -931,3 +931,33 @@ fn packet_inside_body_under_solid_ceiling_exits_sideways_without_fallback() {
     assert!(!body_occupied(placement.cell));
     assert_eq!(ground.material(placement.cell), Some(SAND));
 }
+
+#[test]
+fn stale_packet_after_wait_tries_landing_scan_before_emergency_deposit() {
+    let mut ground = Ground::default();
+    let solid = |Cell([_, y, _]): Cell| y == 0;
+    let body_occupied = |Cell([x, y, z]): Cell| {
+        (4..8).contains(&x) && (1..4).contains(&y) && (4..8).contains(&z)
+    };
+    let origin = Cell([6, 1, 6]);
+    ground.insert_settled(Cell([6, 4, 6]), SAND);
+    let mut search = DepositSearch::new(origin);
+    let mut budget = BUDGET;
+    let placement = ground
+        .deposit(
+            &mut search,
+            SAND,
+            1,
+            solid,
+            body_occupied,
+            150,
+            slope(SAND),
+            &mut budget,
+        )
+        .expect("waited packet should still climb and place without emergency");
+    assert!(!placement.fallback);
+    assert!(!search.emergency);
+    assert!(!solid(placement.cell));
+    assert!(!body_occupied(placement.cell));
+    assert_eq!(ground.material(placement.cell), Some(SAND));
+}
