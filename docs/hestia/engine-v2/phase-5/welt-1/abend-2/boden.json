@@ -1,0 +1,32 @@
+{
+  "gpuBytes": 786226364,
+  "width": 1672,
+  "height": 941,
+  "soilPixels": 359708,
+  "plantPixels": 409719,
+  "plantShare": 0.5324988595409311,
+  "darkest": [
+    68,
+    57,
+    45
+  ],
+  "brightest": [
+    182,
+    165,
+    155
+  ],
+  "groundTexture": {
+    "width": 960,
+    "height": 540,
+    "origins": 109064,
+    "interpolation": "bilinear",
+    "horizontal": 0.032304362378886606,
+    "vertical": 0.05152380777818584,
+    "meanAbsoluteDifferenceSum": 0.08382817015707245,
+    "nearest": {
+      "horizontal": 0.03596869320135602,
+      "vertical": 0.05726685795749176,
+      "meanAbsoluteDifferenceSum": 0.09323555115884778
+    }
+  }
+}

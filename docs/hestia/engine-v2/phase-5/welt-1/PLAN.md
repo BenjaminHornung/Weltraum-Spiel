@@ -17,7 +17,7 @@ Die Umwelt folgt je 64-m-Bereich dem abgeschlossenen Schritt des Rechenkerns. Gr
 - [x] 0 Quellen vor Einbau prüfen. Vier Nachrechnungen, Standort und Vorherbild, eigener Worker, Speichern, Laden und Node-Gegenprobe.
 - [x] 1 Bildgrundlage und Küste mit den Farb- und Kontrastmaßen der Vorlage prüfen. H scheitert am Kontrast.
 - [x] 2 Krater, Becken, Überhang und Verdrängung durch feste Zellen geprüft. Lose Mengen fehlen in der Eingabe. F verfehlt.
-- [ ] 3 Wetter und Tageszeit über 30 Tage prüfen.
+- [x] 3 Wetter über 30 Tage und Tageszeit im Browser geprüft. Zwei Einzelwerte außerhalb des Regenbands.
 - [ ] 4 Luft an sechs Windorten, Wand, Ecke und Nebel prüfen.
 - [ ] 5 Nässe, Schnee, Gewitter und Pflanzenwind bei Windwechsel und Abriss prüfen.
 - [ ] 6 Wüste als zweiten Landschaftsstandort prüfen.
