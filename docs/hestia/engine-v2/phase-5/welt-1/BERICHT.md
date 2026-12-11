@@ -17,7 +17,7 @@ Arbeitsstand ab Bild 1 `61a05973`. [Plan und Schnittstellen](PLAN.md). Solange e
 | K Ruhe | NICHT MESSBAR | 60 Bilder offen |
 | L Bestand | NICHT MESSBAR | Kernvergleich offen |
 | M Qualität | NICHT MESSBAR | Einzelabschaltung und Zeitwahl offen |
-| N Pakete | NICHT MESSBAR | Vier unabhängige Nachrechnungen in Arbeit |
+| N Pakete | PASS | 527 Manifestdateien und vier Nachrechnungen mit je zwei Grenzfällen, siehe Stufe 0 |
 
 ## Paket → übernommen / geändert / verworfen
 
@@ -32,8 +32,8 @@ Die Tabelle dokumentiert die Verfahrenswahl vor dem Einbau. Belege für ausgefü
 | Luftraster_Wind | geändert | Sechs Windorte behalten. Eine grobe Belegung kann eine 0,125-m-Wand verlieren. |
 | Luftraster_Explosion | geändert | Gas verdrängt Luft. Mehrere Schichten für die Menge, runde Front statt Gitterraute. |
 | Luftraster_Windkarte | geändert | Zwei Potentialkarten über 60 Schritte mischen. Die Karte allein liefert keinen Windschatten. |
-| Luftraster_Portionen | Prüfung offen | Besuchte Verbindungen einschließlich Ereignissen zählen. |
-| Luftraster_Windschatten | Prüfung offen | In 2 m höchstens 40 %, in 8 m mindestens 70 % des Außenwinds. |
+| Luftraster_Portionen | geändert | Aufgaben mit Cursor und örtliche Reste behalten. Bis 61 Schritte zwischen Besuchen, Zerfall pro Besuch verzerrt die Zeit. |
+| Luftraster_Windschatten | geändert | Abschattung durch belegte Querstrahlen behalten. Alle sechs Linien bleiben in 8 m unter 70 %. |
 | Windraster V5 01 und 02 | geändert | Verfahren B mit einer Rundung. A riss 37,5 cm auf, B sprang bei mehrfacher Rundung 25 cm. 171–535 % Mehrflächen müssen im Produkt geprüft werden. |
 | V4 01, Nachtrag 01, Teile V3 | übernommen | V4.1 enthält die Vorgängerstruktur. 160 Modelle, 1.529 Teile mit Eltern und Drehpunkt. |
 | V4 02 und Nachträge 02, 03, 04 | verworfen als Bewegung | Die vier Sekunden wiederholen nur eine Windrichtung. Das Format bleibt lesbar. |
@@ -42,11 +42,11 @@ Die Tabelle dokumentiert die Verfahrenswahl vor dem Einbau. Belege für ausgefü
 | Feuer und Rauch, Referenz | übernommen als Schnittstelle | Raum für sechs Gase und Wärme. Keine Verbrennung. |
 | Wetterfeld | übernommen | Reine Funktion aus Modell, Startwert, Zeit und Befehlen. Sieben Werte je 250 m. |
 | Wetterfeld_2 | geändert | Runde Befehle und Klimaprofile bleiben. Tagesanteile allein erlauben zu viele kurze Schauer. |
-| Wetterfeld_3 | Prüfung offen | Dauer, Trockenzeiten und Übergänge prüfen. |
+| Wetterfeld_3 | übernommen als Grundlage | In 200 Fenstern im Mittel 10,137 % Regenzeit, 6,636 Tage längste Trockenheit und 0,647 Ereignisse je Tag. |
 | Wetterentwurf 30.11. | übernommen | 4.096 Säulen, bis zu 32 Gewitter. Für versetzte Wolkenschatten auch 11 km entfernt abfragen. |
 | Regen | übernommen | Vier Teilstrahlen und Film in 1/32 µl zur exakten Abrechnung. |
 | Regen_2 | geändert | Wandtreffer und örtlicher Umbau bleiben. Richtungswechsel über feste Karten, keine vollständige Neuberechnung. |
-| Regen_3 | Prüfung offen | Abgleich mit den Eingaben und Umbauten der Referenz. |
+| Regen_3 | geändert | Richtungen und exakte Konten übernehmen. 14 von 31.462 trockenen Hausflächen werden in der Mischprobe fälschlich nass. |
 | Schnee | Neuarbeit | Keine Paketvorlage. Dieselbe Mengeneinheit wie Film für Schmelzwasser. |
 | Wasser-Prototyp 30.11. | geändert | Neun Referenztests für offene Säulen. Ein Intervall kann Wasser unter und über einer Decke nicht trennen. Rohre, konservative Flüsse und Ruhe übernehmen. |
 | Farben_Tonwertkurve | geändert | PBR Neutral hält beim Sand 112 % der Sättigung gegenüber 76 % bei der Referenzkurve. Alte Kurve für Vergleiche. |
@@ -68,3 +68,34 @@ Die Tabelle dokumentiert die Verfahrenswahl vor dem Einbau. Belege für ausgefü
 ## Stufe 0 · Ausgang
 
 Der Änderungsstrom von Bild 1 enthält Belegungsbits und optional Stoffe, aber keine losen Mengen. Der gewünschte Zusatz ist im [Datenvertrag](PLAN.md) beschrieben. Die Messläufe von Physik und Umwelt schließen sich über denselben exklusiven Dateizugriff aus.
+
+### Gegenrechnung vor dem Einbau
+
+Im Checkout mit verfügbarem Forschungscommit laufen `python -B quellen.py` und `python -B gegenprobe.py` aus diesem Ordner. [Prüfsummen](quellen.json) und [Rechnung](gegenprobe.json) beziehen sich auf archivierte Daten. Die Skripte lesen ZIPs direkt und führen darin enthaltenen Code nicht aus.
+
+* Wetterfeld 3, 67 von 67 Dateien. Die 100 gemäßigten Reihen jeweils bei 30 Tagen teilen, Regen exakt an beiden Fensterrändern abschneiden und die trockenen Lücken einschließlich Anfang und Ende zählen. Der Mittelwert erfüllt E, 68 der 200 Fenster liegen außerhalb 8–15 %. Eine einzelne Reihe belegt kein Klimaprofil.
+* Regen 3, 157 von 157 Dateien. In 64.109 Schritten stimmen Eingang und Summe aus Film, Verdunstung, Speicher, Übergabe und Aufschub. Beide Mischgewichte ergeben stets 65.536. Die Spitzenlast auf dem Wartekonto beträgt 1.961.225.648 Einheiten. Auch nach Ende der drei Umbauten bleiben dort 35.908, 18.228 und 36.399 Einheiten.
+* Luftraster 5, 122 von 122 Dateien. Die 16 Hauptfälle ergeben 47.340 Schrittpaare, da die drei Granaten jeweils 180 Schritte laufen. Drei separate Kontrollen liefern weitere 10.800. Alle Hashpaare stimmen und die Arbeit bleibt bei höchstens 30.000. Die Zahl 57.600 aus dem Bericht entspricht weder der ersten noch der gesamten Gruppe.
+* Luftraster 6, 181 von 181 Dateien. Jeweils die beiden Zellmitten um 2 und 8 m mitteln, dann durch den Außenwert 13.107/4.096 m/s teilen. In 2 m erreicht B unten bei +Z 43,0 % und verfehlt die Grenze, die fünf übrigen liegen darunter. In 8 m bleiben alle sechs zwischen 2,97 und 50,65 %. Eine unveränderte Übernahme würde D verfehlen.
+
+### Grenzfälle und Grenzen der Archive
+
+Wetterfeld 3. Alle 2.681 Gewichte und Mittelpunkte aus den nativen W-Abfragen stimmen mit der unabhängigen Ganzzahlrechnung in gegenprobe.py. Am negativen inneren Rand bei −25.000 cm bleibt das Gewicht 65.536. Auf dem gedrehten äußeren Rand bei (458.000, 335.400) cm ist es genau null, obwohl der Mittelpunkt bereits auf (18.000, 5.400) cm gewandert ist. Das prüft den Eingriff, die Klimastatistik oben prüft die archivierten Zeitreihen. Ein vollständiger Rust-Port ist damit noch nicht belegt.
+
+[Luft](luft/results.json) mit `python -B luft/check_luftraster.py`. Bei der Portionierung ergibt erst die 64. Einheit bei Teilung durch 64 einen ganzen Teil. Ein Empfänger mit Platz für neun Einheiten lehnt zehn unverändert ab, mit Platz für zehn übernimmt er alle. Beim Wind ist das Defizit am Ende der Schattenlänge null und 0,5 m davor noch 176. Eine geschlossene Wand von 0,125 m stoppt alle 16 Teilstrahlen auch bei umgekehrtem Wind. Im Kompaktarchiv sind nur eines von 77 Binärpaaren und 24 von 26 Spurpaaren tatsächlich vergleichbar.
+
+[Regen](regen/regen3_pruefung.json) mit `python -B regen/pruefe_regen3.py`. Ein Punktkontakt sperrt den Strahl nicht, ein Abschnitt positiver Länge sperrt ihn. Die diagonale Flussgrenze liegt bei 724 von 4.096. Vier Mulden-Endstände stimmen. In einem engeren Schattenfenster werden 153 von 540 trockenen Flächen falsch nass. Nur sechs von 21 vollständigen Wiederholungspaaren sind im Archiv.
+
+### Geländestrom und Vorherbild · 0a7bd89f
+
+[Lagune und 12463](ausgang/tafel.jpg) · [Lagune und Abendlicht](anschluss/tafel.jpg). Die Bilder geben die Stilrichtung vor. Die Geometrie soll auch mit anderen Startwerten funktionieren. Das Vorherbild hat glatte, sehr helle Wände, zu wenig freie Wasserfläche und zu wenig Tiefe im Schatten. Beide Vergleiche zeigen denselben Tageszustand vor der Lichtarbeit.
+
+Die neue Crate nutzt nur wasm-bindgen 0.2.130 für die Browsergrenze. Der neue Rust-Lock legt die Werkzeugabhängigkeiten fest. Weder Rapier noch Browserpakete wurden geändert. Bau mit Rust 1.97.1, `cargo test --locked --offline`, `cargo build --target wasm32-unknown-unknown --release --locked --offline` und `wasm-bindgen --target web --typescript`. Die Sicherung HENV0001 enthält Standort, Seed, Schritt, sortierte Blöcke und offene Änderungen mit Ursprungsschritt. Je belegtem Block 512 Byte Bits plus 0, 1 oder 4.096 Stoffbytes, dazu Koordinaten und Längen. FNV-1a über die kanonischen Bytes dient zum Gleichlaufvergleich. Die Ladeprüfung erfolgt vor dem Austausch. Ein Prüffall mit 160 Blöcken übernimmt 128, speichert die verbleibenden 32 und endet nach dem Laden bytegleich. Die Grenze 65.536 zählt Nutzbytes bei der Übernahme. Kopieren, Validierung und Prüfsumme sind noch keine vollständig portionierten Arbeiten. Schritt 0 ist Laden.
+
+| Lauf | Befund |
+|---|---|
+| [Node](node-0.json), 660 Schritte, Lagune | Sicherung bei 300, Kugeleingriff bei 601. Belegung 7.812.126 → 7.785.269, beide Abbilder bytegleich. |
+| [Chrome mit Umwelt](anschluss/messung.json), 0–600 | Alle 601 Meldungen in Reihenfolge, bei 600 wie Node `0fb2692eb76a8ffa`. Worker einschließlich Prüfzeit ab Schritt 1 im Mittel 0,014 ms, maximal 1,395 ms. Keine Wasser- oder Wetterlast. |
+| [Chrome ohne Umwelt](ausgang/messung.json) und mit Umwelt | RX 7900 XTX, 1.672 × 941, Stufe 3, 100 GPU-Werte, p95 0,6124 und 0,59476 ms. Je ein Standbildlauf. CPU vor Start 16 bzw. 19 %, Netzbetrieb. Kein Nachweis für J oder eine Beschleunigung. |
+
+Die Skripte `tests/engine-v2/welt-node.mjs` und `welt-bild.mjs` laufen aus der Browser-App über `welt-messen.ps1 <Sperrpfad> <Skript> [Zielordner Zielbild Query]`. Eine erste dynamische Einbindung über den relativen öffentlichen Pfad scheiterte in Vite. Der absolute Ursprung wie beim Rechenkern funktioniert. Die gezielte strenge TypeScript-Prüfung der Engine besteht. Die Gesamtprüfung scheitert im frischen Checkout an der nicht mitgelieferten generierten Datei `vendor/rapier-phy01-positive-margin-r05/dist/src/rapier` (TS2307). Die gelieferte Physik bleibt unberührt.

@@ -1,0 +1,205 @@
+{
+  "archive": {
+    "file": "Hestia_Regen_3_Referenz.zip",
+    "bytes": 12230111,
+    "sha256": "a2331281bfb9102dbb5bbe910d4cb7859e0e6e5cf20b68a999afd070aa4fdb4d",
+    "zip_entries": 158,
+    "manifest_files": 157,
+    "manifest_verified": 157
+  },
+  "inputs": {
+    "city-block.json": {
+      "bytes": 3330,
+      "sha256": "ef8d35dafd80521021130868ebf8bfc370ad32bdfca6c3047802dd01676eb150",
+      "expected_bytes": 3330,
+      "expected_sha256": "ef8d35dafd80521021130868ebf8bfc370ad32bdfca6c3047802dd01676eb150"
+    },
+    "city-block.bin": {
+      "bytes": 858629,
+      "sha256": "29c4a8695e4b7f6266da0bae25956f20362fc06f9f234f4b7ab00eb15130e46c",
+      "expected_bytes": 858629,
+      "expected_sha256": "29c4a8695e4b7f6266da0bae25956f20362fc06f9f234f4b7ab00eb15130e46c"
+    }
+  },
+  "regen2_baseline": {
+    "bytes": 9991769,
+    "sha256": "ac0d9eb6a0c0be1dc8f5ba550745b30477b122215529bf1a1c3ce498cf642d13",
+    "inputs_match_regen3": {
+      "city-block.json": {
+        "bytes": 3330,
+        "sha256": "ef8d35dafd80521021130868ebf8bfc370ad32bdfca6c3047802dd01676eb150",
+        "same_as_regen3_input": true
+      },
+      "city-block.bin": {
+        "bytes": 858629,
+        "sha256": "29c4a8695e4b7f6266da0bae25956f20362fc06f9f234f4b7ab00eb15130e46c",
+        "same_as_regen3_input": true
+      }
+    }
+  },
+  "basin_after_vs_reference": [
+    {
+      "run": 1,
+      "case": "roof",
+      "bytes": 142688,
+      "sha256": "23a03f9f3d678a7d642544976944d1a8f9d501b5fb80daa1934750fdc68a412c",
+      "byte_equal_reference": true
+    },
+    {
+      "run": 1,
+      "case": "stress80k",
+      "bytes": 139872,
+      "sha256": "9c528eaa3aae92caf79b17fc8ed312a3f47a568196a749a6597dd367d964b5ec",
+      "byte_equal_reference": true
+    },
+    {
+      "run": 2,
+      "case": "roof",
+      "bytes": 142688,
+      "sha256": "23a03f9f3d678a7d642544976944d1a8f9d501b5fb80daa1934750fdc68a412c",
+      "byte_equal_reference": true
+    },
+    {
+      "run": 2,
+      "case": "stress80k",
+      "bytes": 139872,
+      "sha256": "9c528eaa3aae92caf79b17fc8ed312a3f47a568196a749a6597dd367d964b5ec",
+      "byte_equal_reference": true
+    }
+  ],
+  "repeatability_claim": {
+    "report_files": 21,
+    "reported_bytes_per_run": 370814683,
+    "reported_all_equal": true,
+    "paired_files_present_in_archive": 6,
+    "present_pairs": [
+      {
+        "path": "0/basins.bin",
+        "bytes": 142688,
+        "equal": true
+      },
+      {
+        "path": "0/pools.bin",
+        "bytes": 2308,
+        "equal": true
+      },
+      {
+        "path": "1/basins.bin",
+        "bytes": 139872,
+        "equal": true
+      },
+      {
+        "path": "1/pools.bin",
+        "bytes": 2308,
+        "equal": true
+      },
+      {
+        "path": "2/basins.bin",
+        "bytes": 142688,
+        "equal": true
+      },
+      {
+        "path": "2/pools.bin",
+        "bytes": 2308,
+        "equal": true
+      }
+    ],
+    "limitation": "The archive omits most full-state pairs and run2 trace files; the 370,814,683-byte all-equal claim cannot be independently recomputed from this delivery."
+  },
+  "run1_balance_and_blend": [
+    {
+      "case": 0,
+      "trace": "evidence/run1/0/trace.csv",
+      "rows": 18345,
+      "max_abs_balance_numerator": 0,
+      "bad_blend_rows": 0
+    },
+    {
+      "case": 1,
+      "trace": "evidence/run1/1/trace.csv",
+      "rows": 23442,
+      "max_abs_balance_numerator": 0,
+      "bad_blend_rows": 0
+    },
+    {
+      "case": 2,
+      "trace": "evidence/run1/2/trace.csv",
+      "rows": 22322,
+      "max_abs_balance_numerator": 0,
+      "bad_blend_rows": 0
+    },
+    {
+      "case": "NW ramp",
+      "ticks": 120,
+      "first_weight": 546,
+      "last_weight": 65536,
+      "strictly_increasing": true
+    }
+  ],
+  "quality": {
+    "case_count": 72,
+    "quality_csv_rows_recomputed": 72,
+    "raw_bytes": 11697036,
+    "strict_downwind_rectangle": {
+      "faces": 1152,
+      "positive_reference_faces": 612,
+      "zero_reference_faces": 540,
+      "reference_flux_q4096": 2394368,
+      "blend_flux_q4096": 2554828,
+      "absolute_error_q4096": 389148,
+      "false_wet_faces": 153,
+      "bad_positive_gt25_faces": 38,
+      "false_wet_flux_q4096": 268952
+    },
+    "strict_false_wet_percent_of_dry": 28.333333,
+    "strict_false_wet_mass_ul": 65.662109,
+    "full_shadow_region_faces": 7680,
+    "full_shadow_region_false_wet_faces": 497,
+    "full_shadow_region_false_wet_percent_of_dry": 56.221719
+  },
+  "own_edge_cases": [
+    {
+      "case": "point_only_grazing_at_triple_boundary",
+      "setup": "one 4x4 midpoint at (2.5,1,2.5), ray (-1,+4,-1); blockers at (1,2,2) and (2,2,2)",
+      "visited_cells": [
+        [
+          2,
+          1,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          1,
+          3,
+          1
+        ],
+        [
+          1,
+          4,
+          1
+        ],
+        [
+          1,
+          5,
+          1
+        ]
+      ],
+      "grazing_blocker_visited": false,
+      "positive_length_blocker_visited": true,
+      "result": "PASS: grazing cell does not block; positive-length cell does"
+    },
+    {
+      "case": "diagonal_side_flux_integer_floor_boundary",
+      "setup": "direction (1,1), -X face, 16/16 samples, exact Q4096 integer comparisons",
+      "floor_q4096": 724,
+      "lower_bound_holds": true,
+      "next_integer_exceeds": true,
+      "result": "PASS: floor is exactly 724, no floating-point square root"
+    }
+  ],
+  "scope": "Read-only recomputation. No delivered simulation, compiler, timer, browser, or external dependency executed."
+}

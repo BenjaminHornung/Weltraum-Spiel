@@ -1,0 +1,60 @@
+{
+  "passed": true,
+  "scope": "Luftraster 5 und 6, Stufe-0-Paketprüfung; keine Fremdskripte ausgeführt",
+  "archives": [
+    {
+      "file": "Luftraster_Portionen.zip",
+      "bytes": 3921621,
+      "git_blob": "8ea5a7d7f7fb811f9dc362d84f83aa4f930da5af",
+      "sha256": "9d558df7953d8b71702ee7a51bcf8744093039c7da450724919e6a2a9050f1db",
+      "manifest_entries_rehashed": 122,
+      "zip_crc": "PASS"
+    },
+    {
+      "file": "Hestia_Luftraster_Windschatten.zip",
+      "bytes": 11268666,
+      "git_blob": "8acdf82d188c287ce0a40496f67162e779576e7c",
+      "sha256": "686429afc125115cdcaabd7b3a747eb4f8391a767fe40163120f4188259cb0f5",
+      "manifest_entries_rehashed": 181,
+      "zip_crc": "PASS"
+    }
+  ],
+  "portionen": {
+    "timeline_rows_rechecked": 58140,
+    "paired_tick_hashes_equal": 58140,
+    "maximum_work_units": 30000,
+    "maximum_visited_edges": 15980,
+    "cases_with_zero_balance_and_no_cap_violation": 16,
+    "nine_event_density_peaks": {
+      "explosion_door_250": "256",
+      "explosion_door_30": "256",
+      "explosion_door_4": "256",
+      "explosion_outdoor_250": "256",
+      "explosion_outdoor_30": "256",
+      "explosion_outdoor_4": "256",
+      "explosion_room_250": "256",
+      "explosion_room_30": "256",
+      "explosion_room_4": "256"
+    },
+    "boundary_cases": [
+      "floor: 63×1/64→0; 64×1/64→1",
+      "atomic receiving capacity: request 10 with capacity 9 rejects unchanged; capacity 10 accepts exactly"
+    ]
+  },
+  "windschatten": {
+    "recorded_binary_pairs": 77,
+    "binary_pairs_rehashed_and_compared": 1,
+    "binary_pairs_omitted_from_compact_archive": 76,
+    "recorded_trace_pairs": 26,
+    "trace_pairs_recompared_without_timers": 24,
+    "trace_pairs_omitted_from_compact_archive": 2,
+    "raw_z_b_line_error_percent_recalculated": {
+      "b_low": "567.003",
+      "b_upper": "-81.044"
+    },
+    "boundary_cases": [
+      "recovery cutoff: d=L gives D=0; at d=L−0.5 m, D=176",
+      "thin 0.125 m wall across a 0.5 m face: 16/16 rays, D=4096/4096; ±12000 edge values both become 0"
+    ]
+  }
+}
