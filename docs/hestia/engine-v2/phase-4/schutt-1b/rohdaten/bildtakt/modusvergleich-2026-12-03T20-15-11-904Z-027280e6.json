@@ -1,0 +1,78 @@
+{
+  "schema": "hestia-n11-bildtakt-modes-v3",
+  "status": "failed",
+  "createdUtc": "2026-12-03T20:15:11.905Z",
+  "preview": {
+    "baseUrl": "http://127.0.0.1:5209",
+    "commit": "027280e6d074df485df7fce93b178192c873f0cb"
+  },
+  "wasmIdentity": {
+    "servedUrl": "http://127.0.0.1:5209/engine-v2/threaded-simd/hestia_core_bg.wasm",
+    "commitFile": "apps/weltraum-browser/public/engine-v2/threaded-simd/hestia_core_bg.wasm",
+    "commitSha256": "c78b05f4a6175a6f4df387203cce74994bdf16c17bd062fc0d383f6b92f55580",
+    "servedHttpStatus": 200,
+    "servedContentType": "application/wasm",
+    "servedBytes": 5217884,
+    "servedSha256": "c78b05f4a6175a6f4df387203cce74994bdf16c17bd062fc0d383f6b92f55580",
+    "matchesCommit": true,
+    "checkedBeforeBrowserLaunch": true
+  },
+  "method": "Before launching Chrome, fetch the exact threaded-simd WASM URL from the selected preview and require its SHA-256 to match the file at the required commit. Then use visible installed Chrome, one browser window on one display for all runs. F1 and the fixed 120-edit hall-spheres schedule run on the product clock. In measurement-on, the worker applies scheduledEdits; in measurement-off, the harness sends identical live edit messages after each prior step report and records the worker step that actually applies each. Each fixed 1-second window records independent rAF callback intervals, timestamps immediately after successful product GPUQueue.submit calls, and observations of the product's existing onSubmittedWorkDone promise. Measurement-on also copies the existing engine frameMs query results and product completion callbacks. GPU queue submission intervals are not physical display-present/scanout timestamps. A test-only response transform counts product RAF callbacks and leaves the canRender result unchanged. Post-input windows are called quiet only if bodyCount, movingBodies, activeBodies and all schutt-audit quiet fields are zero for 30 consecutive worker steps.",
+  "instrumentation": {
+    "rafLoop": "function fe(e){U||",
+    "canRenderExpression": "yt<b",
+    "rendererGate": "Count the unchanged canRender result; on true, capture the next successful GPUQueue.submit and observe its existing onSubmittedWorkDone promise.",
+    "frameTimestampSource": "performance.timeOrigin + performance.now() immediately after the successful native GPUQueue.submit returns.",
+    "gpuFrameMsSource": "Existing window.__engineV2.frames[].gpu.frameMs values in measurement-on only.",
+    "physicalPresentationTimestampsAvailable": false,
+    "rendererSourceFile": "apps/weltraum-browser/src/engine-v2/renderer.ts",
+    "rendererSourceSha256": "952766cc89d2810eb46dd13ddd9a71713c0286f49ef526f1c903f2209b1d2c4a",
+    "canRenderSourceExpression": "inFlight < queueLimit",
+    "rendererSubmitAndCompletionPathVerified": true,
+    "rendererFrameSubmitCountPerRender": 1,
+    "indexSourceFile": "apps/weltraum-browser/src/engine-v2/index.ts",
+    "indexSourceSha256": "76841972c22f2ca937a70183223bc33623711e8b3349d3982c37b3f4acefe100",
+    "productCanRenderToRenderPathVerified": true
+  },
+  "sampleMs": 1000,
+  "monitor": null,
+  "chromeProcesses": [
+    {
+      "type": "browser",
+      "id": 15576,
+      "cpuTime": 0.53445
+    },
+    {
+      "type": "renderer",
+      "id": 58188,
+      "cpuTime": 0.040673
+    },
+    {
+      "type": "renderer",
+      "id": 38432,
+      "cpuTime": 0.052574
+    },
+    {
+      "type": "renderer",
+      "id": 20620,
+      "cpuTime": 0.10795
+    },
+    {
+      "type": "GPU",
+      "id": 40296,
+      "cpuTime": 0.128089
+    },
+    {
+      "type": "network.mojom.NetworkService",
+      "id": 67044,
+      "cpuTime": 0.087004
+    },
+    {
+      "type": "storage.mojom.StorageService",
+      "id": 68812,
+      "cpuTime": 0.025668
+    }
+  ],
+  "runs": [],
+  "failure": "Error: page.evaluate: ReferenceError: measurementFrameSamples is not defined\n    at eval (eval at evaluate (:303:30), <anonymous>:142:7)\n    at async <anonymous>:329:30"
+}

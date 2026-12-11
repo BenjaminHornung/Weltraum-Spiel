@@ -1,0 +1,152 @@
+F4 Viadukt: Capture-Reproduktion und State-Hash
+Stand: 2026-12-03
+
+ROT — sichtbarer Lauf und fokussierte Node-Reproduktion
+
+- Ursprungsstand: ac10a7f0c841a7ec6d269c485c8c44310df13d0b.
+- Originale Browser-Aufnahme: `rx-ac10a7f0/F4/simd-6t-1.partial.json` und
+  `simd-6t-1.partial.steps.json.gz`; 899 gemeldete Schritte, danach
+  `page.evaluate: Error: unreachable`.
+- Ausgelieferte alte SIMD-6-Thread-WASM: SHA-256
+  `eb4952b1cf28babeffb927b93371530871b1905a8af555f0d28eee141a6aa2e0`.
+  Das Glue-JS war `d477f147b08e1c5469a86989e87daa6ac30e2196965134586b01f6ee340bdb5a`.
+- F4-Eingabe aus `stadtblock/faelle.ts`: 900 Schritte, Schritt 30 genau eine
+  Kugelentfernung an Zelle `[238,40,266]`, Radius 10, Impuls 2. Seed
+  `17845293`, Terrain `stadtblock`/ID 0, 200 Haufen, 6 Threads; Work-Limits
+  6 ms / Schwelle 8 / Aktivlimit 150. Die Stadtdatei
+  `city-block.bin` hat SHA-256
+  `29c4a8695e4b7f6266da0bae25956f20362fc06f9f234f4b7ab00eb15130e46c`.
+- Der Node-Lauf lud die alte, aus dem Ursprungsstand stammende SIMD-WASM,
+  setzte dieselbe Stadt und dieselben Eingaben und entleerte nach jedem
+  Schritt `world.take_changes()`. Capture und Node stimmen an den geprüften
+  Schritten 1, 29, 30, 31, 100 und 899 in den Step-Reports überein. Das ist
+  ein Abgleich dieser Messpunkte, kein behaupteter byteweiser Vergleich aller
+  899 Zeilen.
+- Im Node-Lauf endet `world.step()` für Schritt 900 erfolgreich mit
+  `active=7, bodies=122, looseActive=372, flight=8538, work=5982,
+  returnWork=4999`. Erst `world.state_hash()` danach panikt. Der Stack endet
+  in `serde_json::Error` → `Result::unwrap_failed` → `panic_fmt` →
+  `rust_panic` → WASM `unreachable`. Ursache: JSON-Serialisierung der
+  befüllten `BTreeMap<(u32,u32), ordinal>` in `staged_handles`; JSON erlaubt
+  keine Tupel als Objekt-Schlüssel. Das ist ein Hash-/Replay-Panic, kein
+  Fehler während des Physikschritts.
+
+GRÜN — frühere Node-Wiederholung mit korrigierter WASM
+
+- Korrigierte SIMD-6-Thread-WASM: SHA-256
+  `5402103d42cf69cd3511c73294add107fa4c20b414c22d8dc8b61dbfbf5d9495`.
+  Glue-JS unverändert: `d477f147b08e1c5469a86989e87daa6ac30e2196965134586b01f6ee340bdb5a`.
+- Wiederholung mit denselben F4-Eingaben und `take_changes()` nach jedem
+  Schritt. Der damalige Hash `53563a2eeac12572` wurde nach dem finalen
+  Readback ermittelt. Der folgende Kontrolllauf klärt, dass der Browser den
+  Schritt-900-Hash vor diesem Readback ermittelt.
+- Readback-Abgleich: Der Browser-Stadtpfad ruft
+  `take_render_changes(true)` auf; die Node-Wiederholung ruft
+  `take_changes()` auf. Beide führen intern `take_projection_changes(true)`
+  aus und leeren dieselben Simulations-Projektionsqueues. Der Renderpfad
+  unterscheidet sich nur in der Sichtbarkeit rücklaufender Flugpartikel bei
+  der Projektion; diese Abfrage ändert den Simulationszustand nicht. Der
+  Node-Takt entleert die Queues pro Schritt wie der Replay-Worker.
+
+NATIVER REGRESSIONSCHECK
+
+- Test: `physics::state_hash::tests::replay_hash_serializes_staged_handle_ordinals_as_stable_pairs`.
+- Befehl: `cargo test --manifest-path engine/hestia-core/Cargo.toml --locked --lib replay_hash_serializes_staged_handle_ordinals_as_stable_pairs -- --nocapture`.
+- Ergebnis: PASS, 1 Test bestanden. Der Test erzeugt eine echte World mit
+  mindestens einem gestagten Handle, prüft stabilen Hash bei gleichem
+  Ordinal und geänderten Hash bei geändertem Ordinal.
+
+Grenze: Der sichtbare Original-Lauf enthält keinen State-Hash für Schritt 900,
+weil die Hash-Berechnung dort den WASM-Panic auslöst. Die F4-Schritt-Reports
+wurden für die oben genannten Capture-Messpunkte verglichen; ein vollständiger
+899-Zeilen-Vergleich ist hier nicht behauptet.
+
+FOLGEPRÜFUNG — vollständiger 899-Schritte-Abgleich und Hash-Zeitpunkt
+
+- Ein temporärer Node-Harness-Lauf verwendete den Produkt-`WorldLoader` in
+  768er-Slices, 6 Rayon-Threads, Work-Limits 6/8/150, F4-Eingabe sowie den
+  Produkt-Readback `take_render_changes(true)` anfangs und nach jedem Schritt.
+  Die alten Bytes wurden aus `ac10a7f0`, die korrigierten aus `775f596b`
+  geladen; es gab keinen Produkt- oder Build-Eingriff.
+- ROT: 899/899 Schritte aus `rx-ac10a7f0/F4/simd-6t-1.partial.steps.json.gz`
+  abgeglichen. Berichte, Edit-Arrays und Ausgabe-Zähler stimmten vollständig:
+  0 Abweichungen, kein erster Differenzschritt.
+- GRÜN: Schritte 1–899 aus `f4-capture/F4/simd-6t-1.steps.json.gz`
+  abgeglichen (Archiv insgesamt 7204 Schritte). Berichte, Edit-Arrays und
+  Ausgabe-Zähler stimmten vollständig: 0 Abweichungen, kein erster
+  Differenzschritt.
+- Für beide Läufe wurden alle rekursiven Report-Felder außer `phaseTimings`
+  und Zeitfeldern mit Namen auf `Ms` abgeglichen; in `workByKind` wurden die
+  `.units`, nicht die `.ms` geprüft. Ebenfalls verglichen wurden alle
+  `edits`-Elemente und `changes`-Zähler `blocks`, `createdBodies`,
+  `removedBodies`, `particles`. `blocks` wurde wie im Capture-Harness aus der
+  flachen XYZ-`block_keys`-Liste als `Länge / 3` gezählt. Außere Reportzeiten
+  `startedAt`, `endedAt`, `receivedAt` wurden ausgelassen.
+- Der vollständige Satz der dabei vorkommenden fachlichen Report-Felder ist:
+  `activeBodies`, `activeBodiesBeforePhysics`, `awakeContactPairs`,
+  `awakeContactPoints`, `bodyCells`, `bodyCount`, `bodyMassKg`,
+  `bodyPlanWorkUnits`, `changedTerrainBlocks`, `completedPacketAgeSteps`,
+  `completedPlanAgeSteps`, `connectivityLabelOperations`,
+  `connectivityOrderOperations`, `connectivityPending`,
+  `connectivitySeamOperations`, `connectivityWorkUnits`, `contactPairs`,
+  `depositDiscardedWorkUnits`, `depositSearchesDiscarded`,
+  `depositSearchesStarted`, `depositedCellsTotal`, `detachedWaitingCells`,
+  `detachedWaitingCountsExact`, `detachedWaitingParts`,
+  `directRemovedCellsTotal`, `directRemovedMassKg`, `editSearchRestarts`,
+  `editWorkUnits`, `editsAccepted`, `editsInProgress`, `editsOffered`,
+  `editsWaiting`, `emergencyDeposits`, `enqueueDistanceVisits`,
+  `enqueueGeometryVisits`, `enqueueMemberVisits`, `enqueueOrderVisits`,
+  `escapedDebrisBodies`, `escapedDebrisCells`, `escapedOverWall`,
+  `escapedThroughFloor`, `escapedThroughWall`, `flightPackets`,
+  `fracturePlansAccepted`, `fracturePlansCompleted`, `fracturePlansPending`,
+  `fragmentCellsTotal`, `fragmentParticleCellsTotal`, `generationPending`,
+  `haufenHeightM`, `impactBodyCells`, `impactBodyFragments`, `impactPending`,
+  `impactTerrainCells`, `implicitLosses`, `implicitLostCellsTotal`,
+  `implicitLostMassKg`, `initialCells`, `initialMassKg`, `looseActiveCells`,
+  `looseAwakeSleepTimersReset`, `looseCells`, `looseColliderTileChanges`,
+  `looseHistoryPending`, `looseMassKg`, `looseSleepingBodiesWoken`,
+  `looseWorkUnits`, `materialBalance`, `maxPoseDeltaMmPerSecond`,
+  `maxQuietPoseDeltaMmPerSecond`, `maxSleepingBodyAgeSteps`,
+  `maxTerrainPenetrationM`, `movingBodies`, `newBodies`,
+  `oldestBodyImpactWaitSteps`, `oldestDetachedWaitSteps`,
+  `oldestEditWaitSteps`, `oldestPacketWaitSteps`, `oldestPlanWaitSteps`,
+  `oldestQueuedWaitSteps`, `overloadParticleCells`, `overloadParticleFragments`,
+  `particleCells`, `particleMassKg`, `particles`, `pendingImpactCells`,
+  `pendingImpactMassKg`, `physicsSubsteps`, `quietAwakeBodies`,
+  `releaseDeferredSteps`, `releasePredictedPhysicsUnits`,
+  `releasePreparedBlocks`, `releaseQueueLength`, `releaseWaitMaxSteps`,
+  `releaseWaitMeanSteps`, `releasedBodies`, `removedCells`,
+  `restQuietWindowEndStep`, `restRetainedGeometryBodies`,
+  `restRetainedLargeBodies`, `restSettledStep`, `restStableSteps`,
+  `retirementBatchAgeSteps`, `retirementDiscardedWorkUnits`,
+  `retirementDiscardsByReason`, `retirementPreparationsDiscarded`,
+  `retirementPreparationsStarted`, `retirementWakeWaves`,
+  `returnBudgetBlockedBodies`, `returnColliderFullOperations`,
+  `returnColliderOperations`, `returnColliderWorkUnits`,
+  `returnCommitDemandUnits`, `returnCommitSplits`, `returnRubbleBodies`,
+  `returnRubbleCells`, `returnStats`, `returnTransfer`, `returnTransfers`,
+  `returnWorkUnits`, `returnedBodies`, `reusedAwakeParentSlots`,
+  `spawnedHaufenBodies`, `stabilityPassesCompleted`, `stabilityReleasedCells`,
+  `stabilityWorkUnits`, `step`, `terrainCells`, `terrainMassKg`,
+  `unchangedDirtyBlocksSuppressed`, `unclassifiedWorkUnits`,
+  `unspawnedCells`, `unspawnedMassKg`, `workAvailableUnits`, `workBudgetUnits`,
+  `workByKind`, `workUnits`. Arrays und Unterfelder, darunter sämtliche
+  Materialbilanz- und Rückführungswerte, wurden rekursiv mitverglichen.
+- Hash-Zeitpunkt isoliert: Im korrigierten Node-Lauf mit exakt dem `775f596b`-
+  WASM war der Schritt-900-Hash **vor** Body-Readback
+  `57a666b82f72d64e`, also identisch zum reparierten Chrome. Nach `bodies()`
+  blieb er gleich. Erst nach `take_render_changes(true)` wechselte er zu
+  `53563a2eeac12572`; der anschließende No-op-Drain `take_changes()` änderte
+  ihn nicht. Damit ist der zuvor gemeldete Node-Hash `53563a2eeac12572` durch
+  die Hash-Berechnung nach dem finalen Readback erklärt.
+- Auch die initiale Projektion beeinflusst den Hash: vor/nach dem ersten
+  Render-Readback `f849de6bdad20b99` → `45af3410a3abc9f5`. Beide vollständigen
+  F4-Läufe hatten diesen Readback vor Schritt 1. Er erklärt daher nicht die
+  Differenz am Ende.
+- Der Produkt-Worker berechnet `report.stateHash` direkt nach `world.step()`
+  und vor `readPoses`/`takeChanges` (`simulation.worker.ts`). Das ist der
+  passende Hash-Zeitpunkt für Replay. `state_hash.rs` serialisiert
+  `dirty_blocks`, `published_block_bits` und `published_block_materials`;
+  `take_projection_changes` leert/aktualisiert genau diese
+  Projektionszustände. Die Hash-Abweichung entsteht somit beim letzten
+  Projektions-Readback, nicht in der Physik oder in den fachlichen Zählern.

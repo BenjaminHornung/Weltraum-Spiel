@@ -1,0 +1,2772 @@
+[WebServer] (node:40912) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node.EXE --trace-warnings ...` to show where the warning was created)
+
+Running 30 tests using 1 worker
+
+(node:46920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x   1 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F1 simd-6t (15.2s)
+(node:65796) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok  2 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F2 simd-6t (21.5s)
+  x   3 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F3 simd-6t (22.0s)
+(node:69460) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x   4 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F4 simd-6t (2.5m)
+(node:21556) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x   5 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F5 simd-6t (22.1s)
+(node:69120) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok  6 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F6 simd-6t (21.9s)
+  x   7 tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-spheres simd-6t (48.4s)
+(node:6956) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x   8 tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof-cuts simd-6t (1.1m)
+(node:66092) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x   9 tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof simd-6t (13.0s)
+(node:73640) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  10 tests\engine-v2\harte-grenzen.spec.ts:177:3 › sphere-burst simd-6t (15.3s)
+(node:7676) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  11 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F1 simd-6t (15.4s)
+(node:66080) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok 12 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F2 simd-6t (21.9s)
+  x  13 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F3 simd-6t (21.6s)
+(node:68288) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  14 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F4 simd-6t (2.5m)
+(node:63752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  15 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F5 simd-6t (21.8s)
+(node:48776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  16 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F6 simd-6t (21.8s)
+(node:66916) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  17 tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-spheres simd-6t (47.6s)
+(node:69212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  18 tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof-cuts simd-6t (1.1m)
+(node:60064) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  19 tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof simd-6t (13.0s)
+(node:38432) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  20 tests\engine-v2\harte-grenzen.spec.ts:177:3 › sphere-burst simd-6t (14.7s)
+(node:36156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok 21 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F1 simd-6t (15.1s)
+  x  22 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F2 simd-6t (21.9s)
+(node:6228) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  23 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F3 simd-6t (22.0s)
+(node:24624) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  24 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F4 simd-6t (2.5m)
+(node:41232) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  ok 25 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F5 simd-6t (21.1s)
+  x  26 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F6 simd-6t (2.6m)
+(node:5172) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  27 tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-spheres simd-6t (48.0s)
+(node:68152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  28 tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof-cuts simd-6t (1.1m)
+(node:70728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  29 tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof simd-6t (13.1s)
+(node:33864) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  30 tests\engine-v2\harte-grenzen.spec.ts:177:3 › sphere-burst simd-6t (14.7s)
+
+
+  1) tests\engine-v2\harte-grenzen.spec.ts:177:3 › F1 simd-6t ──────────────────────────────────────
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-F1-simd-6t\error-context.md
+
+  2) tests\engine-v2\harte-grenzen.spec.ts:177:3 › F3 simd-6t ──────────────────────────────────────
+
+    Error: Schutt discardedWork
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-F3-simd-6t\error-context.md
+
+  3) tests\engine-v2\harte-grenzen.spec.ts:177:3 › F4 simd-6t ──────────────────────────────────────
+
+    Error: Schutt quiet
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt restDeadline
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt discardedWork
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt sleepAge
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt overall
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownMax
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt worstSecond
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt wait
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt pictures
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-F4-simd-6t\error-context.md
+
+  4) tests\engine-v2\harte-grenzen.spec.ts:177:3 › F5 simd-6t ──────────────────────────────────────
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-F5-simd-6t\error-context.md
+
+  5) tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-spheres simd-6t ────────────────────────────
+
+    Error: Schutt discardedWork
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt overall
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownMax
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt worstSecond
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt frames
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt wait
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-hall-spheres-simd-6t\error-context.md
+
+  6) tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof-cuts simd-6t ──────────────────────────
+
+    Error: Schutt restDeadline
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt discardedWork
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt sleepAge
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt overall
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownMax
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt worstSecond
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt wait
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-hall-roof-cuts-simd-6t\error-context.md
+
+  7) tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof simd-6t ───────────────────────────────
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownMax
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-hall-roof-simd-6t\error-context.md
+
+  8) tests\engine-v2\harte-grenzen.spec.ts:177:3 › sphere-burst simd-6t ────────────────────────────
+
+    Error: Schutt sleepAge
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-sphere-burst-simd-6t\error-context.md
+
+  9) tests\engine-v2\harte-grenzen.spec.ts:177:3 › F1 simd-6t ──────────────────────────────────────
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-F1-simd-6t-repeat1\error-context.md
+
+  10) tests\engine-v2\harte-grenzen.spec.ts:177:3 › F3 simd-6t ─────────────────────────────────────
+
+    Error: Schutt discardedWork
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-F3-simd-6t-repeat1\error-context.md
+
+  11) tests\engine-v2\harte-grenzen.spec.ts:177:3 › F4 simd-6t ─────────────────────────────────────
+
+    Error: Schutt quiet
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt restDeadline
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt discardedWork
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt sleepAge
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt overall
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownMax
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt worstSecond
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt wait
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-F4-simd-6t-repeat1\error-context.md
+
+  12) tests\engine-v2\harte-grenzen.spec.ts:177:3 › F5 simd-6t ─────────────────────────────────────
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-F5-simd-6t-repeat1\error-context.md
+
+  13) tests\engine-v2\harte-grenzen.spec.ts:177:3 › F6 simd-6t ─────────────────────────────────────
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-F6-simd-6t-repeat1\error-context.md
+
+  14) tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-spheres simd-6t ───────────────────────────
+
+    Error: Schutt discardedWork
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt overall
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownMax
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt worstSecond
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt frames
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt wait
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-hall-spheres-simd-6t-repeat1\error-context.md
+
+  15) tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof-cuts simd-6t ─────────────────────────
+
+    Error: Schutt restDeadline
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt discardedWork
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt sleepAge
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt overall
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownMax
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt worstSecond
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt wait
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-hall-roof-cuts-simd-6t-repeat1\error-context.md
+
+  16) tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof simd-6t ──────────────────────────────
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownMax
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-hall-roof-simd-6t-repeat1\error-context.md
+
+  17) tests\engine-v2\harte-grenzen.spec.ts:177:3 › sphere-burst simd-6t ───────────────────────────
+
+    Error: Schutt sleepAge
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-sphere-burst-simd-6t-repeat1\error-context.md
+
+  18) tests\engine-v2\harte-grenzen.spec.ts:177:3 › F2 simd-6t ─────────────────────────────────────
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-F2-simd-6t-repeat2\error-context.md
+
+  19) tests\engine-v2\harte-grenzen.spec.ts:177:3 › F3 simd-6t ─────────────────────────────────────
+
+    Error: Schutt discardedWork
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-F3-simd-6t-repeat2\error-context.md
+
+  20) tests\engine-v2\harte-grenzen.spec.ts:177:3 › F4 simd-6t ─────────────────────────────────────
+
+    Error: Schutt quiet
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt restDeadline
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt discardedWork
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt sleepAge
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt overall
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownMax
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt worstSecond
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt wait
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-F4-simd-6t-repeat2\error-context.md
+
+  21) tests\engine-v2\harte-grenzen.spec.ts:177:3 › F6 simd-6t ─────────────────────────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -    0
+    + Received  + 1023
+
+    @@ -21,15 +21,1038 @@
+          "radius": 6,
+          "step": 90,
+        },
+        Object {
+          "cell": Array [
+    +       437,
+    +       37,
+    +       56,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 93,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       473,
+    +       45,
+    +       65,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 127,
+    +   },
+    +   Object {
+    +     "cell": Array [
+            470,
+            22,
+            60,
+          ],
+          "impulse": 2,
+          "kind": "sphere",
+          "radius": 6,
+          "step": 150,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       457,
+    +       19,
+    +       56,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 309,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       437,
+    +       9,
+    +       46,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 400,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       425,
+    +       9,
+    +       38,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 492,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       448,
+    +       9,
+    +       25,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 563,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       465,
+    +       9,
+    +       27,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 619,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       420,
+    +       9,
+    +       21,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 650,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       411,
+    +       8,
+    +       38,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 679,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       419,
+    +       9,
+    +       53,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 711,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       409,
+    +       0,
+    +       58,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 744,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       399,
+    +       0,
+    +       68,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 789,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       409,
+    +       6,
+    +       71,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 815,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       419,
+    +       13,
+    +       70,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 842,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       414,
+    +       12,
+    +       84,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 864,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       415,
+    +       32,
+    +       56,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 916,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       400,
+    +       12,
+    +       83,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1045,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       406,
+    +       21,
+    +       56,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1118,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       390,
+    +       2,
+    +       84,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1176,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       418,
+    +       9,
+    +       98,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1246,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       443,
+    +       14,
+    +       79,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1282,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       453,
+    +       12,
+    +       89,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1312,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       465,
+    +       13,
+    +       84,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1335,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       459,
+    +       15,
+    +       108,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1354,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       461,
+    +       55,
+    +       56,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1369,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       451,
+    +       61,
+    +       56,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1382,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       435,
+    +       62,
+    +       56,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1392,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       406,
+    +       47,
+    +       100,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1404,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       397,
+    +       43,
+    +       110,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1414,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       325,
+    +       1,
+    +       240,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1425,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       420,
+    +       45,
+    +       100,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1435,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       390,
+    +       9,
+    +       194,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1445,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       435,
+    +       43,
+    +       100,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1457,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       451,
+    +       50,
+    +       84,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1468,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       451,
+    +       46,
+    +       98,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1480,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       437,
+    +       24,
+    +       165,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1489,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       460,
+    +       42,
+    +       108,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1498,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       470,
+    +       50,
+    +       83,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1510,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       473,
+    +       45,
+    +       96,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1521,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       454,
+    +       9,
+    +       200,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1532,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       451,
+    +       5,
+    +       214,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1544,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       442,
+    +       14,
+    +       180,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1558,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       426,
+    +       9,
+    +       188,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1569,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       445,
+    +       38,
+    +       110,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1580,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       444,
+    +       38,
+    +       110,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1590,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       416,
+    +       6,
+    +       198,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1601,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       410,
+    +       1,
+    +       210,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1613,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       425,
+    +       33,
+    +       106,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1630,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       433,
+    +       41,
+    +       85,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1639,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       396,
+    +       9,
+    +       167,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1650,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       388,
+    +       6,
+    +       179,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1661,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       411,
+    +       32,
+    +       109,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1674,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       381,
+    +       9,
+    +       167,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1685,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       414,
+    +       40,
+    +       88,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1698,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       362,
+    +       9,
+    +       164,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1708,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       423,
+    +       52,
+    +       56,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1720,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       399,
+    +       40,
+    +       88,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1731,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       390,
+    +       36,
+    +       98,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1743,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       347,
+    +       11,
+    +       159,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1754,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       326,
+    +       1,
+    +       177,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1767,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       391,
+    +       40,
+    +       76,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1780,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       321,
+    +       1,
+    +       163,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1790,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       395,
+    +       44,
+    +       58,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1803,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       347,
+    +       11,
+    +       116,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 1864,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       470,
+    +       34,
+    +       79,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 2074,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       239,
+    +       52,
+    +       260,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 2834,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       392,
+    +       51,
+    +       260,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 2892,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       253,
+    +       9,
+    +       126,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3416,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       479,
+    +       37,
+    +       408,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3544,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       465,
+    +       37,
+    +       426,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3643,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       393,
+    +       35,
+    +       408,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3694,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       396,
+    +       33,
+    +       422,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3722,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       411,
+    +       36,
+    +       408,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3732,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       418,
+    +       36,
+    +       408,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3742,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       429,
+    +       36,
+    +       408,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3753,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       442,
+    +       36,
+    +       408,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3764,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       454,
+    +       36,
+    +       408,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3774,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       465,
+    +       36,
+    +       408,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3785,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       474,
+    +       32,
+    +       436,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3796,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       474,
+    +       32,
+    +       436,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3807,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       451,
+    +       32,
+    +       422,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3829,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       437,
+    +       32,
+    +       421,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3842,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       421,
+    +       31,
+    +       421,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3854,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       408,
+    +       30,
+    +       429,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3866,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       393,
+    +       27,
+    +       446,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3878,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       387,
+    +       27,
+    +       446,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 3890,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       462,
+    +       31,
+    +       444,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 4152,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       448,
+    +       33,
+    +       436,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 4183,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       439,
+    +       31,
+    +       447,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 4206,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       428,
+    +       32,
+    +       437,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 4229,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       420,
+    +       32,
+    +       436,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 4240,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       418,
+    +       31,
+    +       439,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 4250,
+    +   },
+    +   Object {
+    +     "cell": Array [
+    +       407,
+    +       66,
+    +       68,
+    +     ],
+    +     "impulse": 2,
+    +     "kind": "sphere",
+    +     "radius": 14,
+    +     "step": 5047,
+        },
+      ]
+
+      718 |     expect(phaseErrors).toEqual([]);
+      719 |     expect(timing?.gpuMs?.p50).toBeGreaterThan(0);
+    > 720 |     expect(last.replay?.commands).toEqual(fixture.edits);
+          |                                   ^
+      721 |     expect(last.replay?.stateHash).toMatch(/^[a-f0-9]{16}$/);
+      722 |     expect(last.replay?.wasmSha256).toBe(expectedWasmSha256);
+      723 |     expect(fixed.replay?.endStep).toBe(fixture.steps);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:720:35
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-F6-simd-6t-repeat2\error-context.md
+
+  22) tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-spheres simd-6t ───────────────────────────
+
+    Error: Schutt discardedWork
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt overall
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownMax
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt worstSecond
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt frames
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt wait
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       }
+      748 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 749 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      750 |       }
+      751 |       if (summary.checks.worstAverageLe8 !== null) {
+      752 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-hall-spheres-simd-6t-repeat2\error-context.md
+
+  23) tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof-cuts simd-6t ─────────────────────────
+
+    Error: Schutt restDeadline
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       expect.soft(summary.checks.cellAndMassBalance, "Zell-, Massen- und Ereignisbilanz je Schritt").toBe(true);
+      748 |       expect.soft(admissionErrors, "A1 Warteschlange je Schritt vollständig gebucht").toEqual([]);
+    > 749 |       expect.soft(workKindErrors, "A Einheiten und Zeitfelder in jeder Arbeitsprobe").toEqual([]);
+          |                                                                ^
+      750 |       expect.soft(detachedTelemetryErrors.length, "C fehlerhaft übertragene Bestands- und Altersschritte").toBe(0);
+      751 |       if (fixture.id === cutControlId) {
+      752 |         expect.soft(separationObservable, "B Kontrollpräfix belegt den Trennschnitt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt discardedWork
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       expect.soft(summary.checks.cellAndMassBalance, "Zell-, Massen- und Ereignisbilanz je Schritt").toBe(true);
+      748 |       expect.soft(admissionErrors, "A1 Warteschlange je Schritt vollständig gebucht").toEqual([]);
+    > 749 |       expect.soft(workKindErrors, "A Einheiten und Zeitfelder in jeder Arbeitsprobe").toEqual([]);
+          |                                                                ^
+      750 |       expect.soft(detachedTelemetryErrors.length, "C fehlerhaft übertragene Bestands- und Altersschritte").toBe(0);
+      751 |       if (fixture.id === cutControlId) {
+      752 |         expect.soft(separationObservable, "B Kontrollpräfix belegt den Trennschnitt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt sleepAge
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       expect.soft(summary.checks.cellAndMassBalance, "Zell-, Massen- und Ereignisbilanz je Schritt").toBe(true);
+      748 |       expect.soft(admissionErrors, "A1 Warteschlange je Schritt vollständig gebucht").toEqual([]);
+    > 749 |       expect.soft(workKindErrors, "A Einheiten und Zeitfelder in jeder Arbeitsprobe").toEqual([]);
+          |                                                                ^
+      750 |       expect.soft(detachedTelemetryErrors.length, "C fehlerhaft übertragene Bestands- und Altersschritte").toBe(0);
+      751 |       if (fixture.id === cutControlId) {
+      752 |         expect.soft(separationObservable, "B Kontrollpräfix belegt den Trennschnitt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt overall
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       expect.soft(summary.checks.cellAndMassBalance, "Zell-, Massen- und Ereignisbilanz je Schritt").toBe(true);
+      748 |       expect.soft(admissionErrors, "A1 Warteschlange je Schritt vollständig gebucht").toEqual([]);
+    > 749 |       expect.soft(workKindErrors, "A Einheiten und Zeitfelder in jeder Arbeitsprobe").toEqual([]);
+          |                                                                ^
+      750 |       expect.soft(detachedTelemetryErrors.length, "C fehlerhaft übertragene Bestands- und Altersschritte").toBe(0);
+      751 |       if (fixture.id === cutControlId) {
+      752 |         expect.soft(separationObservable, "B Kontrollpräfix belegt den Trennschnitt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       expect.soft(summary.checks.cellAndMassBalance, "Zell-, Massen- und Ereignisbilanz je Schritt").toBe(true);
+      748 |       expect.soft(admissionErrors, "A1 Warteschlange je Schritt vollständig gebucht").toEqual([]);
+    > 749 |       expect.soft(workKindErrors, "A Einheiten und Zeitfelder in jeder Arbeitsprobe").toEqual([]);
+          |                                                                ^
+      750 |       expect.soft(detachedTelemetryErrors.length, "C fehlerhaft übertragene Bestands- und Altersschritte").toBe(0);
+      751 |       if (fixture.id === cutControlId) {
+      752 |         expect.soft(separationObservable, "B Kontrollpräfix belegt den Trennschnitt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownMax
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       expect.soft(summary.checks.cellAndMassBalance, "Zell-, Massen- und Ereignisbilanz je Schritt").toBe(true);
+      748 |       expect.soft(admissionErrors, "A1 Warteschlange je Schritt vollständig gebucht").toEqual([]);
+    > 749 |       expect.soft(workKindErrors, "A Einheiten und Zeitfelder in jeder Arbeitsprobe").toEqual([]);
+          |                                                                ^
+      750 |       expect.soft(detachedTelemetryErrors.length, "C fehlerhaft übertragene Bestands- und Altersschritte").toBe(0);
+      751 |       if (fixture.id === cutControlId) {
+      752 |         expect.soft(separationObservable, "B Kontrollpräfix belegt den Trennschnitt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt worstSecond
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       expect.soft(summary.checks.cellAndMassBalance, "Zell-, Massen- und Ereignisbilanz je Schritt").toBe(true);
+      748 |       expect.soft(admissionErrors, "A1 Warteschlange je Schritt vollständig gebucht").toEqual([]);
+    > 749 |       expect.soft(workKindErrors, "A Einheiten und Zeitfelder in jeder Arbeitsprobe").toEqual([]);
+          |                                                                ^
+      750 |       expect.soft(detachedTelemetryErrors.length, "C fehlerhaft übertragene Bestands- und Altersschritte").toBe(0);
+      751 |       if (fixture.id === cutControlId) {
+      752 |         expect.soft(separationObservable, "B Kontrollpräfix belegt den Trennschnitt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt wait
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       expect.soft(summary.checks.cellAndMassBalance, "Zell-, Massen- und Ereignisbilanz je Schritt").toBe(true);
+      748 |       expect.soft(admissionErrors, "A1 Warteschlange je Schritt vollständig gebucht").toEqual([]);
+    > 749 |       expect.soft(workKindErrors, "A Einheiten und Zeitfelder in jeder Arbeitsprobe").toEqual([]);
+          |                                                                ^
+      750 |       expect.soft(detachedTelemetryErrors.length, "C fehlerhaft übertragene Bestands- und Altersschritte").toBe(0);
+      751 |       if (fixture.id === cutControlId) {
+      752 |         expect.soft(separationObservable, "B Kontrollpräfix belegt den Trennschnitt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-hall-roof-cuts-simd-6t-repeat2\error-context.md
+
+  24) tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof simd-6t ──────────────────────────────
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       expect.soft(summary.checks.cellAndMassBalance, "Zell-, Massen- und Ereignisbilanz je Schritt").toBe(true);
+      748 |       expect.soft(admissionErrors, "A1 Warteschlange je Schritt vollständig gebucht").toEqual([]);
+    > 749 |       expect.soft(workKindErrors, "A Einheiten und Zeitfelder in jeder Arbeitsprobe").toEqual([]);
+          |                                                                ^
+      750 |       expect.soft(detachedTelemetryErrors.length, "C fehlerhaft übertragene Bestands- und Altersschritte").toBe(0);
+      751 |       if (fixture.id === cutControlId) {
+      752 |         expect.soft(separationObservable, "B Kontrollpräfix belegt den Trennschnitt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownMax
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       expect.soft(summary.checks.cellAndMassBalance, "Zell-, Massen- und Ereignisbilanz je Schritt").toBe(true);
+      748 |       expect.soft(admissionErrors, "A1 Warteschlange je Schritt vollständig gebucht").toEqual([]);
+    > 749 |       expect.soft(workKindErrors, "A Einheiten und Zeitfelder in jeder Arbeitsprobe").toEqual([]);
+          |                                                                ^
+      750 |       expect.soft(detachedTelemetryErrors.length, "C fehlerhaft übertragene Bestands- und Altersschritte").toBe(0);
+      751 |       if (fixture.id === cutControlId) {
+      752 |         expect.soft(separationObservable, "B Kontrollpräfix belegt den Trennschnitt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-hall-roof-simd-6t-repeat2\error-context.md
+
+  25) tests\engine-v2\harte-grenzen.spec.ts:177:3 › sphere-burst simd-6t ───────────────────────────
+
+    Error: Schutt sleepAge
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       expect.soft(summary.checks.cellAndMassBalance, "Zell-, Massen- und Ereignisbilanz je Schritt").toBe(true);
+      748 |       expect.soft(admissionErrors, "A1 Warteschlange je Schritt vollständig gebucht").toEqual([]);
+    > 749 |       expect.soft(workKindErrors, "A Einheiten und Zeitfelder in jeder Arbeitsprobe").toEqual([]);
+          |                                                                ^
+      750 |       expect.soft(detachedTelemetryErrors.length, "C fehlerhaft übertragene Bestands- und Altersschritte").toBe(0);
+      751 |       if (fixture.id === cutControlId) {
+      752 |         expect.soft(separationObservable, "B Kontrollpräfix belegt den Trennschnitt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      747 |       expect.soft(summary.checks.cellAndMassBalance, "Zell-, Massen- und Ereignisbilanz je Schritt").toBe(true);
+      748 |       expect.soft(admissionErrors, "A1 Warteschlange je Schritt vollständig gebucht").toEqual([]);
+    > 749 |       expect.soft(workKindErrors, "A Einheiten und Zeitfelder in jeder Arbeitsprobe").toEqual([]);
+          |                                                                ^
+      750 |       expect.soft(detachedTelemetryErrors.length, "C fehlerhaft übertragene Bestands- und Altersschritte").toBe(0);
+      751 |       if (fixture.id === cutControlId) {
+      752 |         expect.soft(separationObservable, "B Kontrollpräfix belegt den Trennschnitt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:749:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-sphere-burst-simd-6t-repeat2\error-context.md
+
+  25 failed
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › F1 simd-6t ───────────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › F3 simd-6t ───────────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › F4 simd-6t ───────────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › F5 simd-6t ───────────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-spheres simd-6t ─────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof-cuts simd-6t ───────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof simd-6t ────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › sphere-burst simd-6t ─────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › F1 simd-6t ───────────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › F3 simd-6t ───────────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › F4 simd-6t ───────────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › F5 simd-6t ───────────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › F6 simd-6t ───────────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-spheres simd-6t ─────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof-cuts simd-6t ───────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof simd-6t ────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › sphere-burst simd-6t ─────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › F2 simd-6t ───────────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › F3 simd-6t ───────────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › F4 simd-6t ───────────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › F6 simd-6t ───────────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-spheres simd-6t ─────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof-cuts simd-6t ───────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › hall-roof simd-6t ────────────────────────────────
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › sphere-burst simd-6t ─────────────────────────────
+  5 passed (22.3m)

@@ -1,4 +1,4 @@
-import { auditMaterials, auditSchuttStep, stockSummary } from "./schutt-audit.mjs";
+import { auditMaterials, auditProgress, auditSchuttStep, stockSummary, WorkAudit } from "./schutt-audit.mjs";
 
 function submit(world, edit) {
   switch (edit.kind) {
@@ -12,6 +12,22 @@ function submit(world, edit) {
   }
 }
 
+function groundWork(rows) {
+  let work = 0, discarded = 0, searchesStarted = 0, searchesDiscarded = 0, worstShare = 0;
+  for (const row of rows) {
+    const units = row.workUnits ?? row.work;
+    if (![units, row.discardedUnits, row.searchesStarted, row.searchesDiscarded].every(
+      value => Number.isSafeInteger(value) && value >= 0)) throw new Error("Missing ground work counters");
+    work += units;
+    discarded += row.discardedUnits;
+    searchesStarted += row.searchesStarted;
+    searchesDiscarded += row.searchesDiscarded;
+    worstShare = Math.max(worstShare, units ? row.discardedUnits / units : 0);
+  }
+  return { work, discarded, searchesStarted, searchesDiscarded, discardedShare: work ? discarded / work : 0,
+    maxScenarioDiscardedShare: worstShare, sleepAge: 0 };
+}
+
 function rubbleProbe(pkg, count) {
   const probe = new pkg.RubbleProbe(count);
   const limit = count === 10_000 ? 1200 : 2600;
@@ -20,7 +36,8 @@ function rubbleProbe(pkg, count) {
   try {
     for (let step = 1; step <= limit; step++) {
       const row = JSON.parse(probe.step());
-      const counters = [row.packetCells, row.flightPackets, row.looseCells, row.looseActiveCells, row.workUnits];
+      const counters = [row.packetCells, row.flightPackets, row.looseCells, row.looseActiveCells, row.workUnits,
+        row.hops, row.moves, row.deposits, row.reflights, row.packetAgeSteps, row.emergencyDeposits];
       if (row.step !== step || typeof row.sourceFlying !== "boolean" ||
           !counters.every(n => Number.isSafeInteger(n) && n >= 0) || row.workUnits > 6000 ||
           !Number.isFinite(row.looseMs) || row.looseMs < 0 || !/^[0-9a-f]{16}$/.test(row.stateHash)) {
@@ -28,20 +45,29 @@ function rubbleProbe(pkg, count) {
       }
       steps.push(row);
       looseMs += row.looseMs;
-      if (step >= 60 && !row.sourceFlying && row.packetCells === 0 && row.flightPackets === 0 && row.looseActiveCells === 0) break;
+      if (step >= 60 && !row.sourceFlying && row.packetCells === 0 && row.flightPackets === 0 &&
+          row.looseActiveCells === 0 && row.historyPending === false) break;
     }
     const last = steps.at(-1);
     const settled = !last.sourceFlying && last.packetCells === 0 && last.flightPackets === 0 &&
-      last.looseActiveCells === 0 && last.looseCells === count;
+      last.looseActiveCells === 0 && last.historyPending === false && last.looseCells === count;
     const landing = marker => Number.isSafeInteger(marker) && marker >= 1 && marker <= last.step ? last.step - marker : null;
     const sinceLastSourceLanding = landing(last.lastSourceLandingStep);
     const sinceAnyLanding = landing(last.lastLandingStep);
     const stepBudget = count === 10_000 ? 300 : 1200;
     const timeBudgetMs = count === 10_000 ? 200 : 1600;
+    const progress = groundWork([{ workUnits: steps.reduce((sum, row) => sum + row.workUnits, 0),
+      discardedUnits: last.discardedSearchUnitsTotal, searchesStarted: last.searchesStartedTotal,
+      searchesDiscarded: last.searchesDiscardedTotal }]);
     return {
       count, settled, sinceLastSourceLanding, sinceAnyLanding, looseMs, steps,
+      progress, gateM: progress.maxScenarioDiscardedShare <= .1,
+      maxPacketAgeSteps: Math.max(...steps.map(row => row.packetAgeSteps)),
+      emergencyDeposits: last.emergencyDeposits,
+      perCell: { deposits: last.deposits / count, hops: last.hops / count, moves: last.moves / count,
+        reflights: last.reflights / count, workUnits: steps.reduce((sum, row) => sum + row.workUnits, 0) / count },
       gateD: settled && sinceLastSourceLanding !== null && sinceAnyLanding !== null &&
-        sinceLastSourceLanding <= stepBudget && looseMs <= timeBudgetMs,
+        sinceLastSourceLanding <= stepBudget && looseMs <= timeBudgetMs && last.deposits === count && last.reflights === 0,
       limits: { stepBudget, timeBudgetMs, sampleSteps: limit },
     };
   } finally {
@@ -55,6 +81,7 @@ function rubbleWorldProbe(pkg, kind) {
   const world = new pkg.RubbleWorldProbe(kind);
   const steps = [];
   let overload = 0, concurrent = false;
+  const markerLosses = new Set();
   let maxSpeed = 0, bodyStartY = null, bodyMinY = null, awake = false;
   let releases = 0, returnStep = null;
   const releasedIds = [], transfers = [], errors = [];
@@ -63,7 +90,7 @@ function rubbleWorldProbe(pkg, kind) {
   try {
     for (let step = 1; step <= limit; step++) {
       const row = JSON.parse(world.step());
-      const materialErrors = [...auditMaterials(row, steps[0]?.materialBalance), ...auditSchuttStep(row)];
+      const materialErrors = [...auditMaterials(row, steps[0]?.materialBalance, steps.at(-1)?.materialBalance), ...auditSchuttStep(row)];
       if (row.step !== step + warmupSteps || !/^[0-9a-f]{16}$/.test(row.stateHash) || row.workUnits > 6000 ||
           row.workUnits > row.workAvailableUnits) materialErrors.push("world step, state hash or work budget");
       if (materialErrors.length) errors.push({ step, errors: materialErrors });
@@ -71,12 +98,24 @@ function rubbleWorldProbe(pkg, kind) {
       const looseQuiet = row.particleCells === 0 && row.flightPackets === 0 && row.looseActiveCells === 0;
       if (kind === "F") {
         overload += row.overloadParticleCells;
+        for (const loss of row.implicitLosses) {
+          if (loss.materialId !== 7) continue;
+          const [x, , z] = loss.positionM.map(coordinate => Math.floor(coordinate / 0.125));
+          if (z < 320 || z > 440) continue;
+          const site = x + "," + z;
+          if (loss.reason !== "outsideWorldSide" || loss.bodyId !== 0 || loss.cellCount !== 1 || markerLosses.has(site)
+              || x < 24 || x > 184 || (x - 24) % 40 || (z - 320) % 40) {
+            errors.push({ step, errors: ["unexpected loss of an overload-fixture edit marker at " + site] });
+          }
+          markerLosses.add(site);
+        }
         concurrent ||= row.overloadParticleCells > 0 && row.editsWaiting + row.editsInProgress > 0;
         if (row.editsOffered !== (step === 1 ? 20 : 0)) errors.push({ step, errors: ["unexpected offered edits"] });
         settled = overload >= 100_000 && row.releaseQueueLength === 0 && row.editsWaiting + row.editsInProgress === 0;
       } else if (kind === "G") {
         if (row.materialBalance?.[7]?.directRemoved.cells !== 0) errors.push({ step, errors: ["undercut removed the loose test cell"] });
-        settled = row.depositedCellsTotal > 0 && looseQuiet;
+        if (row.flightPackets !== 0) errors.push({ step, errors: ["short sag created a flight packet"] });
+        settled = row.undercutSourceCleared === true && row.materialBalance[7].loose.cells === 1 && looseQuiet;
       } else if (kind === "I") {
         releases += row.releasedBodies;
         releasedIds.push(...row.newBodyIds);
@@ -107,7 +146,7 @@ function rubbleWorldProbe(pkg, kind) {
     const last = steps.at(-1);
     const outcome = {
       F: () => concurrent && overload === 100_000 && last.materialBalance?.[1]?.directRemoved.cells === 20 &&
-        last.materialBalance?.[7]?.directRemoved.cells === 20,
+        last.materialBalance?.[7]?.directRemoved.cells === 0 && markerLosses.size === 20,
       G: () => last.materialBalance?.[7]?.loose.cells === 1,
       H1: () => maxSpeed <= 1,
       H2: () => awake && bodyStartY - bodyMinY > 0.04,
@@ -116,9 +155,11 @@ function rubbleWorldProbe(pkg, kind) {
         transfers[0].terrainCells === 0 && transfers[0].particleCells === 75 &&
         transfers[0].removedCells === 0 && last.bodyCount === 0,
     }[kind]();
+    const progress = auditProgress(steps);
     return {
       steps, errors, settled, pass: settled && outcome && errors.length === 0,
-      ...(kind === "F" ? { overload, concurrent } : {}),
+      progress, gateM: progress !== null && progress.discardedShare <= .1 && progress.sleepAge <= 300,
+      ...(kind === "F" ? { overload, concurrent, markerLossSites: [...markerLosses].sort() } : {}),
       ...(kind.startsWith("H") ? { maxSpeed, bodyStartY, bodyMinY, awake } : {}),
       ...(kind === "I" ? { releases, releasedIds, transfers, returnStep } : {}),
     };
@@ -127,9 +168,9 @@ function rubbleWorldProbe(pkg, kind) {
   }
 }
 
-self.onmessage = async ({ data: { build, threads, jobs, bind } }) => {
+self.onmessage = async ({ data: { build, threads, jobs, bind, moduleDirectory, cityUrl } }) => {
   try {
-    const url = `/wasm/${build}/`;
+    const url = moduleDirectory ?? `/wasm/${build}/`;
     const pkg = await import(url + "hestia_core.js");
     const response = await fetch(url + "hestia_core_bg.wasm");
     if (!response.ok) throw new Error(`WASM fetch failed: ${response.status}`);
@@ -163,11 +204,13 @@ self.onmessage = async ({ data: { build, threads, jobs, bind } }) => {
         if (!/^[0-9a-f]{16}$/.test(probe.stateHash) || typeof probe.pass !== "boolean") {
           throw new Error(`Invalid Schutt ${rubbleCase} result`);
         }
+        probe.progress = groundWork(rubbleCase === "B" ? probe.workByScenario : probe.materials);
+        probe.gateM = probe.progress.maxScenarioDiscardedShare <= .1;
         cases.push({ name, hash: probe.stateHash, probe });
         continue;
       }
       if (replay.terrain === "stadtblock" && !city) {
-        const response = await fetch("/city-block.bin");
+        const response = await fetch(cityUrl ?? "/city-block.bin");
         if (!response.ok) throw new Error(`City binary fetch failed: ${response.status}`);
         city = new Uint8Array(await response.arrayBuffer());
       }
@@ -187,6 +230,7 @@ self.onmessage = async ({ data: { build, threads, jobs, bind } }) => {
         }
         world.take_changes().free();
         const totalMs = [], physicsStepMs = [];
+        const progress = audit && schutt ? new WorkAudit() : null;
         let next = 0, hash, fixedHash, balance, initialMaterial, awakePeak = 0, residentPeak = 0;
         const before = new Date().toISOString();
         for (let step = 1; step <= replay.endStep; step++) {
@@ -195,7 +239,8 @@ self.onmessage = async ({ data: { build, threads, jobs, bind } }) => {
           if (timing || stressLimit || audit) {
             const parsed = JSON.parse(report);
             if (audit && schutt) {
-              const errors = [...auditMaterials(parsed, initialMaterial), ...auditSchuttStep(parsed)];
+              progress.add(parsed);
+              const errors = [...auditMaterials(parsed, initialMaterial, balance?.materialBalance), ...auditSchuttStep(parsed, true)];
               if (parsed.step !== step || errors.length) {
                 throw new Error(`${name}, step ${step}: ${errors.join("; ") || "wrong step"}`);
               }
@@ -222,15 +267,17 @@ self.onmessage = async ({ data: { build, threads, jobs, bind } }) => {
           }
           if (step === replay.endStep) hash = world.state_hash();
           if (step === fixedStep) fixedHash = hash ?? world.state_hash();
-          // The 2.3d pressure probe retained changes after initialization. Replays drain per step.
-          if (!replay.probe) world.take_changes().free();
+          // Schutt 1b samples every world with the product's per-step drain.
+          // Earlier pressure measurements retain their original sampling schedule.
+          if (schutt || !replay.probe) world.take_changes().free();
         }
         if (next !== replay.commands.length) throw new Error(`Unused inputs in ${name}`);
         const recording = bind && replay.format === "hestia-replay/1" ? {
           ...replay, wasmSha256, simd, threads, stateHash: hash, sceneVersion: world.scene_version(),
           materialVersion: world.material_version(), workLimits: JSON.parse(world.work_limits()),
         } : undefined;
-        cases.push({ name, hash, fixedHash, balance, start: before, end: new Date().toISOString(),
+        cases.push({ name, hash, fixedHash, balance, ...(progress && { progress: progress.result() }),
+          start: before, end: new Date().toISOString(),
           memoryBytes: memory.buffer.byteLength, recording, ...(timing ? { totalMs, physicsStepMs, awakePeak, residentPeak } : {}),
           ...(stressLimit ? { stressLimit, awakePeak, residentPeak } : {}) });
       } finally {

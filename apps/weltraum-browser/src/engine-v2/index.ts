@@ -223,7 +223,7 @@ export async function startEngineV2(params: URLSearchParams) {
     let quality = forcedQuality ?? 2;
     const makeRenderer = (level: LagoonQuality, probeQuality = false) => createRenderer(canvas, measure, fail,
       params.get("gpu") === "arc" ? undefined : "high-performance", cacheScene,
-      { ...diagnostic, queueLimit, quality: level, probeQuality, drawFlightVoxels, terrainAppearanceOnSleep: terrain === "halle" },
+      { ...diagnostic, queueLimit, quality: level, probeQuality, drawFlightVoxels, terrainAppearanceOnSleep: terrain === "halle" || city },
       siteId ? siteSeed : undefined, siteId, undefined, city);
     let renderer = await makeRenderer(quality, autoQuality);
     if (measurement) {

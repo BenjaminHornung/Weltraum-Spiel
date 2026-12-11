@@ -1,0 +1,13 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: unused import: `crate::geometry::ColliderHandle`
+  --> vendor\rapier-r03\crates\rapier3d\..\..\src\pipeline\physics_pipeline\substep.rs:11:5
+   |
+11 | use crate::geometry::ColliderHandle;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rapier3d` (lib) generated 1 warning (run `cargo fix --lib -p rapier3d` to apply 1 suggestion)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Schutt-1b\engine\hestia-core)

@@ -1,0 +1,25 @@
+[WebServer] (node:64832) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node.EXE --trace-warnings ...` to show where the warning was created)
+
+Running 30 tests using 1 worker
+
+(node:65680) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x   1 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F1 simd-6t (15.3s)
+(node:39652) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x   2 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F2 simd-6t (21.9s)
+(node:2748) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x   3 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F3 simd-6t (22.5s)
+(node:31312) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x   4 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F4 simd-6t (21.9s)
+(node:63896) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x   5 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F5 simd-6t (22.9s)
+(node:8160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x   6 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F6 simd-6t (22.4s)
+(node:65564) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)

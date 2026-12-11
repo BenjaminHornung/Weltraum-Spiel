@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { cityCases, cityRestSteps, cityScheduledEdits, type CityCaseId } from "../../src/engine-v2/stadtblock/faelle";
@@ -10,7 +10,8 @@ import { blockBytes, blockSize, type Cell, type ImplicitLoss, type ScheduledEdit
 import type { EngineReplay } from "../../src/engine-v2/simulation.worker";
 import { expectRx7900Xtx } from "./rx-adapter";
 import { summarizeCityRun } from "./city/cityRunMetrics";
-import { auditMaterials, auditSchuttStep, isSchuttQuiet, quietFields, stockSummary, timingSummary } from "./schutt-audit.mjs";
+import { auditMaterials, auditProgress, auditSchuttStep, isSchuttQuiet, quietFields, stockSummary, timingSummary } from "./schutt-audit.mjs";
+import { collectSchuttCheckpoints, collectSchuttSteps } from "./schutt-readback";
 
 type Edit = ScheduledEdit & { radius?: number; impulse?: number };
 type CoreReport = Omit<StepReport, "implicitLostCellsTotal" | "implicitLostMassKg" | "implicitLosses"> & {
@@ -66,8 +67,10 @@ fixtures.push(
 const out = process.env.HESTIA_LIMITS_OUT;
 const preview = process.env.HESTIA_LIMITS_PREVIEW_DIR ?? fileURLToPath(new URL("../../dist", import.meta.url));
 const profile = process.env.HESTIA_LIMITS_PROFILE ?? "candidate";
-const schuttCutControl = profile === "schutt-schnittkontrolle";
-const schutt = profile === "schutt" || schuttCutControl;
+const schutt1b = profile === "schutt-1b" || profile === "schutt-1b-schnittkontrolle";
+const schuttCutControl = profile === "schutt-schnittkontrolle" || profile === "schutt-1b-schnittkontrolle";
+const schutt = schutt1b || profile === "schutt" || schuttCutControl;
+const priorSchuttDirs = schutt && !schuttCutControl ? (process.env.HESTIA_SCHUTT_PRIOR_OUT ?? "").split(delimiter).filter(Boolean) : [];
 const schuttStepLimit = schuttCutControl ? 660 : Number(process.env.HESTIA_SCHUTT_STEP_LIMIT ?? 7200);
 if (schutt && (!Number.isSafeInteger(schuttStepLimit) || schuttStepLimit < (schuttCutControl ? 660 : 1830))) {
   throw new Error("HESTIA_SCHUTT_STEP_LIMIT must include the last fixed comparison and its 30-step quiet window");
@@ -114,24 +117,45 @@ async function advance(page: Page, count: number, target: number, capture = fals
   }), { count, target, capture });
 }
 
+async function priorSchuttRun(fixture: string, name: string) {
+  for (const root of priorSchuttDirs) {
+    const folder = join(root, fixture);
+    const text = await readFile(join(folder, `${name}.json`), "utf8").catch(error => {
+      if (error.code !== "ENOENT") throw error;
+      return null;
+    });
+    if (text !== null) {
+      await access(join(folder, `${name}.steps.json.gz`));
+      return text;
+    }
+  }
+  return null;
+}
+
+const stopSchuttCheckpoints = new WeakMap<Page, () => Promise<void>>();
 if (schutt) {
   test.afterEach(async ({ page }, testInfo) => {
+    await stopSchuttCheckpoints.get(page)?.();
     if (!out || testInfo.status === testInfo.expectedStatus) return;
     const id = fixtures.find(fixture => testInfo.title === `${fixture.id} simd-6t`)?.id;
     if (!id) return;
     const folder = join(out, id);
     const name = `simd-6t-${testInfo.repeatEachIndex + 1}`;
-    if (await access(join(folder, `${name}.steps.json.gz`)).then(() => true, () => false)) return;
+    for (const suffix of [".steps.json.gz", ".partial.steps.json.gz"]) {
+      if (await access(join(folder, name + suffix)).then(() => true, () => false)) return;
+    }
     await mkdir(folder, { recursive: true });
-    const partial = await page.evaluate(() => {
+    const header = await page.evaluate(() => {
       const state = window.__engineV2;
-      return state ? { ...state, url: location.href } : { url: location.href, noProbe: true };
+      return state ? { count: state.steps.length, url: location.href, frames: state.frames, fatal: state.fatal }
+        : { count: 0, url: location.href, noProbe: true };
     }).catch(error => ({ captureError: String(error) }));
+    const partial = { ...header, ...await collectSchuttSteps(page, "count" in header ? header.count ?? 0 : 0) };
     await writeFile(join(folder, `${name}.partial.steps.json.gz`), gzipSync(JSON.stringify(partial)), { flag: "wx" });
     await writeFile(join(folder, `${name}.partial.json`), JSON.stringify({
       fixture: id, profile, repeat: testInfo.repeatEachIndex + 1, status: testInfo.status,
       errors: testInfo.errors.map(error => error.message),
-      observedSteps: "steps" in partial ? partial.steps.length : 0,
+      observedSteps: partial.steps.length,
     }, null, 2) + "\n", { flag: "wx" });
   });
 }
@@ -155,16 +179,26 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
     if (schutt && schuttStepLimit > 7200) test.setTimeout(schuttQuietTimeout + 150_000);
     if (!out) throw new Error("Set HESTIA_LIMITS_OUT to a new evidence directory");
     const folder = join(out, fixture.id);
-    await mkdir(folder, { recursive: true });
     const name = `${lane}-${testInfo.repeatEachIndex + 1}`;
     const variant = `${threads ? "threaded-" : ""}${simd ? "simd" : "scalar"}`;
     const wasm = await readFile(join(preview, "engine-v2", variant, "hestia_core_bg.wasm"));
     const expectedWasmSha256 = createHash("sha256").update(wasm).digest("hex");
+    const previousSchutt = await priorSchuttRun(fixture.id, name);
+    if (previousSchutt) {
+      expect(JSON.parse(previousSchutt)).toMatchObject({ profile, fixture: fixture.id, lane, repeat: testInfo.repeatEachIndex + 1,
+        expectedWasmSha256, endReplay: { wasmSha256: expectedWasmSha256 } });
+      test.skip(true, "Verified original report and step evidence for the same WASM build");
+    }
+    await mkdir(folder, { recursive: true });
     const begin = new Date().toISOString();
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(String(error)));
+    const diagnostics = schutt && process.env.HESTIA_SCHUTT_CHECKPOINTS === "1";
+    if (diagnostics) stopSchuttCheckpoints.set(page, collectSchuttCheckpoints(page, folder, name));
     const schuttPictures = schutt && testInfo.repeatEachIndex === 0 && ["F4", "hall-spheres"].includes(fixture.id);
-    await page.addInitScript(({ city, edits, steps, liveClock, observed, size, bytes, schuttPictures }) => {
+    const restDeadline = schutt1b ? ({ F4: 1800, "hall-roof-cuts": 1800, "hall-spheres": 2400 } as Record<string, number>)[fixture.id] : undefined;
+    const requiredQuietFields = restDeadline ? [...quietFields, "bodyCount"] : quietFields;
+    await page.addInitScript(({ city, edits, steps, liveClock, observed, size, bytes, schuttPictures, fixedInputs }) => {
       if (schuttPictures) {
         const captures: { name: string; step: number; frame: number; png?: string; error?: string }[] = [];
         Reflect.set(window, "__schuttPictures", captures);
@@ -176,22 +210,22 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
           const latest = view?.frames.at(-1);
           if (!latest || latest.frame === previous || captures.length === 3) return;
           const inputStep = edits[0].step;
-          const restStep = Reflect.get(window, "__schuttRestStep") as number | undefined;
-          const name = restStep !== undefined && latest.step >= restStep ? "ruhe"
+          const endPicture = Reflect.get(window, "__schuttEndPicture") as { step: number; name: string } | undefined;
+          const name = endPicture && latest.step >= endPicture.step ? endPicture.name
             : latest.step < inputStep ? "vorher"
             : latest.step >= inputStep + 30 && view?.steps[latest.step - 1]?.report.movingBodies ? "mitten" : undefined;
           if (!name || captures.some(capture => capture.name === name)) return;
           const capture: typeof captures[number] = { name, step: latest.step, frame: latest.frame };
           captures.push(capture);
           const layers = document.querySelectorAll<HTMLCanvasElement>(".sprengplatz canvas");
-          if (layers.length !== 2) { capture.error = "Missing product canvases"; return; }
+          if (!layers.length || layers.length > 2) { capture.error = `Unexpected product canvas count ${layers.length}`; return; }
           const [gpu, particles] = Array.from(layers);
           const composed = new OffscreenCanvas(gpu.width, gpu.height);
           const ctx = composed.getContext("2d");
           if (!ctx) { capture.error = "Cannot compose product canvases"; return; }
           try {
             ctx.drawImage(gpu, 0, 0);
-            if (particles.width && particles.height) ctx.drawImage(particles, 0, 0, gpu.width, gpu.height);
+            if (particles?.width && particles.height) ctx.drawImage(particles, 0, 0, gpu.width, gpu.height);
             void composed.convertToBlob().then(blob => {
               const reader = new FileReader();
               reader.onload = () => { capture.png = String(reader.result).split(",")[1]; };
@@ -205,8 +239,16 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
       }
       // Only the test controls delivery of the fixed input schedule and the simulation clock.
       const post = Worker.prototype.postMessage;
+      let scheduledWorker: Worker | undefined;
+      const liveInputs: { step: number; edit: unknown }[] = [];
+      if (fixedInputs) Reflect.set(window, "__limitsLiveInputs", liveInputs);
       Worker.prototype.postMessage = function (message, ...options: unknown[]) {
+        if (fixedInputs && this === scheduledWorker && message?.type === "edit") {
+          liveInputs.push({ step: window.__engineV2?.steps.at(-1)?.report.step ?? 0, edit: message });
+          return;
+        }
         if (message?.type === "start" && message.measure && "wasmUrl" in message) {
+          scheduledWorker = this;
           if (!city) message = { ...message, scheduledEdits: edits, stateHashStep: steps, manualSteps: !liveClock };
           Reflect.set(window, "__limitsStep", () => post.call(this, { type: "advance-step" }));
           Reflect.set(window, "__limitsCapture", () => post.call(this, { type: "capture-replay" }));
@@ -232,7 +274,7 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
         }
         return Reflect.apply(post, this, [message, ...options]);
       };
-    }, { city: fixture.city, edits: fixture.edits, steps: fixture.steps, liveClock, schuttPictures,
+    }, { city: fixture.city, edits: fixture.edits, steps: fixture.steps, liveClock, schuttPictures, fixedInputs: schutt1b,
       observed: traceCut ? separationCut.cell : undefined, size: blockSize, bytes: blockBytes });
     const route = liveClock ? fixture.route.replace("&stadtschritt=hand", "") : fixture.route;
     await page.goto(`/?${route}&measure=1&simd=${Number(simd)}&kernThreads=${threads}`);
@@ -280,11 +322,12 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
           const step = Math.min(probe.steps.length, limit);
           // A sustained quiet window rejects a transiently empty queue.
           if (step >= start + 29 && probe.steps.slice(step - 30, step).every(({ report }) =>
+            report.looseHistoryPending !== true &&
             quietFields.every(field => (report as unknown as Record<string, unknown>)[field] === 0))) {
             return { step, quiet: true, limit };
           }
           return step === limit && { step, quiet: false, limit };
-        }, { start: fixture.id === "F4" ? 901 : fixture.steps, limit, quietFields }, { timeout: schuttQuietTimeout, polling: 100 })
+        }, { start: fixture.id === "F4" ? 901 : fixture.steps, limit, quietFields: requiredQuietFields }, { timeout: schuttQuietTimeout, polling: 100 })
           .then(handle => handle.jsonValue(), async error => {
             const step = await page.evaluate(() => {
               if (window.__engineV2?.fatal) throw new Error(window.__engineV2.fatal);
@@ -295,12 +338,13 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
           });
         if (!checkpoint) throw new Error("Missing Schutt quiet checkpoint");
         schuttStop = checkpoint;
-        if (schuttPictures && checkpoint.quiet) {
-          await page.evaluate(step => Reflect.set(window, "__schuttRestStep", step), checkpoint.step);
-          await page.waitForFunction(() => {
+        if (schuttPictures) {
+          const name = checkpoint.quiet ? "ruhe" : "messende";
+          await page.evaluate(end => Reflect.set(window, "__schuttEndPicture", end), { step: checkpoint.step, name });
+          await page.waitForFunction(expected => {
             const pictures = Reflect.get(window, "__schuttPictures") as { name: string; png?: string; error?: string }[];
-            return pictures.some(picture => picture.name === "ruhe" && (picture.png || picture.error));
-          }, undefined, { timeout: 5000 }).catch(() => undefined);
+            return pictures.some(picture => picture.name === expected && (picture.png || picture.error));
+          }, name, { timeout: 5000 }).catch(() => undefined);
         }
         const requestedAfter = await page.evaluate(() => {
           const step = window.__engineV2!.steps.at(-1)!.report.step;
@@ -364,14 +408,27 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
         frame.step === target));
     }, { target, liveClock }, { timeout: 20_000 });
     const finishedAt = new Date().toISOString();
-    const data = await page.evaluate(({ target, liveClock }) => {
+    const data = await page.evaluate(({ target, liveClock, schutt }) => {
       const { steps, frames, fatal, timeScale } = window.__engineV2!;
-      const captured = steps.slice(0, target);
+      const captured = schutt ? [] : steps.slice(0, target);
       return { steps: captured, fatal, cutTrace: Reflect.get(window, "__limitsCutTrace") as CutTrace | undefined,
         frames: frames.filter(frame => frame.step <= target).map(({ frame, step, gpu, completedAt, submittedAt, cpuIntervalMs }) =>
         ({ frame, step, frameMs: gpu?.frameMs ?? null, gpu, completedAt, submittedAt, cpuIntervalMs })),
-      timeScale: liveClock ? timeScale.filter(sample => sample.startAt + 1000 <= (captured.at(-1)?.endedAt ?? 0)) : undefined };
-    }, { target, liveClock });
+        timeScale: liveClock ? timeScale.filter(sample => sample.startAt + 1000 <= (steps[target - 1]?.endedAt ?? 0)) : undefined };
+    }, { target, liveClock, schutt });
+    if (schutt) {
+      const readback = await collectSchuttSteps(page, target);
+      data.steps = readback.steps;
+      if (readback.captureError) {
+        await writeFile(join(folder, `${name}.partial.steps.json.gz`),
+          gzipSync(JSON.stringify({ ...data, captureError: readback.captureError })), { flag: "wx" });
+        await writeFile(join(folder, `${name}.partial.json`), JSON.stringify({
+          fixture: fixture.id, profile, repeat: testInfo.repeatEachIndex + 1,
+          observedSteps: data.steps.length, expectedSteps: target, error: readback.captureError,
+        }, null, 2) + "\n", { flag: "wx" });
+        throw new Error(readback.captureError);
+      }
+    }
     expect(data.fatal).toBeUndefined();
     if (!liveClock) await picture(target);
     const rows = data.steps.map(({ report }) => report as CoreReport);
@@ -411,7 +468,8 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
     const lossProtocolErrors = rows.filter(row => profile !== "base" && (
       !Number.isSafeInteger(row.implicitLostCellsTotal) || !Number.isFinite(row.implicitLostMassKg)
       || !Array.isArray(row.implicitLosses) || row.implicitLosses.some(event =>
-        !(schutt ? event.reason === "belowFloor" : ["returnRemnant", "belowFloor"].includes(event.reason)) || !Number.isSafeInteger(event.bodyId)
+        !(schutt1b ? ["outsideWorldSide", "belowFloor"].includes(event.reason) :
+          schutt ? event.reason === "belowFloor" : ["returnRemnant", "belowFloor"].includes(event.reason)) || !Number.isSafeInteger(event.bodyId)
         || !Array.isArray(event.positionM) || event.positionM.length !== 3 || !event.positionM.every(Number.isFinite)
         || !Number.isSafeInteger(event.materialId) || !Number.isSafeInteger(event.cellCount)
         || event.cellCount <= 0 || !Number.isFinite(event.massKg) || event.massKg <= 0))).map(row => row.step);
@@ -497,11 +555,12 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
     ).map(row => row.step) : [];
     const maxResidualMs = Math.max(...rows.map(row => row.totalMs - row.physicsMs));
     const longSteps = rows.filter(row => row.totalMs > 16.7).map(row => ({
-      step: row.step, totalMs: row.totalMs, phases: Object.fromEntries(Object.keys(phaseSamples).map(key => [key, row[key]])),
+      step: row.step, totalMs: row.totalMs, exclusivePhases: row.phaseTimings,
+      phases: Object.fromEntries(Object.keys(phaseSamples).map(key => [key, row[key]])),
     }));
-    const firstTerrainRelease = traceCut ? rows.find(row => schutt
+    const firstTerrainRelease = traceCut ? rows.find((row, i) => schutt
       ? row.step >= (data.cutTrace?.firstRemovedAt ?? Infinity) &&
-        row.stabilityReleasedCells > 0
+        row.releasedBodies > 0 && row.fragmentCellsTotal > (rows[i - 1]?.fragmentCellsTotal ?? 0)
       : row.fragmentCellsTotal > 0) : undefined;
     const separation = traceCut && {
       cut: separationCut.cell,
@@ -509,7 +568,8 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
       initiallyOccupied: data.cutTrace?.initiallyOccupied ?? false,
       committedAt: data.cutTrace?.firstRemovedAt ?? null,
       firstTerrainRelease: firstTerrainRelease?.step ?? null,
-      firstReleasedCells: schutt ? firstTerrainRelease?.stabilityReleasedCells ?? 0 : firstTerrainRelease?.fragmentCellsTotal ?? 0,
+      firstReleasedCells: schutt && firstTerrainRelease ? firstTerrainRelease.fragmentCellsTotal -
+        (rows[firstTerrainRelease.step - 2]?.fragmentCellsTotal ?? 0) : firstTerrainRelease?.fragmentCellsTotal ?? 0,
     };
     const separationObservable = Boolean(separation && separation.initiallyOccupied && separation.committedAt !== null &&
       separation.committedAt >= separation.offeredAt && separation.firstTerrainRelease !== null &&
@@ -557,14 +617,25 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
     const schuttEvidence = schutt && schuttStop && waitHistory ? {
       latestComparableStep: fixture.id === "F4" ? 901 : fixture.steps,
       quiet: schuttStop,
-      endQuiet: isSchuttQuiet(last),
+      readback: { stepChunk: 120, checkpointsDuringRun: diagnostics },
+      endQuiet: isSchuttQuiet(last) && (!restDeadline || last.bodyCount === 0),
+      finalRestStart: schuttStop.quiet ? rows.reduce((first, row) =>
+        isSchuttQuiet(row) && (!restDeadline || row.bodyCount === 0) ? first : row.step + 1, 1) : null,
+      progressAudit: schutt1b ? auditProgress(rows) : null,
+      lossesByReason: schutt1b ? rows.reduce((counts, row) => {
+        for (const loss of row.implicitLosses ?? []) {
+          const bucket = counts[loss.reason];
+          if (bucket) { bucket.events++; bucket.cells += loss.cellCount; }
+        }
+        return counts;
+      }, { outsideWorldSide: { events: 0, cells: 0 }, belowFloor: { events: 0, cells: 0 } }) : undefined,
       timing: timingSummary(rows, data.frames.filter(frame => frame.step > 0)),
-      materialErrors: rows.flatMap(row => {
-        const errors = auditMaterials(row, rows[0].materialBalance);
+      materialErrors: rows.flatMap((row, i) => {
+        const errors = auditMaterials(row, rows[0].materialBalance, rows[i - 1]?.materialBalance);
         return errors.length ? [{ step: row.step, errors }] : [];
       }),
       stepErrors: rows.flatMap(row => {
-        const errors = auditSchuttStep(row);
+        const errors = auditSchuttStep(row, !schutt1b);
         return errors.length ? [{ step: row.step, errors }] : [];
       }),
       progress: rows.filter((row, i) => row.step === fixture.steps || row.step % 600 === 0 || i === rows.length - 1)
@@ -575,7 +646,8 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
           looseWorkUnits: row.looseWorkUnits, activeBodies: row.activeBodies, releaseQueueLength: row.releaseQueueLength,
         })),
       maxWaitSteps: Math.max(waitHistory.maxDetachedAge, waitHistory.maxPublishedAge, waitHistory.maxPlanAge,
-        waitHistory.maxBodyImpactAge, ...rows.map(row => row.oldestPacketWaitSteps ?? Infinity)),
+        waitHistory.maxBodyImpactAge, ...rows.map(row => Math.max(row.oldestPacketWaitSteps ?? Infinity,
+          schutt1b ? (row.completedPacketAgeSteps ?? Infinity) : 0))),
       picturesRequired: schuttPictures,
       material: {
         vergleich: stockSummary(rows[(fixture.id === "F4" ? 901 : fixture.steps) - 1]),
@@ -599,6 +671,12 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
     const schuttGates = schuttEvidence && {
       a: violations.length === 0 && lossProtocolErrors.length === 0 && schuttEvidence.materialErrors.length === 0,
       quiet: schuttEvidence.quiet.quiet && schuttEvidence.endQuiet,
+      restDeadline: !restDeadline || schuttEvidence.finalRestStart !== null && schuttEvidence.finalRestStart <= restDeadline,
+      phaseResidual: schutt1b ? (schuttEvidence.progressAudit?.residualP999Ms ?? Infinity) < 1 : null,
+      discardedWork: schutt1b ? (schuttEvidence.progressAudit?.discardedShare ?? Infinity) <= .1 : null,
+      sleepAge: schutt1b ? (schuttEvidence.progressAudit?.sleepAge ?? Infinity) <= 300 : null,
+      floor: schutt1b ? rows.every(row => row.implicitLosses?.every(loss => loss.reason === "outsideWorldSide"))
+        && (fixture.id !== "F4" || last.implicitLostCellsTotal === 0) : null,
       stepContract: schuttEvidence.stepErrors.length === 0 && unitViolations.length === 0 &&
         colliderUnitViolations.length === 0 && workKindErrors.length === 0,
       overall: atMost(schuttEvidence.timing.totalMaxMs, 16.7),
@@ -615,6 +693,7 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
     };
     const summary = {
       profile, fixture: fixture.id, lane, repeat: testInfo.repeatEachIndex + 1, begin, finishedAt,
+      excludedLiveInputs: schutt1b ? await page.evaluate(() => Reflect.get(window, "__limitsLiveInputs")) : undefined,
       chrome: browser.version(), viewport: page.viewportSize(), route: page.url(), ...start,
       mode: liveClock ? "normal product-clock execution, rendered with the product WebGPU path" :
         "manual steps batched up to 30 through the product worker, rendered with the product WebGPU path",
@@ -687,7 +766,13 @@ for (const fixture of fixtures) for (const threads of [0, 6] as const) for (cons
         });
       }
       if (testInfo.repeatEachIndex > 0) {
-        const previous: typeof summary = JSON.parse(await readFile(join(folder, `${lane}-1.json`), "utf8"));
+        const previous: typeof summary = JSON.parse(await readFile(join(folder, `${lane}-1.json`), "utf8").catch(error => {
+          if (!priorSchuttDirs.length || error.code !== "ENOENT") throw error;
+          return priorSchuttRun(fixture.id, `${lane}-1`).then(text => {
+            if (text === null) throw error;
+            return text;
+          });
+        }));
         expect(fixed.replay).toEqual(previous.fixedReplay);
         // A live capture can arrive at a different later step even when the fixed state agrees.
         if ((!liveF4Extension && !schutt) || last.replay?.endStep === previous.endReplay?.endStep) {

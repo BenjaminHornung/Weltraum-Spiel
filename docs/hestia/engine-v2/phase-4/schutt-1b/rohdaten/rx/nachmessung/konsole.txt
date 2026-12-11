@@ -1,0 +1,39 @@
+[WebServer] (node:69456) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node.EXE --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:68676) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  -  1 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F6 simd-6t
+(node:72476) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  -  2 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F6 simd-6t
+(node:71448) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  3 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F6 simd-6t (22.1s)
+
+
+  1) tests\engine-v2\harte-grenzen.spec.ts:177:3 › F6 simd-6t ──────────────────────────────────────
+
+    Error: Schutt ownP999
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      756 |       }
+      757 |       if (schuttGates) for (const [gate, pass] of Object.entries(schuttGates)) {
+    > 758 |         if (pass !== null) expect.soft(pass, `Schutt ${gate}`).toBe(true);
+          |                                                                ^
+      759 |       }
+      760 |       if (summary.checks.worstAverageLe8 !== null) {
+      761 |         expect.soft(summary.checks.worstAverageLe8, "G2 schlechteste Sekunde höchstens 8 ms je Schritt").toBe(true);
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:758:64
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-F6-simd-6t-repeat2\error-context.md
+
+  1 failed
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › F6 simd-6t ───────────────────────────────────────
+  2 skipped

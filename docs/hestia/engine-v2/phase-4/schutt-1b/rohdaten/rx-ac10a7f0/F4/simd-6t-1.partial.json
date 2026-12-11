@@ -1,0 +1,10 @@
+{
+  "fixture": "F4",
+  "profile": "schutt-1b",
+  "repeat": 1,
+  "status": "failed",
+  "errors": [
+    "Error: page.evaluate: Error: unreachable\n    at eval (eval at evaluate (:303:30), <anonymous>:3:135)\n    at UtilityScript.evaluate (<anonymous>:305:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+  ],
+  "observedSteps": 899
+}

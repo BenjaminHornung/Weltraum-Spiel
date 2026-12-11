@@ -222,3 +222,40 @@ Der native Kern von Stufe 1 ist als `605e6011` gepusht. Die folgende Tabelle bes
 | K · Szenen auf RX | NOT RUN | Die Kandidatenreihe im sichtbaren Chrome steht aus. Im zweiten integrierten Unterkantenlauf wurde F4 ab Schritt 3.113 ruhig, der Kugelfall ab 1.745. |
 | L · Materialvergleich | Teilvergleich, RX offen | Bestände aus den nativen Zwischenläufen und den beiden archivierten RX-Szenen stehen oben. |
 | M · Rückführung und Verwerfungen | FAIL nativ | Im zweiten integrierten Unterkantenlauf war der älteste schlafende Körper in F4 150 und in der Halle 111 Schritte alt. Verworfene Anteile 4,25 % und 15,74 %. Die neun gezielten WASM-Proben bestanden M. |
+
+## Gerätemessung
+
+Der native Kern wurde in `605e6011` und der integrierte Weltschritt in `ac10a7f0` auf dem Feature-Branch veröffentlicht. Die Geräteabnahme verwendet den ausgelieferten WASM-Kern. Eingriffe, Weltparameter und Abholtakt der Änderungen bleiben an die jeweilige Aufzeichnung gebunden.
+
+### Abbruch beim ersten F4-Prüfpunkt
+
+Beim ersten RX-Lauf mit `ac10a7f0` lieferte F4 899 Schrittberichte. Bei der Prüfsumme für Schritt 900 brach der WASM-Kern mit `unreachable` ab. Zu diesem Zeitpunkt enthielt eine laufende Rückführung bereits vorgemerkte Körper. Ihre Rapier-Kennungen bestehen aus Index und Generation. Der Hashschreiber versuchte, diese Zahlenpaare als Schlüssel eines JSON-Objekts zu schreiben. Der korrigierte Hashschreiber verarbeitet sie als sortierte Folge aus Kennung und Rang der Vormerkung. Die Zuordnung bleibt Bestandteil der Prüfsumme. [Ursprünglicher Abbruch und Anzahl erfasster Schritte](rohdaten/rx-ac10a7f0/F4/simd-6t-1.partial.json) · [Schrittberichte des abgebrochenen Laufs](rohdaten/rx-ac10a7f0/F4/simd-6t-1.partial.steps.json.gz)
+
+Im sichtbaren Chrome speicherte `775f596b` den F4-Prüfpunkt 900 mit Hash `57a666b82f72d64e` und lieferte 7.204 Schritte. Der erste bewegte Körper erschien in Schritt 60. Bei Messende flogen noch 5.696 Zellen in 1.076 Paketen. Unterboden- und Seitenverluste betrugen jeweils null. Der ursprüngliche Bildnachweis verlangte zwei Canvas-Ebenen, die aktuelle F4-Ansicht zeichnet die Szene auf einer. Die Aufnahme der Endmessung verwendet genau die im Produkt vorhandenen Ebenen. [F4-Gegenlauf](rohdaten/f4-capture/F4/simd-6t-1.json) · [Isolierter Nachweis des Hashfehlers](rohdaten/f4-capture-pruefsumme.txt)
+
+### Rückführung der sechs verbliebenen Hallenkörper
+
+Der Vergleich mit gleicher nativer Szene fand sechs Körper mit 395 Zellen, die sich gegenseitig als Stützen blockierten. Eine bedingungslose gemeinsame Rückführung räumte die Halle bis Schritt 2.314. In F4 stieg dadurch der Anteil verworfener Arbeit von 21,37 auf 41,35 %. Die übernommene Regel in `027280e6` lässt den gemeinsamen Versuch zu, sobald der Schutt ruht und sämtliche tragenden Kontakte von schlafenden Mitgliedern der aktuellen Rückführungsgruppe stammen. Eine für einen anderen Körper zurückbehaltene Stütze zählt beim nächsten Versuch als extern. Raster- und Kontaktprüfung laufen vor der Übernahme weiter. Im nativen Variantenvergleich räumte die Regel alle 395 Zellen, F4 behielt seinen vorherigen Verlauf. [Vergleich aller drei Varianten einschließlich Materialverbleib](rohdaten/n6-interne-stuetzen.txt)
+
+### Native Endprüfung der Hallenrückführung und des Hauses
+
+Der native Freigabebau von `027280e6` bestätigte die Ruhephasen des Variantenvergleichs. In F4 begann die durchgehend bestätigte Ruhe in Schritt 4.111, im Kugelfall in Schritt 7.091. Beide Fristen wurden verfehlt. Im Kugelfall waren bei Ruhe alle 147.584 Anfangszellen zugeordnet. 79.546 waren fest, 45.780 lose, 21.974 direkt entfernt und 284 seitlich aus der Welt gefallen. In F4 lagen alle 57.525 Schuttzellen bei Ruhe auf dem Gelände. Der älteste schlafende Körper erreichte in F4 371 Schritte, im Kugelfall 264. Die höchsten Paketalter betrugen 3.497 und 1.716 Schritte. [Weltschritte, Verwerfungsgründe und Bestände je Stoff](rohdaten/welten-endstand.txt)
+
+Die native Hausprüfung bestand im Endstand zweimal. Im separat protokollierten Lauf begann die dauerhafte Ruhe bereits im ersten Ruhefenster in Schritt 462 und hielt bis 3.600. Es entstanden 96 Körper, die letzte Lageänderung lag in Schritt 402. Die reguläre native Suite ergab 184 bestandene Tests und einen Fehler im unveränderten H2-Eingang. Zwölf umfangreiche Proben tragen im Standardlauf die Markierung `ignored`. [Native Suite](rohdaten/kern-endstand.txt) · [Hausprüfung mit Bewegungs- und Weckzählern](rohdaten/haus-endstand.txt)
+
+### D · Punktquelle im sichtbaren Chrome
+
+| Zellen | Ruhe nach letzter Quelllandung | Schuttzeit / Grenze | Ablagen je Zelle | Rutschsprünge je Zelle | Wiederfälle je Zelle | Einheiten je Zelle | Max. Paketalter |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 10.000 | 0 Schritte | 95,20 / 200 ms | 1 | 9,067 | 0 | 8,716 | 1 |
+| 80.000 | 255 Schritte | 965,76 / 1.600 ms | 1 | 17,570 | 0 | 22,343 | 283 |
+
+**D · PASS.** Sechs Threads, SIMD, WASM-SHA `eb4952b1cf28babeffb927b93371530871b1905a8af555f0d28eee141a6aa2e0`. Beide Größen blieben in jedem Schritt innerhalb von 6.000 Einheiten. Im Messzeitfenster betrug die höchste beobachtete Fremdlast 11,07 %. Vor Messbeginn erfasste der Host kurz 22,80 %. [Einzelwerte und Zellzähler](rohdaten/d-browser/schutt-d.json) · [Zeitfenster](rohdaten/d-browser/schutt-d-simd-6t.json) · [Fremdlast](rohdaten/d-browser/host.jsonl)
+
+Der Endbau `027280e6` brauchte im sichtbaren Chrome 99,27 ms für 10.000 Zellen und 990,63 ms für 80.000 Zellen. Die Schrittabstände seit der letzten Quelllandung blieben bei 0 und 255. Jede Zelle wurde einmal abgelegt, keine fiel erneut. **D · PASS.** Die Fremdlast im ersten überlappenden Host-Zeitfenster betrug **20,07 %**. [Endmessung mit Einheiten und Zählern je Zelle](rohdaten/d-browser-final/schutt-d.json) · [Zeitfenster und WASM-Bindung](rohdaten/d-browser-final/schutt-d-simd-6t.json) · [Fremdlast](rohdaten/d-browser-final/host.jsonl)
+
+### Trennschnitt und unveränderte Eingabefolge
+
+Der in Schritt 112 angebotene Trennschnitt traf die anfangs belegte Zelle `[132,38,16]`. Der Kern übernahm ihn in Schritt 120. Der Kontrolllauf mit genau diesem Eingabepräfix gab 3.584 Zellen in Schritt 178 frei. Unter allen 600 Schnitten trat dieselbe erste Freigabe in sämtlichen drei Wiederholungen in Schritt 219 ein. Das ergibt **99 Schritte bei einer Grenze von 120**. [Kontrolllauf und alle drei Wiederholungen](rohdaten/trennschnitt-auswertung.json)
+
+Im ersten Versuch für F6, Wiederholung 3, kamen zusätzlich zum festen Versuchsplan weitere Eingriffe über die offene Spielansicht an. Das Endreplay enthielt 96 Eingriffe. Im Ersatzlauf wurden die drei vorgesehenen Eingriffe wiedergegeben. Der Messaufbau protokollierte weitere Live-Eingaben getrennt. Alle drei gewerteten F6-Wiederholungen hatten am festen Prüfpunkt dieselbe Prüfsumme `873fa0903335c8b9` und erreichten ab Schritt 443 Ruhe. [Ausgeschlossener Lauf mit 96 Eingriffen](rohdaten/rx-zusatzbefehle/F6/simd-6t-3.json) · [Gewertete Wiederholung mit Eingabeprotokoll](rohdaten/rx/F6/simd-6t-3.json) · [Hostlast der Wiederholung](rohdaten/rx/nachmessung/host.jsonl)

@@ -80,8 +80,10 @@ export function evaluateEditResponse(steps) {
 export function stepTimingSeries(steps) {
   return steps.map(({ report, edits, changes }) => {
     // Rest observations can start at different wall-clock times. Compare the kernel reports instead.
-    const state = Object.entries(report).filter(([key]) => key !== "step" && key !== "restPoseDelta" && !key.endsWith("Ms"));
-    const signature = createHash("sha256").update(JSON.stringify([state, edits, changes])).digest("hex");
+    const state = Object.entries(report).filter(([key]) =>
+      key !== "step" && key !== "restPoseDelta" && key !== "phaseTimings" && !key.endsWith("Ms"));
+    const signature = createHash("sha256").update(JSON.stringify([state, edits, changes],
+      (key, value) => key === "ms" || key.endsWith("Ms") ? undefined : value)).digest("hex");
     return { signature, totalMs: report.totalMs };
   });
 }

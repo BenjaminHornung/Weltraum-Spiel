@@ -1,0 +1,28 @@
+[WebServer] (node:72428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node.EXE --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:69708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node.EXE --trace-warnings ...` to show where the warning was created)
+  x  1 tests\engine-v2\harte-grenzen.spec.ts:177:3 › F4 simd-6t (1.9m)
+
+
+  1) tests\engine-v2\harte-grenzen.spec.ts:177:3 › F4 simd-6t ──────────────────────────────────────
+
+    Error: page.evaluate: Target page, context or browser has been closed
+
+      330 |         }, { start: fixture.id === "F4" ? 901 : fixture.steps, limit, quietFields: requiredQuietFields }, { timeout: schuttQuietTimeout, polling: 100 })
+      331 |           .then(handle => handle.jsonValue(), async error => {
+    > 332 |             const step = await page.evaluate(() => {
+          |                                     ^
+      333 |               if (window.__engineV2?.fatal) throw new Error(window.__engineV2.fatal);
+      334 |               return window.__engineV2?.steps.at(-1)?.report.step;
+      335 |             });
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:332:37
+        at E:\DEV\Weltraum-Spiel\Schutt-1b\apps\weltraum-browser\tests\engine-v2\harte-grenzen.spec.ts:319:28
+
+    Error Context: ..\..\..\Integration-1-Werkzeuge\tmp\schutt-1b-playwright-k\harte-grenzen-F4-simd-6t\error-context.md
+
+  1 failed
+    tests\engine-v2\harte-grenzen.spec.ts:177:3 › F4 simd-6t ───────────────────────────────────────

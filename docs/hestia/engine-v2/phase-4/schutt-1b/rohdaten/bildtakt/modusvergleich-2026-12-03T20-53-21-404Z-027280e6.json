@@ -1,0 +1,123 @@
+{
+  "schema": "hestia-n11-bildtakt-modes-v4",
+  "status": "failed",
+  "createdUtc": "2026-12-03T20:53:21.404Z",
+  "preview": {
+    "baseUrl": "http://127.0.0.1:5209",
+    "commit": "027280e6d074df485df7fce93b178192c873f0cb"
+  },
+  "wasmIdentity": {
+    "servedUrl": "http://127.0.0.1:5209/engine-v2/threaded-simd/hestia_core_bg.wasm",
+    "commitFile": "apps/weltraum-browser/public/engine-v2/threaded-simd/hestia_core_bg.wasm",
+    "commitSha256": "c78b05f4a6175a6f4df387203cce74994bdf16c17bd062fc0d383f6b92f55580",
+    "servedHttpStatus": 200,
+    "servedContentType": "application/wasm",
+    "servedBytes": 5217884,
+    "servedSha256": "c78b05f4a6175a6f4df387203cce74994bdf16c17bd062fc0d383f6b92f55580",
+    "matchesCommit": true,
+    "checkedBeforeBrowserLaunch": true
+  },
+  "method": "Before launching Chrome, fetch the exact threaded-simd WASM URL from the selected preview and require its SHA-256 to match the file at the required commit. Then use visible installed Chrome, one browser window on one display for all runs. F1 and the fixed 120-edit hall-spheres schedule run on the product clock. In measurement-on, the worker applies scheduledEdits; in measurement-off, the harness sends identical live edit messages after each prior step report and records the worker step that actually applies each. Each fixed 1-second window records independent rAF callback intervals, timestamps immediately after successful product GPUQueue.submit calls, and observations of the product's existing onSubmittedWorkDone promise. Measurement-on also copies the existing engine frameMs query results and product completion callbacks. After the same run reaches its exact end-step submission (F1 600, hall-spheres 2400), capture the full-scene P95 of consecutive successful queue-submit intervals from step 1 through that first end-step frame, the corresponding measurement frameMs/completion timings, actual input applications, and per-product-RAF document visibility/focus counts. Trusted page inputs and any non-harness Worker edit post are captured and invalidate same-scene equivalence. GPU queue submission intervals are not physical display-present/scanout timestamps. A test-only response transform counts product RAF callbacks and leaves the canRender result unchanged. Post-input windows are called quiet only if bodyCount, movingBodies, activeBodies and all schutt-audit quiet fields are zero for 30 consecutive worker steps.",
+  "instrumentation": {
+    "rafLoop": "function fe(e){U||",
+    "canRenderExpression": "yt<b",
+    "rendererGate": "Count the unchanged canRender result; on true, capture the next successful GPUQueue.submit and observe its existing onSubmittedWorkDone promise.",
+    "frameTimestampSource": "performance.timeOrigin + performance.now() immediately after the successful native GPUQueue.submit returns.",
+    "gpuFrameMsSource": "Existing window.__engineV2.frames[].gpu.frameMs values in measurement-on only.",
+    "physicalPresentationTimestampsAvailable": false,
+    "foregroundCapture": "Per sample, page.bringToFront plus Win32 foreground/minimized/DWM-cloaked state before and after the sample, with document visibility/focus events and state on each independent RAF tick.",
+    "wholeSceneFrameP95Source": "P95 of consecutive successful queue-submit timestamps tagged from first worker step report through the first successful submission at the exact F1 step 600 or hall step 2400; measurement-on also copies matched product frameMs and completion timings. This is not a physical present/scanout P95.",
+    "wholeSceneVisibilitySource": "Counts document visibility and focus state in every instrumented product RAF from first step report through the first exact fixed-end-step submission; record trusted click/pointer/key/wheel/touch events and non-harness Worker edit messages separately.",
+    "rendererSourceFile": "apps/weltraum-browser/src/engine-v2/renderer.ts",
+    "rendererSourceSha256": "952766cc89d2810eb46dd13ddd9a71713c0286f49ef526f1c903f2209b1d2c4a",
+    "canRenderSourceExpression": "inFlight < queueLimit",
+    "rendererSubmitAndCompletionPathVerified": true,
+    "rendererFrameSubmitCountPerRender": 1,
+    "indexSourceFile": "apps/weltraum-browser/src/engine-v2/index.ts",
+    "indexSourceSha256": "76841972c22f2ca937a70183223bc33623711e8b3349d3982c37b3f4acefe100",
+    "productCanRenderToRenderPathVerified": true
+  },
+  "sampleMs": 1000,
+  "monitor": null,
+  "chromeProcesses": [
+    {
+      "type": "browser",
+      "id": 18304,
+      "cpuTime": 0.506083
+    },
+    {
+      "type": "renderer",
+      "id": 66424,
+      "cpuTime": 0.04118
+    },
+    {
+      "type": "renderer",
+      "id": 52532,
+      "cpuTime": 0.054494
+    },
+    {
+      "type": "renderer",
+      "id": 55740,
+      "cpuTime": 0.098942
+    },
+    {
+      "type": "GPU",
+      "id": 54600,
+      "cpuTime": 0.123995
+    },
+    {
+      "type": "network.mojom.NetworkService",
+      "id": 66740,
+      "cpuTime": 0.083055
+    },
+    {
+      "type": "storage.mojom.StorageService",
+      "id": 69760,
+      "cpuTime": 0.027308
+    }
+  ],
+  "windowMarkers": [
+    {
+      "fixture": "F1",
+      "mode": "ohne",
+      "role": "active",
+      "titleMarker": "N11-F1-ohne-active-1796331205029",
+      "phase": "before",
+      "native": {
+        "hwnd": "0x62A1456",
+        "pid": 18304,
+        "title": "N11-F1-ohne-active-1796331205029 - Google Chrome",
+        "windowVisible": true,
+        "windowMinimized": false,
+        "windowIsForeground": false,
+        "windowCloaked": false,
+        "cloakQueryHresult": 0,
+        "foregroundWindow": {
+          "hwnd": "0x44418B2",
+          "pid": 65948,
+          "title": "AI Model & API Providers Analysis | Artificial Analysis - Mozilla Firefox"
+        },
+        "monitorDevice": "\\\\.\\DISPLAY3",
+        "displayModes": [
+          {
+            "sourceGdi": "\\\\.\\DISPLAY3",
+            "refreshHz": 240,
+            "monitorName": "LC27G7xT"
+          },
+          {
+            "sourceGdi": "\\\\.\\DISPLAY2",
+            "refreshHz": 29.97002997002997,
+            "monitorName": "ASUS PB287Q"
+          }
+        ]
+      },
+      "document": {
+        "visibilityState": "visible",
+        "focused": true
+      }
+    }
+  ],
+  "runs": [],
+  "wholeSceneRuns": [],
+  "failure": "AssertionError: F1-ohne-active Chrome HWND is not a visible, foreground, uncloaked window before sampling"
+}

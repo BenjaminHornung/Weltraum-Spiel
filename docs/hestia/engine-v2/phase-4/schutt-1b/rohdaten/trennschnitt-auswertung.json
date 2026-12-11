@@ -1,0 +1,94 @@
+{
+  "method": "Erster Bericht mit releasedBodies>0 und Zunahme von fragmentCellsTotal ab der nachgewiesenen Schnittübernahme. stabilityReleasedCells misst eigenständig publizierte Standlösungen und ist kein Indikator für diese erste Freigabe.",
+  "runs": [
+    {
+      "source": "rx/hall-roof-cuts/simd-6t-1.steps.json.gz",
+      "summary": "rx/hall-roof-cuts/simd-6t-1.json",
+      "wasmSha256": "c78b05f4a6175a6f4df387203cce74994bdf16c17bd062fc0d383f6b92f55580",
+      "prefix": false,
+      "cut": {
+        "step": 112,
+        "kind": "cut",
+        "cell": [
+          132,
+          38,
+          16
+        ]
+      },
+      "initiallyOccupied": true,
+      "committedAt": 120,
+      "firstReleaseStep": 219,
+      "releasedCells": 3584,
+      "delay": 99,
+      "pass": true,
+      "delayFromControl": 99
+    },
+    {
+      "source": "rx/hall-roof-cuts/simd-6t-2.steps.json.gz",
+      "summary": "rx/hall-roof-cuts/simd-6t-2.json",
+      "wasmSha256": "c78b05f4a6175a6f4df387203cce74994bdf16c17bd062fc0d383f6b92f55580",
+      "prefix": false,
+      "cut": {
+        "step": 112,
+        "kind": "cut",
+        "cell": [
+          132,
+          38,
+          16
+        ]
+      },
+      "initiallyOccupied": true,
+      "committedAt": 120,
+      "firstReleaseStep": 219,
+      "releasedCells": 3584,
+      "delay": 99,
+      "pass": true,
+      "delayFromControl": 99
+    },
+    {
+      "source": "rx/hall-roof-cuts/simd-6t-3.steps.json.gz",
+      "summary": "rx/hall-roof-cuts/simd-6t-3.json",
+      "wasmSha256": "c78b05f4a6175a6f4df387203cce74994bdf16c17bd062fc0d383f6b92f55580",
+      "prefix": false,
+      "cut": {
+        "step": 112,
+        "kind": "cut",
+        "cell": [
+          132,
+          38,
+          16
+        ]
+      },
+      "initiallyOccupied": true,
+      "committedAt": 120,
+      "firstReleaseStep": 219,
+      "releasedCells": 3584,
+      "delay": 99,
+      "pass": true,
+      "delayFromControl": 99
+    },
+    {
+      "source": "schnittkontrolle/hall-roof-cuts-control/simd-6t-1.steps.json.gz",
+      "summary": "schnittkontrolle/hall-roof-cuts-control/simd-6t-1.json",
+      "wasmSha256": "c78b05f4a6175a6f4df387203cce74994bdf16c17bd062fc0d383f6b92f55580",
+      "prefix": true,
+      "cut": {
+        "step": 112,
+        "kind": "cut",
+        "cell": [
+          132,
+          38,
+          16
+        ]
+      },
+      "initiallyOccupied": true,
+      "committedAt": 120,
+      "firstReleaseStep": 178,
+      "releasedCells": 3584,
+      "delay": 58,
+      "pass": true,
+      "delayFromControl": 58
+    }
+  ],
+  "pass": true
+}

@@ -1,5 +1,9 @@
-export function auditMaterials(report: object, initial?: unknown): string[];
-export function auditSchuttStep(row: object): string[];
+export function auditMaterials(report: object, initial?: unknown, previous?: unknown): string[];
+export function auditSchuttStep(row: object, allowBelowFloor?: boolean): string[];
+export function auditProgress(rows: object[]): {
+  residualP999Ms: number; discardedShare: number; sleepAge: number;
+  retirementDiscardsByReason: Record<"terrain" | "rubble" | "landingSurface" | "neighborMovedOrWoken" | "other", number>;
+} | null;
 export const quietFields: string[];
 export function isSchuttQuiet(report: object): boolean;
 type ProjectionTiming = { step: number; coreMs: number; projectionMs: number; coreAndProjectionMs: number };

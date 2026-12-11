@@ -1,0 +1,4938 @@
+{
+  "revision": "87f242df3b681b92a60a9c81cc853740ce4aac26",
+  "stocks": [
+    "initial",
+    "fixed",
+    "loose",
+    "bodies",
+    "flight",
+    "directRemoved",
+    "unspawned",
+    "implicitLost"
+  ],
+  "material": [
+    [
+      "F1",
+      1,
+      "87f242df",
+      "Ruhe",
+      633,
+      2946022,
+      2945257,
+      153,
+      0,
+      0,
+      612,
+      0,
+      0
+    ],
+    [
+      "F1",
+      1,
+      "1b",
+      "Ruhe",
+      632,
+      2946022,
+      2945052,
+      358,
+      0,
+      0,
+      612,
+      0,
+      0
+    ],
+    [
+      "F1",
+      2,
+      "87f242df",
+      "Ruhe",
+      632,
+      2946022,
+      2945257,
+      153,
+      0,
+      0,
+      612,
+      0,
+      0
+    ],
+    [
+      "F1",
+      2,
+      "1b",
+      "Ruhe",
+      632,
+      2946022,
+      2945052,
+      358,
+      0,
+      0,
+      612,
+      0,
+      0
+    ],
+    [
+      "F1",
+      3,
+      "87f242df",
+      "Ruhe",
+      632,
+      2946022,
+      2945257,
+      153,
+      0,
+      0,
+      612,
+      0,
+      0
+    ],
+    [
+      "F1",
+      3,
+      "1b",
+      "Ruhe",
+      632,
+      2946022,
+      2945052,
+      358,
+      0,
+      0,
+      612,
+      0,
+      0
+    ],
+    [
+      "F2",
+      1,
+      "87f242df",
+      "Ruhe",
+      934,
+      2946022,
+      2944753,
+      379,
+      0,
+      0,
+      890,
+      0,
+      0
+    ],
+    [
+      "F2",
+      1,
+      "1b",
+      "Ruhe",
+      932,
+      2946022,
+      2944706,
+      426,
+      0,
+      0,
+      890,
+      0,
+      0
+    ],
+    [
+      "F2",
+      2,
+      "87f242df",
+      "Ruhe",
+      934,
+      2946022,
+      2944753,
+      379,
+      0,
+      0,
+      890,
+      0,
+      0
+    ],
+    [
+      "F2",
+      2,
+      "1b",
+      "Ruhe",
+      932,
+      2946022,
+      2944706,
+      426,
+      0,
+      0,
+      890,
+      0,
+      0
+    ],
+    [
+      "F2",
+      3,
+      "87f242df",
+      "Ruhe",
+      933,
+      2946022,
+      2944753,
+      379,
+      0,
+      0,
+      890,
+      0,
+      0
+    ],
+    [
+      "F2",
+      3,
+      "1b",
+      "Ruhe",
+      932,
+      2946022,
+      2944706,
+      426,
+      0,
+      0,
+      890,
+      0,
+      0
+    ],
+    [
+      "F3",
+      1,
+      "87f242df",
+      "Ruhe",
+      933,
+      2946022,
+      2945156,
+      90,
+      0,
+      0,
+      776,
+      0,
+      0
+    ],
+    [
+      "F3",
+      1,
+      "1b",
+      "Ruhe",
+      932,
+      2946022,
+      2945141,
+      105,
+      0,
+      0,
+      776,
+      0,
+      0
+    ],
+    [
+      "F3",
+      2,
+      "87f242df",
+      "Ruhe",
+      933,
+      2946022,
+      2945156,
+      90,
+      0,
+      0,
+      776,
+      0,
+      0
+    ],
+    [
+      "F3",
+      2,
+      "1b",
+      "Ruhe",
+      932,
+      2946022,
+      2945141,
+      105,
+      0,
+      0,
+      776,
+      0,
+      0
+    ],
+    [
+      "F3",
+      3,
+      "87f242df",
+      "Ruhe",
+      933,
+      2946022,
+      2945156,
+      90,
+      0,
+      0,
+      776,
+      0,
+      0
+    ],
+    [
+      "F3",
+      3,
+      "1b",
+      "Ruhe",
+      932,
+      2946022,
+      2945141,
+      105,
+      0,
+      0,
+      776,
+      0,
+      0
+    ],
+    [
+      "F4",
+      1,
+      "87f242df",
+      "Messende",
+      7207,
+      2946022,
+      2862236,
+      32682,
+      28229,
+      19209,
+      1730,
+      0,
+      1936
+    ],
+    [
+      "F4",
+      1,
+      "1b",
+      "Messende",
+      7206,
+      2946022,
+      2850545,
+      47858,
+      40196,
+      5693,
+      1730,
+      0,
+      0
+    ],
+    [
+      "F4",
+      2,
+      "87f242df",
+      "Messende",
+      7203,
+      2946022,
+      2862236,
+      32681,
+      28229,
+      19210,
+      1730,
+      0,
+      1936
+    ],
+    [
+      "F4",
+      2,
+      "1b",
+      "Messende",
+      7204,
+      2946022,
+      2850545,
+      47855,
+      40196,
+      5696,
+      1730,
+      0,
+      0
+    ],
+    [
+      "F4",
+      3,
+      "87f242df",
+      "Messende",
+      7207,
+      2946022,
+      2862236,
+      32682,
+      28229,
+      19209,
+      1730,
+      0,
+      1936
+    ],
+    [
+      "F4",
+      3,
+      "1b",
+      "Messende",
+      7207,
+      2946022,
+      2850545,
+      47858,
+      40196,
+      5693,
+      1730,
+      0,
+      0
+    ],
+    [
+      "F5",
+      1,
+      "87f242df",
+      "Ruhe",
+      933,
+      2946022,
+      2937984,
+      2797,
+      0,
+      0,
+      5241,
+      0,
+      0
+    ],
+    [
+      "F5",
+      1,
+      "1b",
+      "Ruhe",
+      932,
+      2946022,
+      2939220,
+      1561,
+      0,
+      0,
+      5241,
+      0,
+      0
+    ],
+    [
+      "F5",
+      2,
+      "87f242df",
+      "Ruhe",
+      933,
+      2946022,
+      2937984,
+      2797,
+      0,
+      0,
+      5241,
+      0,
+      0
+    ],
+    [
+      "F5",
+      2,
+      "1b",
+      "Ruhe",
+      932,
+      2946022,
+      2939220,
+      1561,
+      0,
+      0,
+      5241,
+      0,
+      0
+    ],
+    [
+      "F5",
+      3,
+      "87f242df",
+      "Ruhe",
+      934,
+      2946022,
+      2937984,
+      2797,
+      0,
+      0,
+      5241,
+      0,
+      0
+    ],
+    [
+      "F5",
+      3,
+      "1b",
+      "Ruhe",
+      932,
+      2946022,
+      2939220,
+      1561,
+      0,
+      0,
+      5241,
+      0,
+      0
+    ],
+    [
+      "F6",
+      1,
+      "87f242df",
+      "Ruhe",
+      932,
+      2946022,
+      2944145,
+      658,
+      0,
+      0,
+      1219,
+      0,
+      0
+    ],
+    [
+      "F6",
+      1,
+      "1b",
+      "Ruhe",
+      932,
+      2946022,
+      2944132,
+      671,
+      0,
+      0,
+      1219,
+      0,
+      0
+    ],
+    [
+      "F6",
+      2,
+      "87f242df",
+      "Ruhe",
+      932,
+      2946022,
+      2944145,
+      658,
+      0,
+      0,
+      1219,
+      0,
+      0
+    ],
+    [
+      "F6",
+      2,
+      "1b",
+      "Ruhe",
+      932,
+      2946022,
+      2944132,
+      671,
+      0,
+      0,
+      1219,
+      0,
+      0
+    ],
+    [
+      "F6",
+      3,
+      "87f242df",
+      "Ruhe",
+      933,
+      2946022,
+      2944145,
+      658,
+      0,
+      0,
+      1219,
+      0,
+      0
+    ],
+    [
+      "F6",
+      3,
+      "1b",
+      "Ruhe",
+      932,
+      2946022,
+      2944132,
+      671,
+      0,
+      0,
+      1219,
+      0,
+      0
+    ],
+    [
+      "hall-spheres",
+      1,
+      "87f242df",
+      "Messende",
+      7202,
+      147584,
+      67707,
+      59521,
+      42,
+      1007,
+      18938,
+      0,
+      369
+    ],
+    [
+      "hall-spheres",
+      1,
+      "1b",
+      "Ruhe",
+      2248,
+      147584,
+      82663,
+      43112,
+      0,
+      0,
+      21467,
+      0,
+      342
+    ],
+    [
+      "hall-spheres",
+      2,
+      "87f242df",
+      "Messende",
+      7206,
+      147584,
+      67707,
+      59521,
+      42,
+      1007,
+      18938,
+      0,
+      369
+    ],
+    [
+      "hall-spheres",
+      2,
+      "1b",
+      "Ruhe",
+      2246,
+      147584,
+      82663,
+      43112,
+      0,
+      0,
+      21467,
+      0,
+      342
+    ],
+    [
+      "hall-spheres",
+      3,
+      "87f242df",
+      "Messende",
+      7206,
+      147584,
+      67707,
+      59521,
+      42,
+      1007,
+      18938,
+      0,
+      369
+    ],
+    [
+      "hall-spheres",
+      3,
+      "1b",
+      "Ruhe",
+      2243,
+      147584,
+      82663,
+      43112,
+      0,
+      0,
+      21467,
+      0,
+      342
+    ],
+    [
+      "sphere-burst",
+      1,
+      "87f242df",
+      "Ruhe",
+      633,
+      147584,
+      121054,
+      2379,
+      0,
+      0,
+      24151,
+      0,
+      0
+    ],
+    [
+      "sphere-burst",
+      1,
+      "1b",
+      "Ruhe",
+      632,
+      147584,
+      121615,
+      1518,
+      300,
+      0,
+      24151,
+      0,
+      0
+    ],
+    [
+      "sphere-burst",
+      2,
+      "87f242df",
+      "Ruhe",
+      632,
+      147584,
+      121054,
+      2379,
+      0,
+      0,
+      24151,
+      0,
+      0
+    ],
+    [
+      "sphere-burst",
+      2,
+      "1b",
+      "Ruhe",
+      632,
+      147584,
+      121615,
+      1518,
+      300,
+      0,
+      24151,
+      0,
+      0
+    ],
+    [
+      "sphere-burst",
+      3,
+      "87f242df",
+      "Ruhe",
+      632,
+      147584,
+      121054,
+      2379,
+      0,
+      0,
+      24151,
+      0,
+      0
+    ],
+    [
+      "sphere-burst",
+      3,
+      "1b",
+      "Ruhe",
+      631,
+      147584,
+      121615,
+      1518,
+      300,
+      0,
+      24151,
+      0,
+      0
+    ],
+    [
+      "hall-roof-cuts",
+      1,
+      "87f242df",
+      "Messende",
+      7203,
+      147584,
+      59491,
+      11121,
+      48628,
+      7608,
+      20736,
+      0,
+      0
+    ],
+    [
+      "hall-roof-cuts",
+      1,
+      "1b",
+      "Ruhe",
+      3177,
+      147584,
+      103092,
+      23820,
+      0,
+      0,
+      20672,
+      0,
+      0
+    ],
+    [
+      "hall-roof-cuts",
+      2,
+      "87f242df",
+      "Messende",
+      7202,
+      147584,
+      59491,
+      11121,
+      48628,
+      7608,
+      20736,
+      0,
+      0
+    ],
+    [
+      "hall-roof-cuts",
+      2,
+      "1b",
+      "Ruhe",
+      3176,
+      147584,
+      103092,
+      23820,
+      0,
+      0,
+      20672,
+      0,
+      0
+    ],
+    [
+      "hall-roof-cuts",
+      3,
+      "87f242df",
+      "Messende",
+      7203,
+      147584,
+      59491,
+      11121,
+      48628,
+      7608,
+      20736,
+      0,
+      0
+    ],
+    [
+      "hall-roof-cuts",
+      3,
+      "1b",
+      "Ruhe",
+      3175,
+      147584,
+      103092,
+      23820,
+      0,
+      0,
+      20672,
+      0,
+      0
+    ],
+    [
+      "hall-roof",
+      1,
+      "87f242df",
+      "Ruhe",
+      460,
+      147584,
+      144734,
+      1698,
+      0,
+      0,
+      1152,
+      0,
+      0
+    ],
+    [
+      "hall-roof",
+      1,
+      "1b",
+      "Ruhe",
+      543,
+      147584,
+      144432,
+      2000,
+      0,
+      0,
+      1152,
+      0,
+      0
+    ],
+    [
+      "hall-roof",
+      2,
+      "87f242df",
+      "Ruhe",
+      462,
+      147584,
+      144734,
+      1698,
+      0,
+      0,
+      1152,
+      0,
+      0
+    ],
+    [
+      "hall-roof",
+      2,
+      "1b",
+      "Ruhe",
+      543,
+      147584,
+      144432,
+      2000,
+      0,
+      0,
+      1152,
+      0,
+      0
+    ],
+    [
+      "hall-roof",
+      3,
+      "87f242df",
+      "Ruhe",
+      460,
+      147584,
+      144734,
+      1698,
+      0,
+      0,
+      1152,
+      0,
+      0
+    ],
+    [
+      "hall-roof",
+      3,
+      "1b",
+      "Ruhe",
+      544,
+      147584,
+      144432,
+      2000,
+      0,
+      0,
+      1152,
+      0,
+      0
+    ]
+  ],
+  "metrics": [
+    {
+      "scene": "F1",
+      "repeat": 1,
+      "firstRest": 160,
+      "firstMovement": 48,
+      "packetAndPlanWait": 56,
+      "progress": {
+        "depositSearchesStarted": 549,
+        "depositSearchesDiscarded": 186,
+        "depositDiscardedWorkUnits": 1909,
+        "retirementPreparationsStarted": 1,
+        "retirementPreparationsDiscarded": 0,
+        "retirementDiscardedWorkUnits": 0,
+        "looseColliderTileChanges": 244,
+        "looseSleepingBodiesWoken": 0,
+        "looseAwakeSleepTimersReset": 0,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 0,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 85029,
+        "discarded": 1909,
+        "sleepAge": 13,
+        "discardedShare": 0.02245116372061297,
+        "emergencyCells": 0,
+        "residualP999Ms": 0.005000010132789612,
+        "residualMaxMs": 0.005000010132789612
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 114,
+          "units": 31316,
+          "ms": 39.73500007390976,
+          "medianMsPer1000": 1.4683544258528118,
+          "p99MsPer1000": 6.5306120989274
+        },
+        "totalMaxMs": 9.759999990463257,
+        "ownP999Ms": 9.74499998986721,
+        "ownMaxMs": 9.74499998986721,
+        "worstSecondMeanMs": 1.5708333340783913,
+        "worstSecond": {
+          "totalMs": 94.25000004470348,
+          "firstStep": 30,
+          "lastStep": 89
+        },
+        "frameSamples": 2365,
+        "frameP95Ms": 4.35498046875,
+        "frameMaxMs": 87.7099609375,
+        "projectionSamples": 632,
+        "largestProjections": [
+          {
+            "step": 117,
+            "coreMs": 7.965000003576279,
+            "projectionMs": 0.655029296875,
+            "coreAndProjectionMs": 8.620029300451279
+          },
+          {
+            "step": 51,
+            "coreMs": 2.989999994635582,
+            "projectionMs": 0.594970703125,
+            "coreAndProjectionMs": 3.584970697760582
+          },
+          {
+            "step": 328,
+            "coreMs": 0.16499999165534973,
+            "projectionMs": 0.360107421875,
+            "coreAndProjectionMs": 0.5251074135303497
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 116,
+            "coreMs": 9.759999990463257,
+            "projectionMs": 0.0400390625,
+            "coreAndProjectionMs": 9.800039052963257
+          },
+          {
+            "step": 117,
+            "coreMs": 7.965000003576279,
+            "projectionMs": 0.655029296875,
+            "coreAndProjectionMs": 8.620029300451279
+          },
+          {
+            "step": 30,
+            "coreMs": 7.590000003576279,
+            "projectionMs": 0.074951171875,
+            "coreAndProjectionMs": 7.664951175451279
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": false,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 10,
+        "maxPercent": 29.66710182767624,
+        "above15Percent": true
+      },
+      "endHash": "1d8c64595559d2db",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F1\\simd-6t-1.json"
+    },
+    {
+      "scene": "F1",
+      "repeat": 2,
+      "firstRest": 160,
+      "firstMovement": 48,
+      "packetAndPlanWait": 56,
+      "progress": {
+        "depositSearchesStarted": 549,
+        "depositSearchesDiscarded": 186,
+        "depositDiscardedWorkUnits": 1909,
+        "retirementPreparationsStarted": 1,
+        "retirementPreparationsDiscarded": 0,
+        "retirementDiscardedWorkUnits": 0,
+        "looseColliderTileChanges": 244,
+        "looseSleepingBodiesWoken": 0,
+        "looseAwakeSleepTimersReset": 0,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 0,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 85029,
+        "discarded": 1909,
+        "sleepAge": 13,
+        "discardedShare": 0.02245116372061297,
+        "emergencyCells": 0,
+        "residualP999Ms": 0.009999990463256836,
+        "residualMaxMs": 0.009999990463256836
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 114,
+          "units": 31316,
+          "ms": 41.41499996185303,
+          "medianMsPer1000": 1.4999985694885254,
+          "p99MsPer1000": 6.2499990065892534
+        },
+        "totalMaxMs": 10.254999995231628,
+        "ownP999Ms": 10.200000017881393,
+        "ownMaxMs": 10.200000017881393,
+        "worstSecondMeanMs": 1.7626666689912478,
+        "worstSecond": {
+          "totalMs": 105.76000013947487,
+          "firstStep": 30,
+          "lastStep": 89
+        },
+        "frameSamples": 2370,
+        "frameP95Ms": 4.324951171875,
+        "frameMaxMs": 96.840087890625,
+        "projectionSamples": 632,
+        "largestProjections": [
+          {
+            "step": 117,
+            "coreMs": 8.050000011920929,
+            "projectionMs": 0.869873046875,
+            "coreAndProjectionMs": 8.919873058795929
+          },
+          {
+            "step": 6,
+            "coreMs": 0.05500000715255737,
+            "projectionMs": 0.405029296875,
+            "coreAndProjectionMs": 0.4600293040275574
+          },
+          {
+            "step": 1,
+            "coreMs": 3.134999990463257,
+            "projectionMs": 0.344970703125,
+            "coreAndProjectionMs": 3.479970693588257
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 30,
+            "coreMs": 10.254999995231628,
+            "projectionMs": 0.10498046875,
+            "coreAndProjectionMs": 10.359980463981628
+          },
+          {
+            "step": 117,
+            "coreMs": 8.050000011920929,
+            "projectionMs": 0.869873046875,
+            "coreAndProjectionMs": 8.919873058795929
+          },
+          {
+            "step": 116,
+            "coreMs": 8.349999994039536,
+            "projectionMs": 0.054931640625,
+            "coreAndProjectionMs": 8.404931634664536
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": false,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 9,
+        "maxPercent": 22.911927201819953,
+        "above15Percent": true
+      },
+      "endHash": "1d8c64595559d2db",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F1\\simd-6t-2.json"
+    },
+    {
+      "scene": "F1",
+      "repeat": 3,
+      "firstRest": 160,
+      "firstMovement": 48,
+      "packetAndPlanWait": 56,
+      "progress": {
+        "depositSearchesStarted": 549,
+        "depositSearchesDiscarded": 186,
+        "depositDiscardedWorkUnits": 1909,
+        "retirementPreparationsStarted": 1,
+        "retirementPreparationsDiscarded": 0,
+        "retirementDiscardedWorkUnits": 0,
+        "looseColliderTileChanges": 244,
+        "looseSleepingBodiesWoken": 0,
+        "looseAwakeSleepTimersReset": 0,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 0,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 85029,
+        "discarded": 1909,
+        "sleepAge": 13,
+        "discardedShare": 0.02245116372061297,
+        "emergencyCells": 0,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.005000025033950806
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 114,
+          "units": 31316,
+          "ms": 39.10499969124794,
+          "medianMsPer1000": 1.4527027268667478,
+          "p99MsPer1000": 4.99999964678729
+        },
+        "totalMaxMs": 7.844999998807907,
+        "ownP999Ms": 7.810000002384186,
+        "ownMaxMs": 7.810000002384186,
+        "worstSecondMeanMs": 1.6137500007947285,
+        "worstSecond": {
+          "totalMs": 96.82500004768372,
+          "firstStep": 30,
+          "lastStep": 89
+        },
+        "frameSamples": 2367,
+        "frameP95Ms": 4.309814453125,
+        "frameMaxMs": 88.929931640625,
+        "projectionSamples": 632,
+        "largestProjections": [
+          {
+            "step": 510,
+            "coreMs": 0.030000001192092896,
+            "projectionMs": 0.205078125,
+            "coreAndProjectionMs": 0.2350781261920929
+          },
+          {
+            "step": 1,
+            "coreMs": 2.6399999856948853,
+            "projectionMs": 0.195068359375,
+            "coreAndProjectionMs": 2.8350683450698853
+          },
+          {
+            "step": 61,
+            "coreMs": 1.0350000262260437,
+            "projectionMs": 0.18505859375,
+            "coreAndProjectionMs": 1.2200586199760437
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 30,
+            "coreMs": 7.844999998807907,
+            "projectionMs": 0.10498046875,
+            "coreAndProjectionMs": 7.949980467557907
+          },
+          {
+            "step": 116,
+            "coreMs": 7.66499999165535,
+            "projectionMs": 0.050048828125,
+            "coreAndProjectionMs": 7.71504881978035
+          },
+          {
+            "step": 117,
+            "coreMs": 5.33500000834465,
+            "projectionMs": 0.16015625,
+            "coreAndProjectionMs": 5.49515625834465
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": true,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 9,
+        "maxPercent": 15.384615384615385,
+        "above15Percent": true
+      },
+      "endHash": "1d8c64595559d2db",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F1\\simd-6t-3.json"
+    },
+    {
+      "scene": "F2",
+      "repeat": 1,
+      "firstRest": 588,
+      "firstMovement": 106,
+      "packetAndPlanWait": 120,
+      "progress": {
+        "depositSearchesStarted": 4476,
+        "depositSearchesDiscarded": 4050,
+        "depositDiscardedWorkUnits": 41919,
+        "retirementPreparationsStarted": 13,
+        "retirementPreparationsDiscarded": 0,
+        "retirementDiscardedWorkUnits": 0,
+        "looseColliderTileChanges": 337,
+        "looseSleepingBodiesWoken": 4,
+        "looseAwakeSleepTimersReset": 4,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 0,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 780506,
+        "discarded": 41919,
+        "sleepAge": 14,
+        "discardedShare": 0.05370746669468268,
+        "emergencyCells": 36,
+        "residualP999Ms": 0.005000010132789612,
+        "residualMaxMs": 0.005000010132789612
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 444,
+          "units": 274304,
+          "ms": 279.71999983489513,
+          "medianMsPer1000": 1.2320916683421095,
+          "p99MsPer1000": 9.999990463256836
+        },
+        "totalMaxMs": 7.96000000834465,
+        "ownP999Ms": 7.9000000059604645,
+        "ownMaxMs": 7.9000000059604645,
+        "worstSecondMeanMs": 2.994833333293597,
+        "worstSecond": {
+          "totalMs": 179.6899999976158,
+          "firstStep": 270,
+          "lastStep": 329
+        },
+        "frameSamples": 3540,
+        "frameP95Ms": 4.389892578125,
+        "frameMaxMs": 86.72509765625,
+        "projectionSamples": 932,
+        "largestProjections": [
+          {
+            "step": 569,
+            "coreMs": 1.3800000101327896,
+            "projectionMs": 0.400146484375,
+            "coreAndProjectionMs": 1.7801464945077896
+          },
+          {
+            "step": 221,
+            "coreMs": 2.689999997615814,
+            "projectionMs": 0.3349609375,
+            "coreAndProjectionMs": 3.024960935115814
+          },
+          {
+            "step": 250,
+            "coreMs": 1.165000006556511,
+            "projectionMs": 0.324951171875,
+            "coreAndProjectionMs": 1.489951178431511
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 105,
+            "coreMs": 7.96000000834465,
+            "projectionMs": 0.070068359375,
+            "coreAndProjectionMs": 8.03006836771965
+          },
+          {
+            "step": 103,
+            "coreMs": 7.635000005364418,
+            "projectionMs": 0.295166015625,
+            "coreAndProjectionMs": 7.930166020989418
+          },
+          {
+            "step": 102,
+            "coreMs": 7.125,
+            "projectionMs": 0.0400390625,
+            "coreAndProjectionMs": 7.1650390625
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": true,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 13,
+        "maxPercent": 24.132390745501286,
+        "above15Percent": true
+      },
+      "endHash": "854939e707140a8d",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F2\\simd-6t-1.json"
+    },
+    {
+      "scene": "F2",
+      "repeat": 2,
+      "firstRest": 588,
+      "firstMovement": 106,
+      "packetAndPlanWait": 120,
+      "progress": {
+        "depositSearchesStarted": 4476,
+        "depositSearchesDiscarded": 4050,
+        "depositDiscardedWorkUnits": 41919,
+        "retirementPreparationsStarted": 13,
+        "retirementPreparationsDiscarded": 0,
+        "retirementDiscardedWorkUnits": 0,
+        "looseColliderTileChanges": 337,
+        "looseSleepingBodiesWoken": 4,
+        "looseAwakeSleepTimersReset": 4,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 0,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 780506,
+        "discarded": 41919,
+        "sleepAge": 14,
+        "discardedShare": 0.05370746669468268,
+        "emergencyCells": 36,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.005000025033950806
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 444,
+          "units": 274304,
+          "ms": 292.94500052928925,
+          "medianMsPer1000": 1.232876761318886,
+          "p99MsPer1000": 10.500001907348633
+        },
+        "totalMaxMs": 7.819999992847443,
+        "ownP999Ms": 7.759999990463257,
+        "ownMaxMs": 7.759999990463257,
+        "worstSecondMeanMs": 3.089666669567426,
+        "worstSecond": {
+          "totalMs": 185.38000017404556,
+          "firstStep": 269,
+          "lastStep": 328
+        },
+        "frameSamples": 3538,
+        "frameP95Ms": 4.409912109375,
+        "frameMaxMs": 81.844970703125,
+        "projectionSamples": 932,
+        "largestProjections": [
+          {
+            "step": 801,
+            "coreMs": 0.04499998688697815,
+            "projectionMs": 0.6650390625,
+            "coreAndProjectionMs": 0.7100390493869781
+          },
+          {
+            "step": 569,
+            "coreMs": 2.064999997615814,
+            "projectionMs": 0.4951171875,
+            "coreAndProjectionMs": 2.560117185115814
+          },
+          {
+            "step": 167,
+            "coreMs": 2.6149999797344208,
+            "projectionMs": 0.375,
+            "coreAndProjectionMs": 2.9899999797344208
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 105,
+            "coreMs": 7.819999992847443,
+            "projectionMs": 0.094970703125,
+            "coreAndProjectionMs": 7.914970695972443
+          },
+          {
+            "step": 97,
+            "coreMs": 7.550000011920929,
+            "projectionMs": 0.06982421875,
+            "coreAndProjectionMs": 7.619824230670929
+          },
+          {
+            "step": 104,
+            "coreMs": 7.355000019073486,
+            "projectionMs": 0.059814453125,
+            "coreAndProjectionMs": 7.414814472198486
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": true,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 14,
+        "maxPercent": 26.58808120497708,
+        "above15Percent": true
+      },
+      "endHash": "854939e707140a8d",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F2\\simd-6t-2.json"
+    },
+    {
+      "scene": "F2",
+      "repeat": 3,
+      "firstRest": 588,
+      "firstMovement": 106,
+      "packetAndPlanWait": 120,
+      "progress": {
+        "depositSearchesStarted": 4476,
+        "depositSearchesDiscarded": 4050,
+        "depositDiscardedWorkUnits": 41919,
+        "retirementPreparationsStarted": 13,
+        "retirementPreparationsDiscarded": 0,
+        "retirementDiscardedWorkUnits": 0,
+        "looseColliderTileChanges": 337,
+        "looseSleepingBodiesWoken": 4,
+        "looseAwakeSleepTimersReset": 4,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 0,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 780506,
+        "discarded": 41919,
+        "sleepAge": 14,
+        "discardedShare": 0.05370746669468268,
+        "emergencyCells": 36,
+        "residualP999Ms": 0.009999990463256836,
+        "residualMaxMs": 0.009999990463256836
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 444,
+          "units": 274304,
+          "ms": 307.13500049710274,
+          "medianMsPer1000": 1.2862318991750912,
+          "p99MsPer1000": 10.000020265579224
+        },
+        "totalMaxMs": 9.685000002384186,
+        "ownP999Ms": 9.620000004768372,
+        "ownMaxMs": 9.620000004768372,
+        "worstSecondMeanMs": 3.2217499991257985,
+        "worstSecond": {
+          "totalMs": 193.3049999475479,
+          "firstStep": 269,
+          "lastStep": 328
+        },
+        "frameSamples": 3514,
+        "frameP95Ms": 4.489990234375,
+        "frameMaxMs": 81.614990234375,
+        "projectionSamples": 932,
+        "largestProjections": [
+          {
+            "step": 569,
+            "coreMs": 1.3650000095367432,
+            "projectionMs": 0.419921875,
+            "coreAndProjectionMs": 1.7849218845367432
+          },
+          {
+            "step": 1,
+            "coreMs": 3.600000023841858,
+            "projectionMs": 0.294921875,
+            "coreAndProjectionMs": 3.894921898841858
+          },
+          {
+            "step": 62,
+            "coreMs": 0.27000001072883606,
+            "projectionMs": 0.260009765625,
+            "coreAndProjectionMs": 0.5300097763538361
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 105,
+            "coreMs": 9.685000002384186,
+            "projectionMs": 0.09521484375,
+            "coreAndProjectionMs": 9.780214846134186
+          },
+          {
+            "step": 239,
+            "coreMs": 9.485000014305115,
+            "projectionMs": 0.050048828125,
+            "coreAndProjectionMs": 9.535048842430115
+          },
+          {
+            "step": 104,
+            "coreMs": 8.525000005960464,
+            "projectionMs": 0.054931640625,
+            "coreAndProjectionMs": 8.579931646585464
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": false,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 13,
+        "maxPercent": 26.41631595985756,
+        "above15Percent": true
+      },
+      "endHash": "854939e707140a8d",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F2\\simd-6t-3.json"
+    },
+    {
+      "scene": "F3",
+      "repeat": 1,
+      "firstRest": 274,
+      "firstMovement": 40,
+      "packetAndPlanWait": 120,
+      "progress": {
+        "depositSearchesStarted": 1634,
+        "depositSearchesDiscarded": 1529,
+        "depositDiscardedWorkUnits": 15510,
+        "retirementPreparationsStarted": 9,
+        "retirementPreparationsDiscarded": 0,
+        "retirementDiscardedWorkUnits": 0,
+        "looseColliderTileChanges": 88,
+        "looseSleepingBodiesWoken": 0,
+        "looseAwakeSleepTimersReset": 0,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 0,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 127893,
+        "discarded": 15510,
+        "sleepAge": 12,
+        "discardedShare": 0.12127325185897586,
+        "emergencyCells": 6,
+        "residualP999Ms": 0.07000000774860382,
+        "residualMaxMs": 0.07000000774860382
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 198,
+          "units": 56849,
+          "ms": 68.60000012814999,
+          "medianMsPer1000": 1.3031915939868766,
+          "p99MsPer1000": 35.00001132488251
+        },
+        "totalMaxMs": 6.4000000059604645,
+        "ownP999Ms": 6.355000004172325,
+        "ownMaxMs": 6.355000004172325,
+        "worstSecondMeanMs": 1.0874166667461396,
+        "worstSecond": {
+          "totalMs": 65.24500000476837,
+          "firstStep": 143,
+          "lastStep": 202
+        },
+        "frameSamples": 3558,
+        "frameP95Ms": 4.35009765625,
+        "frameMaxMs": 84.76513671875,
+        "projectionSamples": 932,
+        "largestProjections": [
+          {
+            "step": 510,
+            "coreMs": 0.05499999225139618,
+            "projectionMs": 0.2548828125,
+            "coreAndProjectionMs": 0.3098828047513962
+          },
+          {
+            "step": 61,
+            "coreMs": 0.4599999934434891,
+            "projectionMs": 0.239990234375,
+            "coreAndProjectionMs": 0.6999902278184891
+          },
+          {
+            "step": 1,
+            "coreMs": 3.730000004172325,
+            "projectionMs": 0.235107421875,
+            "coreAndProjectionMs": 3.965107426047325
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 30,
+            "coreMs": 6.4000000059604645,
+            "projectionMs": 0.090087890625,
+            "coreAndProjectionMs": 6.4900878965854645
+          },
+          {
+            "step": 151,
+            "coreMs": 5.965000003576279,
+            "projectionMs": 0.130126953125,
+            "coreAndProjectionMs": 6.095126956701279
+          },
+          {
+            "step": 152,
+            "coreMs": 3.9650000035762787,
+            "projectionMs": 0.094970703125,
+            "coreAndProjectionMs": 4.059970706701279
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": false,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": true,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 13,
+        "maxPercent": 33.08221421552571,
+        "above15Percent": true
+      },
+      "endHash": "7e035bdf7ad5f745",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F3\\simd-6t-1.json"
+    },
+    {
+      "scene": "F3",
+      "repeat": 2,
+      "firstRest": 274,
+      "firstMovement": 40,
+      "packetAndPlanWait": 120,
+      "progress": {
+        "depositSearchesStarted": 1634,
+        "depositSearchesDiscarded": 1529,
+        "depositDiscardedWorkUnits": 15510,
+        "retirementPreparationsStarted": 9,
+        "retirementPreparationsDiscarded": 0,
+        "retirementDiscardedWorkUnits": 0,
+        "looseColliderTileChanges": 88,
+        "looseSleepingBodiesWoken": 0,
+        "looseAwakeSleepTimersReset": 0,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 0,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 127893,
+        "discarded": 15510,
+        "sleepAge": 12,
+        "discardedShare": 0.12127325185897586,
+        "emergencyCells": 6,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.005000025033950806
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 198,
+          "units": 56849,
+          "ms": 71.07000023126602,
+          "medianMsPer1000": 1.3188976119822404,
+          "p99MsPer1000": 24.99997615814209
+        },
+        "totalMaxMs": 6.090000003576279,
+        "ownP999Ms": 6.055000007152557,
+        "ownMaxMs": 6.055000007152557,
+        "worstSecondMeanMs": 1.17650000055631,
+        "worstSecond": {
+          "totalMs": 70.5900000333786,
+          "firstStep": 105,
+          "lastStep": 164
+        },
+        "frameSamples": 3563,
+        "frameP95Ms": 4.31982421875,
+        "frameMaxMs": 89.130126953125,
+        "projectionSamples": 932,
+        "largestProjections": [
+          {
+            "step": 343,
+            "coreMs": 0.04499998688697815,
+            "projectionMs": 0.275146484375,
+            "coreAndProjectionMs": 0.32014647126197815
+          },
+          {
+            "step": 61,
+            "coreMs": 0.5,
+            "projectionMs": 0.22998046875,
+            "coreAndProjectionMs": 0.72998046875
+          },
+          {
+            "step": 256,
+            "coreMs": 2.240000009536743,
+            "projectionMs": 0.2099609375,
+            "coreAndProjectionMs": 2.449960947036743
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 30,
+            "coreMs": 6.090000003576279,
+            "projectionMs": 0.119873046875,
+            "coreAndProjectionMs": 6.209873050451279
+          },
+          {
+            "step": 151,
+            "coreMs": 5.435000002384186,
+            "projectionMs": 0.110107421875,
+            "coreAndProjectionMs": 5.545107424259186
+          },
+          {
+            "step": 32,
+            "coreMs": 3.7549999952316284,
+            "projectionMs": 0.039794921875,
+            "coreAndProjectionMs": 3.7947949171066284
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": false,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": true,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 13,
+        "maxPercent": 24.821080026024724,
+        "above15Percent": true
+      },
+      "endHash": "7e035bdf7ad5f745",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F3\\simd-6t-2.json"
+    },
+    {
+      "scene": "F3",
+      "repeat": 3,
+      "firstRest": 274,
+      "firstMovement": 40,
+      "packetAndPlanWait": 120,
+      "progress": {
+        "depositSearchesStarted": 1634,
+        "depositSearchesDiscarded": 1529,
+        "depositDiscardedWorkUnits": 15510,
+        "retirementPreparationsStarted": 9,
+        "retirementPreparationsDiscarded": 0,
+        "retirementDiscardedWorkUnits": 0,
+        "looseColliderTileChanges": 88,
+        "looseSleepingBodiesWoken": 0,
+        "looseAwakeSleepTimersReset": 0,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 0,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 127893,
+        "discarded": 15510,
+        "sleepAge": 12,
+        "discardedShare": 0.12127325185897586,
+        "emergencyCells": 6,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.005000025033950806
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 198,
+          "units": 56849,
+          "ms": 65.03999975323677,
+          "medianMsPer1000": 1.1907114459591892,
+          "p99MsPer1000": 30.000001192092896
+        },
+        "totalMaxMs": 5.965000003576279,
+        "ownP999Ms": 5.919999986886978,
+        "ownMaxMs": 5.919999986886978,
+        "worstSecondMeanMs": 1.0678333337108294,
+        "worstSecond": {
+          "totalMs": 64.07000002264977,
+          "firstStep": 123,
+          "lastStep": 182
+        },
+        "frameSamples": 3569,
+        "frameP95Ms": 4.31005859375,
+        "frameMaxMs": 81.550048828125,
+        "projectionSamples": 932,
+        "largestProjections": [
+          {
+            "step": 333,
+            "coreMs": 0.04999998211860657,
+            "projectionMs": 0.344970703125,
+            "coreAndProjectionMs": 0.39497068524360657
+          },
+          {
+            "step": 510,
+            "coreMs": 0.050000011920928955,
+            "projectionMs": 0.304931640625,
+            "coreAndProjectionMs": 0.35493165254592896
+          },
+          {
+            "step": 644,
+            "coreMs": 0.04999998211860657,
+            "projectionMs": 0.280029296875,
+            "coreAndProjectionMs": 0.33002927899360657
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 30,
+            "coreMs": 5.96000000834465,
+            "projectionMs": 0.090087890625,
+            "coreAndProjectionMs": 6.05008789896965
+          },
+          {
+            "step": 151,
+            "coreMs": 5.965000003576279,
+            "projectionMs": 0.074951171875,
+            "coreAndProjectionMs": 6.039951175451279
+          },
+          {
+            "step": 152,
+            "coreMs": 4.155000001192093,
+            "projectionMs": 0.115234375,
+            "coreAndProjectionMs": 4.270234376192093
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": false,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": true,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 13,
+        "maxPercent": 20.36434612882238,
+        "above15Percent": true
+      },
+      "endHash": "7e035bdf7ad5f745",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F3\\simd-6t-3.json"
+    },
+    {
+      "scene": "F4",
+      "repeat": 1,
+      "firstRest": null,
+      "firstMovement": 60,
+      "packetAndPlanWait": 6705,
+      "progress": {
+        "depositSearchesStarted": 71474,
+        "depositSearchesDiscarded": 21950,
+        "depositDiscardedWorkUnits": 337693,
+        "retirementPreparationsStarted": 107,
+        "retirementPreparationsDiscarded": 62,
+        "retirementDiscardedWorkUnits": 19766151,
+        "looseColliderTileChanges": 55292,
+        "looseSleepingBodiesWoken": 552,
+        "looseAwakeSleepTimersReset": 27,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 34,
+          "neighborMovedOrWoken": 28,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 37820798,
+        "discarded": 20103844,
+        "sleepAge": 1038,
+        "discardedShare": 0.5315552569779199,
+        "emergencyCells": 21312,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.02000001072883606
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 7148,
+          "units": 11543492,
+          "ms": 21211.769995585084,
+          "medianMsPer1000": 1.856410258855575,
+          "p99MsPer1000": 3.0508475788569047
+        },
+        "totalMaxMs": 41.37000000476837,
+        "ownP999Ms": 16.299999982118607,
+        "ownMaxMs": 35.20500001311302,
+        "worstSecondMeanMs": 11.490166667600473,
+        "worstSecond": {
+          "totalMs": 689.4100000560284,
+          "firstStep": 1047,
+          "lastStep": 1106
+        },
+        "frameSamples": 22049,
+        "frameP95Ms": 14.16015625,
+        "frameMaxMs": 159.7900390625,
+        "projectionSamples": 7206,
+        "largestProjections": [
+          {
+            "step": 1222,
+            "coreMs": 12.620000004768372,
+            "projectionMs": 2.054931640625,
+            "coreAndProjectionMs": 14.674931645393372
+          },
+          {
+            "step": 4431,
+            "coreMs": 12.700000017881393,
+            "projectionMs": 1.764892578125,
+            "coreAndProjectionMs": 14.464892596006393
+          },
+          {
+            "step": 1321,
+            "coreMs": 13.4549999833107,
+            "projectionMs": 1.72509765625,
+            "coreAndProjectionMs": 15.1800976395607
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 5709,
+            "coreMs": 41.37000000476837,
+            "projectionMs": 0.22509765625,
+            "coreAndProjectionMs": 41.59509766101837
+          },
+          {
+            "step": 1515,
+            "coreMs": 21.469999998807907,
+            "projectionMs": 1.295166015625,
+            "coreAndProjectionMs": 22.765166014432907
+          },
+          {
+            "step": 1063,
+            "coreMs": 20.680000007152557,
+            "projectionMs": 1.324951171875,
+            "coreAndProjectionMs": 22.004951179027557
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": false,
+        "restDeadline": false,
+        "phaseResidual": true,
+        "discardedWork": false,
+        "sleepAge": false,
+        "floor": true,
+        "stepContract": true,
+        "overall": false,
+        "ownP999": false,
+        "ownMax": false,
+        "worstSecond": false,
+        "frames": true,
+        "release": null,
+        "wait": false,
+        "movement": true,
+        "pictures": false
+      },
+      "backgroundCpu": {
+        "samples": 84,
+        "maxPercent": 44.19889502762431,
+        "above15Percent": true
+      },
+      "endHash": "1dab588947abee59",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F4\\simd-6t-1.json"
+    },
+    {
+      "scene": "F4",
+      "repeat": 2,
+      "firstRest": null,
+      "firstMovement": 60,
+      "packetAndPlanWait": 6703,
+      "progress": {
+        "depositSearchesStarted": 71472,
+        "depositSearchesDiscarded": 21950,
+        "depositDiscardedWorkUnits": 337693,
+        "retirementPreparationsStarted": 107,
+        "retirementPreparationsDiscarded": 62,
+        "retirementDiscardedWorkUnits": 19766151,
+        "looseColliderTileChanges": 55289,
+        "looseSleepingBodiesWoken": 552,
+        "looseAwakeSleepTimersReset": 27,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 34,
+          "neighborMovedOrWoken": 28,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 37808834,
+        "discarded": 20103844,
+        "sleepAge": 1036,
+        "discardedShare": 0.531723459125981,
+        "emergencyCells": 21309,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.005000025033950806
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 7146,
+          "units": 11541542,
+          "ms": 20955.80500110984,
+          "medianMsPer1000": 1.8512820586180077,
+          "p99MsPer1000": 2.9642856850916024
+        },
+        "totalMaxMs": 30.4200000166893,
+        "ownP999Ms": 14.180000007152557,
+        "ownMaxMs": 29.680000007152557,
+        "worstSecondMeanMs": 10.581499998768171,
+        "worstSecond": {
+          "totalMs": 634.8899999260902,
+          "firstStep": 1047,
+          "lastStep": 1106
+        },
+        "frameSamples": 21991,
+        "frameP95Ms": 14.115234375,
+        "frameMaxMs": 95.5400390625,
+        "projectionSamples": 7204,
+        "largestProjections": [
+          {
+            "step": 6031,
+            "coreMs": 14.400000005960464,
+            "projectionMs": 2.794921875,
+            "coreAndProjectionMs": 17.194921880960464
+          },
+          {
+            "step": 3454,
+            "coreMs": 15.780000001192093,
+            "projectionMs": 1.909912109375,
+            "coreAndProjectionMs": 17.689912110567093
+          },
+          {
+            "step": 1221,
+            "coreMs": 14.125,
+            "projectionMs": 1.89501953125,
+            "coreAndProjectionMs": 16.02001953125
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 3891,
+            "coreMs": 30.4200000166893,
+            "projectionMs": 0.06005859375,
+            "coreAndProjectionMs": 30.4800586104393
+          },
+          {
+            "step": 1049,
+            "coreMs": 20.359999984502792,
+            "projectionMs": 1.070068359375,
+            "coreAndProjectionMs": 21.430068343877792
+          },
+          {
+            "step": 1508,
+            "coreMs": 19.875,
+            "projectionMs": 0.369873046875,
+            "coreAndProjectionMs": 20.244873046875
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": false,
+        "restDeadline": false,
+        "phaseResidual": true,
+        "discardedWork": false,
+        "sleepAge": false,
+        "floor": true,
+        "stepContract": true,
+        "overall": false,
+        "ownP999": false,
+        "ownMax": false,
+        "worstSecond": false,
+        "frames": true,
+        "release": null,
+        "wait": false,
+        "movement": true,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 83,
+        "maxPercent": 25.780234070221066,
+        "above15Percent": true
+      },
+      "endHash": "e17247d4ade5fc31",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F4\\simd-6t-2.json"
+    },
+    {
+      "scene": "F4",
+      "repeat": 3,
+      "firstRest": null,
+      "firstMovement": 60,
+      "packetAndPlanWait": 6706,
+      "progress": {
+        "depositSearchesStarted": 71474,
+        "depositSearchesDiscarded": 21950,
+        "depositDiscardedWorkUnits": 337693,
+        "retirementPreparationsStarted": 107,
+        "retirementPreparationsDiscarded": 62,
+        "retirementDiscardedWorkUnits": 19766151,
+        "looseColliderTileChanges": 55297,
+        "looseSleepingBodiesWoken": 552,
+        "looseAwakeSleepTimersReset": 27,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 34,
+          "neighborMovedOrWoken": 28,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 37826780,
+        "discarded": 20103844,
+        "sleepAge": 1039,
+        "discardedShare": 0.5314711958036079,
+        "emergencyCells": 21312,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.009999990463256836
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 7149,
+          "units": 11544467,
+          "ms": 20465.905000805855,
+          "medianMsPer1000": 1.794871794871795,
+          "p99MsPer1000": 2.978947350853368
+        },
+        "totalMaxMs": 29.9200000166893,
+        "ownP999Ms": 14.684999972581863,
+        "ownMaxMs": 29.240000039339066,
+        "worstSecondMeanMs": 9.902333334088326,
+        "worstSecond": {
+          "totalMs": 594.1400000452995,
+          "firstStep": 1063,
+          "lastStep": 1122
+        },
+        "frameSamples": 22242,
+        "frameP95Ms": 13.735107421875,
+        "frameMaxMs": 89.9951171875,
+        "projectionSamples": 7207,
+        "largestProjections": [
+          {
+            "step": 3454,
+            "coreMs": 16.049999982118607,
+            "projectionMs": 1.619873046875,
+            "coreAndProjectionMs": 17.669873028993607
+          },
+          {
+            "step": 1891,
+            "coreMs": 13.479999989271164,
+            "projectionMs": 1.505126953125,
+            "coreAndProjectionMs": 14.985126942396164
+          },
+          {
+            "step": 1021,
+            "coreMs": 14.014999985694885,
+            "projectionMs": 1.489990234375,
+            "coreAndProjectionMs": 15.504990220069885
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 3891,
+            "coreMs": 29.9200000166893,
+            "projectionMs": 0.139892578125,
+            "coreAndProjectionMs": 30.0598925948143
+          },
+          {
+            "step": 7086,
+            "coreMs": 27.96500000357628,
+            "projectionMs": 0.079833984375,
+            "coreAndProjectionMs": 28.04483398795128
+          },
+          {
+            "step": 4298,
+            "coreMs": 23.51000002026558,
+            "projectionMs": 0.655029296875,
+            "coreAndProjectionMs": 24.16502931714058
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": false,
+        "restDeadline": false,
+        "phaseResidual": true,
+        "discardedWork": false,
+        "sleepAge": false,
+        "floor": true,
+        "stepContract": true,
+        "overall": false,
+        "ownP999": false,
+        "ownMax": false,
+        "worstSecond": false,
+        "frames": true,
+        "release": null,
+        "wait": false,
+        "movement": true,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 83,
+        "maxPercent": 31.495296788842037,
+        "above15Percent": true
+      },
+      "endHash": "bb7e534d2d8b1a85",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F4\\simd-6t-3.json"
+    },
+    {
+      "scene": "F5",
+      "repeat": 1,
+      "firstRest": 519,
+      "firstMovement": 56,
+      "packetAndPlanWait": 126,
+      "progress": {
+        "depositSearchesStarted": 4040,
+        "depositSearchesDiscarded": 2457,
+        "depositDiscardedWorkUnits": 31220,
+        "retirementPreparationsStarted": 4,
+        "retirementPreparationsDiscarded": 0,
+        "retirementDiscardedWorkUnits": 0,
+        "looseColliderTileChanges": 1323,
+        "looseSleepingBodiesWoken": 0,
+        "looseAwakeSleepTimersReset": 7,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 0,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 726194,
+        "discarded": 31220,
+        "sleepAge": 20,
+        "discardedShare": 0.04299126679647587,
+        "emergencyCells": 21,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.005000025033950806
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 450,
+          "units": 457008,
+          "ms": 790.6999997496605,
+          "medianMsPer1000": 1.7414247926747264,
+          "p99MsPer1000": 3.3734936312020545
+        },
+        "totalMaxMs": 9.425000011920929,
+        "ownP999Ms": 8.149999976158142,
+        "ownMaxMs": 8.149999976158142,
+        "worstSecondMeanMs": 4.027000001072883,
+        "worstSecond": {
+          "totalMs": 241.62000006437302,
+          "firstStep": 133,
+          "lastStep": 192
+        },
+        "frameSamples": 3435,
+        "frameP95Ms": 7.01513671875,
+        "frameMaxMs": 91.840087890625,
+        "projectionSamples": 932,
+        "largestProjections": [
+          {
+            "step": 472,
+            "coreMs": 9.425000011920929,
+            "projectionMs": 0.280029296875,
+            "coreAndProjectionMs": 9.705029308795929
+          },
+          {
+            "step": 491,
+            "coreMs": 0.8649999797344208,
+            "projectionMs": 0.22998046875,
+            "coreAndProjectionMs": 1.0949804484844208
+          },
+          {
+            "step": 438,
+            "coreMs": 2.969999998807907,
+            "projectionMs": 0.22509765625,
+            "coreAndProjectionMs": 3.195097655057907
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 472,
+            "coreMs": 9.425000011920929,
+            "projectionMs": 0.280029296875,
+            "coreAndProjectionMs": 9.705029308795929
+          },
+          {
+            "step": 136,
+            "coreMs": 9.219999998807907,
+            "projectionMs": 0.155029296875,
+            "coreAndProjectionMs": 9.375029295682907
+          },
+          {
+            "step": 137,
+            "coreMs": 8.870000004768372,
+            "projectionMs": 0.139892578125,
+            "coreAndProjectionMs": 9.009892582893372
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": false,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 13,
+        "maxPercent": 24.03252032520325,
+        "above15Percent": true
+      },
+      "endHash": "5b9538a8b94b3d5d",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F5\\simd-6t-1.json"
+    },
+    {
+      "scene": "F5",
+      "repeat": 2,
+      "firstRest": 519,
+      "firstMovement": 56,
+      "packetAndPlanWait": 126,
+      "progress": {
+        "depositSearchesStarted": 4040,
+        "depositSearchesDiscarded": 2457,
+        "depositDiscardedWorkUnits": 31220,
+        "retirementPreparationsStarted": 4,
+        "retirementPreparationsDiscarded": 0,
+        "retirementDiscardedWorkUnits": 0,
+        "looseColliderTileChanges": 1323,
+        "looseSleepingBodiesWoken": 0,
+        "looseAwakeSleepTimersReset": 7,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 0,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 726194,
+        "discarded": 31220,
+        "sleepAge": 20,
+        "discardedShare": 0.04299126679647587,
+        "emergencyCells": 21,
+        "residualP999Ms": 0.009999990463256836,
+        "residualMaxMs": 0.009999990463256836
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 450,
+          "units": 457008,
+          "ms": 766.4200003445148,
+          "medianMsPer1000": 1.5841584031307687,
+          "p99MsPer1000": 3.9655171848576645
+        },
+        "totalMaxMs": 9.425000011920929,
+        "ownP999Ms": 8.300000011920929,
+        "ownMaxMs": 8.300000011920929,
+        "worstSecondMeanMs": 4.060916666686535,
+        "worstSecond": {
+          "totalMs": 243.6550000011921,
+          "firstStep": 133,
+          "lastStep": 192
+        },
+        "frameSamples": 3426,
+        "frameP95Ms": 6.93994140625,
+        "frameMaxMs": 90.364990234375,
+        "projectionSamples": 932,
+        "largestProjections": [
+          {
+            "step": 58,
+            "coreMs": 5.955000013113022,
+            "projectionMs": 0.89501953125,
+            "coreAndProjectionMs": 6.850019544363022
+          },
+          {
+            "step": 472,
+            "coreMs": 9.425000011920929,
+            "projectionMs": 0.34521484375,
+            "coreAndProjectionMs": 9.770214855670929
+          },
+          {
+            "step": 506,
+            "coreMs": 0.2549999952316284,
+            "projectionMs": 0.31494140625,
+            "coreAndProjectionMs": 0.5699414014816284
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 472,
+            "coreMs": 9.425000011920929,
+            "projectionMs": 0.34521484375,
+            "coreAndProjectionMs": 9.770214855670929
+          },
+          {
+            "step": 135,
+            "coreMs": 8.435000002384186,
+            "projectionMs": 0.16015625,
+            "coreAndProjectionMs": 8.595156252384186
+          },
+          {
+            "step": 469,
+            "coreMs": 8.320000022649765,
+            "projectionMs": 0.045166015625,
+            "coreAndProjectionMs": 8.365166038274765
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": false,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 13,
+        "maxPercent": 23.186528497409327,
+        "above15Percent": true
+      },
+      "endHash": "5b9538a8b94b3d5d",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F5\\simd-6t-2.json"
+    },
+    {
+      "scene": "F5",
+      "repeat": 3,
+      "firstRest": 519,
+      "firstMovement": 56,
+      "packetAndPlanWait": 126,
+      "progress": {
+        "depositSearchesStarted": 4040,
+        "depositSearchesDiscarded": 2457,
+        "depositDiscardedWorkUnits": 31220,
+        "retirementPreparationsStarted": 4,
+        "retirementPreparationsDiscarded": 0,
+        "retirementDiscardedWorkUnits": 0,
+        "looseColliderTileChanges": 1323,
+        "looseSleepingBodiesWoken": 0,
+        "looseAwakeSleepTimersReset": 7,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 0,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 726194,
+        "discarded": 31220,
+        "sleepAge": 20,
+        "discardedShare": 0.04299126679647587,
+        "emergencyCells": 21,
+        "residualP999Ms": 0.07499998807907104,
+        "residualMaxMs": 0.07499998807907104
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 450,
+          "units": 457008,
+          "ms": 857.9400002062321,
+          "medianMsPer1000": 1.8617021487959733,
+          "p99MsPer1000": 5.568181841888211
+        },
+        "totalMaxMs": 13.53999999165535,
+        "ownP999Ms": 6.790000021457672,
+        "ownMaxMs": 6.790000021457672,
+        "worstSecondMeanMs": 4.182249998052915,
+        "worstSecond": {
+          "totalMs": 250.9349998831749,
+          "firstStep": 51,
+          "lastStep": 110
+        },
+        "frameSamples": 3432,
+        "frameP95Ms": 7.170166015625,
+        "frameMaxMs": 83.905029296875,
+        "projectionSamples": 932,
+        "largestProjections": [
+          {
+            "step": 52,
+            "coreMs": 4.239999979734421,
+            "projectionMs": 0.4599609375,
+            "coreAndProjectionMs": 4.699960917234421
+          },
+          {
+            "step": 506,
+            "coreMs": 0.33000001311302185,
+            "projectionMs": 0.375,
+            "coreAndProjectionMs": 0.7050000131130219
+          },
+          {
+            "step": 344,
+            "coreMs": 8.379999995231628,
+            "projectionMs": 0.294921875,
+            "coreAndProjectionMs": 8.674921870231628
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 57,
+            "coreMs": 13.53999999165535,
+            "projectionMs": 0.135009765625,
+            "coreAndProjectionMs": 13.67500975728035
+          },
+          {
+            "step": 472,
+            "coreMs": 9.740000009536743,
+            "projectionMs": 0.22998046875,
+            "coreAndProjectionMs": 9.969980478286743
+          },
+          {
+            "step": 62,
+            "coreMs": 9.219999998807907,
+            "projectionMs": 0.205078125,
+            "coreAndProjectionMs": 9.425078123807907
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": true,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 13,
+        "maxPercent": 41.65588615782665,
+        "above15Percent": true
+      },
+      "endHash": "5b9538a8b94b3d5d",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F5\\simd-6t-3.json"
+    },
+    {
+      "scene": "F6",
+      "repeat": 1,
+      "firstRest": 443,
+      "firstMovement": 52,
+      "packetAndPlanWait": 120,
+      "progress": {
+        "depositSearchesStarted": 1677,
+        "depositSearchesDiscarded": 988,
+        "depositDiscardedWorkUnits": 12410,
+        "retirementPreparationsStarted": 23,
+        "retirementPreparationsDiscarded": 6,
+        "retirementDiscardedWorkUnits": 5301,
+        "looseColliderTileChanges": 612,
+        "looseSleepingBodiesWoken": 4,
+        "looseAwakeSleepTimersReset": 1,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 6,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 368216,
+        "discarded": 17711,
+        "sleepAge": 126,
+        "discardedShare": 0.048099485084841506,
+        "emergencyCells": 10,
+        "residualP999Ms": 0.04500001668930054,
+        "residualMaxMs": 0.04500001668930054
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 382,
+          "units": 126999,
+          "ms": 203.27000042796135,
+          "medianMsPer1000": 1.7011834260744927,
+          "p99MsPer1000": 7.916664083798726
+        },
+        "totalMaxMs": 9.340000003576279,
+        "ownP999Ms": 7.909999996423721,
+        "ownMaxMs": 7.909999996423721,
+        "worstSecondMeanMs": 2.4421666666865347,
+        "worstSecond": {
+          "totalMs": 146.5300000011921,
+          "firstStep": 195,
+          "lastStep": 254
+        },
+        "frameSamples": 3505,
+        "frameP95Ms": 6.5,
+        "frameMaxMs": 85.35009765625,
+        "projectionSamples": 932,
+        "largestProjections": [
+          {
+            "step": 339,
+            "coreMs": 0.10500001907348633,
+            "projectionMs": 0.280029296875,
+            "coreAndProjectionMs": 0.38502931594848633
+          },
+          {
+            "step": 61,
+            "coreMs": 0.7550000250339508,
+            "projectionMs": 0.224853515625,
+            "coreAndProjectionMs": 0.9798535406589508
+          },
+          {
+            "step": 1,
+            "coreMs": 3.2999999821186066,
+            "projectionMs": 0.22021484375,
+            "coreAndProjectionMs": 3.5202148258686066
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 249,
+            "coreMs": 9.340000003576279,
+            "projectionMs": 0.139892578125,
+            "coreAndProjectionMs": 9.479892581701279
+          },
+          {
+            "step": 150,
+            "coreMs": 7.16499999165535,
+            "projectionMs": 0.099853515625,
+            "coreAndProjectionMs": 7.26485350728035
+          },
+          {
+            "step": 30,
+            "coreMs": 6.685000002384186,
+            "projectionMs": 0.094970703125,
+            "coreAndProjectionMs": 6.779970705509186
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": true,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 13,
+        "maxPercent": 19.778067885117494,
+        "above15Percent": true
+      },
+      "endHash": "d71626519fc79814",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F6\\simd-6t-1.json"
+    },
+    {
+      "scene": "F6",
+      "repeat": 2,
+      "firstRest": 443,
+      "firstMovement": 52,
+      "packetAndPlanWait": 120,
+      "progress": {
+        "depositSearchesStarted": 1677,
+        "depositSearchesDiscarded": 988,
+        "depositDiscardedWorkUnits": 12410,
+        "retirementPreparationsStarted": 23,
+        "retirementPreparationsDiscarded": 6,
+        "retirementDiscardedWorkUnits": 5301,
+        "looseColliderTileChanges": 612,
+        "looseSleepingBodiesWoken": 4,
+        "looseAwakeSleepTimersReset": 1,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 6,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 368216,
+        "discarded": 17711,
+        "sleepAge": 126,
+        "discardedShare": 0.048099485084841506,
+        "emergencyCells": 10,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.005000025033950806
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 382,
+          "units": 126999,
+          "ms": 215.7699999809265,
+          "medianMsPer1000": 1.784702536066936,
+          "p99MsPer1000": 7.727273485877297
+        },
+        "totalMaxMs": 10.370000004768372,
+        "ownP999Ms": 8.71000000834465,
+        "ownMaxMs": 8.71000000834465,
+        "worstSecondMeanMs": 2.5260833327968917,
+        "worstSecond": {
+          "totalMs": 151.5649999678135,
+          "firstStep": 195,
+          "lastStep": 254
+        },
+        "frameSamples": 3501,
+        "frameP95Ms": 6.724853515625,
+        "frameMaxMs": 87.739990234375,
+        "projectionSamples": 932,
+        "largestProjections": [
+          {
+            "step": 135,
+            "coreMs": 3.240000009536743,
+            "projectionMs": 0.35498046875,
+            "coreAndProjectionMs": 3.594980478286743
+          },
+          {
+            "step": 1,
+            "coreMs": 4.199999988079071,
+            "projectionMs": 0.275146484375,
+            "coreAndProjectionMs": 4.475146472454071
+          },
+          {
+            "step": 242,
+            "coreMs": 3.550000011920929,
+            "projectionMs": 0.25,
+            "coreAndProjectionMs": 3.800000011920929
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 249,
+            "coreMs": 10.370000004768372,
+            "projectionMs": 0.22998046875,
+            "coreAndProjectionMs": 10.599980473518372
+          },
+          {
+            "step": 30,
+            "coreMs": 7.985000014305115,
+            "projectionMs": 0.239990234375,
+            "coreAndProjectionMs": 8.224990248680115
+          },
+          {
+            "step": 253,
+            "coreMs": 7.430000007152557,
+            "projectionMs": 0.08984375,
+            "coreAndProjectionMs": 7.519843757152557
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": false,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 13,
+        "maxPercent": 20,
+        "above15Percent": true
+      },
+      "endHash": "d71626519fc79814",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F6\\simd-6t-2.json"
+    },
+    {
+      "scene": "F6",
+      "repeat": 3,
+      "firstRest": 443,
+      "firstMovement": 52,
+      "packetAndPlanWait": 120,
+      "progress": {
+        "depositSearchesStarted": 1677,
+        "depositSearchesDiscarded": 988,
+        "depositDiscardedWorkUnits": 12410,
+        "retirementPreparationsStarted": 23,
+        "retirementPreparationsDiscarded": 6,
+        "retirementDiscardedWorkUnits": 5301,
+        "looseColliderTileChanges": 612,
+        "looseSleepingBodiesWoken": 4,
+        "looseAwakeSleepTimersReset": 1,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 6,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 368216,
+        "discarded": 17711,
+        "sleepAge": 126,
+        "discardedShare": 0.048099485084841506,
+        "emergencyCells": 10,
+        "residualP999Ms": 0.009999990463256836,
+        "residualMaxMs": 0.009999990463256836
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 382,
+          "units": 126999,
+          "ms": 199.6949999332428,
+          "medianMsPer1000": 1.6666650772094727,
+          "p99MsPer1000": 6.36363842270591
+        },
+        "totalMaxMs": 8.889999985694885,
+        "ownP999Ms": 8.179999977350235,
+        "ownMaxMs": 8.179999977350235,
+        "worstSecondMeanMs": 2.3471666658918062,
+        "worstSecond": {
+          "totalMs": 140.82999995350838,
+          "firstStep": 195,
+          "lastStep": 254
+        },
+        "frameSamples": 3459,
+        "frameP95Ms": 7.03515625,
+        "frameMaxMs": 75.43505859375,
+        "projectionSamples": 932,
+        "largestProjections": [
+          {
+            "step": 272,
+            "coreMs": 3.7300000190734863,
+            "projectionMs": 0.494873046875,
+            "coreAndProjectionMs": 4.224873065948486
+          },
+          {
+            "step": 430,
+            "coreMs": 0.04999998211860657,
+            "projectionMs": 0.31005859375,
+            "coreAndProjectionMs": 0.36005857586860657
+          },
+          {
+            "step": 1,
+            "coreMs": 4.425000011920929,
+            "projectionMs": 0.2548828125,
+            "coreAndProjectionMs": 4.679882824420929
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 249,
+            "coreMs": 8.889999985694885,
+            "projectionMs": 0.099853515625,
+            "coreAndProjectionMs": 8.989853501319885
+          },
+          {
+            "step": 150,
+            "coreMs": 7.870000004768372,
+            "projectionMs": 0.10986328125,
+            "coreAndProjectionMs": 7.979863286018372
+          },
+          {
+            "step": 30,
+            "coreMs": 7.6700000166893005,
+            "projectionMs": 0.090087890625,
+            "coreAndProjectionMs": 7.7600879073143005
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": false,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 13,
+        "maxPercent": 24.268054651919325,
+        "above15Percent": true
+      },
+      "endHash": "d71626519fc79814",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\F6\\simd-6t-3.json"
+    },
+    {
+      "scene": "hall-spheres",
+      "repeat": 1,
+      "firstRest": 2211,
+      "firstMovement": 3,
+      "packetAndPlanWait": 1589,
+      "progress": {
+        "depositSearchesStarted": 66230,
+        "depositSearchesDiscarded": 22277,
+        "depositDiscardedWorkUnits": 296319,
+        "retirementPreparationsStarted": 128,
+        "retirementPreparationsDiscarded": 50,
+        "retirementDiscardedWorkUnits": 1142136,
+        "looseColliderTileChanges": 48209,
+        "looseSleepingBodiesWoken": 236,
+        "looseAwakeSleepTimersReset": 85,
+        "retirementDiscardsByReason": {
+          "terrain": 3,
+          "rubble": 0,
+          "landingSurface": 20,
+          "neighborMovedOrWoken": 27,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 342,
+          "belowFloor": 0
+        },
+        "work": 7978811,
+        "discarded": 1438455,
+        "sleepAge": 173,
+        "discardedShare": 0.1802843807178789,
+        "emergencyCells": 16897,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.1550000011920929
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 2209,
+          "units": 4244537,
+          "ms": 7666.010000318289,
+          "medianMsPer1000": 2.133385323325111,
+          "p99MsPer1000": 3.7014315281908936
+        },
+        "totalMaxMs": 29.689999997615814,
+        "ownP999Ms": 16.735000014305115,
+        "ownMaxMs": 28.384999990463257,
+        "worstSecondMeanMs": 13.08358333458503,
+        "worstSecond": {
+          "totalMs": 785.0150000751019,
+          "firstStep": 274,
+          "lastStep": 333
+        },
+        "frameSamples": 5803,
+        "frameP95Ms": 18.375,
+        "frameMaxMs": 112.820068359375,
+        "projectionSamples": 2248,
+        "largestProjections": [
+          {
+            "step": 1582,
+            "coreMs": 13.675000011920929,
+            "projectionMs": 0.72998046875,
+            "coreAndProjectionMs": 14.404980480670929
+          },
+          {
+            "step": 10,
+            "coreMs": 2.8700000047683716,
+            "projectionMs": 0.68017578125,
+            "coreAndProjectionMs": 3.5501757860183716
+          },
+          {
+            "step": 1330,
+            "coreMs": 5.409999996423721,
+            "projectionMs": 0.454833984375,
+            "coreAndProjectionMs": 5.864833980798721
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 1975,
+            "coreMs": 29.689999997615814,
+            "projectionMs": 0.110107421875,
+            "coreAndProjectionMs": 29.800107419490814
+          },
+          {
+            "step": 2069,
+            "coreMs": 23.895000010728836,
+            "projectionMs": 0.0849609375,
+            "coreAndProjectionMs": 23.979960948228836
+          },
+          {
+            "step": 346,
+            "coreMs": 19.944999992847443,
+            "projectionMs": 0.06005859375,
+            "coreAndProjectionMs": 20.005058586597443
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 31,
+          "cells": 342
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": false,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": false,
+        "ownP999": false,
+        "ownMax": false,
+        "worstSecond": false,
+        "frames": false,
+        "release": null,
+        "wait": false,
+        "movement": null,
+        "pictures": true
+      },
+      "backgroundCpu": {
+        "samples": 27,
+        "maxPercent": 28.67383512544803,
+        "above15Percent": true
+      },
+      "endHash": "f0697f6b5da12e38",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\hall-spheres\\simd-6t-1.json"
+    },
+    {
+      "scene": "hall-spheres",
+      "repeat": 2,
+      "firstRest": 2211,
+      "firstMovement": 3,
+      "packetAndPlanWait": 1589,
+      "progress": {
+        "depositSearchesStarted": 66230,
+        "depositSearchesDiscarded": 22277,
+        "depositDiscardedWorkUnits": 296319,
+        "retirementPreparationsStarted": 128,
+        "retirementPreparationsDiscarded": 50,
+        "retirementDiscardedWorkUnits": 1142136,
+        "looseColliderTileChanges": 48209,
+        "looseSleepingBodiesWoken": 236,
+        "looseAwakeSleepTimersReset": 85,
+        "retirementDiscardsByReason": {
+          "terrain": 3,
+          "rubble": 0,
+          "landingSurface": 20,
+          "neighborMovedOrWoken": 27,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 342,
+          "belowFloor": 0
+        },
+        "work": 7978811,
+        "discarded": 1438455,
+        "sleepAge": 173,
+        "discardedShare": 0.1802843807178789,
+        "emergencyCells": 16897,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.005000025033950806
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 2209,
+          "units": 4244537,
+          "ms": 7071.7800006866455,
+          "medianMsPer1000": 1.976392261196857,
+          "p99MsPer1000": 3.621052629069278
+        },
+        "totalMaxMs": 23.705000013113022,
+        "ownP999Ms": 16.140000015497208,
+        "ownMaxMs": 22.59500002861023,
+        "worstSecondMeanMs": 12.750666668017706,
+        "worstSecond": {
+          "totalMs": 765.0400000810623,
+          "firstStep": 1918,
+          "lastStep": 1977
+        },
+        "frameSamples": 6100,
+        "frameP95Ms": 16.929931640625,
+        "frameMaxMs": 63.420166015625,
+        "projectionSamples": 2246,
+        "largestProjections": [
+          {
+            "step": 7,
+            "coreMs": 6.594999998807907,
+            "projectionMs": 1.469970703125,
+            "coreAndProjectionMs": 8.064970701932907
+          },
+          {
+            "step": 973,
+            "coreMs": 3.869999974966049,
+            "projectionMs": 0.525146484375,
+            "coreAndProjectionMs": 4.395146459341049
+          },
+          {
+            "step": 999,
+            "coreMs": 8.580000013113022,
+            "projectionMs": 0.505126953125,
+            "coreAndProjectionMs": 9.085126966238022
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 1975,
+            "coreMs": 23.705000013113022,
+            "projectionMs": 0.080078125,
+            "coreAndProjectionMs": 23.785078138113022
+          },
+          {
+            "step": 415,
+            "coreMs": 20.430000007152557,
+            "projectionMs": 0.094970703125,
+            "coreAndProjectionMs": 20.524970710277557
+          },
+          {
+            "step": 2069,
+            "coreMs": 20.32499998807907,
+            "projectionMs": 0.065185546875,
+            "coreAndProjectionMs": 20.39018553495407
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 31,
+          "cells": 342
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": false,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": false,
+        "ownP999": false,
+        "ownMax": false,
+        "worstSecond": false,
+        "frames": false,
+        "release": null,
+        "wait": false,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 27,
+        "maxPercent": 27.770576798444587,
+        "above15Percent": true
+      },
+      "endHash": "b1c3a3959c8fe29e",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\hall-spheres\\simd-6t-2.json"
+    },
+    {
+      "scene": "hall-spheres",
+      "repeat": 3,
+      "firstRest": 2211,
+      "firstMovement": 3,
+      "packetAndPlanWait": 1589,
+      "progress": {
+        "depositSearchesStarted": 66230,
+        "depositSearchesDiscarded": 22277,
+        "depositDiscardedWorkUnits": 296319,
+        "retirementPreparationsStarted": 128,
+        "retirementPreparationsDiscarded": 50,
+        "retirementDiscardedWorkUnits": 1142136,
+        "looseColliderTileChanges": 48209,
+        "looseSleepingBodiesWoken": 236,
+        "looseAwakeSleepTimersReset": 85,
+        "retirementDiscardsByReason": {
+          "terrain": 3,
+          "rubble": 0,
+          "landingSurface": 20,
+          "neighborMovedOrWoken": 27,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 342,
+          "belowFloor": 0
+        },
+        "work": 7978811,
+        "discarded": 1438455,
+        "sleepAge": 173,
+        "discardedShare": 0.1802843807178789,
+        "emergencyCells": 16897,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.005000025033950806
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 2209,
+          "units": 4244537,
+          "ms": 7040.340000331402,
+          "medianMsPer1000": 1.9368421403985274,
+          "p99MsPer1000": 3.5571260257098642
+        },
+        "totalMaxMs": 25.25,
+        "ownP999Ms": 15.784999996423721,
+        "ownMaxMs": 24.109999984502792,
+        "worstSecondMeanMs": 11.625666666030884,
+        "worstSecond": {
+          "totalMs": 697.539999961853,
+          "firstStep": 1929,
+          "lastStep": 1988
+        },
+        "frameSamples": 6102,
+        "frameP95Ms": 16.780029296875,
+        "frameMaxMs": 61.7900390625,
+        "projectionSamples": 2243,
+        "largestProjections": [
+          {
+            "step": 1564,
+            "coreMs": 13.465000003576279,
+            "projectionMs": 0.669921875,
+            "coreAndProjectionMs": 14.134921878576279
+          },
+          {
+            "step": 1242,
+            "coreMs": 8.185000002384186,
+            "projectionMs": 0.574951171875,
+            "coreAndProjectionMs": 8.759951174259186
+          },
+          {
+            "step": 999,
+            "coreMs": 7.984999984502792,
+            "projectionMs": 0.47509765625,
+            "coreAndProjectionMs": 8.460097640752792
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 1975,
+            "coreMs": 25.25,
+            "projectionMs": 0.080078125,
+            "coreAndProjectionMs": 25.330078125
+          },
+          {
+            "step": 1971,
+            "coreMs": 19.37000000476837,
+            "projectionMs": 0.06982421875,
+            "coreAndProjectionMs": 19.43982422351837
+          },
+          {
+            "step": 889,
+            "coreMs": 18.984999984502792,
+            "projectionMs": 0.155029296875,
+            "coreAndProjectionMs": 19.140029281377792
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 31,
+          "cells": 342
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": false,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": false,
+        "ownP999": false,
+        "ownMax": false,
+        "worstSecond": false,
+        "frames": false,
+        "release": null,
+        "wait": false,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 27,
+        "maxPercent": 37.25235466060409,
+        "above15Percent": true
+      },
+      "endHash": "ca2a54de6c5dfbc2",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\hall-spheres\\simd-6t-3.json"
+    },
+    {
+      "scene": "sphere-burst",
+      "repeat": 1,
+      "firstRest": 498,
+      "firstMovement": 17,
+      "packetAndPlanWait": 121,
+      "progress": {
+        "depositSearchesStarted": 2741,
+        "depositSearchesDiscarded": 1189,
+        "depositDiscardedWorkUnits": 29242,
+        "retirementPreparationsStarted": 46,
+        "retirementPreparationsDiscarded": 7,
+        "retirementDiscardedWorkUnits": 15665,
+        "looseColliderTileChanges": 1535,
+        "looseSleepingBodiesWoken": 8,
+        "looseAwakeSleepTimersReset": 6,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 7,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 825102,
+        "discarded": 44907,
+        "sleepAge": 303,
+        "discardedShare": 0.05442599824021757,
+        "emergencyCells": 15,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.005000025033950806
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 481,
+          "units": 325751,
+          "ms": 523.3649998903275,
+          "medianMsPer1000": 1.6776315475765027,
+          "p99MsPer1000": 4.11764663808486
+        },
+        "totalMaxMs": 11.275000005960464,
+        "ownP999Ms": 9.580000013113022,
+        "ownMaxMs": 9.580000013113022,
+        "worstSecondMeanMs": 6.973833331962426,
+        "worstSecond": {
+          "totalMs": 418.4299999177456,
+          "firstStep": 124,
+          "lastStep": 183
+        },
+        "frameSamples": 2390,
+        "frameP95Ms": 8.065185546875,
+        "frameMaxMs": 59.199951171875,
+        "projectionSamples": 632,
+        "largestProjections": [
+          {
+            "step": 88,
+            "coreMs": 5.7249999940395355,
+            "projectionMs": 0.344970703125,
+            "coreAndProjectionMs": 6.0699706971645355
+          },
+          {
+            "step": 113,
+            "coreMs": 3.4449999928474426,
+            "projectionMs": 0.330078125,
+            "coreAndProjectionMs": 3.7750781178474426
+          },
+          {
+            "step": 1,
+            "coreMs": 9.715000003576279,
+            "projectionMs": 0.264892578125,
+            "coreAndProjectionMs": 9.979892581701279
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 59,
+            "coreMs": 11.275000005960464,
+            "projectionMs": 0.090087890625,
+            "coreAndProjectionMs": 11.365087896585464
+          },
+          {
+            "step": 145,
+            "coreMs": 10.514999985694885,
+            "projectionMs": 0.0751953125,
+            "coreAndProjectionMs": 10.590195298194885
+          },
+          {
+            "step": 1,
+            "coreMs": 9.715000003576279,
+            "projectionMs": 0.264892578125,
+            "coreAndProjectionMs": 9.979892581701279
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": false,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": false,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 9,
+        "maxPercent": 27.51699579151829,
+        "above15Percent": true
+      },
+      "endHash": "ef9026f96752ff92",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\sphere-burst\\simd-6t-1.json"
+    },
+    {
+      "scene": "sphere-burst",
+      "repeat": 2,
+      "firstRest": 498,
+      "firstMovement": 17,
+      "packetAndPlanWait": 121,
+      "progress": {
+        "depositSearchesStarted": 2741,
+        "depositSearchesDiscarded": 1189,
+        "depositDiscardedWorkUnits": 29242,
+        "retirementPreparationsStarted": 46,
+        "retirementPreparationsDiscarded": 7,
+        "retirementDiscardedWorkUnits": 15665,
+        "looseColliderTileChanges": 1535,
+        "looseSleepingBodiesWoken": 8,
+        "looseAwakeSleepTimersReset": 6,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 7,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 825102,
+        "discarded": 44907,
+        "sleepAge": 303,
+        "discardedShare": 0.05442599824021757,
+        "emergencyCells": 15,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.005000025033950806
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 481,
+          "units": 325751,
+          "ms": 519.8000000119209,
+          "medianMsPer1000": 1.7578946916680587,
+          "p99MsPer1000": 4.545455629175359
+        },
+        "totalMaxMs": 14.155000001192093,
+        "ownP999Ms": 10.02999997138977,
+        "ownMaxMs": 10.02999997138977,
+        "worstSecondMeanMs": 6.813666665057341,
+        "worstSecond": {
+          "totalMs": 408.8199999034405,
+          "firstStep": 126,
+          "lastStep": 185
+        },
+        "frameSamples": 2404,
+        "frameP95Ms": 7.989990234375,
+        "frameMaxMs": 54.580078125,
+        "projectionSamples": 632,
+        "largestProjections": [
+          {
+            "step": 1,
+            "coreMs": 10.149999976158142,
+            "projectionMs": 0.300048828125,
+            "coreAndProjectionMs": 10.450048804283142
+          },
+          {
+            "step": 107,
+            "coreMs": 2.0199999809265137,
+            "projectionMs": 0.22998046875,
+            "coreAndProjectionMs": 2.2499804496765137
+          },
+          {
+            "step": 93,
+            "coreMs": 3.9749999940395355,
+            "projectionMs": 0.2099609375,
+            "coreAndProjectionMs": 4.1849609315395355
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 45,
+            "coreMs": 14.155000001192093,
+            "projectionMs": 0.074951171875,
+            "coreAndProjectionMs": 14.229951173067093
+          },
+          {
+            "step": 55,
+            "coreMs": 10.840000003576279,
+            "projectionMs": 0.050048828125,
+            "coreAndProjectionMs": 10.890048831701279
+          },
+          {
+            "step": 59,
+            "coreMs": 10.640000015497208,
+            "projectionMs": 0.080078125,
+            "coreAndProjectionMs": 10.720078140497208
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": false,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": false,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 10,
+        "maxPercent": 27.76332899869961,
+        "above15Percent": true
+      },
+      "endHash": "ef9026f96752ff92",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\sphere-burst\\simd-6t-2.json"
+    },
+    {
+      "scene": "sphere-burst",
+      "repeat": 3,
+      "firstRest": 498,
+      "firstMovement": 17,
+      "packetAndPlanWait": 121,
+      "progress": {
+        "depositSearchesStarted": 2741,
+        "depositSearchesDiscarded": 1189,
+        "depositDiscardedWorkUnits": 29242,
+        "retirementPreparationsStarted": 46,
+        "retirementPreparationsDiscarded": 7,
+        "retirementDiscardedWorkUnits": 15665,
+        "looseColliderTileChanges": 1535,
+        "looseSleepingBodiesWoken": 8,
+        "looseAwakeSleepTimersReset": 6,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 7,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 825101,
+        "discarded": 44907,
+        "sleepAge": 302,
+        "discardedShare": 0.05442606420304908,
+        "emergencyCells": 15,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.005000025033950806
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 481,
+          "units": 325751,
+          "ms": 531.3199999332428,
+          "medianMsPer1000": 1.8645302275194362,
+          "p99MsPer1000": 4.117647514623754
+        },
+        "totalMaxMs": 13.819999992847443,
+        "ownP999Ms": 11.13000002503395,
+        "ownMaxMs": 11.13000002503395,
+        "worstSecondMeanMs": 7.551250002284845,
+        "worstSecond": {
+          "totalMs": 453.0750001370907,
+          "firstStep": 124,
+          "lastStep": 183
+        },
+        "frameSamples": 2366,
+        "frameP95Ms": 8.419921875,
+        "frameMaxMs": 49.389892578125,
+        "projectionSamples": 631,
+        "largestProjections": [
+          {
+            "step": 48,
+            "coreMs": 6.339999973773956,
+            "projectionMs": 2.66015625,
+            "coreAndProjectionMs": 9.000156223773956
+          },
+          {
+            "step": 10,
+            "coreMs": 8.034999996423721,
+            "projectionMs": 0.4599609375,
+            "coreAndProjectionMs": 8.494960933923721
+          },
+          {
+            "step": 154,
+            "coreMs": 9.840000003576279,
+            "projectionMs": 0.35009765625,
+            "coreAndProjectionMs": 10.190097659826279
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 45,
+            "coreMs": 13.819999992847443,
+            "projectionMs": 0.074951171875,
+            "coreAndProjectionMs": 13.894951164722443
+          },
+          {
+            "step": 151,
+            "coreMs": 11.955000013113022,
+            "projectionMs": 0.044921875,
+            "coreAndProjectionMs": 11.999921888113022
+          },
+          {
+            "step": 13,
+            "coreMs": 11.550000011920929,
+            "projectionMs": 0.050048828125,
+            "coreAndProjectionMs": 11.600048840045929
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": false,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": false,
+        "ownMax": true,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 10,
+        "maxPercent": 36.97697048329549,
+        "above15Percent": true
+      },
+      "endHash": "08c0f3178bace164",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\sphere-burst\\simd-6t-3.json"
+    },
+    {
+      "scene": "hall-roof-cuts",
+      "repeat": 1,
+      "firstRest": 3142,
+      "firstMovement": 219,
+      "packetAndPlanWait": 787,
+      "progress": {
+        "depositSearchesStarted": 59169,
+        "depositSearchesDiscarded": 34898,
+        "depositDiscardedWorkUnits": 399631,
+        "retirementPreparationsStarted": 242,
+        "retirementPreparationsDiscarded": 214,
+        "retirementDiscardedWorkUnits": 3365247,
+        "looseColliderTileChanges": 30856,
+        "looseSleepingBodiesWoken": 143,
+        "looseAwakeSleepTimersReset": 50,
+        "retirementDiscardsByReason": {
+          "terrain": 1,
+          "rubble": 0,
+          "landingSurface": 34,
+          "neighborMovedOrWoken": 91,
+          "other": 88
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 12227254,
+        "discarded": 3764878,
+        "sleepAge": 582,
+        "discardedShare": 0.30790870951073723,
+        "emergencyCells": 6582,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.005000025033950806
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 2348,
+          "units": 5722092,
+          "ms": 9805.755000144243,
+          "medianMsPer1000": 1.8283082063074287,
+          "p99MsPer1000": 3.8034045379932158
+        },
+        "totalMaxMs": 23.189999997615814,
+        "ownP999Ms": 18.894999980926514,
+        "ownMaxMs": 22.82499998807907,
+        "worstSecondMeanMs": 17.567500002185504,
+        "worstSecond": {
+          "totalMs": 1054.0500001311302,
+          "firstStep": 2904,
+          "lastStep": 2963
+        },
+        "frameSamples": 11269,
+        "frameP95Ms": 10.594970703125,
+        "frameMaxMs": 48.93994140625,
+        "projectionSamples": 3177,
+        "largestProjections": [
+          {
+            "step": 605,
+            "coreMs": 10.140000015497208,
+            "projectionMs": 3.389892578125,
+            "coreAndProjectionMs": 13.529892593622208
+          },
+          {
+            "step": 644,
+            "coreMs": 9.140000015497208,
+            "projectionMs": 0.52490234375,
+            "coreAndProjectionMs": 9.664902359247208
+          },
+          {
+            "step": 999,
+            "coreMs": 11.099999994039536,
+            "projectionMs": 0.449951171875,
+            "coreAndProjectionMs": 11.549951165914536
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 3012,
+            "coreMs": 23.189999997615814,
+            "projectionMs": 0.065185546875,
+            "coreAndProjectionMs": 23.255185544490814
+          },
+          {
+            "step": 2933,
+            "coreMs": 20.365000009536743,
+            "projectionMs": 0.02490234375,
+            "coreAndProjectionMs": 20.389902353286743
+          },
+          {
+            "step": 2939,
+            "coreMs": 20.3299999833107,
+            "projectionMs": 0.02490234375,
+            "coreAndProjectionMs": 20.3549023270607
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": false,
+        "phaseResidual": true,
+        "discardedWork": false,
+        "sleepAge": false,
+        "floor": true,
+        "stepContract": true,
+        "overall": false,
+        "ownP999": false,
+        "ownMax": false,
+        "worstSecond": false,
+        "frames": true,
+        "release": true,
+        "wait": false,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 38,
+        "maxPercent": 25.44031311154599,
+        "above15Percent": true
+      },
+      "endHash": "bc06e49be0182fcc",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\hall-roof-cuts\\simd-6t-1.json"
+    },
+    {
+      "scene": "hall-roof-cuts",
+      "repeat": 2,
+      "firstRest": 3142,
+      "firstMovement": 219,
+      "packetAndPlanWait": 787,
+      "progress": {
+        "depositSearchesStarted": 59169,
+        "depositSearchesDiscarded": 34898,
+        "depositDiscardedWorkUnits": 399631,
+        "retirementPreparationsStarted": 242,
+        "retirementPreparationsDiscarded": 214,
+        "retirementDiscardedWorkUnits": 3365247,
+        "looseColliderTileChanges": 30856,
+        "looseSleepingBodiesWoken": 143,
+        "looseAwakeSleepTimersReset": 50,
+        "retirementDiscardsByReason": {
+          "terrain": 1,
+          "rubble": 0,
+          "landingSurface": 34,
+          "neighborMovedOrWoken": 91,
+          "other": 88
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 12227254,
+        "discarded": 3764878,
+        "sleepAge": 582,
+        "discardedShare": 0.30790870951073723,
+        "emergencyCells": 6582,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.05500000715255737
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 2348,
+          "units": 5722092,
+          "ms": 9913.424999922514,
+          "medianMsPer1000": 1.9008541322796613,
+          "p99MsPer1000": 3.5388993922854284
+        },
+        "totalMaxMs": 23.859999984502792,
+        "ownP999Ms": 19.59000000357628,
+        "ownMaxMs": 22.5349999666214,
+        "worstSecondMeanMs": 17.73675000021855,
+        "worstSecond": {
+          "totalMs": 1064.205000013113,
+          "firstStep": 2904,
+          "lastStep": 2963
+        },
+        "frameSamples": 11278,
+        "frameP95Ms": 10.705078125,
+        "frameMaxMs": 51.85498046875,
+        "projectionSamples": 3176,
+        "largestProjections": [
+          {
+            "step": 7,
+            "coreMs": 5.200000017881393,
+            "projectionMs": 1.344970703125,
+            "coreAndProjectionMs": 6.544970721006393
+          },
+          {
+            "step": 999,
+            "coreMs": 10.924999982118607,
+            "projectionMs": 0.510009765625,
+            "coreAndProjectionMs": 11.435009747743607
+          },
+          {
+            "step": 669,
+            "coreMs": 8.1700000166893,
+            "projectionMs": 0.47998046875,
+            "coreAndProjectionMs": 8.6499804854393
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 2909,
+            "coreMs": 23.859999984502792,
+            "projectionMs": 0.0498046875,
+            "coreAndProjectionMs": 23.909804672002792
+          },
+          {
+            "step": 2907,
+            "coreMs": 21.694999992847443,
+            "projectionMs": 0.034912109375,
+            "coreAndProjectionMs": 21.729912102222443
+          },
+          {
+            "step": 2910,
+            "coreMs": 21.290000021457672,
+            "projectionMs": 0.025146484375,
+            "coreAndProjectionMs": 21.315146505832672
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": false,
+        "phaseResidual": true,
+        "discardedWork": false,
+        "sleepAge": false,
+        "floor": true,
+        "stepContract": true,
+        "overall": false,
+        "ownP999": false,
+        "ownMax": false,
+        "worstSecond": false,
+        "frames": true,
+        "release": true,
+        "wait": false,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 38,
+        "maxPercent": 22.989623865110246,
+        "above15Percent": true
+      },
+      "endHash": "1e02ce701496bd3d",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\hall-roof-cuts\\simd-6t-2.json"
+    },
+    {
+      "scene": "hall-roof-cuts",
+      "repeat": 3,
+      "firstRest": 3142,
+      "firstMovement": 219,
+      "packetAndPlanWait": 787,
+      "progress": {
+        "depositSearchesStarted": 59169,
+        "depositSearchesDiscarded": 34898,
+        "depositDiscardedWorkUnits": 399631,
+        "retirementPreparationsStarted": 242,
+        "retirementPreparationsDiscarded": 214,
+        "retirementDiscardedWorkUnits": 3365247,
+        "looseColliderTileChanges": 30856,
+        "looseSleepingBodiesWoken": 143,
+        "looseAwakeSleepTimersReset": 50,
+        "retirementDiscardsByReason": {
+          "terrain": 1,
+          "rubble": 0,
+          "landingSurface": 34,
+          "neighborMovedOrWoken": 91,
+          "other": 88
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 12227254,
+        "discarded": 3764878,
+        "sleepAge": 582,
+        "discardedShare": 0.30790870951073723,
+        "emergencyCells": 6582,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.04499998688697815
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 2348,
+          "units": 5722092,
+          "ms": 9748.735000908375,
+          "medianMsPer1000": 1.8658280622534282,
+          "p99MsPer1000": 3.999999165534973
+        },
+        "totalMaxMs": 21.514999985694885,
+        "ownP999Ms": 19.484999984502792,
+        "ownMaxMs": 21.134999990463257,
+        "worstSecondMeanMs": 17.209500002861024,
+        "worstSecond": {
+          "totalMs": 1032.5700001716614,
+          "firstStep": 2913,
+          "lastStep": 2972
+        },
+        "frameSamples": 11131,
+        "frameP95Ms": 10.8798828125,
+        "frameMaxMs": 50.054931640625,
+        "projectionSamples": 3175,
+        "largestProjections": [
+          {
+            "step": 669,
+            "coreMs": 9.389999985694885,
+            "projectionMs": 0.744873046875,
+            "coreAndProjectionMs": 10.134873032569885
+          },
+          {
+            "step": 604,
+            "coreMs": 10.11499997973442,
+            "projectionMs": 0.52001953125,
+            "coreAndProjectionMs": 10.63501951098442
+          },
+          {
+            "step": 644,
+            "coreMs": 9.050000011920929,
+            "projectionMs": 0.5,
+            "coreAndProjectionMs": 9.550000011920929
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 3012,
+            "coreMs": 21.514999985694885,
+            "projectionMs": 0.1298828125,
+            "coreAndProjectionMs": 21.644882798194885
+          },
+          {
+            "step": 2895,
+            "coreMs": 21.40999999642372,
+            "projectionMs": 0.034912109375,
+            "coreAndProjectionMs": 21.44491210579872
+          },
+          {
+            "step": 2943,
+            "coreMs": 21.08500000834465,
+            "projectionMs": 0.03515625,
+            "coreAndProjectionMs": 21.12015625834465
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": false,
+        "phaseResidual": true,
+        "discardedWork": false,
+        "sleepAge": false,
+        "floor": true,
+        "stepContract": true,
+        "overall": false,
+        "ownP999": false,
+        "ownMax": false,
+        "worstSecond": false,
+        "frames": true,
+        "release": true,
+        "wait": false,
+        "movement": null,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 38,
+        "maxPercent": 30.07838014369693,
+        "above15Percent": true
+      },
+      "endHash": "fb6704ed1d72f142",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\hall-roof-cuts\\simd-6t-3.json"
+    },
+    {
+      "scene": "hall-roof",
+      "repeat": 1,
+      "firstRest": 512,
+      "firstMovement": 30,
+      "packetAndPlanWait": 128,
+      "progress": {
+        "depositSearchesStarted": 2667,
+        "depositSearchesDiscarded": 668,
+        "depositDiscardedWorkUnits": 1485,
+        "retirementPreparationsStarted": 1,
+        "retirementPreparationsDiscarded": 0,
+        "retirementDiscardedWorkUnits": 0,
+        "looseColliderTileChanges": 1490,
+        "looseSleepingBodiesWoken": 0,
+        "looseAwakeSleepTimersReset": 0,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 0,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 707065,
+        "discarded": 1485,
+        "sleepAge": 101,
+        "discardedShare": 0.0021002312375807035,
+        "emergencyCells": 2,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.005000025033950806
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 239,
+          "units": 41004,
+          "ms": 55.82999983429909,
+          "medianMsPer1000": 4.318181763995778,
+          "p99MsPer1000": 29.9999937415123
+        },
+        "totalMaxMs": 14.120000004768372,
+        "ownP999Ms": 14.030000030994415,
+        "ownMaxMs": 14.030000030994415,
+        "worstSecondMeanMs": 6.398499998946985,
+        "worstSecond": {
+          "totalMs": 383.9099999368191,
+          "firstStep": 338,
+          "lastStep": 397
+        },
+        "frameSamples": 2108,
+        "frameP95Ms": 4.349853515625,
+        "frameMaxMs": 70.465087890625,
+        "projectionSamples": 543,
+        "largestProjections": [
+          {
+            "step": 71,
+            "coreMs": 0.09999999403953552,
+            "projectionMs": 0.780029296875,
+            "coreAndProjectionMs": 0.8800292909145355
+          },
+          {
+            "step": 215,
+            "coreMs": 7.324999988079071,
+            "projectionMs": 0.39990234375,
+            "coreAndProjectionMs": 7.724902331829071
+          },
+          {
+            "step": 30,
+            "coreMs": 0.824999988079071,
+            "projectionMs": 0.385009765625,
+            "coreAndProjectionMs": 1.210009753704071
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 392,
+            "coreMs": 14.120000004768372,
+            "projectionMs": 0.18017578125,
+            "coreAndProjectionMs": 14.300175786018372
+          },
+          {
+            "step": 384,
+            "coreMs": 14.055000007152557,
+            "projectionMs": 0.034912109375,
+            "coreAndProjectionMs": 14.089912116527557
+          },
+          {
+            "step": 382,
+            "coreMs": 13.96000000834465,
+            "projectionMs": 0.03515625,
+            "coreAndProjectionMs": 13.99515625834465
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": false,
+        "ownMax": false,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": true,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 8,
+        "maxPercent": 26.949429037520392,
+        "above15Percent": true
+      },
+      "endHash": "f64d694c9a10a83d",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\hall-roof\\simd-6t-1.json"
+    },
+    {
+      "scene": "hall-roof",
+      "repeat": 2,
+      "firstRest": 512,
+      "firstMovement": 30,
+      "packetAndPlanWait": 128,
+      "progress": {
+        "depositSearchesStarted": 2667,
+        "depositSearchesDiscarded": 668,
+        "depositDiscardedWorkUnits": 1485,
+        "retirementPreparationsStarted": 1,
+        "retirementPreparationsDiscarded": 0,
+        "retirementDiscardedWorkUnits": 0,
+        "looseColliderTileChanges": 1490,
+        "looseSleepingBodiesWoken": 0,
+        "looseAwakeSleepTimersReset": 0,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 0,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 707065,
+        "discarded": 1485,
+        "sleepAge": 101,
+        "discardedShare": 0.0021002312375807035,
+        "emergencyCells": 2,
+        "residualP999Ms": 0.005000025033950806,
+        "residualMaxMs": 0.005000025033950806
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 239,
+          "units": 41004,
+          "ms": 52.82999983429909,
+          "medianMsPer1000": 4.166667660077413,
+          "p99MsPer1000": 20.000003278255463
+        },
+        "totalMaxMs": 12.305000007152557,
+        "ownP999Ms": 12.284999996423721,
+        "ownMaxMs": 12.284999996423721,
+        "worstSecondMeanMs": 6.151083332796891,
+        "worstSecond": {
+          "totalMs": 369.0649999678135,
+          "firstStep": 338,
+          "lastStep": 397
+        },
+        "frameSamples": 2111,
+        "frameP95Ms": 4.31494140625,
+        "frameMaxMs": 67.81494140625,
+        "projectionSamples": 543,
+        "largestProjections": [
+          {
+            "step": 30,
+            "coreMs": 0.7599999904632568,
+            "projectionMs": 0.4150390625,
+            "coreAndProjectionMs": 1.1750390529632568
+          },
+          {
+            "step": 215,
+            "coreMs": 5.280000001192093,
+            "projectionMs": 0.360107421875,
+            "coreAndProjectionMs": 5.640107423067093
+          },
+          {
+            "step": 1,
+            "coreMs": 7.310000002384186,
+            "projectionMs": 0.27001953125,
+            "coreAndProjectionMs": 7.580019533634186
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 384,
+            "coreMs": 12.305000007152557,
+            "projectionMs": 0.02978515625,
+            "coreAndProjectionMs": 12.334785163402557
+          },
+          {
+            "step": 392,
+            "coreMs": 11.610000014305115,
+            "projectionMs": 0.18994140625,
+            "coreAndProjectionMs": 11.799941420555115
+          },
+          {
+            "step": 382,
+            "coreMs": 11.294999986886978,
+            "projectionMs": 0.030029296875,
+            "coreAndProjectionMs": 11.325029283761978
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": false,
+        "ownMax": false,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": true,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 9,
+        "maxPercent": 24.45315050603983,
+        "above15Percent": true
+      },
+      "endHash": "f64d694c9a10a83d",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\hall-roof\\simd-6t-2.json"
+    },
+    {
+      "scene": "hall-roof",
+      "repeat": 3,
+      "firstRest": 512,
+      "firstMovement": 30,
+      "packetAndPlanWait": 128,
+      "progress": {
+        "depositSearchesStarted": 2667,
+        "depositSearchesDiscarded": 668,
+        "depositDiscardedWorkUnits": 1485,
+        "retirementPreparationsStarted": 1,
+        "retirementPreparationsDiscarded": 0,
+        "retirementDiscardedWorkUnits": 0,
+        "looseColliderTileChanges": 1490,
+        "looseSleepingBodiesWoken": 0,
+        "looseAwakeSleepTimersReset": 0,
+        "retirementDiscardsByReason": {
+          "terrain": 0,
+          "rubble": 0,
+          "landingSurface": 0,
+          "neighborMovedOrWoken": 0,
+          "other": 0
+        },
+        "lostCellsByReason": {
+          "outsideWorldSide": 0,
+          "belowFloor": 0
+        },
+        "work": 707065,
+        "discarded": 1485,
+        "sleepAge": 101,
+        "discardedShare": 0.0021002312375807035,
+        "emergencyCells": 2,
+        "residualP999Ms": 0.009999990463256836,
+        "residualMaxMs": 0.009999990463256836
+      },
+      "timing": {
+        "looseCalibration": {
+          "activeSteps": 239,
+          "units": 41004,
+          "ms": 51.845000088214874,
+          "medianMsPer1000": 4.249998927116394,
+          "p99MsPer1000": 33.74999761581421
+        },
+        "totalMaxMs": 15.640000015497208,
+        "ownP999Ms": 15.620000004768372,
+        "ownMaxMs": 15.620000004768372,
+        "worstSecondMeanMs": 6.034666666885217,
+        "worstSecond": {
+          "totalMs": 362.080000013113,
+          "firstStep": 337,
+          "lastStep": 396
+        },
+        "frameSamples": 2115,
+        "frameP95Ms": 4.344970703125,
+        "frameMaxMs": 64.39501953125,
+        "projectionSamples": 544,
+        "largestProjections": [
+          {
+            "step": 30,
+            "coreMs": 0.9149999916553497,
+            "projectionMs": 0.55517578125,
+            "coreAndProjectionMs": 1.4701757729053497
+          },
+          {
+            "step": 215,
+            "coreMs": 6.794999986886978,
+            "projectionMs": 0.329833984375,
+            "coreAndProjectionMs": 7.124833971261978
+          },
+          {
+            "step": 1,
+            "coreMs": 5.530000001192093,
+            "projectionMs": 0.22998046875,
+            "coreAndProjectionMs": 5.759980469942093
+          }
+        ],
+        "largestCoreAndProjection": [
+          {
+            "step": 384,
+            "coreMs": 15.640000015497208,
+            "projectionMs": 0.054931640625,
+            "coreAndProjectionMs": 15.694931656122208
+          },
+          {
+            "step": 392,
+            "coreMs": 12.855000019073486,
+            "projectionMs": 0.135009765625,
+            "coreAndProjectionMs": 12.990009784698486
+          },
+          {
+            "step": 382,
+            "coreMs": 12.26000002026558,
+            "projectionMs": 0.030029296875,
+            "coreAndProjectionMs": 12.29002931714058
+          }
+        ]
+      },
+      "lossesByReason": {
+        "outsideWorldSide": {
+          "events": 0,
+          "cells": 0
+        },
+        "belowFloor": {
+          "events": 0,
+          "cells": 0
+        }
+      },
+      "gates": {
+        "a": true,
+        "quiet": true,
+        "restDeadline": true,
+        "phaseResidual": true,
+        "discardedWork": true,
+        "sleepAge": true,
+        "floor": true,
+        "stepContract": true,
+        "overall": true,
+        "ownP999": false,
+        "ownMax": false,
+        "worstSecond": true,
+        "frames": true,
+        "release": null,
+        "wait": true,
+        "movement": true,
+        "pictures": null
+      },
+      "backgroundCpu": {
+        "samples": 9,
+        "maxPercent": 18.397915988277433,
+        "above15Percent": true
+      },
+      "endHash": "f0384717a8bb378a",
+      "source": "docs\\hestia\\engine-v2\\phase-4\\schutt-1b\\rohdaten\\rx\\hall-roof\\simd-6t-3.json"
+    }
+  ],
+  "repeatDifferences": []
+}
