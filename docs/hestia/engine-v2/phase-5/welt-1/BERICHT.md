@@ -5,16 +5,16 @@ Arbeitsstand ab Bild 1 `61a05973`. [Plan und Schnittstellen](PLAN.md). Solange e
 | Prüfung | Urteil | Stand und Beleg |
 |---|---|---|
 | A Gleichlauf | NICHT MESSBAR | 36.000 Schritte und Neustart je Ort offen |
-| B Bilanzen | NICHT MESSBAR | Sieben Konten offen |
-| C Wasser | NICHT MESSBAR | Krater und Wandloch offen |
+| B Bilanzen | NICHT MESSBAR | Wasser mit Rand in jedem Schritt geprüft. Niederschlag und Luft fehlen noch. |
+| C Wasser | PASS | [Ufer](node-2g.json) ruht bei 24 Zellen in Schritt 778 und erneut in 3.945. [Wandloch](becken.csv) bei vier Zellen in 4.796. |
 | D Luft | NICHT MESSBAR | Sechs Windorte und Raumprüfungen offen |
 | E Wetter | NICHT MESSBAR | 30 Tage im Produkt offen |
-| F Umweltzeit | NICHT MESSBAR | Drei Vergleichsläufe je Variante offen |
+| F Umweltzeit | FAIL | [Ufer, Schritt 600](ufer-3/lauf.json) mit Prüfsumme 6,99 ms. Drei Vergleichsläufe je Variante offen. |
 | G Zielbilder | NICHT MESSBAR | Urteil des Eigentümers steht aus |
 | H Lagune | FAIL | [53,25 % Pflanzen, dunkelstes Drittel Ø 67,33, Kontrast 0,1065](kueste-4/boden.json) bei mindestens 0,13 |
 | I Raster | NICHT MESSBAR | Wasser und Pflanzen in Bewegung offen |
 | J GPU | NICHT MESSBAR | Neun Fahrten mit Wetter offen |
-| K Ruhe | NICHT MESSBAR | 60 Bilder offen |
+| K Ruhe | PASS | [Ufer](ufer-3/lauf.json), vor dem Eingriff 60 aufeinanderfolgende Bilder mit 0 geänderten Pixeln. Nach Wettereinbau erneut prüfen. |
 | L Bestand | NICHT MESSBAR | Kernvergleich offen |
 | M Qualität | NICHT MESSBAR | Einzelabschaltung und Zeitwahl offen |
 | N Pakete | PASS | 527 Manifestdateien und vier Nachrechnungen mit je zwei Grenzfällen, siehe Stufe 0 |
@@ -120,3 +120,32 @@ Die Produktkurve ist PBR Neutral mit +0,25 EV. Die Farbtafel und `kurve=referenz
 `welt-bild.mjs` im sichtbaren Chrome auf der RX, Netzbetrieb, 100 GPU-Werte, 1.672 × 941, Stufe 3. Jeweils `messung.json` im selben Ordner. Last ist die Systemlast unmittelbar vor dem Lauf. Diese Einzelproben dienen der Bildprüfung. Gemessen mit der Tiefenmaske und `bodenfarben.mjs`, bilinear auf 960 × 540. Bei 109.064 gültigen Ursprungspixeln fehlen 0,0235 zum Kontrastziel. Weitere Versuche sollten kleine, tatsächlich verschattete Bruchkanten prüfen. Frühe Farbprobe mit Absorption 1,05 scheiterte am zulässigen Bereich, korrigiert auf 1. Die unveränderte Typprüfung der Engine besteht nach Entfernung der beiden leeren Pflanzlisten und ihrer Leser.
 
 [Node-Prüfung](seeds.json) über `welt-seeds.mjs` für 17845293, 0, 42 und 4294967295. Vier verschiedene Küstenmasken, 70.245 bis 87.222 trockene Spalten, 9.722 bis 13.686 Spalten mit Überhang. Der Standard-Seed liefert nach Verdrängung aus dem Cache erneut dieselben SHA-256-Werte für Gelände und Umriss.
+
+## Stufe 2 · Wasser · cbe64d3c
+
+[Ufer vorher](ufer-3/ufer.jpg) · [Anschnitt](ufer-3/anschnitt.jpg) · [Zulauf](ufer-3/zulauf.jpg) · [Ruhe](ufer-3/stand.jpg) · [Video](ufer-3/ufer.webm) · [Vergleich mit Bild 8](ufer-3/tafel.jpg) · [Becken im Schnitt](becken.svg)
+
+**Bildurteil.** Der Grund ist durch das türkise Wasser sichtbar. Der helle Saum folgt den Stufen, im Krater sind die dunklen Klippen und die Spiegelung zu erkennen. Die Kamera blickt steiler hinab als in Bild 8 und zeigt einen gefüllten Krater. Für den Vergleich fehlen der tiefe Horizont, kleinteiliger Schotter und die feineren Pflanzenfarben. Die Bildtafel ist ein Stilvergleich. Die Aufnahme entstand mit der Uferkamera und einem echten Mausklick in die Bildmitte.
+
+**Verfahren.** `hydro.rs` liest die Unterschiede der festen Kernblöcke. Je 0,125 m × 0,125 m Grundfläche gibt es beliebig viele getrennte Hohlräume innerhalb von 128 Zellen Höhe. `water.rs` führt pro Hohlraum zwei u16-Grenzen, die Menge als u64 und die Generation der Verbindung zum Meer als u32. Das Meer liegt bei 24 Zellen. Beim Laden durchläuft eine Breitensuche alle vom Rand erreichbaren Schichten unter dem Spiegel. Spätere Änderungen können eine Verbindung trennen. Dann verlieren frühere Nachweise sofort die Gültigkeit. Ein neuer Durchlauf beginnt am Rand in festen Portionen. Ein überfluteter Weg überträgt den Randdruck mit höchstens ¼ Zelle je Besuch und bucht die Änderung auf dem Randkonto. Das ist eine Näherung für den gesättigten Weg ohne eigene Laufzeit durch jede schon volle Spalte.
+
+Bei offenen Verbindungen wird die halbe Höhendifferenz unter Beachtung von Schwelle, Vorrat und Aufnahmeraum übertragen. Die Rechnung hat keine eigene Trägheit je Rohr. Sie bewahrt den unteilbaren Rest beim Abgeber. Unter 1.024 Teilen Höhendifferenz (0,00766 mm) ruht der Austausch bis zur nächsten örtlichen Änderung. Dabei bleiben sämtliche Teile im Bestand. Verdrängtes Wasser wartet bei völlig fehlendem Platz im eigenen Konto am Ursprungsort. Beim Öffnen benachbarter Spalten wird nur die örtliche Liste aufgeweckt. Das belegt Verdrängung durch feste Zellen. Die Basis liefert keine losen Schuttmengen. Dieser Teil der Stufe bleibt **NICHT MESSBAR**.
+
+Ein Besuch behandelt ein Paar von Hohlräumen, einen Randabschnitt oder einen Verdrängungsvorgang. Pro Schritt höchstens 8.192 Besuche, zusammen mit Blockarbeit höchstens 65.536 Einheiten. Der Suchaufwand innerhalb eines Verdrängungsvorgangs hängt von den Schichten von bis zu fünf Spalten ab. Das Alter im Bericht zählt die Schritte seit Beginn der aktuellen Aktivität. Für einzelne wartende Verbindungen gibt es noch keine garantierte Frist. `HENV0002` speichert die Wasserfolge mit Mengen, Generation, Verdrängungen, Warteschlange und Fortsetzungsstellen. Der Belegungsindex des Geländes entsteht beim Laden neu. Die konstanten Felder brauchen 4 MiB für feste Masken, 3 MiB für Fortsetzungsstellen, dazu die Hohlräume und Listen. Auf der GPU liegen weitere 4 MiB für 512² Masken mit je 128 Bits. Die sichtbare Wasserhöhe wird auf die nächste Voxelstufe gerundet. Der Renderer verfolgt Strahlen durch diese Masken bis zur ersten sichtbaren Fläche. `stroemung=0` schaltet die Bewegung an den Stufen aus, `wasser=0` zeigt die frühere feste Ebene als Kontrolle.
+
+| Probe | Mittel / Maximum / schlechteste Sekunde in ms | Befund |
+|---|---:|---|
+| [Nur direkte Nachbarn](node-2.json) | 1,840 / 7,163 / 3,916 | Nach Schritt 2.400 noch 35.572 offen, Höhe 18 |
+| [Randdruck](node-2b.json) | 1,285 / 6,688 / 3,617 | Nach späterer Verdrängung Höhe 29 |
+| [8.192 Besuche](node-2c.json) | 4,606 / 33,012 / 12,256 | Teure Suche in allen aufgestauten Mengen |
+| [Örtlicher Index](node-2d.json) | 1,177 / 4,786 / 2,915 | 6.403 offen, neue Festmaske 0x6ff statt 0x3f |
+| [Druck bei Überfüllung](node-2e.json) | 1,487 / 4,273 / 2,789 | Höhe 24, 3.688 offen nach 3.600 Schritten |
+| [Direkter Zugriff und Ruheschwelle](node-2f.json) | 0,262 / 1,452 / 0,835 | Gleicher Zeitraum wie vorige Zeile, 211 offen |
+
+Die ersten vier Node-Läufe umfassen je 2.400 Schritte, einschließlich des Schritts 601 mit Radius 14. Bei den ersten drei umfasst die Zeit zusätzlich das Auslesen der Probe. Die Zeitwerte in Node enthalten keine Prüfsumme. Die ersten beiden Varianten nutzten 2.048 Besuche. Die Erweiterung auf 8.192 verkürzte die erste Füllung von 681 auf 178 Schritte.
+
+**Sichtbarer Chrome.** [Uferlauf](ufer-3/lauf.json), RX 7900 XTX bei 240 Hz, Netzbetrieb, Systemlast vorher 26 %, Skalierung 2. 686 Schritte nach dem Aufbau, Klick in Schritt 314, 178 Schritte Wasserarbeit. Danach 37.775.031.336.960 Teile im Bestand und ebenso viele netto vom Rand. Das Video wurde in Chrome wieder dekodiert, 39.890 Farben bei 320 × 180. Vor dem Klick 145.977 Farben im ersten Prüfbild, keine Änderung über 60 Bilder. Einschließlich Prüfzeit 0,121 / 6,990 / 0,381 ms. Davon 6,975 ms allein für die vollständige Prüfsumme in Schritt 600. Ohne Prüfzeit 0,108 / 1,065 / 0,378 ms. F bleibt verfehlt. [Vorprobe](ufer-2/lauf.json) und [Kontrolle ohne Umwelt](ufer-vorher/lauf.json). Die Kontrollaufnahme hat Skalierung 1.
+
+**Wandloch.** [Becken](becken.csv) mit 14 × 9 Spalten, 1,25 m Füllhöhe, Öffnung ab Schritt 60. Der Stand sinkt auf vier sichtbare Zellen (0,50 m). Schritt 4.796 beendet den Ausgleich, der nächste braucht 0 Besuche. Anfang 21.056.716.800 Teile, Ende 8.423.651.062, netto abgeflossen 12.633.065.738. Über dem idealen Schwellenstand verbleiben 964.342 Teile im Bestand. Der Test prüft die Bilanz und höchstens 256 Besuche in jedem Schritt. Die CSV enthält den Anfang, dann jeden 30. Schritt und das Ende.
+
+**Langlauf.** [7.200 Schritte](node-2g.json), Systemlast vorher 4 %, Netzbetrieb. Neustart vor dem Eingriff bei 300 und erneut im Zufluss bei 615. Sämtliche Änderungsmasken stimmen überein, Abbilder am Schluss bytegleich, Prüfsumme `f4c7389037437457`. Alle Bilanzen und Arbeitsgrenzen bestanden, 0,123 / 1,431 / 0,861 ms. Die Warteschlange leert sich in 778, dann erneut in 3.945. Zuletzt 37.686.956.162.606 Teile, 24 Zellen Pegelhöhe in Spalte (90,331) und null Arbeit bis Schritt 7.200. Der zweite Ausgleich dauert rund 45 Spielsekunden. `cargo test --locked --offline` besteht mit 11 Tests. Strenge Typprüfung der Engine bestanden. Wiederholen mit `welt-node.mjs`, `cargo run --example becken --locked --release --offline`, `welt-becken.mjs <Berichtsordner>` und `welt-krater.mjs <Zielordner> 2 aktiv <Bild 8>` unter der gemeinsamen Messsperre.
