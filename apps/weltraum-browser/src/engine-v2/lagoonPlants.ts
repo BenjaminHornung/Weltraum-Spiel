@@ -57,7 +57,7 @@ export function placePlants(dataset: PlantDataset | null, waterY: number, seed: 
     surface: (x: number, z: number) => number, shape: LagoonPlantShape, reduced = false,
     groundHeight = surface, terrain?: LagoonTerrain) {
   if (!dataset) return { count: 0, templateCount: 0, shelfGroups: [] as PlantGroup[], groups: [] as PlantGroup[] };
-  const { canopyOverrides, scatter, placement, runners, terraces, cover, benches, vines, walls, hanging, crownRegion } = dataset;
+  const { canopyOverrides, scatter, placement, runners, terraces, cover, vines, walls, hanging, crownRegion } = dataset;
   const [centerX, centerZ] = dataset.center;
   function tree(id: string): TreeModel {
     const key = modelId(id);
@@ -202,23 +202,6 @@ export function placePlants(dataset: PlantDataset | null, waterY: number, seed: 
       }
     }
   }
-  const foregroundRandom = lagoonRandom(seed ^ benches.seed);
-  let foregroundCoverCount = 0;
-  const foregroundBenches = benches.regions;
-  for (const bench of foregroundBenches) {
-    for (let z = bench.z0; z <= bench.z1 && foregroundCoverCount < benches.limit; z += bench.spacing) {
-      for (let x = bench.x0; x <= bench.x1 && foregroundCoverCount < benches.limit; x += bench.spacing) {
-        const px = x + (foregroundRandom() - .5) * benches.jitter, pz = z + (foregroundRandom() - .5) * benches.jitter;
-        const height = surface(px, pz);
-        if (height < bench.minHeight || height > bench.maxHeight || height < waterY + benches.minHeight) continue;
-        const slope = relief(surface, px, pz, height, benches.slopeProbe);
-        if (slope > benches.maxSlope) continue;
-        const speciesRoll = foregroundRandom();
-        const species = benches.species[weightedIndex(speciesRoll, benches.weights)];
-        if (plant(px, pz, species, foregroundRandom)) foregroundCoverCount++;
-      }
-    }
-  }
   // The authored top face stays on the terrain edge; the geometry hangs at native scale.
   const vineRandom = lagoonRandom(seed ^ vines.seed);
   const vineHeight = plantModels.models[modelId(vines.model)].boundsMeters[1];
@@ -311,7 +294,6 @@ export function placePlants(dataset: PlantDataset | null, waterY: number, seed: 
     count++;
     return true;
   }
-  for (const site of dataset.matureSites) addMatureTree(modelId(site.id), site.x, site.z);
   const mountainCrowns = crownRegion.models.map(modelId);
   const mountainRandom = lagoonRandom(seed ^ crownRegion.seed);
   let mountainTree = 0;

@@ -12,6 +12,7 @@ url.set("measure","1");
 url.set("simd","1");
 url.set("kernThreads","6");
 url.set("qualitaet","3");
+url.set("landmaske","1");
 await mkdir(out, { recursive:true });
 const server = await createServer({ server: { host:"127.0.0.1", port:0, watch:null, hmr:false },
   cacheDir: "node_modules/.vite-welt-test", optimizeDeps: { noDiscovery:true, include:["three"] } });
@@ -55,6 +56,17 @@ try {
     }
     await page.addStyleTag({content:".sprengplatz-controls {visibility:hidden}"});
     const photo=await page.screenshot({path:path.join(out,"bild-"+scale+".png")});
+    if (scale === 1 && windowIsCoast(url)) {
+      const metrics = await page.evaluate(async png => {
+        const {decodePhoto, groundColors} = await import("/tests/engine-v2/bodenfarben.mjs");
+        const {plantVisibility,gpuBytes} = window.__engineV2.lagoon;
+        if (!plantVisibility?.complete || !plantVisibility.landMask) throw Error("Landmaske unvollständig");
+        const {maskPng,...colors} = await groundColors(await decodePhoto(png),plantVisibility.landMask);
+        return {gpuBytes,...colors};
+      }, photo.toString("base64"));
+      await writeFile(path.join(out,"boden.json"),JSON.stringify(metrics,null,2));
+      console.log(metrics);
+    }
     if (scale===2) {
       const board=await page.evaluate(async images=>{
         const board=document.createElement("canvas");
@@ -78,4 +90,8 @@ try {
 } finally {
   await browser?.close();
   await server.close();
+}
+
+function windowIsCoast(url) {
+  return url.get("engineV2")?.startsWith("lagune");
 }

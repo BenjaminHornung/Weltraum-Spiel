@@ -54,10 +54,32 @@ function island(profile: RockProfile, x: number, z: number, rx: number, rz: numb
     reach: shape.reachMultiplier * Math.max(rx, rz) + profile.shelf + shape.reachMargin };
 }
 
-function compileIslands(data: StratifiedTerrainProfile) {
-  return data.islands.map(({ profile, x, z, rx, rz, datum, inlets }) =>
-    island(data.profiles[profile], x, z, rx, rz, datum, data.near.shape, inlets.map(cut =>
-      inlet(cut.mouthX, cut.mouthZ, cut.tipX, cut.tipZ, cut.width, cut.depth))));
+function compileIslands(data: StratifiedTerrainProfile, seed: number) {
+  const islands = data.islands.map(({ profile, x, z, rx, rz, datum, inlets }) => {
+    // Keep coves attached when a seed moves an island. Quantise the outline anchors to cells.
+    const variation = (salt: number) => noiseCorner(x, z, seed + salt) - .5;
+    const dx = Math.round(variation(451) * rx * 2) * pitch;
+    const dz = Math.round(variation(457) * rz * 2) * pitch;
+    const width = Math.max(1, Math.round(rx * (.9 + .28 * variation(461)) / pitch)) * pitch;
+    const depth = Math.max(1, Math.round(rz * (.9 + .28 * variation(463)) / pitch)) * pitch;
+    return island(data.profiles[profile], x + dx, z + dz, width, depth, datum, data.near.shape, inlets.map(cut =>
+      inlet(cut.mouthX + dx, cut.mouthZ + dz, cut.tipX + dx, cut.tipZ + dz, cut.width, cut.depth)));
+  });
+  // The outer islands inherit geology from the biome, without a list of world positions.
+  const { near } = data;
+  const count = 5 + Math.floor(5 * noiseCorner(0, 0, seed + 479));
+  for (let i = 0; i < count && data.islands.length; i++) {
+    const rand = (salt: number) => noiseCorner(i, salt, seed);
+    const parent = data.islands[Math.floor(rand(481) * data.islands.length)];
+    const angle = 2 * Math.PI * (i + rand(487)) / count;
+    const distance = near.blendStart * (.67 + .20 * rand(491));
+    const x = Math.round(near.centerX + distance * Math.cos(angle));
+    const z = Math.round(near.centerZ + distance * Math.sin(angle));
+    const rx = 10 + Math.floor(16 * rand(499)), rz = 8 + Math.floor(17 * rand(503));
+    const profile = { ...data.profiles[parent.profile], angle: angle + rand(509) };
+    islands.push(island(profile, x, z, rx, rz, parent.datum, near.shape));
+  }
+  return islands;
 }
 
 function horizonMound(x: number, z: number, { x: cx, z: cz, rx, rz, height }: StratifiedTerrainProfile["horizon"]["ridges"][number]) {
@@ -124,7 +146,10 @@ function rawBaseHeight(x: number, z: number, seed: number, data: StratifiedTerra
       // Joints offset the bedding and make the angular lobes vary across the profile.
       let layer = 0;
       while (layer < profile.thresholds.length && inland >= profile.thresholds[layer]) layer++;
-      surface = Math.max(surface, datum + profile.levels[layer] * pitch);
+      // Eroded shoals break into small reefs below the intertidal zone.
+      const top = datum + profile.levels[layer] * pitch;
+      const erosion = 1 - smoothstep(lagoonWaterY - 4 * pitch, lagoonWaterY, datum);
+      surface = Math.max(surface, top - erosion * (.62 + .48 * chips + .22 * joints));
     } else if (inland > 0) {
       surface = Math.max(surface, datum + n.shoreLip + n.shoreRise * smoothstep(0, n.shoreThreshold, inland));
     } else {
@@ -166,7 +191,7 @@ export function terrainForProfile(seed: number, profile: TerrainProfile): Lagoon
     return { baseHeight: height, surface: height, placementSurface: height, placementRockTile: () => false,
       rockColumn: () => undefined, rockTile: () => false };
   }
-  const islands = compileIslands(profile);
+  const islands = compileIslands(profile, seed);
   const height = (x: number, z: number) => rawBaseHeight(x, z, seed, profile, islands);
   const rocks = buildLagoonRocks(height, (x, z, salt) => noiseCorner(x, z, seed + salt), profile.rocks);
   const terrain = {

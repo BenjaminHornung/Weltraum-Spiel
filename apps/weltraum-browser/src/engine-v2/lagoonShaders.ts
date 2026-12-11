@@ -57,7 +57,7 @@ fn fogColor(color:vec3f, point:vec3f) -> vec3f {
   let d=length(point-frame.eye.xyz);
   ${materialSurface ? `let transmittance=exp(-max(0.,d-f32(${style.hazeStart}))*${style.hazeDensity});
   return mix(${rgb(style.haze)},color,transmittance);` : `let luminance = dot(color,vec3f(.2126,.7152,.0722));
-  let graded = max(vec3f(0),mix(vec3f(luminance),color,1.12));
+  let graded = max(vec3f(0),mix(vec3f(luminance),color,.94));
   let distanceHaze=1-exp(-max(0.,d-f32(${style.hazeStart}))*${style.hazeDensity});
   return mix(graded,${rgb(style.haze)},.74*distanceHaze);`}
 }
@@ -99,7 +99,7 @@ fn groundColor(point:vec3f,n:vec3f, planted: f32) -> GroundSurface {
   let dryMaterial=smoothstep(0.,.35,height);
   let upward=max(0.,n.y);
   let wetness=1.-smoothstep(0.,.32,height);
-  let sand=mix(${rgb(style.sand)},${rgb(style.wetSand)},wetness)*(.94+.085*grit);
+  let sand=mix(${rgb(style.sand)},${rgb(style.wetSand)},wetness)*(.85+.30*grit);
   let site=mineralNoise(floor(point.xz*2.)*.075);
   let oldTint=mix(${srgbColorWGSL(.79,.70,.59)},${srgbColorWGSL(.80,.78,.72)},upward);
   let oldSeam=1.-smoothstep(.07,.26,abs(beds));
@@ -107,10 +107,16 @@ fn groundColor(point:vec3f,n:vec3f, planted: f32) -> GroundSurface {
   let oldRock=mix(oldTint,${srgbColorWGSL(.62,.57,.52)},oldInclusions)
     *(.96+.09*beds+.08*broad+.12*(grit-.5)-.31*oldSeam*(1.-.6*upward));
   let mineralTint=mix(${rgb(style.stoneFace)},${rgb(style.stoneTop)},upward);
-  let inclusions=smoothstep(.76,.98,grit)*(.08+.06*site);
+  let inclusions=smoothstep(.70,.98,grit)*(.34+.23*site);
   let stoneTone=mineralNoise((position.xz+position.y*vec2f(.39,-.51))*1.46);
-  let dryRock=mix(mineralTint,${rgb(style.mineralGrain)},inclusions)
-    *(.98+.07*stoneTone+.025*broad+.05*(grit-.5));
+  // Bedding and worn joints follow the world grid even on a merged wall quad.
+  let detail=1.-smoothstep(70.,190.,length(position-frame.eye.xyz));
+  let stratum=grain(vec3f(floor(cell.xz*.41),cell.y));
+  let seam=1.-smoothstep(.06,.36,abs(beds+.5*(stoneTone-.5)));
+  let chipped=smoothstep(.72,.93,grit+.18*(stoneTone-.5));
+  let slab=(.39+.34*stoneTone+1.18*stratum)*(1.-.74*chipped)*(1.-.73*seam*(1.-upward));
+  let dryRock=mix(mineralTint,${rgb(style.mineralGrain)},inclusions*detail)
+    *mix(.87+.16*broad,slab,detail);
   // Keep the established submerged rock treatment while replacing dry bed-like seams.
   let rock=mix(oldRock,dryRock,dryMaterial);
   // Low sand accumulates on gentle ground. Rock continues down into the wash
@@ -170,7 +176,8 @@ ${materialSurface ? materialLighting : `fn landscapeColor(pixel:vec2i,p:vec4f,su
     let ambient=landscapeAmbient(p.xyz,lightNormal,0.);
     color=leaves[min(${leaves.length-1}u,u32(surface.w)-8u)]*(.86+.21*grain(floor(p.xyz*16.)));
     let sunlight=max(0.,dot(n,frame.sun.xyz));
-    color*=(vec3f(.40,.48,.52)+.19*n.y)*ambient+vec3f(.77,.69,.49)*sunlight*shadow;
+    color*=(vec3f(.17,.24,.34)+.11*n.y)*ambient+vec3f(.65,.61,.50)*sunlight*shadow;
+    color=mix(color,vec3f(.039,.108,.15),.28*(1.-sunlight*shadow));
   } else {
     let growthAndShade=vegetationMask(p.xyz);
     let ground=groundColor(p.xyz,n,growthAndShade.g);
@@ -185,9 +192,9 @@ ${materialSurface ? materialLighting : `fn landscapeColor(pixel:vec2i,p:vec4f,su
     // At an open face the existing ambient term includes ground bounce. Inside a
     // recess, its sky contribution depends on which way the receiver faces.
     let shelter=clamp(1.-ambient*lit.y,0.,1.);
-    let skyExposure=mix(1.,.5+.5*n.y,ledgeWeight*shelter);
+    let skyExposure=mix(1.,.36+.55*n.y,ledgeWeight*shelter);
     color*=(${rgb(style.ambientBase)}+${rgb(style.ambientOpen)}*lit.y*skyExposure)*ambient
-      +${rgb(style.sunTint)}*max(0.,dot(lightNormal,frame.sun.xyz))*sun;
+      +${rgb(style.sunTint)}*1.84*max(0.,dot(lightNormal,frame.sun.xyz))*sun;
     let halfVector=normalize(normalize(frame.eye.xyz-p.xyz)+frame.sun.xyz);
     color+=ground.wash*min(lit.x,shadow)*.24*pow(max(0.,dot(n,halfVector)),18.);
     ${uniformSurface ? "" : `if(p.y<seaLevel) {
@@ -268,7 +275,7 @@ fn screenReflection(origin:vec3f,direction:vec3f,waterY:f32)->vec4f {
   let foam=coast*smoothstep(.58,.88,shoreGrain)*.22;
   color=mix(color,${srgbColorWGSL(.91,.99,.90)},foam);
   color+=.035*smoothstep(.97,1.30,ripple)*attenuation;
-  let alpha=clamp(.15+.46*depthFade+.24*fresnel+.63*foam,.15,.98);
+  let alpha=clamp(.12+.37*depthFade+.24*fresnel+.63*foam,.12,.98);
   return vec4f(fogColor(color,p),alpha);
 }
 `;

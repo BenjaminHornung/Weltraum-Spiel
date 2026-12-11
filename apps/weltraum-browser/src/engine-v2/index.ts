@@ -131,6 +131,7 @@ export async function startEngineV2(params: URLSearchParams) {
   canvas.focus();
 
   const measure = params.get("measure") === "1";
+  const exportLandMask = measure && params.get("landmaske") === "1";
   const diagnostic = measure ? window.__engineV2Diagnostic : undefined;
   const queueLimit = diagnostic?.queueLimit ?? (site ? 1 : 2);
   const measurement: EngineV2Measurement | undefined = measure
@@ -218,7 +219,8 @@ export async function startEngineV2(params: URLSearchParams) {
     let quality = forcedQuality ?? 2;
     const makeRenderer = (level: LagoonQuality, probeQuality = false) => createRenderer(canvas, measure, fail,
       params.get("gpu") === "arc" ? undefined : "high-performance", cacheScene,
-      { ...diagnostic, queueLimit, quality: level, probeQuality, colorChart }, siteId ? siteSeed : undefined, siteId, undefined, city);
+      { ...diagnostic, queueLimit, quality: level, probeQuality, colorChart, referenceCurve: params.get("kurve") === "referenz" },
+      siteId ? siteSeed : undefined, siteId, undefined, city);
     let renderer = await makeRenderer(quality, autoQuality);
     if (measurement) {
       measurement.adapter = renderer.adapterInfo;
@@ -413,7 +415,7 @@ export async function startEngineV2(params: URLSearchParams) {
         for (const [changes, step] of pendingParticles) renderer.addParticles(changes, step);
         pendingParticles.length = 0;
       }
-      const frame = renderer.render(camera.view, { particleStep: latest?.report.step ?? 0 });
+      const frame = renderer.render(camera.view, { particleStep: latest?.report.step ?? 0, exportLandMask });
 
       nextFrameAt = nextFrameAt > 0 && now - nextFrameAt < frameInterval
         ? nextFrameAt + frameInterval

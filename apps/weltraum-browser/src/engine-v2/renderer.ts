@@ -94,7 +94,7 @@ export type LightProfile = "no-bodies" | "no-terrain" | "no-dirty-history" | "no
 
 export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean, fail: (message: string) => void,
   powerPreference?: GPUPowerPreference, cacheScene = false,
-  diagnostic?: { lightProfile?: LightProfile; gpuLoad?: number; queueLimit?: 1 | 2; quality?: LagoonQuality; probeQuality?: boolean; colorChart?: boolean },
+  diagnostic?: { lightProfile?: LightProfile; gpuLoad?: number; queueLimit?: 1 | 2; quality?: LagoonQuality; probeQuality?: boolean; colorChart?: boolean; referenceCurve?: boolean },
   landscapeSeed?: number, siteId: TerrainSiteId = "lagune", city?: CityScene, cityColors = Boolean(city)) {
   const { lightProfile, gpuLoad, queueLimit = 2 } = diagnostic ?? {};
   const adapter = await navigator.gpu?.requestAdapter(powerPreference ? { powerPreference } : undefined);
@@ -112,11 +112,14 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   device.addEventListener("uncapturederror", event => fail(event.error.message));
   void device.lost.then(info => { if (info.reason !== "destroyed") fail(info.message); });
 
-  const output = device.createShaderModule({ label: "Reference display transform", code: displayShader });
+  const reference = Boolean(diagnostic?.referenceCurve || diagnostic?.colorChart);
+  const output = device.createShaderModule({ label: "Display transform", code: displayShader });
   const display = await device.createRenderPipelineAsync({
     label: "Exposure and tone curve to sRGB", layout: "auto",
     vertex: { module: output, entryPoint: "fullScreen" },
-    fragment: { module: output, entryPoint: "display", constants: { exposureEV }, targets: [{ format: displayFormat }] },
+    fragment: { module: output, entryPoint: "display", constants: {
+      exposureEV: reference ? exposureEV : .25, reference: Number(reference),
+    }, targets: [{ format: displayFormat }] },
   });
   const chart = diagnostic?.colorChart && await device.createRenderPipelineAsync({
     label: "26 linear calibration patches", layout: "auto",

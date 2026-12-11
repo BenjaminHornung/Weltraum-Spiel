@@ -6,6 +6,18 @@ fn toneCurve(x: vec3f) -> vec3f {
   return clamp(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14), vec3f(0), vec3f(1));
 }`;
 
+// Khronos PBR Neutral. The colour chart keeps the original reference transform.
+const neutral = /* wgsl */ `
+fn neutralTone(rgb: vec3f) -> vec3f {
+  let x = min(rgb.r,min(rgb.g,rgb.b));
+  let c = rgb - select(.04, x - 6.25*x*x, x < .08);
+  let peak = max(c.r,max(c.g,c.b));
+  if (peak < .76) { return c; }
+  let compressed = 1. - .24*.24/(peak - .52);
+  let desaturation = 1. - 1./(1. + .15*(peak-compressed));
+  return mix(c*(compressed/peak), vec3f(compressed), desaturation);
+}`;
+
 export const displayShader = /* wgsl */ `
 struct Vertex {
   @builtin(position) position: vec4f,
@@ -18,12 +30,16 @@ struct Vertex {
 
 @group(0) @binding(0) var scene: texture_2d<f32>;
 override exposureEV: f32;
+override reference: bool;
 ${referenceToneCurve}
+${neutral}
 
 // The attachment's sRGB view performs the final IEC transfer and UNORM quantization.
 @fragment fn display(vertex: Vertex) -> @location(0) vec4f {
   let radiance = textureLoad(scene, vec2i(vertex.position.xy), 0).rgb;
-  return vec4f(toneCurve(max(vec3f(0), radiance) * exp2(exposureEV)), 1);
+  let light = max(vec3f(0), radiance) * exp2(exposureEV);
+  if (reference) { return vec4f(toneCurve(light),1); }
+  return vec4f(neutralTone(light),1);
 }
 
 @fragment fn chart(vertex: Vertex) -> @location(0) vec4f {

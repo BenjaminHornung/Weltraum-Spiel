@@ -39,16 +39,16 @@
     "attempts": 160000,
     "bandCounts": [650, 1450],
     "radii": [104, 268, 980],
-    "treeChances": [0.26, 0.47, 0.85],
+    "treeChances": [0.56, 0.47, 0.85],
     "minHeight": 0.58,
-    "treeMinHeight": 2,
+    "treeMinHeight": 1.25,
     "treeMaxLedge": 1.8,
     "ledgeProbe": 1.2,
-    "youngChance": 0.34,
+    "youngChance": 0.18,
     "beachHeight": 1.35,
     "beachSkip": 0.83,
     "understoryHeight": 1.4,
-    "understoryChances": [0.52, 1],
+    "understoryChances": [0.63, 1],
     "understorySpecies": [7, 4],
     "patchReach": [1.4, 1.8],
     "nearPatch": [7, 13],
@@ -78,8 +78,8 @@
     "reducedColonyDetail": [30, 95],
     "treeDetail": [44, 105, 250],
     "reducedTreeDetail": [46, 120],
-    "rootProbe": 3,
-    "minRootHeight": 3.4,
+    "rootProbe": 1.25,
+    "minRootHeight": 1.75,
     "rootTolerance": 1,
     "shallowSpecies": 7
   },
@@ -116,15 +116,15 @@
     "shootSlope": 0.25
   },
   "cover": {
-    "spacing": 1.8,
+    "spacing": 2.25,
     "jitter": 1.2,
     "minHeight": 0.62,
     "slopeProbe": 0.4,
     "maxSlope": 0.26,
     "seamProbe": 2.3,
     "seamHeight": 0.3,
-    "seamShoots": 4,
-    "flatShoots": 3,
+    "seamShoots": 3,
+    "flatShoots": 2,
     "shootRadius": [0.35, 0.85],
     "species": [9, 7, 8, 6],
     "regions": [
@@ -150,20 +150,6 @@
         "chances": [0.82, 0.64],
         "weights": [0.52, 0.74, 0.9, 1]
       }
-    ]
-  },
-  "benches": {
-    "seed": 80368087,
-    "limit": 110,
-    "jitter": 0.16,
-    "minHeight": 0.62,
-    "slopeProbe": 0.25,
-    "maxSlope": 0.25,
-    "species": [9, 8, 6],
-    "weights": [0.54, 0.95, 1],
-    "regions": [
-      {"x0": 11.5, "x1": 19, "z0": 10.8, "z1": 14.7, "spacing": 0.55, "minHeight": 5.25, "maxHeight": 5.5},
-      {"x0": 9.6, "x1": 12, "z0": 14.8, "z1": 20.3, "spacing": 0.65, "minHeight": 4.25, "maxHeight": 5.125}
     ]
   },
   "vines": {
@@ -204,7 +190,6 @@
     "spacing": 5,
     "minDrop": 5.5
   },
-  "matureSites": [{"id": "P05_v05", "x": 7, "z": 52}, {"id": "P22_v07", "x": 13, "z": 50}],
   "crownRegion": {
     "seed": 97629095,
     "x0": 20,
