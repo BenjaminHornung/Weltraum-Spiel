@@ -26,6 +26,10 @@ export function isTerrainSite(id: string | null): id is TerrainSiteId {
 export function terrainSite(id: TerrainSiteId): TerrainSite {
   const entry = catalog[id];
   if (typeof entry !== "string") return entry;
+  if (id === "lagune-zielbild") return {
+    ...catalog.lagune, title: "Lagune Zielbild",
+    camera: { eye: [10, 10.5, 3], target: [13, 6.4, 54], verticalFovDegrees: 48 },
+  };
   const site = records[`./${entry}.json`];
   if (!site) throw new Error(`Missing terrain site: ${entry}`);
   return site;

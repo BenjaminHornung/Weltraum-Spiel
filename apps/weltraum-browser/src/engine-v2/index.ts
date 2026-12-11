@@ -1,4 +1,5 @@
 import { createCamera } from "./camera";
+import type { EnvironmentInput, EnvironmentOutput, EnvironmentReport } from "./umwelt/umwelt.worker";
 import { isReferenceScene, referenceScenes } from "./referenceScenes";
 import { clockMs, plannedMinimumTimeScale, type Changes, type EngineEdit, type HaufenCount, type TerrainEdit,
   type TerrainKind, type TimeScaleSample, type WorkerCommand, type WorkerUpdate } from "./protocol";
@@ -31,6 +32,7 @@ export interface FrameSample {
 }
 
 export interface EngineV2Measurement {
+  umwelt?: EnvironmentReport[];
   adapter?: Awaited<ReturnType<typeof createRenderer>>["adapterInfo"];
   queueLimit: 1 | 2;
   coreMemoryBytes?: number;
@@ -143,9 +145,11 @@ export async function startEngineV2(params: URLSearchParams) {
 
   let failed = false;
   let worker: Worker | undefined;
+  let environment: Worker | undefined;
   const fail = (message: string) => {
     failed = true;
     worker?.terminate();
+    environment?.terminate();
     status.textContent = message;
     root.dataset.state = "error";
     if (measurement) measurement.fatal = message;
@@ -304,6 +308,18 @@ export async function startEngineV2(params: URLSearchParams) {
       }
     }
 
+    const domain = terrain === "stadtblock" ? 3 : terrain === "wueste" ? 2 : site ? 1 : 0;
+    if (domain && params.get("umwelt") !== "0") {
+      environment = new Worker(new URL("./umwelt/umwelt.worker.ts", import.meta.url), { type: "module" });
+      if (measurement) measurement.umwelt = [];
+      environment.onerror = event => fail(event.message);
+      environment.onmessage = ({ data }: MessageEvent<EnvironmentOutput>) => {
+        if (data.type === "error") fail(data.message);
+        else if (data.type === "report") measurement?.umwelt?.push(data);
+      };
+      environment.postMessage({ type: "init", site: domain, seed: siteSeed ?? 17845293 } satisfies EnvironmentInput);
+    }
+
     function receive({ data }: MessageEvent<WorkerUpdate>) {
       const receivedAt = measurement ? clockMs() : 0;
       if (data.type === "error") {
@@ -312,6 +328,12 @@ export async function startEngineV2(params: URLSearchParams) {
         return;
       }
       if (measurement && data.coreMemoryBytes !== undefined) measurement.coreMemoryBytes = data.coreMemoryBytes;
+      if (environment) {
+        const { blockKeys, blockBits, materialBlockKeys, materialBlockOffsets, materialBlockValues } = data.changes;
+        environment.postMessage({ type:"step", tick:data.type === "ready" ? 0 : data.report.step,
+          changes:{ blockKeys, blockBits, materialBlockKeys, materialBlockOffsets, materialBlockValues }
+        } satisfies EnvironmentInput);
+      }
       projection.apply(data.changes);
       if (data.changes.materialBlockKeys?.length || (!diagnostic?.omitDynamicProjection && (data.changes.bodyIds.length || data.changes.removedIds.length))) {
         bodyChanges.push(data.changes);
