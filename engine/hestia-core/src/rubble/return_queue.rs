@@ -63,6 +63,16 @@ pub(super) struct Returning {
 }
 
 impl Returning {
+    pub(super) fn intersects_box(&self, min: Cell, max: Cell) -> bool {
+        self.entries.items.iter().any(|&(remnant, _)| {
+            let cell = match remnant {
+                ReturnPacket::Fall { position, .. } => Motion::new(position, [0; 3]).current_cell(),
+                ReturnPacket::Deposit(voxel) => voxel.cell,
+            };
+            (0..3).all(|axis| (min.0[axis]..=max.0[axis]).contains(&cell.0[axis]))
+        })
+    }
+
     pub(super) fn views(&self) -> impl Iterator<Item = super::FlightView> + '_ {
         self.entries.items.iter().map(|&(remnant, _)| super::FlightView {
             position_m: match remnant {

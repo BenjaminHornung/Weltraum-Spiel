@@ -45,6 +45,10 @@ use collider_work::{COLLIDER_CHUNK_UNITS, ColliderSeamWork, ColliderShapeWork};
 const CELL_SIZE: f32 = CELL_METERS as f32;
 const WORLD_ORIGIN: Cell = Cell([0; 3]);
 const RETURN_AFTER_STEPS: u64 = 12;
+const RETIREMENT_BATCH_MAX_BODIES: usize = 12;
+const RETIREMENT_BATCH_MAX_CELLS: usize = 4_096;
+const RETIREMENT_PACK_MAX_BODIES: usize = 8;
+const RETIREMENT_PACK_MAX_CELLS: usize = 2_048;
 const RETIREMENT_RUBBLE_RESERVATION_STEPS: u64 = 120;
 const DAMAGE_CHECKPOINT_RESTARTS: u8 = 16;
 const DAMAGE_CHECKPOINT_MAX_AGE: u64 = 14;
@@ -5188,11 +5192,21 @@ impl World {
     fn advance_retirement(&mut self, work: &mut WorkBudget, ceiling: usize, report: &mut StepReport) {
         let before = work.used();
         let mut discarded_current_units = 0;
-        self.advance_retirement_inner(work, ceiling, report, &mut discarded_current_units);
+        let mut committed_units = 0;
+        self.advance_retirement_inner(
+            work,
+            ceiling,
+            report,
+            true,
+            &mut discarded_current_units,
+            &mut committed_units,
+        );
         self.rubble.ground.track_landing_changes = self.retirement_batch.is_some();
         if let Some(batch) = &mut self.retirement_batch {
             batch.refresh_rubble_reservations();
-            batch.work_units += (work.used() - before).saturating_sub(discarded_current_units);
+            batch.work_units += (work.used() - before)
+                .saturating_sub(discarded_current_units)
+                .saturating_sub(committed_units);
             report.retirement_batch_age_steps = report.retirement_batch_age_steps
                 .max(self.step.saturating_sub(batch.started_step));
         }
@@ -5203,7 +5217,9 @@ impl World {
         work: &mut WorkBudget,
         ceiling: usize,
         report: &mut StepReport,
+        allow_commit: bool,
         discarded_current_units: &mut usize,
+        committed_units: &mut usize,
     ) {
         let advance_start = work.used();
         // A stale batch's validation has already been booked as discarded work.
@@ -5291,7 +5307,6 @@ impl World {
                 if self.rests_on_body_without(index, staged)
                     && !self.settled_internal_support_only(index, &batch.member_handles)
                 {
-                    batch.rejected.push(member);
                     batch.current += 1;
                     continue;
                 }
@@ -5399,7 +5414,7 @@ impl World {
         }
         if batch.wakes.is_none() {
             let mut contacts = std::mem::take(&mut batch.contact_scan);
-            if !self.advance_retirement_contacts(&batch, &mut contacts, work) {
+            if !self.advance_retirement_contacts(&batch, &mut contacts, ceiling, work) {
                 batch.contact_scan = contacts;
                 self.retirement_batch = Some(batch);
                 return;
@@ -5534,7 +5549,7 @@ impl World {
         let elapsed = now_ms() - collider_start;
         report.work_by_kind.collider_build.record(work.used() - collider_before, elapsed);
         report.return_collider_ms += elapsed;
-        if work.remaining() < commit_units {
+        if !allow_commit || work.remaining() < commit_units {
             self.retirement_batch = Some(batch);
             return;
         }
@@ -5594,12 +5609,13 @@ impl World {
                 .narrow_phase
                 .delegate_collider_change_wake(collider);
         }
+        let batch_returned = !batch.placements.is_empty();
         for placement in batch.placements {
             let index = body_indices[&placement.member.handle];
             self.bodies[index].return_attempts += 1;
             self.return_body(index, placement, report);
         }
-        if report.returned_bodies > 0 {
+        if batch_returned {
             let start = now_ms();
             self.terrain_revision += u64::from(!batch.prepared_shapes.is_empty());
             if let Some(plan) = &mut self.large_release {
@@ -5616,6 +5632,9 @@ impl World {
             for handle in batch.wakes.unwrap_or_default() {
                 self.physics.wake_up(handle, true);
             }
+            for body in &mut self.bodies {
+                body.raster_rejected_at = None;
+            }
             report.return_collider_ms += now_ms() - start;
         }
         for member in batch.rejected.into_iter().chain(batch.retained_supports) {
@@ -5625,9 +5644,20 @@ impl World {
                 body.raster_rejected_at = Some(self.terrain_revision);
             }
         }
-        if report.returned_bodies > 0 {
+        if batch_returned {
             self.bodies
                 .retain(|body| self.physics.bodies.contains(body.handle));
+        }
+        *committed_units += work.used() - batch_start;
+        if batch_returned && allow_commit && work.remaining() > 0 {
+            self.advance_retirement_inner(
+                work,
+                ceiling,
+                report,
+                false,
+                discarded_current_units,
+                committed_units,
+            );
         }
     }
 
@@ -5736,6 +5766,7 @@ impl World {
         &self,
         batch: &RetirementBatch,
         scan: &mut RetirementContacts,
+        ceiling: usize,
         work: &mut WorkBudget,
     ) -> bool {
         let retiring = |collider: ColliderHandle| {
@@ -5770,6 +5801,15 @@ impl World {
                         (1..3).all(|axis| (min_block[axis]..=max_block[axis]).contains(&key.0[axis]))
                             && additions.iter().any(|&cell| hull.overlaps(cell))
                     });
+                let member_blocks_wake = self
+                    .bodies
+                    .iter()
+                    .find(|body| body.handle == member.handle)
+                    .is_some_and(|body| {
+                        body.return_budget_blocks(self.terrain_revision, ceiling)
+                            || body.raster_rejected_at == Some(self.terrain_revision)
+                    });
+                let mut wake_member = overlaps_new_cell;
                 for pair in self.physics.contact_pairs_with(collider_handle) {
                     if !pair.has_any_active_contact() {
                         continue;
@@ -5805,12 +5845,16 @@ impl World {
                                     && !occupied(cell.offset(1, 1))
                             });
                         if !replaced {
-                            scan.support_chain.push(other);
+                            if member_blocks_wake {
+                                scan.support_chain.push(other);
+                            } else {
+                                wake_member = true;
+                            }
                             break;
                         }
                     }
                 }
-                if overlaps_new_cell {
+                if wake_member {
                     scan.wakes.push(member.handle);
                 }
         }
@@ -5833,78 +5877,239 @@ impl World {
     }
 
     fn begin_retirement(&self, ceiling: usize) -> Option<RetirementBatch> {
+        const PACK_RADIUS: f32 = crate::structure::WIDTH as f32 * CELL_SIZE;
+        #[derive(Clone, Copy)]
+        struct Candidate {
+            member: SleepingMember,
+            bounds: Aabb,
+            cells: usize,
+            grounded: bool,
+        }
         let impacted: HashSet<_> = self.impacts.iter().filter_map(|impact| match impact.target {
             Target::Body { id, .. } => Some(id),
             Target::Terrain { .. } => None,
         }).collect();
-        let mut candidates: Vec<_> = self
+        let mut candidates: Vec<Candidate> = self
             .bodies
             .iter()
-            .filter_map(|body| {
+            .enumerate()
+            .filter_map(|(index, body)| {
                 let rigid = &self.physics.bodies[body.handle];
                 if !rigid.is_sleeping()
                     || body.return_budget_blocks(self.terrain_revision, ceiling)
                     || body.raster_rejected_at == Some(self.terrain_revision)
                     || impacted.contains(&body.id)
+                    || !body
+                        .sleeping_since
+                        .is_some_and(|step| self.step - step >= RETURN_AFTER_STEPS)
                 {
                     return None;
                 }
                 let pose = *rigid.position();
                 let (min, max) = box_envelope(pose, body.size);
-                self.away_from_queued_terrain(min, max).then_some((
-                    SleepingMember {
+                self.away_from_queued_terrain(min, max).then(|| Candidate {
+                    member: SleepingMember {
                         id: body.id,
                         handle: body.handle,
                         pose,
                         size: body.size,
                         sleeping: true,
                     },
-                    Aabb::new(min, max),
-                    body.sleeping_since
-                        .is_some_and(|step| self.step - step >= RETURN_AFTER_STEPS),
-                ))
+                    bounds: Aabb::new(min, max),
+                    cells: body.members.len(),
+                    grounded: !self.rests_on_body(index),
+                })
             })
             .collect();
-        candidates.sort_unstable_by(|(a, x, _), (b, y, _)| {
-            x.mins.y.total_cmp(&y.mins.y).then_with(|| a.id.cmp(&b.id))
+        if candidates.is_empty() {
+            return None;
+        }
+        candidates.sort_unstable_by(|a, b| {
+            a.bounds
+                .mins
+                .y
+                .total_cmp(&b.bounds.mins.y)
+                .then_with(|| a.member.id.cmp(&b.member.id))
         });
-        let &(first, mut bounds, _) = candidates.iter().find(|(_, _, eligible)| *eligible)?;
-        let candidate_handles: HashSet<_> =
-            candidates.iter().map(|(body, _, _)| body.handle).collect();
-        let mut connected = HashSet::from([first.handle]);
-        let mut frontier = VecDeque::from([first.handle]);
-        while let Some(handle) = frontier.pop_front() {
-            let collider = self.physics.bodies[handle].colliders()[0];
-            for pair in self.physics.contact_pairs_with(collider) {
-                if !pair.has_any_active_contact() {
+        let n = candidates.len();
+        let candidate_index: HashMap<RigidBodyHandle, usize> = candidates
+            .iter()
+            .enumerate()
+            .map(|(idx, candidate)| (candidate.member.handle, idx))
+            .collect();
+        let mut supports = vec![Vec::new(); n];
+        let mut supported_by = vec![Vec::new(); n];
+        let mut external_body_support = vec![false; n];
+        for (idx, candidate) in candidates.iter().enumerate() {
+            let collider = self.physics.bodies[candidate.member.handle].colliders()[0];
+            for other in support_contacts(&self.physics, collider) {
+                let Some(other) = self.physics.colliders.get(other) else {
                     continue;
-                }
-                let other = if pair.collider1 == collider {
-                    pair.collider2
-                } else {
-                    pair.collider1
                 };
-                // The contact graph retains a removed collider until Rapier's next step.
-                if let Some(other) = self.physics.colliders.get(other).and_then(|collider| collider.parent())
-                    && candidate_handles.contains(&other)
-                    && connected.insert(other)
-                {
-                    frontier.push_back(other);
+                let Some(parent) = other.parent() else {
+                    continue;
+                };
+                if let Some(&sup_idx) = candidate_index.get(&parent) {
+                    if sup_idx != idx {
+                        supports[idx].push(sup_idx);
+                        supported_by[sup_idx].push(idx);
+                    }
+                } else {
+                    external_body_support[idx] = true;
                 }
             }
         }
-        let members: Vec<_> = candidates
-            .into_iter()
-            .filter_map(|(body, envelope, _)| {
-                if connected.contains(&body.handle) {
+        for idx in 0..n {
+            supports[idx].sort_unstable();
+            supports[idx].dedup();
+            supported_by[idx].sort_unstable();
+            supported_by[idx].dedup();
+        }
+        let downward_closure = |root: usize, already_selected: &[bool]| -> Option<Vec<usize>> {
+            let mut closure = Vec::new();
+            let mut in_closure = vec![false; n];
+            let mut stack = VecDeque::new();
+            if !already_selected[root] {
+                in_closure[root] = true;
+                stack.push_back(root);
+            }
+            while let Some(u) = stack.pop_front() {
+                closure.push(u);
+                if candidates[u].grounded {
+                    continue;
+                }
+                if external_body_support[u] {
+                    return None;
+                }
+                for &v in &supports[u] {
+                    if !already_selected[v] && !in_closure[v] {
+                        in_closure[v] = true;
+                        stack.push_back(v);
+                    }
+                }
+            }
+            Some(closure)
+        };
+        let initial_nodes = candidates
+            .iter()
+            .enumerate()
+            .find(|(_, candidate)| candidate.grounded)
+            .map(|(idx, _)| vec![idx])
+            .or_else(|| {
+                let empty = vec![false; n];
+                (0..n).find_map(|idx| downward_closure(idx, &empty))
+            })?;
+        let mut selected = vec![false; n];
+        let mut selected_list = Vec::new();
+        let mut selected_cells = 0usize;
+        let mut frontier = VecDeque::new();
+        for idx in initial_nodes {
+            selected[idx] = true;
+            selected_list.push(idx);
+            selected_cells += candidates[idx].cells;
+            frontier.push_back(idx);
+        }
+        while let Some(u) = frontier.pop_front() {
+            for &up in &supported_by[u] {
+                if selected[up] {
+                    continue;
+                }
+                let Some(closure) = downward_closure(up, &selected) else {
+                    continue;
+                };
+                let added_cells: usize = closure.iter().map(|&idx| candidates[idx].cells).sum();
+                if selected_list.len() + closure.len() > RETIREMENT_BATCH_MAX_BODIES
+                    || selected_cells + added_cells > RETIREMENT_BATCH_MAX_CELLS
+                {
+                    continue;
+                }
+                for idx in closure {
+                    selected[idx] = true;
+                    selected_list.push(idx);
+                    selected_cells += candidates[idx].cells;
+                    frontier.push_back(idx);
+                }
+            }
+        }
+        let mut bounds = candidates[selected_list[0]].bounds;
+        for &idx in &selected_list[1..] {
+            bounds.mins = bounds.mins.min(candidates[idx].bounds.mins);
+            bounds.maxs = bounds.maxs.max(candidates[idx].bounds.maxs);
+        }
+        let pack_anchor = bounds;
+        if selected_list.len() < RETIREMENT_PACK_MAX_BODIES
+            && selected_cells < RETIREMENT_PACK_MAX_CELLS
+        {
+            for idx in 0..n {
+                if selected[idx] || !candidates[idx].grounded {
+                    continue;
+                }
+                if selected_list.len() + 1 > RETIREMENT_PACK_MAX_BODIES
+                    || selected_cells + candidates[idx].cells > RETIREMENT_PACK_MAX_CELLS
+                {
+                    continue;
+                }
+                let envelope = candidates[idx].bounds;
+                let gap = (envelope.mins - pack_anchor.maxs)
+                    .max(pack_anchor.mins - envelope.maxs)
+                    .max(Vector::ZERO);
+                if gap.length() <= PACK_RADIUS {
+                    selected[idx] = true;
+                    selected_list.push(idx);
+                    selected_cells += candidates[idx].cells;
                     bounds.mins = bounds.mins.min(envelope.mins);
                     bounds.maxs = bounds.maxs.max(envelope.maxs);
-                    Some(body)
-                } else {
-                    None
                 }
-            })
+            }
+        }
+        let mut in_degree = vec![0usize; n];
+        let mut dependents = vec![Vec::new(); n];
+        for &u in &selected_list {
+            for &sup in &supports[u] {
+                if selected[sup] && sup != u {
+                    in_degree[u] += 1;
+                    dependents[sup].push(u);
+                }
+            }
+        }
+        let mut ready = std::collections::BinaryHeap::new();
+        for &u in &selected_list {
+            if in_degree[u] == 0 {
+                ready.push(std::cmp::Reverse(u));
+            }
+        }
+        let mut ordered = Vec::with_capacity(selected_list.len());
+        let mut emitted = vec![false; n];
+        while let Some(std::cmp::Reverse(u)) = ready.pop() {
+            if emitted[u] {
+                continue;
+            }
+            emitted[u] = true;
+            ordered.push(u);
+            for &dep in &dependents[u] {
+                in_degree[dep] -= 1;
+                if in_degree[dep] == 0 {
+                    ready.push(std::cmp::Reverse(dep));
+                }
+            }
+        }
+        if ordered.len() < selected_list.len() {
+            selected_list.sort_unstable();
+            for u in selected_list {
+                if !emitted[u] {
+                    ordered.push(u);
+                }
+            }
+        }
+        let connected: HashSet<_> = ordered
+            .iter()
+            .map(|&idx| candidates[idx].member.handle)
             .collect();
+        let members: Vec<_> = ordered
+            .iter()
+            .map(|&idx| candidates[idx].member)
+            .collect();
+        let first = members[0];
         let nearby = self.retirement_nearby(bounds);
         Some(RetirementBatch {
             seed: first,
@@ -6206,10 +6411,16 @@ impl World {
         index: usize,
         members: &HashSet<RigidBodyHandle>,
     ) -> bool {
-        if self.rubble.packet_count() != 0 || self.rubble.ground.active_len() != 0 {
+        let body = &self.bodies[index];
+        let rigid = &self.physics.bodies[body.handle];
+        let (min, max) = box_envelope(*rigid.position(), body.size);
+        let margin = Vector::splat(retirement::PLACEMENT_MARGIN + CELL_SIZE);
+        if self
+            .rubble
+            .has_local_activity(grid_cell_at(min - margin), grid_cell_at(max + margin))
+        {
             return false;
         }
-        let rigid = &self.physics.bodies[self.bodies[index].handle];
         let collider = rigid.colliders()[0];
         let mut body_support = false;
         for other in support_contacts(&self.physics, collider) {
@@ -8861,7 +9072,7 @@ mod tests {
             support_chain: vec![middle_collider, bottom_collider],
             ..RetirementContacts::default()
         };
-        assert!(world.advance_retirement_contacts(&batch, &mut contacts, &mut WorkBudget::new(8)));
+        assert!(world.advance_retirement_contacts(&batch, &mut contacts, usize::MAX, &mut WorkBudget::new(8)));
         assert_eq!(contacts.supports_to_keep, HashSet::from([middle]));
         batch.members.retain(|member| !contacts.supports_to_keep.contains(&member.handle));
         batch.restart();

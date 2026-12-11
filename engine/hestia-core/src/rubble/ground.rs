@@ -51,6 +51,7 @@ pub(crate) struct Ground {
     block_index: HashMap<Cell, LooseBlock>,
     material_counts: [usize; crate::material::COUNT],
     active: VecDeque<(u64, Cell)>,
+    active_blocks: BTreeMap<Cell, usize>,
     queued: HashSet<Cell>,
     next_ticket: u64,
     slide: Option<Runout>,
@@ -629,6 +630,29 @@ impl Ground {
         }
     }
 
+    pub(crate) fn has_active_in_box(&self, min: Cell, max: Cell) -> bool {
+        if self.active_len() == 0 {
+            return false;
+        }
+        if self.slide.as_ref().is_some_and(|slide| slide.intersects(min, max)) {
+            return true;
+        }
+        if self.column_work.as_ref().is_some_and(|work| work.intersects_box(min, max)) {
+            return true;
+        }
+        let min_block = min.block().0;
+        let max_block = max.block().0;
+        self.active_blocks
+            .range(
+                Cell([min_block[0], i32::MIN, i32::MIN])
+                    ..=Cell([max_block[0], i32::MAX, i32::MAX]),
+            )
+            .any(|(&block, &count)| {
+                count > 0
+                    && (1..3).all(|axis| (min_block[axis]..=max_block[axis]).contains(&block.0[axis]))
+            })
+    }
+
     pub(crate) fn active_len(&self) -> usize {
         self.active.len() + usize::from(self.slide.is_some()) + usize::from(self.column_work.is_some())
     }
@@ -924,6 +948,7 @@ impl Ground {
     fn enqueue(&mut self, cell: Cell) {
         if self.cells.contains_key(&cell) && self.queued.insert(cell) {
             self.active.push_back((self.next_ticket, cell));
+            *self.active_blocks.entry(cell.block()).or_default() += 1;
             self.active_digest ^= fingerprint(cell, self.next_ticket);
             self.next_ticket += 1;
         }
@@ -1843,6 +1868,13 @@ impl Ground {
                 slide
             } else {
                 let Some((ticket, source)) = self.active.pop_front() else { return };
+                let block = source.block();
+                if let Some(count) = self.active_blocks.get_mut(&block) {
+                    *count -= 1;
+                    if *count == 0 {
+                        self.active_blocks.remove(&block);
+                    }
+                }
                 self.active_digest ^= fingerprint(source, ticket);
                 self.queued.remove(&source);
                 *budget -= 1;

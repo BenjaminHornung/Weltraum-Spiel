@@ -1,0 +1,38 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-11T23:23:20.2095050Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=4
+# Command: node E:\DEV\Weltraum-Spiel\Tempo-1\docs\hestia\engine-v2\phase-4\tempo-1\werkzeuge\zeit_verteilung.mjs E:\DEV\Weltraum-Spiel\Tempo-1\engine\hestia-core\target-simd\out\simd halle 4200 E:\DEV\Weltraum-Spiel\Tempo-1\apps\weltraum-browser\src\engine-v2\city\city-block.bin
+Gesamtzeit der Schritte in Node: 15670 ms ueber 4200 Schritte
+Summen der Zeitfelder (ms), groesste zuerst:
+  totalMs                                      15561
+  physicsStepMs                                8904
+  physicsReserveMs                             8548
+  physicsMs                                    7913
+  workByKind.loose.ms                          5080
+  returnMs                                     605
+  workByKind.retirement.ms                     577
+  damageMs                                     489
+  penetrationCheckMs                           475
+  impactObservationMs                          421
+  workByKind.stability.ms                      254
+  stabilityMs                                  253
+  retirementValidationMs                       223
+  workByKind.colliderBuild.ms                  163
+  rapierTransferMs                             159
+  directEditsMs                                150
+  workByKind.edit.ms                           124
+  releaseMs                                    111
+  workByKind.release.ms                        99
+  physicsSweepMs                               89
+  connectivityMs                               77
+  workByKind.connectivity.ms                   77
+  generateMs                                   60
+  applyMs                                      57
+  searchSetupMs                                53
+  workByKind.searchSetup.ms                    53
+Fuenf langsamste Schritte (Node-Zeit, Schritt, groesste Felder):
+  29.2 ms in Schritt 745: totalMs=29.2 physicsStepMs=21.4 physicsMs=17.4 physicsReserveMs=15.9 workByKind.loose.ms=7.2 impactObservationMs=1.5
+  27.8 ms in Schritt 752: totalMs=27.8 physicsStepMs=21.1 physicsMs=17.6 physicsReserveMs=16.7 workByKind.loose.ms=6.0 penetrationCheckMs=1.7
+  26.9 ms in Schritt 740: totalMs=26.9 physicsStepMs=20.4 physicsMs=17.9 physicsReserveMs=16.1 workByKind.loose.ms=5.5 penetrationCheckMs=1.2
+  26.9 ms in Schritt 751: totalMs=26.8 physicsStepMs=20.8 physicsMs=17.3 physicsReserveMs=13.9 workByKind.loose.ms=5.3 penetrationCheckMs=1.8
+  25.8 ms in Schritt 753: totalMs=25.7 physicsStepMs=20.5 physicsMs=17.5 physicsReserveMs=16.7 workByKind.loose.ms=4.4 penetrationCheckMs=1.6
+# Host after: utc=2026-12-11T23:23:37.8418751Z cpuLoadPct=2 exitCode=0

@@ -55,6 +55,16 @@ impl ColumnWork {
             && cell.0[1] >= bottom_y.saturating_sub(1)
             && cell.0[1] <= top_y.saturating_add(1)
     }
+
+    pub(super) fn intersects_box(&self, min: Cell, max: Cell) -> bool {
+        let (x, z, bottom_y, top_y) = self.column();
+        x >= min.0[0]
+            && x <= max.0[0]
+            && z >= min.0[2]
+            && z <= max.0[2]
+            && bottom_y.saturating_sub(1) <= max.0[1]
+            && top_y.saturating_add(1) >= min.0[1]
+    }
 }
 
 pub(super) fn wake_insert(ground: &mut Ground, cell: Cell) {

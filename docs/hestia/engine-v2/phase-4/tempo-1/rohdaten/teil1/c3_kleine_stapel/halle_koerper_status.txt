@@ -1,0 +1,9 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-11T23:24:45.8855363Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=4
+# Command: node E:\DEV\Weltraum-Spiel\Tempo-1\docs\hestia\engine-v2\phase-4\tempo-1\werkzeuge\koerper_status.mjs E:\DEV\Weltraum-Spiel\Tempo-1\engine\hestia-core\target-simd\out\simd halle E:\DEV\Weltraum-Spiel\Tempo-1\apps\weltraum-browser\src\engine-v2\city\city-block.bin 1500,2400,4200
+Schritt 1500: 15 Koerper, Pakete 10591, aktive lose 0, Stapelalter 0
+   awake                        14 Koerper    401 Zellen (kleinster 8, groesster 97) | laengster Schlaf 0 Schritte | Versuche 0 | Probeablage: 104 fest, 183 ohne Auflage, 114 ohne Platz
+   sleepTime                     1 Koerper     38 Zellen (kleinster 38, groesster 38) | laengster Schlaf 1 Schritte | Versuche 0 | Probeablage: 7 fest, 4 ohne Auflage, 27 ohne Platz
+Schritt 2400: 0 Koerper, Pakete 0, aktive lose 0, Stapelalter 0
+Schritt 4200: 0 Koerper, Pakete 0, aktive lose 0, Stapelalter 0
+# Host after: utc=2026-12-11T23:25:03.3662080Z cpuLoadPct=21 exitCode=0

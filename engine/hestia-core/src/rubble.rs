@@ -252,6 +252,39 @@ impl Rubble {
         self.flying.items.len() + self.sweeps.items.len() + self.waiting.items.len() + self.returning_cells
     }
 
+    pub(crate) fn has_local_activity(&self, min: Cell, max: Cell) -> bool {
+        if self.ground.has_active_in_box(min, max) {
+            return true;
+        }
+        let min_block = min.block().0;
+        let max_block = max.block().0;
+        if self.flight_cells.occupied_cells_by_block
+            .range(
+                Cell([min_block[0], i32::MIN, i32::MIN])
+                    ..=Cell([max_block[0], i32::MAX, i32::MAX]),
+            )
+            .any(|(&block, &count)| {
+                count > 0
+                    && (1..3).all(|axis| (min_block[axis]..=max_block[axis]).contains(&block.0[axis]))
+            })
+        {
+            return true;
+        }
+        if self.landing_counts
+            .range(
+                Cell([min.0[0], i32::MIN, i32::MIN])
+                    ..=Cell([max.0[0], i32::MAX, i32::MAX]),
+            )
+            .any(|(&cell, &count)| {
+                count > 0 && (1..3).all(|axis| (min.0[axis]..=max.0[axis]).contains(&cell.0[axis]))
+            })
+        {
+            return true;
+        }
+        self.returning_cells > 0
+            && self.returning.items.iter().any(|(batch, _)| batch.intersects_box(min, max))
+    }
+
     pub(crate) fn oldest_packet_wait_steps(&self, step: u64) -> u64 {
         self.wait_counts.first_key_value().map_or(0, |(&landed, _)| step.saturating_sub(landed))
     }

@@ -396,3 +396,139 @@ fn return_reserves_distinct_targets_before_its_last_exit_becomes_fixed() {
         assert!(batch.deposit_plan.search.is_none());
     }
 }
+
+#[cfg(test)]
+fn flat_floor_world() -> World {
+    let mut terrain = Terrain::default();
+    for z in 8..24 {
+        for x in 8..28 {
+            terrain.insert_ground(Voxel { cell: Cell([x, 0, z]), material_id: STONE });
+            terrain.insert_ground(Voxel { cell: Cell([x, 1, z]), material_id: STONE });
+        }
+    }
+    WorldLoader::new(
+        WorldConfig { terrain: TerrainKind::Sprengplatz, seed: sprengplatz::DEFAULT_SEED, haufen_count: 0 },
+        terrain,
+        None,
+        false,
+        now_ms(),
+    ).complete().unwrap()
+}
+
+#[cfg(test)]
+#[test]
+fn overhanging_sleeping_plank_retires_with_higher_min_support_in_small_batch() {
+    let mut world = flat_floor_world();
+    // Raise a small pedestal at x = 15..18, z = 14..17, y = 2..4 (top at y = 4).
+    let pedestal_cells: Vec<_> = crate::structure::cells(Cell([15, 2, 14]), Cell([3, 2, 3])).collect();
+    let mut pedestal_blocks = BTreeSet::new();
+    for cell in &pedestal_cells {
+        let voxel = Voxel { cell: *cell, material_id: STONE };
+        world.terrain.insert_ground(voxel);
+        world.initial_stock.add(Stock::from_material(STONE, 1));
+        pedestal_blocks.insert(cell.block());
+    }
+    world.refresh_terrain_colliders(pedestal_blocks.into_iter());
+
+    // Support block rests on pedestal at y = 4..7 (mins.y = 4 * CELL_SIZE).
+    let support_origin = Cell([15, 4, 14]);
+    let support_members: Vec<_> = crate::structure::cells(support_origin, Cell([3, 3, 3]))
+        .map(|cell| Voxel { cell, material_id: STONE })
+        .collect();
+    world.initial_stock.add(Stock::from_voxels(&support_members));
+    let support = world.insert_fragment(
+        PreparedFragment::new(&support_members),
+        support_members,
+        Pose::from_translation(local_meters(support_origin, WORLD_ORIGIN)),
+        Vector::ZERO,
+    );
+
+    // Overhanging plank rests on the support block at y = 7..9 with a hanging lip
+    // reaching down to y = 3..7 at x = 12 (mins.y = 3 * CELL_SIZE < support mins.y),
+    // keeping 1 cell clearance above the y = 1 floor and 2 cells clear of the pedestal.
+    let plank_origin = Cell([12, 3, 14]);
+    let mut plank_members: Vec<_> = crate::structure::cells(Cell([12, 7, 14]), Cell([8, 2, 3]))
+        .chain(crate::structure::cells(plank_origin, Cell([1, 4, 3])))
+        .map(|cell| Voxel { cell, material_id: STONE })
+        .collect();
+    plank_members.sort_by_key(|v| v.cell);
+    plank_members.dedup_by_key(|v| v.cell);
+    world.initial_stock.add(Stock::from_voxels(&plank_members));
+    let plank = world.insert_fragment(
+        PreparedFragment::new(&plank_members),
+        plank_members,
+        Pose::from_translation(local_meters(plank_origin, WORLD_ORIGIN)),
+        Vector::ZERO,
+    );
+
+    world.physics.step();
+    let plank_idx = world.bodies.iter().position(|b| b.handle == plank).unwrap();
+    let support_idx = world.bodies.iter().position(|b| b.handle == support).unwrap();
+    assert!(!world.rests_on_body(support_idx));
+    assert!(world.rests_on_body(plank_idx));
+
+    for handle in [support, plank] {
+        world.physics.bodies[handle].sleep();
+    }
+    world.step = RETURN_AFTER_STEPS;
+    for body in &mut world.bodies {
+        if body.handle == support || body.handle == plank {
+            body.sleeping_since = Some(0);
+        }
+    }
+    let batch = world.begin_retirement(usize::MAX).expect("stack forms retirement batch");
+    let handles: Vec<_> = batch.members.iter().map(|m| m.handle).collect();
+    assert!(handles.contains(&support) && handles.contains(&plank), "both retire together: {handles:?}");
+    let sup_pos = handles.iter().position(|&h| h == support).unwrap();
+    let plank_pos = handles.iter().position(|&h| h == plank).unwrap();
+    assert!(sup_pos < plank_pos, "support must precede overhanging plank");
+
+    for _ in 0..60 {
+        let report = world.step();
+        assert!(report.work_units <= report.work_budget_units);
+        if !world.bodies.iter().any(|b| b.handle == support || b.handle == plank) {
+            break;
+        }
+    }
+    assert!(!world.bodies.iter().any(|b| b.handle == support || b.handle == plank));
+}
+
+#[cfg(test)]
+#[test]
+fn distant_active_loose_rubble_does_not_block_settled_internal_support_only() {
+    let mut world = flat_floor_world();
+    let bottom_origin = Cell([14, 2, 14]);
+    let bottom_members: Vec<_> = crate::structure::cells(bottom_origin, Cell([3, 1, 3]))
+        .map(|cell| Voxel { cell, material_id: STONE })
+        .collect();
+    world.initial_stock.add(Stock::from_voxels(&bottom_members));
+    let bottom = world.insert_fragment(
+        PreparedFragment::new(&bottom_members),
+        bottom_members,
+        Pose::from_translation(local_meters(bottom_origin, WORLD_ORIGIN)),
+        Vector::ZERO,
+    );
+
+    let top_origin = Cell([14, 3, 14]);
+    let top_members: Vec<_> = crate::structure::cells(top_origin, Cell([3, 1, 3]))
+        .map(|cell| Voxel { cell, material_id: STONE })
+        .collect();
+    world.initial_stock.add(Stock::from_voxels(&top_members));
+    let top = world.insert_fragment(
+        PreparedFragment::new(&top_members),
+        top_members,
+        Pose::from_translation(local_meters(top_origin, WORLD_ORIGIN)),
+        Vector::ZERO,
+    );
+
+    world.physics.step();
+    world.physics.bodies[bottom].sleep();
+    world.physics.bodies[top].sleep();
+
+    world.rubble.ground.insert(Cell([100, 1, 100]), SAND);
+    world.initial_stock.add(Stock::from_material(SAND, 1));
+    assert!(world.rubble.ground.active_len() > 0);
+
+    let top_idx = world.bodies.iter().position(|b| b.handle == top).unwrap();
+    assert!(world.settled_internal_support_only(top_idx, &HashSet::from([bottom, top])));
+}
