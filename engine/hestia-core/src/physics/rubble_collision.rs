@@ -108,14 +108,84 @@ impl LooseCollision {
             .map(|Cell(p)| Cell(p.map(|coord| coord.div_euclid(TILE) * TILE)))
             .collect();
         work.charge(dirty.len() * Self::PROJECT_TILE_UNITS);
-        let probe = self.body_probe(physics);
-        let mut changed_bodies = BTreeMap::new();
-        for cell in changed_cells {
-            for handle in probe.bodies_touching(cell) {
-                changed_bodies.insert(handle.into_raw_parts(), handle);
+        let mut removed_by_tile: BTreeMap<Cell, Vec<Cell>> = BTreeMap::new();
+        for &cell in &changed_cells {
+            if ground.material(cell).is_none() {
+                let origin = Cell(cell.0.map(|coord| coord.div_euclid(TILE) * TILE));
+                removed_by_tile.entry(origin).or_default().push(cell);
             }
         }
-        self.record(probe.finish(), work);
+        let mut changed_bodies: BTreeMap<(u32, u32), RigidBodyHandle> = BTreeMap::new();
+        if !removed_by_tile.is_empty() && !physics.bodies.is_empty() {
+            let support_tolerance =
+                physics.integration_parameters.allowed_linear_error().max(0.002) + 0.003;
+            let probe = self.body_probe(physics);
+            for (&origin, removed_in_tile) in &removed_by_tile {
+                let Some(&tile_handle) = self.colliders.get(&origin) else {
+                    continue;
+                };
+                let mut support_planes: HashMap<RigidBodyHandle, Vec<(Vector, Vector)>> =
+                    HashMap::new();
+                for pair in physics.contact_pairs_with(tile_handle) {
+                    if !pair.has_any_active_contact() {
+                        continue;
+                    }
+                    let tile_is_1 = pair.collider1 == tile_handle;
+                    let (other_collider, sign) = if tile_is_1 {
+                        (pair.collider2, 1.0)
+                    } else {
+                        (pair.collider1, -1.0)
+                    };
+                    let Some(body_handle) = physics
+                        .colliders
+                        .get(other_collider)
+                        .and_then(|collider| collider.parent())
+                    else {
+                        continue;
+                    };
+                    if !physics
+                        .bodies
+                        .get(body_handle)
+                        .is_some_and(|body| body.is_dynamic())
+                    {
+                        continue;
+                    }
+                    for manifold in pair.solver_manifolds() {
+                        let upward = manifold.data.normal * sign;
+                        if manifold.data.solver_contacts.is_empty() || upward.y <= 0.05 {
+                            continue;
+                        }
+                        let planes = support_planes.entry(body_handle).or_default();
+                        for contact in &manifold.data.solver_contacts {
+                            let (a, b) = manifold
+                                .data
+                                .solver_contact_world_points(contact, &physics.bodies);
+                            let tile_point = if tile_is_1 { a } else { b };
+                            planes.push((tile_point, upward));
+                        }
+                    }
+                }
+                if support_planes.is_empty() {
+                    continue;
+                }
+                for &cell in removed_in_tile {
+                    let cell_center =
+                        local_meters(cell, WORLD_ORIGIN) + Vector::splat(CELL_SIZE * 0.5);
+                    for handle in probe.bodies_touching(cell) {
+                        if support_planes.get(&handle).is_some_and(|planes| {
+                            planes
+                                .iter()
+                                .any(|&(point, upward)| {
+                                    (cell_center - point).dot(upward) <= support_tolerance
+                                })
+                        }) {
+                            changed_bodies.insert(handle.into_raw_parts(), handle);
+                        }
+                    }
+                }
+            }
+            self.record(probe.finish(), work);
+        }
         #[cfg(test)]
         let started = std::time::Instant::now();
         #[cfg(test)]
@@ -143,6 +213,7 @@ impl LooseCollision {
                     .translation(local_meters(origin, WORLD_ORIGIN))
                     .friction(0.8);
                 let handle = physics.colliders.insert(collider);
+                physics.narrow_phase.delegate_collider_change_wake(handle);
                 self.colliders.insert(origin, handle);
                 self.step_wake_metrics.collider_tile_changes += 1;
             }
@@ -664,7 +735,7 @@ mod tests {
     }
 
     #[test]
-    fn new_tile_insertion_wakes_only_the_body_touching_its_changed_cell() {
+    fn new_tile_insertion_above_sleeper_creates_contact_without_waking_body() {
         let mut world = world_on_floor();
         let touched = one_cell_body(&mut world, Cell([8, 1, 8]));
         let unrelated = one_cell_body(&mut world, Cell([10, 1, 10]));
@@ -681,8 +752,8 @@ mod tests {
             [changed],
             &mut WorkBudget::new(8),
         );
-        assert!(!world.physics.bodies[touched].is_sleeping(),
-            "the body touching a newly inserted loose cell was not directly woken");
+        assert!(world.physics.bodies[touched].is_sleeping(),
+            "adding loose rubble on top of a sleeping body must not wake it");
         assert!(world.physics.bodies[unrelated].is_sleeping(),
             "inserting a collider tile woke an unrelated same-tile body");
 
@@ -694,71 +765,104 @@ mod tests {
             "the changed cell did not create its real contact pair");
         assert_eq!(tile_pair_activity(&world, Cell([8, 0, 8]), unrelated), Some(false),
             "the fixture must expose the same-chunk broadphase pair without actual contact");
+        assert!(world.physics.bodies[touched].is_sleeping(),
+            "a new top contact kept or woke the touched sleeper");
         assert!(world.physics.bodies[unrelated].is_sleeping(),
             "the new tile's broadphase pair woke a body that does not touch the changed cell");
         let metrics = world.loose_collision.take_step_wake_metrics();
         assert_eq!(metrics.collider_tile_changes, 1);
-        assert_eq!(metrics.sleeping_bodies_woken, 1);
+        assert_eq!(metrics.sleeping_bodies_woken, 0);
         assert_eq!(metrics.awake_sleep_timers_reset, 0);
     }
 
     #[test]
-    fn rubble_shape_change_wakes_only_a_body_touching_the_changed_cell() {
+    fn rubble_shape_change_wakes_only_on_lost_support_under_body() {
         let mut world = world_on_floor();
-        let support = Cell([8, 2, 8]);
+        let under = Cell([8, 1, 8]);
         let unrelated_cell = Cell([11, 3, 11]);
-        world.rubble.ground.insert(support, SAND);
+        world.rubble.ground.insert(under, SAND);
         world.loose_collision.project(
             &mut world.physics,
             &world.rubble.ground,
-            [support],
+            [under],
             &mut WorkBudget::new(8),
         );
 
-        let touched = one_cell_body(&mut world, Cell([8, 1, 8]));
+        let supported = one_cell_body(&mut world, Cell([8, 2, 8]));
         let unrelated = one_cell_body(&mut world, Cell([10, 1, 10]));
         world.step();
-        world.physics.bodies[touched].sleep();
+        world.physics.bodies[supported].sleep();
         world.physics.bodies[unrelated].sleep();
+        assert_eq!(tile_pair_activity(&world, Cell([8, 0, 8]), supported), Some(true),
+            "the fixture must establish active support contact on the loose tile");
         assert_eq!(tile_pair_activity(&world, Cell([8, 0, 8]), unrelated), Some(false),
             "the fixture must expose a broadphase-only same-tile neighbor");
 
         world.physics.bodies[unrelated].wake_up(true);
         world.physics.bodies[unrelated].activation_mut().time_since_can_sleep = 0.2;
+        let top = Cell([8, 3, 8]);
+        let beside = Cell([9, 2, 8]);
+        world.rubble.ground.insert(top, SAND);
+        world.rubble.ground.insert(beside, SAND);
         world.rubble.ground.insert(unrelated_cell, SAND);
         world.loose_collision.begin_step();
         world.loose_collision.project(
             &mut world.physics,
             &world.rubble.ground,
-            [unrelated_cell],
-            &mut WorkBudget::new(8),
+            [top, beside, unrelated_cell],
+            &mut WorkBudget::new(24),
         );
         let dt = world.physics.integration_parameters.dt;
         world.physics.step();
         world.loose_collision.observe_wake_effects(&world.physics, dt);
         world.physics.narrow_phase.finish_collider_change_wakes();
-        assert!(world.physics.bodies[touched].is_sleeping(),
-            "an unrelated same-tile shape update woke the sleeper");
+        assert!(world.physics.bodies[supported].is_sleeping(),
+            "adding loose rubble on top of or beside a sleeper woke it");
         assert!(!world.physics.bodies[unrelated].is_sleeping());
         assert!(world.physics.bodies[unrelated].activation().time_since_can_sleep > dt,
-            "an unrelated same-tile shape update reset an awake body's sleep timer");
+            "adding loose rubble reset an awake body's sleep timer");
         let metrics = world.loose_collision.take_step_wake_metrics();
         assert_eq!(metrics.collider_tile_changes, 1);
         assert_eq!(metrics.sleeping_bodies_woken, 0);
         assert_eq!(metrics.awake_sleep_timers_reset, 0);
 
+        // Removing a loose cell on top of or beside the sleeper must keep it asleep.
+        world.physics.bodies[unrelated].sleep();
         world.loose_collision.begin_step();
-        world.rubble.ground.remove(support);
+        world.rubble.ground.remove(top);
+        world.rubble.ground.remove(beside);
+        world.rubble.ground.remove(unrelated_cell);
         world.loose_collision.project(
             &mut world.physics,
             &world.rubble.ground,
-            [support],
-            &mut WorkBudget::new(8),
+            [top, beside, unrelated_cell],
+            &mut WorkBudget::new(24),
         );
-        assert!(!world.physics.bodies[touched].is_sleeping(),
-            "removing the touched support did not wake its sleeper");
-        assert!(!world.physics.bodies[unrelated].is_sleeping(),
-            "removing a touched support put an unrelated awake body to sleep");
+        world.physics.step();
+        world.loose_collision.observe_wake_effects(&world.physics, dt);
+        world.physics.narrow_phase.finish_collider_change_wakes();
+        assert!(world.physics.bodies[supported].is_sleeping(),
+            "removing a top loose cell woke the sleeper beneath it");
+        assert!(world.physics.bodies[unrelated].is_sleeping(),
+            "removing an unrelated loose cell woke a same-tile sleeper");
+        let metrics = world.loose_collision.take_step_wake_metrics();
+        assert_eq!(metrics.collider_tile_changes, 1);
+        assert_eq!(metrics.sleeping_bodies_woken, 0);
+        assert_eq!(metrics.awake_sleep_timers_reset, 0);
+
+        // Removing the loose cell actually supporting the sleeper from below must wake only it.
+        world.loose_collision.begin_step();
+        world.rubble.ground.remove(under);
+        world.loose_collision.project(
+            &mut world.physics,
+            &world.rubble.ground,
+            [under],
+            &mut WorkBudget::new(16),
+        );
+        assert!(!world.physics.bodies[supported].is_sleeping(),
+            "removing the supporting loose cell below a sleeper did not wake it");
+        assert!(world.physics.bodies[unrelated].is_sleeping(),
+            "removing support under one body woke an unrelated same-tile sleeper");
         world.physics.step();
         world.loose_collision.observe_wake_effects(&world.physics, dt);
         world.physics.narrow_phase.finish_collider_change_wakes();
@@ -766,56 +870,6 @@ mod tests {
         assert_eq!(metrics.collider_tile_changes, 1);
         assert_eq!(metrics.sleeping_bodies_woken, 1);
         assert_eq!(metrics.awake_sleep_timers_reset, 0);
-
-        world.physics.bodies[touched].wake_up(true);
-        world.physics.bodies[touched].activation_mut().time_since_can_sleep = 0.2;
-        world.loose_collision.begin_step();
-        world.rubble.ground.insert(support, SAND);
-        world.loose_collision.project(
-            &mut world.physics,
-            &world.rubble.ground,
-            [support],
-            &mut WorkBudget::new(8),
-        );
-        world.physics.step();
-        world.loose_collision.observe_wake_effects(&world.physics, dt);
-        world.physics.narrow_phase.finish_collider_change_wakes();
-        let metrics = world.loose_collision.take_step_wake_metrics();
-        assert_eq!(metrics.sleeping_bodies_woken, 0,
-            "an already awake body was redundantly counted as woken");
-        assert_eq!(metrics.awake_sleep_timers_reset, 1,
-            "the exact touched awake body's timer reset was not counted");
-
-        world.physics.bodies[touched].activation_mut().time_since_can_sleep = 0.2;
-        world.physics.bodies[unrelated].sleep();
-        world.loose_collision.begin_step();
-        world.rubble.ground.remove(support);
-        world.loose_collision.project(
-            &mut world.physics,
-            &world.rubble.ground,
-            [support],
-            &mut WorkBudget::new(8),
-        );
-        world.rubble.ground.remove(unrelated_cell);
-        world.loose_collision.project(
-            &mut world.physics,
-            &world.rubble.ground,
-            [unrelated_cell],
-            &mut WorkBudget::new(8),
-        );
-        world.physics.step();
-        world.loose_collision.observe_wake_effects(&world.physics, dt);
-        world.physics.narrow_phase.finish_collider_change_wakes();
-        assert!(world.physics.bodies[unrelated].is_sleeping(),
-            "removing the final cell from an unrelated tile woke a sleeper");
-        let metrics = world.loose_collision.take_step_wake_metrics();
-        assert_eq!(metrics.collider_tile_changes, 2,
-            "the update and final collider removal must both be counted");
-        assert_eq!(metrics.sleeping_bodies_woken, 0);
-        assert!(world.physics.bodies[touched].activation().time_since_can_sleep <= dt + 1.0e-5,
-            "the exact touched body's timer did not expose the real physics reset");
-        assert_eq!(metrics.awake_sleep_timers_reset, 1,
-            "the exact touched awake body's timer reset was not counted");
     }
 
     #[test]
