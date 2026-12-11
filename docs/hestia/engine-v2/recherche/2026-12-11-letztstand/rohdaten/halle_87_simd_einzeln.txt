@@ -1,0 +1,18 @@
+Felder mit Ruhe/Schlaf/Warten: awakeContactPairs awakeContactPoints releaseWaitMaxSteps releaseWaitMeanSteps oldestQueuedWaitSteps oldestPlanWaitSteps oldestDetachedWaitSteps detachedWaitingCells detachedWaitingParts detachedWaitingCountsExact oldestBodyImpactWaitSteps returnWorkUnits returnColliderWorkUnits returnColliderOperations returnColliderFullOperations returnCommitDemandUnits returnCommitSplits returnBudgetBlockedBodies reusedAwakeParentSlots connectivityPending generationPending fracturePlansPending editSearchRestarts editsWaiting oldestEditWaitSteps returnedBodies returnTransfer returnTransfers returnStats returnMs returnColliderMs pendingImpactCells oldestPacketWaitSteps returnRubbleCells returnRubbleBodies pendingImpactMassKg impactPending quietAwakeBodies maxQuietPoseDeltaMmPerSecond restQuietWindowEndStep restSettledStep restStableSteps retirementWakeWaves restRetainedLargeBodies restRetainedGeometryBodies
+Schritt 300: fest 127127 lose 1156 Koerper 177 (wach 175) Koerperzellen 7218 Pakete 37 verloren 340
+Schritt 600: fest 47202 lose 3408 Koerper 244 (wach 231) Koerperzellen 73727 Pakete 566 verloren 369
+Schritt 900: fest 47741 lose 8387 Koerper 248 (wach 247) Koerperzellen 33828 Pakete 5552 verloren 369
+Schritt 1200: fest 47751 lose 22458 Koerper 243 (wach 224) Koerperzellen 33677 Pakete 3712 verloren 369
+Schritt 1500: fest 48273 lose 23176 Koerper 219 (wach 208) Koerperzellen 32410 Pakete 4194 verloren 369
+Schritt 1800: fest 50734 lose 25057 Koerper 209 (wach 193) Koerperzellen 29609 Pakete 3643 verloren 369
+Schritt 2100: fest 56425 lose 25903 Koerper 190 (wach 86) Koerperzellen 19156 Pakete 7722 verloren 369
+Schritt 2400: fest 56425 lose 27027 Koerper 190 (wach 79) Koerperzellen 19156 Pakete 6643 verloren 369
+Schritt 2700: fest 58579 lose 30038 Koerper 115 (wach 110) Koerperzellen 14577 Pakete 6534 verloren 369
+Schritt 3000: fest 60858 lose 31153 Koerper 110 (wach 110) Koerperzellen 12260 Pakete 5858 verloren 369
+Schritt 3300: fest 61707 lose 34203 Koerper 48 (wach 48) Koerperzellen 8887 Pakete 6081 verloren 369
+Schritt 3600: fest 67251 lose 36154 Koerper 23 (wach 0) Koerperzellen 1035 Pakete 7054 verloren 369
+Schritt 3900: fest 67623 lose 38147 Koerper 7 (wach 0) Koerperzellen 284 Pakete 5730 verloren 369
+Schritt 4200: fest 67707 lose 41039 Koerper 2 (wach 0) Koerperzellen 42 Pakete 4298 verloren 369
+Letzter Schritt mit Koerpern oder Flugpaketen: 4200; danach alles fest oder lose ab Schritt nicht erreicht; hoechstens 255 wache Koerper
+Summe aller Schrittzeiten 28.97 s; schlechteste Sekunde (60 Schritte ab Schritt 270) im Mittel 28.24 ms je Schritt; laengster Schritt 47.32 ms in Schritt 236
+Schrittzeit in Node: Mittel 6.90 ms, Median 4.95, 95 % 20.83, 99 % 31.20, Maximum 47.32; Schritte ueber 16,7 ms: 301, ueber 33,3 ms: 17 von 4200

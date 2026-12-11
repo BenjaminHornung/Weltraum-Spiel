@@ -1,0 +1,34 @@
+Gesamtzeit der Schritte in Node: 21636 ms ueber 3000 Schritte
+Summen der Zeitfelder (ms), groesste zuerst:
+  totalMs                                      21416
+  physicsReserveMs                             16215
+  physicsStepMs                                16020
+  physicsMs                                    15277
+  workByKind.loose.ms                          3320
+  impactObservationMs                          666
+  damageMs                                     597
+  returnMs                                     536
+  workByKind.stability.ms                      474
+  stabilityMs                                  472
+  workByKind.retirement.ms                     461
+  workByKind.colliderBuild.ms                  158
+  releaseMs                                    127
+  rapierTransferMs                             91
+  returnColliderMs                             86
+  physicsSweepMs                               69
+  workByKind.edit.ms                           68
+  impactBodyPlanningMs                         64
+  workByKind.impactFracture.ms                 58
+  workByKind.release.ms                        56
+  generateMs                                   49
+  connectivityMs                               40
+  workByKind.connectivity.ms                   40
+  workByKind.bodyFormation.ms                  40
+  formationMs                                  38
+  directEditsMs                                36
+Fuenf langsamste Schritte (Node-Zeit, Schritt, groesste Felder):
+  34.4 ms in Schritt 1724: totalMs=34.2 physicsStepMs=23.9 physicsMs=22.8 physicsReserveMs=16.7 workByKind.loose.ms=8.7 impactObservationMs=1.1
+  30.4 ms in Schritt 1726: totalMs=30.3 physicsStepMs=21.7 physicsMs=20.4 physicsReserveMs=16.7 workByKind.loose.ms=7.1 impactObservationMs=1.2
+  28.8 ms in Schritt 1725: totalMs=28.6 physicsStepMs=20.3 physicsMs=19.1 physicsReserveMs=16.7 workByKind.loose.ms=6.6 impactObservationMs=1.2
+  28.0 ms in Schritt 1727: totalMs=27.9 physicsStepMs=19.3 physicsMs=18.1 physicsReserveMs=16.7 workByKind.loose.ms=7.1 impactObservationMs=1.1
+  23.8 ms in Schritt 1723: totalMs=23.7 physicsStepMs=19.7 physicsMs=18.5 physicsReserveMs=8.9 workByKind.loose.ms=3.2 impactObservationMs=1.2

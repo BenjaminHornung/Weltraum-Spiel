@@ -1,0 +1,24 @@
+Messweg des Planers, 11.12.2026
+
+Rechner: Cloud-Container des Planers (4 Kerne, Intel(R) Xeon(R) Processor @ 2.30GHz)
+Node v22.23.5, eine Bauart: simd, seriell (ohne Threads), ohne Browser
+Kern alt: ausgeliefertes WASM von 87f242df (apps/weltraum-browser/public/engine-v2/simd), sha256 41806fff62e702dab48c55dbc8a4536ae4545146629c9b3b481e748ae360b275
+Kern neu: ausgeliefertes WASM von 027280e6 (derselbe Pfad), sha256 eed1e0a6f3149c73b0e8506ca6630ca1d2b3d184b8362076cab2a88f7daae888
+Stadt: apps/weltraum-browser/src/engine-v2/city/city-block.bin, sha256 29c4a8695e4b7f6266da0bae25956f20362fc06f9f234f4b7ab00eb15130e46c (in beiden Staenden gleich)
+
+Szenen:
+  Viadukt F4: World.voxel_scene(17845293n, city-block.bin); Kugel in Schritt 30 auf Zelle (238,40,266), Radius 10, Impuls 2.0
+  Kugelfall: new World(17845293n, 2, undefined); 120 Kugeln, Kugel i in Schritt 1+10*i auf Zelle [28+9*(i%12), 37, 12+10*floor(i/12)], Radius 5, Impuls 2
+
+Laeufe:
+  *_simd_einzeln.txt   ruhe_verlauf.mjs, nacheinander gelaufen (Zeiten gelten)
+  *_zeit.txt           zeit_verteilung.mjs, 3.000 Schritte, parallel zu anderen Laeufen (Anteile gelten, Summen sind zu hoch)
+  *_zaehler.txt        zaehler_verlauf.mjs, Fenster 300 Schritte (ms-Spalten nur als Anteile lesen)
+  f4_1b_status.txt     koerper_status.mjs an den Schritten 900 bis 3000
+  *_wartezeit.txt      wartezeit.mjs
+  f4_1b_wache*.txt     wache_koerper.mjs, Fenster 2941-3000 und 5941-6000
+  halle_1b_rueckfuehrung.txt  rueckfuehr_summe.mjs
+  *_schrittbericht_3000.json  vollstaendiger Schrittbericht des Kerns in Schritt 3000 (Viadukt)
+
+Die Bestandszahlen (fest, lose, Koerper, Pakete, verloren) waren je Kern in zwei Laeufen gleich.
+Nicht gemessen: Browser, Threads, Bauart ohne SIMD, nativer Bau, Hallendach, Hauspruefung.

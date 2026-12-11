@@ -1,0 +1,36 @@
+Messskripte des Planers fuer den Kern in Node (Stand 11.12.2026)
+
+Zweck: schnelle Vorher-Nachher-Messung ohne Browser. Jedes Skript laedt ein ausgeliefertes WASM des Kerns
+(Ordner mit hestia_core.js und hestia_core_bg.wasm) und laeuft eine feste Szene.
+
+Vorbereitung: Datei kopieren und die Endung .txt entfernen (die Skripte liegen hier als .mjs.txt, damit die
+Pruefwerkzeuge des Repos sie nicht einsammeln). Node 22 oder neuer.
+
+Gemeinsame Angaben:
+  <wasm>    z. B. apps/weltraum-browser/public/engine-v2/simd   (seriell; die Thread-Bauarten laufen so nicht)
+  <szene>   f4 (Viadukt im Stadtblock, Kugel in Schritt 30) oder halle (Kugelfall, 120 Kugeln bis Schritt 1191)
+  <stadt>   apps/weltraum-browser/src/engine-v2/city/city-block.bin   (wird auch fuer die Halle als Angabe verlangt, dort aber nicht gelesen)
+
+Skripte:
+  node ruhe_verlauf.mjs    <wasm> <szene> <schritte> <stadt>
+      Bestaende alle 300 Schritte (fest, lose, Koerper, wache Koerper, Koerperzellen, Pakete, verloren),
+      ab wann alles fest oder lose ist, Summe der Schrittzeiten, schlechteste Sekunde, laengster Schritt.
+      Fuer Zeiten: allein laufen lassen.
+  node wartezeit.mjs       <wasm> <szene> <schritte> <stadt>
+      Je Koerper: Schritte vom letzten bewegten Schritt bis zur Rueckfuehrung (Median, 95 %, laengste),
+      dazu die Koerper, die am Ende noch liegen. "Bewegt" = Lage aendert sich um mehr als 0,05 m/s oder 0,1 rad/s.
+  node zaehler_verlauf.mjs <wasm> <szene> <schritte> <stadt> [fenster=300]
+      Je Fenster: Aufwachen und Einschlafen, Rueckfuehrungen, Vorbereitungen und Verwerfungen mit Grund,
+      verbrauchte und verworfene Einheiten, Wecker durch Schutt, Kachelwechsel, Pakete, Notablagen, Zeitanteile.
+  node koerper_status.mjs  <wasm> <szene> <stadt> <schritt,schritt,...>
+      Status je Koerper aus retirement_diagnostics() an den genannten Schritten.
+  node wache_koerper.mjs   <wasm> <szene> <stadt> <letzterSchritt>
+      Welche Koerper in den letzten 60 Schritten wach sind und wie weit sie sich wirklich bewegen.
+  node zeit_verteilung.mjs <wasm> <szene> <schritte> <stadt> [ausgabe.json]
+      Summen aller Zeitfelder des Schrittberichts und die fuenf langsamsten Schritte;
+      mit der fuenften Angabe wird der letzte Schrittbericht als JSON gespeichert.
+  node rueckfuehr_summe.mjs <wasm> <szene> <schritte> <stadt>
+      Wie viele zurueckgefuehrte Zellen fest wurden und wie viele lose (returnStats), Zahl der Notablagen.
+
+Laeufe des Planers: Viadukt 6000 Schritte, Kugelfall 4200 Schritte. Ergebnisse in ../rohdaten/, Messweg in ../rohdaten/messweg.txt.
+Die Bestandszahlen sind bei gleichem WASM auf jedem Rechner gleich. Die Zeiten gelten nur fuer den Rechner, auf dem gemessen wurde.
