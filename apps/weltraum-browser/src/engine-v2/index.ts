@@ -1,6 +1,7 @@
 import { createCamera } from "./camera";
 import type { EnvironmentInput, EnvironmentOutput, EnvironmentReport } from "./umwelt/umwelt.worker";
 import { WaterView } from "./umwelt/waterView";
+import { WeatherView,weatherOptions } from "./umwelt/weatherView";
 import { isReferenceScene, referenceScenes } from "./referenceScenes";
 import { clockMs, plannedMinimumTimeScale, type Changes, type EngineEdit, type HaufenCount, type TerrainEdit,
   type TerrainKind, type TimeScaleSample, type WorkerCommand, type WorkerUpdate } from "./protocol";
@@ -266,6 +267,7 @@ export async function startEngineV2(params: URLSearchParams) {
     let latestSample: StepSample | undefined;
     let loaded = false;
     let water: WaterView | undefined;
+    let sky: WeatherView | undefined;
     let flowTime = 0;
     let frameNumber = 0, lastPresentedStep = 0, previousFrameAt = 0;
     let previousAnimation: number | undefined;
@@ -274,6 +276,7 @@ export async function startEngineV2(params: URLSearchParams) {
 
     async function prepareView() {
       if (water) renderer.useWater(water);
+      if (sky) renderer.useWeather(sky);
       const probeGpuMs: number[] = [];
       if (autoQuality && renderer.adapterInfo.timestampQuery) {
         status.textContent = `Messe Grafikkartenzeit · ${site?.title} …`;
@@ -291,6 +294,7 @@ export async function startEngineV2(params: URLSearchParams) {
             renderer.dispose();
             renderer = await makeRenderer(quality);
             if (water) renderer.useWater(water);
+            if (sky) renderer.useWeather(sky);
             projection.invalidate();
           }
         }
@@ -323,14 +327,16 @@ export async function startEngineV2(params: URLSearchParams) {
       environment.onmessage = ({ data }: MessageEvent<EnvironmentOutput>) => {
         if (data.type === "error") fail(data.message);
         else if (data.type === "report") {
-          const { surfaces, ...report } = data;
+          const { surfaces, clouds, ...report } = data;
+          if (lagoon && params.get("himmel") !== "0")
+            (sky ??= new WeatherView(params.get("wolken") !== "0",siteSeed ?? 17845293)).update(report.weather,clouds);
           measurement?.umwelt?.push(report);
           if (surfaces && params.get("wasser") !== "0") (water ??= new WaterView()).update(surfaces);
           if (report.water.columns && report.tick && params.get("stroemung") !== "0") flowTime += 1 / 60;
           if (report.tick === 0 && lagoon) void prepareView().catch(error => fail(String(error)));
         }
       };
-      environment.postMessage({ type: "init", site: domain, seed: siteSeed ?? 17845293 } satisfies EnvironmentInput);
+      environment.postMessage({ type: "init", site: domain, seed: siteSeed ?? 17845293, weather:weatherOptions(params,domain) } satisfies EnvironmentInput);
     }
 
     function receive({ data }: MessageEvent<WorkerUpdate>) {

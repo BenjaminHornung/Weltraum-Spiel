@@ -375,6 +375,41 @@ impl Water {
         dirty
     }
 
+    // Hash the authoritative words in place. The pending presentation upload
+    // is deliberately excluded. Polling surfaces cannot change the world.
+    pub(crate) fn fingerprint(&self) -> u64 {
+        let mut h = 0xcbf29ce484222325u64;
+        let mut take = |v: u64| {
+            h = (h ^ v).wrapping_mul(0x100000001b3).rotate_left(17);
+        };
+        take(u64::from(self.size) << 16 | u64::from(self.sea));
+        take(self.filled as u64);
+        take(u64::from(self.generation) << 32 | u64::from(self.border_cursor));
+        take(self.total);
+        take(self.boundary as u64);
+        for column in &self.columns {
+            take(column.spans.len() as u64);
+            for s in &column.spans {
+                take(u64::from(s.ocean) << 32 | u64::from(s.lo) << 16 | u64::from(s.hi));
+                take(s.amount);
+            }
+        }
+        take(self.spills.len() as u64);
+        for s in &self.spills {
+            take(s.origin as u64);
+            take(u64::from(s.sleeping) << 32 | u64::from(s.lo) << 16 | u64::from(s.hi));
+            take(s.amount);
+        }
+        take(self.queue.len() as u64);
+        for &job in &self.queue {
+            take(job);
+            take(u64::from(
+                self.cursors.get(job as usize).copied().unwrap_or(0),
+            ));
+        }
+        h
+    }
+
     /// Encode full state, including active cursors, queue order and dirty data.
     pub fn save(&self) -> Vec<u8> {
         let mut out = Vec::new();

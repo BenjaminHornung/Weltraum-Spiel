@@ -12,6 +12,7 @@ import { createParticles } from "./particles";
 import { createLandscapeScene, plantBuffers } from "./lagoonScene";
 import { landscapeShader } from "./lagoonShaders";
 import type { WaterView } from "./umwelt/waterView";
+import type { WeatherView } from "./umwelt/weatherView";
 import { terrainSite, type TerrainSiteId } from "./terrains/sites";
 import { createLandscapeShadows } from "./landscapeShadows";
 import { createPlantLayer } from "./plantLayer";
@@ -147,6 +148,11 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   const frameData = new Float32Array(28);
   const uniform = (size: number) => device.createBuffer({ size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const frame = uniform(frameData.byteLength);
+  let weather:WeatherView|undefined;
+  let lastMinute=-1,cloudRevision=-1;
+  const skyState=lagoon && uniform(48);
+  const cloudMap=lagoon && device.createTexture({label:"Weather columns",size:[64,64],format:"rgba8unorm",
+    usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
   const atlas = lagoon?.appearance.groundSurface === "materials" ? lagoon.materialAtlas : undefined;
   if (lagoon?.appearance.groundSurface === "materials" && !atlas) throw Error("Missing terrain material atlas");
   const materialGpu = atlas && createTerrainMaterialGpu(device, atlas, frame);
@@ -193,6 +199,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
         { binding:14, visibility:GPUShaderStage.FRAGMENT, texture:{sampleType:"depth" as const,viewDimension:"2d-array" as const} },
         { binding:15, visibility:GPUShaderStage.FRAGMENT, sampler:{type:"comparison" as const} },
         { binding:18, visibility:GPUShaderStage.FRAGMENT, texture:{sampleType:"uint" as const} },
+        { binding:19, visibility:GPUShaderStage.FRAGMENT, texture:{sampleType:"float" as const} },
+        { binding:20, visibility:GPUShaderStage.FRAGMENT, buffer:{} },
       ] : []),
       { binding: 3, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: "uint" } },
       ...(materialGpu?.layoutEntries ?? []),
@@ -481,7 +489,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
           ...(materialGpu?.entries ?? []),
           ...(lagoon ? [{ binding:11, resource:lagoon.sky.view }, { binding:12, resource:lagoon.sky.sampler },
             { binding:13, resource:lagoon.canopy.view },{binding:14,resource:shadows!.view},
-            {binding:15,resource:shadows!.sampler}, {binding:18,resource:waterTexture!.createView()}] : []),
+            {binding:15,resource:shadows!.sampler}, {binding:18,resource:waterTexture!.createView()},
+            {binding:19,resource:cloudMap!.createView()},{binding:20,resource:{buffer:skyState!}}] : []),
           { binding: 8, resource: half ? previous.position.view : dummy.view },
           { binding: 9, resource: half ? previous.normal.view : dummy.view },
         ],
@@ -518,7 +527,20 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     const height = Math.max(1, Math.min(device.limits.maxTextureDimension2D, Math.round(canvas.clientHeight * devicePixelRatio)));
     resize(width, height);
     const index = frameIndex % 2;
-    const useHistory = historyValid && lastEye.equals(view.eye) && lastForward.equals(view.forward) &&
+    const newSun=weather && lastMinute!==weather.minute ? weather.sun : undefined;
+    if(weather) {
+      if(newSun) {
+        lastMinute=weather.minute;
+        sunDirection.set(newSun[0],newSun[1],newSun[2]);
+        coreShadowDirty=true;
+      }
+      device.queue.writeBuffer(skyState!,0,weather.state);
+      if(cloudRevision!==weather.revision) {
+        device.queue.writeTexture({texture:cloudMap!},weather.sky,{bytesPerRow:256},[64,64]);
+        cloudRevision=weather.revision;
+      }
+    }
+    const useHistory = !newSun && historyValid && lastEye.equals(view.eye) && lastForward.equals(view.forward) &&
       lastRight.equals(view.right) && lastUp.equals(view.up) && lastTangent === view.tangent;
     stationaryFrames = useHistory ? stationaryFrames + 1 : 0;
     const dirty = useHistory ? invalidation : [];
@@ -548,7 +570,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     const attachment = (view: GPUTextureView) => ({ view, loadOp: "clear" as const, storeOp: "store" as const });
     const redrawShadow = Boolean(shadows && coreShadowDirty);
     if (shadows && redrawShadow) {
-      shadows.updateCore(encoder,pass=>{for(const item of terrain.values()) draw(pass,item);},readback ? queries : undefined);
+      shadows.updateCore(encoder,pass=>{for(const item of terrain.values()) draw(pass,item);},readback ? queries : undefined,newSun);
       coreShadowDirty = false;
     }
     const firstStamp = redrawShadow ? 0 : rasterStamp;
@@ -690,6 +712,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
 
   return {
     adapterInfo, render, repeatPresent, updateTerrain, updateBodies, updatePoses, addParticles: particles.add,
+    useWeather(view: WeatherView) {weather=view;},
     useWater(view: WaterView) {
       if (!waterTexture || !site.water) throw Error("Wasser ohne Küstenstandort");
       waterView = view;
@@ -714,7 +737,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       for(const item of terrain.values()) bytes+=item.buffer.size;
       for(const item of bodies.values()) bytes+=item.mesh.buffer.size+item.object.size+(item.materials?.size??0);
       for(const entry of voxelLighting.bindings()) bytes+=entry.resource.buffer.size;
-      return { ...lagoon.stats, quality, gpuBytes:bytes+16*waterSize**2+shadows!.bytes+(plantLayer?.bytes??0)+(materialGpu?.bytes??0), visibleTerrainMeters, plantVisibility, groundMaterials,
+      return { ...lagoon.stats, quality, gpuBytes:bytes+16*waterSize**2+16432+shadows!.bytes+(plantLayer?.bytes??0)+(materialGpu?.bytes??0), visibleTerrainMeters, plantVisibility, groundMaterials,
         shadowResolution:shadows!.size, staticShadowGpuMs:shadows!.staticGpuMs, lightStride, ambientDirections:reduced ? 4 : 8 };
     },
     canRender: () => inFlight < queueLimit,

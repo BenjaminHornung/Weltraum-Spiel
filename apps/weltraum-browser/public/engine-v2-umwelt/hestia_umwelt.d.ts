@@ -9,6 +9,8 @@ export class Environment {
     [Symbol.dispose](): void;
     age(): number;
     checksum(): bigint;
+    clouds(): Int32Array;
+    configure_weather(start_seconds: number, speed: number, profile: number): void;
     load(bytes: Uint8Array | number[]): void;
     constructor(site: number, seed: number);
     occupied(): number;
@@ -22,6 +24,9 @@ export class Environment {
     water_pending(): number;
     water_volume(): bigint;
     water_work(): number;
+    weather(): Int32Array;
+    weather_command(values: BigInt64Array | bigint[]): void;
+    weather_tick(): bigint;
     work(): number;
 }
 
@@ -32,6 +37,8 @@ export interface InitOutput {
     readonly __wbg_environment_free: (a: number, b: number) => void;
     readonly environment_age: (a: number) => number;
     readonly environment_checksum: (a: number) => [bigint, number, number];
+    readonly environment_clouds: (a: number) => [number, number];
+    readonly environment_configure_weather: (a: number, b: number, c: number, d: number) => [number, number];
     readonly environment_load: (a: number, b: number, c: number) => [number, number];
     readonly environment_new: (a: number, b: number) => number;
     readonly environment_occupied: (a: number) => number;
@@ -45,11 +52,14 @@ export interface InitOutput {
     readonly environment_water_pending: (a: number) => number;
     readonly environment_water_volume: (a: number) => bigint;
     readonly environment_water_work: (a: number) => number;
+    readonly environment_weather: (a: number) => [number, number];
+    readonly environment_weather_command: (a: number, b: number, c: number) => [number, number];
+    readonly environment_weather_tick: (a: number) => bigint;
     readonly environment_work: (a: number) => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __externref_table_dealloc: (a: number) => void;
-    readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;
+    readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_start: () => void;
 }
 

@@ -1,16 +1,21 @@
+mod climate;
+pub mod commands;
 mod hydro;
 pub mod water;
+pub mod weather;
 use hydro::Hydro;
 use std::collections::{BTreeMap, VecDeque};
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;
 
 pub const CELL: u32 = 16_711_680;
-const MAGIC: &[u8; 8] = b"HENV0002";
+const MAGIC: &[u8; 8] = b"HENV0003";
 const BUDGET: u32 = 65_536;
 type Key = [i32; 3];
 
 struct Block {
+    bits_hash: u64,
+    material_hash: u64,
     bits: Vec<u8>,
     material: Vec<u8>,
 }
@@ -80,6 +85,7 @@ pub struct Environment {
     work: u32,
     hydro: Option<Hydro>,
     water_work: u32,
+    climate: climate::Climate,
 }
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
@@ -96,7 +102,39 @@ impl Environment {
             work: 0,
             hydro: (site == 1).then(Hydro::new),
             water_work: 0,
+            climate: climate::Climate::new(seed, site),
         }
+    }
+
+    pub fn configure_weather(
+        &mut self,
+        start_seconds: u32,
+        speed: u32,
+        profile: u32,
+    ) -> Result<(), String> {
+        if self.tick.is_some() {
+            return Err("clock already started".into());
+        }
+        self.climate.configure(start_seconds, speed, profile)
+    }
+    pub fn weather_command(&mut self, values: &[i64]) -> Result<(), String> {
+        if self.tick.is_some_and(|t| {
+            values
+                .get(1)
+                .is_some_and(|&start| start <= self.climate.time(t))
+        }) {
+            return Err("retroactive weather command".into());
+        }
+        self.climate.insert(values)
+    }
+    pub fn weather(&self) -> Vec<i32> {
+        self.climate.local.to_vec()
+    }
+    pub fn weather_tick(&self) -> i64 {
+        self.climate.time(self.tick.unwrap_or(0))
+    }
+    pub fn clouds(&self) -> Vec<i32> {
+        self.climate.clouds()
     }
 
     pub fn step(
@@ -124,6 +162,7 @@ impl Environment {
         {
             return Err("invalid core block data".into());
         }
+        self.work = self.climate.advance(tick, false)?;
         for (k, bytes) in keys.chunks_exact(3).zip(bits.chunks_exact(512)) {
             self.pending.push_back(Change {
                 tick,
@@ -138,7 +177,6 @@ impl Environment {
                 bytes: values[p[0] as usize..p[1] as usize].to_vec(),
             });
         }
-        self.work = 0;
         // Keep a quarter of the tick for flow even under continuous demolition.
         let edits = if self.hydro.is_some() {
             BUDGET * 3 / 4
@@ -168,15 +206,17 @@ impl Environment {
                 if filled == 0 {
                     self.blocks.remove(&key);
                 } else {
-                    self.blocks
-                        .entry(key)
-                        .or_insert_with(|| Block {
-                            bits: vec![],
-                            material: vec![],
-                        })
-                        .bits = bytes;
+                    let block = self.blocks.entry(key).or_insert_with(|| Block {
+                        bits_hash: 0,
+                        material_hash: digest(&[]),
+                        bits: vec![],
+                        material: vec![],
+                    });
+                    block.bits_hash = digest(&bytes);
+                    block.bits = bytes;
                 }
             } else if let Some(block) = self.blocks.get_mut(&key) {
+                block.material_hash = digest(&bytes);
                 block.material = bytes;
             }
         }
@@ -240,6 +280,7 @@ impl Environment {
         ] {
             put(&mut out, n);
         }
+        self.climate.save(&mut out);
         for (&key, b) in &self.blocks {
             write_key(&mut out, key);
             data(&mut out, &b.bits);
@@ -260,8 +301,35 @@ impl Environment {
     }
 
     pub fn checksum(&self) -> Result<u64, String> {
-        let bytes = self.save()?;
-        Ok(u64::from_le_bytes(*bytes.last_chunk().unwrap()))
+        let mut out = MAGIC.to_vec();
+        for n in [
+            self.site,
+            self.seed,
+            self.tick.ok_or("not initialized")?,
+            self.blocks.len() as u32,
+        ] {
+            put(&mut out, n);
+        }
+        self.climate.save(&mut out);
+        for n in self.climate.local {
+            put(&mut out, n as u32);
+        }
+        for (&key, b) in &self.blocks {
+            write_key(&mut out, key);
+            out.extend(b.bits_hash.to_le_bytes());
+            out.extend(b.material_hash.to_le_bytes());
+        }
+        put(&mut out, self.pending.len() as u32);
+        for c in &self.pending {
+            put(&mut out, c.tick);
+            write_key(&mut out, c.key);
+            data(&mut out, &c.bytes);
+        }
+        if let Some(h) = &self.hydro {
+            put(&mut out, h.active_since.unwrap_or(0));
+            out.extend(h.water.fingerprint().to_le_bytes());
+        }
+        Ok(digest(&out))
     }
 
     pub fn load(&mut self, bytes: &[u8]) -> Result<(), String> {
@@ -278,13 +346,21 @@ impl Environment {
         }
         let tick = r.number()?;
         state.tick = Some(tick);
-        for _ in 0..r.number()? {
+        let block_count = r.number()?;
+        state.climate.load(&mut r, tick)?;
+        for _ in 0..block_count {
             let key = r.key()?;
             let bits = r.bytes(&[512])?;
             let material = r.bytes(&[0, 1, 4096])?;
             let filled = count(&bits);
             state.occupied = state.occupied.checked_add(filled).ok_or("too many cells")?;
-            if filled == 0 || state.blocks.insert(key, Block { bits, material }).is_some() {
+            let block = Block {
+                bits_hash: digest(&bits),
+                material_hash: digest(&material),
+                bits,
+                material,
+            };
+            if filled == 0 || state.blocks.insert(key, block).is_some() {
                 return Err("invalid terrain".into());
             }
         }
@@ -330,6 +406,31 @@ fn count(bits: &[u8]) -> u32 {
 mod tests {
     use super::*;
     #[test]
+    fn restart_in_weather_cycle_with_local_override() {
+        let mut a = Environment::new(2, u32::MAX);
+        a.configure_weather(60, 4, 1).unwrap();
+        a.weather_command(&[
+            1, 0, 3600, 10000, 3600, 3200, 3200, 100000, 100000, 5000, 1, 0, 1, 0, 9500, 820, 8500,
+            2500, 260, 100, 0, -580,
+        ])
+        .unwrap();
+        for i in 0..117 {
+            a.step(i, &[], &[], &[], &[], &[]).unwrap();
+        }
+        let mut b = Environment::new(2, u32::MAX);
+        b.load(&a.save().unwrap()).unwrap();
+        assert_eq!(b.weather(), [9500, 820, 8500, 2500, 260, 100, 0, -580]);
+        for i in 117..=128 {
+            for w in [&mut a, &mut b] {
+                w.step(i, &[], &[], &[], &[], &[]).unwrap();
+            }
+            assert_eq!(a.checksum(), b.checksum());
+            assert_eq!(a.clouds(), b.clouds());
+        }
+        assert_eq!(b.clouds().len(), 4096 * 4);
+    }
+
+    #[test]
     fn restart_during_demolition() {
         let mut a = Environment::new(3, 19);
         let keys: Vec<_> = (0..160).flat_map(|x| [x % 16, 0, x / 16]).collect();
@@ -339,7 +440,7 @@ mod tests {
             .unwrap();
         assert_eq!(
             (a.work(), a.pending(), a.occupied()),
-            (BUDGET, 32, 32 * 4096)
+            (BUDGET - 448, 37, 37 * 4096)
         );
         let mut b = Environment::new(3, 19);
         let mut saved = a.save().unwrap();

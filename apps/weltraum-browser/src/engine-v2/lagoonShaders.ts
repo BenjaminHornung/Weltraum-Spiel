@@ -2,6 +2,7 @@ import type { BiomeAppearance } from "./biomeAppearance";
 import { landscapeShadowSampling, shadowCoordinates } from "./landscapeShadows";
 import { canopyOrigin, canopySpan } from "./canopyShade";
 import { srgbColorWGSL } from "./colorSpace";
+import { cloudShader } from "./umwelt/clouds";
 
 export function landscapeShader(style: BiomeAppearance, reduced: boolean) {
   const rgb = (values: readonly number[]) => `vec3f(${values.join(",")})`;
@@ -29,7 +30,7 @@ fn landscapeColor(pixel:vec2i,p:vec4f,surface:vec4f)->vec3f {
   let ambient=(${rgb(style.ambientBase)}+${rgb(style.ambientOpen)}*light.y)*skyVisibility;
   let direct=${rgb(style.sunTint)}*f32(${style.directIrradiance})/3.14159265
     *max(0.,dot(normal,frame.sun.xyz))*min(visibility,light.x);
-  return albedo*(ambient+direct)+emission;
+  return albedo*(ambient*ambientWeather()+direct*solarFilter(p.xyz))+emission;
 }` : "";
   return /* wgsl */ `
 ${shadowCoordinates}
@@ -99,7 +100,9 @@ fn lagoonRay(pixel: vec2f) -> vec3f {
   return normalize(frame.forward.xyz + ndc.x*frame.screen.z*frame.screen.w*frame.right.xyz +
     ndc.y*frame.screen.z*frame.up.xyz);
 }
+${cloudShader(reduced)}
 fn skyColor(dir: vec3f) -> vec3f {
+  if(air.light.z>.5){return skyWeather(dir);}
   let uv = vec2f(atan2(dir.z,dir.x)*.15915494+.5, clamp(dir.y,0.002,.998));
   return textureSampleLevel(dome,domeSampler,uv,0).rgb;
 }
@@ -109,7 +112,8 @@ fn fogColor(color:vec3f, point:vec3f) -> vec3f {
   return mix(${rgb(style.haze)},color,transmittance);` : `let luminance = dot(color,vec3f(.2126,.7152,.0722));
   let graded = max(vec3f(0),mix(vec3f(luminance),color,.94));
   let distanceHaze=1-exp(-max(0.,d-f32(${style.hazeStart}))*${style.hazeDensity});
-  return mix(graded,${rgb(style.haze)},.74*distanceHaze);`}
+  let mist=mix(${rgb(style.haze)},vec3f(.91,.70,.65),air.light.y);
+  return mix(graded,mist*ambientWeather(),.74*distanceHaze);`}
 }
 fn grain(p:vec3f) -> f32 {
   let q=fract(p*vec3f(.1031,.1030,.0973));
@@ -226,8 +230,11 @@ ${materialSurface ? materialLighting : `fn landscapeColor(pixel:vec2i,p:vec4f,su
     let ambient=landscapeAmbient(p.xyz,lightNormal,0.);
     color=leaves[min(${leaves.length-1}u,u32(surface.w)-8u)]*(.86+.21*grain(floor(p.xyz*16.)));
     let sunlight=max(0.,dot(n,frame.sun.xyz));
-    color*=(vec3f(.17,.24,.34)+.11*n.y)*ambient+vec3f(.65,.61,.50)*sunlight*shadow;
-    color=mix(color,vec3f(.039,.108,.15),.28*(1.-sunlight*shadow));
+    let leafSun=solarFilter(p.xyz);
+    let translucent=.18*max(0.,dot(-n,frame.sun.xyz));
+    color*=(vec3f(.31,.36,.33)+.11*n.y)*ambient*ambientWeather()
+      +vec3f(1.48,1.42,.97)*(sunlight+translucent)*shadow*leafSun;
+    color=mix(color,vec3f(.035,.076,.085)*ambientWeather(),.12*(1.-sunlight*shadow));
   } else {
     let growthAndShade=vegetationMask(p.xyz);
     let ground=groundColor(p.xyz,n,growthAndShade.g);
@@ -243,8 +250,8 @@ ${materialSurface ? materialLighting : `fn landscapeColor(pixel:vec2i,p:vec4f,su
     // recess, its sky contribution depends on which way the receiver faces.
     let shelter=clamp(1.-ambient*lit.y,0.,1.);
     let skyExposure=mix(1.,.36+.55*n.y,ledgeWeight*shelter);
-    color*=(${rgb(style.ambientBase)}+${rgb(style.ambientOpen)}*lit.y*skyExposure)*ambient
-      +${rgb(style.sunTint)}*1.84*max(0.,dot(lightNormal,frame.sun.xyz))*sun;
+    color*=(${rgb(style.ambientBase)}+${rgb(style.ambientOpen)}*lit.y*skyExposure)*ambient*ambientWeather()
+      +${rgb(style.sunTint)}*1.84*max(0.,dot(lightNormal,frame.sun.xyz))*sun*solarFilter(p.xyz);
     let halfVector=normalize(normalize(frame.eye.xyz-p.xyz)+frame.sun.xyz);
     color+=ground.wash*min(lit.x,shadow)*.24*pow(max(0.,dot(n,halfVector)),18.);
     ${uniformSurface ? "" : `let depth=floodedDepth(p.xyz+n*.002);
@@ -328,9 +335,9 @@ fn lowerWater(cell: vec2i, y: i32) -> f32 {
   let reflection=mix(skyColor(reflected),screen.rgb,screen.a*.78);
   let depthFade=1.-exp(-.34*waterDepth/max(.30,abs(ray.y)));
   var color=mix(${rgb(style.shallowWater)},${rgb(style.deepWater)},depthFade);
-  color=mix(color,reflection,.08+.50*fresnel);
+  color=mix(color*ambientWeather(),reflection,.08+.50*fresnel);
   let glint=pow(max(0.,dot(reflect(ray,normal),frame.sun.xyz)),76.);
-  color+=vec3f(.72,.79,.72)*glint;
+  color+=vec3f(.72,.79,.72)*glint*solarFilter(p);
   let coast=1.-smoothstep(.07,.46,waterDepth);
   let shoreGrain=mineralNoise(floor(p.xz*4.)*.2);
   let foam=coast*smoothstep(.58,.88,shoreGrain)*.22+

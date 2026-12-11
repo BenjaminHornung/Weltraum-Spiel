@@ -1,4 +1,4 @@
-// Fixed world-space cascades for a fixed sun. Projecting onto y=0 keeps both
+// World-space cascades per solar minute. Projecting onto y=0 keeps both
 // the camera pass and the shadow caster pass in the same metre coordinates.
 const spans = [160, 640, 3584];
 const localSpan = 160;
@@ -110,8 +110,10 @@ fn project(p:vec3f)->vec4f {
     layout:pipeLayout,vertex:{module:shader,entryPoint,buffers},depthStencil:{format:"depth24plus",depthWriteEnabled:true,depthCompare:"less"}});
   const [terrainPipeline,plantPipeline]=await Promise.all([pipeline("terrainDepth",geometryLayout),pipeline("plantDepth",plantLayout)]);
   const views=Array.from({length:8},(_,layer)=>texture.createView({dimension:"2d",baseArrayLayer:layer,arrayLayerCount:1}));
+  const info: GPUBuffer[]=[];
   const groups=views.map((_,i)=>{
     const buffer=device.createBuffer({size:32,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+    info.push(buffer);
     device.queue.writeBuffer(buffer,0,new Float32Array([...sun,0,spans[i%4]??localSpan,i>=4?1:0,0,0]));
     return device.createBindGroup({layout,entries:[{binding:0,resource:{buffer}}]});
   });
@@ -136,9 +138,16 @@ fn project(p:vec3f)->vec4f {
     read.unmap();read.destroy();result!.destroy();queries!.destroy();}
   return {view:texture.createView({dimension:"2d-array"}),sampler:device.createSampler({compare:"less-equal",minFilter:"linear",magFilter:"linear"}),
     bytes:size*size*8*4+8*32,size,staticGpuMs,
-    updateCore(encoder:GPUCommandEncoder,draw:(pass:GPURenderPassEncoder)=>void,query?:GPUQuerySet) {
+    updateCore(encoder:GPUCommandEncoder,draw:(pass:GPURenderPassEncoder)=>void,query?:GPUQuerySet, direction?:number[]) {
+      if(direction) {
+        for(let i=0;i<4;i++) device.queue.writeBuffer(info[i],0,new Float32Array(direction));
+        for(const layer of [0,1,2]) {
+          const pass=begin(encoder,layer,query && !layer?{querySet:query,beginningOfPassWriteIndex:0}:undefined);
+          drawStatic(pass,false);pass.setPipeline(plantPipeline);drawStatic(pass,true);pass.end();
+        }
+      }
       for(const layer of [3,7]){
-        const stamps=query?{querySet:query,...(layer===3?{beginningOfPassWriteIndex:0}:{endOfPassWriteIndex:1})}:undefined;
+        const stamps=query && !(direction && layer===3)?{querySet:query,...(layer===3?{beginningOfPassWriteIndex:0}:{endOfPassWriteIndex:1})}:undefined;
         const pass=begin(encoder,layer,stamps);draw(pass);pass.end();
       }
     }};
