@@ -532,3 +532,132 @@ fn distant_active_loose_rubble_does_not_block_settled_internal_support_only() {
     let top_idx = world.bodies.iter().position(|b| b.handle == top).unwrap();
     assert!(world.settled_internal_support_only(top_idx, &HashSet::from([bottom, top])));
 }
+
+#[cfg(test)]
+#[test]
+fn awake_quiet_supported_body_retires_independently_of_moving_neighbor() {
+    let mut world = flat_floor_world();
+    let quiet_origin = Cell([12, 2, 14]);
+    let quiet_members: Vec<_> = crate::structure::cells(quiet_origin, Cell([3, 2, 3]))
+        .map(|cell| Voxel { cell, material_id: STONE })
+        .collect();
+    world.initial_stock.add(Stock::from_voxels(&quiet_members));
+    let quiet_body = world.insert_fragment(
+        PreparedFragment::new(&quiet_members),
+        quiet_members,
+        Pose::from_translation(local_meters(quiet_origin, WORLD_ORIGIN)),
+        Vector::ZERO,
+    );
+
+    // Adjacent body rests in the same island while rotating gently in place so
+    // the island cannot go to sleep in Rapier.
+    let moving_origin = Cell([15, 2, 14]);
+    let moving_members: Vec<_> = crate::structure::cells(moving_origin, Cell([3, 2, 3]))
+        .map(|cell| Voxel { cell, material_id: STONE })
+        .collect();
+    world.initial_stock.add(Stock::from_voxels(&moving_members));
+    let moving_body = world.insert_fragment(
+        PreparedFragment::new(&moving_members),
+        moving_members,
+        Pose::from_translation(local_meters(moving_origin, WORLD_ORIGIN)),
+        Vector::ZERO,
+    );
+
+    let mut returned_before_sleep = false;
+    for step in 0..45u64 {
+        if world.physics.bodies.contains(moving_body) {
+            let vz = if step % 2 == 0 { 0.25 } else { -0.25 };
+            world.physics.bodies[moving_body].set_linvel(Vector::new(0.0, 0.0, vz), true);
+        }
+        let report = world.step();
+        assert!(report.work_units <= report.work_budget_units);
+        assert_eq!(report.implicit_lost_cells_total, 0);
+        if !world.bodies.iter().any(|b| b.handle == quiet_body) {
+            returned_before_sleep = true;
+            break;
+        }
+        assert!(
+            !world.physics.bodies[quiet_body].is_sleeping(),
+            "quiet body stays awake on shared contact island"
+        );
+    }
+    assert!(returned_before_sleep, "awake quiet supported body must retire within QUIET_RETIRE_AFTER_STEPS");
+    assert!(world.bodies.iter().any(|b| b.handle == moving_body), "moving neighbor must remain dynamic");
+}
+
+#[cfg(test)]
+#[test]
+fn creeping_or_unsupported_awake_body_does_not_quiet_retire() {
+    let mut world = flat_floor_world();
+    // 1. Creeping beam moves slower than MOVING_LINEAR_MPS / MOVING_ANGULAR_RADPS
+    //    (0.045 m/s, 0.09 rad/s) yet exceeds 2.5 cm envelope drift before step 18
+    //    -> resets quiet_rest_anchor and must stay dynamic.
+    let creep_origin = Cell([10, 2, 14]);
+    let creep_members: Vec<_> = crate::structure::cells(creep_origin, Cell([6, 2, 3]))
+        .map(|cell| Voxel { cell, material_id: STONE })
+        .collect();
+    world.initial_stock.add(Stock::from_voxels(&creep_members));
+    let creep_body = world.insert_fragment(
+        PreparedFragment::new(&creep_members),
+        creep_members,
+        Pose::from_translation(local_meters(creep_origin, WORLD_ORIGIN)),
+        Vector::new(0.045, 0.0, 0.0),
+    );
+    world.physics.bodies[creep_body].set_linear_damping(0.0);
+    world.physics.bodies[creep_body].set_angular_damping(0.0);
+    let creep_collider = world.physics.bodies[creep_body].colliders()[0];
+    world.physics.colliders[creep_collider].set_friction(0.0);
+    world.physics.colliders[creep_collider]
+        .set_friction_combine_rule(CoefficientCombineRule::Min);
+    let creep_start_com_x = world.physics.bodies[creep_body].center_of_mass().x;
+    let creep_start_pose = *world.physics.bodies[creep_body].position();
+    let creep_size = world.bodies.iter().find(|b| b.handle == creep_body).unwrap().size;
+
+    // 2. Unsupported body high above the floor stays weightless (no contact support)
+    //    -> must not quiet-retire mid-air.
+    let air_origin = Cell([20, 40, 14]);
+    let air_members: Vec<_> = crate::structure::cells(air_origin, Cell([2, 2, 2]))
+        .map(|cell| Voxel { cell, material_id: STONE })
+        .collect();
+    world.initial_stock.add(Stock::from_voxels(&air_members));
+    let air_body = world.insert_fragment(
+        PreparedFragment::new(&air_members),
+        air_members,
+        Pose::from_translation(local_meters(air_origin, WORLD_ORIGIN)),
+        Vector::ZERO,
+    );
+    world.physics.bodies[air_body].set_gravity_scale(0.0, true);
+
+    let mut had_support = false;
+    for _ in 0..45 {
+        if world.physics.bodies.contains(creep_body) {
+            world.physics.bodies[creep_body].set_linvel(Vector::new(0.045, 0.0, 0.0), true);
+            world.physics.bodies[creep_body].set_angvel(Vector::new(0.0, 0.09, 0.0), true);
+        }
+        if world.physics.bodies.contains(air_body) {
+            world.physics.bodies[air_body].set_linvel(Vector::new(0.0, -0.01, 0.0), true);
+            world.physics.bodies[air_body].wake_up(true);
+        }
+        let report = world.step();
+        assert!(report.work_units <= report.work_budget_units);
+        had_support |= support_contacts(&world.physics, creep_collider)
+            .any(|c| world.physics.colliders.contains(c));
+        let air_state = world.bodies.iter().find(|b| b.handle == air_body).unwrap();
+        assert!(air_state.quiet_rest_since.is_none(), "unsupported body must not start quiet_rest_since");
+    }
+    assert!(world.bodies.iter().any(|b| b.handle == creep_body), "creeping body must not freeze");
+    assert!(had_support, "creeping body stayed supported on floor");
+    assert!(
+        world.physics.bodies[creep_body].center_of_mass().x - creep_start_com_x > 0.025,
+        "creeping body COM actually displaced"
+    );
+    assert!(
+        pose_delta_mm_per_second(
+            creep_start_pose,
+            *world.physics.bodies[creep_body].position(),
+            creep_size,
+        ) > QUIET_RETIRE_ANCHOR_DRIFT_MM_PER_SEC,
+        "creeping body exceeded quiet anchor drift"
+    );
+    assert!(world.bodies.iter().any(|b| b.handle == air_body), "unsupported body must not freeze");
+}

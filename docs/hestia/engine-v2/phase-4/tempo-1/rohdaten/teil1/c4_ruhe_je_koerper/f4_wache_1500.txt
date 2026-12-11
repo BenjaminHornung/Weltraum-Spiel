@@ -1,0 +1,9 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-11T23:38:27.4036890Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=2
+# Command: node E:\DEV\Weltraum-Spiel\Tempo-1\docs\hestia\engine-v2\phase-4\tempo-1\werkzeuge\wache_koerper.mjs E:\DEV\Weltraum-Spiel\Tempo-1\engine\hestia-core\target-simd\out\simd f4 E:\DEV\Weltraum-Spiel\Tempo-1\apps\weltraum-browser\src\engine-v2\city\city-block.bin 1500
+Szene f4, Schritte 1441 bis 1500: 10 Koerper, davon 4 in mindestens 30 von 60 Schritten wach
+   Koerper 110: 223 Zellen, wach in 60 von 60 Schritten, Weg 786.5 mm, Versatz am Ende 660.4 mm, groesster Schritt 31.46 mm und 40.38 mrad, gemeldet 1.4332 m/s und 2.3221 rad/s, Mitte y 1.95 m, liegt auf Koerper: false
+   Koerper 236: ? Zellen, wach in 38 von 50 Schritten, Weg 153.5 mm, Versatz am Ende 146.1 mm, groesster Schritt 12.15 mm und 48.67 mrad, gemeldet ?, Mitte y ? m, liegt auf Koerper: undefined
+   Koerper 11: 15 Zellen, wach in 58 von 60 Schritten, Weg 142.8 mm, Versatz am Ende 40.9 mm, groesster Schritt 6.24 mm und 8.41 mrad, gemeldet 0.0000 m/s und 0.0000 rad/s, Mitte y 1.59 m, liegt auf Koerper: false
+   Koerper 4: 43 Zellen, wach in 39 von 60 Schritten, Weg 106.3 mm, Versatz am Ende 93.2 mm, groesster Schritt 14.83 mm und 32.44 mrad, gemeldet 0.0000 m/s und 0.0000 rad/s, Mitte y 1.49 m, liegt auf Koerper: false
+# Host after: utc=2026-12-11T23:38:41.6934953Z cpuLoadPct=4 exitCode=0

@@ -45,6 +45,9 @@ use collider_work::{COLLIDER_CHUNK_UNITS, ColliderSeamWork, ColliderShapeWork};
 const CELL_SIZE: f32 = CELL_METERS as f32;
 const WORLD_ORIGIN: Cell = Cell([0; 3]);
 const RETURN_AFTER_STEPS: u64 = 12;
+const QUIET_RETIRE_AFTER_STEPS: u64 = 18;
+const QUIET_RETIRE_ANCHOR_DRIFT_MM_PER_SEC: f32 = 1_500.0;
+const QUIET_RETIRE_STANDALONE_DELTA_MM_PER_SEC: f32 = 120.0;
 const RETIREMENT_BATCH_MAX_BODIES: usize = 12;
 const RETIREMENT_BATCH_MAX_CELLS: usize = 4_096;
 const RETIREMENT_PACK_MAX_BODIES: usize = 8;
@@ -659,6 +662,9 @@ struct FragmentBody {
     released_faces: BTreeSet<Face>,
     stock: Stock,
     sleeping_since: Option<u64>,
+    quiet_rest_since: Option<u64>,
+    quiet_rest_anchor: Option<Pose>,
+    quiet_rest_step_delta: f32,
     return_attempts: u32,
     raster_rejected_at: Option<u64>,
     return_budget_blocked_at: Option<(u64, usize)>,
@@ -673,6 +679,20 @@ struct FragmentBody {
 }
 
 impl FragmentBody {
+    fn quiet_rest_ready(&self, step: u64) -> bool {
+        self.quiet_rest_since
+            .is_some_and(|since| step - since >= QUIET_RETIRE_AFTER_STEPS)
+    }
+
+    fn ready_for_return(&self, physics: &PhysicsWorld, step: u64) -> bool {
+        if physics.bodies[self.handle].is_sleeping() {
+            self.sleeping_since
+                .is_some_and(|since| step - since >= RETURN_AFTER_STEPS)
+        } else {
+            self.quiet_rest_ready(step)
+        }
+    }
+
     fn return_budget_blocks(&self, revision: u64, ceiling: usize) -> bool {
         self.return_budget_blocked_at.is_some_and(|(blocked_revision, blocked_ceiling)| {
             revision == blocked_revision && ceiling <= blocked_ceiling
@@ -2690,8 +2710,7 @@ impl World {
             || self.impacts.iter().any(|i| matches!(i.target, Target::Body { .. }));
         let return_ceiling = work_available_units - if wants_impact { guaranteed } else { 0 };
         let wants_return = self.haufen.is_none() && (self.retirement_batch.is_some()
-            || self.bodies.iter().any(|body| body.sleeping_since.is_some_and(|since|
-                self.step - since >= RETURN_AFTER_STEPS)
+            || self.bodies.iter().any(|body| body.ready_for_return(&self.physics, self.step)
                 && !body.return_budget_blocks(self.terrain_revision, return_ceiling)
                 && body.raster_rejected_at != Some(self.terrain_revision)));
         let next_return_work = if wants_return { self.retirement_next_work(return_ceiling) } else { 0 };
@@ -2878,22 +2897,48 @@ impl World {
                 && rigid.angvel().length() <= MOVING_ANGULAR_RADPS;
             if sleeping {
                 body.sleeping_since.get_or_insert(self.step);
+                body.quiet_rest_since = None;
+                body.quiet_rest_anchor = None;
+                body.quiet_rest_step_delta = 0.0;
                 report.max_sleeping_body_age_steps = report.max_sleeping_body_age_steps
                     .max(self.step.saturating_sub(body.sleeping_since.unwrap_or(self.step)));
-                report.return_budget_blocked_bodies +=
-                    usize::from(body.return_budget_blocks(self.terrain_revision, return_ceiling));
-                report.rest_retained_geometry_bodies +=
-                    usize::from(body.raster_rejected_at == Some(self.terrain_revision));
             } else {
                 body.sleeping_since = None;
-                body.raster_rejected_at = None;
-                body.return_budget_blocked_at = None;
+                let has_support = support_contacts(&self.physics, rigid.colliders()[0])
+                    .any(|other| self.physics.colliders.contains(other));
+                if self.haufen.is_none() && quiet && has_support {
+                    let anchor_ok = body.quiet_rest_anchor.is_some_and(|anchor| {
+                        pose_delta_mm_per_second(anchor, pose, body.size)
+                            <= QUIET_RETIRE_ANCHOR_DRIFT_MM_PER_SEC
+                    });
+                    if anchor_ok {
+                        body.quiet_rest_since.get_or_insert(self.step);
+                    } else {
+                        body.quiet_rest_anchor = Some(pose);
+                        body.quiet_rest_since = Some(self.step);
+                        body.raster_rejected_at = None;
+                        body.return_budget_blocked_at = None;
+                    }
+                    body.quiet_rest_step_delta = pose_delta;
+                } else {
+                    body.quiet_rest_since = None;
+                    body.quiet_rest_anchor = None;
+                    body.quiet_rest_step_delta = 0.0;
+                    body.raster_rejected_at = None;
+                    body.return_budget_blocked_at = None;
+                }
                 report.active_bodies += 1;
                 if quiet {
                     report.quiet_awake_bodies += 1;
                 } else {
                     report.moving_bodies += 1;
                 }
+            }
+            if sleeping || body.quiet_rest_ready(self.step) {
+                report.return_budget_blocked_bodies +=
+                    usize::from(body.return_budget_blocks(self.terrain_revision, return_ceiling));
+                report.rest_retained_geometry_bodies +=
+                    usize::from(body.raster_rejected_at == Some(self.terrain_revision));
             }
             if sleeping || quiet {
                 report.max_quiet_pose_delta_mm_per_second =
@@ -5884,6 +5929,7 @@ impl World {
             bounds: Aabb,
             cells: usize,
             grounded: bool,
+            standalone: bool,
         }
         let impacted: HashSet<_> = self.impacts.iter().filter_map(|impact| match impact.target {
             Target::Body { id, .. } => Some(id),
@@ -5895,29 +5941,37 @@ impl World {
             .enumerate()
             .filter_map(|(index, body)| {
                 let rigid = &self.physics.bodies[body.handle];
-                if !rigid.is_sleeping()
+                let sleeping = rigid.is_sleeping();
+                if !(sleeping || body.quiet_rest_ready(self.step))
                     || body.return_budget_blocks(self.terrain_revision, ceiling)
                     || body.raster_rejected_at == Some(self.terrain_revision)
                     || impacted.contains(&body.id)
-                    || !body
-                        .sleeping_since
-                        .is_some_and(|step| self.step - step >= RETURN_AFTER_STEPS)
+                    || !body.ready_for_return(&self.physics, self.step)
                 {
                     return None;
                 }
                 let pose = *rigid.position();
                 let (min, max) = box_envelope(pose, body.size);
+                let grounded = !self.rests_on_body(index);
+                let anchor_drift = body
+                    .quiet_rest_anchor
+                    .map_or(0.0, |anchor| pose_delta_mm_per_second(anchor, pose, body.size));
+                let standalone = !sleeping
+                    && grounded
+                    && (body.quiet_rest_step_delta > QUIET_RETIRE_STANDALONE_DELTA_MM_PER_SEC
+                        || anchor_drift > QUIET_RETIRE_STANDALONE_DELTA_MM_PER_SEC);
                 self.away_from_queued_terrain(min, max).then(|| Candidate {
                     member: SleepingMember {
                         id: body.id,
                         handle: body.handle,
                         pose,
                         size: body.size,
-                        sleeping: true,
+                        sleeping,
                     },
                     bounds: Aabb::new(min, max),
                     cells: body.members.len(),
-                    grounded: !self.rests_on_body(index),
+                    grounded,
+                    standalone,
                 })
             })
             .collect();
@@ -5999,6 +6053,7 @@ impl World {
                 let empty = vec![false; n];
                 (0..n).find_map(|idx| downward_closure(idx, &empty))
             })?;
+        let seed_standalone = initial_nodes.len() == 1 && candidates[initial_nodes[0]].standalone;
         let mut selected = vec![false; n];
         let mut selected_list = Vec::new();
         let mut selected_cells = 0usize;
@@ -6009,25 +6064,30 @@ impl World {
             selected_cells += candidates[idx].cells;
             frontier.push_back(idx);
         }
-        while let Some(u) = frontier.pop_front() {
-            for &up in &supported_by[u] {
-                if selected[up] {
-                    continue;
-                }
-                let Some(closure) = downward_closure(up, &selected) else {
-                    continue;
-                };
-                let added_cells: usize = closure.iter().map(|&idx| candidates[idx].cells).sum();
-                if selected_list.len() + closure.len() > RETIREMENT_BATCH_MAX_BODIES
-                    || selected_cells + added_cells > RETIREMENT_BATCH_MAX_CELLS
-                {
-                    continue;
-                }
-                for idx in closure {
-                    selected[idx] = true;
-                    selected_list.push(idx);
-                    selected_cells += candidates[idx].cells;
-                    frontier.push_back(idx);
+        if !seed_standalone {
+            while let Some(u) = frontier.pop_front() {
+                for &up in &supported_by[u] {
+                    if selected[up] || candidates[up].standalone {
+                        continue;
+                    }
+                    let Some(closure) = downward_closure(up, &selected) else {
+                        continue;
+                    };
+                    if closure.iter().any(|&idx| candidates[idx].standalone) {
+                        continue;
+                    }
+                    let added_cells: usize = closure.iter().map(|&idx| candidates[idx].cells).sum();
+                    if selected_list.len() + closure.len() > RETIREMENT_BATCH_MAX_BODIES
+                        || selected_cells + added_cells > RETIREMENT_BATCH_MAX_CELLS
+                    {
+                        continue;
+                    }
+                    for idx in closure {
+                        selected[idx] = true;
+                        selected_list.push(idx);
+                        selected_cells += candidates[idx].cells;
+                        frontier.push_back(idx);
+                    }
                 }
             }
         }
@@ -6037,11 +6097,12 @@ impl World {
             bounds.maxs = bounds.maxs.max(candidates[idx].bounds.maxs);
         }
         let pack_anchor = bounds;
-        if selected_list.len() < RETIREMENT_PACK_MAX_BODIES
+        if !seed_standalone
+            && selected_list.len() < RETIREMENT_PACK_MAX_BODIES
             && selected_cells < RETIREMENT_PACK_MAX_CELLS
         {
             for idx in 0..n {
-                if selected[idx] || !candidates[idx].grounded {
+                if selected[idx] || !candidates[idx].grounded || candidates[idx].standalone {
                     continue;
                 }
                 if selected_list.len() + 1 > RETIREMENT_PACK_MAX_BODIES
@@ -6197,12 +6258,23 @@ impl World {
             return Err(RetirementDiscardReason::Terrain);
         }
         if !batch.members.iter().all(|member| {
-                self.physics
-                    .bodies
-                    .get(member.handle)
-                    .is_some_and(|rigid| rigid.is_sleeping() && *rigid.position() == member.pose)
-            })
-        {
+            let Some(rigid) = self.physics.bodies.get(member.handle) else {
+                return false;
+            };
+            if member.sleeping {
+                rigid.is_sleeping() && *rigid.position() == member.pose
+            } else {
+                let quiet_ok = rigid.is_sleeping()
+                    || self
+                        .bodies
+                        .iter()
+                        .find(|body| body.handle == member.handle)
+                        .is_some_and(|body| body.quiet_rest_ready(self.step));
+                quiet_ok
+                    && pose_delta_mm_per_second(member.pose, *rigid.position(), member.size)
+                        <= QUIET_RETIRE_ANCHOR_DRIFT_MM_PER_SEC
+            }
+        }) {
             return Err(RetirementDiscardReason::NeighborMovedOrWoken);
         }
         Ok(())
@@ -6224,8 +6296,11 @@ impl World {
             return Err(RetirementDiscardReason::NeighborMovedOrWoken);
         }
         let nearby_changed = nearby.len() != batch.nearby.len()
-            || nearby.iter().zip(&batch.nearby)
-                .any(|(a, b)| a.id != b.id || a.pose != b.pose || a.sleeping != b.sleeping);
+            || nearby.iter().zip(&batch.nearby).any(|(a, b)| {
+                a.id != b.id
+                    || a.sleeping != b.sleeping
+                    || (a.pose != b.pose && (a.sleeping || !batch.member_handles.contains(&a.handle)))
+            });
         if nearby_changed {
             batch.nearby = nearby;
             batch.contact_scan = RetirementContacts::default();
@@ -6427,7 +6502,16 @@ impl World {
             let Some(handle) = self.physics.colliders.get(other).and_then(|collider| collider.parent()) else {
                 return false;
             };
-            if !members.contains(&handle) || !self.physics.bodies[handle].is_sleeping() {
+            if !members.contains(&handle) {
+                return false;
+            }
+            let support_ready = self.physics.bodies[handle].is_sleeping()
+                || self
+                    .bodies
+                    .iter()
+                    .find(|body| body.handle == handle)
+                    .is_some_and(|body| body.quiet_rest_ready(self.step));
+            if !support_ready {
                 return false;
             }
             body_support = true;
@@ -6804,6 +6888,9 @@ impl World {
             released_faces: fragment.released_faces,
             stock: fragment.stock,
             sleeping_since: None,
+            quiet_rest_since: None,
+            quiet_rest_anchor: None,
+            quiet_rest_step_delta: 0.0,
             return_attempts: 0,
             raster_rejected_at: None,
             return_budget_blocked_at: None,
