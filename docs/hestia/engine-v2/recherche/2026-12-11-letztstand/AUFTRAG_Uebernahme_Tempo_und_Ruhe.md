@@ -40,7 +40,7 @@ Dein Auftrag, in dieser Reihenfolge:
     apps/weltraum-browser/src/engine-v2/protocol.ts, simulation.worker.ts und coreSelection.ts (nur soweit Schrittbericht und Protokoll es brauchen)
     apps/weltraum-browser/tests/engine-v2/ (Messläufe)
     docs/hestia/engine-v2/phase-4/tempo-1/ (Bericht, Rohdaten, Werkzeuge, Bilder)
-- Nicht anfassen: main, STAND.md, package.json und Lockfiles, alle anderen Dateien unter apps/weltraum-browser/src/engine-v2/ (Renderer, Shader, Partikel, Standorte). Dort arbeitet gleichzeitig ein zweiter Agent am Aussehen (Branch feature/hestia-engine-v2-bild-2). Kein Merge, kein Pull-Request.
+- Nicht anfassen: main, STAND.md, package.json und Lockfiles, alle anderen Dateien unter apps/weltraum-browser/src/engine-v2/ (Renderer, Shader, Partikel, Standorte, Ordner umwelt/), engine/hestia-umwelt/ und apps/weltraum-browser/public/engine-v2-umwelt/. Dort arbeitet gleichzeitig ein zweiter Agent an Wetter, Wasser, Luft und Aussehen (Branch feature/hestia-engine-v2-welt-1). Er liest die Zelländerungen deines Kerns aus der Worker-Meldung (Feld changes in protocol.ts): Form und Inhalt dieses Felds bleiben erhalten; brauchst du eine Änderung daran, dann nur abwärtsverträglich und im Bericht genannt. Kein Merge, kein Pull-Request.
 
 
 4. ZUERST LESEN
