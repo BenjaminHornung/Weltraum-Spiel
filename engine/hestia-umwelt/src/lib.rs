@@ -187,7 +187,9 @@ impl Environment {
             });
         }
         // Reserve flow and air visits before accepting the next block.
-        let edits = BUDGET - 8192 - 16384 - 8192 - 16384;
+        // A dry desert samples 16 surface columns per tick, eight units each.
+        let dust = self.site == 2 && tick != 0 && self.climate.local[2] == 0;
+        let edits = BUDGET - 8192 - 16384 - 8192 - 16384 - if dust { 128 } else { 0 };
         while let Some(item) = self.pending.front() {
             let mut cost = item.bytes.len() as u32;
             if self.hydro.is_some() && cost == 512 {
@@ -235,6 +237,10 @@ impl Environment {
             {
                 return Err("water transfer error".into());
             }
+        }
+        if dust {
+            self.sand_dust(tick);
+            self.work += 128;
         }
         self.work += self.air.advance(tick, self.climate.local);
         self.tick = Some(tick);
@@ -510,9 +516,71 @@ fn count(bits: &[u8]) -> u32 {
     bits.iter().map(|b| b.count_ones()).sum()
 }
 
+impl Environment {
+    // Atmospheric tracer above exposed sand. The moving grains are not core cells.
+    fn sand_dust(&mut self, tick: u32) {
+        let Some(h) = &self.hydro else { return };
+        for lane in 0..16 {
+            // Odd stride visits all 512² columns before repeating.
+            let col =
+                ((tick as usize * 16 + lane).wrapping_mul(146_573) ^ self.seed as usize) & 262143;
+            let level = 128 - h.solid[col].leading_zeros() as usize;
+            if level == 0 || level >= 125 || !self.rain.dry_ground(col) {
+                continue;
+            }
+            let (x, y, z) = (col % 512, level - 1, col / 512);
+            let key = [(x / 16) as i32, (y / 16) as i32, (z / 16) as i32];
+            let Some(b) = self.blocks.get(&key) else {
+                continue;
+            };
+            let offset = if b.material.len() == 1 {
+                0
+            } else {
+                x % 16 + 16 * (y % 16) + 256 * (z % 16)
+            };
+            if b.material.get(offset) != Some(&3)
+                || h.water.wet_mask(x as u16, z as u16) >> level != 0
+            {
+                continue;
+            }
+            let (a, b, c) = (x / 4, level.div_ceil(4), z / 4);
+            let i = a + 128 * b + 4096 * c;
+            if !self.air.map.outdoor(i) {
+                continue;
+            }
+            let [u, v] = self.air.map.wind(a as u16, b as u16, c as u16);
+            let speed = (u * u + v * v).isqrt();
+            if speed > 650 {
+                self.air
+                    .gas
+                    .source(i as u32, 0, ((speed - 650) as u32 / 16).clamp(1, 64));
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn dust_follows_exposed_sand_and_local_wind() {
+        let mut world = Environment::new(2, 0);
+        world.configure_weather(60, 1, 2).unwrap();
+        world
+            .weather_command(&[
+                1, 0, 3600, 10000, 3600, 3200, 3200, 100000, 100000, 5000, 1, 0, 1, 0, 0, 1500, 0,
+                0, 1200, 0, 0, 3100,
+            ])
+            .unwrap();
+        let col = (16 * 146573) & 262143;
+        let k = [(col % 512) / 16, 0, col / 8192];
+        world.step(0, &k, &[255; 512], &k, &[0, 1], &[1]).unwrap();
+        world.sand_dust(1);
+        assert_eq!(world.aerosol_balance()[4], 0);
+        world.step(1, &[], &[], &k, &[0, 1], &[3]).unwrap();
+        assert!(world.aerosol_balance()[4] > 0);
+        assert!(world.work() <= BUDGET);
+    }
     #[test]
     fn restart_in_weather_cycle_with_local_override() {
         let mut a = Environment::new(2, u32::MAX);

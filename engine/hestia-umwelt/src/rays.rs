@@ -42,11 +42,62 @@ pub fn trace(x: u16, z: u16, dx: i8, dz: i8, solid: impl Fn(u16, u16) -> u128) -
         return hits;
     }
 
-    let a = trace_one(x, z, dx, dz, 1, 1, &solid);
     if dx == 0 && dz == 0 {
+        let stack = solid(x, z);
+        let a = (stack != 0).then(|| Hit {
+            x,
+            y: 127 - stack.leading_zeros() as u16,
+            z,
+            normal: [0, 1, 0],
+        });
         return [a; 4];
     }
-    let b = trace_one(x, z, dx, dz, 3, 3, &solid);
+    // Both quarter rays traverse the same columns. Their vertical intervals
+    // differ by one voxel. Read the union once, including both end columns.
+    let (mut x, mut z) = (x, z);
+    let (mut upper, mut lower) = (None, None);
+    for step in 0..=64 {
+        let base = (126i32 - 2 * step).max(0);
+        let bits = ((solid(x, z) >> base) as u8) & 15;
+        if bits != 0 {
+            let hit = |mask: u8, top: i32| {
+                let occupied = bits & mask;
+                (occupied != 0).then(|| {
+                    let y = base + 7 - occupied.leading_zeros() as i32;
+                    let normal = if step != 0 && y == top {
+                        [-dx, 0, -dz]
+                    } else {
+                        [0, 1, 0]
+                    };
+                    Hit {
+                        x,
+                        y: y as u16,
+                        z,
+                        normal,
+                    }
+                })
+            };
+            if upper.is_none() {
+                upper = hit(if step == 64 { 3 } else { 14 }, 129 - step * 2);
+            }
+            if lower.is_none() {
+                lower = hit(if step == 64 { 1 } else { 7 }, 128 - step * 2);
+            }
+            if upper.is_some() && lower.is_some() {
+                break;
+            }
+        }
+        x = x.wrapping_add_signed(i16::from(dx));
+        z = z.wrapping_add_signed(i16::from(dz));
+        if x >= WIDTH || z >= DEPTH {
+            break;
+        }
+    }
+    let (a, b) = if dx + dz > 0 {
+        (lower, upper)
+    } else {
+        (upper, lower)
+    };
     if dx != 0 { [a, b, a, b] } else { [a, a, b, b] }
 }
 
@@ -90,6 +141,7 @@ fn valid_direction(dx: i8, dz: i8) -> bool {
     matches!((dx, dz), (0, 0) | (1, 0) | (-1, 0) | (0, 1) | (0, -1))
 }
 
+#[cfg(test)]
 fn trace_one(
     start_x: u16,
     start_z: u16,
@@ -151,6 +203,31 @@ fn trace_one(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn paired_columns_match_individual_rays_at_all_heights_and_borders() {
+        for (dx, dz) in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)] {
+            for (x, z) in [(0, 0), (100, 200), (511, 511), (4, 502)] {
+                for y in 0..128 {
+                    for cut in 0..=65 {
+                        let solid = |a: u16, b: u16| {
+                            if a.abs_diff(x) + b.abs_diff(z) == cut {
+                                1u128 << y
+                            } else {
+                                0u128
+                            }
+                        };
+                        let actual = trace(x, z, dx, dz, solid);
+                        for (i, (ox, oz)) in
+                            [(1, 1), (3, 1), (1, 3), (3, 3)].into_iter().enumerate()
+                        {
+                            assert_eq!(actual[i], trace_one(x, z, dx, dz, ox, oz, &solid));
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     #[test]
     fn vertical_ray_returns_highest_solid_top_face() {

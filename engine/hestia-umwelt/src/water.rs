@@ -313,6 +313,24 @@ impl Water {
     /// Inject water into the free interval containing y. Excess is conserved
     /// as a movable displacement spill. Panics when (x,z,y) is not open.
     pub(crate) fn rain(&mut self, x: u16, z: u16, y: u16, amount: u64) {
+        // A film thinner than 0.125 mm stays in the receiving span. Subsequent
+        // arrivals wake it at the threshold, as do edits and neighbouring flow.
+        // It is already part of total and still below the first visible voxel.
+        let index = self.index(x, z);
+        let threshold = u64::from(CELL) / 1000;
+        if amount < threshold {
+            if let Some(span) = self.columns[index]
+                .spans
+                .iter_mut()
+                .find(|s| s.lo <= y && y < s.hi)
+            {
+                if span.amount + amount < threshold && span.ocean != self.generation {
+                    span.amount += amount;
+                    self.total += amount;
+                    return;
+                }
+            }
+        }
         // A proven, full constant-head pipe already reaches the sea. Apply
         // its small incoming flux and equal discharge without waking neighbours.
         if amount <= u64::from(CELL) / 4
@@ -1051,6 +1069,24 @@ mod tests {
             assert!(water.advance(1) <= 1);
         }
         panic!("water work did not settle within {limit} steps");
+    }
+
+    #[test]
+    fn rain_film_accumulates_then_wakes_its_actual_span() {
+        let mut w = Water::new(4, 0);
+        for x in 1..=2 {
+            w.set_column(x, 1, &[(0, 1), (3, 7)]);
+        }
+        w.fill_sea();
+        settle(&mut w, 200);
+        let threshold = u64::from(CELL) / 1000;
+        w.rain(1, 1, 5, threshold - 1);
+        assert_eq!((w.volume(), w.pending()), (threshold - 1, 0));
+        w.rain(1, 1, 5, 1);
+        assert!(w.pending() > 0);
+        settle(&mut w, 200);
+        assert_eq!(w.volume(), threshold);
+        assert_eq!(w.surface(2, 1), 4);
     }
 
     #[test]

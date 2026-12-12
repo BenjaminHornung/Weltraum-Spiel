@@ -87,6 +87,11 @@ impl Rain {
             strike: vec![],
         }
     }
+    pub fn dry_ground(&self, col: usize) -> bool {
+        self.faces[col]
+            .iter()
+            .all(|face| face.normal != 0 || (face.film == 0 && face.snow == 0))
+    }
     pub fn canopy(&mut self, indices: &[u32]) -> Result<(), String> {
         if indices.iter().any(|&i| i as usize >= 128 * AREA) {
             return Err("invalid crown".into());
