@@ -4784,9 +4784,11 @@ impl World {
                 }
                 (Target::Body { id: body.id, cell }, force_n)
             } else {
-                let Some((cell, material)) =
-                    surface_voxel(surface, |cell| self.terrain.material_at(cell))
-                else {
+                let Some((cell, material)) = surface_voxel(surface, |cell| {
+                    (self.terrain_colliders.get(&cell.block()) == Some(&load.collider))
+                        .then(|| self.terrain.material_at(cell))
+                        .flatten()
+                }) else {
                     continue;
                 };
                 if !impact::breaks(material, load.force_n, load.energy_j_kg) {
@@ -10643,5 +10645,158 @@ mod tests {
         assert_eq!(released, 1_536);
         assert_eq!(total.cells, world.terrain.stock().cells + world.particle_stock.cells);
         assert_eq!(total.mass_kg, world.terrain.stock().mass_kg + world.particle_stock.mass_kg);
+    }
+
+    // P0 #1: only a static collider that really is the terrain-block collider
+    // of the struck cell may produce Target::Terrain. Loose rubble tiles and
+    // the immutable floor rectangles are static too, but they are not terrain.
+    fn p0_1_world() -> World {
+        World::landscape_loader(1, Terrain::default(), false, now_ms()).complete().unwrap()
+    }
+
+    fn p0_1_add_terrain(world: &mut World, cell: Cell, material_id: u8) {
+        world.initial_stock.record(Voxel { cell, material_id });
+        world.terrain.insert(Voxel { cell, material_id });
+        world.refresh_terrain_colliders(std::iter::once(cell));
+    }
+
+    fn p0_1_falling_slab(world: &mut World, bottom: Vector, material_id: u8, size: [i32; 3]) -> u32 {
+        // Slab of `size` cells. hallMasonry (id 5, weak) breaks its struck
+        // cell on a real hit; a big steel (id 10) slab is for terrain tests.
+        let members: Vec<_> = crate::structure::cells(Cell([0, 0, 0]), Cell(size))
+            .map(|cell| Voxel { cell, material_id })
+            .collect();
+        world.initial_stock.add(Stock::from_voxels(&members));
+        let handle = world.insert_fragment(
+            PreparedFragment::new(&members),
+            members,
+            Pose::from_translation(bottom),
+            Vector::ZERO,
+        );
+        world.bodies.iter().find(|body| body.handle == handle).unwrap().id
+    }
+
+    fn p0_1_observe_fall(world: &mut World) -> Vec<Target> {
+        // Production path: a gravity fall in full steps. Impacts sit in
+        // world.impacts and later steps consume them, so snapshot each step.
+        let mut targets = Vec::new();
+        for _ in 0..300 {
+            world.step();
+            world.take_changes();
+            for impact in world.impacts.iter() {
+                if !targets.contains(&impact.target) {
+                    targets.push(impact.target);
+                }
+            }
+            if world.bodies.is_empty() {
+                break;
+            }
+        }
+        targets
+    }
+
+    fn p0_1_loose_tile_world() -> (World, Cell) {
+        // Loose sand cell on a stone support; the stone neighbor sits one
+        // cell below the loose top beside the support, inside the 3x3x3
+        // surface search but never touched by the falling slab.
+        let stone = Cell([9, 4, 8]);
+        let loose = Cell([8, 5, 8]);
+        let mut world = p0_1_world();
+        p0_1_add_terrain(&mut world, stone, crate::material::STONE);
+        p0_1_add_terrain(&mut world, Cell([8, 4, 8]), crate::material::STONE);
+        world.initial_stock.record(Voxel { cell: loose, material_id: crate::material::SAND });
+        world.rubble.ground.insert(loose, crate::material::SAND);
+        world.loose_collision.begin_step();
+        world.loose_collision.project(
+            &mut world.physics,
+            &world.rubble.ground,
+            [loose],
+            &mut WorkBudget::new(100),
+        );
+        p0_1_falling_slab(&mut world, Vector::new(6.0 * CELL_SIZE, 6.0, 6.0 * CELL_SIZE), 5, [4, 6, 4]);
+        (world, stone)
+    }
+
+    #[test]
+    fn p0_1_terrain_collider_only_loose_tile_next_to_stone_no_terrain_hit() {
+        let (mut world, stone) = p0_1_loose_tile_world();
+        let targets = p0_1_observe_fall(&mut world);
+        assert!(
+            targets.iter().any(|target| matches!(target, Target::Body { .. })),
+            "fixture must really hit the loose tile, got {targets:?}"
+        );
+        assert!(
+            !targets.iter().any(|target| matches!(target, Target::Terrain { .. })),
+            "loose tile must not become a terrain hit beside stone, got {targets:?}"
+        );
+        assert!(world.terrain.contains(stone), "the stone neighbor must stay intact");
+    }
+
+    #[test]
+    fn p0_1_terrain_collider_only_floor_rectangle_next_to_stone_no_terrain_hit() {
+        // Stone directly below the floor top (y=0), inside the 3x3x3 surface
+        // search around the floor contact but never touched by the slab.
+        let stone = Cell([9, -1, 8]);
+        let mut world = p0_1_world();
+        p0_1_add_terrain(&mut world, stone, crate::material::STONE);
+        FloorRectangle { min_x: 6, max_x: 10, min_z: 6, max_z: 10 }.install(&mut world.physics);
+        p0_1_falling_slab(&mut world, Vector::new(6.0 * CELL_SIZE, 3.0, 6.0 * CELL_SIZE), 5, [4, 6, 4]);
+        let targets = p0_1_observe_fall(&mut world);
+        assert!(
+            targets.iter().any(|target| matches!(target, Target::Body { .. })),
+            "fixture must really hit the floor rectangle, got {targets:?}"
+        );
+        assert!(
+            !targets.iter().any(|target| matches!(target, Target::Terrain { .. })),
+            "floor rectangle must not become a terrain hit beside stone, got {targets:?}"
+        );
+        assert!(world.terrain.contains(stone), "the stone neighbor must stay intact");
+    }
+
+    #[test]
+    fn p0_1_terrain_collider_only_real_terrain_collider_still_hits() {
+        let cell = Cell([8, 5, 8]);
+        let mut world = p0_1_world();
+        p0_1_add_terrain(&mut world, cell, crate::material::STONE);
+        p0_1_falling_slab(&mut world, Vector::new(6.0 * CELL_SIZE, 6.0, 6.0 * CELL_SIZE), 10, [8, 6, 8]);
+        let targets = p0_1_observe_fall(&mut world);
+        assert!(
+            targets.contains(&Target::Terrain { cell, material: crate::material::STONE }),
+            "a real terrain collider hit must stay a terrain hit, got {targets:?}"
+        );
+    }
+
+    #[test]
+    fn p0_1_terrain_collider_only_loose_tile_body_self_break_still_possible() {
+        let (mut world, _) = p0_1_loose_tile_world();
+        let body_id = world.bodies[0].id;
+        let targets = p0_1_observe_fall(&mut world);
+        assert!(
+            targets.iter().any(|target| matches!(target, Target::Body { id, .. } if *id == body_id)),
+            "the falling body itself must still break on the loose tile, got {targets:?}"
+        );
+    }
+
+    #[test]
+    fn p0_1_terrain_collider_only_block_seam_hit_uses_hit_block_material() {
+        // Block x=0 (cell x=15, denseStone id 2) meets block x=16 (STONE id 1)
+        // at the seam x=15/16. A hit must report the hit block's material.
+        for (min_x, cell, material) in
+            [(8_i32, Cell([15, 5, 8]), 2_u8), (16, Cell([16, 5, 8]), crate::material::STONE)]
+        {
+            let mut world = p0_1_world();
+            p0_1_add_terrain(&mut world, Cell([15, 5, 8]), 2);
+            p0_1_add_terrain(&mut world, Cell([16, 5, 8]), crate::material::STONE);
+            world.rebuild_terrain_colliders(
+                BTreeSet::from([Cell([15, 5, 8]).block(), Cell([16, 5, 8]).block()]),
+            );
+            p0_1_falling_slab(&mut world, Vector::new(min_x as f32 * CELL_SIZE, 6.0, 6.0 * CELL_SIZE), 10, [8, 6, 8]);
+            let targets = p0_1_observe_fall(&mut world);
+            assert!(
+                targets.contains(&Target::Terrain { cell, material }),
+                "seam hit at x={} must use material {material} of its own block, got {targets:?}",
+                cell.0[0]
+            );
+        }
     }
 }

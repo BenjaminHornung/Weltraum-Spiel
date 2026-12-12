@@ -1,0 +1,26 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-12T08:30:15.7987203Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=5
+# Command: node E:/DEV/Weltraum-Spiel/Tempo-1/docs/hestia/engine-v2/phase-4/tempo-1/werkzeuge/ruhe_verlauf.mjs C:/Users/benni/.gemini/antigravity-cli/brain/5747ac53-477e-49d2-a309-d7421e000d99/scratch/wasm-c30/simd halle 4200 E:/DEV/Weltraum-Spiel/Tempo-1/apps/weltraum-browser/src/engine-v2/city/city-block.bin
+(node:45504) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/benni/.gemini/antigravity-cli/brain/5747ac53-477e-49d2-a309-d7421e000d99/scratch/wasm-c30/simd/hestia_core.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\benni\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Felder mit Ruhe/Schlaf/Warten: awakeContactPairs awakeContactPoints releaseWaitMaxSteps releaseWaitMeanSteps oldestQueuedWaitSteps oldestPlanWaitSteps oldestDetachedWaitSteps detachedWaitingCells detachedWaitingParts detachedWaitingCountsExact oldestBodyImpactWaitSteps returnWorkUnits returnColliderWorkUnits returnColliderOperations returnColliderFullOperations returnCommitDemandUnits returnCommitSplits returnBudgetBlockedBodies retirementPreparationsStarted retirementPreparationsDiscarded retirementDiscardsByReason retirementDiscardedWorkUnits retirementBatchAgeSteps maxSleepingBodyAgeSteps retirementValidationMs reusedAwakeParentSlots connectivityPending generationPending fracturePlansPending editSearchRestarts editsWaiting oldestEditWaitSteps returnedBodies returnTransfer returnTransfers returnStats returnMs returnColliderMs pendingImpactCells depositSearchesDiscarded depositDiscardedWorkUnits looseSleepingBodiesWoken looseAwakeSleepTimersReset oldestPacketWaitSteps looseHistoryPending returnRubbleCells returnRubbleBodies pendingImpactMassKg impactPending quietAwakeBodies maxQuietPoseDeltaMmPerSecond restQuietWindowEndStep restSettledStep restStableSteps retirementWakeWaves restRetainedLargeBodies restRetainedGeometryBodies
+Schritt 300: fest 131014 lose 1182 Koerper 96 (wach 93) Koerperzellen 3741 Pakete 33 verloren 245
+Schritt 600: fest 109884 lose 7638 Koerper 79 (wach 61) Koerperzellen 2278 Pakete 159 verloren 376
+Schritt 900: fest 87496 lose 15698 Koerper 120 (wach 107) Koerperzellen 4318 Pakete 199 verloren 376
+Schritt 1200: fest 51214 lose 21138 Koerper 134 (wach 134) Koerperzellen 29305 Pakete 801 verloren 376
+Schritt 1500: fest 76859 lose 27167 Koerper 0 (wach 0) Koerperzellen 0 Pakete 3 verloren 376
+Schritt 1800: fest 76859 lose 27170 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 376
+Schritt 2100: fest 76859 lose 27170 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 376
+Schritt 2400: fest 76859 lose 27170 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 376
+Schritt 2700: fest 76859 lose 27170 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 376
+Schritt 3000: fest 76859 lose 27170 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 376
+Schritt 3300: fest 76859 lose 27170 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 376
+Schritt 3600: fest 76859 lose 27170 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 376
+Schritt 3900: fest 76859 lose 27170 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 376
+Schritt 4200: fest 76859 lose 27170 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 376
+Letzter Schritt mit Koerpern oder Flugpaketen: 1509; danach alles fest oder lose ab Schritt 1510; hoechstens 183 wache Koerper
+Summe aller Schrittzeiten 19.55 s; schlechteste Sekunde (60 Schritte ab Schritt 1056) im Mittel 24.76 ms je Schritt; laengster Schritt 39.14 ms in Schritt 821
+Schrittzeit in Node: Mittel 4.65 ms, Median 0.02, 95 % 21.63, 99 % 29.61, Maximum 39.14; Schritte ueber 16,7 ms: 405, ueber 33,3 ms: 14 von 4200
+# Host after: utc=2026-12-12T08:30:37.1151078Z cpuLoadPct=4 exitCode=0

@@ -1,0 +1,17 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 29000 ms)
+# Host before: utc=2026-12-12T08:24:20.1500859Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=2
+# Command: E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/cargo/bin/cargo.exe test --manifest-path E:/DEV/Weltraum-Spiel/Tempo-1/engine/hestia-core/Cargo.toml --release --lib p0_1_terrain_collider_only_
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Tempo-1\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 3m 03s
+     Running unittests src\lib.rs (Tempo-1/engine/hestia-core/target\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 5 tests
+test physics::tests::p0_1_terrain_collider_only_real_terrain_collider_still_hits ... ok
+test physics::tests::p0_1_terrain_collider_only_floor_rectangle_next_to_stone_no_terrain_hit ... ok
+test physics::tests::p0_1_terrain_collider_only_loose_tile_body_self_break_still_possible ... ok
+test physics::tests::p0_1_terrain_collider_only_loose_tile_next_to_stone_no_terrain_hit ... ok
+test physics::tests::p0_1_terrain_collider_only_block_seam_hit_uses_hit_block_material ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 217 filtered out; finished in 0.01s
+
+# Host after: utc=2026-12-12T08:27:24.6151499Z cpuLoadPct=4 exitCode=0
