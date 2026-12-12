@@ -3,6 +3,7 @@ import { landscapeShadowSampling, shadowCoordinates } from "./landscapeShadows";
 import { canopyOrigin, canopySpan } from "./canopyShade";
 import { srgbColorWGSL } from "./colorSpace";
 import { cloudShader } from "./umwelt/clouds";
+import { airShader } from "./umwelt/airView";
 
 export function landscapeShader(style: BiomeAppearance, reduced: boolean) {
   const rgb = (values: readonly number[]) => `vec3f(${values.join(",")})`;
@@ -101,6 +102,7 @@ fn lagoonRay(pixel: vec2f) -> vec3f {
     ndc.y*frame.screen.z*frame.up.xyz);
 }
 ${cloudShader(reduced)}
+${airShader(true,reduced)}
 fn skyColor(dir: vec3f) -> vec3f {
   if(air.light.z>.5){return skyWeather(dir);}
   let uv = vec2f(atan2(dir.z,dir.x)*.15915494+.5, clamp(dir.y,0.002,.998));
@@ -274,8 +276,10 @@ ${materialSurface ? materialLighting : `fn landscapeColor(pixel:vec2i,p:vec4f,su
 @fragment fn composeLagoon(@builtin(position) coord:vec4f)->@location(0) vec4f {
   let pixel=vec2i(coord.xy);
   let p=textureLoad(positions,pixel,0);
-  if(p.w==0.) { return vec4f(skyColor(lagoonRay(coord.xy)),1); }
-  return vec4f(fogColor(landscapeColor(pixel,p,textureLoad(normals,pixel,0)),p.xyz),1);
+  let ray=lagoonRay(coord.xy);
+  if(p.w==0.) { return vec4f(airPath(skyColor(ray),ray,1024.),1); }
+  let lit=fogColor(landscapeColor(pixel,p,textureLoad(normals,pixel,0)),p.xyz);
+  return vec4f(airPath(lit,ray,length(p.xyz-frame.eye.xyz)),1);
 }
 
 fn screenReflection(origin:vec3f,direction:vec3f,waterY:f32)->vec4f {
@@ -345,7 +349,7 @@ fn lowerWater(cell: vec2i, y: i32) -> f32 {
   color=mix(color,${srgbColorWGSL(.91,.99,.90)},foam);
   color+=.035*smoothstep(.97,1.30,ripple)*attenuation;
   let alpha=clamp(.12+.37*depthFade+.24*fresnel+.63*foam,.12,.98);
-  return vec4f(fogColor(color,p),alpha);
+  return vec4f(airPath(fogColor(color,p),ray,t),alpha);
 }
 `;
 }

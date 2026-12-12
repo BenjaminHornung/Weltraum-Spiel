@@ -8,7 +8,11 @@ const out = path.resolve(process.argv[2]);
 const host = JSON.parse(process.env.HESTIA_WELT_HOST);
 const scale = Number(process.argv[3] ?? 2);
 const control = process.argv[4] === "kontrolle";
-const query = "engineV2=lagune&kamera=ufer&measure=1&simd=1&kernThreads=6&qualitaet=3" + (control ? "&umwelt=0" : "");
+const fog=process.argv[4]==="nebel";
+const rain=process.argv[4]==="regen";
+const query = "engineV2=lagune&measure=1&simd=1&kernThreads=6&qualitaet=3" +
+  (fog?"&luftprobe=1&wetter=nebel&uhr=7.15":"&kamera=ufer"+(rain?"&wetter=regen":"&wetter=klar&zeitraffer=0")) +
+  (control ? "&umwelt=0" : "");
 await mkdir(out,{recursive:true});
 const server = await createServer({ server: { host:"127.0.0.1", port:0, watch:null, hmr:false },
   cacheDir: "node_modules/.vite-welt-test", optimizeDeps: { noDiscovery:true, include:["three"] } });
@@ -51,11 +55,13 @@ try {
     assert(!error,error);
   };
   await wait(90);
-  await page.waitForFunction(()=>window.quiet?.samples.length===60);
+  if(!fog)await page.waitForFunction(()=>window.quiet?.samples.length===60);
   const quiet=await page.evaluate(()=>window.quiet);
-  assert(quiet.colors>100);
-  assert(quiet.samples.every((s,i)=>s.frame===quiet.samples[0].frame+i));
-  console.log("Max. geänderte Pixel",Math.max(...quiet.samples.map(s=>s.changed)));
+  if(!fog){
+    assert(quiet.colors>100);
+    assert(quiet.samples.every((s,i)=>s.frame===quiet.samples[0].frame+i));
+    console.log("Max. geänderte Pixel",Math.max(...quiet.samples.map(s=>s.changed)));
+  }
   await page.addStyleTag({content:".sprengplatz-controls {visibility:hidden}"});
   const now=()=>page.evaluate(()=>window.__engineV2.umwelt?.at(-1)?.tick ?? window.__engineV2.steps.at(-1).report.step);
   const shots=[];
@@ -80,17 +86,25 @@ try {
     rec.start();
   });
   const begin=await now();
+  let tick=420;
+  if(fog){
+    assert(begin<240,"Rauchbeginn verpasst");
+    await wait(370);await shot("rauch");
+    await wait(435);await shot("gas");
+    await wait(900);await shot("rueckkehr");
+  }else{
   await wait(begin+30);
   await page.mouse.click(640,360);
   await page.waitForFunction(()=>window.__engineV2.steps.some(s=>s.edits.length));
-  const tick=await page.evaluate(()=>window.__engineV2.steps.find(s=>s.edits.length).report.step);
+  tick=await page.evaluate(()=>window.__engineV2.steps.find(s=>s.edits.length).report.step);
   await shot("anschnitt");
   await wait(tick+30);
   await shot("zulauf");
   await wait(tick+330);
   await shot("stand");
+  }
   const clip=await page.evaluate(()=>window.stopClip());
-  await writeFile(path.join(out,"ufer.webm"),Buffer.from(clip,"base64"));
+  await writeFile(path.join(out,fog?"luft.webm":rain?"regen.webm":"ufer.webm"),Buffer.from(clip,"base64"));
   const clipColors = await page.evaluate(async data=>{
     const video=document.createElement("video");
     video.muted=true;
@@ -138,7 +152,10 @@ try {
   }
   const moving=data.umwelt?.filter(r=>r.tick>=tick && r.water.work)??[];
   console.log({shots,edit:data.edits,initial:a,flow:moving.length,first:moving[0],last:data.umwelt?.at(-1)});
-  if (!control) assert(moving.length>0,"Kein Zufluss im Versuch");
+  if(fog){
+    assert(data.umwelt[370].air.balance[0]>0 && data.umwelt[435].air.balance[2]>0);
+    assert(data.umwelt[900].air.balance[2]<data.umwelt[435].air.balance[2]);
+  }else if (!control) assert(moving.length>0,"Kein Zufluss im Versuch");
 } finally {
   await browser?.close();
   await server.close();

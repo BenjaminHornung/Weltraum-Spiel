@@ -22,11 +22,12 @@ fn solarFilter(p:vec3f)->vec3f {
   let xz=p.xz+(base+132.-p.y)*ray;
   let conditions=weatherAt(xz);
   let shade=air.motion.w*cloudCover(xz,conditions.r);
-  return warm*air.light.x*(1.-shade*(.69+.22*conditions.a));
+  let fog=smoothstep(.22,.96,frame.up.w);
+  return mix(warm,vec3f(.32,.36,.41),fog)*air.light.x*(1.-shade*(.69+.22*conditions.a));
 }
 fn skyWeather(ray:vec3f)->vec3f {
   let day=air.light.x;
-  let warmth=air.light.y;
+  let warmth=air.light.y*(1.-smoothstep(.22,.96,frame.up.w));
   let sun=max(0.,dot(frame.sun.xyz,ray));
   let horizon=mix(vec3f(.61,.79,.92),vec3f(1.36,.71,.43),warmth);
   let blue=mix(vec3f(.09,.37,.82),vec3f(.24,.42,.71),warmth);
@@ -66,7 +67,8 @@ fn skyWeather(ray:vec3f)->vec3f {
 }
 fn ambientWeather()->vec3f {
   if(air.light.z<.5){return vec3f(1);}
-  return mix(vec3f(.06,.095,.16),mix(vec3f(1),vec3f(.95,.74,.66),air.light.y),air.light.x)
+  let warmth=air.light.y*(1.-smoothstep(.22,.96,frame.up.w));
+  return mix(vec3f(.06,.095,.16),mix(vec3f(1),vec3f(.95,.74,.66),warmth),air.light.x)
      *(1.-.35*air.weather.z);
 }
 `;

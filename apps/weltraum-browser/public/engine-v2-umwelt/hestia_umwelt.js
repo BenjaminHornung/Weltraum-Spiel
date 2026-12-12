@@ -15,10 +15,67 @@ export class Environment {
         wasm.__wbg_environment_free(ptr, 0);
     }
     /**
+     * @param {number} index
+     * @param {number} smoke
+     * @param {number} radius
+     */
+    aerosol(index, smoke, radius) {
+        const ret = wasm.environment_aerosol(this.__wbg_ptr, index, smoke, radius);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * @returns {BigUint64Array}
+     */
+    aerosol_balance() {
+        const ret = wasm.environment_aerosol_balance(this.__wbg_ptr);
+        var v1 = getArrayU64FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
+        return v1;
+    }
+    /**
+     * @returns {Uint32Array}
+     */
+    aerosol_changes() {
+        const ret = wasm.environment_aerosol_changes(this.__wbg_ptr);
+        var v1 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * @returns {number}
+     */
+    aerosol_pending() {
+        const ret = wasm.environment_aerosol_pending(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
      * @returns {number}
      */
     age() {
         const ret = wasm.environment_age(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * @returns {number}
+     */
+    air_age() {
+        const ret = wasm.environment_air_age(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * @returns {number}
+     */
+    air_pending() {
+        const ret = wasm.environment_air_pending(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * @returns {number}
+     */
+    air_work() {
+        const ret = wasm.environment_air_work(this.__wbg_ptr);
         return ret >>> 0;
     }
     /**
@@ -80,10 +137,26 @@ export class Environment {
         return ret >>> 0;
     }
     /**
+     * @returns {Uint8Array}
+     */
+    open_air() {
+        const ret = wasm.environment_open_air(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+    /**
      * @returns {number}
      */
     pending() {
         const ret = wasm.environment_pending(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * @returns {number}
+     */
+    pulse_age() {
+        const ret = wasm.environment_pulse_age(this.__wbg_ptr);
         return ret >>> 0;
     }
     /**
@@ -213,6 +286,18 @@ export class Environment {
         return ret;
     }
     /**
+     * @param {number} x
+     * @param {number} y
+     * @param {number} z
+     * @returns {Int32Array}
+     */
+    wind(x, y, z) {
+        const ret = wasm.environment_wind(this.__wbg_ptr, x, y, z);
+        var v1 = getArrayI32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
      * @returns {number}
      */
     work() {
@@ -259,6 +344,11 @@ function getArrayI32FromWasm0(ptr, len) {
 function getArrayU32FromWasm0(ptr, len) {
     ptr = ptr >>> 0;
     return getUint32ArrayMemory0().subarray(ptr / 4, ptr / 4 + len);
+}
+
+function getArrayU64FromWasm0(ptr, len) {
+    ptr = ptr >>> 0;
+    return getBigUint64ArrayMemory0().subarray(ptr / 8, ptr / 8 + len);
 }
 
 function getArrayU8FromWasm0(ptr, len) {

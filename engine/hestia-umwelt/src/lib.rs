@@ -1,5 +1,8 @@
+pub mod air;
+mod atmos;
 mod climate;
 pub mod commands;
+mod gas;
 mod hydro;
 pub mod water;
 pub mod weather;
@@ -9,7 +12,7 @@ use std::collections::{BTreeMap, VecDeque};
 use wasm_bindgen::prelude::*;
 
 pub const CELL: u32 = 16_711_680;
-const MAGIC: &[u8; 8] = b"HENV0003";
+const MAGIC: &[u8; 8] = b"HENV0004";
 const BUDGET: u32 = 65_536;
 type Key = [i32; 3];
 
@@ -86,6 +89,7 @@ pub struct Environment {
     hydro: Option<Hydro>,
     water_work: u32,
     climate: climate::Climate,
+    air: atmos::Atmos,
 }
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
@@ -103,6 +107,7 @@ impl Environment {
             hydro: (site == 1).then(Hydro::new),
             water_work: 0,
             climate: climate::Climate::new(seed, site),
+            air: atmos::Atmos::new(),
         }
     }
 
@@ -177,12 +182,8 @@ impl Environment {
                 bytes: values[p[0] as usize..p[1] as usize].to_vec(),
             });
         }
-        // Keep a quarter of the tick for flow even under continuous demolition.
-        let edits = if self.hydro.is_some() {
-            BUDGET * 3 / 4
-        } else {
-            BUDGET
-        };
+        // Reserve flow and air visits before accepting the next block.
+        let edits = BUDGET - 8192 - 16384 - 8192;
         while let Some(item) = self.pending.front() {
             let mut cost = item.bytes.len() as u32;
             if self.hydro.is_some() && cost == 512 {
@@ -194,6 +195,7 @@ impl Environment {
             let Change { key, bytes, .. } = self.pending.pop_front().unwrap();
             self.work += cost;
             if bytes.len() == 512 {
+                self.air.change(key, &bytes);
                 if let Some(h) = &mut self.hydro {
                     let old = self.blocks.get(&key).map_or(&[][..], |b| b.bits.as_slice());
                     h.change(key, old, &bytes, tick == 0);
@@ -224,8 +226,55 @@ impl Environment {
             self.water_work = h.advance(tick, 8_192.min(BUDGET.saturating_sub(self.work)))?;
             self.work += self.water_work;
         }
+        self.work += self.air.advance(tick, self.climate.local);
         self.tick = Some(tick);
         Ok(())
+    }
+
+    pub fn aerosol(&mut self, index: u32, smoke: u32, radius: u32) -> Result<(), String> {
+        if index >= 524288 || smoke > 65536 || radius > 32 || self.tick.is_none() {
+            return Err("invalid aerosol event".into());
+        }
+        if smoke > 0 {
+            self.air.gas.source(index, smoke, 0);
+        }
+        if radius > 0 {
+            self.air
+                .gas
+                .blast(index, radius, self.tick.unwrap().saturating_add(1));
+        }
+        Ok(())
+    }
+    pub fn aerosol_changes(&mut self) -> Vec<u32> {
+        self.air.gas.changes()
+    }
+    pub fn aerosol_balance(&self) -> Vec<u64> {
+        self.air.gas.totals.iter().flatten().copied().collect()
+    }
+    pub fn aerosol_pending(&self) -> usize {
+        self.air.gas.pending()
+    }
+    pub fn pulse_age(&self) -> u32 {
+        self.air.gas.age(self.tick.unwrap_or_default())
+    }
+    pub fn open_air(&self) -> Vec<u8> {
+        if self.air.publish {
+            self.air.map.open_mask()
+        } else {
+            vec![]
+        }
+    }
+    pub fn wind(&self, x: u16, y: u16, z: u16) -> Vec<i32> {
+        self.air.map.wind(x, y, z).to_vec()
+    }
+    pub fn air_work(&self) -> u32 {
+        self.air.work
+    }
+    pub fn air_pending(&self) -> usize {
+        self.air.map.pending()
+    }
+    pub fn air_age(&self) -> u32 {
+        self.air.since.map_or(0, |t| self.tick.unwrap() - t + 1)
     }
 
     pub fn tick(&self) -> Option<u32> {
@@ -292,6 +341,7 @@ impl Environment {
             write_key(&mut out, c.key);
             data(&mut out, &c.bytes);
         }
+        self.air.save(&mut out);
         if let Some(h) = &self.hydro {
             put(&mut out, h.active_since.unwrap_or(0));
             out.extend(h.water.save());
@@ -325,6 +375,9 @@ impl Environment {
             write_key(&mut out, c.key);
             data(&mut out, &c.bytes);
         }
+        put(&mut out, self.air.since.unwrap_or(0));
+        out.extend(self.air.map.fingerprint().to_le_bytes());
+        self.air.gas.save(&mut out);
         if let Some(h) = &self.hydro {
             put(&mut out, h.active_since.unwrap_or(0));
             out.extend(h.water.fingerprint().to_le_bytes());
@@ -377,6 +430,7 @@ impl Environment {
                 bytes: r.bytes(&[1, 512, 4096])?,
             });
         }
+        state.air.load(&mut r, tick)?;
         if let Some(h) = &mut state.hydro {
             for (&key, block) in &state.blocks {
                 h.change(key, &[], &block.bits, true);
@@ -438,10 +492,9 @@ mod tests {
             .unwrap();
         a.step(1, &keys, &vec![0; 160 * 512], &[], &[], &[])
             .unwrap();
-        assert_eq!(
-            (a.work(), a.pending(), a.occupied()),
-            (BUDGET - 448, 37, 37 * 4096)
-        );
+        assert!(a.work() <= BUDGET);
+        assert_eq!((a.pending(), a.occupied()), (101, 101 * 4096));
+        assert_eq!(a.aerosol_balance()[4], 59 * 4096);
         let mut b = Environment::new(3, 19);
         let mut saved = a.save().unwrap();
         b.load(&saved).unwrap();
@@ -455,6 +508,8 @@ mod tests {
             world
                 .step(2, &[-1, 0, 0], &[1; 512], &[-1, 0, 0], &[0, 1], &[7])
                 .unwrap();
+            assert_eq!(world.occupied(), 42 * 4096);
+            world.step(3, &[], &[], &[], &[], &[]).unwrap();
             assert_eq!(world.occupied(), 512);
         }
         assert_eq!(a.save(), b.save());

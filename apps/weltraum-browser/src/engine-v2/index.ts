@@ -1,6 +1,7 @@
 import { createCamera } from "./camera";
 import type { EnvironmentInput, EnvironmentOutput, EnvironmentReport } from "./umwelt/umwelt.worker";
 import { WaterView } from "./umwelt/waterView";
+import { AirView } from "./umwelt/airView";
 import { WeatherView,weatherOptions } from "./umwelt/weatherView";
 import { isReferenceScene, referenceScenes } from "./referenceScenes";
 import { clockMs, plannedMinimumTimeScale, type Changes, type EngineEdit, type HaufenCount, type TerrainEdit,
@@ -268,6 +269,7 @@ export async function startEngineV2(params: URLSearchParams) {
     let loaded = false;
     let water: WaterView | undefined;
     let sky: WeatherView | undefined;
+    const air = new AirView(params.get("nebel")!=="0",params.get("rauch")!=="0");
     let flowTime = 0;
     let frameNumber = 0, lastPresentedStep = 0, previousFrameAt = 0;
     let previousAnimation: number | undefined;
@@ -295,6 +297,7 @@ export async function startEngineV2(params: URLSearchParams) {
             renderer = await makeRenderer(quality);
             if (water) renderer.useWater(water);
             if (sky) renderer.useWeather(sky);
+            renderer.useAir(air);
             projection.invalidate();
           }
         }
@@ -327,7 +330,9 @@ export async function startEngineV2(params: URLSearchParams) {
       environment.onmessage = ({ data }: MessageEvent<EnvironmentOutput>) => {
         if (data.type === "error") fail(data.message);
         else if (data.type === "report") {
-          const { surfaces, clouds, ...report } = data;
+          const { surfaces, clouds, outside, gas, ...report } = data;
+          air.update(report.weather.values[3],outside,gas,report.air.balance);
+          if(!report.tick) renderer.useAir(air);
           if (lagoon && params.get("himmel") !== "0")
             (sky ??= new WeatherView(params.get("wolken") !== "0",siteSeed ?? 17845293)).update(report.weather,clouds);
           measurement?.umwelt?.push(report);
@@ -349,7 +354,11 @@ export async function startEngineV2(params: URLSearchParams) {
       if (measurement && data.coreMemoryBytes !== undefined) measurement.coreMemoryBytes = data.coreMemoryBytes;
       if (environment) {
         const { blockKeys, blockBits, materialBlockKeys, materialBlockOffsets, materialBlockValues } = data.changes;
-        environment.postMessage({ type:"step", tick:data.type === "ready" ? 0 : data.report.step,
+        const tick=data.type === "ready" ? 0 : data.report.step;
+        const probe=measurement && params.get("luftprobe")==="1";
+        const origin=22+128*15+4096*32;
+        environment.postMessage({ type:"step", tick,
+          pulse:probe && tick===240?[origin,20000,0]:probe && tick===420?[origin,0,10]:undefined,
           changes:{ blockKeys, blockBits, materialBlockKeys, materialBlockOffsets, materialBlockValues }
         } satisfies EnvironmentInput);
       }

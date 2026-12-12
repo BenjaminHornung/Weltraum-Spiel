@@ -109,7 +109,7 @@ fn resolvePositions(@builtin(global_invocation_id) id: vec3u) {
 }
 `;
 
-export function createMeshShader(paletteShader = "") {
+export function createMeshShader(paletteShader = "",air = "") {
   const defaultAlbedo = `mix(slate, ${srgbColorWGSL(0.67, 0.46, 0.29)}, surface.w)`;
   const albedo = paletteShader ? `sceneColor(surface.w, ${defaultAlbedo})` : defaultAlbedo;
   return surfaceProjection + paletteShader + /* wgsl */ `
@@ -420,12 +420,15 @@ fn reconstructLight(pixel: vec2i, point: vec4f, surface: vec4f) -> vec2f {
   return result / weightSum;
 }
 
+${air}
 @fragment fn compose(@builtin(position) position: vec4f) -> @location(0) vec4f {
   let pixel = vec2i(position.xy);
   let point = textureLoad(positions, pixel, 0);
   let sky = mix(${srgbColorWGSL(0.66, 0.73, 0.77)}, ${srgbColorWGSL(0.24, 0.40, 0.54)},
     clamp(1.0 - position.y / frame.screen.y, 0, 1));
-  if (point.w == 0.0) { return vec4f(sky, 1); }
+  ${air?`let ndc=vec2f(2.,-2.)*position.xy/frame.screen.xy+vec2f(-1,1);
+  let ray=normalize(frame.forward.xyz+ndc.x*frame.screen.z*frame.screen.w*frame.right.xyz+ndc.y*frame.screen.z*frame.up.xyz);`:""}
+  if (point.w == 0.0) { return vec4f(${air?"airPath(sky,ray,1024.)":"sky"}, 1); }
   let surface = textureLoad(normals, pixel, 0);
   let normal = surface.xyz;
   let factors = reconstructLight(pixel, point, surface);
@@ -435,7 +438,8 @@ fn reconstructLight(pixel: vec2i, point: vec4f, surface: vec4f) -> vec2f {
   let color = ${albedo} * variation;
   let intensity = 0.31 + 0.31 * factors.y + 0.65 * max(0.0, dot(normal, frame.sun.xyz)) * factors.x;
   let mist = 1.0 - exp(-length(point.xyz - frame.eye.xyz) * 0.006);
-  return vec4f(mix(color * intensity, sky, mist), 1);
+  let lit=mix(color * intensity, sky, mist);
+  return vec4f(${air?"airPath(lit,ray,length(point.xyz-frame.eye.xyz))":"lit"}, 1);
 }
 `;
 }
