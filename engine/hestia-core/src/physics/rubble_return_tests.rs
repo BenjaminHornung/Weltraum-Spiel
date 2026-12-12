@@ -840,3 +840,60 @@ fn aging_sleeping_bodies_receive_expanded_return_budget_under_competing_damage()
     );
     super::material_balance::assert_conserved(&report);
 }
+
+#[cfg(test)]
+#[test]
+fn discard_backoff_enforces_cooldown_and_escalates_on_repeat() {
+    let mut world = flat_floor_world();
+    let origin = Cell([10, 2, 10]);
+    let members: Vec<_> = crate::structure::cells(origin, Cell([2, 2, 2]))
+        .map(|cell| Voxel { cell, material_id: STONE })
+        .collect();
+    world.initial_stock.add(Stock::from_voxels(&members));
+    let handle = world.insert_fragment(
+        PreparedFragment::new(&members),
+        members,
+        Pose::from_translation(local_meters(origin, WORLD_ORIGIN)),
+        Vector::ZERO,
+    );
+    world.physics.step();
+    world.physics.bodies[handle].sleep();
+    world.step = 20;
+    world.bodies[0].sleeping_since = Some(0);
+    let impacted = HashSet::new();
+
+    assert!(world.body_eligible_for_retirement(&world.bodies[0], 6_000, &impacted));
+    let member = SleepingMember {
+        id: world.bodies[0].id,
+        handle,
+        pose: *world.physics.bodies[handle].position(),
+        size: world.bodies[0].size,
+        sleeping: true,
+    };
+    world.apply_retirement_discard_backoff(&[member], RetirementDiscardReason::NeighborMovedOrWoken);
+    assert_eq!(world.bodies[0].retirement_discard_streak, 1);
+    assert_eq!(world.bodies[0].retirement_retry_after, 20 + RETIREMENT_DISCARD_BACKOFF_STEPS);
+
+    world.step = 20 + RETIREMENT_DISCARD_BACKOFF_STEPS - 1;
+    assert!(!world.body_eligible_for_retirement(&world.bodies[0], 6_000, &impacted));
+    world.step = 20 + RETIREMENT_DISCARD_BACKOFF_STEPS;
+    assert!(world.body_eligible_for_retirement(&world.bodies[0], 6_000, &impacted));
+
+    world.apply_retirement_discard_backoff(&[member], RetirementDiscardReason::NeighborMovedOrWoken);
+    assert_eq!(world.bodies[0].retirement_discard_streak, 2);
+    assert_eq!(
+        world.bodies[0].retirement_retry_after,
+        20 + RETIREMENT_DISCARD_BACKOFF_STEPS * 3,
+    );
+    world.step = 20 + RETIREMENT_DISCARD_BACKOFF_STEPS * 3 - 1;
+    assert!(!world.body_eligible_for_retirement(&world.bodies[0], 6_000, &impacted));
+    world.step = 20 + RETIREMENT_DISCARD_BACKOFF_STEPS * 3;
+    assert!(world.body_eligible_for_retirement(&world.bodies[0], 6_000, &impacted));
+
+    // Waking and actually moving clears the discard streak and cooldown.
+    world.physics.wake_up(handle, true);
+    world.physics.bodies[handle].set_linvel(Vector::new(1.0, 0.0, 0.0), true);
+    let _ = world.step();
+    assert_eq!(world.bodies[0].retirement_discard_streak, 0);
+    assert_eq!(world.bodies[0].retirement_retry_after, 0);
+}

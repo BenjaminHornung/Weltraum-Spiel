@@ -668,6 +668,7 @@ struct FragmentBody {
     quiet_rest_anchor: Option<Pose>,
     quiet_rest_step_delta: f32,
     retirement_retry_after: u64,
+    retirement_discard_streak: u8,
     return_attempts: u32,
     raster_rejected_at: Option<u64>,
     return_budget_blocked_at: Option<(u64, usize)>,
@@ -3009,6 +3010,10 @@ impl World {
             let quiet = rigid.linvel().length() <= MOVING_LINEAR_MPS
                 && rigid.angvel().length() <= MOVING_ANGULAR_RADPS;
             if sleeping {
+                if body.sleeping_since.is_none() {
+                    body.retirement_discard_streak = 0;
+                    body.retirement_retry_after = 0;
+                }
                 body.sleeping_since.get_or_insert(self.step);
                 body.quiet_rest_since = None;
                 body.quiet_rest_anchor = None;
@@ -3038,6 +3043,7 @@ impl World {
                     body.quiet_rest_anchor = None;
                     body.quiet_rest_step_delta = 0.0;
                     body.retirement_retry_after = 0;
+                    body.retirement_discard_streak = 0;
                     body.raster_rejected_at = None;
                     body.return_budget_blocked_at = None;
                 }
@@ -5387,10 +5393,12 @@ impl World {
         ) {
             return;
         }
-        let retry_after = self.step + RETIREMENT_DISCARD_BACKOFF_STEPS;
         for member in members {
             if let Some(body) = self.bodies.iter_mut().find(|body| body.handle == member.handle) {
-                body.retirement_retry_after = body.retirement_retry_after.max(retry_after);
+                body.retirement_discard_streak = body.retirement_discard_streak.saturating_add(1).min(3);
+                let cooldown = RETIREMENT_DISCARD_BACKOFF_STEPS
+                    * (1u64 << (body.retirement_discard_streak - 1).min(1));
+                body.retirement_retry_after = body.retirement_retry_after.max(self.step + cooldown);
             }
         }
     }
@@ -6080,7 +6088,6 @@ impl World {
             grounded: bool,
             standalone: bool,
             ready_since: u64,
-            in_backoff: bool,
             local_rubble: bool,
             urgent: bool,
         }
@@ -6112,7 +6119,6 @@ impl World {
                     && (body.quiet_rest_step_delta > QUIET_RETIRE_STANDALONE_DELTA_MM_PER_SEC
                         || anchor_drift > QUIET_RETIRE_STANDALONE_DELTA_MM_PER_SEC);
                 let ready_since = self.body_ready_since(body);
-                let in_backoff = self.step < body.retirement_retry_after;
                 let local_rubble = self.rubble.has_local_activity(
                     grid_cell_at(min - rubble_margin),
                     grid_cell_at(max + rubble_margin),
@@ -6131,7 +6137,6 @@ impl World {
                     grounded,
                     standalone,
                     ready_since,
-                    in_backoff,
                     local_rubble,
                     urgent,
                 })
@@ -6220,7 +6225,7 @@ impl World {
                     idx,
                 }
             };
-            (candidate.in_backoff, !candidate.urgent, order)
+            (!candidate.urgent, order)
         };
         let initial_nodes = (0..n)
             .filter(|&idx| candidates[idx].grounded)
@@ -6456,6 +6461,7 @@ impl World {
         let rigid = &self.physics.bodies[body.handle];
         let sleeping = rigid.is_sleeping();
         if !(sleeping || body.quiet_rest_ready(self.step))
+            || self.step < body.retirement_retry_after
             || body.return_budget_blocks(self.terrain_revision, ceiling)
             || body.raster_rejected_at == Some(self.terrain_revision)
             || impacted.contains(&body.id)
@@ -7147,6 +7153,7 @@ impl World {
             quiet_rest_anchor: None,
             quiet_rest_step_delta: 0.0,
             retirement_retry_after: 0,
+            retirement_discard_streak: 0,
             return_attempts: 0,
             raster_rejected_at: None,
             return_budget_blocked_at: None,
