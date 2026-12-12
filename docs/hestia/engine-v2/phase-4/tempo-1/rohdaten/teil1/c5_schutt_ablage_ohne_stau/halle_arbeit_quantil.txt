@@ -1,0 +1,19 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-12T00:01:04.6513195Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=1
+# Command: node E:\DEV\Weltraum-Spiel\Tempo-1\docs\hestia\engine-v2\phase-4\tempo-1\werkzeuge\arbeit_quantil.mjs E:\DEV\Weltraum-Spiel\Tempo-1\engine\hestia-core\target-simd\out\simd halle 4200 E:\DEV\Weltraum-Spiel\Tempo-1\apps\weltraum-browser\src\engine-v2\city\city-block.bin
+Szene halle, 4200 Schritte
+Einheiten gesamt 5827787, max workUnits 6000, max workAvailable 6000, Schritte >6000: 0
+Verworfen: Rueckfuehrung 866648, Ablagesuche 215555, zusammen 1082203 (18.57 %)
+Budget-Eigenarbeit (Summe workByKind.ms): max 14.359 ms, Schritte >6.0 ms: 335
+  loose            Einheiten   3042999 | Summe  5178.2 ms | max  13.11 ms | Mittel 1.702 ms/1k | p99(>0, n=1716) 4.112 ms/1k | p99(>=100, n=1616) 3.725 ms/1k
+  retirement       Einheiten   1428157 | Summe   741.4 ms | max   7.11 ms | Mittel 0.519 ms/1k | p99(>0, n=1755) 3.777 ms/1k | p99(>=100, n=1383) 3.600 ms/1k
+  stability        Einheiten    358473 | Summe   267.6 ms | max   2.99 ms | Mittel 0.747 ms/1k | p99(>0, n=325) 1.965 ms/1k | p99(>=100, n=325) 1.965 ms/1k
+  colliderBuild    Einheiten    380582 | Summe   206.0 ms | max   2.75 ms | Mittel 0.541 ms/1k | p99(>0, n=532) 6.082 ms/1k | p99(>=100, n=510) 2.689 ms/1k
+  edit             Einheiten    155807 | Summe   144.6 ms | max   5.65 ms | Mittel 0.928 ms/1k | p99(>0, n=540) 4.276 ms/1k | p99(>=100, n=186) 2.682 ms/1k
+  release          Einheiten    176676 | Summe   133.0 ms | max   3.39 ms | Mittel 0.753 ms/1k | p99(>0, n=455) 6.300 ms/1k | p99(>=100, n=333) 4.124 ms/1k
+  connectivity     Einheiten    120319 | Summe    68.6 ms | max   1.96 ms | Mittel 0.570 ms/1k | p99(>0, n=99) 2.833 ms/1k | p99(>=100, n=91) 1.729 ms/1k
+  searchSetup      Einheiten     98245 | Summe    54.6 ms | max   2.47 ms | Mittel 0.556 ms/1k | p99(>0, n=157) 1.359 ms/1k | p99(>=100, n=148) 1.359 ms/1k
+  impactFracture   Einheiten     34405 | Summe    26.6 ms | max   1.56 ms | Mittel 0.772 ms/1k | p99(>0, n=499) 3.633 ms/1k | p99(>=100, n=61) 1.268 ms/1k
+  bodyPlanning     Einheiten     15364 | Summe    13.1 ms | max   2.43 ms | Mittel 0.849 ms/1k | p99(>0, n=444) 10.346 ms/1k | p99(>=100, n=38) 2.951 ms/1k
+  bodyFormation    Einheiten     16760 | Summe    12.7 ms | max   0.41 ms | Mittel 0.760 ms/1k | p99(>0, n=481) 4.667 ms/1k | p99(>=100, n=21) 1.052 ms/1k
+# Host after: utc=2026-12-12T00:01:22.2930169Z cpuLoadPct=4 exitCode=0

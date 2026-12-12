@@ -334,3 +334,44 @@ fn measure_point_source(check: &str, count: usize, settle_limit: u64) {
     assert_eq!(rubble.packet_count(), 0, "cells={count}");
     assert_eq!(rubble.ground.active_len(), 0, "cells={count}");
 }
+
+#[test]
+fn landed_packet_above_floor_does_not_initialize_one_unit_search_stub() {
+    let mut rubble = Rubble::default();
+    let slope = |id: u8| crate::material::material(id).repose_slope_squared_ppm().unwrap();
+    let mut left = 100;
+    let cargo = Cargo::new(SAND, 1);
+    rubble.add_stock(cargo);
+    rubble.land_or_place(
+        cargo,
+        Cell([2, 3, 2]),
+        1,
+        0,
+        &|Cell([_, y, _])| y == 0,
+        &|_| false,
+        &slope,
+        &mut left,
+        &mut |_| {},
+    );
+    assert_eq!(left, 100);
+    assert_eq!(rubble.waiting.items.len(), 1);
+    let (waiting, _) = &rubble.waiting.items[0];
+    assert!(rubble.ground.fixed_search_revision(&waiting.search).is_none());
+    assert!(waiting.search.observed_changes_revision().is_none());
+    assert_eq!(rubble.search_work.started, 0);
+    assert_eq!(rubble.search_work.discarded, 0);
+    assert_eq!(rubble.search_work.discarded_units, 0);
+
+    let mut batch = crate::structure::BlockCellSet::default();
+    batch.insert(Cell([2, 3, 2]));
+    rubble.ground.queue_fixed_added(batch);
+    let mut deposited = Vec::new();
+    advance(&mut rubble, 2, 64, |Cell([_, y, _])| y == 0, |change| {
+        if let RubbleChange::Deposited { cell, material_id } = change {
+            deposited.push((cell, material_id));
+        }
+    });
+    assert_eq!(deposited, [(Cell([2, 1, 2]), SAND)]);
+    assert_eq!(rubble.search_work.discarded, 0);
+    assert_eq!(rubble.search_work.discarded_units, 0);
+}

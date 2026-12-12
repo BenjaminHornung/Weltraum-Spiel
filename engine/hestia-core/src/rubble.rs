@@ -196,7 +196,7 @@ impl Rubble {
         floor_y: i32,
         solid: &impl Fn(Cell) -> bool,
         body_occupied: &impl Fn(Cell) -> bool,
-        slope: &impl Fn(u8) -> u32,
+        _slope: &impl Fn(u8) -> u32,
         left: &mut usize,
         emit: &mut impl FnMut(RubbleChange),
     ) {
@@ -224,24 +224,7 @@ impl Rubble {
             }
             return;
         }
-        let mut search = DepositSearch::new(origin);
-        if *left > 0 {
-            let mut first_unit = 1;
-            let placed = self.ground.deposit(&mut search, material_id, floor_y, solid, body_occupied,
-                0, slope(material_id), &mut first_unit);
-            self.search_work.collect(&mut search);
-            *left -= 1 - first_unit;
-            if let Some(placed) = placed {
-                self.deposit_hops_total += placed.hops as usize;
-                cargo.cells -= 1;
-                self.remove_stock(material_id, 1);
-                self.deposited_cells_total += 1;
-                emit(RubbleChange::Deposited { cell: placed.cell, material_id });
-            }
-        }
-        if cargo.cells != 0 {
-            self.wait_at(cargo, origin, landed, search);
-        }
+        self.land(cargo, origin, landed);
     }
 
     pub(crate) fn particle_cells(&self) -> usize {
@@ -420,8 +403,19 @@ impl Rubble {
             self.ground.advance_terrain_removals(&mut share);
             left -= offered - share;
         }
+        let mut deposited_first = false;
+        if !self.waiting.items.is_empty() && left > 0 {
+            let wait_age = self.oldest_packet_wait_steps(step);
+            let offered = if wait_age >= 60 { (left * 2) / 3 } else { left / 3 };
+            if offered > 0 {
+                let mut share = offered;
+                self.advance_deposits(step, floor_y, &ground_solid, &body_occupied, &slope_squared_ppm, &mut share, &mut emit);
+                left -= offered - share;
+                deposited_first = true;
+            }
+        }
         if self.returning_cells > 0 && left > 0 {
-            let offered = (left / 3).max(1);
+            let offered = if deposited_first { left / 2 } else { left / 3 }.max(1);
             let mut share = offered;
             self.advance_returns(step, floor_y, &ground_solid, &body_occupied, &slope_squared_ppm, &mut share, &mut emit);
             left -= offered - share;
@@ -432,7 +426,7 @@ impl Rubble {
         self.advance_ground(step, floor_y, &ground_solid, &body_occupied, &slope_squared_ppm, &mut ground_share, &mut emit);
         left -= offered - ground_share;
 
-        let mut flight_share = if self.waiting.items.is_empty() { left } else { left.div_ceil(2) };
+        let mut flight_share = if deposited_first || self.waiting.items.is_empty() { left } else { left.div_ceil(2) };
         let offered = flight_share;
         self.advance_flight(step, floor_y, acceleration, &solid, &ground_solid, &body_occupied, floor_column, &slope_squared_ppm, &mut flight_share, &mut emit);
         left -= offered - flight_share;
@@ -440,6 +434,9 @@ impl Rubble {
         self.advance_deposits(step, floor_y, &ground_solid, &body_occupied, &slope_squared_ppm, &mut left, &mut emit);
         self.advance_flight(step, floor_y, acceleration, &solid, &ground_solid, &body_occupied, floor_column, &slope_squared_ppm, &mut left, &mut emit);
         self.advance_ground(step, floor_y, &ground_solid, &body_occupied, &slope_squared_ppm, &mut left, &mut emit);
+        if self.returning_cells > 0 && left > 0 {
+            self.advance_returns(step, floor_y, &ground_solid, &body_occupied, &slope_squared_ppm, &mut left, &mut emit);
+        }
         let oldest = self.waiting_search_revisions.oldest_or(self.ground.current_search_revision());
         self.ground.prune_search_changes_before(oldest, &mut left);
         if self.ground.has_pending_fixed_changes() {

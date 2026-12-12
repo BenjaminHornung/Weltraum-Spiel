@@ -2694,7 +2694,14 @@ impl World {
         let loose_started = now_ms();
         report.phases_ms.scheduling = end_phase(&mut phase);
         // Keep a deterministic share even when structural or direct work is queued.
-        work.with_allowance(work_available_units / 6, |slice| self.advance_rubble(slice, &mut report));
+        let rubble_floor = if self.rubble.oldest_packet_wait_steps(self.step) >= 60 {
+            work_available_units / 2
+        } else if self.rubble.packet_count() > 0 {
+            work_available_units / 3
+        } else {
+            work_available_units / 6
+        };
+        work.with_allowance(rubble_floor, |slice| self.advance_rubble(slice, &mut report));
         report.work_by_kind.loose.record(work.used() - before, now_ms() - loose_started);
         report.phases_ms.loose = end_phase(&mut phase);
         let work_available_units = work.remaining();

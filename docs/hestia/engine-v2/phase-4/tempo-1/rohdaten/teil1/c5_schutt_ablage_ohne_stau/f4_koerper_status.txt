@@ -1,0 +1,14 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-11T23:57:48.8658549Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=5
+# Command: node E:\DEV\Weltraum-Spiel\Tempo-1\docs\hestia\engine-v2\phase-4\tempo-1\werkzeuge\koerper_status.mjs E:\DEV\Weltraum-Spiel\Tempo-1\engine\hestia-core\target-simd\out\simd f4 E:\DEV\Weltraum-Spiel\Tempo-1\apps\weltraum-browser\src\engine-v2\city\city-block.bin 1500,2400,6000
+Schritt 1500: 199 Koerper, Pakete 454, aktive lose 6059, Stapelalter 2
+   awake                       148 Koerper  48533 Zellen (kleinster 8, groesster 2831) | laengster Schlaf 0 Schritte | Versuche 0 | Probeablage: 14600 fest, 26948 ohne Auflage, 6985 ohne Platz
+   waitingForBudget             48 Koerper   5470 Zellen (kleinster 8, groesster 789) | laengster Schlaf 1086 Schritte | Versuche 0 | Probeablage: 3520 fest, 1104 ohne Auflage, 846 ohne Platz
+   waitingForSupportingBody      3 Koerper    205 Zellen (kleinster 12, groesster 146) | laengster Schlaf 256 Schritte | Versuche 0 | Probeablage: 0 fest, 159 ohne Auflage, 46 ohne Platz
+Schritt 2400: 128 Koerper, Pakete 57, aktive lose 3440, Stapelalter 13
+   awake                        72 Koerper  24198 Zellen (kleinster 8, groesster 2831) | laengster Schlaf 0 Schritte | Versuche 0 | Probeablage: 8702 fest, 13082 ohne Auflage, 2414 ohne Platz
+   sleepTime                     2 Koerper     76 Zellen (kleinster 30, groesster 46) | laengster Schlaf 2 Schritte | Versuche 0 | Probeablage: 30 fest, 46 ohne Auflage, 0 ohne Platz
+   waitingForBudget             38 Koerper  12932 Zellen (kleinster 8, groesster 2335) | laengster Schlaf 1986 Schritte | Versuche 0 | Probeablage: 10412 fest, 1438 ohne Auflage, 1082 ohne Platz
+   waitingForSupportingBody     16 Koerper   1840 Zellen (kleinster 9, groesster 1231) | laengster Schlaf 45 Schritte | Versuche 0 | Probeablage: 0 fest, 1317 ohne Auflage, 523 ohne Platz
+Schritt 6000: 0 Koerper, Pakete 0, aktive lose 0, Stapelalter 0
+# Host after: utc=2026-12-11T23:58:23.2062348Z cpuLoadPct=5 exitCode=0
