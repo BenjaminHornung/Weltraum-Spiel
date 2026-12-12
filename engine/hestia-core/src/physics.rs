@@ -2085,6 +2085,7 @@ impl RetirementBatch {
         }
     }
 
+    #[cfg(test)]
     fn record_body_change(&mut self, body_id: u32, min_block: Cell, max_block: Cell, revision: u64) {
         let tracks = self.dependencies.tracks_body_range(min_block, max_block)
             || self.raster_dependencies.iter().any(|dependencies| {
@@ -2093,6 +2094,42 @@ impl RetirementBatch {
             || self.raster.dependencies().tracks_body_range(min_block, max_block);
         if tracks {
             self.revision_changes.record_body(body_id, min_block, max_block, revision);
+        }
+    }
+
+    fn dependency_sets(&self) -> impl Iterator<Item = &retirement::CellDependencies> + '_ {
+        std::iter::once(&self.dependencies)
+            .chain(self.raster_dependencies.iter())
+            .chain(std::iter::once(self.raster.dependencies()))
+    }
+
+    fn record_rubble_cell_change(&mut self, cell: Cell, revision: u64) {
+        if self.dependency_sets().any(|dependencies| dependencies.tracks_rubble_cell(cell)) {
+            self.revision_changes.record_cell_range(
+                retirement::ReadKind::Rubble,
+                cell.block(),
+                cell,
+                cell,
+                revision,
+            );
+        }
+    }
+
+    fn record_landing_cells(&mut self, block: Cell, min_cell: Cell, max_cell: Cell, revision: u64) {
+        if self.dependency_sets().any(|dependencies| dependencies.tracks_landing_cells(block, min_cell, max_cell)) {
+            self.revision_changes.record_cell_range(
+                retirement::ReadKind::Landing,
+                block,
+                min_cell,
+                max_cell,
+                revision,
+            );
+        }
+    }
+
+    fn record_body_cells(&mut self, body_id: u32, min_cell: Cell, max_cell: Cell, revision: u64) {
+        if self.dependency_sets().any(|dependencies| dependencies.tracks_body_cells(min_cell, max_cell)) {
+            self.revision_changes.record_body_cells(body_id, min_cell, max_cell, revision);
         }
     }
 
@@ -2888,13 +2925,16 @@ impl World {
             if pose != body.previous_pose {
                 body_pose_changed = true;
                 if let Some(batch) = &mut self.retirement_batch {
-                    let (min_block, max_block) = body_change_blocks(body.previous_pose, pose, body.size);
-                    batch.record_body_change(
-                        body.id,
-                        min_block,
-                        max_block,
-                        self.body_revision.saturating_add(1),
-                    );
+                    let sole_member = batch.members.len() == 1 && batch.members[0].handle == body.handle;
+                    if !sole_member {
+                        let (min_cell, max_cell) = body_change_cells(body.previous_pose, pose, body.size);
+                        batch.record_body_cells(
+                            body.id,
+                            min_cell,
+                            max_cell,
+                            self.body_revision.saturating_add(1),
+                        );
+                    }
                 }
                 self.loose_collision.body_changed(body.handle);
                 self.loose_collision.body_bounds_changed(&self.rubble.ground, pose, body.size);
@@ -4318,8 +4358,8 @@ impl World {
     ) {
         let Some(batch) = &mut self.retirement_batch else { return; };
         let revision = self.body_revision.saturating_add(1);
-        let (min_block, max_block) = body_change_blocks(before, after, size);
-        batch.record_body_change(body_id, min_block, max_block, revision);
+        let (min_cell, max_cell) = body_change_cells(before, after, size);
+        batch.record_body_cells(body_id, min_cell, max_cell, revision);
     }
 
     fn release_batch_limit(&self) -> usize {
@@ -5258,6 +5298,9 @@ impl World {
             &mut committed_units,
         );
         self.rubble.ground.track_landing_changes = self.retirement_batch.is_some();
+        if self.retirement_batch.is_none() {
+            self.rubble.ground.clear_landing_revision_changes();
+        }
         if let Some(batch) = &mut self.retirement_batch {
             batch.refresh_rubble_reservations();
             batch.work_units += (work.used() - before)
@@ -5312,9 +5355,9 @@ impl World {
                     self.retirement_batch = Some(existing);
                     return;
                 }
-                let (block, revision) = self.rubble.ground.pop_landing_revision_change()
+                let (block, min_cell, max_cell, revision) = self.rubble.ground.pop_landing_revision_change_cells()
                     .expect("pending landing revision change exists");
-                existing.record_revision_change(retirement::ReadKind::Landing, block, revision);
+                existing.record_landing_cells(block, min_cell, max_cell, revision);
             }
             let dependencies = self.retirement_dependencies_valid_slice(&mut existing, work);
             let validity = match dependencies {
@@ -6445,7 +6488,13 @@ impl World {
                 .chain(std::iter::once(&mut batch.dependencies))
                 .chain(std::iter::once(batch.raster.dependencies_mut()))
             {
-                dependencies.mark_changed_block(change.kind, block, change.revision, current_revision);
+                dependencies.mark_changed_block_cells(
+                    change.kind,
+                    block,
+                    change.revision,
+                    current_revision,
+                    change.cell_range,
+                );
             }
         }
         for dependencies in batch
@@ -7117,7 +7166,7 @@ fn box_envelope(pose: Pose, size: Vector) -> (Vector, Vector) {
     (center - radius, center + radius)
 }
 
-fn body_change_blocks(before: Pose, after: Pose, size: Vector) -> (Cell, Cell) {
+fn body_change_cells(before: Pose, after: Pose, size: Vector) -> (Cell, Cell) {
     let (before_min, before_max) = box_envelope(before, size);
     let (after_min, after_max) = box_envelope(after, size);
     let minimum = Vector::new(
@@ -7130,10 +7179,16 @@ fn body_change_blocks(before: Pose, after: Pose, size: Vector) -> (Cell, Cell) {
         before_max.y.max(after_max.y),
         before_max.z.max(after_max.z),
     ) + Vector::splat(CELL_SIZE);
-    let block = |point: Vector| {
-        Cell((point / CELL_SIZE).floor().to_array().map(|coordinate| coordinate as i32)).block()
+    let cell = |point: Vector| {
+        Cell((point / CELL_SIZE).floor().to_array().map(|coordinate| coordinate as i32))
     };
-    (block(minimum), block(maximum))
+    (cell(minimum), cell(maximum))
+}
+
+#[cfg(test)]
+fn body_change_blocks(before: Pose, after: Pose, size: Vector) -> (Cell, Cell) {
+    let (min_cell, max_cell) = body_change_cells(before, after, size);
+    (min_cell.block(), max_cell.block())
 }
 
 fn topology_allowance(report: &StepReport) -> usize {

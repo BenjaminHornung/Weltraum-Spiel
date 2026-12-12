@@ -75,7 +75,7 @@ pub(crate) struct Ground {
     landing_columns: BTreeSet<(i32, i32, i32)>,
     landing_revision: u64,
     landing_block_revisions: BTreeMap<Cell, u64>,
-    landing_revision_changes: VecDeque<(Cell, u64)>,
+    landing_revision_changes: VecDeque<(Cell, Cell, Cell, u64)>,
 }
 
 struct LooseBlock {
@@ -472,46 +472,41 @@ impl Ground {
         self.retirement_cells.as_ref().is_some_and(|reserved| reserved.contains(cell))
     }
 
-    pub(super) fn reserve_landing_column(&mut self, Cell([x, y, z]): Cell) {
-        if self.landing_columns.insert((x, z, y)) {
-            self.landing_revision += 1;
-            let Cell([min_x, min_y, min_z]) = Cell([x.saturating_sub(1), y, z.saturating_sub(1)]).block();
-            let Cell([max_x, max_y, max_z]) = Cell([
-                x.saturating_add(1), y.saturating_add(WIDTH), z.saturating_add(1),
-            ]).block();
-            // A new local passage can change a pending raster in at most eight blocks.
-            for bx in min_x..=max_x {
-                for by in min_y..=max_y {
-                    for bz in min_z..=max_z {
-                        let block = Cell([bx, by, bz]);
-                        self.landing_block_revisions.insert(block, self.landing_revision);
-                        if self.track_landing_changes {
-                            self.landing_revision_changes.push_back((block, self.landing_revision));
-                        }
+    fn record_landing_column_change(&mut self, Cell([x, y, z]): Cell) {
+        self.landing_revision += 1;
+        let min_cell = Cell([x.saturating_sub(1), y, z.saturating_sub(1)]);
+        let max_cell = Cell([
+            x.saturating_add(1), y.saturating_add(WIDTH), z.saturating_add(1),
+        ]);
+        let Cell([min_x, min_y, min_z]) = min_cell.block();
+        let Cell([max_x, max_y, max_z]) = max_cell.block();
+        // A new local passage can change a pending raster in at most eight blocks.
+        for bx in min_x..=max_x {
+            for by in min_y..=max_y {
+                for bz in min_z..=max_z {
+                    let block = Cell([bx, by, bz]);
+                    self.landing_block_revisions.insert(block, self.landing_revision);
+                    if self.track_landing_changes {
+                        self.landing_revision_changes.push_back((
+                            block, min_cell, max_cell, self.landing_revision,
+                        ));
                     }
                 }
             }
         }
     }
 
-    pub(super) fn release_landing_column(&mut self, Cell([x, y, z]): Cell) {
+    pub(super) fn reserve_landing_column(&mut self, cell: Cell) {
+        let Cell([x, y, z]) = cell;
+        if self.landing_columns.insert((x, z, y)) {
+            self.record_landing_column_change(cell);
+        }
+    }
+
+    pub(super) fn release_landing_column(&mut self, cell: Cell) {
+        let Cell([x, y, z]) = cell;
         if self.landing_columns.remove(&(x, z, y)) {
-            self.landing_revision += 1;
-            let Cell([min_x, min_y, min_z]) = Cell([x.saturating_sub(1), y, z.saturating_sub(1)]).block();
-            let Cell([max_x, max_y, max_z]) = Cell([
-                x.saturating_add(1), y.saturating_add(WIDTH), z.saturating_add(1),
-            ]).block();
-            for bx in min_x..=max_x {
-                for by in min_y..=max_y {
-                    for bz in min_z..=max_z {
-                        let block = Cell([bx, by, bz]);
-                        self.landing_block_revisions.insert(block, self.landing_revision);
-                        if self.track_landing_changes {
-                            self.landing_revision_changes.push_back((block, self.landing_revision));
-                        }
-                    }
-                }
-            }
+            self.record_landing_column_change(cell);
         }
     }
 
@@ -531,8 +526,19 @@ impl Ground {
         !self.landing_revision_changes.is_empty()
     }
 
+    #[cfg(test)]
     pub(crate) fn pop_landing_revision_change(&mut self) -> Option<(Cell, u64)> {
+        self.landing_revision_changes
+            .pop_front()
+            .map(|(block, _, _, revision)| (block, revision))
+    }
+
+    pub(crate) fn pop_landing_revision_change_cells(&mut self) -> Option<(Cell, Cell, Cell, u64)> {
         self.landing_revision_changes.pop_front()
+    }
+
+    pub(crate) fn clear_landing_revision_changes(&mut self) {
+        self.landing_revision_changes.clear();
     }
 
     pub(crate) fn protects_landing_passage(&self, Cell([x, y, z]): Cell, terrain: &Terrain) -> bool {

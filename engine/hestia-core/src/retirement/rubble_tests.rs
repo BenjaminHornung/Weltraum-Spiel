@@ -960,3 +960,215 @@ fn embedded_three_hundred_fifty_cell_body_return_conserves_material_without_floo
     assert_eq!(rubble.ground.material_counts()[SAND as usize], 350);
     assert_eq!(rubble.ground.material_counts()[SAND as usize] + rubble.particle_cells(), source.len());
 }
+
+#[test]
+fn cell_range_body_and_rubble_revalidation_avoids_block_livelock() {
+    let terrain = Terrain::default();
+    let mut ground = Ground::default();
+    let mut dependencies = CellDependencies::default();
+    let block = Cell([0, 0, 0]);
+    for x in 0..12 {
+        for y in 0..12 {
+            for z in 0..13 {
+                let cell = Cell([x, y, z]);
+                dependencies.read_body_cell_at(cell, false, 0);
+                dependencies.read_rubble_at(cell, None, 0);
+            }
+        }
+    }
+
+    let terrain_revision = |_| 0;
+    let mut rubble_rev = 0u64;
+    let mut body_rev = 0u64;
+    let mut journal = RevisionChangeJournal::default();
+    let mut cursor = RevisionChangeCursor::default();
+    let mut total_units = 0usize;
+
+    // 1. Repeated unrelated rubble changes and tiny neighbor body changes in the
+    //    same 16³ block must validate in < 32 units/step instead of livelocking
+    //    over all 1,800 read cells.
+    let small_box_min = Cell([14, 0, 0]);
+    let small_box_max = Cell([15, 1, 1]);
+    let overlap_box_min = Cell([11, 11, 12]);
+    let overlap_box_max = Cell([12, 12, 13]);
+    for step in 1..=10 {
+        rubble_rev += 1;
+        let unrelated_rubble = Cell([15, 15, (step % 16) as i32]);
+        if dependencies.tracks_rubble_cell(unrelated_rubble) {
+            journal.record_cell_range(ReadKind::Rubble, block, unrelated_rubble, unrelated_rubble, rubble_rev);
+        }
+        body_rev += 1;
+        // Alternate a zero-read-overlap neighbor box and a tiny 4-cell corner box.
+        if step % 2 == 0 {
+            if dependencies.tracks_body_cells(small_box_min, small_box_max) {
+                journal.record_body_cells(1, small_box_min, small_box_max, body_rev);
+            }
+        } else {
+            if dependencies.tracks_body_cells(overlap_box_min, overlap_box_max) {
+                journal.record_body_cells(2, overlap_box_min, overlap_box_max, body_rev);
+            }
+        }
+        let mut work = WorkBudget::new(32);
+        while let Ok(Some((change, changed_block))) = cursor.next(&mut journal, &mut work, |c, after| {
+            dependencies.next_body_read_block(c.min_block, c.max_block, after)
+        }) {
+            let current = match change.kind {
+                ReadKind::Rubble => rubble_rev,
+                ReadKind::Body => body_rev,
+                _ => 0,
+            };
+            dependencies.mark_changed_block_cells(
+                change.kind,
+                changed_block,
+                change.revision,
+                current,
+                change.cell_range,
+            );
+        }
+        let res = dependencies.validate_slice(
+            &terrain,
+            &ground,
+            |_| false,
+            DependencyRevisionSources {
+                terrain: &terrain_revision,
+                rubble: &|_| rubble_rev,
+                body_global: body_rev,
+            },
+            &mut work,
+        );
+        assert_eq!(res, DependencyValidation::Valid, "step {step}");
+        assert!(work.used() < 32, "step {step} spent {} units", work.used());
+        total_units += work.used();
+    }
+    assert!(total_units < 100, "unexpected total units {total_units}");
+
+    // 2. Real change inside the tracked body corner box immediately returns Stale(Body).
+    body_rev += 1;
+    let hit_body = Cell([11, 11, 12]);
+    assert!(dependencies.tracks_body_cells(hit_body, overlap_box_max));
+    journal.record_body_cells(2, hit_body, overlap_box_max, body_rev);
+    let mut work = WorkBudget::new(32);
+    while let Ok(Some((change, changed_block))) = cursor.next(&mut journal, &mut work, |c, after| {
+        dependencies.next_body_read_block(c.min_block, c.max_block, after)
+    }) {
+        dependencies.mark_changed_block_cells(change.kind, changed_block, change.revision, body_rev, change.cell_range);
+    }
+    assert_eq!(
+        dependencies.validate_slice(
+            &terrain,
+            &ground,
+            |c| c == hit_body,
+            DependencyRevisionSources { terrain: &terrain_revision, rubble: &|_| rubble_rev, body_global: body_rev },
+            &mut work,
+        ),
+        DependencyValidation::Stale(ReadKind::Body),
+    );
+
+    // 3. Real change on an exact read rubble cell immediately returns Stale(Rubble).
+    let mut deps_rubble = CellDependencies::default();
+    let hit_rubble = Cell([1, 1, 1]);
+    deps_rubble.read_rubble_at(hit_rubble, None, 0);
+    ground.insert_settled(hit_rubble, SAND);
+    rubble_rev += 1;
+    assert!(deps_rubble.tracks_rubble_cell(hit_rubble));
+    deps_rubble.mark_changed_block_cells(
+        ReadKind::Rubble,
+        hit_rubble.block(),
+        rubble_rev,
+        rubble_rev,
+        Some((hit_rubble, hit_rubble)),
+    );
+    assert_eq!(
+        deps_rubble.validate_slice(
+            &terrain,
+            &ground,
+            |_| false,
+            DependencyRevisionSources { terrain: &terrain_revision, rubble: &|_| rubble_rev, body_global: body_rev },
+            &mut WorkBudget::new(8),
+        ),
+        DependencyValidation::Stale(ReadKind::Rubble),
+    );
+}
+
+#[test]
+fn landing_cell_range_revalidation_ignores_unrelated_block_cells() {
+    let target = Cell([4, 2, 4]);
+    let unrelated = Cell([12, 2, 12]);
+    let in_corridor = Cell([4, 1, 4]);
+    assert_eq!(target.block(), unrelated.block());
+    assert_eq!(target.block(), in_corridor.block());
+
+    let terrain = Terrain::default();
+    let staged = HashSet::new();
+    let terrain_revision = |_| 0;
+    let rubble_revision = |_| 0;
+    let mut local = Rubble::default();
+    local.ground.track_landing_changes = true;
+
+    let mut dependencies = CellDependencies::default();
+    {
+        let mut queries = CellQueries {
+            terrain: &terrain,
+            staged: &staged,
+            loose: Some(&local.ground),
+            dependencies: &mut dependencies,
+            revisions: Some(DependencyRevisionSources {
+                terrain: &terrain_revision,
+                rubble: &rubble_revision,
+                body_global: 0,
+            }),
+        };
+        assert!(!queries.protects_landing_passage(target));
+    }
+
+    // Landing column at [12, 2, 12] is in the same block (0,0,0) but its 3x17x3
+    // box does not overlap passage_reads at [4, 2, 4]. Must check 0 cells.
+    local.queue_deposit(SAND, 1, unrelated, 0);
+    while let Some((block, min_cell, max_cell, revision)) = local.ground.pop_landing_revision_change_cells() {
+        if dependencies.tracks_landing_cells(block, min_cell, max_cell) {
+            dependencies.mark_changed_block_cells(
+                ReadKind::Landing,
+                block,
+                revision,
+                local.ground.landing_block_revision(block),
+                Some((min_cell, max_cell)),
+            );
+        }
+    }
+    let mut work = WorkBudget::new(8);
+    assert_eq!(
+        dependencies.validate_slice(
+            &terrain,
+            &local.ground,
+            |_| false,
+            DependencyRevisionSources { terrain: &terrain_revision, rubble: &rubble_revision, body_global: 0 },
+            &mut work,
+        ),
+        DependencyValidation::Valid,
+    );
+    assert_eq!(work.used(), 0);
+
+    // Landing column inside the 3x17x3 corridor overlaps and invalidates immediately.
+    local.queue_deposit(SAND, 1, in_corridor, 1);
+    while let Some((block, min_cell, max_cell, revision)) = local.ground.pop_landing_revision_change_cells() {
+        if dependencies.tracks_landing_cells(block, min_cell, max_cell) {
+            dependencies.mark_changed_block_cells(
+                ReadKind::Landing,
+                block,
+                revision,
+                local.ground.landing_block_revision(block),
+                Some((min_cell, max_cell)),
+            );
+        }
+    }
+    assert_eq!(
+        dependencies.validate_slice(
+            &terrain,
+            &local.ground,
+            |_| false,
+            DependencyRevisionSources { terrain: &terrain_revision, rubble: &rubble_revision, body_global: 0 },
+            &mut WorkBudget::new(8),
+        ),
+        DependencyValidation::Stale(ReadKind::Passage),
+    );
+}

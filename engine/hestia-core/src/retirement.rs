@@ -38,12 +38,10 @@ impl<T: Copy> ReadMap<T> {
         }
     }
 
-    #[cfg(test)]
     fn get(&self, cell: &Cell) -> Option<&T> {
         self.by_block.get(&cell.block())?.get(cell)
     }
 
-    #[cfg(test)]
     fn contains_key(&self, cell: &Cell) -> bool {
         self.get(cell).is_some()
     }
@@ -61,18 +59,28 @@ impl<T: Copy> ReadMap<T> {
         Some((*next.0, next.1))
     }
 
-    fn next_after(&self, after: Option<Cell>) -> Option<(Cell, &T)> {
-        if let Some(after) = after {
-            if let Some(next) = self.next_in_block(after.block(), Some(after)) {
-                return Some(next);
-            }
-            let (_, cells) = self.by_block.range((Excluded(after.block()), Unbounded)).next()?;
-            let (&cell, value) = cells.first_key_value()?;
-            return Some((cell, value));
+    fn next_in_block_range(
+        &self,
+        block: Cell,
+        after: Option<Cell>,
+        range: Option<(Cell, Cell)>,
+    ) -> Option<(Cell, &T)> {
+        let Some((min_c, max_c)) = range else {
+            return self.next_in_block(block, after);
+        };
+        if min_c > max_c {
+            return None;
         }
-        let (_, cells) = self.by_block.first_key_value()?;
-        let (&cell, value) = cells.first_key_value()?;
-        Some((cell, value))
+        let cells = self.by_block.get(&block)?;
+        let lower = match after {
+            Some(cell) if cell >= max_c => return None,
+            Some(cell) if cell >= min_c => Excluded(cell),
+            _ => Included(min_c),
+        };
+        cells
+            .range((lower, Included(max_c)))
+            .find(|&(&cell, _)| in_cell_box(cell, min_c, max_c))
+            .map(|(&cell, value)| (cell, value))
     }
 
     #[cfg(test)]
@@ -107,6 +115,8 @@ pub(crate) struct CellDependencies {
     landing_revisions: BTreeMap<Cell, u64>,
     #[serde(serialize_with = "serialize_map_entries")]
     body_revisions: BTreeMap<Cell, u64>,
+    body_read_bounds: Option<(Cell, Cell)>,
+    landing_read_bounds: Option<(Cell, Cell)>,
     body_read_context: Option<((u32, u32), usize)>,
     #[serde(serialize_with = "serialize_map_entries")]
     pending_cells: BTreeMap<(ReadKind, Cell), PendingReadCheck>,
@@ -148,6 +158,7 @@ impl CellDependencies {
         if is_new {
             self.note_read(2, cell, u64::from(present));
             self.landing_revisions.entry(cell.block()).or_insert(revision);
+            extend_bounds(&mut self.landing_read_bounds, cell);
         }
         self.reservation_delta.push(cell);
     }
@@ -159,6 +170,7 @@ impl CellDependencies {
             // A new local landing column can protect this passage even when
             // there were no columns to query when the raster read it.
             self.landing_revisions.entry(cell.block()).or_insert(landing_revision);
+            extend_bounds(&mut self.landing_read_bounds, cell);
         }
         self.reservation_delta.push(cell);
     }
@@ -181,6 +193,7 @@ impl CellDependencies {
         if is_new {
             self.note_read(4, cell, u64::from(occupied));
             self.body_revisions.entry(cell.block()).or_insert(revision);
+            extend_bounds(&mut self.body_read_bounds, cell);
         }
         self.reservation_delta.push(cell);
     }
@@ -237,12 +250,38 @@ impl CellDependencies {
         self.body_revisions.range(min..=max).next().is_some()
     }
 
+    pub(crate) fn tracks_rubble_cell(&self, cell: Cell) -> bool {
+        self.rubble_reads.contains_key(&cell)
+    }
+
+    pub(crate) fn tracks_body_cells(&self, min_cell: Cell, max_cell: Cell) -> bool {
+        self.body_read_bounds.is_some_and(|bounds| boxes_overlap(bounds, (min_cell, max_cell)))
+            && self.tracks_body_range(min_cell.block(), max_cell.block())
+    }
+
+    pub(crate) fn tracks_landing_cells(&self, block: Cell, min_cell: Cell, max_cell: Cell) -> bool {
+        self.landing_revisions.contains_key(&block)
+            && self.landing_read_bounds.is_some_and(|bounds| boxes_overlap(bounds, (min_cell, max_cell)))
+    }
+
+    #[cfg(test)]
     pub(crate) fn mark_changed_block(
         &mut self,
         kind: ReadKind,
         block: Cell,
         changed_revision: u64,
         current_revision: u64,
+    ) {
+        self.mark_changed_block_cells(kind, block, changed_revision, current_revision, None);
+    }
+
+    pub(crate) fn mark_changed_block_cells(
+        &mut self,
+        kind: ReadKind,
+        block: Cell,
+        changed_revision: u64,
+        current_revision: u64,
+        cell_range: Option<(Cell, Cell)>,
     ) {
         let snapshot = match kind {
             ReadKind::Terrain => self.terrain_revisions.get(&block),
@@ -253,21 +292,50 @@ impl CellDependencies {
         if snapshot.is_none_or(|&snapshot| changed_revision <= snapshot) {
             return;
         }
-        self.queue_block_check(kind, block, current_revision);
+        if let Some((min_c, max_c)) = cell_range {
+            match kind {
+                ReadKind::Body if !self.body_read_bounds.is_some_and(|b| boxes_overlap(b, (min_c, max_c))) => {
+                    return;
+                }
+                ReadKind::Landing if !self.landing_read_bounds.is_some_and(|b| boxes_overlap(b, (min_c, max_c))) => {
+                    return;
+                }
+                ReadKind::Rubble if min_c == max_c && !self.rubble_reads.contains_key(&min_c) => {
+                    return;
+                }
+                _ => {}
+            }
+        }
+        self.queue_block_check_range(kind, block, current_revision, cell_range);
         if kind == ReadKind::Landing && self.passage_reads.contains_block(block) {
-            self.queue_block_check(ReadKind::Passage, block, current_revision);
+            self.queue_block_check_range(ReadKind::Passage, block, current_revision, cell_range);
         }
     }
 
-    fn queue_block_check(&mut self, kind: ReadKind, block: Cell, revision: u64) {
-        self.pending_cells.entry((kind, block))
+    fn queue_block_check_range(
+        &mut self,
+        kind: ReadKind,
+        block: Cell,
+        revision: u64,
+        cell_range: Option<(Cell, Cell)>,
+    ) {
+        self.pending_cells
+            .entry((kind, block))
             .and_modify(|pending| {
-                if pending.revision != revision {
-                    pending.revision = revision;
+                let old_revision = pending.revision;
+                let old_range = pending.cell_range;
+                pending.cell_range = merge_cell_range(pending.cell_range, cell_range);
+                pending.revision = pending.revision.max(revision);
+                let reset_after = match (pending.after, cell_range) {
+                    (None, _) => false,
+                    (Some(_), None) => old_revision != pending.revision || old_range.is_some(),
+                    (Some(after), Some((min_c, _))) => min_c <= after,
+                };
+                if reset_after {
                     pending.after = None;
                 }
             })
-            .or_insert(PendingReadCheck { revision, after: None });
+            .or_insert(PendingReadCheck { revision, after: None, cell_range });
     }
 
     pub(crate) fn validate_slice(
@@ -288,9 +356,13 @@ impl CellDependencies {
             };
             if kind != ReadKind::Body && current_revision != pending.revision {
                 pending.revision = current_revision;
-                pending.after = None;
+                if pending.cell_range.is_none() {
+                    pending.after = None;
+                }
             }
-            let Some((cell, expected)) = self.next_read(kind, Some(block), pending.after) else {
+            let Some((cell, expected)) =
+                self.next_read_in_range(kind, block, pending.after, pending.cell_range)
+            else {
                 self.set_revision(kind, block, pending.revision);
                 self.pending_cells.remove(&(kind, block));
                 continue;
@@ -309,22 +381,33 @@ impl CellDependencies {
         DependencyValidation::Valid
     }
 
-    fn next_read(&self, kind: ReadKind, block: Option<Cell>, after: Option<Cell>) -> Option<(Cell, ExpectedRead)> {
-        fn next<T: Copy>(reads: &ReadMap<T>, block: Option<Cell>, after: Option<Cell>) -> Option<(Cell, T)> {
-            let next = block.map_or_else(|| reads.next_after(after), |block| reads.next_in_block(block, after))?;
+    fn next_read_in_range(
+        &self,
+        kind: ReadKind,
+        block: Cell,
+        after: Option<Cell>,
+        cell_range: Option<(Cell, Cell)>,
+    ) -> Option<(Cell, ExpectedRead)> {
+        fn next<T: Copy>(
+            reads: &ReadMap<T>,
+            block: Cell,
+            after: Option<Cell>,
+            cell_range: Option<(Cell, Cell)>,
+        ) -> Option<(Cell, T)> {
+            let next = reads.next_in_block_range(block, after, cell_range)?;
             Some((next.0, *next.1))
         }
 
         match kind {
-            ReadKind::Terrain => next(&self.terrain_reads, block, after)
+            ReadKind::Terrain => next(&self.terrain_reads, block, after, cell_range)
                 .map(|(cell, value)| (cell, ExpectedRead::Bool(value))),
-            ReadKind::Rubble => next(&self.rubble_reads, block, after)
+            ReadKind::Rubble => next(&self.rubble_reads, block, after, cell_range)
                 .map(|(cell, value)| (cell, ExpectedRead::Rubble(value))),
-            ReadKind::Landing => next(&self.landing_reads, block, after)
+            ReadKind::Landing => next(&self.landing_reads, block, after, cell_range)
                 .map(|(cell, value)| (cell, ExpectedRead::Bool(value))),
-            ReadKind::Passage => next(&self.passage_reads, block, after)
+            ReadKind::Passage => next(&self.passage_reads, block, after, cell_range)
                 .map(|(cell, value)| (cell, ExpectedRead::Bool(value))),
-            ReadKind::Body => next(&self.body_reads, block, after)
+            ReadKind::Body => next(&self.body_reads, block, after, cell_range)
                 .map(|(cell, value)| (cell, ExpectedRead::Bool(value))),
         }
     }
@@ -411,6 +494,7 @@ pub(crate) struct RevisionChange {
     pub block: Cell,
     pub min_block: Cell,
     pub max_block: Cell,
+    pub cell_range: Option<(Cell, Cell)>,
     pub body_id: Option<u32>,
     pub revision: u64,
 }
@@ -481,6 +565,7 @@ impl RevisionChangeJournal {
         let key = RevisionChangeKey::Block(kind, block);
         if let Some(&sequence) = self.pending_by_key.get(&key) {
             if let Some(change) = self.entries.get_mut(&sequence) {
+                change.cell_range = None;
                 change.revision = change.revision.max(revision);
                 return;
             }
@@ -488,11 +573,43 @@ impl RevisionChangeJournal {
         let sequence = self.next_sequence;
         self.next_sequence = self.next_sequence.checked_add(1).expect("retirement revision journal sequence");
         self.entries.insert(sequence, RevisionChange {
-            kind, block, min_block: block, max_block: block, body_id: None, revision,
+            kind, block, min_block: block, max_block: block, cell_range: None, body_id: None, revision,
         });
         self.pending_by_key.insert(key, sequence);
     }
 
+    pub(crate) fn record_cell_range(
+        &mut self,
+        kind: ReadKind,
+        block: Cell,
+        min_cell: Cell,
+        max_cell: Cell,
+        revision: u64,
+    ) {
+        let range = Some((min_cell, max_cell));
+        let key = RevisionChangeKey::Block(kind, block);
+        if let Some(&sequence) = self.pending_by_key.get(&key) {
+            if let Some(change) = self.entries.get_mut(&sequence) {
+                change.cell_range = merge_cell_range(change.cell_range, range);
+                change.revision = change.revision.max(revision);
+                return;
+            }
+        }
+        let sequence = self.next_sequence;
+        self.next_sequence = self.next_sequence.checked_add(1).expect("retirement revision journal sequence");
+        self.entries.insert(sequence, RevisionChange {
+            kind,
+            block,
+            min_block: block,
+            max_block: block,
+            cell_range: range,
+            body_id: None,
+            revision,
+        });
+        self.pending_by_key.insert(key, sequence);
+    }
+
+    #[cfg(test)]
     pub(crate) fn record_body(
         &mut self,
         body_id: u32,
@@ -505,6 +622,7 @@ impl RevisionChangeJournal {
             if let Some(change) = self.entries.get_mut(&sequence) {
                 change.min_block = Cell(std::array::from_fn(|axis| change.min_block.0[axis].min(min_block.0[axis])));
                 change.max_block = Cell(std::array::from_fn(|axis| change.max_block.0[axis].max(max_block.0[axis])));
+                change.cell_range = None;
                 change.revision = change.revision.max(revision);
                 return;
             }
@@ -516,6 +634,41 @@ impl RevisionChangeJournal {
             block: min_block,
             min_block,
             max_block,
+            cell_range: None,
+            body_id: Some(body_id),
+            revision,
+        });
+        self.pending_by_key.insert(key, sequence);
+    }
+
+    pub(crate) fn record_body_cells(
+        &mut self,
+        body_id: u32,
+        min_cell: Cell,
+        max_cell: Cell,
+        revision: u64,
+    ) {
+        let min_block = min_cell.block();
+        let max_block = max_cell.block();
+        let range = Some((min_cell, max_cell));
+        let key = RevisionChangeKey::Body(body_id);
+        if let Some(&sequence) = self.pending_by_key.get(&key) {
+            if let Some(change) = self.entries.get_mut(&sequence) {
+                change.min_block = Cell(std::array::from_fn(|axis| change.min_block.0[axis].min(min_block.0[axis])));
+                change.max_block = Cell(std::array::from_fn(|axis| change.max_block.0[axis].max(max_block.0[axis])));
+                change.cell_range = merge_cell_range(change.cell_range, range);
+                change.revision = change.revision.max(revision);
+                return;
+            }
+        }
+        let sequence = self.next_sequence;
+        self.next_sequence = self.next_sequence.checked_add(1).expect("retirement revision journal sequence");
+        self.entries.insert(sequence, RevisionChange {
+            kind: ReadKind::Body,
+            block: min_block,
+            min_block,
+            max_block,
+            cell_range: range,
             body_id: Some(body_id),
             revision,
         });
@@ -542,6 +695,37 @@ impl RevisionChangeJournal {
 struct PendingReadCheck {
     revision: u64,
     after: Option<Cell>,
+    cell_range: Option<(Cell, Cell)>,
+}
+
+fn in_cell_box(cell: Cell, min: Cell, max: Cell) -> bool {
+    (0..3).all(|axis| min.0[axis] <= cell.0[axis] && cell.0[axis] <= max.0[axis])
+}
+
+fn boxes_overlap(a: (Cell, Cell), b: (Cell, Cell)) -> bool {
+    (0..3).all(|axis| a.0.0[axis] <= b.1.0[axis] && b.0.0[axis] <= a.1.0[axis])
+}
+
+fn extend_bounds(bounds: &mut Option<(Cell, Cell)>, cell: Cell) {
+    match bounds {
+        Some((min, max)) => {
+            for axis in 0..3 {
+                min.0[axis] = min.0[axis].min(cell.0[axis]);
+                max.0[axis] = max.0[axis].max(cell.0[axis]);
+            }
+        }
+        None => *bounds = Some((cell, cell)),
+    }
+}
+
+fn merge_cell_range(a: Option<(Cell, Cell)>, b: Option<(Cell, Cell)>) -> Option<(Cell, Cell)> {
+    match (a, b) {
+        (None, _) | (_, None) => None,
+        (Some((min_a, max_a)), Some((min_b, max_b))) => Some((
+            Cell(std::array::from_fn(|axis| min_a.0[axis].min(min_b.0[axis]))),
+            Cell(std::array::from_fn(|axis| max_a.0[axis].max(max_b.0[axis]))),
+        )),
+    }
 }
 
 #[derive(Clone, Copy)]

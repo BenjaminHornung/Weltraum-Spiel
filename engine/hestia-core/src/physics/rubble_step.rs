@@ -37,11 +37,9 @@ impl World {
         self.dirty_blocks.insert(key);
         self.loose_revision += 1;
         self.loose_block_revisions.insert(key, self.loose_revision);
-        self.record_retirement_revision_change(
-            retirement::ReadKind::Rubble,
-            key,
-            self.loose_revision,
-        );
+        if let Some(batch) = &mut self.retirement_batch {
+            batch.record_rubble_cell_change(cell, self.loose_revision);
+        }
     }
 
     pub(super) fn rubble_block_revision(&self, key: Cell) -> u64 {
