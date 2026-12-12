@@ -729,3 +729,114 @@ fn retirement_prefers_urgent_and_rubble_free_over_backoff_lower_body() {
     let batch2 = world.begin_retirement(usize::MAX).expect("selects clean non-backoff candidate");
     assert_eq!(batch2.seed.handle, high_clean);
 }
+
+#[cfg(test)]
+#[test]
+fn blocked_retirement_batch_yields_to_unblocked_sleeping_body() {
+    let mut world = flat_floor_world();
+    let mut extra_blocks = BTreeSet::new();
+    for x in 38..48 {
+        for z in 8..18 {
+            for y in 0..2 {
+                let voxel = Voxel { cell: Cell([x, y, z]), material_id: STONE };
+                world.terrain.insert_ground(voxel);
+                world.initial_stock.add(Stock::from_material(STONE, 1));
+                extra_blocks.insert(voxel.cell.block());
+            }
+        }
+    }
+    world.refresh_terrain_colliders(extra_blocks.into_iter());
+
+    let insert_box = |w: &mut World, origin: Cell| {
+        let members: Vec<_> = crate::structure::cells(origin, Cell([3, 3, 3]))
+            .map(|cell| Voxel { cell, material_id: STONE })
+            .collect();
+        w.initial_stock.add(Stock::from_voxels(&members));
+        w.insert_fragment(
+            PreparedFragment::new(&members),
+            members,
+            Pose::from_translation(local_meters(origin, WORLD_ORIGIN)),
+            Vector::ZERO,
+        )
+    };
+    let blocked_body = insert_box(&mut world, Cell([9, 2, 10]));
+    let free_body = insert_box(&mut world, Cell([40, 2, 10]));
+
+    world.physics.step();
+    world.physics.bodies[blocked_body].sleep();
+    world.step = 20;
+    world.bodies.iter_mut().find(|b| b.handle == blocked_body).unwrap().sleeping_since = Some(0);
+
+    let mut report = StepReport { step: world.step, ..StepReport::default() };
+    world.return_debris(&mut WorkBudget::new(10), 6_000, &mut report);
+    assert_eq!(
+        world.retirement_batch.as_ref().map(|batch| batch.seed.handle),
+        Some(blocked_body),
+    );
+
+    world.physics.bodies[free_body].sleep();
+    world.bodies.iter_mut().find(|b| b.handle == free_body).unwrap().sleeping_since = Some(0);
+    world.queued_blocks.insert(Cell([0, 0, 0]));
+
+    world.step = 21;
+    let mut first_yield_report = StepReport { step: world.step, ..StepReport::default() };
+    world.return_debris(&mut WorkBudget::new(6_000), 6_000, &mut first_yield_report);
+    assert_eq!(first_yield_report.retirement_preparations_discarded, 1);
+    assert_eq!(first_yield_report.retirement_discards_by_reason.terrain, 1);
+    for step in 22..26 {
+        if !world.bodies.iter().any(|b| b.handle == free_body) {
+            break;
+        }
+        world.step = step;
+        let mut step_report = StepReport { step, ..StepReport::default() };
+        world.return_debris(&mut WorkBudget::new(6_000), 6_000, &mut step_report);
+    }
+    assert!(!world.bodies.iter().any(|b| b.handle == free_body), "unblocked body must retire promptly");
+    assert!(world.bodies.iter().any(|b| b.handle == blocked_body), "blocked body stays dynamic");
+}
+
+#[cfg(test)]
+#[test]
+fn aging_sleeping_bodies_receive_expanded_return_budget_under_competing_damage() {
+    let mut world = flat_floor_world();
+    let origin = Cell([10, 2, 10]);
+    let members: Vec<_> = crate::structure::cells(origin, Cell([10, 6, 10]))
+        .map(|cell| Voxel { cell, material_id: STONE })
+        .collect();
+    world.initial_stock.add(Stock::from_voxels(&members));
+    let aged_body = world.insert_fragment(
+        PreparedFragment::new(&members),
+        members,
+        Pose::from_translation(local_meters(origin, WORLD_ORIGIN)),
+        Vector::ZERO,
+    );
+    world.physics.step();
+    world.physics.bodies[aged_body].sleep();
+    world.step = 45;
+    world.bodies.iter_mut().find(|b| b.handle == aged_body).unwrap().sleeping_since = Some(0);
+
+    // Queue competing damage away from `aged_body` (x=100) so `competing_damage`
+    // is true while `aged_body` remains eligible and aged >= 24 steps.
+    let detached_cell = Cell([100, 10, 100]);
+    world.terrain.insert(Voxel { cell: detached_cell, material_id: STONE });
+    world.initial_stock.add(Stock::from_material(STONE, 1));
+    world.queue_fixture(QueuedFragment {
+        members: vec![Voxel { cell: detached_cell, material_id: STONE }],
+        detached_step: world.step,
+        distance_squared: 100,
+        overload_started: false,
+        geometry: None,
+    });
+    // Also place a distant queued edit so competing_damage stays true before/during retirement.
+    world.submit(Edit::Cut { cell: [120, 10, 120] });
+
+    let report = world.step();
+    assert!(report.work_units <= report.work_available_units && report.work_available_units <= 6_000);
+    assert!(
+        report.return_work_units > report.work_available_units / 6,
+        "aged body under competing_damage should receive > 1/6 reserve (got {} of {})",
+        report.return_work_units,
+        report.work_available_units,
+    );
+    super::material_balance::assert_conserved(&report);
+}

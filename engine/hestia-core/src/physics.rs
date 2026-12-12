@@ -2734,10 +2734,23 @@ impl World {
         let loose_started = now_ms();
         report.phases_ms.scheduling = end_phase(&mut phase);
         // Keep a deterministic share even when structural or direct work is queued.
-        let rubble_floor = if self.rubble.oldest_packet_wait_steps(self.step) >= 60 {
-            work_available_units / 2
+        let oldest_packet_wait = self.rubble.oldest_packet_wait_steps(self.step);
+        let batch_ready_to_commit = self.retirement_batch_ready_to_commit();
+        let has_return_work = self.haufen.is_none()
+            && (self.retirement_batch.is_some()
+                || self.has_grounded_retirement_candidate(work_available_units, &HashSet::new()));
+        let rubble_floor = if oldest_packet_wait >= 60 {
+            if batch_ready_to_commit {
+                work_available_units / 3
+            } else {
+                work_available_units / 2
+            }
         } else if self.rubble.packet_count() > 0 {
-            work_available_units / 3
+            if has_return_work {
+                work_available_units / 4
+            } else {
+                work_available_units / 3
+            }
         } else {
             work_available_units / 6
         };
@@ -2756,13 +2769,38 @@ impl World {
         let wants_impact = self.body_impact_transfer.is_some() || self.deadline_impact.is_some()
             || self.impacts.iter().any(|i| matches!(i.target, Target::Body { .. }));
         let return_ceiling = work_available_units - if wants_impact { guaranteed } else { 0 };
-        let wants_return = self.haufen.is_none() && (self.retirement_batch.is_some()
-            || self.bodies.iter().any(|body| body.ready_for_return(&self.physics, self.step)
-                && !body.return_budget_blocks(self.terrain_revision, return_ceiling)
-                && body.raster_rejected_at != Some(self.terrain_revision)));
+        let waiting_plan = self.damage.oldest_plan_step().into_iter()
+            .chain(self.next_damage.oldest_plan_step()).min();
+        let deadline_release = self.release_invalidation.is_none()
+            && !self.release_queue.is_empty() && self.oldest_detached_step()
+            .is_some_and(|step| self.prefer_deadline_release(self.step - step, self.release_queue.len()));
+        let urgent_damage_deadline = deadline_release
+            || waiting_plan.is_some_and(|since| self.step - since >= DEADLINE_SERVICE_AGE);
+        let (wants_return, max_ready_return_age) = if self.haufen.is_none() {
+            let impacted = self.impacted_body_ids();
+            let mut eligible = false;
+            let mut max_age = self.retirement_batch.as_ref()
+                .map_or(0, |batch| self.step.saturating_sub(batch.started_step));
+            for body in &self.bodies {
+                if self.body_eligible_for_retirement(body, return_ceiling, &impacted) {
+                    eligible = true;
+                    max_age = max_age.max(self.step.saturating_sub(self.body_ready_since(body)));
+                }
+            }
+            (self.retirement_batch.is_some() || eligible, max_age)
+        } else {
+            (false, 0)
+        };
         let next_return_work = if wants_return { self.retirement_next_work(return_ceiling) } else { 0 };
+        let return_floor = if urgent_damage_deadline {
+            work_available_units / 3
+        } else if max_ready_return_age >= 24 {
+            work_available_units / 2
+        } else {
+            work_available_units / 3
+        };
         let return_reserve = if wants_return {
-            guaranteed.max(next_return_work)
+            return_floor.max(next_return_work).min(return_ceiling)
         } else {
             0
         };
@@ -2779,8 +2817,6 @@ impl World {
             0
         };
         let shared = work_available_units - return_reserve - impact_reserve;
-        let waiting_plan = self.damage.oldest_plan_step().into_iter()
-            .chain(self.next_damage.oldest_plan_step()).min();
         let plan_reserve = waiting_plan.map_or(0, |since| {
             if self.step - since >= DEADLINE_SERVICE_AGE {
                 (work_available_units / 3).min(shared)
@@ -2791,9 +2827,6 @@ impl World {
             }
         });
         let staged_release = self.minimum_release_work(work_available_units);
-        let deadline_release = self.release_invalidation.is_none()
-            && !self.release_queue.is_empty() && self.oldest_detached_step()
-            .is_some_and(|step| self.prefer_deadline_release(self.step - step, self.release_queue.len()));
         let release_reserve = staged_release
             .max(if deadline_release { work_available_units / 2 } else { 0 })
             .min(shared - plan_reserve);
@@ -2897,6 +2930,36 @@ impl World {
             self.prepare_queued_release_colliders(&mut work, &mut report);
         }
         report.phases_ms.release = end_phase(&mut phase);
+        if self.haufen.is_none()
+            && report.new_bodies == 0
+            && work.remaining() > 0
+            && (self.rubble.oldest_packet_wait_steps(self.step) < 60
+                || self.retirement_batch_ready_to_commit())
+        {
+            let leftover_ceiling = work.remaining().min(return_ceiling);
+            let has_more_return = self.retirement_batch.is_some()
+                || self.has_grounded_retirement_candidate(leftover_ceiling, &HashSet::new());
+            if has_more_return {
+                let before = work.used();
+                let return_ms_before = report.return_ms;
+                let prior = report.work_by_kind.collider_build;
+                let allowance = leftover_ceiling.min(
+                    RETURN_PREPARATION_STEP_UNITS.max(self.retirement_next_work(leftover_ceiling)),
+                );
+                work.with_allowance(allowance, |slice| {
+                    self.return_debris(slice, return_ceiling, &mut report)
+                });
+                let used = work.used() - before;
+                report.return_work_units += used;
+                let nested = report.work_by_kind.collider_build.since(prior);
+                report.work_by_kind.retirement.record_exclusive(
+                    used,
+                    report.return_ms - return_ms_before,
+                    nested,
+                );
+                report.phases_ms.retirement += end_phase(&mut phase);
+            }
+        }
         let loose_started = now_ms();
         let before = work.used();
         // Rapier exposes new body geometry to shape queries after the physics step.
@@ -5366,7 +5429,16 @@ impl World {
                     RetirementValidation::Stale(kind.into())
                 }
                 retirement::DependencyValidation::Valid if self.retirement_waits_for_pending_work(&existing) => {
-                    RetirementValidation::Pending
+                    if self.has_grounded_retirement_candidate(ceiling, &existing.member_handles) {
+                        let reason = if !self.away_from_queued_terrain(existing.bounds.mins, existing.bounds.maxs) {
+                            RetirementDiscardReason::Terrain
+                        } else {
+                            RetirementDiscardReason::NeighborMovedOrWoken
+                        };
+                        RetirementValidation::Stale(reason)
+                    } else {
+                        RetirementValidation::Pending
+                    }
                 }
                 retirement::DependencyValidation::Valid => match self.retirement_batch_environment_valid(&mut existing) {
                     Ok(()) => RetirementValidation::Valid,
@@ -6017,31 +6089,20 @@ impl World {
             Urgent { ready_since: u64, idx: usize },
             Normal { local_rubble: bool, awake: bool, idx: usize },
         }
-        let impacted: HashSet<_> = self.impacts.iter().filter_map(|impact| match impact.target {
-            Target::Body { id, .. } => Some(id),
-            Target::Terrain { .. } => None,
-        }).collect();
+        let impacted = self.impacted_body_ids();
         let rubble_margin = Vector::splat(retirement::PLACEMENT_MARGIN + CELL_SIZE);
         let mut candidates: Vec<Candidate> = self
             .bodies
             .iter()
             .enumerate()
             .filter_map(|(index, body)| {
+                if !self.body_eligible_for_retirement(body, ceiling, &impacted) {
+                    return None;
+                }
                 let rigid = &self.physics.bodies[body.handle];
                 let sleeping = rigid.is_sleeping();
-                if !(sleeping || body.quiet_rest_ready(self.step))
-                    || body.return_budget_blocks(self.terrain_revision, ceiling)
-                    || body.raster_rejected_at == Some(self.terrain_revision)
-                    || impacted.contains(&body.id)
-                    || !body.ready_for_return(&self.physics, self.step)
-                {
-                    return None;
-                }
                 let pose = *rigid.position();
                 let (min, max) = box_envelope(pose, body.size);
-                if !self.away_from_queued_terrain(min, max) {
-                    return None;
-                }
                 let grounded = !self.rests_on_body(index);
                 let anchor_drift = body
                     .quiet_rest_anchor
@@ -6050,11 +6111,7 @@ impl World {
                     && grounded
                     && (body.quiet_rest_step_delta > QUIET_RETIRE_STANDALONE_DELTA_MM_PER_SEC
                         || anchor_drift > QUIET_RETIRE_STANDALONE_DELTA_MM_PER_SEC);
-                let ready_since = if sleeping {
-                    body.sleeping_since.unwrap_or(self.step)
-                } else {
-                    body.quiet_rest_since.unwrap_or(self.step)
-                };
+                let ready_since = self.body_ready_since(body);
                 let in_backoff = self.step < body.retirement_retry_after;
                 let local_rubble = self.rubble.has_local_activity(
                     grid_cell_at(min - rubble_margin),
@@ -6370,6 +6427,65 @@ impl World {
             return false;
         }
         !self.retirement_waits_for_pending_work(batch) && self.retirement_batch_static_valid(batch).is_ok()
+    }
+
+    fn body_ready_since(&self, body: &FragmentBody) -> u64 {
+        if self.physics.bodies[body.handle].is_sleeping() {
+            body.sleeping_since.unwrap_or(self.step)
+        } else {
+            body.quiet_rest_since.unwrap_or(self.step)
+        }
+    }
+
+    fn impacted_body_ids(&self) -> HashSet<u32> {
+        self.impacts
+            .iter()
+            .filter_map(|impact| match impact.target {
+                Target::Body { id, .. } => Some(id),
+                Target::Terrain { .. } => None,
+            })
+            .collect()
+    }
+
+    fn body_eligible_for_retirement(
+        &self,
+        body: &FragmentBody,
+        ceiling: usize,
+        impacted: &HashSet<u32>,
+    ) -> bool {
+        let rigid = &self.physics.bodies[body.handle];
+        let sleeping = rigid.is_sleeping();
+        if !(sleeping || body.quiet_rest_ready(self.step))
+            || body.return_budget_blocks(self.terrain_revision, ceiling)
+            || body.raster_rejected_at == Some(self.terrain_revision)
+            || impacted.contains(&body.id)
+            || !body.ready_for_return(&self.physics, self.step)
+        {
+            return false;
+        }
+        let (min, max) = box_envelope(*rigid.position(), body.size);
+        self.away_from_queued_terrain(min, max)
+    }
+
+    fn has_grounded_retirement_candidate(
+        &self,
+        ceiling: usize,
+        exclude: &HashSet<RigidBodyHandle>,
+    ) -> bool {
+        let impacted = self.impacted_body_ids();
+        self.bodies.iter().enumerate().any(|(index, body)| {
+            !exclude.contains(&body.handle)
+                && self.body_eligible_for_retirement(body, ceiling, &impacted)
+                && !self.rests_on_body(index)
+        })
+    }
+
+    fn retirement_batch_ready_to_commit(&self) -> bool {
+        self.retirement_batch.as_ref().is_some_and(|batch| {
+            batch.wakes.is_some()
+                && batch.changed_blocks.is_empty()
+                && batch.pending_seams.is_empty()
+        })
     }
 
     fn retirement_waits_for_pending_work(&self, batch: &RetirementBatch) -> bool {
