@@ -1,0 +1,154 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-12T09:46:13.1073918Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=4
+# Command: pwsh -NoProfile -File E:/DEV/Weltraum-Spiel/Tempo-1/engine/hestia-core/build.ps1 -Mode wasm-threaded-simd -OutputRoot C:/Users/benni/.gemini/antigravity-cli/brain/5747ac53-477e-49d2-a309-d7421e000d99/scratch/wasm-4gb
+   Compiling compiler_builtins v0.1.160 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\compiler-builtins\compiler-builtins)
+   Compiling core v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\core)
+   Compiling libc v0.2.191
+   Compiling object v0.39.1
+   Compiling std v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std)
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.1
+   Compiling wasm-bindgen-shared v0.2.130
+   Compiling libm v0.2.16
+   Compiling rustversion v1.0.23
+   Compiling bumpalo v3.20.4
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling heapless v0.8.0
+   Compiling thiserror v2.0.21
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling num-traits v0.2.19
+   Compiling matrixmultiply v0.3.11
+   Compiling wasm-bindgen v0.2.130
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling nalgebra-macros v0.3.0
+   Compiling profiling-procmacros v1.0.18
+   Compiling wasm-bindgen-macro-support v0.2.130
+   Compiling thiserror-impl v2.0.21
+   Compiling num-derive v0.5.1
+   Compiling serde_derive v1.0.229
+   Compiling wasm-bindgen-macro v0.2.130
+   Compiling rustc-std-workspace-core v1.99.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\rustc-std-workspace-core)
+   Compiling alloc v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc)
+   Compiling memchr v2.8.3
+   Compiling cfg-if v1.0.4
+   Compiling adler2 v2.0.1
+   Compiling rustc-demangle v0.1.28
+   Compiling rustc-literal-escaper v0.0.8
+   Compiling unwind v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\unwind)
+   Compiling dlmalloc v0.2.14
+   Compiling rustc-std-workspace-alloc v1.99.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\rustc-std-workspace-alloc)
+   Compiling panic_unwind v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\panic_unwind)
+   Compiling panic_abort v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\panic_abort)
+   Compiling gimli v0.34.0
+   Compiling miniz_oxide v0.9.1
+   Compiling std_detect v0.1.5 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std_detect)
+   Compiling hashbrown v0.17.1
+   Compiling addr2line v0.27.1
+   Compiling proc_macro v0.0.0 (E:\DEV\Weltraum-Spiel\Integration-1-Werkzeuge\rustup\toolchains\nightly-2026-11-01-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\proc_macro)
+   Compiling futures-core v0.3.34
+   Compiling pin-project-lite v0.2.18
+   Compiling cfg-if v1.0.5
+   Compiling slab v0.4.12
+   Compiling futures-task v0.3.34
+   Compiling bytemuck v1.25.2
+   Compiling byteorder v1.5.0
+   Compiling rawpointer v0.2.1
+   Compiling typenum v1.20.1
+   Compiling either v1.19.0
+   Compiling stable_deref_trait v1.2.1
+   Compiling smallvec v1.16.6
+   Compiling foldhash v0.2.0
+   Compiling log v0.4.35
+   Compiling static_assertions v1.1.0
+   Compiling arrayvec v0.7.8
+   Compiling downcast-rs v2.0.2
+   Compiling bitflags v2.13.2
+   Compiling itoa v1.0.19
+   Compiling profiling v1.0.18
+   Compiling futures-util v0.3.34
+   Compiling hashbrown v0.17.2
+   Compiling wide v1.7.1
+   Compiling ena v0.14.4
+   Compiling hash32 v0.3.1
+   Compiling crossbeam-channel v0.5.17
+   Compiling approx v0.5.1
+   Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
+   Compiling ordered-float v5.5.1
+   Compiling rstar v0.13.1
+   Compiling js-sys v0.3.107
+   Compiling glam v0.33.12
+   Compiling num-rational v0.4.2
+   Compiling simba v0.10.2
+   Compiling nalgebra v0.35.0
+   Compiling web-sys v0.3.107
+   Compiling wasm_sync v0.1.2
+   Compiling rayon v1.12.0
+   Compiling wasm-bindgen-rayon v1.3.0
+   Compiling glamx v0.3.1
+   Compiling parry3d v0.31.1 (E:\DEV\Weltraum-Spiel\Tempo-1\engine\hestia-core\vendor\parry3d)
+   Compiling rapier3d v0.36.0 (E:\DEV\Weltraum-Spiel\Tempo-1\engine\hestia-core\vendor\rapier-r03\crates\rapier3d)
+warning: unused import: `crate::geometry::ColliderHandle`
+  --> vendor\rapier-r03\crates\rapier3d\..\..\src\pipeline\physics_pipeline\substep.rs:11:5
+   |
+11 | use crate::geometry::ColliderHandle;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rapier3d` (lib) generated 1 warning (run `cargo fix --lib -p rapier3d` to apply 1 suggestion)
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Tempo-1\engine\hestia-core)
+warning: function `world_on_floor` is never used
+   --> src\physics\rubble_collision.rs:453:19
+    |
+453 |     pub(super) fn world_on_floor() -> World {
+    |                   ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `waiting` is never read
+  --> src\rubble.rs:43:16
+   |
+38 | pub(crate) struct FlightView {
+   |                   ---------- field in this struct
+...
+43 |     pub(crate) waiting: bool,
+   |                ^^^^^^^
+
+warning: field `material_id` is never read
+  --> src\rubble.rs:49:35
+   |
+49 |     Moved { from: Cell, to: Cell, material_id: u8 },
+   |     ----- field in this variant   ^^^^^^^^^^^
+
+warning: struct `Changes` is never constructed
+   --> src\structure.rs:584:12
+    |
+584 | pub struct Changes {
+    |            ^^^^^^^
+
+warning: method `apply` is never used
+    --> src\structure.rs:1115:12
+     |
+ 741 | impl Terrain {
+     | ------------ method in this implementation
+...
+1115 |     pub fn apply(&mut self, changes: &Changes) -> AppliedChanges {
+     |            ^^^^^
+
+warning: `hestia-core` (lib) generated 5 warnings
+    Finished `release` profile [optimized] target(s) in 2m 12s
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          9B9C737EBB7512C0054C327CCADE137E60FBD3404CB718C15B3C03C712292260       C:\Users\benni\.gemini\antigrav…
+# Host after: utc=2026-12-12T09:48:27.9895291Z cpuLoadPct=4 exitCode=0

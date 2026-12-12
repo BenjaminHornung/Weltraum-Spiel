@@ -1,0 +1,12 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-12T09:49:47.6026466Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=4
+# Command: node C:/Users/benni/.gemini/antigravity-cli/brain/5747ac53-477e-49d2-a309-d7421e000d99/scratch/smoke_4gb.mjs
+hestia_core.js declaration: new WebAssembly.Memory({initial:20,maximum:65536,shared:true})
+(node:50812) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/benni/.gemini/antigravity-cli/brain/5747ac53-477e-49d2-a309-d7421e000d99/scratch/wasm-4gb/threaded-simd/hestia_core.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\benni\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exports.memory present: true
+initial byteLength: 1376256 maxByteLength: 1376256 (1 MiB) shared: true
+10 steps completed cleanly, step: 10 activeBodies: 0 stateHash: 0df5294f9a6a8fa3
+# Host after: utc=2026-12-12T09:49:49.0542523Z cpuLoadPct=4 exitCode=0
