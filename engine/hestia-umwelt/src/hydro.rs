@@ -6,15 +6,15 @@ const AREA: usize = SIDE * SIDE;
 pub struct Hydro {
     pub water: Water,
     // Derived from the authoritative core blocks. No second copy in a snapshot.
-    solid: Vec<u128>,
+    pub solid: Vec<u128>,
     changed: Vec<usize>,
     pub active_since: Option<u32>,
 }
 
 impl Hydro {
-    pub fn new() -> Self {
+    pub fn new(sea: u16) -> Self {
         Self {
-            water: Water::new(SIDE as u16, SEA),
+            water: Water::new(SIDE as u16, sea),
             solid: vec![0; AREA],
             changed: vec![],
             active_since: None,

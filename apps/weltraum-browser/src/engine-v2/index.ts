@@ -2,6 +2,7 @@ import { createCamera } from "./camera";
 import type { EnvironmentInput, EnvironmentOutput, EnvironmentReport } from "./umwelt/umwelt.worker";
 import { WaterView } from "./umwelt/waterView";
 import { AirView } from "./umwelt/airView";
+import { RainView } from "./umwelt/rainView";
 import { WeatherView,weatherOptions } from "./umwelt/weatherView";
 import { isReferenceScene, referenceScenes } from "./referenceScenes";
 import { clockMs, plannedMinimumTimeScale, type Changes, type EngineEdit, type HaufenCount, type TerrainEdit,
@@ -270,6 +271,7 @@ export async function startEngineV2(params: URLSearchParams) {
     let water: WaterView | undefined;
     let sky: WeatherView | undefined;
     const air = new AirView(params.get("nebel")!=="0",params.get("rauch")!=="0");
+    const rain=lagoon?new RainView():undefined;
     let flowTime = 0;
     let frameNumber = 0, lastPresentedStep = 0, previousFrameAt = 0;
     let previousAnimation: number | undefined;
@@ -277,6 +279,7 @@ export async function startEngineV2(params: URLSearchParams) {
     const skipped = { throttle: 0, gpuBusy: 0, longestRafGapMs: 0 };
 
     async function prepareView() {
+      if(rain) renderer.useRain(rain);
       if (water) renderer.useWater(water);
       if (sky) renderer.useWeather(sky);
       const probeGpuMs: number[] = [];
@@ -285,22 +288,23 @@ export async function startEngineV2(params: URLSearchParams) {
         renderer.updateTerrain(projection);
         for (let index = 0; index < 9 && !failed; index++) {
           const eye = camera.view.eye.clone().addScaledVector(camera.view.right, 0.03 * Math.max(0, index - 3));
-          const frame = renderer.render({ ...camera.view, eye }, { recordGpuTime: true });
+          const frame = renderer.render({ ...camera.view, eye }, { recordGpuTime: true, exportLandMask });
           const [, gpu] = await Promise.all([frame.done, frame.gpu]);
           if (index >= 4 && gpu && Number.isFinite(gpu.frameMs) && gpu.frameMs > 0) probeGpuMs.push(gpu.frameMs);
         }
         if (failed) return;
-        if (probeGpuMs.length === 5) {
-          quality = qualityFromProbe(Math.max(...probeGpuMs));
+      }
+      if(autoQuality){
+          quality = qualityFromProbe(probeGpuMs.length===5?Math.max(...probeGpuMs):Infinity);
           if (quality !== 2) {
             renderer.dispose();
             renderer = await makeRenderer(quality);
             if (water) renderer.useWater(water);
             if (sky) renderer.useWeather(sky);
             renderer.useAir(air);
+            if(rain) renderer.useRain(rain);
             projection.invalidate();
           }
-        }
       }
       root.dataset.qualitaet = String(quality);
       if (measurement) {
@@ -330,18 +334,24 @@ export async function startEngineV2(params: URLSearchParams) {
       environment.onmessage = ({ data }: MessageEvent<EnvironmentOutput>) => {
         if (data.type === "error") fail(data.message);
         else if (data.type === "report") {
-          const { surfaces, clouds, outside, gas, ...report } = data;
+          const { surfaces, clouds, outside, gas, films, wind, ...report } = data;
+          if(rain && params.get("pflanzenwind")!=="0"){
+            rain.tick=report.tick;
+            if(wind)rain.wind=wind;
+          }
+          rain?.update(films);
           air.update(report.weather.values[3],outside,gas,report.air.balance);
           if(!report.tick) renderer.useAir(air);
           if (lagoon && params.get("himmel") !== "0")
-            (sky ??= new WeatherView(params.get("wolken") !== "0",siteSeed ?? 17845293)).update(report.weather,clouds);
+            (sky ??= new WeatherView(params.get("wolken") !== "0",siteSeed ?? 17845293,params)).update(report.weather,clouds);
+          sky?.storm(report.tick,report.weather.values,params.get("blitz")==="0"?[]:report.lightning);
           measurement?.umwelt?.push(report);
-          if (surfaces && params.get("wasser") !== "0") (water ??= new WaterView()).update(surfaces);
+          if (surfaces && site?.water && params.get("wasser") !== "0") (water ??= new WaterView()).update(surfaces);
           if (report.water.columns && report.tick && params.get("stroemung") !== "0") flowTime += 1 / 60;
           if (report.tick === 0 && lagoon) void prepareView().catch(error => fail(String(error)));
         }
       };
-      environment.postMessage({ type: "init", site: domain, seed: siteSeed ?? 17845293, weather:weatherOptions(params,domain) } satisfies EnvironmentInput);
+      environment.postMessage({ type: "init", site: domain, seed: siteSeed ?? 17845293, weather:weatherOptions(params,domain),canopy:renderer.interception() } satisfies EnvironmentInput);
     }
 
     function receive({ data }: MessageEvent<WorkerUpdate>) {

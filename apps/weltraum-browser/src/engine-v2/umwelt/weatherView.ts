@@ -29,12 +29,24 @@ export function weatherOptions(params:URLSearchParams,site:number) {
 export type WeatherReport={time:number; values:number[]};
 export class WeatherView {
   readonly sky=new Uint8Array(64*64*4);
-  readonly state=new Float32Array(12);
+  readonly state=new Float32Array(24);
+  private lastStrike=-100;
   revision=0;
   minute=-1;
   sun=[0,1,0];
   private lastTime?:number;
-  constructor(private readonly layer:boolean,private readonly seed:number) {}
+  constructor(private readonly layer:boolean,private readonly seed:number,params:URLSearchParams) {
+    this.state.set(["naesse","schnee","niederschlag","wellen"].map(k=>Number(params.get(k)!=="0")),20);
+  }
+  storm(tick:number,v:number[],event:number[]){
+    this.state.set([v[4]*.01,v[5]*.01,v[7],tick/60],12);
+    if(event.length){
+      this.lastStrike=event[0];
+      this.state.set([(event[1]+.5)*.125,event[2]*.125,(event[3]+.5)*.125],16);
+    }
+    const age=tick-this.lastStrike;
+    this.state[19]=age<=10?Math.exp(-age*.32)+(age===5?.42:0):0;
+  }
   update({time,values:v}:WeatherReport,clouds?:Int32Array) {
     if(clouds) {
       for(let i=0;i<clouds.length;i+=4) {

@@ -312,6 +312,22 @@ impl Water {
 
     /// Inject water into the free interval containing y. Excess is conserved
     /// as a movable displacement spill. Panics when (x,z,y) is not open.
+    pub(crate) fn rain(&mut self, x: u16, z: u16, y: u16, amount: u64) {
+        // A proven, full constant-head pipe already reaches the sea. Apply
+        // its small incoming flux and equal discharge without waking neighbours.
+        if amount <= u64::from(CELL) / 4
+            && self.columns[self.index(x, z)].spans.iter().any(|s| {
+                s.lo <= y
+                    && y < s.hi
+                    && s.ocean == self.generation
+                    && s.amount == sea_target(*s, self.sea)
+            })
+        {
+            self.add_boundary_delta(-i128::from(amount));
+        } else {
+            self.add(x, z, y, amount);
+        }
+    }
     pub fn add(&mut self, x: u16, z: u16, y: u16, amount: u64) {
         if amount == 0 {
             return;

@@ -14,7 +14,7 @@ export function requestedLagoonQuality(value: string | null): LagoonQuality | un
 // Leave frame time for presentation and CPU work. A move to full-resolution
 // lighting also needs margin over the measured cost of the balanced profile.
 export function qualityFromProbe(longestGpuMs: number): LagoonQuality {
-  if (longestGpuMs <= 6) return 3;
-  if (longestGpuMs > 12) return 1;
+  if (!Number.isFinite(longestGpuMs) || longestGpuMs<=0 || longestGpuMs>6) return 1;
+  if (longestGpuMs <= 3.5) return 3;
   return 2;
 }

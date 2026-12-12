@@ -14,6 +14,7 @@ import { landscapeShader } from "./lagoonShaders";
 import type { WaterView } from "./umwelt/waterView";
 import { airShader,type AirView } from "./umwelt/airView";
 import type { WeatherView } from "./umwelt/weatherView";
+import type { RainView } from "./umwelt/rainView";
 import { terrainSite, type TerrainSiteId } from "./terrains/sites";
 import { createLandscapeShadows } from "./landscapeShadows";
 import { createPlantLayer } from "./plantLayer";
@@ -155,7 +156,11 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     size:lagoon||cityColors?[128,32,128]:[1,1,1],format:"rgba8unorm",usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
   let weather:WeatherView|undefined;
   let lastMinute=-1,cloudRevision=-1;
-  const skyState=lagoon && uniform(48);
+  const skyState=lagoon && uniform(96);
+  let rainView:RainView|undefined;
+  let rainRevision=-1,plantRevision=0;
+  const films=lagoon && device.createTexture({label:"Wet surfaces",size:[512,512],format:"rgba32uint",
+    usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
   const cloudMap=lagoon && device.createTexture({label:"Weather columns",size:[64,64],format:"rgba8unorm",
     usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING});
   const atlas = lagoon?.appearance.groundSurface === "materials" ? lagoon.materialAtlas : undefined;
@@ -206,6 +211,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
         { binding:18, visibility:GPUShaderStage.FRAGMENT, texture:{sampleType:"uint" as const} },
         { binding:19, visibility:GPUShaderStage.FRAGMENT, texture:{sampleType:"float" as const} },
         { binding:20, visibility:GPUShaderStage.FRAGMENT, buffer:{} },
+        { binding:22, visibility:GPUShaderStage.FRAGMENT,texture:{sampleType:"uint" as const} },
       ] : []),
       { binding: 3, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: "uint" } },
       { binding:21, visibility:GPUShaderStage.FRAGMENT, texture:{sampleType:"float",viewDimension:"3d"} },
@@ -216,7 +222,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   });
   const lightLayout = device.createPipelineLayout({ bindGroupLayouts: [lightingLayout] });
   const module = device.createShaderModule({ label: cityColors ? "Stadtblock" : lagoon ? site.title : "Sprengplatz",
-    code: lagoon ? sprengplatzShader + (atlas ? terrainMaterialShader(atlas) : "") + landscapeShader(lagoon.appearance, reduced)
+    code: lagoon ? sprengplatzShader + (atlas ? terrainMaterialShader(atlas) : "") + landscapeShader(lagoon.appearance, reduced,quality)
       + (measure ? plantVisibilityShader + (atlas ? blockMaterialProbeShader : groundMaterialProbeShader) : "")
       : cityColors ? createMeshShader(cityColorWGSL,airShader(false,reduced)) : sprengplatzShader });
   const messages = (await module.getCompilationInfo()).messages.filter(message => message.type === "error");
@@ -497,7 +503,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
           ...(lagoon ? [{ binding:11, resource:lagoon.sky.view }, { binding:12, resource:lagoon.sky.sampler },
             { binding:13, resource:lagoon.canopy.view },{binding:14,resource:shadows!.view},
             {binding:15,resource:shadows!.sampler}, {binding:18,resource:waterTexture!.createView()},
-            {binding:19,resource:cloudMap!.createView()},{binding:20,resource:{buffer:skyState!}}] : []),
+            {binding:19,resource:cloudMap!.createView()},{binding:20,resource:{buffer:skyState!}},
+            {binding:22,resource:films!.createView()}] : []),
           { binding: 8, resource: half ? previous.position.view : dummy.view },
           { binding: 9, resource: half ? previous.normal.view : dummy.view },
         ],
@@ -535,6 +542,14 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
     resize(width, height);
     const index = frameIndex % 2;
     const newSun=weather && lastMinute!==weather.minute ? weather.sun : undefined;
+    if(rainView?.wind && lagoon?.movePlants(rainView.tick,rainView.wind)){
+      plantRevision++;
+      coreShadowDirty=true;
+    }
+    if(rainView && rainRevision!==rainView.revision){
+      device.queue.writeTexture({texture:films!},rainView.pixels,{bytesPerRow:8192},[512,512]);
+      rainRevision=rainView.revision;
+    }
     if(weather) {
       if(newSun) {
         lastMinute=weather.minute;
@@ -593,7 +608,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       }, ...timestamps(rasterStamp),
     });
     drawScene(geometryPass);
-    const viewKey=plantLayer ? [...view.eye,...view.forward,...view.right,...view.up,view.tangent,width,height].join(",") : "";
+    const viewKey=plantLayer ? [...view.eye,...view.forward,...view.right,...view.up,view.tangent,width,height,plantRevision].join(",") : "";
     if (lagoon && farGroup && !plantLayer?.canReuseView(viewKey)) {
       geometryPass.setBindGroup(1, farGroup);
       lagoon.drawFar(geometryPass, view, width/height);
@@ -724,6 +739,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   return {
     adapterInfo, render, repeatPresent, updateTerrain, updateBodies, updatePoses, addParticles: particles.add,
     useWeather(view: WeatherView) {weather=view;},
+    interception:()=>lagoon?.interception(),
+    useRain(view:RainView){rainView=view;},
     useAir(view: AirView) {airView=view;},
     useWater(view: WaterView) {
       if (!waterTexture || !site.water) throw Error("Wasser ohne Küstenstandort");
@@ -749,7 +766,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       for(const item of terrain.values()) bytes+=item.buffer.size;
       for(const item of bodies.values()) bytes+=item.mesh.buffer.size+item.object.size+(item.materials?.size??0);
       for(const entry of voxelLighting.bindings()) bytes+=entry.resource.buffer.size;
-      return { ...lagoon.stats, quality, gpuBytes:bytes+16*waterSize**2+16432+128*32*128*4+shadows!.bytes+(plantLayer?.bytes??0)+(materialGpu?.bytes??0), visibleTerrainMeters, plantVisibility, groundMaterials,
+      return { ...lagoon.stats, quality, gpuBytes:bytes+16*waterSize**2+16480+512*512*16+128*32*128*4+shadows!.bytes+(plantLayer?.bytes??0)+(materialGpu?.bytes??0), visibleTerrainMeters, plantVisibility, groundMaterials,
         shadowResolution:shadows!.size, staticShadowGpuMs:shadows!.staticGpuMs, lightStride, ambientDirections:reduced ? 4 : 8 };
     },
     canRender: () => inFlight < queueLimit,

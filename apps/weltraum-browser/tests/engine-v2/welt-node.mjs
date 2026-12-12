@@ -11,7 +11,7 @@ const source = World.heightfield(BigInt(lagoonDefaultSeed), encodeLagoonTerrain(
 const world = new Environment(1, lagoonDefaultSeed);
 const resumed = new Environment(1, lagoonDefaultSeed);
 const timings = [], samples = [], flow = [];
-let lastVolume, lastBoundary;
+let lastVolume, lastBoundary,lastRunoff;
 const center = 90 + 512 * 331;
 const solid = new Uint16Array(8);
 let level = 0;
@@ -39,7 +39,9 @@ try {
       if (water[i] === center) level = 32 - Math.clz32(water[i+1]);
     }
     const volume=Number(world.water_volume()), boundary=Number(world.water_boundary());
-    if (tick) assert.equal(volume-lastVolume, boundary-lastBoundary);
+    const runoff=Number(world.runoff());
+    if (tick) assert.equal(volume-lastVolume, boundary-lastBoundary+runoff-lastRunoff);
+    lastRunoff=runoff;
     lastVolume=volume; lastBoundary=boundary;
     if (tick) {
       timings.push(ms);

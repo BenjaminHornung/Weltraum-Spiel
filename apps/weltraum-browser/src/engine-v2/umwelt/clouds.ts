@@ -2,7 +2,7 @@
 // field from terrain receivers for direct-light transmission.
 export function cloudShader(reduced:boolean) {
   return /* wgsl */ `
-struct Atmosphere { motion:vec4f, weather:vec4f, light:vec4f }
+struct Atmosphere { motion:vec4f, weather:vec4f, light:vec4f, wind:vec4f, strike:vec4f, effects:vec4f }
 @group(0) @binding(19) var skyGrid:texture_2d<f32>;
 @group(0) @binding(20) var<uniform> air:Atmosphere;
 fn weatherAt(xz:vec2f)->vec4f {
@@ -33,7 +33,11 @@ fn skyWeather(ray:vec3f)->vec3f {
   let blue=mix(vec3f(.09,.37,.82),vec3f(.24,.42,.71),warmth);
   let gradient=mix(horizon,blue,smoothstep(.01,.29,ray.y));
   let glow=(pow(sun,18.)*.64+pow(sun,750.)*1.1+smoothstep(.99992,.99998,sun)*6.);
-  let sky=mix(vec3f(.007,.013,.039),gradient+glow*vec3f(1.1,.84,.48),day);
+  let storm=max(smoothstep(.03,.33,air.weather.w),smoothstep(.59,.87,air.weather.x)*.83);
+  let deck=ray.xz/max(.09,ray.y+.09)*2.1-air.motion.xy*.002;
+  let mass=.57*mineralNoise(deck)+.27*mineralNoise(deck*3.1)+.16*mineralNoise(deck*11.);
+  let low=mix(vec3f(.085,.124,.18),vec3f(.51,.58,.64),smoothstep(.15,.83,mass));
+  let sky=mix(vec3f(.007,.013,.039),mix(gradient+glow*vec3f(1.1,.84,.48),low,storm),day);
   if(air.motion.w<.5 || ray.y<=.012){return sky;}
   let slope=ray.xz/max(.03,ray.y);
   let start=frame.eye.xz+slope*(air.motion.z-frame.eye.y);
@@ -59,17 +63,18 @@ fn skyWeather(ray:vec3f)->vec3f {
     let incidence=.38+.63*h+.39*(1.-bank)+.53*pow(sun,8.);
     let shade=mix(vec3f(.37,.48,.65),vec3f(1.38,1.42,1.46),smoothstep(.39,1.03,incidence));
     let cloud=mix(vec3f(.014,.019,.032),shade*mix(vec3f(1.),vec3f(1.58,.95,.62),warmth),day);
-    scattering+=transmission*(1.-tr)*cloud*(1.-.7*column.a-.32*column.b);
+    scattering+=transmission*(1.-tr)*cloud*(1.-.64*column.a-.31*column.b+air.strike.w*1.4);
     transmission*=tr;
     if(transmission<.008){break;}
   }
-  return mix(sky,scattering+transmission*sky,fade);
+  let depth=mix(1.,.51+.65*mass,storm);
+  return mix(sky,scattering*depth+transmission*sky,fade);
 }
 fn ambientWeather()->vec3f {
   if(air.light.z<.5){return vec3f(1);}
   let warmth=air.light.y*(1.-smoothstep(.22,.96,frame.up.w));
   return mix(vec3f(.06,.095,.16),mix(vec3f(1),vec3f(.95,.74,.66),warmth),air.light.x)
-     *(1.-.35*air.weather.z);
+     *(1.-.35*air.weather.z-.28*smoothstep(.04,.31,air.weather.w));
 }
 `;
 }

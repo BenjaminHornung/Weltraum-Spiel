@@ -43,7 +43,7 @@ fn airPath(color:vec3f,ray:vec3f,distance:f32)->vec3f {
   let span=end-begin;
   var sum=vec3f(0);
   var through=1.;
-  let count=clamp(i32(ceil(span*2.)),1,${reduced?14:38});
+  let count=clamp(i32(ceil(span*2.)),1,${reduced?8:28});
   let ds=span/f32(count);
   if(ds>0.){
     for(var i=0;i<count;i++){
@@ -57,7 +57,7 @@ fn airPath(color:vec3f,ray:vec3f,distance:f32)->vec3f {
       let extinction=mist+soot+dust;
       if(extinction<.000001){continue;}
       let tr=exp(-extinction*ds);
-      let direct=${landscape?"sunVisibility(p,vec3f(0,1,0))*air.light.x":"gas.r"};
+      let direct=${landscape&&!reduced?"sunVisibility(p,vec3f(0,1,0))*air.light.x":"gas.r"};
       let ambient=${landscape&&!reduced?"select(.37,1.,columnTop(p.xz,0)<p.y+.25)":"gas.r"};
       let shade=.56*ambient+direct*(.28+.28*forward);
       let source=(mist*scatter+soot*light*vec3f(.19,.21,.23)+dust*light*vec3f(.7,.54,.36))/extinction;

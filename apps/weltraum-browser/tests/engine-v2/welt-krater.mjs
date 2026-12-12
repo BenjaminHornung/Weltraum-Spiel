@@ -147,7 +147,7 @@ try {
   const a=data.umwelt?.[0].water;
   for (const [i,r] of (data.umwelt??[]).entries()) {
     assert.equal(r.tick,i);
-    assert.equal(r.water.volume-a.volume,r.water.boundary-a.boundary);
+    assert.equal(r.water.volume-a.volume,r.water.boundary-a.boundary+r.runoff);
     if(i) assert(r.work<=65536);
   }
   const moving=data.umwelt?.filter(r=>r.tick>=tick && r.water.work)??[];

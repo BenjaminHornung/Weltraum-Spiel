@@ -1,5 +1,6 @@
 // World-space cascades per solar minute. Projecting onto y=0 keeps both
 // the camera pass and the shadow caster pass in the same metre coordinates.
+import { windPosition } from "./umwelt/windPlants";
 const spans = [160, 640, 3584];
 const localSpan = 160;
 const mapCenter = 32;
@@ -83,7 +84,7 @@ fn landscapeAmbient(p:vec3f,n:vec3f,ledgeWeight:f32) -> f32 {
 
 export async function createLandscapeShadows(device: GPUDevice, size: number, sun: readonly number[],
   geometryLayout: GPUVertexBufferLayout[], plantLayout: GPUVertexBufferLayout[], timed: boolean,
-  drawStatic: (pass: GPURenderPassEncoder, plants: boolean) => void) {
+  drawStatic: (pass: GPURenderPassEncoder, plants: boolean, local?:boolean) => void) {
   const texture = device.createTexture({label:"Landscape sun and sky occluders",size:[size,size,8],
     format:"depth24plus",usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING});
   const shader = device.createShaderModule({code:shadowCoordinates + /* wgsl */ `
@@ -101,8 +102,9 @@ fn project(p:vec3f)->vec4f {
   var p=o.xyz; p[(axis+1u)%3u]+=uv.x;p[(axis+2u)%3u]+=uv.y;
   return project(p);
 }
+${windPosition}
 @vertex fn plantDepth(@location(0) local:vec4f,@location(1) origin:vec4f,@location(2) rot:vec2f)->@builtin(position) vec4f {
-  return project(origin.xyz+origin.w*vec3f(rot.x*local.x-rot.y*local.z,local.y,rot.y*local.x+rot.x*local.z));
+  return project(plantPoint(local,origin,rot));
 }`});
   const layout=device.createBindGroupLayout({entries:[{binding:0,visibility:GPUShaderStage.VERTEX,buffer:{}}]});
   const pipeLayout=device.createPipelineLayout({bindGroupLayouts:[layout]});
@@ -148,7 +150,8 @@ fn project(p:vec3f)->vec4f {
       }
       for(const layer of [3,7]){
         const stamps=query && !(direction && layer===3)?{querySet:query,...(layer===3?{beginningOfPassWriteIndex:0}:{endOfPassWriteIndex:1})}:undefined;
-        const pass=begin(encoder,layer,stamps);draw(pass);pass.end();
+        const pass=begin(encoder,layer,stamps);draw(pass);
+        pass.setPipeline(plantPipeline);drawStatic(pass,true,true);pass.end();
       }
     }};
 }

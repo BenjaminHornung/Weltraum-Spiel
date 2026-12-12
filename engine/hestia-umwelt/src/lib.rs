@@ -4,6 +4,8 @@ mod climate;
 pub mod commands;
 mod gas;
 mod hydro;
+mod rain;
+pub mod rays;
 pub mod water;
 pub mod weather;
 use hydro::Hydro;
@@ -12,7 +14,7 @@ use std::collections::{BTreeMap, VecDeque};
 use wasm_bindgen::prelude::*;
 
 pub const CELL: u32 = 16_711_680;
-const MAGIC: &[u8; 8] = b"HENV0004";
+const MAGIC: &[u8; 8] = b"HENV0005";
 const BUDGET: u32 = 65_536;
 type Key = [i32; 3];
 
@@ -90,6 +92,7 @@ pub struct Environment {
     water_work: u32,
     climate: climate::Climate,
     air: atmos::Atmos,
+    rain: rain::Rain,
 }
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
@@ -104,7 +107,8 @@ impl Environment {
             pending: VecDeque::new(),
             occupied: 0,
             work: 0,
-            hydro: (site == 1).then(Hydro::new),
+            hydro: Some(Hydro::new(if site == 1 { hydro::SEA } else { 0 })),
+            rain: rain::Rain::new(),
             water_work: 0,
             climate: climate::Climate::new(seed, site),
             air: atmos::Atmos::new(),
@@ -183,7 +187,7 @@ impl Environment {
             });
         }
         // Reserve flow and air visits before accepting the next block.
-        let edits = BUDGET - 8192 - 16384 - 8192;
+        let edits = BUDGET - 8192 - 16384 - 8192 - 16384;
         while let Some(item) = self.pending.front() {
             let mut cost = item.bytes.len() as u32;
             if self.hydro.is_some() && cost == 512 {
@@ -225,6 +229,12 @@ impl Environment {
         if let Some(h) = &mut self.hydro {
             self.water_work = h.advance(tick, 8_192.min(BUDGET.saturating_sub(self.work)))?;
             self.work += self.water_work;
+            self.work += self.rain.advance(h, tick, self.climate.local, self.seed)?;
+            if h.water.volume() as i128
+                != i128::from(h.water.boundary()) + i128::from(self.rain.runoff)
+            {
+                return Err("water transfer error".into());
+            }
         }
         self.work += self.air.advance(tick, self.climate.local);
         self.tick = Some(tick);
@@ -257,6 +267,29 @@ impl Environment {
     pub fn pulse_age(&self) -> u32 {
         self.air.gas.age(self.tick.unwrap_or_default())
     }
+    pub fn canopy(&mut self, cells: &[u32]) -> Result<(), String> {
+        if self.tick.is_some() {
+            return Err("canopy after step zero".into());
+        }
+        self.rain.canopy(cells)
+    }
+    pub fn runoff(&self) -> u64 {
+        self.rain.runoff
+    }
+    pub fn precipitation(&self) -> Vec<u64> {
+        self.rain
+            .ledger
+            .iter()
+            .chain(std::iter::once(&self.rain.fraction))
+            .flat_map(|&v| [v as u64, (v >> 64) as u64])
+            .collect()
+    }
+    pub fn films(&mut self) -> Vec<u32> {
+        std::mem::take(&mut self.rain.changes)
+    }
+    pub fn lightning(&self) -> Vec<u32> {
+        self.rain.strike.clone()
+    }
     pub fn open_air(&self) -> Vec<u8> {
         if self.air.publish {
             self.air.map.open_mask()
@@ -266,6 +299,19 @@ impl Environment {
     }
     pub fn wind(&self, x: u16, y: u16, z: u16) -> Vec<i32> {
         self.air.map.wind(x, y, z).to_vec()
+    }
+    pub fn plant_wind(&self) -> Vec<i16> {
+        let mut field = Vec::with_capacity(4096);
+        for y in [12, 22] {
+            for z in 0..32 {
+                for x in 0..32 {
+                    for v in self.air.map.wind(4 * x + 2, y, 4 * z + 2) {
+                        field.push(v.clamp(-32767, 32767) as i16);
+                    }
+                }
+            }
+        }
+        field
     }
     pub fn air_work(&self) -> u32 {
         self.air.work
@@ -342,6 +388,7 @@ impl Environment {
             data(&mut out, &c.bytes);
         }
         self.air.save(&mut out);
+        self.rain.save(&mut out, true);
         if let Some(h) = &self.hydro {
             put(&mut out, h.active_since.unwrap_or(0));
             out.extend(h.water.save());
@@ -378,6 +425,7 @@ impl Environment {
         put(&mut out, self.air.since.unwrap_or(0));
         out.extend(self.air.map.fingerprint().to_le_bytes());
         self.air.gas.save(&mut out);
+        self.rain.save(&mut out, false);
         if let Some(h) = &self.hydro {
             put(&mut out, h.active_since.unwrap_or(0));
             out.extend(h.water.fingerprint().to_le_bytes());
@@ -431,6 +479,7 @@ impl Environment {
             });
         }
         state.air.load(&mut r, tick)?;
+        state.rain.load(&mut r)?;
         if let Some(h) = &mut state.hydro {
             for (&key, block) in &state.blocks {
                 h.change(key, &[], &block.bits, true);
@@ -441,7 +490,12 @@ impl Environment {
             }
             h.active_since = (start != 0).then_some(start);
             h.water = water::Water::load(r.0)?;
-            if h.water.dimensions() != (hydro::SIDE as u16, hydro::SEA) {
+            if h.water.dimensions()
+                != (
+                    hydro::SIDE as u16,
+                    if state.site == 1 { hydro::SEA } else { 0 },
+                )
+            {
                 return Err("wrong water domain".into());
             }
         } else if !r.0.is_empty() {
@@ -493,8 +547,8 @@ mod tests {
         a.step(1, &keys, &vec![0; 160 * 512], &[], &[], &[])
             .unwrap();
         assert!(a.work() <= BUDGET);
-        assert_eq!((a.pending(), a.occupied()), (101, 101 * 4096));
-        assert_eq!(a.aerosol_balance()[4], 59 * 4096);
+        assert_eq!((a.pending(), a.occupied()), (151, 151 * 4096));
+        assert_eq!(a.aerosol_balance()[4], 9 * 4096);
         let mut b = Environment::new(3, 19);
         let mut saved = a.save().unwrap();
         b.load(&saved).unwrap();
@@ -508,8 +562,11 @@ mod tests {
             world
                 .step(2, &[-1, 0, 0], &[1; 512], &[-1, 0, 0], &[0, 1], &[7])
                 .unwrap();
-            assert_eq!(world.occupied(), 42 * 4096);
-            world.step(3, &[], &[], &[], &[], &[]).unwrap();
+            assert_eq!(world.occupied(), 142 * 4096);
+            for tick in 3..=18 {
+                world.step(tick, &[], &[], &[], &[], &[]).unwrap();
+                assert!(world.work() <= BUDGET);
+            }
             assert_eq!(world.occupied(), 512);
         }
         assert_eq!(a.save(), b.save());

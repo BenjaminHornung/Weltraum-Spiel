@@ -11,7 +11,7 @@ const url = new URLSearchParams(query);
 url.set("measure","1");
 url.set("simd","1");
 url.set("kernThreads","6");
-url.set("qualitaet","3");
+if(!url.has("qualitaet"))url.set("qualitaet","3");
 url.set("landmaske","1");
 await mkdir(out, { recursive:true });
 const server = await createServer({ server: { host:"127.0.0.1", port:0, watch:null, hmr:false },
@@ -27,16 +27,19 @@ try {
     await page.goto("http://127.0.0.1:"+server.httpServer.address().port+"/?"+url);
     await page.bringToFront();
     await page.waitForFunction(() => window.__engineV2?.fatal || window.__engineV2?.frames.length >= 130, null, {timeout:120000});
-    if (scale === 1 && url.get("umwelt") === "1") {
+    if (url.get("umwelt") === "1") {
       await page.waitForFunction(() => window.__engineV2?.fatal || window.__engineV2?.umwelt?.length >= 601, null, {timeout:60000});
     }
-    const result = await page.evaluate(() => {
+    const until = Number(url.get("bildschritt") ?? 600);
+    if(until>600) await page.waitForFunction(t=>window.__engineV2?.umwelt?.length>t,until,{timeout:60000});
+    const result = await page.evaluate(until => {
       const {fatal, adapter, core, cameraPosition, frames, steps, umwelt} = window.__engineV2;
       const canvas = document.querySelector("canvas");
-      return {fatal, adapter, core, cameraPosition, size:[canvas.width,canvas.height],
+      const {quality,lagoon}=window.__engineV2;
+      return {fatal, adapter, core, cameraPosition,quality,baseFaces:lagoon?.baseFaces,windFaces:lagoon?.windFaces,gpuBytes:lagoon?.gpuBytes,size:[canvas.width,canvas.height],
         visible:document.visibilityState, focused:document.hasFocus(), lastStep:steps.at(-1)?.report.step,
-        samples:frames.slice(20,120).map(f=>f.gpu), umwelt:umwelt?.slice(0,601)};
-    });
+        samples:frames.slice(20,120).map(f=>f.gpu), umwelt:umwelt?.slice(0,until+1)};
+    },until);
     assert(!result.fatal,result.fatal);
     assert.equal(result.visible,"visible");
     assert.equal(result.adapter.device.toLowerCase(),"0x744c");
@@ -48,7 +51,7 @@ try {
       assert.equal(times.length,100);
       console.log(result.adapter.description,result.size,"p95",times[94],"max",times.at(-1),result.umwelt?.at(-1));
       if (url.get("umwelt") === "1") {
-        assert.equal(result.umwelt.length,601);
+        assert.equal(result.umwelt.length,until+1);
         result.umwelt.forEach(({tick},i)=>assert.equal(tick,i));
       }
       await writeFile(path.join(out,"messung.json"),JSON.stringify({host,chrome:browser.version(),query:url.toString(),
