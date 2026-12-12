@@ -114,6 +114,7 @@ pub(crate) struct DepositSearch {
     emergency_dx: i64,
     emergency_z_side: u8,
     emergency_started: bool,
+    emergency_phase: u8,
     fixed_revision: u64,
     fixed_initialized: bool,
     fixed_check: Option<FixedCheck>,
@@ -177,6 +178,7 @@ impl DepositSearch {
             emergency_dx: 0,
             emergency_z_side: 0,
             emergency_started: false,
+            emergency_phase: 0,
             fixed_revision: 0,
             fixed_initialized: false,
             fixed_check: None,
@@ -229,8 +231,12 @@ impl DepositSearch {
     }
 
     fn next_emergency_cell(&mut self, start: Cell, floor_y: i32) -> Option<Cell> {
+        const LOCAL_MANHATTAN_MAX: u64 = 2;
+        const VERTICAL_ESCAPE_MAX_DY: i64 = 256;
+
         if !self.emergency_started {
             self.emergency_started = true;
+            self.emergency_phase = 0;
             self.emergency_distance = 0;
             self.emergency_dy = 0;
             self.emergency_dx = 0;
@@ -240,10 +246,37 @@ impl DepositSearch {
         let floor_y = i64::from(floor_y);
         let vertical_space = origin_y.saturating_sub(floor_y).max(0);
         loop {
+            if self.emergency_phase == 1 {
+                if self.emergency_dy <= VERTICAL_ESCAPE_MAX_DY {
+                    let dy = self.emergency_dy;
+                    self.emergency_dy += 1;
+                    if let Some(y) = origin_y.checked_add(dy)
+                        && y >= floor_y
+                        && [origin_x, y, origin_z]
+                            .into_iter()
+                            .all(|coordinate| i32::try_from(coordinate).is_ok())
+                    {
+                        return Some(Cell([origin_x as i32, y as i32, origin_z as i32]));
+                    }
+                    continue;
+                }
+                self.emergency_phase = 2;
+                self.emergency_distance = LOCAL_MANHATTAN_MAX + 1;
+                let next_distance = i64::try_from(self.emergency_distance).ok()?;
+                self.emergency_dy = -next_distance.min(vertical_space);
+                self.emergency_dx = -(next_distance - self.emergency_dy.abs());
+                self.emergency_z_side = 0;
+                continue;
+            }
             let distance = i64::try_from(self.emergency_distance).ok()?;
             let min_dy = -distance.min(vertical_space);
             if self.emergency_dy < min_dy || self.emergency_dy > distance {
                 if self.emergency_dy > distance {
+                    if self.emergency_phase == 0 && self.emergency_distance >= LOCAL_MANHATTAN_MAX {
+                        self.emergency_phase = 1;
+                        self.emergency_dy = (LOCAL_MANHATTAN_MAX + 1) as i64;
+                        continue;
+                    }
                     self.emergency_distance = self.emergency_distance.checked_add(1)?;
                     let next_distance = i64::try_from(self.emergency_distance).ok()?;
                     self.emergency_dy = -next_distance.min(vertical_space);
@@ -276,6 +309,14 @@ impl DepositSearch {
                 self.emergency_z_side = 0;
                 self.emergency_dx += 1;
             }
+            if self.emergency_phase == 2
+                && x_offset == 0
+                && z_offset == 0
+                && dy >= (LOCAL_MANHATTAN_MAX + 1) as i64
+                && dy <= VERTICAL_ESCAPE_MAX_DY
+            {
+                continue;
+            }
             let candidate = [origin_x + x_offset, origin_y + dy, origin_z + z_offset];
             if candidate[1] >= floor_y
                 && candidate.iter().all(|coordinate| i32::try_from(*coordinate).is_ok())
@@ -291,6 +332,7 @@ impl DepositSearch {
         self.emergency_dx = 0;
         self.emergency_z_side = 0;
         self.emergency_started = false;
+        self.emergency_phase = 0;
     }
 
     pub(crate) fn preview(origin: Cell, floor_y: i32) -> Self {
@@ -439,6 +481,7 @@ impl DepositSearch {
             self.emergency_dx,
             self.emergency_z_side,
             self.emergency_started,
+            self.emergency_phase,
         ));
         hash.value(&(
             self.search_started,

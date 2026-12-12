@@ -977,3 +977,20 @@ fn landing_scan_drops_straight_down_from_midair_without_bfs() {
     assert!(spent <= 40, "expected <= 40 units, spent {spent}");
     assert_eq!(search.take_search_work().1, 0);
 }
+
+#[test]
+fn deeply_buried_emergency_deposit_escapes_vertically_without_cubic_scan() {
+    let mut ground = Ground::default();
+    let solid = |Cell([x, y, z]): Cell| {
+        (-15..=15).contains(&x) && (0..=15).contains(&y) && (-15..=15).contains(&z)
+    };
+    let mut search = DepositSearch::new(Cell([0, 2, 0]));
+    let mut budget = 64;
+    let placement = ground
+        .deposit(&mut search, SAND, 0, solid, |_| false, 120, slope(SAND), &mut budget)
+        .expect("deeply buried packet should escape up the column within 64 units");
+    assert!(placement.fallback);
+    assert_eq!(placement.cell, Cell([0, 16, 0]));
+    assert!(64 - budget <= 64);
+    assert_eq!(ground.material(Cell([0, 16, 0])), Some(SAND));
+}
