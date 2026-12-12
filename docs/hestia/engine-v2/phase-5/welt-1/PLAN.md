@@ -18,7 +18,7 @@ Die Umwelt folgt je 64-m-Bereich dem abgeschlossenen Schritt des Rechenkerns. Gr
 - [x] 1 Bildgrundlage und Küste mit den Farb- und Kontrastmaßen der Vorlage prüfen. H scheitert am Kontrast.
 - [x] 2 Krater, Becken, Überhang und Verdrängung durch feste Zellen geprüft. Lose Mengen fehlen in der Eingabe. F verfehlt.
 - [x] 3 Wetter über 30 Tage und Tageszeit im Browser geprüft. Zwei Einzelwerte außerhalb des Regenbands.
-- [ ] 4 Luft an sechs Windorten, Wand, Ecke und Nebel prüfen.
+- [x] 4 Luft an sechs Windlinien, Wand, Ecke und Nebel geprüft. Kartenwechsel dauert 1.694 Schritte.
 - [ ] 5 Nässe, Schnee, Gewitter und Pflanzenwind bei Windwechsel und Abriss prüfen.
 - [ ] 6 Wüste als zweiten Landschaftsstandort prüfen.
 - [ ] 7 Kopplungsvertrag mit Prüffällen. A bis N über die Endfassung wiederholen.
