@@ -1342,14 +1342,18 @@ impl Ground {
                 search.landing_cursor = Some(Cell([cell.0[0], next_y, cell.0[2]]));
                 continue;
             }
-            let supported = if cell.0[1] == floor_y {
-                self.floor_supported(cell.0[0], cell.0[2], floor_y, solid, body_occupied)
-            } else {
-                let below = Cell([cell.0[0], cell.0[1] - 1, cell.0[2]]);
-                self.material(below).is_some() || solid(below) || body_occupied(below)
-            };
-            search.landing_cursor = None;
-            return if supported { LandingScan::Found(cell) } else { LandingScan::Unsupported };
+            if cell.0[1] <= floor_y {
+                let supported = cell.0[1] == floor_y
+                    && self.floor_supported(cell.0[0], cell.0[2], floor_y, solid, body_occupied);
+                search.landing_cursor = None;
+                return if supported { LandingScan::Found(cell) } else { LandingScan::Unsupported };
+            }
+            let below = Cell([cell.0[0], cell.0[1] - 1, cell.0[2]]);
+            if self.material(below).is_some() || solid(below) || body_occupied(below) {
+                search.landing_cursor = None;
+                return LandingScan::Found(cell);
+            }
+            search.landing_cursor = Some(below);
         }
         LandingScan::Pending
     }
@@ -1512,6 +1516,7 @@ impl Ground {
                         search.landing_cursor = None;
                         search.landing_path.clear();
                         search.landing_path_digest = 0;
+                        search.support_target = None;
                         search.bfs_candidate = None;
                         search.search_started = false;
                         search.search_units = 0;
@@ -1577,6 +1582,7 @@ impl Ground {
                         search.landing_cursor = None;
                         search.landing_path.clear();
                         search.landing_path_digest = 0;
+                        search.support_target = None;
                         search.search_started = false;
                         search.search_units = 0;
                         Some(DepositPlacement { cell, fallback: false, hops })

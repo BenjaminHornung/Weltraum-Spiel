@@ -375,3 +375,48 @@ fn landed_packet_above_floor_does_not_initialize_one_unit_search_stub() {
     assert_eq!(rubble.search_work.discarded, 0);
     assert_eq!(rubble.search_work.discarded_units, 0);
 }
+
+#[test]
+fn interrupted_deposit_search_resumes_at_front_before_later_packets_invalidate_it() {
+    let mut rubble = Rubble::default();
+    let origin1 = Cell([0, 2, 0]);
+    let origin2 = Cell([20, 2, 20]);
+    // Open only a narrow tunnel along x = 0..=6, y = 2, z = 0 above a solid y <= 1 floor,
+    // and fill x = 0..=5 with settled loose rubble so BFS takes > 6 units to reach [6, 2, 0].
+    for x in 0..=5 {
+        rubble.ground.insert_settled(Cell([x, 2, 0]), STONE);
+    }
+    let solid = |Cell([x, y, z]): Cell| {
+        if y <= 1 {
+            return true;
+        }
+        let in_tunnel = y == 2 && z == 0 && (0..=6).contains(&x);
+        let at_packet2 = Cell([x, y, z]) == origin2;
+        !(in_tunnel || at_packet2)
+    };
+    rubble.queue_deposit(SAND, 1, origin1, 1);
+    rubble.queue_deposit(STONE, 1, origin2, 1);
+
+    let mut placements = Vec::new();
+    let spent = advance(&mut rubble, 2, 6, solid, |change| {
+        if let RubbleChange::Deposited { cell, material_id } = change {
+            placements.push((cell, material_id));
+        }
+    });
+    assert_eq!(spent, 6);
+    assert!(placements.is_empty());
+    assert_eq!(rubble.waiting.items.len(), 2);
+    assert_eq!(
+        rubble.waiting.items[0].0.origin, origin1,
+        "interrupted search must stay at the front of waiting"
+    );
+
+    advance(&mut rubble, 3, 64, solid, |change| {
+        if let RubbleChange::Deposited { cell, material_id } = change {
+            placements.push((cell, material_id));
+        }
+    });
+    assert_eq!(placements, [(Cell([6, 2, 0]), SAND), (origin2, STONE)]);
+    assert_eq!(rubble.search_work.discarded, 0);
+    assert_eq!(rubble.search_work.discarded_units, 0);
+}

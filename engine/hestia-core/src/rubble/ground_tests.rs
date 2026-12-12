@@ -961,3 +961,19 @@ fn stale_packet_after_wait_tries_landing_scan_before_emergency_deposit() {
     assert!(!body_occupied(placement.cell));
     assert_eq!(ground.material(placement.cell), Some(SAND));
 }
+
+#[test]
+fn landing_scan_drops_straight_down_from_midair_without_bfs() {
+    let mut ground = Ground::default();
+    let solid = |Cell([_, y, _]): Cell| y == 0;
+    let mut search = DepositSearch::new(Cell([4, 25, 4]));
+    let mut budget = BUDGET;
+    let placement = ground
+        .deposit(&mut search, SAND, 1, solid, |_| false, 0, slope(SAND), &mut budget)
+        .expect("mid-air landing scan should drop straight to floor support");
+    assert_eq!(placement.cell, Cell([4, 1, 4]));
+    assert!(!placement.fallback);
+    let spent = BUDGET - budget;
+    assert!(spent <= 40, "expected <= 40 units, spent {spent}");
+    assert_eq!(search.take_search_work().1, 0);
+}

@@ -565,11 +565,9 @@ impl Rubble {
             let mut packet = self.waiting.pop().unwrap();
             let previous_revision = self.ground.fixed_search_revision(&packet.search);
             let previous_search_revision = packet.search.observed_changes_revision();
-            let incoming_cells = packet.cargo.cells;
-            // Finish cells in arrival order. A stalled search still yields to
-            // later packets; a large queue must not subdivide a single path
-            // into hundreds of independently invalidated advances.
-            let mut share = (*left).min(2_048);
+            // Finish packets in arrival order instead of rotating interrupted searches
+            // behind later arrivals where subsequent deposits invalidate them.
+            let mut share = *left;
             let offered = share;
             let origin = packet.origin;
             let material_id = packet.cargo.material_id;
@@ -602,7 +600,7 @@ impl Rubble {
             self.waiting_search_revisions.update(previous_search_revision,
                 if packet.cargo.cells == 0 { None } else { packet.search.observed_changes_revision() });
             if packet.cargo.cells != 0 {
-                if share == 0 && packet.cargo.cells < incoming_cells {
+                if share == 0 {
                     self.waiting.push_front(packet);
                 } else {
                     self.waiting.push(packet);
