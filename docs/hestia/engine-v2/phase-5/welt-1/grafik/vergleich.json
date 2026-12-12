@@ -1,0 +1,199 @@
+{
+  "host": {
+    "cpuBeforePercent": 11,
+    "power": "Online",
+    "remote": false,
+    "screens": [
+      {
+        "Name": "AMD Radeon(TM) Graphics",
+        "CurrentRefreshRate": 29,
+        "CurrentHorizontalResolution": 3840,
+        "CurrentVerticalResolution": 2160
+      },
+      {
+        "Name": "AMD Radeon RX 7900 XTX",
+        "CurrentRefreshRate": 240,
+        "CurrentHorizontalResolution": 2560,
+        "CurrentVerticalResolution": 1440
+      }
+    ]
+  },
+  "chrome": "158.0.8127.109",
+  "maskCases": 4098,
+  "variants": [
+    {
+      "query": "engineV2=lagune-zielbild&umwelt=1&wetter=regen&uhr=10.4&measure=1&qualitaet=1&simd=1&kernThreads=0",
+      "shot": "stufe-1.jpg",
+      "quality": {
+        "requested": "1",
+        "effective": 1,
+        "reason": "address",
+        "probeGpuMs": []
+      },
+      "checksum": "ac9fdb2930e232cc",
+      "core": {
+        "simd": true,
+        "requested": "0",
+        "threads": 0,
+        "reason": "address"
+      },
+      "adapter": {
+        "vendor": "amd",
+        "device": "0x744c",
+        "architecture": "rdna-3",
+        "description": "AMD Radeon RX 7900 XTX",
+        "isFallbackAdapter": false,
+        "timestampQuery": true
+      },
+      "frames": 251,
+      "gpuBytes": 193133364,
+      "visibility": "visible"
+    },
+    {
+      "query": "engineV2=lagune-zielbild&umwelt=1&wetter=regen&uhr=10.4&measure=1&qualitaet=2&simd=1&kernThreads=0",
+      "shot": "stufe-2.jpg",
+      "quality": {
+        "requested": "2",
+        "effective": 2,
+        "reason": "address",
+        "probeGpuMs": []
+      },
+      "checksum": "ac9fdb2930e232cc",
+      "core": {
+        "simd": true,
+        "requested": "0",
+        "threads": 0,
+        "reason": "address"
+      },
+      "adapter": {
+        "vendor": "amd",
+        "device": "0x744c",
+        "architecture": "rdna-3",
+        "description": "AMD Radeon RX 7900 XTX",
+        "isFallbackAdapter": false,
+        "timestampQuery": true
+      },
+      "frames": 260,
+      "gpuBytes": 306798996,
+      "visibility": "visible"
+    },
+    {
+      "query": "engineV2=lagune-zielbild&umwelt=1&wetter=regen&uhr=10.4&measure=1&qualitaet=3&simd=1&kernThreads=0",
+      "shot": "stufe-3.jpg",
+      "quality": {
+        "requested": "3",
+        "effective": 3,
+        "reason": "address",
+        "probeGpuMs": []
+      },
+      "checksum": "ac9fdb2930e232cc",
+      "core": {
+        "simd": true,
+        "requested": "0",
+        "threads": 0,
+        "reason": "address"
+      },
+      "adapter": {
+        "vendor": "amd",
+        "device": "0x744c",
+        "architecture": "rdna-3",
+        "description": "AMD Radeon RX 7900 XTX",
+        "isFallbackAdapter": false,
+        "timestampQuery": true
+      },
+      "frames": 257,
+      "gpuBytes": 685490580,
+      "visibility": "visible"
+    },
+    {
+      "query": "engineV2=lagune-zielbild&umwelt=1&wetter=regen&uhr=10.4&measure=1&qualitaet=auto&simd=1&kernThreads=0",
+      "shot": "stufe-auto.jpg",
+      "quality": {
+        "requested": "auto",
+        "effective": 3,
+        "reason": "gpu-probe",
+        "probeGpuMs": [
+          1.63844,
+          1.6524,
+          1.645,
+          0.8632,
+          1.21424
+        ]
+      },
+      "checksum": "ac9fdb2930e232cc",
+      "core": {
+        "simd": true,
+        "requested": "0",
+        "threads": 0,
+        "reason": "address"
+      },
+      "adapter": {
+        "vendor": "amd",
+        "device": "0x744c",
+        "architecture": "rdna-3",
+        "description": "AMD Radeon RX 7900 XTX",
+        "isFallbackAdapter": false,
+        "timestampQuery": true
+      },
+      "frames": 123,
+      "gpuBytes": 685490580,
+      "visibility": "visible"
+    },
+    {
+      "query": "engineV2=lagune-zielbild&umwelt=1&wetter=regen&uhr=10.4&measure=1&qualitaet=1&simd=1&kernThreads=0&nebel=0&rauch=0&staub=0&wasser=0&lichtmuster=0&spiegelung=0&wellen=0&schaum=0&stroemung=0&himmel=0&wolken=0&naesse=0&schnee=0&niederschlag=0&blitz=0&pflanzenwind=0",
+      "shot": "stufe-1-aus.jpg",
+      "quality": {
+        "requested": "1",
+        "effective": 1,
+        "reason": "address",
+        "probeGpuMs": []
+      },
+      "checksum": "ac9fdb2930e232cc",
+      "core": {
+        "simd": true,
+        "requested": "0",
+        "threads": 0,
+        "reason": "address"
+      },
+      "adapter": {
+        "vendor": "amd",
+        "device": "0x744c",
+        "architecture": "rdna-3",
+        "description": "AMD Radeon RX 7900 XTX",
+        "isFallbackAdapter": false,
+        "timestampQuery": true
+      },
+      "frames": 252,
+      "gpuBytes": 193133284,
+      "visibility": "visible"
+    },
+    {
+      "query": "engineV2=lagune-zielbild&umwelt=1&wetter=regen&uhr=10.4&measure=1&qualitaet=2&simd=1&kernThreads=0&nebel=0&rauch=0&staub=0&lichtmuster=0&spiegelung=0&wellen=0&schaum=0&stroemung=0&himmel=0&wolken=0&naesse=0&schnee=0&niederschlag=0&blitz=0&pflanzenwind=0",
+      "shot": "stufe-2-aus.jpg",
+      "quality": {
+        "requested": "2",
+        "effective": 2,
+        "reason": "address",
+        "probeGpuMs": []
+      },
+      "checksum": "ac9fdb2930e232cc",
+      "core": {
+        "simd": true,
+        "requested": "0",
+        "threads": 0,
+        "reason": "address"
+      },
+      "adapter": {
+        "vendor": "amd",
+        "device": "0x744c",
+        "architecture": "rdna-3",
+        "description": "AMD Radeon RX 7900 XTX",
+        "isFallbackAdapter": false,
+        "timestampQuery": true
+      },
+      "frames": 251,
+      "gpuBytes": 306798996,
+      "visibility": "visible"
+    }
+  ]
+}

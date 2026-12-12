@@ -11,12 +11,12 @@ Arbeitsstand ab Bild 1 `61a05973`. [Plan und Schnittstellen](PLAN.md). Solange e
 | E Wetter | FAIL | [Sechs Serien zu je 30 Tagen](klima.csv). Mittel 11,95 % Regen, 4,66 Tage trocken, 0,81 Ereignisse pro Tag. Einzelwerte 7,66 % und 15,71 % außerhalb der Vorgabe. |
 | F Umweltzeit | FAIL | [Ufer, Schritt 600](ufer-3/lauf.json) mit Prüfsumme 6,99 ms. Neue Prüfsumme [im Abendlicht](abend-4/messung.json) mit Schritt 1,36 ms. Ufer und drei Vergleichsläufe je Variante zu wiederholen. |
 | G Zielbilder | NICHT MESSBAR | Urteil des Eigentümers steht aus |
-| H Lagune | FAIL | [53,25 % Pflanzen, dunkelstes Drittel Ø 67,33, Kontrast 0,1065](kueste-4/boden.json) bei mindestens 0,13 |
+| H Lagune | FAIL | [Klar](klar-1/boden.json) mit 53,25 % Pflanzen, dunkelstem Drittel Ø 67,33 und Kontrast 0,1124 von 0,13 |
 | I Raster | NICHT MESSBAR | Wasser und Pflanzen in Bewegung offen |
-| J GPU | NICHT MESSBAR | Neun Fahrten mit Wetter offen |
+| J GPU | NICHT MESSBAR | [Erster Durchgang](fahrten) erfüllt sechs von sechs Zeitgrenzen. Wiederholungen offen. |
 | K Ruhe | PASS | [Ufer](ufer-3/lauf.json), vor dem Eingriff 60 aufeinanderfolgende Bilder mit 0 geänderten Pixeln. Nach Wettereinbau erneut prüfen. |
 | L Bestand | NICHT MESSBAR | Kernvergleich offen |
-| M Qualität | NICHT MESSBAR | Einzelabschaltung und Zeitwahl offen |
+| M Qualität | PASS | [Drei Stufen, Automatik und zwei Abschaltproben](grafik/vergleich.json) haben dieselbe Prüfsumme in Schritt 600. Nur auf der RX geprüft. |
 | N Pakete | PASS | 527 Manifestdateien und vier Nachrechnungen mit je zwei Grenzfällen, siehe Stufe 0 |
 
 ## Paket → übernommen / geändert / verworfen
@@ -238,3 +238,48 @@ Der [erste Automatiklauf](auto-1/messung.json) konnte die Bodenmaske nach dem Vo
 | [Automatik](auto-2/tafel.jpg) · [Daten](auto-2/messung.json) | 32 % | 1,404 / 1,619 / 4,365 | 3,747 | Ausgewogen bei maximal 4,894 ms in der Probe. Umwelt nach 600 Schritten wie Regen 4, `ac9fdb2930e232cc`. |
 
 Jeweils sichtbarer Chrome am Netz, gemessene CPU-Gesamtlast bei Start, kein isolierter Fremdlastwert. Die Tafeln verwenden zweifache Skalierung, die Werte einfache. Gemeldete Grafikressourcen in Bytes auf Sparsam 269.064.980, Ausgewogen 383.709.076 und Hoch 795.799.028. Das sind Ressourcensummen der Szene, keine Treiber-Spitzenwerte. Die 100 GPU-Werte sind Standproben. J benötigt die gesonderten 30-s-Fahrten.
+
+## Stufe 6 · Wüste und Skalierung
+
+**Zwei Landschaften.** Für die Wüste zählt das Feld links oben auf Tafel 12464. Wie mit dem Eigentümer besprochen ist es eine Gestaltungsrichtung. Form, Lage und Material der äußeren Felsen entstehen je Seed. Die Lage der Testkamera und die Abstimmung des trockenen Klimas liegen beim Standort. Der unveränderte Materialexport bestimmt weiterhin den zerstörbaren 64-m-Kern. Die vorhandenen Einzelpflanzen bleiben dort erhalten. Außerhalb bekommen sie die Höhe der gezeichneten Oberfläche. Deshalb kann sich die Bildseite mit anderen Seeds ändern, ohne eine zweite feste Welt neben dem Physikkern zu bauen.
+
+**Abgelehnte Formen und Kosten.** [Stand 1](wueste-1/tafel.jpg) blickt gegen die erste Stufe. Die entfernteren Berge verschwinden fast vollständig. [Anderer Seed](wueste-2/tafel.jpg). Im ersten Versuch suchte jede Höhenabfrage alle infrage kommenden Nachbarn. Die Liste der möglichen Formen wird jetzt einmal pro Geländekachel aufgebaut. Bei unveränderten Parametern ergaben sich für 2101, 4202 und erneut 2101 [3.321 / 3.272 / 3.490 ms](wueste-stand.json) und [962 / 867 / 850 ms](wueste-suche.json). Alle drei Außen- und Kernprüfsummen blieben identisch. Das sind Node-Zeiten für Generator und Außenflächen nach dem Einlesen. Das Laden des ganzen Spiels ist darin nicht enthalten.
+
+Die [dichteren Berge](wueste-3/tafel.jpg) bildeten Pyramiden mit gleichmäßigen Treppen. [Seed 4202 im Wind](wueste-4/tafel.jpg). Der [Aufbau](wueste-final.json) stieg wieder auf 2.147 bis 2.624 ms. Ursache war unter anderem die 12,5-cm-Auflösung einer kompletten Kachel je Felsnadel. Diese Säulen haben keine Hohlräume. Daher reicht dieselbe Höhenabtastung wie bei den Tafelbergen. Die obere Felswand folgt jetzt örtlichen Brüchen, darunter liegt ein flacherer Fuß. Sehr dünne Nadeln können in der Ferne zwischen zwei Proben liegen.
+
+**Staub und Niederschlag · c04f3cae.** Der eigene Wetterbefehl `wetter=staubwind` setzt 36,5 °C und Wind von 14,7 / 5,2 m/s. Ohne Befehl gilt das trockene Profil. Der Staub wird nur auf freiem Sand ohne Wasser, Auflage oder Niederschlag und bei lokal mehr als 6,5 m/s erzeugt. Die Schwelle und Menge sind Probeannahmen. Je Takt gibt es 16 über eine teilerfremde Schrittweite ausgewählte Spalten mit zusammen 128 Einheiten. Das Luftkonto erfasst einen atmosphärischen Spurenstoff. Feste Zellen werden dabei nicht abgetragen.
+
+Senkrechter Regen prüft die höchste belegte Stelle einer Spalte. Die schrägen Viertelstrahlen lesen jeweils gemeinsam die Vereinigung ihrer Höhenintervalle. 675.840 Vergleiche mit der bisherigen Einzelverfolgung prüfen die Treffer einschließlich Normalen an Rändern und in allen Höhen. Weniger als 0,125 mm örtlicher Abfluss verbleiben bis zum nächsten Anstoß oder Überschreiten in der empfangenden Wasserspanne. Der Zugang zählt sofort vollständig zum Volumen. 45 Rust-Prüfungen im Release-Bau bestanden. [Gewitter bis Schritt 1.098](gewitter-3/messung.json) brauchte einschließlich Prüfsumme im Mittel 1,319 ms, in der schlechtesten Sekunde 1,997 und maximal 3,235 ms. Es blieben 77.269 Wasseraufträge offen. Gegenprobe aus Stufe 5 mit 114.017 offenen Aufträgen und 2,101 / 3,096 / 6,260 ms, CPU vor Start 36 % gegenüber jetzt 12 %. Der Vergleich erlaubt keine isolierte Zeitangabe für eine einzelne Änderung.
+
+**Grafik.** Im 4K-Gewitter war die Lichtberechnung mit 5,21 ms p95 der größte gemessene Einzelposten. Der vorhandene 32-Bit-Eintrag eines Geländeblocks markiert nun 32 Teilbereiche zu 8 × 2 × 8 Zellen. Die Lichtstrahlen überspringen leere Bereiche. Ein Treffer wird weiterhin an einem einzelnen Voxel geprüft. Das braucht auf der GPU keinen zusätzlichen Blockspeicher. Die CPU hält 32.768 statt 8.192 Bytes für diese Einträge. Dunst nutzt je nach Dichte bis zu 7 / 13 / 20 Proben, lokale Gasfronten bis zu 8 / 18 / 28. Die Länge des integrierten Strahlabschnitts bleibt gleich.
+
+| Vorversuch 4K | GPU p95 in ms | Licht p95 in ms | CPU vor Start |
+|---|---:|---:|---:|
+| [Gewitter vor Lichtänderung](fahrten/fahrt-gewitter-2160-q3-laufd1.json.gz) | 12,468 | 5,21 | 18 % |
+| [Gewitter mit Teilbereichen](fahrten/fahrt-gewitter-2160-q3-laufe1.json.gz) | 9,623 | 1,79 | 15 % |
+| [Nebel mit 28 Proben](fahrten/fahrt-nebel-2160-q3-laufe1.json.gz) | 12,039 | 1,79 | 25 % |
+| [Nebel mit 20 Proben](fahrten/fahrt-nebel-2160-q3-lauff1.json.gz) | 10,847 | 1,79 | 5 % |
+
+### Bildhalt 6 · 73ecd9d3
+
+[Seed 2101, heißer Nachmittag](wueste-7/tafel.jpg) · [Seed 4202, Staubwind](wueste-8/tafel.jpg) · [Aufbau und Nahtprüfung](wueste-fels.json)
+
+Die überarbeitete Außenwelt brauchte 329, 287 und 269 ms bei 7 % CPU vor Start. 243.334, 230.703 und wieder 243.334 Flächen. Alle Eckwerte auf dem 12,5-cm-Raster, maximaler Höhenunterschied an den 2.048 Randproben null. Bitgleiche Wiederholung von 2101 bei anderer Außenwelt für 4202. Die [Zwischenstände](wueste-5/tafel.jpg) und [der Windversuch](wueste-6/tafel.jpg) zeigten die harte Grenze der Pflanzendaten. Der Generator verteilt jetzt außerhalb der drei gelieferten Streifen zusätzliche trockene Pflanzen nach Sand, örtlicher Stufung und Seed. Die letzte Bildfassung zeigt gut lesbare Steilkanten, gestreiften Stein und kleinere Baumgruppen. Die Stufen im Sand sind noch zu regelmäßig, der Fernbewuchs zu dünn und der Staubwind im Standbild kaum erkennbar. Staub im Luftkonto nach 600 Schritten im Windversuch mit Abriss und Verwehung zusammen 3.585 erzeugt, 3.137 abgebaut und 448 vorhanden.
+
+| Lauf | Stufe | Pflanzen | CPU vor Start | Umwelt Ø / schlechteste 60 / Spitze in ms | GPU p95 in ms |
+|---|---|---:|---:|---|---:|
+| [2101 · 37,62 °C](wueste-7/messung.json) | Hoch | 3.562 | 6 % | 0,699 / 0,804 / 3,255 | 3,326 |
+| [4202 · 36,5 °C](wueste-8/messung.json) | Sparsam | 2.258 | 8 % | 0,703 / 0,849 / 3,590 | 1,970 |
+
+Unterschiedliche Seeds und Wetter, daher kein Leistungsvergleich zwischen diesen beiden Zeilen. Sichtbarer Chrome, Netzbetrieb, RX 7900 XTX, 1.672 × 941. Beide Aufnahmen neben der Tafel wurden mit doppelter Skalierung gespeichert. Beim [klaren Blick auf die Lagune](klar-1/tafel.jpg) stieg der [örtliche Kontrast](klar-1/boden.json) auf 0,1124. Für H fehlen 0,0176.
+
+**Grafik in derselben Regenszene.** [Prüfung mit serieller Physik bei 1.280 × 720](grafik/vergleich.json). Die 4.096 möglichen Einzelpositionen eines Geländeblocks sowie leer und voll wurden auf die zugehörigen Masken geprüft. Bei fehlenden, ungültigen oder langsamen GPU-Proben fiel die Auswahlfunktion im Test auf Stufe 1. In der realen Szene ergaben fünf Proben maximal 1,652 ms und somit Stufe 3. Die Automatik verwendet die GPU-Zeit beim Start. Eine Dauerregelung bei Wetterwechsel oder ein gemessener Nachweis für eine schwächere Karte fehlen.
+
+| Stufe | gemeldete Ressourcen in Bytes | Umwelt nach 600 Schritten |
+|---|---:|---|
+| [Sparsam](grafik/stufe-1.jpg) | 193.133.364 | `ac9fdb2930e232cc` |
+| [Ausgewogen](grafik/stufe-2.jpg) | 306.798.996 | `ac9fdb2930e232cc` |
+| [Hoch](grafik/stufe-3.jpg) | 685.490.580 | `ac9fdb2930e232cc` |
+| [Automatisch](grafik/stufe-auto.jpg) | 685.490.580 | `ac9fdb2930e232cc` |
+
+Einzeln mit dem Wert 0 abschaltbar sind `himmel`, `wolken`, `nebel`, `rauch`, `staub`, `wasser`, `lichtmuster`, `spiegelung`, `wellen`, `schaum`, `stroemung`, `naesse`, `schnee`, `niederschlag`, `blitz` und `pflanzenwind`. Die optische Dichte und die bewegten Elemente skalieren über gemeinsame Rechenwege. Die Schalter verändern keine Wetterbefehle. Zwei Sammelproben [ohne](grafik/stufe-1-aus.jpg) und [mit Wasser](grafik/stufe-2-aus.jpg) behielten die gleiche Umwelt-Prüfsumme. Rauch und Staub wurden zusätzlich im Texturfeld getrennt geprüft. Die Versuche isolieren nicht jeden Schalter in einem eigenen Bildschirmfoto.

@@ -1,0 +1,56 @@
+{
+  "host": {
+    "power": "Online",
+    "remote": false,
+    "cpuBeforePercent": 15,
+    "screens": [
+      {
+        "Name": "AMD Radeon(TM) Graphics",
+        "CurrentRefreshRate": 29,
+        "CurrentHorizontalResolution": 3840,
+        "CurrentVerticalResolution": 2160
+      },
+      {
+        "Name": "AMD Radeon RX 7900 XTX",
+        "CurrentRefreshRate": 240,
+        "CurrentHorizontalResolution": 2560,
+        "CurrentVerticalResolution": 1440
+      }
+    ]
+  },
+  "runs": [
+    {
+      "seed": 2101,
+      "loaded": 2372.7488,
+      "core": "50e57c5fa2072f8e69cc45852a47457847f1a030a4f6b2c911d116fd75b06764",
+      "exterior": "f766650c22ccd7097c9d0de8d0b0ea03cc2c80dda7a9c8a859b9cea8dfa34174",
+      "maximumSeam": 0,
+      "maxY": 41.25,
+      "faces": 711815,
+      "stone": 522956,
+      "sand": 188859
+    },
+    {
+      "seed": 4202,
+      "loaded": 2147.2575,
+      "core": "50e57c5fa2072f8e69cc45852a47457847f1a030a4f6b2c911d116fd75b06764",
+      "exterior": "a14da4e862d27c61030ff931702256a074f3d66f836d673e5f1604e3cde03316",
+      "maximumSeam": 0,
+      "maxY": 41.5,
+      "faces": 598181,
+      "stone": 408155,
+      "sand": 190026
+    },
+    {
+      "seed": 2101,
+      "loaded": 2624.4093000000003,
+      "core": "50e57c5fa2072f8e69cc45852a47457847f1a030a4f6b2c911d116fd75b06764",
+      "exterior": "f766650c22ccd7097c9d0de8d0b0ea03cc2c80dda7a9c8a859b9cea8dfa34174",
+      "maximumSeam": 0,
+      "maxY": 41.25,
+      "faces": 711815,
+      "stone": 522956,
+      "sand": 188859
+    }
+  ]
+}

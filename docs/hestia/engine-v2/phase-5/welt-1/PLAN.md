@@ -20,7 +20,7 @@ Die Umwelt folgt je 64-m-Bereich dem abgeschlossenen Schritt des Rechenkerns. Gr
 - [x] 3 Wetter über 30 Tage und Tageszeit im Browser geprüft. Zwei Einzelwerte außerhalb des Regenbands.
 - [x] 4 Luft an sechs Windlinien, Wand, Ecke und Nebel geprüft. Kartenwechsel dauert 1.694 Schritte.
 - [x] 5 Nässe, Schnee, Gewitter und Pflanzenwind geprüft. Beim Gewitter übersteigt die Umweltzeit die Grenze.
-- [ ] 6 Wüste als zweiten Landschaftsstandort prüfen.
+- [x] 6 Wüstenstandort und zweite Landschaftsgeneration. Kernrand und Wiederholung mit zwei Seeds geprüft.
 - [ ] 7 Kopplungsvertrag mit Prüffällen. A bis N über die Endfassung wiederholen.
 
 Pro Stufe einen abgegrenzten Git-Stand veröffentlichen. Nach Fehlern bleiben frühere Messungen dem jeweiligen Stand zugeordnet. Rückweg über den letzten geprüften Stand im eigenen Branch. Die Umwelt darf keinen Rückkanal in die Physik erhalten. Risiken sind veraltete Eingaben, Überlauf der Volumenkonten, unbeschränkte Arbeit, Doppelzählung der Sonne und Licht durch geschlossene Wände.
