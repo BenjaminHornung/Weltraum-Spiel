@@ -897,3 +897,22 @@ fn discard_backoff_enforces_cooldown_and_escalates_on_repeat() {
     assert_eq!(world.bodies[0].retirement_discard_streak, 0);
     assert_eq!(world.bodies[0].retirement_retry_after, 0);
 }
+
+#[cfg(test)]
+#[test]
+fn away_from_queued_terrain_ignores_distant_detached_cells_in_same_block() {
+    let mut world = World::landscape_loader(1, Terrain::default(), false, now_ms()).complete().unwrap();
+    let min = local_meters(Cell([4, 2, 4]), WORLD_ORIGIN);
+    let max = local_meters(Cell([6, 4, 6]), WORLD_ORIGIN) + Vector::splat(CELL_SIZE);
+    assert!(world.away_from_queued_terrain(min, max));
+
+    // Wait cell in the same block (by = 0) at y = 14 must not block floor body at y = 2..4.
+    let roof = Cell([5, 14, 5]);
+    world.damage.remember_waiting(roof, 1);
+    assert!(world.away_from_queued_terrain(min, max));
+
+    // A waiting cell within 1 cell (y = 5) in the same block must block retirement.
+    let adjacent = Cell([5, 5, 5]);
+    world.damage.remember_waiting(adjacent, 1);
+    assert!(!world.away_from_queued_terrain(min, max));
+}

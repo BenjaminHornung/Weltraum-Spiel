@@ -822,6 +822,7 @@ struct DamageWork {
     waiting_order: BTreeSet<(u64, Cell, [i32; 3])>,
     #[serde(serialize_with = "serialize_block_counts")]
     waiting_blocks: BTreeMap<Cell, usize>,
+    waiting_cells: BlockCellSet,
     oldest_waiting_since: Option<u64>,
 }
 
@@ -839,6 +840,7 @@ impl DamageWork {
         }
         self.waiting_order.insert((since, cell.block(), cell.order_zyx()));
         *self.waiting_blocks.entry(cell.block()).or_default() += 1;
+        self.waiting_cells.insert(cell);
         self.oldest_waiting_since = self.waiting_order.first().map(|&(age, _, _)| age);
     }
 
@@ -860,6 +862,7 @@ impl DamageWork {
             if *count == 0 {
                 self.waiting_blocks.remove(&key);
             }
+            self.waiting_cells.remove(&cell);
             self.oldest_waiting_since = self.waiting_order.first().map(|&(age, _, _)| age);
         }
     }
@@ -869,12 +872,25 @@ impl DamageWork {
         self.remove_waiting_age(since, cell);
     }
 
-    fn has_detached_block(&self, touches: impl Fn(&Cell) -> bool) -> bool {
-        self.waiting_blocks.keys().any(&touches)
-            || self.search.as_ref().is_some_and(|search| search.protects_detached_block(&touches))
-            || self.preliminary.as_ref().is_some_and(|proof| proof.detached_blocks.iter().any(&touches))
-            || self.enqueue.as_ref().is_some_and(|job| job.blocks.iter().any(&touches))
-            || self.enqueue_age.as_ref().is_some_and(|job| job.discarded.blocks.iter().any(&touches))
+    fn has_detached_near(
+        &self,
+        min_cell: Cell,
+        max_cell: Cell,
+        block_overlaps: impl Fn(&Cell) -> bool,
+    ) -> bool {
+        self.waiting_cells.intersects_box(min_cell, max_cell)
+            || self.search.as_ref().is_some_and(|search| {
+                search.protects_detached_near(min_cell, max_cell, &block_overlaps)
+            })
+            || self.preliminary.as_ref().is_some_and(|proof| {
+                proof.detached_cell_set.intersects_box(min_cell, max_cell)
+            })
+            || self.enqueue.as_ref().is_some_and(|job| {
+                job.detached_cell_set.intersects_box(min_cell, max_cell)
+            })
+            || self.enqueue_age.as_ref().is_some_and(|job| {
+                job.discarded.detached_cell_set.intersects_box(min_cell, max_cell)
+            })
     }
 
     fn detached_counts_exact(&self) -> bool {
@@ -1047,6 +1063,7 @@ struct EnqueueFragments {
     found_at: u64,
     center_count: usize,
     blocks: BTreeSet<Cell>,
+    detached_cell_set: BlockCellSet,
     cells: BlockCellSet,
     overlaps_next_damage: bool,
     #[serde(serialize_with = "serialize_fragment_priorities")]
@@ -1252,6 +1269,7 @@ impl EnqueueFragments {
             found_at: oldest,
             center_count,
             blocks: result.detached_blocks,
+            detached_cell_set: result.detached_cell_set,
             cells: BlockCellSet::default(),
             overlaps_next_damage: false,
             ordered: BTreeMap::new(),
@@ -3484,6 +3502,7 @@ impl World {
                 fragments: std::mem::take(&mut result.fragments),
                 detached_cells: std::mem::take(&mut result.detached_cells),
                 detached_blocks: std::mem::take(&mut result.detached_blocks),
+                detached_cell_set: std::mem::take(&mut result.detached_cell_set),
                 proof_steps: std::mem::take(&mut result.proof_steps),
             };
             let proven_at = self.damage.preliminary_found_at.take().unwrap();
@@ -3750,6 +3769,7 @@ impl World {
             self.damage.waiting_removed.clear();
             self.damage.waiting_order.clear();
             self.damage.waiting_blocks.clear();
+            self.damage.waiting_cells.clear();
             self.damage.oldest_waiting_since = None;
             if enqueue.overlaps_next_damage {
                 self.start_release_invalidation();
@@ -4095,6 +4115,9 @@ impl World {
             fragment.members.split_off(packet.member_start)
         };
         self.queued_detached_cells -= released.len();
+        for voxel in &released {
+            self.queued_detached_members.remove(&voxel.cell);
+        }
         released
     }
 
@@ -6693,26 +6716,31 @@ impl World {
     }
 
     fn away_from_queued_terrain(&self, min: Vector, max: Vector) -> bool {
-        // Include the rerasterization search radius and one adjacent cell.
-        // A returning cell must not anchor to or weld onto a queued piece.
-        let margin = Vector::splat(retirement::PLACEMENT_MARGIN + CELL_SIZE);
-        let block_at = |position: Vector| {
-            Cell(
-                (position / CELL_SIZE)
-                    .floor()
-                    .to_array()
-                    .map(|value| value as i32),
-            )
-            .block()
+        let cell_margin = Vector::splat(CELL_SIZE);
+        let min_cell = grid_cell_at(min - cell_margin);
+        let max_cell = grid_cell_at(max + cell_margin);
+        let min_block = min_cell.block();
+        let max_block = max_cell.block();
+        let block_overlaps = |block: &Cell| {
+            (0..3).all(|axis| (min_block.0[axis]..=max_block.0[axis]).contains(&block.0[axis]))
         };
-        let min = block_at(min - margin);
-        let max = block_at(max + margin);
-        let overlaps = |block: &Cell| {
-            (0..3).all(|axis| (min.0[axis]..=max.0[axis]).contains(&block.0[axis]))
+        let queued_blocked = if self.queued_detached_members.block_count() == 0
+            && self.release_queue.is_empty()
+            && !self.queued_blocks.is_empty()
+        {
+            // Synthetic unit tests write directly to queued_blocks without queued_detached_members.
+            let margin = Vector::splat(retirement::PLACEMENT_MARGIN + CELL_SIZE);
+            let smin = grid_cell_at(min - margin).block();
+            let smax = grid_cell_at(max + margin).block();
+            self.queued_blocks.iter().any(|block| {
+                (0..3).all(|axis| (smin.0[axis]..=smax.0[axis]).contains(&block.0[axis]))
+            })
+        } else {
+            self.queued_detached_members.intersects_box(min_cell, max_cell)
         };
-        !self.queued_blocks.iter().any(overlaps)
-            && !self.damage.has_detached_block(overlaps)
-            && !self.next_damage.has_detached_block(overlaps)
+        !queued_blocked
+            && !self.damage.has_detached_near(min_cell, max_cell, &block_overlaps)
+            && !self.next_damage.has_detached_near(min_cell, max_cell, &block_overlaps)
     }
 
     fn return_body(&mut self, index: usize, placement: PreparedReturn, report: &mut StepReport) {
@@ -7691,6 +7719,11 @@ mod tests {
                 fragments: vec![vec![voxel]],
                 detached_cells: 1,
                 detached_blocks: BTreeSet::from([voxel.cell.block()]),
+                detached_cell_set: {
+                    let mut set = BlockCellSet::default();
+                    set.insert(voxel.cell);
+                    set
+                },
                 proof_steps: VecDeque::from([Some(8)]),
             },
             40,
@@ -7733,6 +7766,7 @@ mod tests {
                     status: Status::Ready,
                     detached_cells: members.len(),
                     detached_blocks: members.iter().map(|voxel| voxel.cell.block()).collect(),
+                    detached_cell_set: BlockCellSet::default(),
                     fragments: vec![members.clone()],
                     proof_steps: VecDeque::from([Some(8)]),
                 },
@@ -7777,6 +7811,7 @@ mod tests {
                     fragments: vec![vec![voxel(4)], vec![voxel(2)], vec![voxel(32), voxel(33)], vec![voxel(-2)]],
                     detached_cells: 5,
                     detached_blocks: BTreeSet::from([Cell([-1, 1, 0]), Cell([0, 1, 0]), Cell([2, 1, 0])]),
+                    detached_cell_set: BlockCellSet::default(),
                     proof_steps: VecDeque::new(),
                 },
                 40,
@@ -10220,6 +10255,11 @@ mod tests {
             fragments: vec![cells[1..].iter().map(|&cell| Voxel { cell, material_id: 7 }).collect()],
             detached_cells: 127,
             detached_blocks: BTreeSet::from([first.block()]),
+            detached_cell_set: {
+                let mut set = BlockCellSet::default();
+                set.extend(cells[1..].iter().copied());
+                set
+            },
             proof_steps: VecDeque::new(),
         });
         assert!(!world.away_from_queued_terrain(near, near));

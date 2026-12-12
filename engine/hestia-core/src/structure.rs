@@ -139,6 +139,60 @@ impl BlockCellSet {
         })
     }
 
+    pub(crate) fn intersects_box(&self, min_cell: Cell, max_cell: Cell) -> bool {
+        if self.0.is_empty()
+            || min_cell.0[0] > max_cell.0[0]
+            || min_cell.0[1] > max_cell.0[1]
+            || min_cell.0[2] > max_cell.0[2]
+        {
+            return false;
+        }
+        let min_b = min_cell.block().0;
+        let max_b = max_cell.block().0;
+        let block_count = i64::from(max_b[0] - min_b[0] + 1)
+            * i64::from(max_b[1] - min_b[1] + 1)
+            * i64::from(max_b[2] - min_b[2] + 1);
+        let check_block = |block: Cell, columns: &[u16]| {
+            let origin = block.origin().0;
+            let lx0 = (min_cell.0[0] - origin[0]).clamp(0, WIDTH - 1);
+            let lx1 = (max_cell.0[0] - origin[0]).clamp(0, WIDTH - 1);
+            let ly0 = (min_cell.0[1] - origin[1]).clamp(0, WIDTH - 1);
+            let ly1 = (max_cell.0[1] - origin[1]).clamp(0, WIDTH - 1);
+            let lz0 = (min_cell.0[2] - origin[2]).clamp(0, WIDTH - 1);
+            let lz1 = (max_cell.0[2] - origin[2]).clamp(0, WIDTH - 1);
+            let y_mask = (((1u32 << (ly1 - ly0 + 1)) - 1) << ly0) as u16;
+            for lz in lz0..=lz1 {
+                let row = (lz as usize) * 16;
+                for lx in lx0..=lx1 {
+                    if columns[row + lx as usize] & y_mask != 0 {
+                        return true;
+                    }
+                }
+            }
+            false
+        };
+        if block_count <= self.0.len() as i64 {
+            for bx in min_b[0]..=max_b[0] {
+                for by in min_b[1]..=max_b[1] {
+                    for bz in min_b[2]..=max_b[2] {
+                        let block = Cell([bx, by, bz]);
+                        if let Some(columns) = self.0.get(&block)
+                            && check_block(block, columns)
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            false
+        } else {
+            self.0.iter().any(|(&block, columns)| {
+                (0..3).all(|axis| (min_b[axis]..=max_b[axis]).contains(&block.0[axis]))
+                    && check_block(block, columns)
+            })
+        }
+    }
+
     pub(crate) fn block_count(&self) -> usize {
         self.0.len()
     }
@@ -646,6 +700,7 @@ pub struct Connectivity {
     pub fragments: Vec<Vec<Voxel>>,
     pub detached_cells: usize,
     pub detached_blocks: BTreeSet<Cell>,
+    pub(crate) detached_cell_set: BlockCellSet,
     pub(crate) proof_steps: VecDeque<Option<u64>>,
 }
 
@@ -1190,6 +1245,7 @@ pub struct ConnectivitySearch {
     proof_steps: VecDeque<Option<u64>>,
     detached_cells: usize,
     detached_blocks: BTreeSet<Cell>,
+    detached_cell_set: BlockCellSet,
 }
 
 #[derive(serde::Serialize)]
@@ -1295,10 +1351,26 @@ impl ConnectivitySearch {
         self.walk.as_ref().is_some_and(|walk| walk.grounded == Some(false))
     }
 
+    #[cfg(test)]
     pub(crate) fn protects_detached_block(&self, touches: impl Fn(&Cell) -> bool) -> bool {
         self.detached_blocks.iter().any(&touches)
             || self.walk.as_ref().is_some_and(|walk| {
                 walk.grounded == Some(false) && walk.blocks.iter().any(&touches)
+            })
+    }
+
+    pub(crate) fn protects_detached_near(
+        &self,
+        min_cell: Cell,
+        max_cell: Cell,
+        block_overlaps: impl Fn(&Cell) -> bool,
+    ) -> bool {
+        self.detached_cell_set.intersects_box(min_cell, max_cell)
+            || self.walk.as_ref().is_some_and(|walk| {
+                walk.grounded == Some(false)
+                    && walk.queue.get(walk.cursor..).is_some_and(|rest| {
+                        rest.iter().any(|vertex| block_overlaps(&vertex.block))
+                    })
             })
     }
 
@@ -1308,6 +1380,7 @@ impl ConnectivitySearch {
             fragments: std::mem::take(&mut self.fragments),
             detached_cells: std::mem::take(&mut self.detached_cells),
             detached_blocks: std::mem::take(&mut self.detached_blocks),
+            detached_cell_set: std::mem::take(&mut self.detached_cell_set),
             proof_steps: std::mem::take(&mut self.proof_steps),
         }
     }
@@ -1371,6 +1444,7 @@ impl ConnectivitySearch {
                 fragments: Vec::new(),
                 detached_cells: 0,
                 detached_blocks: BTreeSet::new(),
+                detached_cell_set: BlockCellSet::default(),
                 proof_steps: VecDeque::new(),
             });
         };
@@ -1380,6 +1454,7 @@ impl ConnectivitySearch {
                 fragments: Vec::new(),
                 detached_cells: 0,
                 detached_blocks: BTreeSet::new(),
+                detached_cell_set: BlockCellSet::default(),
                 proof_steps: VecDeque::new(),
             });
         }
@@ -1445,6 +1520,9 @@ impl ConnectivitySearch {
                         let members = &terrain.component(vertex).members;
                         let end = (walk.boundary + 8).min(members.len());
                         walk.ordered_members.add(&members[walk.boundary..end]);
+                        for voxel in &members[walk.boundary..end] {
+                            self.detached_cell_set.insert(voxel.cell);
+                        }
                         walk.boundary = end;
                         if end < members.len() {
                             continue;
@@ -1479,6 +1557,7 @@ impl ConnectivitySearch {
                         fragments: Vec::new(),
                         detached_cells: 0,
                         detached_blocks: BTreeSet::new(),
+                        detached_cell_set: BlockCellSet::default(),
                         proof_steps: VecDeque::new(),
                     });
                 }
@@ -1785,5 +1864,19 @@ mod tests {
             assert!(!done, "detached walk must materialize before finishing");
         }
         assert!(checked);
+    }
+
+    #[test]
+    fn block_cell_set_intersects_box_checks_exact_cell_ranges() {
+        let mut set = BlockCellSet::default();
+        set.insert(Cell([2, 14, 2]));
+        set.insert(Cell([16, 0, 15]));
+        // Different Y inside the same block must not collide.
+        assert!(!set.intersects_box(Cell([1, 1, 1]), Cell([3, 5, 3])));
+        // Hit inside the same block.
+        assert!(set.intersects_box(Cell([2, 13, 2]), Cell([2, 15, 2])));
+        // Hit crossing block boundary at x=15..16, z=15.
+        assert!(!set.intersects_box(Cell([15, 0, 14]), Cell([15, 1, 15])));
+        assert!(set.intersects_box(Cell([15, 0, 14]), Cell([16, 1, 15])));
     }
 }
