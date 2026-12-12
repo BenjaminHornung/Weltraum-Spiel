@@ -1,0 +1,57 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-12T06:52:12.1128398Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=1
+# Command: E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/cargo/bin/cargo.exe test --manifest-path E:/DEV/Weltraum-Spiel/Tempo-1/engine/hestia-core/Cargo.toml --locked --lib -- rubble::ground::tests retirement::rubble_tests retiring_a_fragment_leaves_unaffected_sleeper nearby_wake_replans_contacts
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Tempo-1\engine\hestia-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.06s
+     Running unittests src\lib.rs (Tempo-1/engine/hestia-core/target\debug\deps\hestia_core-87cde757c0987b00.exe)
+
+running 45 tests
+test retirement::rubble_tests::body_revision_cursor_includes_the_upper_corner_of_a_two_by_two_cube ... ok
+test retirement::rubble_tests::landing_cell_range_revalidation_ignores_unrelated_block_cells ... ok
+test retirement::rubble_tests::passage_read_revalidates_new_local_landing_column_but_ignores_distant_one ... ok
+test retirement::rubble_tests::pending_deposit_leaves_returns_above_an_existing_ceiling_unaffected ... ok
+test rubble::ground::tests::deeply_buried_emergency_deposit_escapes_vertically_without_cubic_scan ... ok
+test rubble::ground::tests::measure_eight_flanks ... ignored, 40,000-cell-per-material calibration measurement
+test rubble::ground::tests::landing_block_xz_bounds_filters_changes_but_keeps_all_block_revisions ... ok
+test rubble::ground::tests::packet_inside_body_under_solid_ceiling_exits_sideways_without_fallback ... ok
+test rubble::ground::tests::landing_scan_drops_straight_down_from_midair_without_bfs ... ok
+test retirement::rubble_tests::return_on_loose_ground_falls_from_the_pose_and_fixed_ground_can_carry_it ... ok
+test rubble::ground::tests::loose_cell_can_rest_on_body_and_falls_when_body_leaves ... ok
+test rubble::ground::tests::eight_cell_sag_prepays_in_slices_then_moves_the_whole_column ... ok
+test rubble::ground::tests::landing_runout_resumes_one_unit_at_a_time_and_keeps_only_the_end_cell ... ok
+test rubble::ground::tests::longer_slide_cannot_cross_a_wall_or_body ... ok
+test rubble::ground::tests::runout_cache_reuses_exact_hops_and_invalidates_nearby_column_edits ... ok
+test rubble::ground::tests::covered_loose_cell_does_not_slide_before_the_stack_top ... ok
+test rubble::ground::tests::falling_64_cell_package_waits_for_all_sixteen_projection_tiles ... ok
+test rubble::ground::tests::active_rubble_runout_emits_one_move_from_source_to_end_place ... ok
+test rubble::ground::tests::deposit_resumes_with_one_unit_and_takes_nearest_then_lowest_then_coordinates ... ok
+test retirement::rubble_tests::fixed_return_cannot_seal_a_pending_deposit_column ... ok
+test retirement::rubble_tests::underfloor_return_uses_budgeted_deposit_only_above_a_closed_floor ... ok
+test rubble::ground::tests::deposit_inserts_one_cell_at_the_runout_end_place ... ok
+test rubble::ground::tests::deposit_cannot_go_through_solid_and_resumes_after_opening ... ok
+test rubble::ground::tests::n5_emergency_uses_nearest_free_cell_then_finite_floor_releases_it ... ok
+test rubble::ground::tests::packet_inside_body_with_open_top_climbs_and_deposits_without_fallback ... ok
+test rubble::ground::tests::newly_empty_nearest_cell_is_reconsidered_during_and_after_search ... ok
+test retirement::rubble_tests::a_shared_raster_cell_returns_once_and_passes_the_other_material_to_rule_three ... ok
+test retirement::rubble_tests::raster_write_reservations_stay_with_the_budgeted_cell_slice ... ok
+test physics::tests::nearby_wake_replans_contacts_without_discarding_raster_placements ... ok
+test rubble::ground::tests::forty_five_degree_staircase_uses_a_verified_multihop_end_place ... ok
+test rubble::ground::tests::staged_terrain_removal_hashes_and_wakes_supported_loose_under_the_slice_limit ... ok
+test rubble::ground::tests::finite_floor_keeps_supported_negative_columns_and_sheds_ninety_nine_open_floor_cells ... ok
+test rubble::ground::tests::stale_packet_after_wait_tries_landing_scan_before_emergency_deposit ... ok
+test retirement::rubble_tests::pending_deposit_preserves_the_only_side_exit_at_the_foot_of_a_shaft ... ok
+test retirement::rubble_tests::body_revision_cursor_finishes_across_epochs_and_rechecks_scanned_prefixes ... ok
+test retirement::rubble_tests::cell_range_body_and_rubble_revalidation_avoids_block_livelock ... ok
+test rubble::ground::tests::support_change_queues_only_the_affected_stack_top ... ok
+test rubble::ground::tests::undermining_releases_falling_cells_and_quiescence_costs_zero ... ok
+test rubble::ground::tests::unsupported_tall_column_falls_in_mixed_material_packages_of_at_most_64 ... ok
+test rubble::ground::tests::high_sag_at_tile_boundaries_reserves_its_two_changed_projection_tiles ... ok
+test retirement::rubble_tests::embedded_three_hundred_fifty_cell_body_return_conserves_material_without_floor_overlap ... ok
+test retirement::rubble_tests::retirement_validation_resumes_block_cursor_and_checks_changed_read_cells_only ... ok
+test rubble::ground::tests::point_source_drains_ten_thousand_cells ... ok
+test rubble::ground::tests::randomized_terrain_and_mixed_rubble_comes_to_rest ... ok
+test physics::tests::retiring_a_fragment_leaves_unaffected_sleeper_on_same_block_asleep ... ok
+
+test result: ok. 44 passed; 0 failed; 1 ignored; 0 measured; 173 filtered out; finished in 37.15s
+
+# Host after: utc=2026-12-12T06:52:53.9677499Z cpuLoadPct=1 exitCode=0

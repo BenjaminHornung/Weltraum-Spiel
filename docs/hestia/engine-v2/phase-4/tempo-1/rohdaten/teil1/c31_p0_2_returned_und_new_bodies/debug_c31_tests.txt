@@ -1,0 +1,37 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-12T09:06:21.9168792Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=13
+# Command: E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/cargo/bin/cargo.exe test --manifest-path E:/DEV/Weltraum-Spiel/Tempo-1/engine/hestia-core/Cargo.toml --lib -- any_in_box_visits_exact_cells_and_stops_early contact_scan_uses_returned_cells_after_collider_build_and_scan_reset moved_neighbor_over_new_pages_discards_the_batch return_slice_yields_to_freshly_created_impact_children shaft_exit_keeps_the_side_passage_when_the_landing_column_exists_first shaft_exit_landing_column_change_is_visible_to_validation cut_preserves_ownership_and_mass_through_release_and_return retiring_a_fragment_leaves_unaffected_sleeper_on_same_block_asleep nearby_wake_replans_contacts_without_discarding_raster_placements only_the_house_side_loss_brings_down_the_house
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Tempo-1\engine\hestia-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.85s
+     Running unittests src\lib.rs (Tempo-1/engine/hestia-core/target\debug\deps\hestia_core-87cde757c0987b00.exe)
+
+running 10 tests
+test structure::tests::any_in_box_visits_exact_cells_and_stops_early ... ok
+test retirement::tests::shaft_exit_landing_column_change_is_visible_to_validation ... ok
+test retirement::tests::shaft_exit_keeps_the_side_passage_when_the_landing_column_exists_first ... ok
+test physics::tests::nearby_wake_replans_contacts_without_discarding_raster_placements ... ok
+test physics::tests::contact_scan_uses_returned_cells_after_collider_build_and_scan_reset ... ok
+test physics::tests::moved_neighbor_over_new_pages_discards_the_batch ... FAILED
+test physics::tests::return_slice_yields_to_freshly_created_impact_children ... ok
+test physics::tests::cut_preserves_ownership_and_mass_through_release_and_return ... ok
+test physics::tests::retiring_a_fragment_leaves_unaffected_sleeper_on_same_block_asleep ... ok
+test physics::tests::only_the_house_side_loss_brings_down_the_house has been running for over 60 seconds
+test physics::tests::only_the_house_side_loss_brings_down_the_house ... ok
+
+failures:
+
+---- physics::tests::moved_neighbor_over_new_pages_discards_the_batch stdout ----
+
+thread 'physics::tests::moved_neighbor_over_new_pages_discards_the_batch' (42376) panicked at src\physics.rs:10008:9:
+assertion failed: matches!(world.retirement_batch_environment_valid(&mut batch, &mut
+    WorkBudget::new(4_096)), Ok(RetirementEnvironment::Clear))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    physics::tests::moved_neighbor_over_new_pages_discards_the_batch
+
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 218 filtered out; finished in 75.19s
+
+error: test failed, to rerun pass `--lib`
+# Host after: utc=2026-12-12T09:07:44.5707366Z cpuLoadPct=4 exitCode=101

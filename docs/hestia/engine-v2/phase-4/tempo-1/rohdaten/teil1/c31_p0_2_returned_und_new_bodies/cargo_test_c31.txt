@@ -1,0 +1,21 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-12T09:31:52.6074701Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=4
+# Command: E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/cargo/bin/cargo.exe test --manifest-path E:/DEV/Weltraum-Spiel/Tempo-1/engine/hestia-core/Cargo.toml --release --lib -- any_in_box_visits_exact_cells_and_stops_early contact_scan_uses_returned_cells_after_collider_build_and_scan_reset moved_neighbor_over_new_pages_discards_the_batch return_slice_yields_to_freshly_created_impact_children shaft_exit_keeps_the_side_passage_when_the_landing_column_exists_first shaft_exit_landing_column_change_is_visible_to_validation cut_preserves_ownership_and_mass_through_release_and_return retiring_a_fragment_leaves_unaffected_sleeper_on_same_block_asleep only_the_house_side_loss_brings_down_the_house
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Tempo-1\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 2m 40s
+     Running unittests src\lib.rs (Tempo-1/engine/hestia-core/target\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 9 tests
+test structure::tests::any_in_box_visits_exact_cells_and_stops_early ... ok
+test retirement::tests::shaft_exit_keeps_the_side_passage_when_the_landing_column_exists_first ... ok
+test retirement::tests::shaft_exit_landing_column_change_is_visible_to_validation ... ok
+test physics::tests::moved_neighbor_over_new_pages_discards_the_batch ... ok
+test physics::tests::contact_scan_uses_returned_cells_after_collider_build_and_scan_reset ... ok
+test physics::tests::return_slice_yields_to_freshly_created_impact_children ... ok
+test physics::tests::cut_preserves_ownership_and_mass_through_release_and_return ... ok
+test physics::tests::retiring_a_fragment_leaves_unaffected_sleeper_on_same_block_asleep ... ok
+test physics::tests::only_the_house_side_loss_brings_down_the_house ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 219 filtered out; finished in 2.55s
+
+# Host after: utc=2026-12-12T09:34:37.1296300Z cpuLoadPct=4 exitCode=0

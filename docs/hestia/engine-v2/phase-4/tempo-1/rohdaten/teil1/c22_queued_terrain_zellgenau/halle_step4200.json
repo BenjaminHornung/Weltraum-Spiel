@@ -1,0 +1,774 @@
+{
+ "phaseTimings": {
+  "scheduling": 0.00029999999969732016,
+  "loose": 0.0003999999971711077,
+  "edits": 0.00019999999858555384,
+  "escaped": 0.00020000000222353265,
+  "impact": 0.00009999999747378752,
+  "retirement": 0,
+  "damage": 0.0005000000019208528,
+  "release": 0.00010000000111176632,
+  "physics": 0.0011999999987892807,
+  "restAndReport": 0.0004000000008090865,
+  "displayChanges": 0.00010000000111176632
+ },
+ "step": 4200,
+ "totalMs": 0.0034999999988940544,
+ "generateMs": 0,
+ "applyMs": 0,
+ "connectivityMs": 0,
+ "stabilityMs": 0,
+ "stabilityWorkUnits": 0,
+ "connectivityWorkUnits": 0,
+ "connectivityLabelOperations": 0,
+ "connectivityOrderOperations": 0,
+ "connectivitySeamOperations": 0,
+ "enqueueMemberVisits": 0,
+ "enqueueGeometryVisits": 0,
+ "enqueueOrderVisits": 0,
+ "enqueueDistanceVisits": 0,
+ "formationMs": 0,
+ "rapierTransferMs": 0,
+ "physicsMs": 0.0006000000030326191,
+ "physicsSubsteps": 1,
+ "activeBodiesBeforePhysics": 0,
+ "contactPairs": 0,
+ "awakeContactPairs": 0,
+ "awakeContactPoints": 0,
+ "maxTerrainPenetrationM": 0,
+ "physicsReserveMs": 0.0005000000019208528,
+ "removedCells": 0,
+ "newBodies": 0,
+ "movingBodies": 0,
+ "releasedBodies": 0,
+ "releaseQueueLength": 0,
+ "releaseWaitMaxSteps": 227,
+ "releaseWaitMeanSteps": 84.6842105263158,
+ "oldestQueuedWaitSteps": 0,
+ "oldestPlanWaitSteps": 0,
+ "completedPlanAgeSteps": 0,
+ "oldestDetachedWaitSteps": 0,
+ "detachedWaitingCells": 0,
+ "detachedWaitingParts": 0,
+ "detachedWaitingCountsExact": true,
+ "oldestBodyImpactWaitSteps": 0,
+ "bodyPlanWorkUnits": 0,
+ "returnWorkUnits": 0,
+ "returnColliderWorkUnits": 0,
+ "returnColliderOperations": 0,
+ "returnColliderFullOperations": 0,
+ "returnCommitDemandUnits": 0,
+ "returnCommitSplits": 0,
+ "returnBudgetBlockedBodies": 0,
+ "retirementPreparationsStarted": 0,
+ "retirementPreparationsDiscarded": 0,
+ "retirementDiscardsByReason": {
+  "terrain": 0,
+  "rubble": 0,
+  "landingSurface": 0,
+  "neighborMovedOrWoken": 0,
+  "other": 0
+ },
+ "retirementDiscardedWorkUnits": 0,
+ "retirementBatchAgeSteps": 0,
+ "maxSleepingBodyAgeSteps": 0,
+ "retirementValidationMs": 0,
+ "overloadParticleFragments": 0,
+ "overloadParticleCells": 0,
+ "reusedAwakeParentSlots": 0,
+ "connectivityPending": 0,
+ "generationPending": 0,
+ "fracturePlansAccepted": 0,
+ "fracturePlansCompleted": 0,
+ "fracturePlansPending": 0,
+ "editSearchRestarts": 0,
+ "editsOffered": 0,
+ "editsAccepted": 0,
+ "editsWaiting": 0,
+ "editsInProgress": 0,
+ "oldestEditWaitSteps": 0,
+ "editWorkUnits": 0,
+ "stabilityPassesCompleted": 0,
+ "directEditsMs": 0.00019999999858555384,
+ "damageMs": 0.00029999999969732016,
+ "searchSetupMs": 0,
+ "queueDisconnectedMs": 0.00009999999747378752,
+ "invalidateReleasesMs": 0,
+ "physicsStepMs": 0.0011000000013154931,
+ "physicsSweepMs": 0.00009999999747378752,
+ "impactObservationMs": 0,
+ "penetrationCheckMs": 0.00010000000111176632,
+ "activeBodies": 0,
+ "bodyCount": 0,
+ "particles": 0,
+ "returnedBodies": 0,
+ "returnTransfer": null,
+ "returnTransfers": [],
+ "returnStats": {
+  "bodies": 609,
+  "terrainBodies": 435,
+  "beforeCells": 16490,
+  "terrainCells": 8581,
+  "particleCells": 7909,
+  "removedCells": 0,
+  "lostCells": 0,
+  "gainedCells": 0,
+  "beforeMassKg": 58394.53125,
+  "terrainMassKg": 30381.640625,
+  "particleMassKg": 28012.890625,
+  "removedMassKg": 0,
+  "lostMassKg": 0,
+  "gainedMassKg": 0,
+  "maxCellDeviation": 113,
+  "meanCellDeviation": 12.986863711001641,
+  "maxMassDeviationKg": 397.265625,
+  "meanMassDeviationKg": 45.99817836617406
+ },
+ "releaseMs": 0,
+ "releaseColliderMs": 0,
+ "releasePrepareMs": 0,
+ "releasePreparedBlocks": 0,
+ "releasePredictedPhysicsUnits": 0,
+ "releaseDeferredSteps": 0,
+ "returnMs": 0,
+ "returnColliderMs": 0,
+ "escapedDebrisBodies": 0,
+ "escapedDebrisCells": 0,
+ "spawnedHaufenBodies": 0,
+ "escapedOverWall": 0,
+ "escapedThroughWall": 0,
+ "escapedThroughFloor": 0,
+ "haufenHeightM": 0,
+ "initialCells": 147584,
+ "terrainCells": 51224,
+ "bodyCells": 0,
+ "pendingImpactCells": 0,
+ "particleCells": 0,
+ "looseCells": 48341,
+ "looseActiveCells": 0,
+ "flightPackets": 0,
+ "depositedCellsTotal": 48379,
+ "emergencyDeposits": [],
+ "depositSearchesStarted": 0,
+ "depositSearchesDiscarded": 0,
+ "depositDiscardedWorkUnits": 0,
+ "looseWorkUnits": 0,
+ "looseColliderTileChanges": 0,
+ "looseSleepingBodiesWoken": 0,
+ "looseAwakeSleepTimersReset": 0,
+ "oldestPacketWaitSteps": 0,
+ "completedPacketAgeSteps": 0,
+ "looseHistoryPending": false,
+ "returnRubbleCells": 0,
+ "returnRubbleBodies": 0,
+ "looseMassKg": 171058.203125,
+ "materialBalance": [
+  {
+   "materialId": 0,
+   "initial": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "fixed": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "loose": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "bodies": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "flight": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "directRemoved": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "unspawned": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "implicitLost": {
+    "cells": 0,
+    "massKg": 0
+   }
+  },
+  {
+   "materialId": 1,
+   "initial": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "fixed": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "loose": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "bodies": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "flight": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "directRemoved": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "unspawned": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "implicitLost": {
+    "cells": 0,
+    "massKg": 0
+   }
+  },
+  {
+   "materialId": 2,
+   "initial": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "fixed": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "loose": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "bodies": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "flight": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "directRemoved": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "unspawned": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "implicitLost": {
+    "cells": 0,
+    "massKg": 0
+   }
+  },
+  {
+   "materialId": 3,
+   "initial": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "fixed": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "loose": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "bodies": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "flight": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "directRemoved": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "unspawned": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "implicitLost": {
+    "cells": 0,
+    "massKg": 0
+   }
+  },
+  {
+   "materialId": 4,
+   "initial": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "fixed": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "loose": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "bodies": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "flight": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "directRemoved": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "unspawned": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "implicitLost": {
+    "cells": 0,
+    "massKg": 0
+   }
+  },
+  {
+   "materialId": 5,
+   "initial": {
+    "cells": 100352,
+    "massKg": 352800
+   },
+   "fixed": {
+    "cells": 5072,
+    "massKg": 17831.25
+   },
+   "loose": {
+    "cells": 47270,
+    "massKg": 166183.59375
+   },
+   "bodies": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "flight": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "directRemoved": {
+    "cells": 47086,
+    "massKg": 165536.71875
+   },
+   "unspawned": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "implicitLost": {
+    "cells": 924,
+    "massKg": 3248.4375
+   }
+  },
+  {
+   "materialId": 6,
+   "initial": {
+    "cells": 1152,
+    "massKg": 5850
+   },
+   "fixed": {
+    "cells": 796,
+    "massKg": 4042.1875
+   },
+   "loose": {
+    "cells": 349,
+    "massKg": 1772.265625
+   },
+   "bodies": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "flight": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "directRemoved": {
+    "cells": 7,
+    "massKg": 35.546875
+   },
+   "unspawned": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "implicitLost": {
+    "cells": 0,
+    "massKg": 0
+   }
+  },
+  {
+   "materialId": 7,
+   "initial": {
+    "cells": 46080,
+    "massKg": 198000
+   },
+   "fixed": {
+    "cells": 45356,
+    "massKg": 194889.0625
+   },
+   "loose": {
+    "cells": 722,
+    "massKg": 3102.34375
+   },
+   "bodies": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "flight": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "directRemoved": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "unspawned": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "implicitLost": {
+    "cells": 2,
+    "massKg": 8.59375
+   }
+  },
+  {
+   "materialId": 8,
+   "initial": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "fixed": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "loose": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "bodies": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "flight": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "directRemoved": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "unspawned": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "implicitLost": {
+    "cells": 0,
+    "massKg": 0
+   }
+  },
+  {
+   "materialId": 9,
+   "initial": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "fixed": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "loose": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "bodies": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "flight": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "directRemoved": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "unspawned": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "implicitLost": {
+    "cells": 0,
+    "massKg": 0
+   }
+  },
+  {
+   "materialId": 10,
+   "initial": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "fixed": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "loose": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "bodies": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "flight": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "directRemoved": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "unspawned": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "implicitLost": {
+    "cells": 0,
+    "massKg": 0
+   }
+  },
+  {
+   "materialId": 11,
+   "initial": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "fixed": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "loose": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "bodies": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "flight": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "directRemoved": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "unspawned": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "implicitLost": {
+    "cells": 0,
+    "massKg": 0
+   }
+  },
+  {
+   "materialId": 12,
+   "initial": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "fixed": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "loose": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "bodies": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "flight": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "directRemoved": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "unspawned": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "implicitLost": {
+    "cells": 0,
+    "massKg": 0
+   }
+  },
+  {
+   "materialId": 13,
+   "initial": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "fixed": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "loose": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "bodies": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "flight": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "directRemoved": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "unspawned": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "implicitLost": {
+    "cells": 0,
+    "massKg": 0
+   }
+  },
+  {
+   "materialId": 14,
+   "initial": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "fixed": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "loose": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "bodies": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "flight": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "directRemoved": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "unspawned": {
+    "cells": 0,
+    "massKg": 0
+   },
+   "implicitLost": {
+    "cells": 0,
+    "massKg": 0
+   }
+  }
+ ],
+ "directRemovedCellsTotal": 47093,
+ "implicitLostCellsTotal": 926,
+ "implicitLosses": [],
+ "unspawnedCells": 0,
+ "initialMassKg": 556650,
+ "terrainMassKg": 216762.5,
+ "bodyMassKg": 0,
+ "pendingImpactMassKg": 0,
+ "particleMassKg": 0,
+ "directRemovedMassKg": 165572.265625,
+ "implicitLostMassKg": 3257.03125,
+ "unspawnedMassKg": 0,
+ "impactTerrainCells": 0,
+ "impactBodyCells": 0,
+ "impactBodyFragments": 0,
+ "impactBodyPlanningMs": 0,
+ "impactBodyTransferMs": 0,
+ "impactPending": 0,
+ "workUnits": 0,
+ "workByKind": {
+  "loose": {
+   "units": 0,
+   "ms": 0.00019999999858555384
+  },
+  "edit": {
+   "units": 0,
+   "ms": 0.00019999999858555384
+  },
+  "stability": {
+   "units": 0,
+   "ms": 0
+  },
+  "connectivity": {
+   "units": 0,
+   "ms": 0
+  },
+  "searchSetup": {
+   "units": 0,
+   "ms": 0
+  },
+  "bodyPlanning": {
+   "units": 0,
+   "ms": 0
+  },
+  "bodyFormation": {
+   "units": 0,
+   "ms": 0
+  },
+  "release": {
+   "units": 0,
+   "ms": 0.00009999999747378752
+  },
+  "colliderBuild": {
+   "units": 0,
+   "ms": 0
+  },
+  "retirement": {
+   "units": 0,
+   "ms": 0
+  },
+  "impactFracture": {
+   "units": 0,
+   "ms": 0
+  }
+ },
+ "unclassifiedWorkUnits": 0,
+ "workBudgetUnits": 6000,
+ "workAvailableUnits": 6000,
+ "fragmentCellsTotal": 71246,
+ "fragmentParticleCellsTotal": 39660,
+ "stabilityReleasedCells": 0,
+ "quietAwakeBodies": 0,
+ "maxQuietPoseDeltaMmPerSecond": 0,
+ "maxPoseDeltaMmPerSecond": 0,
+ "restQuietWindowEndStep": 1410,
+ "restSettledStep": 1410,
+ "restStableSteps": 2791,
+ "retirementWakeWaves": 0,
+ "restRetainedLargeBodies": 0,
+ "restRetainedGeometryBodies": 0,
+ "changedTerrainBlocks": 0,
+ "unchangedDirtyBlocksSuppressed": 0
+}

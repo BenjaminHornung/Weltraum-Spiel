@@ -1,0 +1,126 @@
+diff --git a/engine/hestia-core/src/physics.rs b/engine/hestia-core/src/physics.rs
+index c91c4fe2..cc9920b8 100644
+--- a/engine/hestia-core/src/physics.rs
++++ b/engine/hestia-core/src/physics.rs
+@@ -5390,6 +5390,13 @@ impl World {
+             &mut committed_units,
+         );
+         self.rubble.ground.track_landing_changes = self.retirement_batch.is_some();
++        self.rubble.ground.track_landing_block_xz_bounds =
++            self.retirement_batch.as_ref().map(|batch| {
++                let margin = Vector::splat(retirement::PLACEMENT_MARGIN + 2.0 * CELL_SIZE);
++                let min_block = grid_cell_at(batch.bounds.mins - margin).offset(0, -1).offset(2, -1).block();
++                let max_block = grid_cell_at(batch.bounds.maxs + margin).offset(0, 1).offset(2, 1).block();
++                ([min_block.0[0], max_block.0[0]], [min_block.0[2], max_block.0[2]])
++            });
+         if self.retirement_batch.is_none() {
+             self.rubble.ground.clear_landing_revision_changes();
+         }
+@@ -9389,6 +9396,23 @@ mod tests {
+         }
+         let affected = handles[0];
+         let sleeper = handles[1];
++        for _ in 0..120 {
++            for body in &mut world.bodies {
++                body.retirement_retry_after = u64::MAX;
++            }
++            let report = world.step();
++            assert_eq!(report.returned_bodies, 0);
++            if world.physics.bodies[affected].is_sleeping()
++                && world.physics.bodies[sleeper].is_sleeping()
++            {
++                break;
++            }
++        }
++        assert!(world.physics.bodies[affected].is_sleeping(), "affected body sleeps");
++        assert!(world.physics.bodies[sleeper].is_sleeping(), "sleeper body sleeps");
++        for body in &mut world.bodies {
++            body.retirement_retry_after = if body.handle == affected { 0 } else { u64::MAX };
++        }
+         for _ in 0..120 {
+             let report = world.step();
+             if report.returned_bodies == 0 {
+diff --git a/engine/hestia-core/src/rubble/ground.rs b/engine/hestia-core/src/rubble/ground.rs
+index 28f98e48..68be1333 100644
+--- a/engine/hestia-core/src/rubble/ground.rs
++++ b/engine/hestia-core/src/rubble/ground.rs
+@@ -41,6 +41,9 @@ pub(crate) struct Ground {
+     // Borrowed from the current retirement preparation only during a rubble slice.
+     pub(crate) retirement_cells: Option<std::sync::Arc<crate::structure::BlockCellSet>>,
+     pub(crate) track_landing_changes: bool,
++    // Volatile batch tracker like track_landing_changes: XZ block bounds of the
++    // active retirement batch; landing changes outside them stay unrecorded.
++    pub(crate) track_landing_block_xz_bounds: Option<([i32; 2], [i32; 2])>,
+     // World enables collider accounting only while it advances rubble. Native ground
+     // operations have no collider projection to reserve.
+     pub(crate) project_colliders: bool,
+@@ -529,7 +532,13 @@ impl Ground {
+                 for bz in min_z..=max_z {
+                     let block = Cell([bx, by, bz]);
+                     self.landing_block_revisions.insert(block, self.landing_revision);
+-                    if self.track_landing_changes {
++                    if self.track_landing_changes
++                        && self.track_landing_block_xz_bounds.is_none_or(
++                            |([min_bx, max_bx], [min_bz, max_bz])| {
++                                (min_bx..=max_bx).contains(&bx) && (min_bz..=max_bz).contains(&bz)
++                            },
++                        )
++                    {
+                         self.landing_revision_changes.push_back((
+                             block, min_cell, max_cell, self.landing_revision,
+                         ));
+@@ -582,6 +591,7 @@ impl Ground {
+ 
+     pub(crate) fn clear_landing_revision_changes(&mut self) {
+         self.landing_revision_changes.clear();
++        self.track_landing_block_xz_bounds = None;
+     }
+ 
+     pub(crate) fn protects_landing_passage(&self, Cell([x, y, z]): Cell, terrain: &Terrain) -> bool {
+diff --git a/engine/hestia-core/src/rubble/ground_tests.rs b/engine/hestia-core/src/rubble/ground_tests.rs
+index 4d84738c..0068fa47 100644
+--- a/engine/hestia-core/src/rubble/ground_tests.rs
++++ b/engine/hestia-core/src/rubble/ground_tests.rs
+@@ -994,3 +994,42 @@ fn deeply_buried_emergency_deposit_escapes_vertically_without_cubic_scan() {
+     assert!(64 - budget <= 64);
+     assert_eq!(ground.material(Cell([0, 16, 0])), Some(SAND));
+ }
++
++#[test]
++fn landing_block_xz_bounds_filters_changes_but_keeps_all_block_revisions() {
++    let mut ground = Ground::default();
++    ground.track_landing_changes = true;
++    ground.track_landing_block_xz_bounds = Some(([0, 1], [0, 1]));
++
++    // Inside the XZ bounds at a very high y (ShaftExit-like): recorded exactly.
++    ground.reserve_landing_column(Cell([8, 600, 8]));
++    // Outside the XZ bounds: block revisions advance, but no change entries.
++    ground.reserve_landing_column(Cell([200, 24, 200]));
++    // Inside again at ordinary height.
++    ground.reserve_landing_column(Cell([8, 24, 8]));
++
++    let mut changes = Vec::new();
++    while let Some(change) = ground.pop_landing_revision_change_cells() {
++        changes.push(change);
++    }
++    assert_eq!(
++        changes,
++        vec![
++            (Cell([0, 37, 0]), Cell([7, 600, 7]), Cell([9, 616, 9]), 1),
++            (Cell([0, 38, 0]), Cell([7, 600, 7]), Cell([9, 616, 9]), 1),
++            (Cell([0, 1, 0]), Cell([7, 24, 7]), Cell([9, 40, 9]), 3),
++            (Cell([0, 2, 0]), Cell([7, 24, 7]), Cell([9, 40, 9]), 3),
++        ],
++        "only changes inside the XZ block bounds are recorded, with exact cells"
++    );
++    // landing_block_revisions stayed current for every touched block, also outside.
++    assert_eq!(ground.landing_block_revision(Cell([0, 37, 0])), 1);
++    assert_eq!(ground.landing_block_revision(Cell([0, 38, 0])), 1);
++    assert_eq!(ground.landing_block_revision(Cell([12, 1, 12])), 2);
++    assert_eq!(ground.landing_block_revision(Cell([12, 2, 12])), 2);
++    assert_eq!(ground.landing_block_revision(Cell([0, 1, 0])), 3);
++    assert_eq!(ground.landing_block_revision(Cell([0, 2, 0])), 3);
++
++    ground.clear_landing_revision_changes();
++    assert_eq!(ground.track_landing_block_xz_bounds, None);
++}

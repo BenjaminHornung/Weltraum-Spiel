@@ -1,0 +1,13 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-12T09:09:11.0624514Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=2
+# Command: E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/cargo/bin/cargo.exe test --manifest-path E:/DEV/Weltraum-Spiel/Tempo-1/engine/hestia-core/Cargo.toml --lib -- direct_edit_backlog_leaves_work_for_body_fracture_and_retirement aging_sleeping_bodies_receive_expanded_return_budget_under_competing_damage
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src\lib.rs (Tempo-1/engine/hestia-core/target\debug\deps\hestia_core-87cde757c0987b00.exe)
+
+running 2 tests
+test physics::rubble_return_tests::aging_sleeping_bodies_receive_expanded_return_budget_under_competing_damage ... ok
+test physics::ownership_tests::direct_edit_backlog_leaves_work_for_body_fracture_and_retirement ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 226 filtered out; finished in 1.67s
+
+# Host after: utc=2026-12-12T09:09:13.9759055Z cpuLoadPct=4 exitCode=0

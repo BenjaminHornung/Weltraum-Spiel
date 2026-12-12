@@ -1,0 +1,32 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-12T09:37:19.1557052Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=4
+# Command: node E:/DEV/Weltraum-Spiel/Tempo-1/docs/hestia/engine-v2/phase-4/tempo-1/werkzeuge/ruhe_verlauf.mjs C:/Users/benni/.gemini/antigravity-cli/brain/5747ac53-477e-49d2-a309-d7421e000d99/scratch/wasm-c31/simd f4 6000 E:/DEV/Weltraum-Spiel/Tempo-1/apps/weltraum-browser/src/engine-v2/city/city-block.bin
+(node:7812) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/benni/.gemini/antigravity-cli/brain/5747ac53-477e-49d2-a309-d7421e000d99/scratch/wasm-c31/simd/hestia_core.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\benni\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Felder mit Ruhe/Schlaf/Warten: awakeContactPairs awakeContactPoints releaseWaitMaxSteps releaseWaitMeanSteps oldestQueuedWaitSteps oldestPlanWaitSteps oldestDetachedWaitSteps detachedWaitingCells detachedWaitingParts detachedWaitingCountsExact oldestBodyImpactWaitSteps returnWorkUnits returnColliderWorkUnits returnColliderOperations returnColliderFullOperations returnCommitDemandUnits returnCommitSplits returnBudgetBlockedBodies retirementPreparationsStarted retirementPreparationsDiscarded retirementDiscardsByReason retirementDiscardedWorkUnits retirementBatchAgeSteps maxSleepingBodyAgeSteps retirementValidationMs reusedAwakeParentSlots connectivityPending generationPending fracturePlansPending editSearchRestarts editsWaiting oldestEditWaitSteps returnedBodies returnTransfer returnTransfers returnStats returnMs returnColliderMs pendingImpactCells depositSearchesDiscarded depositDiscardedWorkUnits looseSleepingBodiesWoken looseAwakeSleepTimersReset oldestPacketWaitSteps looseHistoryPending returnRubbleCells returnRubbleBodies pendingImpactMassKg impactPending quietAwakeBodies maxQuietPoseDeltaMmPerSecond restQuietWindowEndStep restSettledStep restStableSteps retirementWakeWaves restRetainedLargeBodies restRetainedGeometryBodies
+Schritt 300: fest 2865123 lose 484 Koerper 140 (wach 134) Koerperzellen 78665 Pakete 8 verloren 0
+Schritt 600: fest 2868609 lose 9050 Koerper 155 (wach 101) Koerperzellen 39222 Pakete 3991 verloren 0
+Schritt 900: fest 2882735 lose 38754 Koerper 84 (wach 70) Koerperzellen 20236 Pakete 2249 verloren 0
+Schritt 1200: fest 2898198 lose 43248 Koerper 17 (wach 16) Koerperzellen 2784 Pakete 62 verloren 0
+Schritt 1500: fest 2885887 lose 44770 Koerper 37 (wach 36) Koerperzellen 13314 Pakete 321 verloren 0
+Schritt 1800: fest 2887670 lose 45716 Koerper 24 (wach 24) Koerperzellen 10659 Pakete 247 verloren 0
+Schritt 2100: fest 2889621 lose 47110 Koerper 14 (wach 14) Koerperzellen 7400 Pakete 161 verloren 0
+Schritt 2400: fest 2890662 lose 47405 Koerper 10 (wach 8) Koerperzellen 5989 Pakete 236 verloren 0
+Schritt 2700: fest 2891331 lose 47790 Koerper 7 (wach 7) Koerperzellen 5171 Pakete 0 verloren 0
+Schritt 3000: fest 2891923 lose 48376 Koerper 4 (wach 0) Koerperzellen 3993 Pakete 0 verloren 0
+Schritt 3300: fest 2895136 lose 49156 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Schritt 3600: fest 2895136 lose 49156 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Schritt 3900: fest 2895136 lose 49156 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Schritt 4200: fest 2895136 lose 49156 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Schritt 4500: fest 2895136 lose 49156 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Schritt 4800: fest 2895136 lose 49156 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Schritt 5100: fest 2895136 lose 49156 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Schritt 5400: fest 2895136 lose 49156 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Schritt 5700: fest 2895136 lose 49156 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Schritt 6000: fest 2895136 lose 49156 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Letzter Schritt mit Koerpern oder Flugpaketen: 3195; danach alles fest oder lose ab Schritt 3196; hoechstens 162 wache Koerper
+Summe aller Schrittzeiten 36.86 s; schlechteste Sekunde (60 Schritte ab Schritt 1297) im Mittel 23.90 ms je Schritt; laengster Schritt 37.02 ms in Schritt 1400
+Schrittzeit in Node: Mittel 6.14 ms, Median 2.95, 95 % 21.52, 99 % 26.90, Maximum 37.02; Schritte ueber 16,7 ms: 684, ueber 33,3 ms: 2 von 6000
+# Host after: utc=2026-12-12T09:37:59.5801007Z cpuLoadPct=20 exitCode=0

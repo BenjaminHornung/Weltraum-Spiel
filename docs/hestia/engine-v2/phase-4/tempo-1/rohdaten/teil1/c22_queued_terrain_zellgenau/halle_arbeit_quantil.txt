@@ -1,0 +1,23 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 25500 ms)
+# Host before: utc=2026-12-12T07:39:17.8467083Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=2
+# Command: node E:/DEV/Weltraum-Spiel/Tempo-1/docs/hestia/engine-v2/phase-4/tempo-1/werkzeuge/arbeit_quantil.mjs C:/Users/benni/.gemini/antigravity-cli/brain/5747ac53-477e-49d2-a309-d7421e000d99/scratch/wasm-c22/simd halle 4200 E:/DEV/Weltraum-Spiel/Tempo-1/apps/weltraum-browser/src/engine-v2/city/city-block.bin
+(node:30712) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/benni/.gemini/antigravity-cli/brain/5747ac53-477e-49d2-a309-d7421e000d99/scratch/wasm-c22/simd/hestia_core.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\benni\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Szene halle, 4200 Schritte
+Einheiten gesamt 4612413, max workUnits 6000, max workAvailable 6000, Schritte >6000: 0
+Verworfen: Rueckfuehrung 66894, Ablagesuche 1846, zusammen 68740 (1.49 %)
+Budget-Eigenarbeit (Summe workByKind.ms): max 17.729 ms, Schritte >6.0 ms: 248
+  loose            Einheiten   2139111 | Summe  3881.7 ms | max  13.23 ms | Mittel 1.815 ms/1k | p99(>0, n=1393) 3.751 ms/1k | p99(>=100, n=1336) 3.432 ms/1k
+  colliderBuild    Einheiten    642059 | Summe   425.8 ms | max   3.02 ms | Mittel 0.663 ms/1k | p99(>0, n=846) 21.058 ms/1k | p99(>=100, n=797) 2.685 ms/1k
+  searchSetup      Einheiten    417158 | Summe   310.9 ms | max   3.93 ms | Mittel 0.745 ms/1k | p99(>0, n=374) 1.682 ms/1k | p99(>=100, n=367) 1.610 ms/1k
+  edit             Einheiten    234339 | Summe   245.3 ms | max   6.77 ms | Mittel 1.047 ms/1k | p99(>0, n=522) 4.700 ms/1k | p99(>=100, n=276) 5.855 ms/1k
+  release          Einheiten    338548 | Summe   237.7 ms | max   8.09 ms | Mittel 0.702 ms/1k | p99(>0, n=766) 6.561 ms/1k | p99(>=100, n=574) 5.068 ms/1k
+  connectivity     Einheiten    234999 | Summe   220.7 ms | max   8.79 ms | Mittel 0.939 ms/1k | p99(>0, n=181) 2.880 ms/1k | p99(>=100, n=175) 2.880 ms/1k
+  retirement       Einheiten    316667 | Summe   186.9 ms | max   5.03 ms | Mittel 0.590 ms/1k | p99(>0, n=1358) 2.642 ms/1k | p99(>=100, n=572) 2.244 ms/1k
+  stability        Einheiten    247555 | Summe   157.6 ms | max   2.63 ms | Mittel 0.636 ms/1k | p99(>0, n=214) 1.757 ms/1k | p99(>=100, n=213) 1.757 ms/1k
+  bodyPlanning     Einheiten     22072 | Summe    16.8 ms | max   0.74 ms | Mittel 0.760 ms/1k | p99(>0, n=593) 3.380 ms/1k | p99(>=100, n=66) 2.982 ms/1k
+  impactFracture   Einheiten     13517 | Summe    14.7 ms | max   0.40 ms | Mittel 1.087 ms/1k | p99(>0, n=664) 3.460 ms/1k | p99(>=100, n=2) 0.821 ms/1k
+  bodyFormation    Einheiten      6388 | Summe    10.3 ms | max   0.18 ms | Mittel 1.607 ms/1k | p99(>0, n=511) 5.833 ms/1k | p99(>=100, n=0) 0.000 ms/1k
+# Host after: utc=2026-12-12T07:39:37.0272153Z cpuLoadPct=2 exitCode=0

@@ -1,0 +1,6 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-12T05:21:47.5848723Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=1
+# Command: node C:/Users/benni/.gemini/antigravity-cli/brain/5747ac53-477e-49d2-a309-d7421e000d99/scratch/check_halle_losses.mjs
+halle implicit losses up to step 1500: totalCells=870, eventCount=74
+  reason=outsideWorldSide: cells=870, events=74, samples=[{"step":82,"bodyId":5,"cellCount":11,"pos":[2.47,-1.44,-1.37]},{"step":88,"bodyId":15,"cellCount":18,"pos":[1.89,-1.47,-1.33]},{"step":89,"bodyId":0,"cellCount":1,"pos":[3.32,-0.03,-0.84]},{"step":90,"bodyId":0,"cellCount":1,"pos":[3.25,-0.03,-1.01]},{"step":92,"bodyId":0,"cellCount":1,"pos":[2.07,0,-0.59]}]
+# Host after: utc=2026-12-12T05:22:08.1022766Z cpuLoadPct=4 exitCode=0

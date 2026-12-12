@@ -1,0 +1,745 @@
+diff --git a/engine/hestia-core/src/physics.rs b/engine/hestia-core/src/physics.rs
+index 9a7a05d7..41926f7c 100644
+--- a/engine/hestia-core/src/physics.rs
++++ b/engine/hestia-core/src/physics.rs
+@@ -372,6 +372,12 @@ enum RetirementValidation {
+     Stale(RetirementDiscardReason),
+ }
+ 
++#[derive(Clone, Copy)]
++enum RetirementEnvironment {
++    Clear,
++    BudgetExhausted,
++}
++
+ impl From<retirement::ReadKind> for RetirementDiscardReason {
+     fn from(kind: retirement::ReadKind) -> Self {
+         match kind {
+@@ -2893,7 +2899,7 @@ impl World {
+             report.work_by_kind.impact_fracture.record_exclusive(report.body_plan_work_units, now_ms() - started, nested);
+         }
+         report.phases_ms.impact = end_phase(&mut phase);
+-        if wants_return {
++        if wants_return && report.new_bodies == 0 {
+             // Keep returning geometry within a separate work slice. A larger
+             // ready atomic commit can still use its full advertised capacity.
+             let allowance = if competing_damage { return_reserve } else {
+@@ -5473,10 +5479,13 @@ impl World {
+                         RetirementValidation::Pending
+                     }
+                 }
+-                retirement::DependencyValidation::Valid => match self.retirement_batch_environment_valid(&mut existing) {
+-                    Ok(()) => RetirementValidation::Valid,
+-                    Err(reason) => RetirementValidation::Stale(reason),
+-                },
++                retirement::DependencyValidation::Valid => {
++                    match self.retirement_batch_environment_valid(&mut existing, work) {
++                        Ok(RetirementEnvironment::Clear) => RetirementValidation::Valid,
++                        Ok(RetirementEnvironment::BudgetExhausted) => RetirementValidation::Pending,
++                        Err(reason) => RetirementValidation::Stale(reason),
++                    }
++                }
+             };
+             report.retirement_validation_ms += now_ms() - validation_start;
+             match validity {
+@@ -6020,14 +6029,10 @@ impl World {
+                     voxels: collider.shape().as_voxels().unwrap(),
+                     tolerance,
+                 };
+-                let min_block = grid_cell_at(min).block().0;
+-                let max_block = grid_cell_at(max).block().0;
+-                let overlaps_new_cell = batch.changed_blocks
+-                    .range(Cell([min_block[0], i32::MIN, i32::MIN])..=Cell([max_block[0], i32::MAX, i32::MAX]))
+-                    .any(|(key, additions)| {
+-                        (1..3).all(|axis| (min_block[axis]..=max_block[axis]).contains(&key.0[axis]))
+-                            && additions.iter().any(|&cell| hull.overlaps(cell))
+-                    });
++                let overlaps_new_cell = batch
++                    .pages
++                    .returned
++                    .any_in_box(grid_cell_at(min), grid_cell_at(max), |cell| hull.overlaps(cell));
+                 let member_blocks_wake = self
+                     .bodies
+                     .iter()
+@@ -6586,7 +6591,8 @@ impl World {
+     fn retirement_batch_environment_valid(
+         &mut self,
+         batch: &mut RetirementBatch,
+-    ) -> Result<(), RetirementDiscardReason> {
++        work: &mut WorkBudget,
++    ) -> Result<RetirementEnvironment, RetirementDiscardReason> {
+         self.retirement_batch_static_valid(batch)?;
+         let nearby = self.retirement_nearby(batch.bounds);
+         let retained_support_changed = batch.retained_supports.iter().any(|member| {
+@@ -6598,6 +6604,72 @@ impl World {
+         if retained_support_changed {
+             return Err(RetirementDiscardReason::NeighborMovedOrWoken);
+         }
++        // A non-member that moved (or newly arrived) over cells staged for this
++        // commit must discard the batch: matched by handle, since `nearby` may
++        // have grown or reordered since the snapshot in `batch.nearby`.
++        for current in &nearby {
++            if batch.member_handles.contains(&current.handle) {
++                continue;
++            }
++            let moved_or_new = batch
++                .nearby
++                .iter()
++                .find(|old| old.handle == current.handle)
++                .is_none_or(|old| old.pose != current.pose);
++            if !moved_or_new {
++                continue;
++            }
++            let (min, max) = box_envelope(current.pose, current.size);
++            if !batch
++                .pages
++                .returned
++                .intersects_box(grid_cell_at(min), grid_cell_at(max))
++            {
++                continue;
++            }
++            let Some(rigid) = self.physics.bodies.get(current.handle) else {
++                continue;
++            };
++            let Some(collider) = rigid
++                .colliders()
++                .first()
++                .and_then(|h| self.physics.colliders.get(*h))
++            else {
++                return Err(RetirementDiscardReason::NeighborMovedOrWoken);
++            };
++            let Some(voxels) = collider.shape().as_voxels() else {
++                return Err(RetirementDiscardReason::NeighborMovedOrWoken);
++            };
++            let pose = *collider.position();
++            let (min, max) = box_envelope(pose, current.size);
++            let hull = retirement::Blocker {
++                world_bounds: Aabb::new(min, max),
++                world_to_local: pose.inverse(),
++                voxels,
++                tolerance: self.physics.integration_parameters.allowed_linear_error(),
++            };
++            let mut budget_exhausted = false;
++            let hit = batch.pages.returned.any_in_box(
++                grid_cell_at(min),
++                grid_cell_at(max),
++                |cell| {
++                    if budget_exhausted {
++                        return true;
++                    }
++                    if !work.try_charge(1) {
++                        budget_exhausted = true;
++                        return true;
++                    }
++                    hull.overlaps(cell)
++                },
++            );
++            if budget_exhausted {
++                return Ok(RetirementEnvironment::BudgetExhausted);
++            }
++            if hit {
++                return Err(RetirementDiscardReason::NeighborMovedOrWoken);
++            }
++        }
+         let nearby_changed = nearby.len() != batch.nearby.len()
+             || nearby.iter().zip(&batch.nearby).any(|(a, b)| {
+                 a.id != b.id
+@@ -6609,7 +6681,7 @@ impl World {
+             batch.contact_scan = RetirementContacts::default();
+             batch.wakes = None;
+         }
+-        Ok(())
++        Ok(RetirementEnvironment::Clear)
+     }
+ 
+     fn retirement_dependencies_valid_slice(
+@@ -8396,15 +8468,21 @@ mod tests {
+             }
+             assert!(world.bodies()[0].position[1] < 4.25);
+             for _ in 15..90 {
+-                if world.bodies()[0].sleeping {
++                if world.bodies().is_empty() || world.bodies()[0].sleeping {
+                     break;
+                 }
+-                world.step();
++                if world.step().returned_bodies == 1 {
++                    break;
++                }
++            }
++            if let Some(settled) = world.bodies().first() {
++                assert!(settled.sleeping);
++                assert!((3.97..=4.03).contains(&settled.position[1]));
++            }
++            let mut returned = world.bodies().is_empty();
++            if !returned {
++                returned = (0..190).any(|_| world.step().returned_bodies == 1);
+             }
+-            let settled = &world.bodies()[0];
+-            assert!(settled.sleeping);
+-            assert!((3.97..=4.03).contains(&settled.position[1]));
+-            let returned = (0..190).any(|_| world.step().returned_bodies == 1);
+             assert!(returned, "the sleeping overhang must return to terrain");
+             assert!(world.bodies().is_empty());
+             assert_eq!(world.terrain.occupied(), initial_cells - 64);
+@@ -9391,8 +9469,30 @@ mod tests {
+         }
+         let affected = handles[0];
+         let sleeper = handles[1];
++        // Hold both back from packing (u64::MAX) until both sleep naturally;
++        // the sleep-transition tracking would otherwise clear the hold. Then
++        // release only `affected`, so packing cannot pull `sleeper` into the
++        // same batch and retire it in the same commit.
++        let mut released = false;
+         for _ in 0..120 {
+             let report = world.step();
++            if !released
++                && world.physics.bodies[affected].is_sleeping()
++                && world.physics.bodies[sleeper].is_sleeping()
++            {
++                world
++                    .bodies
++                    .iter_mut()
++                    .find(|body| body.handle == affected)
++                    .unwrap()
++                    .retirement_retry_after = 0;
++                released = true;
++            }
++            for body in &mut world.bodies {
++                if body.handle == sleeper || (!released && body.handle == affected) {
++                    body.retirement_retry_after = u64::MAX;
++                }
++            }
+             if report.returned_bodies == 0 {
+                 continue;
+             }
+@@ -9771,7 +9871,9 @@ mod tests {
+             retirement::DependencyValidation::Valid,
+             "the exact body-cell read remains valid when only sleep state changes",
+         );
+-        assert!(world.retirement_batch_environment_valid(&mut batch).is_ok());
++        assert!(world
++            .retirement_batch_environment_valid(&mut batch, &mut WorkBudget::new(4_096))
++            .is_ok());
+ 
+         assert_eq!(batch.nearby.len(), 2);
+         assert!(!batch.nearby.iter().find(|member| member.handle == handles[1]).unwrap().sleeping);
+@@ -9783,6 +9885,256 @@ mod tests {
+         assert_eq!(batch.retained_supports.len(), 0);
+     }
+ 
++    #[test]
++    fn contact_scan_uses_returned_cells_after_collider_build_and_scan_reset() {
++        let mut world = World::from_terrain(
++            WorldConfig {
++                terrain: TerrainKind::Sprengplatz,
++                seed: sprengplatz::DEFAULT_SEED,
++                haufen_count: 0,
++            },
++            Terrain::default(),
++            None,
++        )
++        .unwrap();
++        let handles = [Cell([100, 10, 100]), Cell([103, 10, 100])].map(|origin| {
++            let members = vec![Voxel { cell: origin, material_id: crate::material::STONE }];
++            world.insert_fragment(
++                PreparedFragment::new(&members),
++                members,
++                Pose::from_translation(local_meters(origin, WORLD_ORIGIN)),
++                Vector::ZERO,
++            )
++        });
++        world.physics.step();
++        world.step = RETURN_AFTER_STEPS;
++        for handle in handles {
++            world.physics.bodies[handle].sleep();
++        }
++        world.bodies[0].sleeping_since = Some(0);
++        world.bodies[1].sleeping_since = Some(world.step);
++
++        let mut batch = world.begin_retirement(6_000).expect("first sleeper is eligible");
++        let member = batch
++            .nearby
++            .iter()
++            .find(|m| !batch.member_handles.contains(&m.handle))
++            .unwrap()
++            .handle;
++        assert_eq!(member, handles[1], "second body is a nearby nonmember");
++        // The neighbor's origin cell (its hull overlaps it even after the
++        // one physics step used to settle the fixture).
++        let staged = world
++            .bodies
++            .iter()
++            .find(|b| b.handle == member)
++            .unwrap()
++            .members[0]
++            .cell;
++        batch.pages.returned.insert(staged);
++        // State after the collider build popped `changed_blocks` and a
++        // neighbor change reset the contact scan.
++        batch.changed_blocks.clear();
++        batch.contact_scan = RetirementContacts::default();
++
++        let mut contacts = RetirementContacts::default();
++        assert!(world.advance_retirement_contacts(
++            &batch,
++            &mut contacts,
++            usize::MAX,
++            &mut WorkBudget::new(4_096)
++        ));
++        assert!(
++            contacts.wakes.contains(&member),
++            "staged terrain cells must wake even after collider build and scan reset"
++        );
++
++        // Negative control: a returned cell far outside the hull must not wake.
++        assert!(batch.pages.returned.remove(&staged));
++        batch.pages.returned.insert(staged.offset(1, 10));
++        let mut contacts = RetirementContacts::default();
++        assert!(world.advance_retirement_contacts(
++            &batch,
++            &mut contacts,
++            usize::MAX,
++            &mut WorkBudget::new(4_096)
++        ));
++        assert!(!contacts.wakes.contains(&member));
++    }
++
++    #[test]
++    fn moved_neighbor_over_new_pages_discards_the_batch() {
++        let mut world = World::from_terrain(
++            WorldConfig {
++                terrain: TerrainKind::Sprengplatz,
++                seed: sprengplatz::DEFAULT_SEED,
++                haufen_count: 0,
++            },
++            Terrain::default(),
++            None,
++        )
++        .unwrap();
++        let handles = [Cell([100, 10, 100]), Cell([103, 10, 100])].map(|origin| {
++            let members = vec![Voxel { cell: origin, material_id: crate::material::STONE }];
++            world.insert_fragment(
++                PreparedFragment::new(&members),
++                members,
++                Pose::from_translation(local_meters(origin, WORLD_ORIGIN)),
++                Vector::ZERO,
++            )
++        });
++        world.physics.step();
++        world.step = RETURN_AFTER_STEPS;
++        for handle in handles {
++            world.physics.bodies[handle].sleep();
++        }
++        world.bodies[0].sleeping_since = Some(0);
++        world.bodies[1].sleeping_since = Some(world.step);
++
++        let mut batch = world.begin_retirement(6_000).expect("first sleeper is eligible");
++        assert_eq!(batch.members.iter().map(|m| m.handle).collect::<Vec<_>>(), [handles[0]]);
++        batch.pages.returned.insert(Cell([102, 10, 100]));
++        let aside = Pose::from_translation(local_meters(Cell([104, 10, 100]), WORLD_ORIGIN));
++
++        // Control: the snapshot records the non-member at `aside`, but its
++        // current pose does not overlap the staged cells. That stays valid
++        // and refreshes the snapshot to the current pose. (Rewriting the
++        // snapshot pose stands in for the neighbor having moved there and
++        // back; teleporting the rigid body would also disturb the member.)
++        batch.nearby.iter_mut().find(|m| m.handle == handles[1]).unwrap().pose = aside;
++        assert!(matches!(
++            world.retirement_batch_environment_valid(&mut batch, &mut WorkBudget::new(4_096)),
++            Ok(RetirementEnvironment::Clear)
++        ));
++        assert_eq!(
++            batch.nearby.iter().find(|m| m.handle == handles[1]).unwrap().pose,
++            *world.physics.bodies[handles[1]].position(),
++            "the nearby snapshot follows the moved non-member"
++        );
++
++        // Now the neighbor's current cell is staged too, and the snapshot
++        // again differs from the current pose: the batch must be discarded.
++        batch.pages.returned.insert(Cell([103, 10, 100]));
++        batch.nearby.iter_mut().find(|m| m.handle == handles[1]).unwrap().pose = aside;
++        assert!(matches!(
++            world.retirement_batch_environment_valid(&mut batch, &mut WorkBudget::new(4_096)),
++            Err(RetirementDiscardReason::NeighborMovedOrWoken)
++        ));
++    }
++
++    #[test]
++    fn return_slice_yields_to_freshly_created_impact_children() {
++        let mut terrain = Terrain::default();
++        for z in 8..24 {
++            for x in 8..28 {
++                for y in [0, 1] {
++                    terrain.insert_ground(Voxel {
++                        cell: Cell([x, y, z]),
++                        material_id: crate::material::STONE,
++                    });
++                }
++            }
++        }
++        let mut world = World::from_terrain(
++            WorldConfig {
++                terrain: TerrainKind::Sprengplatz,
++                seed: sprengplatz::DEFAULT_SEED,
++                haufen_count: 0,
++            },
++            terrain,
++            None,
++        )
++        .unwrap();
++        assert!(world.configure_work(WorkLimits {
++            work_budget_ms: 0.25,
++            particle_threshold: DEFAULT_PARTICLE_THRESHOLD,
++            active_limit: 240,
++        }));
++
++        let sleeper_members = vec![Voxel { cell: Cell([10, 2, 10]), material_id: crate::material::STONE }];
++        world.initial_stock.add(Stock::from_voxels(&sleeper_members));
++        let sleeper = world.insert_fragment(
++            PreparedFragment::new(&sleeper_members),
++            sleeper_members,
++            Pose::from_translation(local_meters(Cell([10, 2, 10]), WORLD_ORIGIN)),
++            Vector::ZERO,
++        );
++
++        let piece = |origin: Cell| {
++            crate::structure::cells(origin, Cell([2, 2, 2]))
++                .map(|cell| Voxel { cell, material_id: crate::material::STONE })
++                .collect::<Vec<_>>()
++        };
++        let fragments = vec![piece(Cell([0, 0, 0])), piece(Cell([4, 0, 0]))];
++        let members: Vec<_> = fragments.iter().flatten().copied().collect();
++        world.initial_stock.add(Stock::from_voxels(&members));
++        let impact_handle = world.insert_fragment(
++            PreparedFragment::new(&members),
++            members,
++            Pose::from_translation(Vector::new(500.0, 200.0, 500.0)),
++            Vector::ZERO,
++        );
++        world.take_changes();
++
++        world.physics.step();
++        world.physics.bodies[sleeper].sleep();
++        world
++            .bodies
++            .iter_mut()
++            .find(|b| b.handle == sleeper)
++            .unwrap()
++            .sleeping_since = Some(0);
++        world.step = RETURN_AFTER_STEPS;
++
++        let (body_id, cell) = {
++            let body = world.bodies.iter().find(|b| b.handle == impact_handle).unwrap();
++            (body.id, body.members[0].cell)
++        };
++        let mut prepared = PreparedImpact::new(BodySplit { body_id, chip: None, fragments });
++        let body_index = world.bodies.iter().position(|b| b.handle == impact_handle).unwrap();
++        assert!(prepared.advance(
++            &world.bodies[body_index],
++            DEFAULT_PARTICLE_THRESHOLD,
++            false,
++            &mut WorkBudget::new(usize::MAX),
++            &mut WorkMeasure::default(),
++            false
++        ));
++        world.prepared_body_impact = Some(prepared);
++        world.impacts.push_back(PendingImpact {
++            queued_step: 0,
++            target: Target::Body { id: body_id, cell },
++            force_n: 1.0e6,
++            energy_j_kg: 50.0,
++        });
++
++        let mut saw_new_bodies = false;
++        let mut saw_impact_fragments = false;
++        let mut saw_return_without_new_bodies = false;
++        for _ in 0..120 {
++            let report = world.step();
++            saw_impact_fragments |= report.impact_body_fragments > 0;
++            if report.new_bodies > 0 {
++                saw_new_bodies = true;
++                assert_eq!(
++                    report.return_work_units, 0,
++                    "fresh impact children must be query-visible before any return slice"
++                );
++            } else if report.return_work_units > 0 {
++                saw_return_without_new_bodies = true;
++            }
++            if saw_new_bodies && saw_return_without_new_bodies {
++                break;
++            }
++        }
++        assert!(saw_impact_fragments, "fixture must actually impact a body");
++        assert!(saw_new_bodies, "fixture must create impact children");
++        assert!(
++            saw_return_without_new_bodies,
++            "the return slice must run on a step without new bodies"
++        );
++    }
++
+     #[test]
+     fn world_step_reports_budgeted_retirement_validation_subtime() {
+         let members = vec![Voxel { cell: Cell([8, 1, 8]), material_id: crate::material::STONE }];
+diff --git a/engine/hestia-core/src/retirement.rs b/engine/hestia-core/src/retirement.rs
+index 6317789d..f147de50 100644
+--- a/engine/hestia-core/src/retirement.rs
++++ b/engine/hestia-core/src/retirement.rs
+@@ -1468,6 +1468,156 @@ mod tests {
+         assert_eq!(placement.particles, [floating]);
+     }
+ 
++    /// Shaft fixture around the source voxel (8,8,8): side 0 (-x) has a complete
++    /// walled shaft with a cap at (7,12,8); side 1 (+x) passes level 9 and then
++    /// pauses (its column at level 9 is walled, nothing above is assumed).
++    fn shaft_exit_fixture_terrain() -> Terrain {
++        let fixed: &[Cell] = &[
++            // Below both side anchors.
++            Cell([7, 7, 8]),
++            Cell([9, 7, 8]),
++            // Side 0 walls at anchor level.
++            Cell([6, 8, 8]),
++            Cell([7, 8, 7]),
++            Cell([7, 8, 9]),
++            // Side 0 shaft neighbours, levels 9..=11.
++            Cell([6, 9, 8]),
++            Cell([6, 10, 8]),
++            Cell([6, 11, 8]),
++            Cell([8, 9, 8]),
++            Cell([8, 10, 8]),
++            Cell([8, 11, 8]),
++            Cell([7, 9, 7]),
++            Cell([7, 10, 7]),
++            Cell([7, 11, 7]),
++            Cell([7, 9, 9]),
++            Cell([7, 10, 9]),
++            Cell([7, 11, 9]),
++            // Side 0 cap.
++            Cell([7, 12, 8]),
++            // Side 1 walls at anchor level.
++            Cell([10, 8, 8]),
++            Cell([9, 8, 7]),
++            Cell([9, 8, 9]),
++            // Side 1 shaft neighbours at level 9.
++            Cell([10, 9, 8]),
++            Cell([9, 9, 7]),
++            Cell([9, 9, 9]),
++        ];
++        let mut terrain = Terrain::default();
++        for &cell in fixed {
++            terrain.insert(Voxel { cell, material_id: 1 });
++        }
++        terrain
++    }
++
++    #[test]
++    fn shaft_exit_keeps_the_side_passage_when_the_landing_column_exists_first() {
++        use crate::material::SAND;
++        use crate::rubble::Rubble;
++
++        let terrain = shaft_exit_fixture_terrain();
++        let mut rubble = Rubble::default();
++        rubble.queue_deposit(SAND, 1, Cell([7, 8, 8]), 0);
++        assert!(rubble.ground.has_landing_anchor(Cell([7, 8, 8])));
++
++        let source = [Voxel { cell: Cell([8, 8, 8]), material_id: 1 }];
++        let mut raster = Rasterization::default();
++        let placement = raster
++            .advance_with_rubble(
++                &source,
++                &BTreeSet::new(),
++                Cell([0; 3]),
++                Pose::IDENTITY,
++                &terrain,
++                &HashSet::new(),
++                &rubble.ground,
++                &[],
++                &mut WorkBudget::new(4_096),
++            )
++            .expect("single voxel rasterizes");
++        assert!(
++            !placement.terrain.iter().any(|v| v.cell == Cell([8, 8, 8])),
++            "the shaft exit must not be filled with terrain"
++        );
++        assert!(
++            placement
++                .rubble
++                .iter()
++                .any(|r| matches!(r, RubbleReturn::Deposit(v) if v.cell == Cell([8, 8, 8]))),
++            "the shaft exit keeps the side passage as a rubble deposit"
++        );
++    }
++
++    #[test]
++    fn shaft_exit_landing_column_change_is_visible_to_validation() {
++        use crate::material::SAND;
++        use crate::rubble::Rubble;
++
++        let terrain = shaft_exit_fixture_terrain();
++        let mut rubble = Rubble::default();
++        // The side 1 anchor exists from the start; the side 0 anchor does not.
++        rubble.queue_deposit(SAND, 1, Cell([9, 8, 8]), 0);
++        assert!(rubble.ground.has_landing_anchor(Cell([9, 8, 8])));
++        assert!(!rubble.ground.has_landing_anchor(Cell([7, 8, 8])));
++
++        let source = [Voxel { cell: Cell([8, 8, 8]), material_id: 1 }];
++        let mut raster = Rasterization::default();
++        // Budget: voxel charge 3 (2 + passage check), side 1 anchor 1, shaft
++        // level 9 = 1 -> exhausted at level 10, mid-scan on side 1. Side 0 was
++        // already read (anchor absent) before that.
++        let first = raster.advance_with_rubble(
++            &source,
++            &BTreeSet::new(),
++            Cell([0; 3]),
++            Pose::IDENTITY,
++            &terrain,
++            &HashSet::new(),
++            &rubble.ground,
++            &[],
++            &mut WorkBudget::new(5),
++        );
++        assert!(first.is_none(), "the slice must pause inside the shaft scan");
++        assert_eq!(raster.shaft_exit.side, 1);
++        assert_eq!(raster.shaft_exit.next_y, Some(10));
++
++        // The first landing column appears mid-scan under the side 0 exit.
++        rubble.ground.track_landing_changes = true;
++        rubble.queue_deposit(SAND, 1, Cell([7, 8, 8]), 1);
++        assert!(rubble.ground.has_landing_anchor(Cell([7, 8, 8])));
++
++        let mut dependencies = raster.take_dependencies();
++        while let Some((block, revision)) = rubble.ground.pop_landing_revision_change() {
++            dependencies.mark_changed_block(
++                ReadKind::Landing,
++                block,
++                revision,
++                rubble.ground.landing_block_revision(block),
++            );
++        }
++        let terrain_revision = |_: Cell| 0;
++        let rubble_revision = |_: Cell| 0;
++        let result = dependencies.validate_slice(
++            &terrain,
++            &rubble.ground,
++            |_| false,
++            DependencyRevisionSources {
++                terrain: &terrain_revision,
++                rubble: &rubble_revision,
++                body_global: 0,
++            },
++            &mut WorkBudget::new(4_096),
++        );
++        assert!(
++            matches!(
++                result,
++                DependencyValidation::Stale(ReadKind::Landing)
++                    | DependencyValidation::Stale(ReadKind::Passage)
++            ),
++            "a landing column created mid-scan must be visible to validation, got {result:?}"
++        );
++    }
++
+     fn exhaustive_nearest(
+         position: Vector,
+         fixed: impl Fn(Cell) -> bool,
+diff --git a/engine/hestia-core/src/structure.rs b/engine/hestia-core/src/structure.rs
+index 1e8ac2c7..08ef4bde 100644
+--- a/engine/hestia-core/src/structure.rs
++++ b/engine/hestia-core/src/structure.rs
+@@ -193,6 +193,72 @@ impl BlockCellSet {
+         }
+     }
+ 
++    /// Ruft `test` für jede gesetzte Zelle im Zellkasten auf, blockweise indexiert.
++    /// Abbruch beim ersten `true`. Gleiche Block-Range-Strategie wie `intersects_box`.
++    pub(crate) fn any_in_box(
++        &self,
++        min_cell: Cell,
++        max_cell: Cell,
++        mut test: impl FnMut(Cell) -> bool,
++    ) -> bool {
++        if self.0.is_empty()
++            || min_cell.0[0] > max_cell.0[0]
++            || min_cell.0[1] > max_cell.0[1]
++            || min_cell.0[2] > max_cell.0[2]
++        {
++            return false;
++        }
++        let min_b = min_cell.block().0;
++        let max_b = max_cell.block().0;
++        let block_count = i64::from(max_b[0] - min_b[0] + 1)
++            * i64::from(max_b[1] - min_b[1] + 1)
++            * i64::from(max_b[2] - min_b[2] + 1);
++        let mut check_block = |block: Cell, columns: &[u16]| -> bool {
++            let origin = block.origin().0;
++            let lx0 = (min_cell.0[0] - origin[0]).clamp(0, WIDTH - 1);
++            let lx1 = (max_cell.0[0] - origin[0]).clamp(0, WIDTH - 1);
++            let ly0 = (min_cell.0[1] - origin[1]).clamp(0, WIDTH - 1);
++            let ly1 = (max_cell.0[1] - origin[1]).clamp(0, WIDTH - 1);
++            let lz0 = (min_cell.0[2] - origin[2]).clamp(0, WIDTH - 1);
++            let lz1 = (max_cell.0[2] - origin[2]).clamp(0, WIDTH - 1);
++            let y_mask = (((1u32 << (ly1 - ly0 + 1)) - 1) << ly0) as u16;
++            for lz in lz0..=lz1 {
++                let row = (lz as usize) * 16;
++                for lx in lx0..=lx1 {
++                    let mut mask = columns[row + lx as usize] & y_mask;
++                    while mask != 0 {
++                        let dy = mask.trailing_zeros() as i32;
++                        mask &= mask - 1;
++                        if test(Cell([origin[0] + lx, origin[1] + dy, origin[2] + lz])) {
++                            return true;
++                        }
++                    }
++                }
++            }
++            false
++        };
++        if block_count <= self.0.len() as i64 {
++            for bx in min_b[0]..=max_b[0] {
++                for by in min_b[1]..=max_b[1] {
++                    for bz in min_b[2]..=max_b[2] {
++                        let block = Cell([bx, by, bz]);
++                        if let Some(columns) = self.0.get(&block)
++                            && check_block(block, columns)
++                        {
++                            return true;
++                        }
++                    }
++                }
++            }
++            false
++        } else {
++            self.0.iter().any(|(&block, columns)| {
++                (0..3).all(|axis| (min_b[axis]..=max_b[axis]).contains(&block.0[axis]))
++                    && check_block(block, columns)
++            })
++        }
++    }
++
+     pub(crate) fn block_count(&self) -> usize {
+         self.0.len()
+     }
+@@ -1879,4 +1945,24 @@ mod tests {
+         assert!(!set.intersects_box(Cell([15, 0, 14]), Cell([15, 1, 15])));
+         assert!(set.intersects_box(Cell([15, 0, 14]), Cell([16, 1, 15])));
+     }
++
++    #[test]
++    fn any_in_box_visits_exact_cells_and_stops_early() {
++        let mut set = BlockCellSet::default();
++        set.insert(Cell([16, 3, 16])); // Block (1,0,1), lokale Zelle (0,3,0)
++        set.insert(Cell([17, 4, 17]));
++        let mut seen = Vec::new();
++        assert!(set.any_in_box(Cell([16, 0, 16]), Cell([31, 15, 31]), |c| {
++            seen.push(c);
++            c == Cell([17, 4, 17])
++        }));
++        assert_eq!(seen, [Cell([16, 3, 16]), Cell([17, 4, 17])]);
++        // x=17 liegt außerhalb der Box.
++        let mut seen = Vec::new();
++        assert!(!set.any_in_box(Cell([16, 0, 16]), Cell([16, 15, 16]), |c| {
++            seen.push(c);
++            false
++        }));
++        assert_eq!(seen, [Cell([16, 3, 16])]);
++    }
+ }

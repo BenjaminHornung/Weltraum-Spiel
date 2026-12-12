@@ -1,0 +1,42 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 5000 ms)
+# Host before: utc=2026-12-12T07:35:55.6994026Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=0
+# Command: node E:/DEV/Weltraum-Spiel/Tempo-1/docs/hestia/engine-v2/phase-4/tempo-1/werkzeuge/zeit_verteilung.mjs C:/Users/benni/.gemini/antigravity-cli/brain/5747ac53-477e-49d2-a309-d7421e000d99/scratch/wasm-c22/simd f4 6000 E:/DEV/Weltraum-Spiel/Tempo-1/apps/weltraum-browser/src/engine-v2/city/city-block.bin E:/DEV/Weltraum-Spiel/Tempo-1/docs/hestia/engine-v2/phase-4/tempo-1/rohdaten/teil1/c22_queued_terrain_zellgenau/f4_step6000.json
+(node:42264) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/benni/.gemini/antigravity-cli/brain/5747ac53-477e-49d2-a309-d7421e000d99/scratch/wasm-c22/simd/hestia_core.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\benni\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Gesamtzeit der Schritte in Node: 14066 ms ueber 6000 Schritte
+Summen der Zeitfelder (ms), groesste zuerst:
+  totalMs                                      13873
+  workByKind.loose.ms                          6628
+  physicsReserveMs                             4860
+  physicsStepMs                                4578
+  physicsMs                                    4466
+  returnMs                                     1248
+  workByKind.retirement.ms                     1109
+  damageMs                                     959
+  workByKind.stability.ms                      774
+  stabilityMs                                  771
+  workByKind.colliderBuild.ms                  252
+  retirementValidationMs                       207
+  releaseMs                                    202
+  rapierTransferMs                             169
+  returnColliderMs                             142
+  workByKind.release.ms                        114
+  impactObservationMs                          93
+  workByKind.edit.ms                           75
+  releaseColliderMs                            69
+  generateMs                                   54
+  searchSetupMs                                52
+  workByKind.searchSetup.ms                    52
+  impactBodyPlanningMs                         48
+  workByKind.impactFracture.ms                 44
+  connectivityMs                               44
+  workByKind.connectivity.ms                   44
+Fuenf langsamste Schritte (Node-Zeit, Schritt, groesste Felder):
+  34.7 ms in Schritt 473: totalMs=34.7 physicsStepMs=15.8 physicsMs=15.5 workByKind.loose.ms=13.1 physicsReserveMs=11.5 workByKind.retirement.ms=4.6
+  32.7 ms in Schritt 225: totalMs=32.7 physicsStepMs=26.9 physicsMs=26.7 physicsReserveMs=11.0 damageMs=4.2 stabilityMs=4.2
+  26.1 ms in Schritt 1351: totalMs=26.0 workByKind.loose.ms=19.3 physicsStepMs=6.7 physicsMs=6.7 physicsReserveMs=5.7 impactObservationMs=0.0
+  25.5 ms in Schritt 1352: totalMs=25.4 workByKind.loose.ms=19.9 physicsReserveMs=6.7 physicsStepMs=5.5 physicsMs=5.4 impactObservationMs=0.0
+  24.8 ms in Schritt 190: totalMs=24.7 physicsStepMs=19.9 physicsMs=19.8 physicsReserveMs=10.0 workByKind.retirement.ms=3.5 returnMs=3.5
+# Host after: utc=2026-12-12T07:36:13.6628324Z cpuLoadPct=1 exitCode=0

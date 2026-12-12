@@ -1,0 +1,13 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-12T09:39:40.4554227Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=2
+# Command: node E:/DEV/Weltraum-Spiel/Tempo-1/docs/hestia/engine-v2/phase-4/tempo-1/werkzeuge/wartezeit.mjs C:/Users/benni/.gemini/antigravity-cli/brain/5747ac53-477e-49d2-a309-d7421e000d99/scratch/wasm-c31/simd halle 4200 E:/DEV/Weltraum-Spiel/Tempo-1/apps/weltraum-browser/src/engine-v2/city/city-block.bin
+(node:6116) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/benni/.gemini/antigravity-cli/brain/5747ac53-477e-49d2-a309-d7421e000d99/scratch/wasm-c31/simd/hestia_core.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\benni\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Szene halle, 4200 Schritte, letzter Eingriff in Schritt 1191, letzte Lageaenderung eines Koerpers in Schritt 1715
+Zurueckgefuehrte Koerper: 654. Wartezeit vom letzten bewegten Schritt bis fest: Median 38, 95 % 290, laengste 537 Schritte
+   bis 60 Schritte: 458, 61 bis 120: 76, 121 bis 300: 93, 301 bis 600: 27, ueber 600: 0
+Am Ende noch Koerper: 0 (Zellen 0); davon liegen 0 seit ueber 120 Schritten still, 0 seit ueber 600; laengste offene Wartezeit 0 Schritte, Median -
+Ohne Rueckfuehrung verschwunden (zerbrochen oder aus der Welt gefallen): 331. Pakete am Ende 0, aeltestes Paket 0 Schritte, aktive lose Zellen 0, verloren 416
+# Host after: utc=2026-12-12T09:40:01.6048543Z cpuLoadPct=24 exitCode=0

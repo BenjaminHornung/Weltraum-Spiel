@@ -1,0 +1,8 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-12T05:21:11.6044657Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=2
+# Command: node E:/DEV/Weltraum-Spiel/Tempo-1/docs/hestia/engine-v2/phase-4/tempo-1/werkzeuge/rueckfuehr_summe.mjs E:/DEV/Weltraum-Spiel/Tempo-1/engine/hestia-core/target-simd/out/simd halle 4200 E:/DEV/Weltraum-Spiel/Tempo-1/apps/weltraum-browser/src/engine-v2/city/city-block.bin
+Beispiel returnTransfer: {"bodyId":8,"beforeCells":201,"terrainCells":189,"particleCells":12,"removedCells":0,"beforeMassKg":706.640625,"terrainMassKg":664.453125,"particleMassKg":42.1875,"removedMassKg":0}
+Start: fest 147102, lose 0. Ende Schritt 4200: fest 51744, lose 48999, Koerper 0 mit 0 Zellen, Pakete 0, verloren 870
+returnStats: {"bodies":452,"terrainBodies":294,"beforeCells":15309,"terrainCells":6701,"particleCells":8608,"removedCells":0,"lostCells":0,"gainedCells":0,"beforeMassKg":53889.453125,"terrainMassKg":23626.953125,"particleMassKg":30262.5,"removedMassKg":0,"lostMassKg":0,"gainedMassKg":0,"maxCellDeviation":130,"meanCellDeviation":19.04424778761062,"maxMassDeviationKg":457.03125,"meanMassDeviationKg":66.95243362831859}
+Notablagen insgesamt: 0
+# Host after: utc=2026-12-12T05:21:32.0753236Z cpuLoadPct=1 exitCode=0

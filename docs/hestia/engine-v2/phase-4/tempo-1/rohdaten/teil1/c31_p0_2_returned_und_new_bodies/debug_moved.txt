@@ -1,0 +1,13 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-12T09:08:45.4678521Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=4
+# Command: E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/cargo/bin/cargo.exe test --manifest-path E:/DEV/Weltraum-Spiel/Tempo-1/engine/hestia-core/Cargo.toml --lib moved_neighbor_over_new_pages_discards_the_batch
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Tempo-1\engine\hestia-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.21s
+     Running unittests src\lib.rs (Tempo-1/engine/hestia-core/target\debug\deps\hestia_core-87cde757c0987b00.exe)
+
+running 1 test
+test physics::tests::moved_neighbor_over_new_pages_discards_the_batch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 227 filtered out; finished in 0.00s
+
+# Host after: utc=2026-12-12T09:08:53.3619356Z cpuLoadPct=4 exitCode=0

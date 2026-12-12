@@ -1,0 +1,9 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-12T06:24:13.7217047Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=4
+# Command: node E:/DEV/Weltraum-Spiel/Tempo-1/docs/hestia/engine-v2/phase-4/tempo-1/werkzeuge/wartezeit.mjs E:/DEV/Weltraum-Spiel/Tempo-1/engine/hestia-core/target-simd/out/simd f4 6000 E:/DEV/Weltraum-Spiel/Tempo-1/apps/weltraum-browser/src/engine-v2/city/city-block.bin
+Szene f4, 6000 Schritte, letzter Eingriff in Schritt 30, letzte Lageaenderung eines Koerpers in Schritt 2329
+Zurueckgefuehrte Koerper: 324. Wartezeit vom letzten bewegten Schritt bis fest: Median 32, 95 % 237, laengste 660 Schritte
+   bis 60 Schritte: 242, 61 bis 120: 39, 121 bis 300: 38, 301 bis 600: 4, ueber 600: 1
+Am Ende noch Koerper: 0 (Zellen 0); davon liegen 0 seit ueber 120 Schritten still, 0 seit ueber 600; laengste offene Wartezeit 0 Schritte, Median -
+Ohne Rueckfuehrung verschwunden (zerbrochen oder aus der Welt gefallen): 100. Pakete am Ende 0, aeltestes Paket 0 Schritte, aktive lose Zellen 0, verloren 0
+# Host after: utc=2026-12-12T06:24:41.3670164Z cpuLoadPct=5 exitCode=0

@@ -1,0 +1,16 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 38500 ms)
+# Host before: utc=2026-12-12T07:25:42.7896138Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=4
+# Command: E:/DEV/Weltraum-Spiel/Integration-1-Werkzeuge/cargo/bin/cargo.exe test --manifest-path E:/DEV/Weltraum-Spiel/Tempo-1/engine/hestia-core/Cargo.toml --release --lib only_the_house_side_loss_brings_down_the_house -- --nocapture
+   Compiling hestia-core v0.1.0 (E:\DEV\Weltraum-Spiel\Tempo-1\engine\hestia-core)
+    Finished `release` profile [optimized] target(s) in 3m 04s
+     Running unittests src\lib.rs (Tempo-1/engine/hestia-core/target\release\deps\hestia_core-5f7cf568844520d7.exe)
+
+running 1 test
+Haus rest quiet=480 settled=480 stable=3121 end=3600 packets=0 loose_active=0 stateHash=8acf1f91b5dca5b2
+Haus: 1728 directly removed cells, 27952 stability cells released, 102 bodies created by step 339, last block change 463, last pose change 439, fall 5.117 m, angle 177.7°, rest pose rate 0.000 mm/s
+N7 Haus: tile_changes=3462, direct_sleepers_woken=0, awake_timer_resets=2, half_budget_steps=0/3600, steps470_730=tiles:0,sleepers:0,timer_resets:0, samples=["473:tiles=0 sleepers=0 awakeTimerResets=0 active=0 quiet=0 moving=0 work=0/6000", "502:tiles=0 sleepers=0 awakeTimerResets=0 active=0 quiet=0 moving=0 work=0/6000", "600:tiles=0 sleepers=0 awakeTimerResets=0 active=0 quiet=0 moving=0 work=0/6000", "726:tiles=0 sleepers=0 awakeTimerResets=0 active=0 quiet=0 moving=0 work=0/6000"]
+test physics::tests::only_the_house_side_loss_brings_down_the_house ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 216 filtered out; finished in 1.83s
+
+# Host after: utc=2026-12-12T07:28:50.5375103Z cpuLoadPct=1 exitCode=0

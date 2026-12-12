@@ -1,0 +1,28 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-12T01:41:47.5532053Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=13
+# Command: node E:\DEV\Weltraum-Spiel\Tempo-1\docs\hestia\engine-v2\phase-4\tempo-1\werkzeuge\ruhe_verlauf.mjs E:\DEV\Weltraum-Spiel\Tempo-1\engine\hestia-core\target-simd\out\simd f4 6000 E:\DEV\Weltraum-Spiel\Tempo-1\apps\weltraum-browser\src\engine-v2\city\city-block.bin
+Felder mit Ruhe/Schlaf/Warten: awakeContactPairs awakeContactPoints releaseWaitMaxSteps releaseWaitMeanSteps oldestQueuedWaitSteps oldestPlanWaitSteps oldestDetachedWaitSteps detachedWaitingCells detachedWaitingParts detachedWaitingCountsExact oldestBodyImpactWaitSteps returnWorkUnits returnColliderWorkUnits returnColliderOperations returnColliderFullOperations returnCommitDemandUnits returnCommitSplits returnBudgetBlockedBodies retirementPreparationsStarted retirementPreparationsDiscarded retirementDiscardsByReason retirementDiscardedWorkUnits retirementBatchAgeSteps maxSleepingBodyAgeSteps retirementValidationMs reusedAwakeParentSlots connectivityPending generationPending fracturePlansPending editSearchRestarts editsWaiting oldestEditWaitSteps returnedBodies returnTransfer returnTransfers returnStats returnMs returnColliderMs pendingImpactCells depositSearchesDiscarded depositDiscardedWorkUnits looseSleepingBodiesWoken looseAwakeSleepTimersReset oldestPacketWaitSteps looseHistoryPending returnRubbleCells returnRubbleBodies pendingImpactMassKg impactPending quietAwakeBodies maxQuietPoseDeltaMmPerSecond restQuietWindowEndStep restSettledStep restStableSteps retirementWakeWaves restRetainedLargeBodies restRetainedGeometryBodies
+Schritt 300: fest 2865232 lose 573 Koerper 139 (wach 131) Koerperzellen 78436 Pakete 39 verloren 0
+Schritt 600: fest 2866873 lose 8668 Koerper 169 (wach 109) Koerperzellen 38417 Pakete 4508 verloren 0
+Schritt 900: fest 2881530 lose 44742 Koerper 49 (wach 47) Koerperzellen 18011 Pakete 9 verloren 0
+Schritt 1200: fest 2877427 lose 45980 Koerper 83 (wach 83) Koerperzellen 20877 Pakete 8 verloren 0
+Schritt 1500: fest 2885491 lose 47236 Koerper 38 (wach 38) Koerperzellen 11071 Pakete 494 verloren 0
+Schritt 1800: fest 2885970 lose 47516 Koerper 27 (wach 26) Koerperzellen 9304 Pakete 1488 verloren 0
+Schritt 2100: fest 2891495 lose 48762 Koerper 16 (wach 16) Koerperzellen 2800 Pakete 1235 verloren 0
+Schritt 2400: fest 2892421 lose 50763 Koerper 6 (wach 6) Koerperzellen 1055 Pakete 53 verloren 0
+Schritt 2700: fest 2893030 lose 51143 Koerper 1 (wach 1) Koerperzellen 12 Pakete 107 verloren 0
+Schritt 3000: fest 2893030 lose 51250 Koerper 1 (wach 1) Koerperzellen 12 Pakete 0 verloren 0
+Schritt 3300: fest 2893030 lose 51250 Koerper 1 (wach 1) Koerperzellen 12 Pakete 0 verloren 0
+Schritt 3600: fest 2893030 lose 51250 Koerper 1 (wach 1) Koerperzellen 12 Pakete 0 verloren 0
+Schritt 3900: fest 2893030 lose 51262 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Schritt 4200: fest 2893030 lose 51262 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Schritt 4500: fest 2893030 lose 51262 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Schritt 4800: fest 2893030 lose 51262 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Schritt 5100: fest 2893030 lose 51262 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Schritt 5400: fest 2893030 lose 51262 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Schritt 5700: fest 2893030 lose 51262 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Schritt 6000: fest 2893030 lose 51262 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 0
+Letzter Schritt mit Koerpern oder Flugpaketen: 3863; danach alles fest oder lose ab Schritt 3864; hoechstens 159 wache Koerper
+Summe aller Schrittzeiten 35.36 s; schlechteste Sekunde (60 Schritte ab Schritt 1207) im Mittel 31.39 ms je Schritt; laengster Schritt 48.01 ms in Schritt 1223
+Schrittzeit in Node: Mittel 5.89 ms, Median 0.18, 95 % 25.04, 99 % 31.11, Maximum 48.01; Schritte ueber 16,7 ms: 772, ueber 33,3 ms: 30 von 6000
+# Host after: utc=2026-12-12T01:42:26.8078314Z cpuLoadPct=2 exitCode=0

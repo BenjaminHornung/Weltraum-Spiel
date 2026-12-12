@@ -1,0 +1,22 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-12T03:18:58.0646724Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=1
+# Command: node E:/DEV/Weltraum-Spiel/Tempo-1/docs/hestia/engine-v2/phase-4/tempo-1/werkzeuge/ruhe_verlauf.mjs E:/DEV/Weltraum-Spiel/Tempo-1/engine/hestia-core/target-simd/out/simd halle 4200 E:/DEV/Weltraum-Spiel/Tempo-1/apps/weltraum-browser/src/engine-v2/city/city-block.bin
+Felder mit Ruhe/Schlaf/Warten: awakeContactPairs awakeContactPoints releaseWaitMaxSteps releaseWaitMeanSteps oldestQueuedWaitSteps oldestPlanWaitSteps oldestDetachedWaitSteps detachedWaitingCells detachedWaitingParts detachedWaitingCountsExact oldestBodyImpactWaitSteps returnWorkUnits returnColliderWorkUnits returnColliderOperations returnColliderFullOperations returnCommitDemandUnits returnCommitSplits returnBudgetBlockedBodies retirementPreparationsStarted retirementPreparationsDiscarded retirementDiscardsByReason retirementDiscardedWorkUnits retirementBatchAgeSteps maxSleepingBodyAgeSteps retirementValidationMs reusedAwakeParentSlots connectivityPending generationPending fracturePlansPending editSearchRestarts editsWaiting oldestEditWaitSteps returnedBodies returnTransfer returnTransfers returnStats returnMs returnColliderMs pendingImpactCells depositSearchesDiscarded depositDiscardedWorkUnits looseSleepingBodiesWoken looseAwakeSleepTimersReset oldestPacketWaitSteps looseHistoryPending returnRubbleCells returnRubbleBodies pendingImpactMassKg impactPending quietAwakeBodies maxQuietPoseDeltaMmPerSecond restQuietWindowEndStep restSettledStep restStableSteps retirementWakeWaves restRetainedLargeBodies restRetainedGeometryBodies
+Schritt 300: fest 127386 lose 1435 Koerper 160 (wach 155) Koerperzellen 6088 Pakete 351 verloren 268
+Schritt 600: fest 111940 lose 5697 Koerper 140 (wach 131) Koerperzellen 4773 Pakete 204 verloren 373
+Schritt 900: fest 85828 lose 11528 Koerper 179 (wach 167) Koerperzellen 5392 Pakete 2137 verloren 373
+Schritt 1200: fest 51206 lose 19682 Koerper 69 (wach 68) Koerperzellen 2695 Pakete 4280 verloren 373
+Schritt 1500: fest 52296 lose 47754 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 373
+Schritt 1800: fest 52296 lose 47754 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 373
+Schritt 2100: fest 52296 lose 47754 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 373
+Schritt 2400: fest 52296 lose 47754 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 373
+Schritt 2700: fest 52296 lose 47754 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 373
+Schritt 3000: fest 52296 lose 47754 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 373
+Schritt 3300: fest 52296 lose 47754 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 373
+Schritt 3600: fest 52296 lose 47754 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 373
+Schritt 3900: fest 52296 lose 47754 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 373
+Schritt 4200: fest 52296 lose 47754 Koerper 0 (wach 0) Koerperzellen 0 Pakete 0 verloren 373
+Letzter Schritt mit Koerpern oder Flugpaketen: 1425; danach alles fest oder lose ab Schritt 1426; hoechstens 186 wache Koerper
+Summe aller Schrittzeiten 23.76 s; schlechteste Sekunde (60 Schritte ab Schritt 905) im Mittel 32.39 ms je Schritt; laengster Schritt 52.22 ms in Schritt 918
+Schrittzeit in Node: Mittel 5.66 ms, Median 0.03, 95 % 26.30, 99 % 37.28, Maximum 52.22; Schritte ueber 16,7 ms: 671, ueber 33,3 ms: 63 von 4200
+# Host after: utc=2026-12-12T03:19:23.7388622Z cpuLoadPct=4 exitCode=0

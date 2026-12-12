@@ -1,0 +1,12 @@
+# Lock acquired: E:\DEV\Weltraum-Spiel\.hestia-messfenster.lock (waited 0 ms)
+# Host before: utc=2026-12-12T09:42:36.7618806Z power='AC/Desktop (no battery)' scheme='Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' cpuLoadPct=2
+# Command: node E:/DEV/Weltraum-Spiel/Tempo-1/docs/hestia/engine-v2/phase-4/tempo-1/werkzeuge/rueckfuehr_summe.mjs C:/Users/benni/.gemini/antigravity-cli/brain/5747ac53-477e-49d2-a309-d7421e000d99/scratch/wasm-c31/simd halle 4200 E:/DEV/Weltraum-Spiel/Tempo-1/apps/weltraum-browser/src/engine-v2/city/city-block.bin
+(node:55328) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/benni/.gemini/antigravity-cli/brain/5747ac53-477e-49d2-a309-d7421e000d99/scratch/wasm-c31/simd/hestia_core.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\benni\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Beispiel returnTransfer: {"bodyId":13,"beforeCells":22,"terrainCells":19,"particleCells":3,"removedCells":0,"beforeMassKg":77.34375,"terrainMassKg":66.796875,"particleMassKg":10.546875,"removedMassKg":0}
+Start: fest 147102, lose 0. Ende Schritt 4200: fest 91069, lose 33827, Koerper 0 mit 0 Zellen, Pakete 0, verloren 416
+returnStats: {"bodies":654,"terrainBodies":466,"beforeCells":60509,"terrainCells":47193,"particleCells":13316,"removedCells":0,"lostCells":0,"gainedCells":0,"beforeMassKg":214261.328125,"terrainMassKg":167272.265625,"particleMassKg":46989.0625,"removedMassKg":0,"lostMassKg":0,"gainedMassKg":0,"maxCellDeviation":516,"meanCellDeviation":20.36085626911315,"maxMassDeviationKg":1814.0625,"meanMassDeviationKg":71.84871941896024}
+Notablagen insgesamt: 0
+# Host after: utc=2026-12-12T09:42:58.3523705Z cpuLoadPct=5 exitCode=0
