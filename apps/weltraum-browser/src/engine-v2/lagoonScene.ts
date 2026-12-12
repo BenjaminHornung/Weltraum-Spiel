@@ -16,6 +16,24 @@ export const plantBuffers: GPUVertexBufferLayout[] = [
     {shaderLocation:2,offset:16,format:"float32x2"}] },
 ];
 
+export function canopyCells(groups: Awaited<ReturnType<typeof loadSitePlants>>["groups"]) {
+  const cells=new Set<number>();
+  for (const {canopy,instances} of groups) if(canopy) {
+    for(let i=0;i<instances.length;i+=6){
+      const x=Math.floor(instances[i]*8), z=Math.floor(instances[i+2]*8);
+      const y=Math.floor((instances[i+1]+canopy.height*instances[i+3])*8);
+      const r=Math.round(canopy.radius*instances[i+3]*8);
+      if(y<0 || y>=128) continue;
+      for(let b=Math.max(z-r,0);b<=Math.min(z+r,511);b++){
+        for(let a=Math.max(x-r,0);a<=Math.min(x+r,511);a++){
+          if((a-x)**2+(b-z)**2<=r*r)cells.add(a+b*512+y*262144);
+        }
+      }
+    }
+  }
+  return Uint32Array.from(cells).sort();
+}
+
 export async function createLandscapeScene(device:GPUDevice, site:TerrainSite, seed:number, trackPlantIds = false, reduced = false) {
   const appearance = siteAppearance(site);
   const profile = siteProfile(site);
@@ -144,23 +162,7 @@ export async function createLandscapeScene(device:GPUDevice, site:TerrainSite, s
       return changed;
     },
     // Crown envelopes come from placement data, never from a quality-dependent mesh.
-    interception() {
-      const cells=new Set<number>();
-      for (const {canopy,instances} of plants.groups) if(canopy) {
-        for(let i=0;i<instances.length;i+=6){
-          const x=Math.floor(instances[i]*8), z=Math.floor(instances[i+2]*8);
-          const y=Math.floor((instances[i+1]+canopy.height*instances[i+3])*8);
-          const r=Math.round(canopy.radius*instances[i+3]*8);
-          if(y<0 || y>=128) continue;
-          for(let b=Math.max(z-r,0);b<=Math.min(z+r,511);b++){
-            for(let a=Math.max(x-r,0);a<=Math.min(x+r,511);a++){
-              if((a-x)**2+(b-z)**2<=r*r)cells.add(a+b*512+y*262144);
-            }
-          }
-        }
-      }
-      return Uint32Array.from(cells).sort();
-    },
+    interception: () => canopyCells(plants.groups),
     // The probe replays this frame's compacted draw list with stable source IDs.
     probeGroves: () => groves,
     sky, canopy, stats:{ plantCount:plants.count,templateCount:plants.templateCount,geometryBytes,plantBytes,baseFaces,windFaces,

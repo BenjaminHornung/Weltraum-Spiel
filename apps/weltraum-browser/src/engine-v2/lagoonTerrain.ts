@@ -182,7 +182,7 @@ let cached: { seed: number; profile: TerrainProfile; terrain: LagoonTerrain } | 
 export function terrainForProfile(seed: number, profile: TerrainProfile): LagoonTerrain {
   if (cached?.seed === seed && cached.profile === profile) return cached.terrain;
   if (profile.kind === "material-blocks") {
-    const terrain = createBlockTerrain(profile);
+    const terrain = createBlockTerrain(profile, seed);
     cached = { seed, profile, terrain };
     return terrain;
   }

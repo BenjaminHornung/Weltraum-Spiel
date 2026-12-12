@@ -122,7 +122,7 @@ try {
     const frameRows = frames.map(frame => [frame.frame, frame.step,
       Math.round((frame.submittedAt - startAt) * 1000) / 1000,
       frame.cpuWorkMs, frame.cpuIntervalMs, frame.gpu?.frameMs ?? null,
-      frame.completedAt === undefined ? null : Math.round((frame.completedAt - startAt) * 1000) / 1000]);
+      frame.completedAt === undefined ? null : Math.round((frame.completedAt - startAt) * 1000) / 1000,frame.gpu]);
     const stepRows = steps.map(({ report, startedAt: began, endedAt, changes }) => [
       report.step, report.totalMs, report.generateMs, report.applyMs, report.connectivityMs,
       report.formationMs, report.rapierTransferMs, report.physicsMs, report.releaseMs,
@@ -218,7 +218,7 @@ try {
       firstFrame: start.frame, lastFrame: end.frame },
     gpu: { frameMs: stats(gpuValues), worstSecondMeanMs: Math.max(...gpuSeconds.map(item => item.mean)),
       seconds: gpuSeconds, framesWithoutTimestamp: capture.frames.length - gpuValues.length,
-      samples: capture.frames.map(row => [row[0], row[1], row[2], row[5], row[6]]) },
+      samples: capture.frames.map(row => [row[0], row[1], row[2], row[5], row[6],row[7]]) },
     cpu: {
       frameWorkMs: stats(cpuFrameMs),
       stepTotalMs: stats(totalStepMs),

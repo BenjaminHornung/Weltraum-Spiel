@@ -223,7 +223,7 @@ export async function startEngineV2(params: URLSearchParams) {
     let quality = forcedQuality ?? 2;
     const makeRenderer = (level: LagoonQuality, probeQuality = false) => createRenderer(canvas, measure, fail,
       params.get("gpu") === "arc" ? undefined : "high-performance", cacheScene,
-      { ...diagnostic, queueLimit, quality: level, probeQuality, colorChart, referenceCurve: params.get("kurve") === "referenz" },
+      { ...diagnostic, queueLimit, quality: level, probeQuality, colorChart, referenceCurve: params.get("kurve") === "referenz", effects:params },
       siteId ? siteSeed : undefined, siteId, undefined, city);
     let renderer = await makeRenderer(quality, autoQuality);
     if (measurement) {
@@ -270,7 +270,7 @@ export async function startEngineV2(params: URLSearchParams) {
     let loaded = false;
     let water: WaterView | undefined;
     let sky: WeatherView | undefined;
-    const air = new AirView(params.get("nebel")!=="0",params.get("rauch")!=="0");
+    const air = new AirView(params.get("nebel")!=="0",params.get("rauch")!=="0",params.get("staub")!=="0");
     const rain=lagoon?new RainView():undefined;
     let flowTime = 0;
     let frameNumber = 0, lastPresentedStep = 0, previousFrameAt = 0;
@@ -342,7 +342,7 @@ export async function startEngineV2(params: URLSearchParams) {
           rain?.update(films);
           air.update(report.weather.values[3],outside,gas,report.air.balance);
           if(!report.tick) renderer.useAir(air);
-          if (lagoon && params.get("himmel") !== "0")
+          if (lagoon)
             (sky ??= new WeatherView(params.get("wolken") !== "0",siteSeed ?? 17845293,params)).update(report.weather,clouds);
           sky?.storm(report.tick,report.weather.values,params.get("blitz")==="0"?[]:report.lightning);
           measurement?.umwelt?.push(report);

@@ -21,6 +21,21 @@ export interface VoxelBody {
 const position = new Vector3(), rotation = new Quaternion(), transform = new Matrix4();
 const unitScale = new Vector3(1, 1, 1);
 
+// Each 16³ brick already reserves one GPU word. Mark its 8 × 2 × 8
+// subregions, so rays can jump across empty space just above the ground.
+export function lightBrickMask(bits: Uint8Array): number {
+  let mask = 0;
+  for (let z = 0; z < 16; z++) {
+    for (let pair = 0; pair < 8; pair++) {
+      const start = z * 32 + pair * 4;
+      const shift = (z >> 3) * 16 + pair * 2;
+      if (bits[start] | bits[start + 2]) mask |= 1 << shift;
+      if (bits[start + 1] | bits[start + 3]) mask |= 2 << shift;
+    }
+  }
+  return mask >>> 0;
+}
+
 export function updateCasterPose(body: Pick<VoxelBody, "localBounds" | "bounds" | "pose">,
   values: Float32Array, dirty: Box3[]): boolean {
   const { pose } = body;
@@ -42,7 +57,7 @@ function address(x: number, y: number, z: number, size: readonly number[]) {
 export function createVoxelLighting(device: GPUDevice) {
   const storage = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST;
   const terrain = device.createBuffer({ size: (coarseCount + brickCount) * 4 + brickCount * blockBytes, usage: storage });
-  const nonempty = new Uint8Array(brickCount);
+  const masks = new Uint32Array(brickCount);
   const coarse = new Uint32Array(coarseCount);
   let coarseDirty = false;
   let descriptors = device.createBuffer({ size: 64, usage: storage });
@@ -62,12 +77,14 @@ export function createVoxelLighting(device: GPUDevice) {
   function updateBlock({ coordinates: [x, y, z], bits }: TerrainBlock) {
     if (x < 0 || x >= terrainBricks[0] || y < 0 || y >= terrainBricks[1] || z < 0 || z >= terrainBricks[2]) return;
     const brick = address(x, y, z, terrainBricks);
-    const occupied = Number(Boolean(bits));
-    if (nonempty[brick] !== occupied) {
-      coarse[address(x >> 2, y >> 2, z >> 2, terrainCoarse)] += occupied - nonempty[brick];
-      coarseDirty = true;
-      nonempty[brick] = occupied;
-      device.queue.writeBuffer(terrain, (coarseCount + brick) * 4, new Uint32Array([occupied]));
+    const mask = bits ? lightBrickMask(bits) : 0;
+    if (masks[brick] !== mask) {
+      if (!mask || !masks[brick]) {
+        coarse[address(x >> 2, y >> 2, z >> 2, terrainCoarse)] += mask ? 1 : -1;
+        coarseDirty = true;
+      }
+      masks[brick] = mask;
+      device.queue.writeBuffer(terrain, (coarseCount + brick) * 4, masks, brick, 1);
     }
     if (bits) device.queue.writeBuffer(terrain, (coarseCount + brickCount) * 4 + brick * blockBytes, bits.slice());
   }

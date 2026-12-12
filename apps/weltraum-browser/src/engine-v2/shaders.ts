@@ -181,7 +181,7 @@ fn faceVertex(index: u32, origin: vec4f, size: vec2f) -> Vertex {
   normal[axis] = select(-1.0, 1.0, positive);
   ${paletteShader ? `// Faces of a city world carry their palette ID above the side bits; other faces use the object tag.
   let faceMaterial = u32(origin.w) >> 3u;
-  let owner = select(object.origin.w, -f32(faceMaterial), faceMaterial != 0u);` : "let owner = object.origin.w;"}
+  let owner = select(object.origin.w, -f32(faceMaterial), faceMaterial != 0u);` : "let owner = object.origin.w + fract(origin.w);"}
   return Vertex(vec4f(0), rotate(point, object.rotation) + object.origin.xyz,
     rotate(normal, object.rotation), owner);
 }
@@ -245,25 +245,31 @@ fn occupied(origin: vec3f, direction: vec3f, range: f32, size: vec3u, terrainGri
   for (var step = 0u; step < size.x + size.y + size.z + 3u && travelled < interval.y; step++) {
     let point = origin + direction * (travelled + stepBias);
     let cell = vec3u(clamp(floor(point), vec3f(0), vec3f(size) - 1.0));
-    var level = 1u;
+    var extent = vec3u(1);
     if (terrainGrid) {
-      level = 64u;
+      extent = vec3u(64);
       let coarse = address(cell >> vec3u(6), size >> vec3u(6));
       if (terrain[coarse] != 0u) {
-        level = 16u;
+        extent = vec3u(16);
         let brick = address(cell >> vec3u(4), size >> vec3u(4));
-        if (terrain[${coarseCount}u + brick] != 0u) {
-          level = 1u;
-          let bit = address(cell & vec3u(15), vec3u(16));
-          let block = ${coarseCount + brickCount}u + brick * 128u;
-          if ((terrain[block + (bit >> 5u)] & (1u << (bit & 31u))) != 0u) { return true; }
+        let mask = terrain[${coarseCount}u + brick];
+        if (mask != 0u) {
+          let local = cell & vec3u(15);
+          let part = address(local >> vec3u(3,1,3), vec3u(2,8,2));
+          extent = vec3u(8,2,8);
+          if ((mask & (1u << part)) != 0u) {
+            extent = vec3u(1);
+            let bit = address(local, vec3u(16));
+            let block = ${coarseCount + brickCount}u + brick * 128u;
+            if ((terrain[block + (bit >> 5u)] & (1u << (bit & 31u))) != 0u) { return true; }
+          }
         }
       }
     } else {
       let bit = address(cell, size);
       if ((bodyVoxels[words + (bit >> 5u)] & (1u << (bit & 31u))) != 0u) { return true; }
     }
-    let boundary = (vec3f(cell / level) + side) * f32(level);
+    let boundary = vec3f(cell & ~(extent - vec3u(1))) + side * vec3f(extent);
     let crossing = (boundary - origin) * inverse;
     travelled = max(travelled + stepBias, min(crossing.x, min(crossing.y, crossing.z)));
   }

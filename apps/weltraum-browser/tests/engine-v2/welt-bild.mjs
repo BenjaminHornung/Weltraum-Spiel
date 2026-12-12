@@ -36,7 +36,7 @@ try {
       const {fatal, adapter, core, cameraPosition, frames, steps, umwelt} = window.__engineV2;
       const canvas = document.querySelector("canvas");
       const {quality,lagoon}=window.__engineV2;
-      return {fatal, adapter, core, cameraPosition,quality,baseFaces:lagoon?.baseFaces,windFaces:lagoon?.windFaces,gpuBytes:lagoon?.gpuBytes,size:[canvas.width,canvas.height],
+      return {fatal, adapter, core, cameraPosition,quality,plantCount:lagoon?.plantCount,baseFaces:lagoon?.baseFaces,windFaces:lagoon?.windFaces,gpuBytes:lagoon?.gpuBytes,size:[canvas.width,canvas.height],
         visible:document.visibilityState, focused:document.hasFocus(), lastStep:steps.at(-1)?.report.step,
         samples:frames.slice(20,120).map(f=>f.gpu), umwelt:umwelt?.slice(0,until+1)};
     },until);

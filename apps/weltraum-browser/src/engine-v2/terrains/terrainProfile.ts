@@ -14,12 +14,36 @@ export type StratifiedTerrainProfile = Omit<typeof lagoonData, "kind" | "profile
   kind: "stratified";
   profiles: Record<string, RockProfile>;
 };
+
+export interface SeededDesertProfile {
+  kind: "desert-v1";
+  rockMaterialId: number;
+  sandMaterialId: number;
+  coreMeters: number;
+  blendMeters: number;
+  floorMeters: number;
+  sandDepthMeters: number;
+  duneScaleMeters: number;
+  duneAmplitudeMeters: number;
+  rippleScaleMeters: number;
+  rippleAmplitudeMeters: number;
+  mesaSpacingMeters: number;
+  mesaRadiusMeters: readonly [number, number];
+  mesaHeightMeters: readonly [number, number];
+  mesaStepMeters: number;
+  mesaBandMeters: number;
+  spireSpacingMeters: number;
+  spireRadiusMeters: readonly [number, number];
+  spireHeightMeters: readonly [number, number];
+}
+
 export interface MaterialBlockProfile {
   kind: "material-blocks";
   asset: string;
   worldOriginMeters: [number, number, number];
   heightfieldOriginMeters: [number, number];
   solidIds: number[];
+  seedTerrain?: SeededDesertProfile;
 }
 export type TerrainProfile = StratifiedTerrainProfile | MaterialBlockProfile | { kind: "plane"; heightMeters: number };
 export { blockTerrainAtlas, loadTerrainProfileAssets, terrainBounds, coreMaterialColumns } from "./materialTerrain.ts";
@@ -30,6 +54,45 @@ function record(value: unknown): value is Record<string, unknown> {
 
 function invalid(field: string): never {
   throw new Error(`Invalid terrain profile field: ${field}`);
+}
+
+function cellValue(value: unknown, field: string, minimum: number) {
+  if (typeof value !== "number" || !Number.isSafeInteger(value / cellMeters) || value < minimum) invalid(field);
+  return value;
+}
+
+function cellRange(value: unknown, field: string): readonly [number, number] {
+  if (!Array.isArray(value) || value.length !== 2) invalid(field);
+  const [minimum, maximum] = value.map((item, index) => cellValue(item, `${field}[${index}]`, cellMeters));
+  if (maximum < minimum) invalid(field);
+  return [minimum, maximum];
+}
+
+function parseSeedTerrain(value: unknown): SeededDesertProfile {
+  if (!record(value) || value.kind !== "desert-v1") invalid("seedTerrain.kind");
+  const data: SeededDesertProfile = {
+    kind: "desert-v1",
+    rockMaterialId: typeof value.rockMaterialId === "number" ? value.rockMaterialId : invalid("seedTerrain.rockMaterialId"),
+    sandMaterialId: typeof value.sandMaterialId === "number" ? value.sandMaterialId : invalid("seedTerrain.sandMaterialId"),
+    coreMeters: cellValue(value.coreMeters, "seedTerrain.coreMeters", cellMeters),
+    blendMeters: cellValue(value.blendMeters, "seedTerrain.blendMeters", cellMeters),
+    floorMeters: cellValue(value.floorMeters, "seedTerrain.floorMeters", 0),
+    sandDepthMeters: cellValue(value.sandDepthMeters, "seedTerrain.sandDepthMeters", cellMeters),
+    duneScaleMeters: cellValue(value.duneScaleMeters, "seedTerrain.duneScaleMeters", cellMeters),
+    duneAmplitudeMeters: cellValue(value.duneAmplitudeMeters, "seedTerrain.duneAmplitudeMeters", 0),
+    rippleScaleMeters: cellValue(value.rippleScaleMeters, "seedTerrain.rippleScaleMeters", cellMeters),
+    rippleAmplitudeMeters: cellValue(value.rippleAmplitudeMeters, "seedTerrain.rippleAmplitudeMeters", 0),
+    mesaSpacingMeters: cellValue(value.mesaSpacingMeters, "seedTerrain.mesaSpacingMeters", cellMeters),
+    mesaRadiusMeters: cellRange(value.mesaRadiusMeters, "seedTerrain.mesaRadiusMeters"),
+    mesaHeightMeters: cellRange(value.mesaHeightMeters, "seedTerrain.mesaHeightMeters"),
+    mesaStepMeters: cellValue(value.mesaStepMeters, "seedTerrain.mesaStepMeters", cellMeters),
+    mesaBandMeters: cellValue(value.mesaBandMeters, "seedTerrain.mesaBandMeters", cellMeters),
+    spireSpacingMeters: cellValue(value.spireSpacingMeters, "seedTerrain.spireSpacingMeters", cellMeters),
+    spireRadiusMeters: cellRange(value.spireRadiusMeters, "seedTerrain.spireRadiusMeters"),
+    spireHeightMeters: cellRange(value.spireHeightMeters, "seedTerrain.spireHeightMeters"),
+  };
+  if (data.coreMeters !== 64 || data.mesaRadiusMeters[0] <= 0 || data.spireRadiusMeters[0] <= 0) invalid("seedTerrain");
+  return data;
 }
 
 // This block has a fixed layout except for the named rock profiles and the lengths of lists.
@@ -56,6 +119,12 @@ export function parseTerrainProfile(value: unknown): TerrainProfile {
     }
     if (!Array.isArray(value.solidIds) || !value.solidIds.length ||
         !value.solidIds.every(id => Number.isInteger(id) && id > 0 && id < 255)) invalid("solidIds");
+    if (value.seedTerrain !== undefined) {
+      const seedTerrain = parseSeedTerrain(value.seedTerrain);
+      if (!value.solidIds.includes(seedTerrain.rockMaterialId) || !value.solidIds.includes(seedTerrain.sandMaterialId) ||
+          seedTerrain.rockMaterialId === seedTerrain.sandMaterialId) invalid("seedTerrain.materialIds");
+      return { ...value, seedTerrain } as unknown as MaterialBlockProfile;
+    }
     return value as unknown as MaterialBlockProfile;
   }
   if (value.kind === "plane") {

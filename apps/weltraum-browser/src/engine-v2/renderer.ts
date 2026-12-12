@@ -98,7 +98,7 @@ export type LightProfile = "no-bodies" | "no-terrain" | "no-dirty-history" | "no
 
 export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean, fail: (message: string) => void,
   powerPreference?: GPUPowerPreference, cacheScene = false,
-  diagnostic?: { lightProfile?: LightProfile; gpuLoad?: number; queueLimit?: 1 | 2; quality?: LagoonQuality; probeQuality?: boolean; colorChart?: boolean; referenceCurve?: boolean },
+  diagnostic?: { lightProfile?: LightProfile; gpuLoad?: number; queueLimit?: 1 | 2; quality?: LagoonQuality; probeQuality?: boolean; colorChart?: boolean; referenceCurve?: boolean; effects?: URLSearchParams },
   landscapeSeed?: number, siteId: TerrainSiteId = "lagune", city?: CityScene, cityColors = Boolean(city)) {
   const { lightProfile, gpuLoad, queueLimit = 2 } = diagnostic ?? {};
   const adapter = await navigator.gpu?.requestAdapter(powerPreference ? { powerPreference } : undefined);
@@ -222,7 +222,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
   });
   const lightLayout = device.createPipelineLayout({ bindGroupLayouts: [lightingLayout] });
   const module = device.createShaderModule({ label: cityColors ? "Stadtblock" : lagoon ? site.title : "Sprengplatz",
-    code: lagoon ? sprengplatzShader + (atlas ? terrainMaterialShader(atlas) : "") + landscapeShader(lagoon.appearance, reduced,quality)
+    code: lagoon ? sprengplatzShader + (atlas ? terrainMaterialShader(atlas) : "") + landscapeShader(lagoon.appearance, reduced,quality,diagnostic?.effects)
       + (measure ? plantVisibilityShader + (atlas ? blockMaterialProbeShader : groundMaterialProbeShader) : "")
       : cityColors ? createMeshShader(cityColorWGSL,airShader(false,reduced)) : sprengplatzShader });
   const messages = (await module.getCompilationInfo()).messages.filter(message => message.type === "error");
@@ -276,7 +276,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, measure: boolean
       primitive: { cullMode: "back" },
       depthStencil: { format: depthFormat, depthWriteEnabled: true, depthCompare: "less" },
     }),
-    site.water && device.createRenderPipelineAsync({
+    site.water && diagnostic?.effects?.get("wasser") !== "0" && device.createRenderPipelineAsync({
       label: "Lagoon water", layout: lightLayout, vertex: { module, entryPoint: "fullScreen" },
       fragment: { module, entryPoint: "lagoonWater", constants: { lightStride, ...traceOptions }, targets: [{ format: radianceFormat, blend: {
         color: { srcFactor: "src-alpha", dstFactor: "one-minus-src-alpha", operation: "add" },

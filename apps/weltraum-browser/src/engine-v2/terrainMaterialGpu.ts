@@ -117,6 +117,8 @@ fn bodyMaterial(point: vec3f, normal: vec3f) -> u32 {
 }
 fn visibleMaterial(point: vec3f, normal: vec3f, owner: f32) -> u32 {
   if (owner < 0.) { return u32(-owner - 1.); }
+  // Generated exterior faces share the far layer (2) with the source atlas.
+  if (owner>2. && owner<3.) { return u32(round(fract(owner)*256.)); }
   let cell = vec3i(floor((point - normal * .002) / pitch));
   if (owner == 0. && all(cell >= vec3i(0)) && all(cell < vec3i(512,128,512))) {
     let changed = textureLoad(changedTerrainMaterials,cell.xz,cell.y,0).r;

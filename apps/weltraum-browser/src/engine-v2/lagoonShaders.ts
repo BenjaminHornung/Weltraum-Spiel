@@ -7,7 +7,8 @@ import { airShader } from "./umwelt/airView";
 import { rainShader } from "./umwelt/rainView";
 import { windPosition } from "./umwelt/windPlants";
 
-export function landscapeShader(style: BiomeAppearance, reduced: boolean,quality=reduced?1:3) {
+export function landscapeShader(style: BiomeAppearance, reduced: boolean,quality=reduced?1:3,effects?:URLSearchParams) {
+  const enabled=(name:string)=>effects?.get(name)!=="0";
   const rgb = (values: readonly number[]) => `vec3f(${values.join(",")})`;
   const materialSurface = style.groundSurface === "materials";
   const uniformSurface = style.groundSurface === "uniform" || materialSurface;
@@ -22,10 +23,19 @@ fn landscapeColor(pixel:vec2i,p:vec4f,surface:vec4f)->vec3f {
   var albedo:vec3f;
   var emission=vec3f(0);
   if(surface.w>=8.) {
-    albedo=leaves[min(${leaves.length-1}u,u32(surface.w)-8u)];
+    let leaf=leaves[min(${leaves.length-1}u,u32(surface.w)-8u)];
+    let dry=mix(leaf,vec3f(dot(leaf,vec3f(.30,.58,.12))),.24);
+    albedo=dry*vec3f(.89,.76,.62)*(.73+.24*grain(floor(p.xyz*16.)));
   } else {
     let ground=blockSurface(visibleMaterial(p.xyz,normal,surface.w));
-    albedo=ground.albedo;
+    let cell=floor((p.xyz-normal*.002)*8.);
+    let grains=grain(cell);
+    let band=floor((cell.y+floor(3.*sin(.017*cell.x)+1.5*sin(.04*cell.z)))*.22);
+    let layer=grain(vec3f(band,5.,1.));
+    let detail=1.-smoothstep(80.,225.,length(frame.eye.xyz-p.xyz));
+    let stone=vec3f(1.03,.86,.81)*(.48+.84*layer+.32*(grains-.5)*detail);
+    let sand=vec3f(1.14,1.10,1.12)*(.86+.18*grains+.12*mineralNoise(p.xz*.19));
+    albedo=ground.albedo*select(vec3f(1.),select(sand,stone,ground.kind==1u),ground.kind==1u || ground.kind==3u);
     ${blockEmission.length ? "emission=materialEmission(ground.kind);" : ""}
     if(p.w<1.5) { light=reconstructLight(pixel,p,surface); }
   }
@@ -104,10 +114,10 @@ fn lagoonRay(pixel: vec2f) -> vec3f {
     ndc.y*frame.screen.z*frame.up.xyz);
 }
 ${cloudShader(reduced)}
-${airShader(true,reduced)}
+${airShader(true,reduced,quality)}
 ${rainShader(quality)}
 fn skyColor(dir: vec3f) -> vec3f {
-  if(air.light.z>.5){return skyWeather(dir);}
+  if(${enabled("himmel")} && air.light.z>.5){return skyWeather(dir);}
   let uv = vec2f(atan2(dir.z,dir.x)*.15915494+.5, clamp(dir.y,0.002,.998));
   return textureSampleLevel(dome,domeSampler,uv,0).rgb;
 }
@@ -260,7 +270,7 @@ ${materialSurface ? materialLighting : `fn landscapeColor(pixel:vec2i,p:vec4f,su
       +${rgb(style.sunTint)}*1.84*max(0.,dot(lightNormal,frame.sun.xyz))*sun*solarFilter(p.xyz);
     let halfVector=normalize(normalize(frame.eye.xyz-p.xyz)+frame.sun.xyz);
     color+=ground.wash*min(lit.x,shadow)*.24*pow(max(0.,dot(n,halfVector)),18.);
-    ${uniformSurface ? "" : `let depth=floodedDepth(p.xyz+n*.002);
+    ${uniformSurface || !enabled("wasser") ? "" : `let depth=floodedDepth(p.xyz+n*.002);
     if(depth>0.) {
       let tile=floor(p.xz*2.)*.5;
       let bedPattern=.78*mineralNoise(tile*.13)+.22*mineralNoise(tile*.65);
@@ -270,7 +280,7 @@ ${materialSurface ? materialLighting : `fn landscapeColor(pixel:vec2i,p:vec4f,su
       let bedColor=mix(${rgb(style.floorGrowth)},${rgb(style.floorGrowthEdge)},rim);
       color=mix(color,bedColor*(.80+.25*grain(floor(p.xyz*8.))),growth*.95);
       let veins=sin(p.x*5.+sin(p.z*4.))+sin(p.z*6.+p.x*1.3);
-      color=color*exp(-depth*${rgb(style.absorption)})+.10*pow(max(0.,1.-abs(veins)),8.);
+      color=color*exp(-depth*${rgb(style.absorption)})+${enabled("lichtmuster")?".10":"0."}*pow(max(0.,1.-abs(veins)),8.);
     }`}
     ${style.emission.some(channel => channel > 0) ? `color+=${rgb(style.emission)};` : ""}
   }
@@ -343,7 +353,7 @@ fn lowerWater(cell: vec2i, y: i32) -> f32 {
   let swell=sin(crosswind*.67+.21*time)+.63*sin(front*1.31-crosswind*.83-time*.42);
   let ripple=sin(front*4.8+swell*2.1-.83*time)*(.65+.26*sin(crosswind*1.5+time))
     +.47*sin(front*8.5-crosswind*3.1+swell-time)+.29*sin(4.1*crosswind+1.6*front+.23*time);
-  let attenuation=1.-smoothstep(38.,195.,t);
+  let attenuation=(1.-smoothstep(38.,195.,t))*${enabled("wellen")?"1.":"0."};
   let normal=normalize(vec3f(.026*sin(p.x*3.+p.z*.97-time)*attenuation*(1.+breeze),1,.057*ripple*attenuation*(1.+breeze*1.8)));
   let fresnel=pow(1.-max(0.,dot(-ray,normal)),4.);
   let reflected=reflect(ray,normal);
@@ -351,14 +361,14 @@ fn lowerWater(cell: vec2i, y: i32) -> f32 {
   let reflection=mix(skyColor(reflected),screen.rgb,screen.a*.78);`}
   let depthFade=1.-exp(-.34*waterDepth/max(.30,abs(ray.y)));
   var color=mix(${rgb(style.shallowWater)},${rgb(style.deepWater)},depthFade);
-  color=mix(color*ambientWeather(),reflection,.08+.50*fresnel);
+  color=mix(color*ambientWeather(),reflection,${enabled("spiegelung")?".08+.50*fresnel":"0."});
   let glint=pow(max(0.,dot(reflect(ray,normal),frame.sun.xyz)),76.);
   color+=vec3f(.72,.79,.72)*glint*solarFilter(p);
   let coast=1.-smoothstep(.07,.46,waterDepth);
   let shoreGrain=mineralNoise(floor(p.xz*4.)*.2);
-  let foam=coast*smoothstep(.58,.88,shoreGrain)*.22+
+  let foam=${enabled("schaum")?"1.":"0."}*(coast*smoothstep(.58,.88,shoreGrain)*.22+
     breeze*smoothstep(1.09,1.51,ripple)*(.14+.55*coast)*attenuation+
-    .32*flow*smoothstep(.15,.95,sin(dot(p.xz,stream)*25.-time*9.+shoreGrain*3.));
+    .32*flow*smoothstep(.15,.95,sin(dot(p.xz,stream)*25.-time*9.+shoreGrain*3.)));
   color=mix(color,${srgbColorWGSL(.91,.99,.90)},foam);
   color+=.03*smoothstep(.94,1.30,ripple)*attenuation*(.3+.7*breeze);
   let alpha=clamp(.12+.37*depthFade+.24*fresnel+.63*foam,.12,.98);

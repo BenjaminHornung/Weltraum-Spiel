@@ -3,7 +3,7 @@
   "defaultSeed": 2101,
   "profile": "wueste-profile",
   "plants": "wueste-plants",
-  "camera": { "eye": [10, 28, -30], "target": [37, 9, 55], "horizontalFovDegrees": 71.50777451 },
+  "camera": { "eye": [11, 21, 21], "target": [37, 10, 87], "horizontalFovDegrees": 76 },
   "cameras": {
     "patch_01": { "eye": [-54, 28, -30], "target": [-27, 9, 55], "horizontalFovDegrees": 71.50777451 },
     "patch_02": { "eye": [10, 28, -30], "target": [37, 9, 55], "horizontalFovDegrees": 71.50777451 },
@@ -36,12 +36,12 @@
   "light": {
     "sun": [-0.47314679, 0.74314483, 0.47314679],
     "sunTint": [1, 0.94, 0.82],
-    "sunStrength": 2.4,
+    "sunStrength": 4.1,
     "sunAngularDiameterDegrees": 0.53,
-    "ambientBase": [0.105160926, 0.263626101, 0.385606041],
-    "ambientOpen": [0, 0, 0]
+    "ambientBase": [0.29, 0.31, 0.38],
+    "ambientOpen": [0.07, 0.08, 0.12]
   },
-  "haze": { "color": [0.47450980, 0.72156863, 0.85490196], "startMeters": 80, "density": 0.0015 },
+  "haze": { "color": [0.82, 0.77, 0.68], "startMeters": 42, "density": 0.00155 },
   "sky": {
     "horizon": [0.47450980, 0.72156863, 0.85490196],
     "low": [0.47450980, 0.72156863, 0.85490196],

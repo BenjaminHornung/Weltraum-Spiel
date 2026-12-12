@@ -157,6 +157,17 @@ export function buildLandscape(terrain: LagoonTerrain, exteriorBase: number, bou
       faces.push(x0 + rowStart * step, rowTop, z, 3, step, (maxU - rowStart) * step);
     }
   }
+  // Keep the side in the integer part. The fractional byte identifies the
+  // generated material at the face centre, including on coarser LOD steps.
+  if (terrain.materialAt) for (const {faces} of chunks.values()) {
+    for(let i=0;i<faces.length;i+=6) {
+      const axis=faces[i+3]>>1, p=[faces[i],faces[i+1],faces[i+2]];
+      p[axis]+=faces[i+3]&1 ? -.002 : .002;
+      p[(axis+1)%3]+=faces[i+4]/2;
+      p[(axis+2)%3]+=faces[i+5]/2;
+      faces[i+3]+=(terrain.materialAt(p[0],p[1],p[2]) ?? 0)/256;
+    }
+  }
   function placementSurface(x: number, z: number) {
     const tile = tileAt(x, z);
     if (!tile) return exteriorBase;

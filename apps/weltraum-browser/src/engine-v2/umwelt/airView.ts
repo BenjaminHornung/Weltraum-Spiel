@@ -4,19 +4,19 @@ export class AirView {
   revision=0;
   fog=0;
   suspended=false;
-  constructor(readonly mist:boolean,readonly particles:boolean){}
+  constructor(readonly mist:boolean,readonly smoke:boolean,readonly dust:boolean){}
   update(mist:number,mask:Uint8Array|undefined,gas:Uint32Array|undefined,balance:number[]) {
     this.fog=this.mist ? mist/10000 : 0;
     if(mask){
       for(let i=0;i<mask.length;i++)this.field[4*i]=mask[i];
       this.revision++;
     }
-    this.suspended=this.particles && balance[0]+balance[1]+balance[2]>0;
-    if(gas && this.particles){
+    this.suspended=(this.smoke && balance[0]>0) || (this.dust && balance[1]>0) || (this.mist && balance[2]>0);
+    if(gas && (this.mist || this.smoke || this.dust)){
       for(let j=0;j<gas.length;j+=2){
         const i=gas[j]*4,value=gas[j+1];
-        this.field[i+1]=value;
-        this.field[i+2]=value>>>8;
+        this.field[i+1]=this.smoke ? value : 0;
+        this.field[i+2]=this.dust ? value>>>8 : 0;
         this.field[i+3]=value>>>16;
       }
       this.revision++;
@@ -24,7 +24,7 @@ export class AirView {
   }
 }
 
-export function airShader(landscape:boolean,reduced:boolean){
+export function airShader(landscape:boolean,reduced:boolean,quality=reduced?1:3){
   return /* wgsl */ `
 @group(0) @binding(21) var airCells:texture_3d<f32>;
 fn airPath(color:vec3f,ray:vec3f,distance:f32)->vec3f {
@@ -43,7 +43,10 @@ fn airPath(color:vec3f,ray:vec3f,distance:f32)->vec3f {
   let span=end-begin;
   var sum=vec3f(0);
   var through=1.;
-  let count=clamp(i32(ceil(span*2.)),1,${reduced?8:28});
+  // Integrate over the full segment with fewer samples for smooth mist.
+  // Preserve finer sampling for sharp local gas fronts.
+  let samples=select(i32(ceil(mix(${reduced?"3.":"5."},${quality===1?"7.":quality===2?"13.":"20."},sqrt(fog)))),${quality===1?8:quality===2?18:28},frame.forward.w>0.);
+  let count=clamp(i32(ceil(span*2.)),1,samples);
   let ds=span/f32(count);
   if(ds>0.){
     for(var i=0;i<count;i++){

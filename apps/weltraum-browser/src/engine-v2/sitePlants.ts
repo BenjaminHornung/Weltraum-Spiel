@@ -1,6 +1,7 @@
 import { lagoonModelPalette, loadLagoonPlantModels, loadPlantMeshes, type PlantMeshCatalog } from "./lagoonPlantModels";
 import type { PlantDataset } from "./lagoonPlants";
 import type { LagoonTerrain } from "./lagoonTerrain";
+import { terrainHash } from "./terrains/materialTerrain";
 
 interface InstanceDataset extends PlantMeshCatalog {
   schema: "voxel-plant-instances-v1";
@@ -51,10 +52,35 @@ export async function loadSitePlants(name: string | null, paletteStart: number, 
     const id = data.modelOrder[model];
     if (!data.models[id] || !turns[turn]) throw Error("Invalid plant instance model or rotation");
     const instances = groups.get(id) ?? [];
-    instances.push(x * pitch - ox, y * pitch - oy, z * pitch - oz, 1, ...turns[turn]);
+    const px=x*pitch-ox, pz=z*pitch-oz;
+    const exterior=px<0 || pz<0 || px>=64 || pz>=64;
+    const height=terrain?.materialAt && exterior ? groundHeight(px,pz) : y*pitch-oy;
+    instances.push(px,height,pz,1,...turns[turn]);
     groups.set(id, instances);
   }
-  return { count: data.instances.length, templateCount: data.modelOrder.length, shelfGroups: [],
+  let count=data.instances.length;
+  if(terrain?.materialAt && name==="wueste-plants"){
+    // Keep the three authored strips intact. Reuse their species frequencies,
+    // with jittered positions and rotations beyond the fixed planting area.
+    for(let z=-112;z<176;z+=4)for(let x=-112;x<176;x+=4){
+      if(x>=-64 && x<128 && z>=0 && z<64)continue;
+      const range=Math.max(-x,x-60,-z,z-60);
+      if(range<8)continue;
+      const mix=terrainHash(seed,x,z,0x445259);
+      if((mix&255)>(reduced?136:224)-range)continue;
+      const px=x+.5+((mix>>>8&255)%24)*.125,pz=z+.5+((mix>>>16&255)%24)*.125;
+      const y=groundHeight(px,pz);
+      if(!Number.isFinite(y) || terrain.materialAt(px,y-.01,pz)!==3)continue;
+      const [model]=data.instances[terrainHash(seed,x,z,0x504c54)%data.instances.length];
+      const id=data.modelOrder[model];
+      const radius=data.models[id].canopy ? .625 : .25;
+      if(Math.abs(y-groundHeight(px-radius,pz))>.125 || Math.abs(y-groundHeight(px+radius,pz))>.125 ||
+         Math.abs(y-groundHeight(px,pz-radius))>.125 || Math.abs(y-groundHeight(px,pz+radius))>.125)continue;
+      groups.get(id)!.push(px,y,pz,1,...turns[mix>>>30]);
+      count++;
+    }
+  }
+  return { count, templateCount: data.modelOrder.length, shelfGroups: [],
     groups: [...groups].map(([id, instances]) => {
       const model = data.models[id];
       return { templateId: id, treeTemplate: model.canopy ? id : undefined, canopy: model.canopy,
