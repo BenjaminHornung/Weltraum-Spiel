@@ -6235,13 +6235,25 @@ impl World {
                 let empty = vec![false; n];
                 let mut ungrounded: Vec<usize> = (0..n).collect();
                 ungrounded.sort_by_key(|&idx| seed_key(idx));
-                ungrounded
-                    .into_iter()
-                    .find_map(|idx| downward_closure(idx, &empty))
+                ungrounded.into_iter().find_map(|idx| {
+                    let closure = downward_closure(idx, &empty)?;
+                    let mut b = candidates[closure[0]].bounds;
+                    for &c in &closure[1..] {
+                        b.mins = b.mins.min(candidates[c].bounds.mins);
+                        b.maxs = b.maxs.max(candidates[c].bounds.maxs);
+                    }
+                    self.away_from_queued_terrain(b.mins, b.maxs)
+                        .then_some(closure)
+                })
             })?;
         let seed_sleeping = initial_nodes.iter().all(|&idx| candidates[idx].member.sleeping);
         let skip_neighbors =
             !seed_sleeping || (initial_nodes.len() == 1 && candidates[initial_nodes[0]].standalone);
+        let mut bounds = candidates[initial_nodes[0]].bounds;
+        for &idx in &initial_nodes[1..] {
+            bounds.mins = bounds.mins.min(candidates[idx].bounds.mins);
+            bounds.maxs = bounds.maxs.max(candidates[idx].bounds.maxs);
+        }
         let mut selected = vec![false; n];
         let mut selected_list = Vec::new();
         let mut selected_cells = 0usize;
@@ -6273,6 +6285,17 @@ impl World {
                     {
                         continue;
                     }
+                    let mut next_mins = bounds.mins;
+                    let mut next_maxs = bounds.maxs;
+                    for &idx in &closure {
+                        next_mins = next_mins.min(candidates[idx].bounds.mins);
+                        next_maxs = next_maxs.max(candidates[idx].bounds.maxs);
+                    }
+                    if !self.away_from_queued_terrain(next_mins, next_maxs) {
+                        continue;
+                    }
+                    bounds.mins = next_mins;
+                    bounds.maxs = next_maxs;
                     for idx in closure {
                         selected[idx] = true;
                         selected_list.push(idx);
@@ -6281,11 +6304,6 @@ impl World {
                     }
                 }
             }
-        }
-        let mut bounds = candidates[selected_list[0]].bounds;
-        for &idx in &selected_list[1..] {
-            bounds.mins = bounds.mins.min(candidates[idx].bounds.mins);
-            bounds.maxs = bounds.maxs.max(candidates[idx].bounds.maxs);
         }
         let pack_anchor = bounds;
         if !skip_neighbors
@@ -6310,11 +6328,16 @@ impl World {
                     .max(pack_anchor.mins - envelope.maxs)
                     .max(Vector::ZERO);
                 if gap.length() <= PACK_RADIUS {
+                    let next_mins = bounds.mins.min(envelope.mins);
+                    let next_maxs = bounds.maxs.max(envelope.maxs);
+                    if !self.away_from_queued_terrain(next_mins, next_maxs) {
+                        continue;
+                    }
                     selected[idx] = true;
                     selected_list.push(idx);
                     selected_cells += candidates[idx].cells;
-                    bounds.mins = bounds.mins.min(envelope.mins);
-                    bounds.maxs = bounds.maxs.max(envelope.maxs);
+                    bounds.mins = next_mins;
+                    bounds.maxs = next_maxs;
                 }
             }
         }

@@ -1197,6 +1197,7 @@ struct Walk {
     queue: Vec<Vertex>,
     #[serde(serialize_with = "crate::checksum::sorted_set")]
     seen: HashSet<Vertex>,
+    blocks: BTreeSet<Cell>,
     cursor: usize,
     boundary: usize,
     support_probe: usize,
@@ -1296,7 +1297,9 @@ impl ConnectivitySearch {
 
     pub(crate) fn protects_detached_block(&self, touches: impl Fn(&Cell) -> bool) -> bool {
         self.detached_blocks.iter().any(&touches)
-            || (self.materializing_detached_walk() && self.touched_blocks.iter().any(touches))
+            || self.walk.as_ref().is_some_and(|walk| {
+                walk.grounded == Some(false) && walk.blocks.iter().any(&touches)
+            })
     }
 
     pub(crate) fn take_completed_proof(&mut self) -> Connectivity {
@@ -1416,6 +1419,7 @@ impl ConnectivitySearch {
                     self.walk = Some(Walk {
                         queue: vec![start],
                         seen: HashSet::from([start]),
+                        blocks: BTreeSet::from([start.block]),
                         cursor: 0,
                         boundary: 0,
                         support_probe: 0,
@@ -1538,6 +1542,7 @@ impl ConnectivitySearch {
                     let Some(next) = terrain.cached_seam_vertex(neighbor, key) else { break };
                     if let Some(next) = next && walk.seen.insert(next) {
                         walk.queue.push(next);
+                        walk.blocks.insert(next.block);
                     }
                 }
                 walk.boundary += 1;
@@ -1561,6 +1566,7 @@ impl ConnectivitySearch {
                 && walk.seen.insert(next)
             {
                 walk.queue.push(next);
+                walk.blocks.insert(next.block);
             }
         }
         None
@@ -1746,5 +1752,38 @@ mod tests {
                 material_id: 1
             }]]
         );
+    }
+
+    #[test]
+    fn detached_walk_protects_only_its_own_blocks_not_grounded_walks() {
+        let mut terrain = Terrain::default();
+        for cell in [Cell([1, 0, 0]), Cell([1, 1, 0])] {
+            terrain.insert(Voxel { cell, material_id: 1 });
+        }
+        for cell in cells(Cell([10, 48, 0]), Cell([10, 2, 1])) {
+            terrain.insert(Voxel { cell, material_id: 1 });
+        }
+        let grounded_block = Cell([0, 0, 0]);
+        let detached_blocks = [Cell([0, 3, 0]), Cell([1, 3, 0])];
+        let mut search = ConnectivitySearch::new(
+            &AppliedChanges::default(),
+            vec![Cell([1, 1, 0]), Cell([10, 48, 0])],
+        );
+        let mut checked = false;
+        for _ in 0..10_000 {
+            let mut budget = crate::work::WorkBudget::new(1);
+            let done = search.advance(&mut terrain, &mut budget).is_some();
+            if search.materializing_detached_walk() {
+                assert!(search.touched_blocks.contains(&grounded_block));
+                assert!(!search.protects_detached_block(|&block| block == grounded_block));
+                for block in detached_blocks {
+                    assert!(search.protects_detached_block(|&candidate| candidate == block));
+                }
+                checked = true;
+                break;
+            }
+            assert!(!done, "detached walk must materialize before finishing");
+        }
+        assert!(checked);
     }
 }
