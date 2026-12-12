@@ -48,10 +48,12 @@ const RETURN_AFTER_STEPS: u64 = 12;
 const QUIET_RETIRE_AFTER_STEPS: u64 = 18;
 const QUIET_RETIRE_ANCHOR_DRIFT_MM_PER_SEC: f32 = 1_500.0;
 const QUIET_RETIRE_STANDALONE_DELTA_MM_PER_SEC: f32 = 120.0;
-const RETIREMENT_BATCH_MAX_BODIES: usize = 12;
-const RETIREMENT_BATCH_MAX_CELLS: usize = 4_096;
-const RETIREMENT_PACK_MAX_BODIES: usize = 8;
-const RETIREMENT_PACK_MAX_CELLS: usize = 2_048;
+const RETIREMENT_BATCH_MAX_BODIES: usize = 6;
+const RETIREMENT_BATCH_MAX_CELLS: usize = 1_024;
+const RETIREMENT_PACK_MAX_BODIES: usize = 4;
+const RETIREMENT_PACK_MAX_CELLS: usize = 512;
+const RETIREMENT_DISCARD_BACKOFF_STEPS: u64 = 8;
+const RETIREMENT_URGENT_AGE_STEPS: u64 = 30;
 const RETIREMENT_RUBBLE_RESERVATION_STEPS: u64 = 120;
 const DAMAGE_CHECKPOINT_RESTARTS: u8 = 16;
 const DAMAGE_CHECKPOINT_MAX_AGE: u64 = 14;
@@ -665,6 +667,7 @@ struct FragmentBody {
     quiet_rest_since: Option<u64>,
     quiet_rest_anchor: Option<Pose>,
     quiet_rest_step_delta: f32,
+    retirement_retry_after: u64,
     return_attempts: u32,
     raster_rejected_at: Option<u64>,
     return_budget_blocked_at: Option<(u64, usize)>,
@@ -2931,6 +2934,7 @@ impl World {
                     body.quiet_rest_since = None;
                     body.quiet_rest_anchor = None;
                     body.quiet_rest_step_delta = 0.0;
+                    body.retirement_retry_after = 0;
                     body.raster_rejected_at = None;
                     body.return_budget_blocked_at = None;
                 }
@@ -5264,6 +5268,27 @@ impl World {
         }
     }
 
+    fn apply_retirement_discard_backoff(
+        &mut self,
+        members: &[SleepingMember],
+        reason: RetirementDiscardReason,
+    ) {
+        if !matches!(
+            reason,
+            RetirementDiscardReason::NeighborMovedOrWoken
+                | RetirementDiscardReason::LandingSurface
+                | RetirementDiscardReason::Rubble
+        ) {
+            return;
+        }
+        let retry_after = self.step + RETIREMENT_DISCARD_BACKOFF_STEPS;
+        for member in members {
+            if let Some(body) = self.bodies.iter_mut().find(|body| body.handle == member.handle) {
+                body.retirement_retry_after = body.retirement_retry_after.max(retry_after);
+            }
+        }
+    }
+
     fn advance_retirement_inner(
         &mut self,
         work: &mut WorkBudget,
@@ -5320,6 +5345,7 @@ impl World {
                         self.step,
                         reason,
                     );
+                    self.apply_retirement_discard_backoff(&existing.members, reason);
                     *discarded_current_units += validation_units;
                     batch_start = work.used();
                 }
@@ -5633,6 +5659,7 @@ impl World {
         if let Some(reason) = reservation_conflict {
             let discarded = batch.work_units + work.used() - batch_start;
             record_retirement_discard(report, &batch, discarded, self.step, reason);
+            self.apply_retirement_discard_backoff(&batch.members, reason);
             return;
         }
         if self.damage.search.as_ref().is_some_and(|search| search.touches_blocks(&batch.pages.connectivity))
@@ -5937,11 +5964,21 @@ impl World {
             cells: usize,
             grounded: bool,
             standalone: bool,
+            ready_since: u64,
+            in_backoff: bool,
+            local_rubble: bool,
+            urgent: bool,
+        }
+        #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+        enum SeedOrder {
+            Urgent { ready_since: u64, idx: usize },
+            Normal { local_rubble: bool, awake: bool, idx: usize },
         }
         let impacted: HashSet<_> = self.impacts.iter().filter_map(|impact| match impact.target {
             Target::Body { id, .. } => Some(id),
             Target::Terrain { .. } => None,
         }).collect();
+        let rubble_margin = Vector::splat(retirement::PLACEMENT_MARGIN + CELL_SIZE);
         let mut candidates: Vec<Candidate> = self
             .bodies
             .iter()
@@ -5959,6 +5996,9 @@ impl World {
                 }
                 let pose = *rigid.position();
                 let (min, max) = box_envelope(pose, body.size);
+                if !self.away_from_queued_terrain(min, max) {
+                    return None;
+                }
                 let grounded = !self.rests_on_body(index);
                 let anchor_drift = body
                     .quiet_rest_anchor
@@ -5967,7 +6007,18 @@ impl World {
                     && grounded
                     && (body.quiet_rest_step_delta > QUIET_RETIRE_STANDALONE_DELTA_MM_PER_SEC
                         || anchor_drift > QUIET_RETIRE_STANDALONE_DELTA_MM_PER_SEC);
-                self.away_from_queued_terrain(min, max).then(|| Candidate {
+                let ready_since = if sleeping {
+                    body.sleeping_since.unwrap_or(self.step)
+                } else {
+                    body.quiet_rest_since.unwrap_or(self.step)
+                };
+                let in_backoff = self.step < body.retirement_retry_after;
+                let local_rubble = self.rubble.has_local_activity(
+                    grid_cell_at(min - rubble_margin),
+                    grid_cell_at(max + rubble_margin),
+                );
+                let urgent = self.step.saturating_sub(ready_since) >= RETIREMENT_URGENT_AGE_STEPS;
+                Some(Candidate {
                     member: SleepingMember {
                         id: body.id,
                         handle: body.handle,
@@ -5979,6 +6030,10 @@ impl World {
                     cells: body.members.len(),
                     grounded,
                     standalone,
+                    ready_since,
+                    in_backoff,
+                    local_rubble,
+                    urgent,
                 })
             })
             .collect();
@@ -6051,16 +6106,37 @@ impl World {
             }
             Some(closure)
         };
-        let initial_nodes = candidates
-            .iter()
-            .enumerate()
-            .find(|(_, candidate)| candidate.grounded)
-            .map(|(idx, _)| vec![idx])
+        let seed_key = |idx: usize| {
+            let candidate = candidates[idx];
+            let order = if candidate.urgent {
+                SeedOrder::Urgent {
+                    ready_since: candidate.ready_since,
+                    idx,
+                }
+            } else {
+                SeedOrder::Normal {
+                    local_rubble: candidate.local_rubble,
+                    awake: !candidate.member.sleeping,
+                    idx,
+                }
+            };
+            (candidate.in_backoff, !candidate.urgent, order)
+        };
+        let initial_nodes = (0..n)
+            .filter(|&idx| candidates[idx].grounded)
+            .min_by_key(|&idx| seed_key(idx))
+            .map(|idx| vec![idx])
             .or_else(|| {
                 let empty = vec![false; n];
-                (0..n).find_map(|idx| downward_closure(idx, &empty))
+                let mut ungrounded: Vec<usize> = (0..n).collect();
+                ungrounded.sort_by_key(|&idx| seed_key(idx));
+                ungrounded
+                    .into_iter()
+                    .find_map(|idx| downward_closure(idx, &empty))
             })?;
-        let seed_standalone = initial_nodes.len() == 1 && candidates[initial_nodes[0]].standalone;
+        let seed_sleeping = initial_nodes.iter().all(|&idx| candidates[idx].member.sleeping);
+        let skip_neighbors =
+            !seed_sleeping || (initial_nodes.len() == 1 && candidates[initial_nodes[0]].standalone);
         let mut selected = vec![false; n];
         let mut selected_list = Vec::new();
         let mut selected_cells = 0usize;
@@ -6071,16 +6147,19 @@ impl World {
             selected_cells += candidates[idx].cells;
             frontier.push_back(idx);
         }
-        if !seed_standalone {
+        if !skip_neighbors {
             while let Some(u) = frontier.pop_front() {
                 for &up in &supported_by[u] {
-                    if selected[up] || candidates[up].standalone {
+                    if selected[up] || !candidates[up].member.sleeping || candidates[up].standalone {
                         continue;
                     }
                     let Some(closure) = downward_closure(up, &selected) else {
                         continue;
                     };
-                    if closure.iter().any(|&idx| candidates[idx].standalone) {
+                    if closure
+                        .iter()
+                        .any(|&idx| !candidates[idx].member.sleeping || candidates[idx].standalone)
+                    {
                         continue;
                     }
                     let added_cells: usize = closure.iter().map(|&idx| candidates[idx].cells).sum();
@@ -6104,12 +6183,16 @@ impl World {
             bounds.maxs = bounds.maxs.max(candidates[idx].bounds.maxs);
         }
         let pack_anchor = bounds;
-        if !seed_standalone
+        if !skip_neighbors
             && selected_list.len() < RETIREMENT_PACK_MAX_BODIES
             && selected_cells < RETIREMENT_PACK_MAX_CELLS
         {
             for idx in 0..n {
-                if selected[idx] || !candidates[idx].grounded || candidates[idx].standalone {
+                if selected[idx]
+                    || !candidates[idx].grounded
+                    || !candidates[idx].member.sleeping
+                    || candidates[idx].standalone
+                {
                     continue;
                 }
                 if selected_list.len() + 1 > RETIREMENT_PACK_MAX_BODIES
@@ -6898,6 +6981,7 @@ impl World {
             quiet_rest_since: None,
             quiet_rest_anchor: None,
             quiet_rest_step_delta: 0.0,
+            retirement_retry_after: 0,
             return_attempts: 0,
             raster_rejected_at: None,
             return_budget_blocked_at: None,

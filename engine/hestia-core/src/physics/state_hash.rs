@@ -71,6 +71,7 @@ impl World {
                 body.quiet_rest_since,
                 body.quiet_rest_anchor.map(pose_values),
                 body.quiet_rest_step_delta.to_bits(),
+                body.retirement_retry_after,
                 body.return_attempts,
                 body.raster_rejected_at,
                 body.return_budget_blocked_at,

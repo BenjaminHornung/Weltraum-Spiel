@@ -661,3 +661,71 @@ fn creeping_or_unsupported_awake_body_does_not_quiet_retire() {
     );
     assert!(world.bodies.iter().any(|b| b.handle == air_body), "unsupported body must not freeze");
 }
+
+#[cfg(test)]
+#[test]
+fn retirement_prefers_urgent_and_rubble_free_over_backoff_lower_body() {
+    let mut world = flat_floor_world();
+    // Make sure three separated bodies are well outside PACK_RADIUS (> 2.0 m apart).
+    // Low body (y=2..4) at x=10, Middle urgent/rubble-free body (y=4..6 on pedestal) at x=40,
+    // Fresh non-backoff body (y=3..5) at x=70.
+    // First put a pedestal at x=40..42, z=14..16, y=2..4 so middle sits higher (mins.y = 4) than low (mins.y = 2).
+    let mut extra_blocks = BTreeSet::new();
+    for x in 38..74 {
+        for z in 12..18 {
+            for y in 0..2 {
+                let voxel = Voxel { cell: Cell([x, y, z]), material_id: STONE };
+                world.terrain.insert_ground(voxel);
+                world.initial_stock.add(Stock::from_material(STONE, 1));
+                extra_blocks.insert(voxel.cell.block());
+            }
+        }
+    }
+    for cell in crate::structure::cells(Cell([40, 2, 14]), Cell([2, 2, 2])) {
+        let voxel = Voxel { cell, material_id: STONE };
+        world.terrain.insert_ground(voxel);
+        world.initial_stock.add(Stock::from_material(STONE, 1));
+        extra_blocks.insert(voxel.cell.block());
+    }
+    world.refresh_terrain_colliders(extra_blocks.into_iter());
+
+    let insert_box = |w: &mut World, origin: Cell| {
+        let members: Vec<_> = crate::structure::cells(origin, Cell([2, 2, 2]))
+            .map(|cell| Voxel { cell, material_id: STONE })
+            .collect();
+        w.initial_stock.add(Stock::from_voxels(&members));
+        w.insert_fragment(
+            PreparedFragment::new(&members),
+            members,
+            Pose::from_translation(local_meters(origin, WORLD_ORIGIN)),
+            Vector::ZERO,
+        )
+    };
+    let low = insert_box(&mut world, Cell([10, 2, 14]));
+    let middle_urgent = insert_box(&mut world, Cell([40, 4, 14]));
+    let high_clean = insert_box(&mut world, Cell([70, 2, 14]));
+
+    world.physics.step();
+    world.step = 50;
+    for handle in [low, middle_urgent, high_clean] {
+        world.physics.bodies[handle].sleep();
+    }
+    // low: fresh (age 12), in backoff -> should be skipped while others are ready
+    // high_clean: fresh (age 12), not urgent, clean
+    // middle_urgent: age 40 (>= 30 urgent) -> wins over both even at higher y!
+    world.bodies.iter_mut().find(|b| b.handle == low).unwrap().sleeping_since = Some(38);
+    world.bodies.iter_mut().find(|b| b.handle == low).unwrap().retirement_retry_after = 55;
+    world.bodies.iter_mut().find(|b| b.handle == middle_urgent).unwrap().sleeping_since = Some(10);
+    world.bodies.iter_mut().find(|b| b.handle == high_clean).unwrap().sleeping_since = Some(38);
+
+    let batch = world.begin_retirement(usize::MAX).expect("selects urgent candidate");
+    assert_eq!(batch.seed.handle, middle_urgent);
+
+    // Clear urgent age so both middle_urgent (now near active rubble) and low (in backoff)
+    // lose to high_clean (rubble-free, non-backoff).
+    world.bodies.iter_mut().find(|b| b.handle == middle_urgent).unwrap().sleeping_since = Some(38);
+    world.rubble.ground.insert(Cell([40, 6, 14]), SAND);
+    world.initial_stock.add(Stock::from_material(SAND, 1));
+    let batch2 = world.begin_retirement(usize::MAX).expect("selects clean non-backoff candidate");
+    assert_eq!(batch2.seed.handle, high_clean);
+}
